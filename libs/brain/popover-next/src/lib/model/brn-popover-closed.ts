@@ -1,3 +1,4 @@
+import { brnKeepMountedWhileClosed } from './brn-popover-closed-keep';
 import { brnInheritingEntry } from './brn-popover-initial';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
@@ -20,6 +21,8 @@ import {
 	brnHoverReason,
 	brnPressOf,
 	brnPressOwner,
+	brnProgramRequest,
+	brnSwipeOpens,
 	openState,
 	openingCommands,
 	opensAtOnce,
@@ -145,44 +148,6 @@ function pressWhileClosed(
 	}
 }
 
-function keptClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
-	switch (keep) {
-		case true: {
-			return unchanged(state);
-		}
-		case false: {
-			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
-		}
-	}
-}
-
-function unmountedClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
-	switch (keep) {
-		case true: {
-			if (state.openRequested !== null) return unchanged(state);
-			return {
-				state: { ...state, kept: true },
-				commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
-				request: null,
-			};
-		}
-		case false: {
-			return unchanged(state);
-		}
-	}
-}
-
-function keepMountedWhileClosed(state: ClosedState, keep: boolean): BrnPopoverStep {
-	switch (state.kept) {
-		case true: {
-			return keptClosedGets(state, keep);
-		}
-		case false: {
-			return unmountedClosedGets(state, keep);
-		}
-	}
-}
-
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -191,7 +156,13 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'area-press': {
 			return withoutPendingHover(state, requestOpen(state, brnAreaOwner(event.input), 'trigger-press', context));
 		}
-		case 'program-close': {
+		case 'swipe-open': {
+			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
+			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
+		}
+		case 'program-close':
+		case 'owner-close': {
 			return withoutPendingHover(state, unchanged(brnWithoutRequest(state)));
 		}
 		case 'dismiss': {
@@ -217,9 +188,11 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'anchor-pressed': {
 			return unchanged(state.openRequested === null ? state : { ...state, pressed: event.pressed });
 		}
-		case 'program-open': {
-			const owner = programOwner(event.trigger, state.lastTrigger);
-			return withoutPendingHover(state, requestOpen(state, owner, 'imperative-action', context));
+		case 'program-open':
+		case 'owner-open': {
+			const asked = brnProgramRequest(event);
+			const owner = programOwner(asked.trigger, state.lastTrigger);
+			return withoutPendingHover(state, requestOpen(state, owner, asked.reason, context));
 		}
 		case 'open-input': {
 			if (!event.open) {
@@ -235,7 +208,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return unchanged({ ...state, openRequested: programOwner(null, null), pressed: null });
 		}
 		case 'keep-mounted-input': {
-			return keepMountedWhileClosed(state, event.keep);
+			return brnKeepMountedWhileClosed(state, event.keep || context.behaviorKeepsMounted);
+		}
+		case 'behavior-keep-changed': {
+			return brnKeepMountedWhileClosed(state, event.keep || context.keepMounted);
 		}
 		case 'parts-settled':
 		case 'parts-settled-entering': {
@@ -261,9 +237,12 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'outside-press':
 		case 'escape-key':
 		case 'close-press':
+		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
+		case 'window-resize':
+		case 'trigger-focus':
 		case 'owner-gone':
 		case 'origin-removed':
 		case 'portal-registered':

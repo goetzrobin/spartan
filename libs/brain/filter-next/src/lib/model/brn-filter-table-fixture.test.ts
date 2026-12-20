@@ -1,4 +1,4 @@
-import { brnFilterVisibleKeys } from './brn-filter-derived';
+import { brnFilterTrimQuery, brnFilterVisibleKeys } from './brn-filter-derived';
 import { brnFilterContains } from './brn-filter-match';
 import {
 	type BrnFilterCommand,
@@ -32,6 +32,8 @@ export const CONTEXT: BrnFilterContext = {
 	orientation: 'vertical',
 	direction: 'ltr',
 	limit: null,
+	normalizeQuery: brnFilterTrimQuery,
+	highlightFollows: 'position',
 };
 
 export function entry(key: Key, text: string | null, rest: Partial<BrnFilterEntry<Key>> = {}): BrnFilterEntry<Key> {
@@ -53,7 +55,7 @@ export function after(state: State, events: readonly Event[], context: BrnFilter
 }
 
 const listed = after(brnInitialFilterState<Key>('a', MATCHING), [
-	{ type: 'group-registered', group: { key: 'fruit', parent: null } },
+	{ type: 'group-registered', group: { key: 'fruit', parent: null, retained: false } },
 	{ type: 'item-registered', entry: entry('a', 'Apple') },
 	{ type: 'item-registered', entry: entry('b', 'Banana') },
 	{ type: 'item-registered', entry: entry('c', 'Cherry') },
@@ -66,7 +68,7 @@ const open = after(listed, [
 export const starts: Record<Row, State> = {
 	closed: listed,
 	open,
-	'open/pointed': after(open, [{ type: 'item-hovered', key: 'a' }]),
+	'open/pointed': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -90,8 +92,8 @@ export const columns = {
 	'item-removed/unknown': sent({ type: 'item-removed', key: 'z' }),
 	'items-ordered': sent({ type: 'items-ordered', keys: ['c', 'b', 'a'] }),
 	'items-input-changed': sent({ type: 'items-input-changed', entries: [entry('x', 'Papaya')], groups: [] }),
-	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit' } }),
-	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null } }),
+	'group-registered': sent({ type: 'group-registered', group: { key: 'nuts', parent: 'fruit', retained: false } }),
+	'group-registered/known': sent({ type: 'group-registered', group: { key: 'fruit', parent: null, retained: false } }),
 	'group-removed': sent({ type: 'group-removed', key: 'fruit' }),
 	'group-removed/unknown': sent({ type: 'group-removed', key: 'nuts' }),
 	'matching-input-changed': sent({ type: 'matching-input-changed', matching: { kind: 'off' } }),
@@ -128,11 +130,17 @@ export const columns = {
 	'input-pressed': sent({ type: 'input-pressed' }),
 	'input-hovered': sent({ type: 'input-hovered' }),
 	'list-pointed': sent({ type: 'list-pointed' }),
-	'item-hovered': sent({ type: 'item-hovered', key: 'a' }),
-	'item-hovered/hidden': sent({ type: 'item-hovered', key: 'c' }),
-	'item-hovered/off': sent({ type: 'item-hovered', key: 'a' }, { highlightItemOnHover: false }),
-	'items-left': sent({ type: 'items-left' }),
-	'items-left/keep': sent({ type: 'items-left' }, { keepHighlight: true }),
+	'item-hovered': sent({ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }),
+	'item-hovered/still': sent({ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: false }),
+	'item-hovered/hidden': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
+	'item-hovered/off': sent(
+		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true },
+		{ highlightItemOnHover: false },
+	),
+	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
+	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
+	'items-left/another-item': sent({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
+	'items-left/keep': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }, { keepHighlight: true }),
 	'clear-pressed': sent({ type: 'clear-pressed' }),
 	'popup-opened': sent({ type: 'popup-opened', modality: 'keyboard', anchor: { kind: 'first' } }),
 	'popup-opened/pointer': sent({ type: 'popup-opened', modality: 'pointer', anchor: { kind: 'none' } }),

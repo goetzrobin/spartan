@@ -269,6 +269,10 @@
 		@apply p-3 [--cell-radius:var(--radius-4xl)] [--cell-size:--spacing(8)];
 	}
 
+	.spartan-calendar-dropdown-root {
+		@apply has-focus:border-ring border-input has-focus:ring-ring/50 border has-focus:ring-[3px];
+	}
+
 	.spartan-calendar-caption-label {
 		@apply h-8 ps-3 pe-2;
 	}
@@ -389,6 +393,10 @@
 	/* MARK: Command */
 	.spartan-command {
 		@apply bg-popover text-popover-foreground rounded-4xl p-1;
+	}
+
+	.spartan-command-dialog {
+		@apply rounded-4xl! p-0;
 	}
 
 	.spartan-command-input-wrapper {
@@ -542,6 +550,22 @@
 
 	.spartan-drawer-footer {
 		@apply gap-2 p-4;
+	}
+
+	.spartan-drawer-popup {
+		@apply bg-popover text-popover-foreground border-popover dark:border-border rounded-4xl border text-sm [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)];
+	}
+
+	.spartan-drawer-swipe-handle {
+		@apply after:bg-muted group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full group-data-[swipe-axis=x]/drawer-popup:after:h-[100px] group-data-[swipe-axis=x]/drawer-popup:after:w-1.5 group-data-[swipe-axis=y]/drawer-popup:after:h-1.5 group-data-[swipe-axis=y]/drawer-popup:after:w-[100px];
+	}
+
+	.spartan-drawer-header-base {
+		@apply gap-0.5 p-4 pb-0 md:gap-1.5 md:text-start;
+	}
+
+	.spartan-drawer-footer-base {
+		@apply gap-2 p-4 pt-0;
 	}
 
 	/* MARK: Dropdown Menu */
@@ -844,7 +868,7 @@
 	}
 
 	.spartan-input-otp-slot {
-		@apply bg-input/30 border-input has-[brn-input-otp-slot[data-active="true"]]:border-ring has-[brn-input-otp-slot[data-active="true"]]:ring-ring/50 has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:ring-destructive/20 dark:has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:ring-destructive/40 has-data-[matches-spartan-invalid=true]:border-destructive has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:border-destructive size-9 border-y border-e text-sm transition-all outline-none first:rounded-s-4xl first:border-s last:rounded-e-4xl has-[brn-input-otp-slot[data-active="true"]]:ring-[3px];
+		@apply bg-input/30 border-input has-[brn-input-otp-slot[data-active="true"]]:border-ring has-[brn-input-otp-slot[data-active="true"]]:ring-ring/50 has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:ring-destructive/20 dark:has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:ring-destructive/40 has-data-[matches-spartan-invalid=true]:border-destructive has-[brn-input-otp-slot[data-active="true"]]:has-data-[matches-spartan-invalid=true]:border-destructive data-[active=true]:border-ring data-[active=true]:ring-ring/50 data-[active=true]:data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[active=true]:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive data-[active=true]:data-[matches-spartan-invalid=true]:border-destructive size-9 border-y border-e text-sm transition-all outline-none first:rounded-s-4xl first:border-s last:rounded-e-4xl has-[brn-input-otp-slot[data-active="true"]]:ring-[3px] data-[active=true]:ring-[3px];
 	}
 
 	.spartan-input-otp-caret-line {
@@ -1203,6 +1227,10 @@
 
 	.spartan-select-content {
 		@apply bg-popover no-scrollbar text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/5 max-h-72 min-w-36 flex-col rounded-2xl shadow-2xl ring-1 duration-100;
+	}
+
+	.spartan-select-content-logical {
+		@apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
 	}
 
 	.spartan-select-label {

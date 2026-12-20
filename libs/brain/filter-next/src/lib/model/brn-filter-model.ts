@@ -1,7 +1,10 @@
 import type {
 	BrnHighlightReason,
+	BrnListAnchor,
+	BrnListHighlight,
 	BrnModifierKey,
 	BrnOrientation,
+	BrnPointerType,
 	BrnSequenceMove,
 	BrnTextCaret,
 	BrnTextDirection,
@@ -11,6 +14,7 @@ export type BrnFilterGroupKey = string;
 export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
 export type BrnFilterModality = 'keyboard' | 'pointer';
 export type BrnFilterFocusSource = 'item' | 'elsewhere';
+export type BrnFilterPointerExit = 'another-item' | 'outside';
 export type BrnFilterKeyAction =
 	'edit' | 'navigate' | 'enter-list' | 'submenu' | 'activate' | 'block' | 'close' | 'ignore';
 
@@ -18,7 +22,9 @@ export interface BrnFilterCollator {
 	compare(a: string, b: string): number;
 }
 
-export type BrnFilterTest = (text: string, query: string) => boolean;
+export type BrnFilterTest = (text: string, query: string, keywords: readonly string[]) => boolean;
+export type BrnFilterNormalizeQuery = (value: string) => string;
+export type BrnFilterHighlightFollows = 'position' | 'key';
 export type BrnFilterScore = (text: string, query: string, keywords: readonly string[]) => number;
 
 export type BrnFilterMatching =
@@ -39,21 +45,16 @@ export interface BrnFilterEntry<Key> {
 export interface BrnFilterGroup {
 	readonly key: BrnFilterGroupKey;
 	readonly parent: BrnFilterGroupKey | null;
+	readonly retained: boolean;
 }
 
 export type BrnFilterResult<Key> =
 	| { readonly kind: 'unfiltered' }
 	| { readonly kind: 'matched'; readonly keys: readonly Key[]; readonly sorted: boolean };
 
-export type BrnFilterHighlight<Key> =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'item'; readonly key: Key; readonly index: number; readonly reason: BrnHighlightReason };
+export type BrnFilterHighlight<Key> = BrnListHighlight<Key>;
 
-export type BrnFilterAnchor<Key> =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'first' }
-	| { readonly kind: 'last' }
-	| { readonly kind: 'item'; readonly key: Key };
+export type BrnFilterAnchor<Key> = BrnListAnchor<Key>;
 
 export interface BrnFilterKeyPress {
 	readonly key: string;
@@ -71,6 +72,8 @@ export interface BrnFilterContext {
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
 	readonly limit: number | null;
+	readonly normalizeQuery: BrnFilterNormalizeQuery;
+	readonly highlightFollows: BrnFilterHighlightFollows;
 }
 
 export interface BrnFilterList<Key> {
@@ -125,8 +128,13 @@ export type BrnFilterEvent<Key> =
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'input-hovered' }
 	| { readonly type: 'list-pointed' }
-	| { readonly type: 'item-hovered'; readonly key: Key }
-	| { readonly type: 'items-left' }
+	| {
+			readonly type: 'item-hovered';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly moved: boolean;
+	  }
+	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'clear-pressed' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality; readonly anchor: BrnFilterAnchor<Key> }
 	| { readonly type: 'popup-closed' }
@@ -139,8 +147,21 @@ export type BrnFilterOutsideEvent<Key> = Extract<
 	BrnFilterEvent<Key>,
 	{
 		readonly type:
+			| 'item-registered'
+			| 'item-changed'
+			| 'item-removed'
+			| 'items-ordered'
 			| 'items-input-changed'
+			| 'group-registered'
+			| 'group-removed'
+			| 'matching-input-changed'
+			| 'value-changed'
+			| 'change-accepted'
+			| 'input-edited'
+			| 'composition-ended'
 			| 'key-pressed'
+			| 'item-hovered'
+			| 'items-left'
 			| 'popup-opened'
 			| 'popup-closed'
 			| 'popup-hidden'

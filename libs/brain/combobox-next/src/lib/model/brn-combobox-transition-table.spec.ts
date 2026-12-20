@@ -1,0 +1,95 @@
+import { describe, expect, it, test } from 'vitest';
+import { commands } from 'vitest/browser';
+import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
+import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
+import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
+import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
+import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
+import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
+import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
+import { type Row, rowOf, starts, stateKinds } from './brn-combobox-table-fixture.test';
+import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
+import { OPEN_ROWS } from './brn-combobox-table-open.test';
+
+const table: Record<Row, Record<ColumnName, string>> = {
+	...CLOSED_ROWS,
+	...CLOSED_OTHER_ROWS,
+	...CLOSED_POPUP_ROWS,
+	...OPEN_ROWS,
+	...OPEN_MULTIPLE_ROWS,
+	...AWAITING_ROWS,
+	...CLOSING_ROWS,
+	...DESTROYED_ROWS,
+};
+
+const EXTRA_ROWS = [
+	'open/typed',
+	'open/awaiting-items',
+	'closed/proposing',
+	'closed/arrow-opening',
+	'closed/in-popup',
+	'closed/multiple',
+	'open/multiple',
+	'open/multiple-picking',
+	'closing/proposing',
+];
+
+function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
+	const start = modelSource.indexOf(`export type ${typeName}`);
+	const end = modelSource.indexOf('\n\n', start);
+	const block = modelSource.slice(start, end === -1 ? undefined : end);
+	const unions = [...block.matchAll(new RegExp(`\\b${discriminant}: ((?:'[^']+'(?:\\s*\\|\\s*)?)+)`, 'g'))];
+	const found = unions.flatMap((match) =>
+		[...(match[1] ?? '').matchAll(/'([^']+)'/g)].map((literal) => literal[1] ?? ''),
+	);
+	return [...new Set(found)].sort();
+}
+
+function columnTypes(): Record<string, string[]> {
+	const byType: Record<string, string[]> = {};
+	for (const name of Object.keys(columns) as ColumnName[]) {
+		const type = columns[name].event.type;
+		byType[type] = [...(byType[type] ?? []), name];
+	}
+	return byType;
+}
+
+describe('combobox transition table', () => {
+	for (const row of Object.keys(table) as Row[]) {
+		describe(row, () => {
+			for (const column of Object.keys(table[row]) as ColumnName[]) {
+				test(column, () => {
+					expect(outcomeOf(row, column)).toBe(table[row][column]);
+				});
+			}
+		});
+	}
+
+	describe('coverage', () => {
+		let source = '';
+
+		it('reads the model source', async () => {
+			source = await commands.readFile('combobox-next/src/lib/model/brn-combobox-model.ts');
+			expect(source).toContain('export type BrnComboboxEvent');
+		});
+
+		it('has a row for every state kind, for a typed query, for a pending value proposal and for multiple selection closed, open and with a pending pick, and for a close with a pending pick', () => {
+			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnComboboxState', 'kind'));
+			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
+		});
+
+		it('has a representative state of the right kind for every row', () => {
+			expect(Object.entries(starts).map(([row, state]) => [row, rowOf(state)])).toEqual(
+				Object.keys(starts).map((row) => [row, row]),
+			);
+		});
+
+		it('has at least one column for every declared event type', () => {
+			expect(Object.keys(columnTypes()).sort()).toEqual(declared(source, 'BrnComboboxEvent', 'type'));
+		});
+
+		it('gives every row every column', () => {
+			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
+		});
+	});
+});

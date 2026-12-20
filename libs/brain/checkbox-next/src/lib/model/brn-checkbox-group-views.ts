@@ -1,4 +1,9 @@
-import type { BrnCheckboxGroupMemberFacts, BrnCheckboxGroupState } from './brn-checkbox-group-model';
+import type {
+	BrnCheckboxGroupChange,
+	BrnCheckboxGroupLast,
+	BrnCheckboxGroupMemberFacts,
+	BrnCheckboxGroupState,
+} from './brn-checkbox-group-model';
 
 export interface BrnCheckboxGroupParent {
 	readonly checked: boolean;
@@ -53,24 +58,69 @@ export function brnCheckboxGroupDisabledValues(members: readonly BrnCheckboxGrou
 	return [...states].filter(([, disabled]) => disabled).map(([value]) => value);
 }
 
-export type BrnCheckboxGroupParentMode = 'two-state' | 'three-state';
-
-export interface BrnCheckboxGroupParentTargets {
-	readonly mode: BrnCheckboxGroupParentMode;
-	readonly all: readonly string[];
-	readonly none: readonly string[];
+export interface BrnCheckboxGroupParentPress {
+	readonly value: readonly string[];
+	readonly allValues: readonly string[];
+	readonly disabled: readonly string[];
+	readonly last: BrnCheckboxGroupLast;
+	readonly forced: boolean;
 }
 
-export function brnCheckboxGroupParentTargets(
-	allValues: readonly string[],
-	members: readonly BrnCheckboxGroupMemberFacts[],
-	snapshot: readonly string[],
-): BrnCheckboxGroupParentTargets {
-	const disabled = brnCheckboxGroupDisabledValues(members);
-	const none = allValues.filter((value) => disabled.includes(value) && snapshot.includes(value));
-	const all = allValues.filter((value) => !disabled.includes(value) || snapshot.includes(value));
-	const mode = snapshot.length === all.length || snapshot.length === 0 ? 'two-state' : 'three-state';
-	return { mode, all, none };
+interface Remembered {
+	readonly proposed: readonly string[];
+	readonly mixed: readonly string[];
+}
+
+function sameValues(a: readonly string[], b: readonly string[]): boolean {
+	return a === b || (a.length === b.length && a.every((value) => b.includes(value)));
+}
+
+function remembered(press: BrnCheckboxGroupParentPress): Remembered {
+	const restart: Remembered = { proposed: press.value, mixed: press.value };
+	if (press.forced && !brnCheckboxGroupParent(press.value, press.allValues).mixed) return restart;
+	const last = press.last;
+	switch (last.kind) {
+		case 'none': {
+			return restart;
+		}
+		case 'changed': {
+			switch (last.stored.kind) {
+				case 'unset': {
+					return restart;
+				}
+				case 'set': {
+					if (!sameValues(press.value, last.stored.value) && !sameValues(press.value, last.proposed)) return restart;
+					return { proposed: retried(last, press.value) ? press.value : last.proposed, mixed: last.mixed };
+				}
+			}
+		}
+	}
+}
+
+function retried(last: Extract<BrnCheckboxGroupLast, { readonly kind: 'changed' }>, value: readonly string[]): boolean {
+	switch (last.origin.kind) {
+		case 'child': {
+			return false;
+		}
+		case 'parent': {
+			return sameValues(value, last.origin.from);
+		}
+	}
+}
+
+export function brnCheckboxGroupParentChange(press: BrnCheckboxGroupParentPress): BrnCheckboxGroupChange {
+	const { proposed, mixed } = remembered(press);
+	const enabled = press.allValues.filter((value) => !press.disabled.includes(value));
+	const allChecked = enabled.every((value) => proposed.includes(value));
+	const restoreMixed =
+		!allChecked && !enabled.some((value) => proposed.includes(value)) && enabled.some((value) => mixed.includes(value));
+	const next = press.allValues.filter((value) =>
+		press.disabled.includes(value)
+			? press.value.includes(value)
+			: !allChecked && (!restoreMixed || mixed.includes(value)),
+	);
+	const ordered = next.length === mixed.length && next.every((value) => mixed.includes(value)) ? mixed : next;
+	return { proposed: ordered, mixed, origin: { kind: 'parent', from: press.value } };
 }
 
 export function brnCheckboxGroupControls(

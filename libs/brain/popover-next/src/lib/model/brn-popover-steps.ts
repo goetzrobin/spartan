@@ -16,6 +16,7 @@ import type {
 	BrnPopoverModality,
 	BrnPopoverMode,
 	BrnPopoverOwner,
+	BrnPopoverPlacedBy,
 	BrnPopoverRefusal,
 	BrnPopoverState,
 	BrnPopoverStep,
@@ -25,6 +26,7 @@ import type {
 } from './brn-popover-model';
 import { anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
+import { brnPlacedByAtOpen } from './brn-popover-placed-by';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -32,7 +34,7 @@ export type PinnedMode = Extract<BrnPopoverMode, { kind: 'pinned' }>;
 
 export type BrnStateEvent = Exclude<
 	BrnPopoverEvent,
-	{ type: 'trigger-renamed' | 'trigger-recycled' | 'payload-changed' }
+	{ type: 'trigger-renamed' | 'trigger-recycled' | 'payload-changed' | 'behavior-placement-changed' | 'positioned' }
 >;
 
 export type { BrnCloseFocus } from './brn-popover-model';
@@ -43,6 +45,7 @@ export {
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOwner,
+	brnProgramRequest,
 	ownerTrigger,
 	programOwner,
 } from './brn-popover-owner';
@@ -62,6 +65,10 @@ export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): B
 	return context.triggerPress.get(trigger) ?? context.unlistedTriggerPress;
 }
 
+export function brnSwipeOpens(context: BrnPopoverContext, trigger: BrnTriggerId): boolean {
+	return context.triggerPress.has(trigger) && !context.disabledTriggers.has(trigger);
+}
+
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
 	return { state, commands: [], request: null };
 }
@@ -72,8 +79,12 @@ function focusScope(context: BrnPopoverContext): BrnFocusScope {
 	return context.closePart ? 'trapped' : 'free';
 }
 
-export function brnModality(context: BrnPopoverContext): BrnPopoverModality {
-	return { focus: focusScope(context), blocksPage: context.modal === true, scrollLock: brnScrollLock(context) };
+export function brnModality(context: BrnPopoverContext, placedBy: BrnPopoverPlacedBy): BrnPopoverModality {
+	return {
+		focus: focusScope(context),
+		blocksPage: context.modal === true,
+		scrollLock: brnScrollLock(context, placedBy),
+	};
 }
 
 export function pinned(since: BrnPinnedSince): PinnedMode {
@@ -113,6 +124,7 @@ export function openState(
 	closes: number,
 ): OpenState {
 	const mode = modeAtOpen(owner, patience);
+	const placedBy = brnPlacedByAtOpen(owner, context);
 	return {
 		kind: 'open',
 		owner,
@@ -120,8 +132,9 @@ export function openState(
 		entering: entering ? BRN_ENTERING_OWN : BRN_NOT_ENTERING,
 		switchedFrom: null,
 		pendingTrigger: null,
-		modality: brnModality(context),
+		modality: brnModality(context, placedBy),
 		mode,
+		placedBy,
 		closes,
 	};
 }
@@ -273,6 +286,7 @@ export function closeFrom(
 			cause: close.cause,
 			by: close.by,
 			exit: close.exit,
+			placedBy: state.placedBy,
 			closes: state.closes,
 			allowed: close.allowed,
 			pendingOpen: null,

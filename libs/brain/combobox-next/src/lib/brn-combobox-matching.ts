@@ -1,0 +1,51 @@
+import {
+	type BrnFilterMatching,
+	type BrnFilterResult,
+	brnFilterContains,
+	brnFilterMatches,
+} from '@spartan-ng/brain/filter-next';
+import type { BrnComboboxEntry } from './model/brn-combobox-model';
+
+export type BrnComboboxMatching =
+	BrnFilterMatching | { readonly kind: 'value'; readonly test: (value: unknown, query: string) => boolean };
+
+export const BRN_COMBOBOX_COLLATOR = new Intl.Collator(undefined, { usage: 'search', sensitivity: 'base' });
+
+export const BRN_COMBOBOX_CONTAINS: BrnComboboxMatching = {
+	kind: 'test',
+	test: brnFilterContains(BRN_COMBOBOX_COLLATOR),
+};
+
+export function brnComboboxTextEquals(a: string, b: string): boolean {
+	return BRN_COMBOBOX_COLLATOR.compare(a, b) === 0;
+}
+
+export function brnComboboxMatch<Key>(
+	entries: readonly BrnComboboxEntry<Key, unknown>[],
+	query: string,
+	matching: BrnComboboxMatching,
+): BrnFilterResult<Key> {
+	switch (matching.kind) {
+		case 'value': {
+			const keys = entries.filter((entry) => matching.test(entry.value, query)).map((entry) => entry.key);
+			return { kind: 'matched', keys, sorted: false };
+		}
+		case 'off':
+		case 'test':
+		case 'score': {
+			return brnFilterMatches(
+				entries.map((entry) => ({
+					key: entry.key,
+					text: entry.label,
+					keywords: [],
+					group: entry.group,
+					disabled: entry.disabled,
+					retained: false,
+					opensSubmenu: false,
+				})),
+				query,
+				matching,
+			);
+		}
+	}
+}

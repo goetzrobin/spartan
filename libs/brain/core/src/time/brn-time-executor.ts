@@ -6,7 +6,12 @@ import { type BrnTimeOutcome, type BrnTimeOutcomes, type BrnTimeSurface, brnTime
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }
 	| { readonly type: 'after-delay'; readonly delay: BrnMs; readonly token: Token }
-	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: Token };
+	| {
+			readonly type: 'after-animations';
+			readonly element: HTMLElement | null;
+			readonly subtree?: boolean;
+			readonly token: Token;
+	  };
 
 export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> =
 	Command extends BrnTimeCommand<unknown>
@@ -87,7 +92,10 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 				};
 			}
 			case 'after-animations': {
-				return brnAfterAnimations(command.element === null ? [] : brnFiniteAnimations(command.element), finish);
+				return brnAfterAnimations(
+					command.element === null ? [] : brnFiniteAnimations(command.element, { subtree: command.subtree === true }),
+					finish,
+				);
 			}
 		}
 	}
@@ -119,7 +127,7 @@ function brnTimeSurface(command: BrnTimeCommand<unknown>): BrnTimeSurface {
 }
 
 function brnAfterAnimations(running: readonly Animation[], finish: (outcome: BrnTimeOutcome) => void): () => void {
-	void Promise.all(running.map((animation) => animation.finished)).then(
+	void Promise.all(running.map((animation) => animation.finished.then(() => undefined))).then(
 		() => {
 			finish('completed');
 		},

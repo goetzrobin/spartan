@@ -155,12 +155,15 @@ describe('the instant rule of every popover family', () => {
 		const hosts = declared.filter((directive) => directive.hostsPopover);
 		expect(Object.fromEntries(hosts.map((host) => [host.name, host.rule]))).toEqual({
 			BrnAlertDialog: 'press-popup',
+			BrnAutocomplete: 'press-popup',
+			BrnCombobox: 'press-popup',
 			BrnContextMenu: 'press-popup',
 			BrnDialog: 'press-popup',
 			BrnHoverCard: 'hover-popup',
 			BrnMenu: 'press-popup',
 			BrnMenubarMenu: 'menubar-popup',
 			BrnNavigationMenu: 'none',
+			BrnSelect: 'press-popup',
 			BrnSubmenu: 'press-popup',
 			BrnTooltip: 'hover-popup',
 			HlmPopover: 'press-popup',

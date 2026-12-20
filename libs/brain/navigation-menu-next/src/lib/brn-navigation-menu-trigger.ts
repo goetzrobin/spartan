@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnPointerType } from '@spartan-ng/brain/core';
+import { type BrnPointerType, type BrnPressInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopoverIds,
 	type BrnTriggerId,
@@ -173,7 +173,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		return this.disabled() ? null : this._item.trigger();
 	}
 
-	private _press(input: BrnPointerType | 'keyboard', cause: Event): void {
+	private _press(input: BrnPressInput, cause: Event): void {
 		const trigger = this._usable();
 		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, cause);
 	}

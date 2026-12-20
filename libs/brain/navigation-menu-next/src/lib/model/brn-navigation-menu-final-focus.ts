@@ -10,13 +10,18 @@ const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverChangeReason, B
 	'trigger-press': 'returns',
 	'escape-key': 'returns',
 	'close-press': 'returns',
+	swipe: 'returns',
 	'item-press': 'returns',
 	'imperative-action': 'returns',
 	disabled: 'returns',
 	'sibling-open': 'returns',
 	none: 'returns',
 	scroll: 'returns',
+	'window-resize': 'returns',
 	'cancel-open': 'returns',
+	'input-change': 'returns',
+	'input-press': 'returns',
+	'input-clear': 'returns',
 	'list-navigation': 'returns',
 };
 

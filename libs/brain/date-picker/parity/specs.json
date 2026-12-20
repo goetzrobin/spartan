@@ -1,1 +1,8 @@
-["libs/brain/calendar/src", "libs/helm/calendar/src", "apps/ui-e2e/src/calendar"]
+[
+	"libs/brain/calendar/src",
+	"libs/helm/calendar/src",
+	"apps/ui-e2e/src/calendar",
+	"libs/brain/calendar-next/src",
+	"libs/helm/calendar-next/src",
+	"apps/ui-e2e/src/calendar-next"
+]

@@ -18,7 +18,7 @@ import type {
 	BrnFormControlState,
 	BrnFormControlStep,
 } from './brn-form-control-model';
-import { brnOwnerTouchListener } from './brn-form-control-owner';
+import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
@@ -28,6 +28,7 @@ type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Chan
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
+const FIELD_BLURRED = [{ type: 'report-field-blurred' }] as const;
 
 function stay<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
@@ -62,6 +63,7 @@ function configuring<Value, Cause, Change, Touch>(
 				kind: 'ready',
 				touched: false,
 				focus: { kind: 'blurred' },
+				popup: 'closed',
 				pending: { kind: 'none' },
 				proposals: 0,
 				label: { kind: 'none' },
@@ -69,6 +71,9 @@ function configuring<Value, Cause, Change, Touch>(
 		}
 		case 'destroyed': {
 			return moved({ kind: 'destroyed' });
+		}
+		case 'blurred': {
+			return { ...stay(state), commands: FIELD_BLURRED };
 		}
 		case 'value-input-changed':
 		case 'form-value-written':
@@ -88,8 +93,9 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-announced':
 		case 'change-governed':
 		case 'focused':
-		case 'blurred':
-		case 'focus-lost': {
+		case 'focus-lost':
+		case 'popup-opened':
+		case 'popup-closed': {
 			const change = brnSettingsAfter(state, event, context);
 			if (change === null) return stay(state);
 			const next = { ...state, ...change };
@@ -124,16 +130,13 @@ function settingsChanged<Value, Cause, Change, Touch>(
 function blurred<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
+	if (state.popup === 'open') return stay(state);
 	switch (state.focus.kind) {
 		case 'blurred': {
-			return stay(state);
+			return { ...stay(state), commands: FIELD_BLURRED };
 		}
 		case 'focused': {
-			const listener = brnOwnerTouchListener(state.owner);
-			return moved({ ...state, focus: { kind: 'blurred' }, touched: true }, [
-				...(listener === null ? [] : [{ type: 'report-touched' as const, listener }]),
-				{ type: 'emit-touched' },
-			]);
+			return moved({ ...state, focus: { kind: 'blurred' }, touched: true }, brnTouchedCommands(state));
 		}
 	}
 }
@@ -196,7 +199,8 @@ function ready<Value, Cause, Change, Touch>(
 			return brnLabelResolved(state, event.label, event.fieldLabelId);
 		}
 		case 'change-proposed': {
-			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
+			const { value, reason, cause, settle } = event;
+			return brnChangeProposed(state, { value, reason, cause, settle }, context);
 		}
 		case 'change-canceled': {
 			return brnChangeCanceled(state, event.id, context);
@@ -218,6 +222,12 @@ function ready<Value, Cause, Change, Touch>(
 		case 'focus-lost': {
 			if (state.focus.kind !== 'focused') return stay(state);
 			return moved({ ...state, focus: { kind: 'blurred' } }, [{ type: 'report-field-unfocused' }]);
+		}
+		case 'popup-opened': {
+			return brnPopupOpened(state);
+		}
+		case 'popup-closed': {
+			return brnPopupClosed(state, event.reason);
 		}
 		case 'field-render-passed': {
 			return brnFieldRendered(state, context);
@@ -249,13 +259,19 @@ function stepped<Value, Cause, Change, Touch>(
 interface Relayed<Value> {
 	readonly value: Value;
 	readonly disabled: boolean;
+	readonly readonly: boolean;
 	readonly own: boolean;
 }
 
 function relayedOf<Value, Cause, Change, Touch>(
 	state: BrnFormControlConfiguring<Value, Change, Touch> | Ready<Value, Cause, Change, Touch>,
 ): Relayed<Value> {
-	return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
+	return {
+		value: state.value,
+		disabled: brnSettingsDisabled(state),
+		readonly: state.readonly,
+		own: brnSettingsOwnDisabled(state),
+	};
 }
 
 export function nextBrnFormControlState<Value, Cause, Change, Touch>(
@@ -270,6 +286,7 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	const valued = context.equal(before.value, after.value) ? step : brnValueRelayed(step, step.state, context);
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),
 		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
 	];
 	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };

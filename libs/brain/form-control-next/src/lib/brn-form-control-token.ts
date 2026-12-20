@@ -5,6 +5,7 @@ import type {
 	BrnFormControlCommand,
 	BrnFormControlEvent,
 	BrnFormControlGovernance,
+	BrnFormControlPopupEvent,
 	BrnFormControlSettle,
 	BrnFormControlState,
 } from './model/brn-form-control-model';
@@ -75,18 +76,25 @@ export interface BrnFormControlRef<Value> {
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	readonly valueGiven: Signal<boolean>;
-	propose(value: Value, cause: Event | null, settle?: BrnFormControlSettle | null): void;
+	propose(
+		value: Value,
+		reason: BrnFormControlChangeReason,
+		cause: Event | null,
+		settle?: BrnFormControlSettle | null,
+	): void;
 	setValue(value: Value): void;
 	focusLost(): void;
+	popupChanged(event: BrnFormControlPopupEvent): void;
 	governorDisabledChanged(disabled: boolean): void;
 	forceInvalidChanged(invalid: boolean): void;
 }
 
 export interface BrnFormControlGovernor<Value> {
 	readonly governance: Signal<BrnFormControlGovernance<Value>>;
-	propose(value: Value, cause: Event, settle: BrnFormControlSettle): void;
+	propose(value: Value, reason: BrnFormControlChangeReason, cause: Event, settle: BrnFormControlSettle): void;
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
+	readonlyChanged?(readonly: boolean): void;
 }
 
 export interface BrnFormControlMemberInput {

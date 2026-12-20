@@ -108,6 +108,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'autocomplete-next/default': {
+		description: 'An autocomplete that filters its list while typing.',
+		notes: {
+			try: 'Type "an", move with the arrow keys and press Enter.',
+			expect:
+				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'autocomplete-next/inline-completion': {
+		description: 'Inline completion: the highlighted item is shown in the input until the next edit.',
+		notes: {
+			try: 'Type "a" and press ArrowDown twice.',
+			expect:
+				'The list stays filtered by "a" while the input shows the highlighted item. Typing again edits the shown text.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {
@@ -233,6 +251,119 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'variant', value: "'secondary'" },
 			{ key: 'size', value: "'default'" },
 		],
+	},
+	'calendar-next/default': {
+		description: 'One day can be selected.',
+		notes: {
+			try: 'Press a day, or Tab to the grid and use the arrow keys, Home, End, Page Up and Page Down, then Enter or Space.',
+			expect:
+				'One day is selected at a time; pressing it again clears it. The buttons at the top move one month back and forth.',
+		},
+		args: [],
+	},
+	'calendar-next/disabled-dates': {
+		description:
+			'Weekends, a closing day and days outside of the allowed span cannot be selected. dateDisabled takes data matchers next to functions.',
+		notes: {
+			try: 'Press a Saturday, a Sunday or 25 June, and move across a weekend with the arrow keys. Go to the next month.',
+			expect:
+				'Weekends and 25 June are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+		},
+		args: [],
+	},
+	'calendar-next/modifiers': {
+		description: 'Hidden days, days with a class of their own, and a calendar that ends at a first and a last month.',
+		notes: {
+			try: 'Look for 10 and 11 June, and move across them with the arrow keys. Read 8 and 9 June. Use the month buttons.',
+			expect:
+				'10 and 11 June are not there and the arrow keys step over them. 8 and 9 June are struck out. No day of May is shown, and the calendar never leaves June and July.',
+		},
+		args: [],
+	},
+	'calendar-next/month-and-year-selection': {
+		description: 'The month and the year are chosen with selects.',
+		notes: {
+			try: 'Choose another month and another year in the selects above the grid.',
+			expect: 'The grid shows the chosen month. The focused day keeps its number where the month has it.',
+		},
+		args: [],
+	},
+	'calendar-next/multiple': {
+		description: 'Any number of days can be selected.',
+		notes: {
+			try: 'Press several days, then press one of them again.',
+			expect: 'Every pressed day is selected; pressing a selected day removes it.',
+		},
+		args: [],
+	},
+	'calendar-next/nav-layout': {
+		description: 'The month buttons around the caption, and both after it.',
+		notes: {
+			try: 'Look at where the two month buttons sit in each calendar, then press them.',
+			expect:
+				'In the first calendar the previous button is left of the month name and the next button right of it. In the second both buttons follow the month name. Neither covers the month name.',
+		},
+		args: [],
+	},
+	'calendar-next/range': {
+		description: 'A range over two months.',
+		notes: {
+			try: 'Press a day to start a range and a second day to end it. Press a third day.',
+			expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+		},
+		args: [],
+	},
+	'calendar-next/right-to-left': {
+		description: 'A calendar in a right-to-left locale.',
+		notes: {
+			try: 'Use the left and right arrow keys in the grid, and the two month buttons.',
+			expect:
+				'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
+		},
+		args: [],
+	},
+	'calendar-next/week-numbers': {
+		description:
+			'The number of each week before its days, a calendar printed in another numbering system, and a range beside week numbers.',
+		notes: {
+			try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar. Pick a range over two weeks in the third.',
+			expect:
+				'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits. In the third, a range over two weeks is rounded at the first day of each row.',
+		},
+		args: [],
+	},
+	'carousel-next/default': {
+		description: 'Five square cards, one at a time, with the previous and next buttons beside them.',
+		notes: {
+			try: 'Click next and previous, drag the cards sideways with the pointer, then focus a button and press ArrowRight and ArrowLeft.',
+			expect:
+				'Each click, drag or arrow key moves one card. Previous is disabled on the first card and next on the last.',
+		},
+		args: [],
+	},
+	'carousel-next/loop': {
+		description: "A looping carousel (Embla's loop option) with the slide count under it.",
+		notes: {
+			try: 'Click previous on the first card, then next on the last.',
+			expect: 'Both buttons stay enabled; the carousel wraps around. The count below reads the current card.',
+		},
+		args: [],
+	},
+	'carousel-next/orientation': {
+		description: 'The same cards stacked on the y axis, the buttons above and below.',
+		notes: {
+			try: 'Click the buttons above and below, and drag the cards up and down.',
+			expect: 'The cards move vertically, one per click or drag. The buttons are disabled at the two ends.',
+		},
+		args: [],
+	},
+	'carousel-next/rtl': {
+		description: 'Right to left: Embla follows the dir attribute around the carousel.',
+		notes: {
+			try: 'Click next and drag the cards.',
+			expect: 'Card 2 comes in from the left, as text flows right to left.',
+		},
+		args: [],
 	},
 	'checkbox-next/controlled': {
 		description: null,
@@ -361,6 +492,40 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'combobox-next/default': {
+		description: 'A single combobox with the input beside the trigger.',
+		notes: {
+			try: 'Type "an", move with the arrow keys and press Enter.',
+			expect:
+				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'combobox-next/multiple': {
+		description: 'A multiple combobox: picks toggle and keep the list open.',
+		notes: {
+			try: 'Pick two fruits, then press Backspace in the empty input.',
+			expect: 'Each pick marks its item selected and keeps the list open. Backspace drops the last picked fruit.',
+		},
+		args: [],
+	},
+	'command-next/bound-search': {
+		description: 'The search set from outside: only the items that match "S" show.',
+		notes: {
+			try: 'Look at the list before typing.',
+			expect: 'The input reads S, and only Search Emoji and Settings show.',
+		},
+		args: [{ key: 'search', value: "'S'" }],
+	},
+	'command-next/default': {
+		description: 'The shadcn command menu: a search input over grouped items, one of them disabled.',
+		notes: {
+			try: 'Type "ca", press ArrowDown, then Enter. Press Home and End.',
+			expect:
+				'Typing filters and highlights the first match. ArrowDown skips the disabled Search Emoji. Home and End move the caret, not the highlight.',
+		},
+		args: [{ key: 'search', value: "''" }],
+	},
 	'composite-next/default': {
 		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
 		notes: {
@@ -518,6 +683,51 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press Open dialog, then Open nested dialog, then press Escape or the backdrop.',
 			expect:
 				'The nested dialog opens on top and the first goes out of reach. Escape and the backdrop close one dialog at a time, the top one first.',
+		},
+		args: [],
+	},
+	'drawer-next/default': {
+		description: 'A drawer that slides up from the bottom edge, with a title, a description and a footer.',
+		notes: {
+			try: 'Press Open drawer. Drag the handle at its top down a little and let go, then drag it down past the middle of the drawer and let go. On a touch screen, swipe anywhere on the drawer.',
+			expect:
+				'It slides up against the bottom edge over a backdrop. A short drag springs back. A drag past the middle, or a quick flick down, slides it away and focus returns to Open drawer. Escape, the backdrop and Cancel close it too.',
+		},
+		args: [],
+	},
+	'drawer-next/directions': {
+		description: 'One drawer per edge of the page; each is swiped away toward its edge.',
+		notes: {
+			try: 'Press down, up, left and right in turn; drag each drawer by its handle toward its edge, or close it with Escape.',
+			expect:
+				'Each drawer slides in from the edge its swipe direction points at: down from the bottom, up from the top, left and right from the sides. Top and bottom are as wide as the page, left and right as tall as the page.',
+		},
+		args: [],
+	},
+	'drawer-next/snap-points': {
+		description: 'A drawer that rests at two heights: a peek of 240 pixels and its full height.',
+		notes: {
+			try: 'Press Open, drag the handle up, then down again, then down once more.',
+			expect:
+				'It opens showing 240 pixels. Dragging up settles it at its full height, dragging down settles it back at 240 pixels, and dragging down from there closes it.',
+		},
+		args: [],
+	},
+	'drawer-next/swipe-area': {
+		description: 'An area along the bottom edge that opens the drawer when swiped up.',
+		notes: {
+			try: 'Press on the shaded strip at the bottom of the page and drag up past the middle of the drawer, then let go. Drag up only a little and let go. Press outside the open drawer.',
+			expect:
+				'The drawer follows the drag up from the bottom edge. Past the middle, or with a quick flick, it stays open and the release does not close it; a short drag slides it back down. A press outside closes it.',
+		},
+		args: [],
+	},
+	'drawer-next/virtual-keyboard': {
+		description: 'A form drawer that keeps the focused field above the software keyboard on phones.',
+		notes: {
+			try: 'On a phone, press Open delivery details and tap Postal code, then Instructions, then Delivery note. Scroll the form while the keyboard is open.',
+			expect:
+				'Each tapped field opens the keyboard on the first tap and settles in the middle of the visible part of the form, above the keyboard. The note field at the bottom stays above the keyboard. Scrolling by hand is not pulled back.',
 		},
 		args: [],
 	},
@@ -758,6 +968,42 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Focus a trigger, move with ArrowDown and ArrowUp, then open a menu with ArrowRight.',
 			expect: 'The bar moves vertically and its menus open to the right.',
+		},
+		args: [],
+	},
+	'message-scroller-next/auto-scroll': {
+		description: null,
+		notes: {
+			try: 'Watch the transcript open, then scroll up a little and back down to the bottom.',
+			expect:
+				'It opens pinned to the last reply. Scrolling up stops following and shows the button; scrolling back to the bottom follows again.',
+		},
+		args: [],
+	},
+	'message-scroller-next/default': {
+		description: null,
+		notes: {
+			try: 'Look at the four turns, then try to scroll the transcript with the wheel.',
+			expect:
+				'The transcript opens at the end. Once you scroll up the button appears; clicking it scrolls smoothly back to the last message and the button fades out.',
+		},
+		args: [],
+	},
+	'message-scroller-next/opening-start': {
+		description: null,
+		notes: {
+			try: 'Look at where the transcript opens, then scroll down to the end.',
+			expect:
+				'It opens at the first message, not the last. The button appears because newer messages are below and disappears once you reach the end.',
+		},
+		args: [],
+	},
+	'message-scroller-next/scroll-anchors': {
+		description: null,
+		notes: {
+			try: 'Scroll through the turns; tab into the transcript and use the arrow keys.',
+			expect:
+				'The transcript opens at the end, keeps focus with the keyboard and scrolls with the arrow keys; the button shows while you are away from the end.',
 		},
 		args: [],
 	},
@@ -1305,6 +1551,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'scroll-area-next/default': {
+		description: 'A vertical list of tags taller than its box.',
+		notes: {
+			try: 'Scroll the list with the wheel, drag the thumb, click the track above and below the thumb, then tab into the list and scroll it with the arrow keys.',
+			expect:
+				'The thumb follows the scroll position and is as tall as the visible part of the list. Clicking the track jumps there. The list takes focus with a ring and scrolls with the keyboard.',
+		},
+		args: [],
+	},
+	'scroll-area-next/horizontal': {
+		description: 'A row of cards wider than its box, with a horizontal scrollbar projected next to the vertical one.',
+		notes: {
+			try: 'Scroll the row sideways with a trackpad or shift and the wheel, and drag the horizontal thumb.',
+			expect:
+				'Only the horizontal scrollbar shows, because the row does not overflow vertically. The thumb moves with the row and dragging it scrolls the row.',
+		},
+		args: [],
+	},
 	'scroll-area/default': {
 		description: null,
 		notes: null,
@@ -1320,6 +1584,69 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'orientation', value: "'auto'" },
 			{ key: 'visibility', value: "'native'" },
 		],
+	},
+	'select-next/anchored': {
+		description: 'A list that opens below the trigger instead of over it.',
+		notes: {
+			try: 'Press the trigger, choose Banana, then press the trigger again.',
+			expect:
+				'The list opens below the trigger both times and never covers it. Banana is highlighted when the list opens again.',
+		},
+		args: [],
+	},
+	'select-next/default': {
+		description:
+			'A trigger that shows the chosen value and opens a list of options over it, with the chosen option on the value.',
+		notes: {
+			try: 'Press the trigger, move with the arrow keys, Home, End and typing, then press Enter. Open it again and press Escape.',
+			expect:
+				'The list opens over the trigger, as wide as the trigger, with the chosen option (the first one while nothing is chosen) on the value. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
+		},
+		args: [],
+	},
+	'select-next/disabled-item': {
+		description: 'An option that cannot be chosen.',
+		notes: {
+			try: 'Open the list, click Banana, then move over it with the arrow keys and press Enter on it.',
+			expect: 'Banana is dimmed. A click or Enter on it changes nothing and the list stays open.',
+		},
+		args: [],
+	},
+	'select-next/groups': {
+		description: 'Two groups, each named by its label, with a separator between them.',
+		notes: {
+			try: 'Open the list and move through it with the arrow keys.',
+			expect:
+				'The labels and the separator are skipped: only options are highlighted. A screen reader announces each group by its label.',
+		},
+		args: [],
+	},
+	'select-next/in-form': {
+		description: 'A required select in a reactive form.',
+		notes: {
+			try: 'Press Submit, choose a fruit, press Submit again, then Reset.',
+			expect:
+				'The form is invalid until a fruit is chosen. The value below follows the choice, Submit reports it and Reset clears it back to the placeholder.',
+		},
+		args: [],
+	},
+	'select-next/multiple': {
+		description: 'Several options can be chosen; the list stays open.',
+		notes: {
+			try: 'Open the list, click Apple and Grapes, click Apple again, then press Escape.',
+			expect:
+				'Each click toggles the option and its tick; the list stays open. The trigger lists the chosen labels, or the placeholder when none is chosen.',
+		},
+		args: [],
+	},
+	'select-next/scrollable': {
+		description: 'A list longer than its popup, with an arrow at each end that scrolls while the pointer rests on it.',
+		notes: {
+			try: 'Open the list, rest the pointer on the arrow at the bottom, then on the one at the top. Press End and Home.',
+			expect:
+				'The bottom arrow shows while there is more below and scrolls the list while hovered; the top arrow appears once the list has scrolled. End and Home jump to the last and first option.',
+		},
+		args: [],
 	},
 	'select/custom-placeholder': {
 		description: null,
@@ -1578,6 +1905,38 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'sheet/default': { description: null, notes: null, args: [{ key: 'side', value: "'left'" }] },
+	'slider-next/default': {
+		description: 'One thumb, labelled by a heading.',
+		notes: {
+			try: 'Press the track, drag the thumb, or Tab to it and use the arrow keys, Page Up, Page Down, Home and End.',
+			expect: 'The thumb follows the pointer and the keys, in steps of 1, between 0 and 100.',
+		},
+		args: [],
+	},
+	'slider-next/disabled': {
+		description: 'A disabled slider.',
+		notes: {
+			try: 'Try to press, drag or Tab to the slider.',
+			expect: 'Nothing moves and the thumb cannot be focused.',
+		},
+		args: [],
+	},
+	'slider-next/range': {
+		description: 'Two thumbs; the indicator fills the range between them.',
+		notes: {
+			try: 'Drag either thumb, or Tab between them and use the arrow keys.',
+			expect: 'Each thumb announces its value as the start or the end of the range. A thumb pushes the other one.',
+		},
+		args: [],
+	},
+	'slider-next/vertical': {
+		description: 'A vertical slider.',
+		notes: {
+			try: 'Drag the thumb up and down, or use the up and down arrow keys.',
+			expect: 'Up raises the value; the indicator fills from the bottom.',
+		},
+		args: [],
+	},
 	'slider/default': {
 		description: null,
 		notes: null,
@@ -2036,6 +2395,53 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Focus the message field, Tab away, then press Validate.',
 			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
+	'toast-next/countdown-bar': {
+		description:
+			"A countdown bar built from the toast's `--toast-duration` and `data-paused`: the bar shrinks over the toast's timeout and stops while the timers pause.",
+		notes: {
+			try: 'Press "Show toast", then hover the toast and move the pointer away again.',
+			expect:
+				'A bar under the text shrinks from full width to nothing over 5 seconds, then the toast closes. While the pointer is over the toasts the bar stops and the toast has data-paused; it continues when the pointer leaves.',
+		},
+		args: [],
+	},
+	'toast-next/default': {
+		description:
+			'A toast added from a button: it stacks, expands on hover or focus, and closes on its own after 5 seconds.',
+		notes: {
+			try: 'Press "Show toast" a few times. Hover the stack, press F6, swipe a toast down or right, or press its close button.',
+			expect:
+				'Toasts stack at the bottom right with the newest in front. Hovering or focusing expands the stack and pauses the timers. A swipe past 40px or the close button removes a toast; otherwise each closes after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/not-dismissible-by-swipe': {
+		description:
+			'A toast that a swipe does not close. There is no `dismissible` option: an empty `[swipeDirection]="[]"` on the toast root turns swiping off, as in Base UI. The close button and the timeout still close it.',
+		notes: {
+			try: 'Press "Show toast", then drag the toast down or right.',
+			expect:
+				'The toast does not move and stays open after the drag. It closes with its close button or after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/top-center': {
+		description:
+			'A viewport placed at the top center. There are no placement options: the viewport is an element of the template, so its own classes or CSS place it, and every toast of the provider shows there.',
+		notes: {
+			try: 'Press "Show toast".',
+			expect: 'The toast appears centered at the top of the page instead of the bottom right.',
+		},
+		args: [],
+	},
+	'toast-next/with-action': {
+		description: 'A toast that stays until it is closed, with an action button.',
+		notes: {
+			try: 'Press "Show toast", then press "Undo" or the close button.',
+			expect: 'The toast stays open until it is closed. "Undo" is a button inside the toast.',
 		},
 		args: [],
 	},
