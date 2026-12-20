@@ -39,6 +39,8 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | - | -',
 		'key-pressed/end': 'same | - | -',
 		'key-pressed/character': 'same | - | -',

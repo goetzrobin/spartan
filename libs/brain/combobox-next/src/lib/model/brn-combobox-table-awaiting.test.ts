@@ -41,6 +41,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',

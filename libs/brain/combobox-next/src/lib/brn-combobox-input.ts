@@ -119,11 +119,12 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(result, event);
 	}
 
-	protected onCompositionEnd(event: CompositionEvent): void {
+	protected onCompositionEnd(event: Event): void {
 		this._requested(this._store.send({ type: 'composition-ended', value: this._element.value, cause: event }), event);
 	}
 
-	protected onKeyDown(event: KeyboardEvent): void {
+	protected onKeyDown(event: Event): void {
+		if (!(event instanceof KeyboardEvent)) return;
 		const press = brnComboboxKeyPress(event, this._element);
 		const result = this._store.send({
 			type: 'key-pressed',
@@ -136,7 +137,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(result, event);
 	}
 
-	protected onClick(event: MouseEvent): void {
+	protected onClick(event: Event): void {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 

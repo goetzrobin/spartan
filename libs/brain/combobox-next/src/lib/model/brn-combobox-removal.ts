@@ -93,6 +93,7 @@ export function brnComboboxBackspaced<Key, Value, Cause>(
 	);
 	const rendered = chips.kind === 'inside' ? chips.count : 0;
 	const removed = rendered > 0 ? rendered - 1 : state.value.values.length - 1;
+	if (removed >= state.value.values.length) return null;
 	const values = state.value.values.filter((_, index) => index !== removed);
 	return brnComboboxProposed(cleared, { kind: 'multiple', values }, { reason: 'none' }, cause, highlight);
 }

@@ -44,6 +44,8 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'key-pressed/escape':
 			'closed "" value=Banana [a b c d] pending=escape-key hidden-in-popup in-popup | stopped | input "" escape-key, propose null escape-key',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',

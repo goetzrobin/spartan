@@ -39,6 +39,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'key-pressed/space': 'closed "" value=null [a b c d] | - | -',
 		'key-pressed/escape': 'closed "" value=null [a b c d] | - | -',
 		'key-pressed/backspace': 'closed "" value=null [a b c d] | - | -',
+		'key-pressed/backspace-first-chip': 'closed "" value=null [a b c d] | - | -',
+		'key-pressed/backspace-stale-chips': 'closed "" value=null [a b c d] | - | -',
 		'key-pressed/home': 'closed "" value=null [a b c d] | consumed | caret start',
 		'key-pressed/end': 'closed "" value=null [a b c d] | consumed | caret end',
 		'key-pressed/character': 'closed "" value=null [a b c d] | - | -',
@@ -141,6 +143,9 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 			'closed "" value=[Banana Cherry] [a b c d] pending=escape-key user-query | stopped | input "" escape-key, propose [] escape-key',
 		'key-pressed/backspace':
 			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Banana] none',
+		'key-pressed/backspace-first-chip':
+			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Cherry] none',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',

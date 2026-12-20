@@ -52,6 +52,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace':
 			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Banana] none',
+		'key-pressed/backspace-first-chip':
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Cherry] none',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -172,6 +175,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',

@@ -14,7 +14,7 @@ export function brnComboboxInputAreaTarget(event: MouseEvent, area: HTMLElement,
 	return interactive === null || interactive === area || !area.contains(interactive);
 }
 
-export function brnComboboxInputAreaPressed(store: BrnComboboxStore, event: MouseEvent): BrnComboboxResult {
+export function brnComboboxSendInputAreaPress(store: BrnComboboxStore, event: MouseEvent): BrnComboboxResult {
 	const result = store.send({ type: 'input-area-pressed', cause: event });
 	if (result.preventDefault) event.preventDefault();
 	return result;

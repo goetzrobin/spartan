@@ -2,7 +2,7 @@ import { Directive, ElementRef, booleanAttribute, computed, inject, input } from
 import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { brnComboboxInputAreaPressed, brnComboboxInputAreaTarget } from './brn-combobox-input-press';
+import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxResult } from './model/brn-combobox-model';
@@ -22,7 +22,7 @@ export class BrnComboboxChips {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
-		const request = brnComboboxInputAreaPressed(this._store, event).request;
+		const request = brnComboboxSendInputAreaPress(this._store, event).request;
 		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
 	}
 }
