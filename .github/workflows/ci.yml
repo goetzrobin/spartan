@@ -252,8 +252,10 @@ jobs:
         run: |
           STATUS=0
           for PART in $((MACHINE * 2 - 1)) $((MACHINE * 2)); do
-            pnpm exec vitest run --config libs/brain/vite.config.mts --project browser --shard="$PART/6" \
-              --outputFile.junit="test-results/junit-$PART.xml" next/src/ || STATUS=1
+            pnpm exec vitest run --config libs/brain/vite.config.mts --project browser --shard="$PART/6" next/src/ || STATUS=1
+            if [ -f libs/brain/test-results/junit.xml ]; then
+              mv libs/brain/test-results/junit.xml "libs/brain/test-results/junit-$PART.xml"
+            fi
           done
           exit $STATUS
       - name: Show the failed brain tests
