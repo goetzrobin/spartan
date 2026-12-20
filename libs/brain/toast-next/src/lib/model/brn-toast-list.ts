@@ -110,6 +110,7 @@ export function brnToastAdded<Data>(
 		updateKey: 0,
 		timer: { kind: 'none' },
 		swipe: BRN_TOAST_SWIPE_IDLE,
+		closeFocus: 'unfocused',
 	};
 	const added: BrnToastDraft<Data> = {
 		live: { ...base.live, toasts: [entry, ...base.live.toasts] },

@@ -1,21 +1,9 @@
+import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
-import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+import type { BrnOutsidePlace, BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-const TOUCH_DRAG_DISMISS_PX = 10;
-
-export interface BrnPressStart {
-	readonly pointer: readonly Element[] | null;
-	readonly touch: BrnTouchStart | null;
-}
-
-export interface BrnTouchStart {
-	readonly x: number;
-	readonly y: number;
-	readonly path: readonly Element[];
-	readonly open: readonly BrnOverlayRegistration[];
-}
 
 export function brnPathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
@@ -48,10 +36,28 @@ export function brnOverlayContains(overlay: BrnOverlayRegistration, path: readon
 }
 
 export function brnClickPress(path: readonly Element[]): BrnOutsidePress {
-	return {
-		target: path[0] ?? null,
-		control: pressedControl(path),
-	};
+	return { target: path[0] ?? null, control: pressedControl(path), place: 'page' };
+}
+
+function topNode(target: Node, body: HTMLElement): Node | null {
+	for (let node: Node | null = target; node !== null;) {
+		const parent: Node | null = node instanceof ShadowRoot ? node.host : node.parentNode;
+		if (parent === body) return node;
+		node = parent;
+	}
+	return null;
+}
+
+export function brnOutsidePlace(
+	target: EventTarget | null,
+	present: readonly Node[] | null,
+	backdrops: readonly (Element | null)[],
+): BrnOutsidePlace {
+	const body = target instanceof Node ? target.ownerDocument?.body : undefined;
+	if (!(target instanceof Node) || present === null || body === undefined) return 'page';
+	const top = topNode(target, body);
+	if (top === null || present.includes(top)) return 'page';
+	return backdrops.some((backdrop) => backdrop !== null && top.contains(backdrop)) ? 'page' : 'added';
 }
 
 export interface BrnClickedPlace {
@@ -76,24 +82,38 @@ export function brnClickedOutside(
 	});
 }
 
-export function brnTouchStart(event: TouchEvent, open: readonly BrnOverlayRegistration[]): BrnTouchStart | null {
+export function brnTouchStart(event: TouchEvent): { fingers: number; x: number; y: number; path: Element[] } {
 	const [touch] = Array.from(event.touches);
-	return event.touches.length === 1 && touch !== undefined
-		? { x: touch.clientX, y: touch.clientY, path: brnPathElements(event), open }
-		: null;
-}
-
-export function brnTouchDragged(start: BrnTouchStart, touch: Touch): boolean {
-	return Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > TOUCH_DRAG_DISMISS_PX;
+	return {
+		fingers: event.touches.length,
+		x: touch?.clientX ?? 0,
+		y: touch?.clientY ?? 0,
+		path: brnPathElements(event),
+	};
 }
 
 export function brnDraggedOutside(
 	overlays: readonly BrnOverlayRegistration[],
-	start: BrnTouchStart,
+	start: BrnOverlayTouchDrag<Element, BrnOverlayRegistration>,
 ): BrnOverlayRegistration[] {
 	return overlays.filter((overlay, index) => {
 		if (!start.open.includes(overlay) || (overlay.backdrop?.() ?? null) !== null) return false;
 		const family = overlays.slice(index);
 		return !family.some((member) => brnOverlayContains(member, start.path));
 	});
+}
+
+export function brnPressedInside(
+	overlays: readonly BrnOverlayRegistration[],
+	path: readonly Element[],
+): BrnOverlayRegistration[] {
+	const [target] = path;
+	return overlays.filter((overlay) => target !== undefined && overlay.popup?.()?.contains(target) === true);
+}
+
+export function brnReleasedWithin(
+	overlays: readonly BrnOverlayRegistration[],
+	path: readonly Element[],
+): BrnOverlayRegistration[] {
+	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
 }

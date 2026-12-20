@@ -1,12 +1,10 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import {
-	type BrnMenuGraceStep,
 	type BrnMenuRest,
 	brnMenuGraceEnded,
 	brnMenuGraceIdled,
 	brnMenuGraceLeftItem,
 	brnMenuGraceLeftPopup,
-	brnMenuGracePointer,
 	brnMenuGraceRested,
 	brnMenuGraceStarted,
 	brnMenuGraceStopped,
@@ -14,7 +12,7 @@ import {
 	brnMenuGraceSurfaceMoved,
 } from './brn-menu-grace';
 import {
-	BRN_MENU_NOT_BLOCKED,
+	BRN_MENU_FREE,
 	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
@@ -26,11 +24,12 @@ import {
 	type BrnMenuStep,
 	brnMenuBrowsing,
 } from './brn-menu-model';
+import { brnMenuEntered, brnMenuMoved, brnMenuPointed, brnMenuGraced as graced } from './brn-menu-motion';
 import { type BrnMenuMove, brnMenuEntryIndex, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
 import { BRN_TYPEAHEAD_IDLE, brnTypeahead } from './brn-menu-typeahead';
 
 function stepOf<Item>(state: BrnMenuState<Item>, commands: readonly BrnMenuCommand<Item>[] = []): BrnMenuStep<Item> {
-	return { state, commands, result: BRN_MENU_NOT_BLOCKED };
+	return { state, commands, result: BRN_MENU_FREE };
 }
 
 function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null): number {
@@ -187,15 +186,6 @@ function typed<Item>(
 	return stepOf({ ...state, typeahead: step.state }, focusAt(event.entries, step.match));
 }
 
-function graced<Item>(
-	state: BrnMenuLive<Item>,
-	step: (grace: BrnMenuGrace<Item>) => BrnMenuGraceStep<Item>,
-): BrnMenuStep<Item> {
-	if (state.kind !== 'browsing') return stepOf(state);
-	const next = step(state.grace);
-	return { state: { ...state, grace: next.grace }, commands: next.commands, result: { blocked: next.blocked } };
-}
-
 function leftItem<Item>(
 	state: BrnMenuLive<Item>,
 	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-left-item' }>,
@@ -254,17 +244,20 @@ function stepped<Item>(
 		case 'trigger-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceStarted(grace, event, context.graceIdleMs));
 		}
-		case 'pointer-entered':
+		case 'pointer-entered': {
+			return brnMenuEntered(state, event, brnMenuPointed(state, event, context));
+		}
 		case 'pointer-moved': {
-			return graced(state, (grace) => brnMenuGracePointer(grace, event.point, event.item, context.graceRestMs));
+			return brnMenuMoved(state, brnMenuPointed(state, event, context), event.item);
 		}
 		case 'popup-pointer-moved': {
-			return graced(state, (grace) =>
+			const step = graced(state, (grace) =>
 				brnMenuGraceSurfaceMoved(grace, event.point, event.rows, {
 					idleMs: context.graceIdleMs,
 					rowReach: context.graceRowReach,
 				}),
 			);
+			return brnMenuMoved(state, step, null);
 		}
 		case 'popup-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceLeftPopup(grace, context.graceIdleMs));

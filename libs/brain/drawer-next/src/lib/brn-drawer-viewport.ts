@@ -1,4 +1,5 @@
-import { Directive, ElementRef, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core';
 import { BrnDialogViewport } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
 import {
@@ -10,6 +11,8 @@ import {
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
 } from './brn-drawer-dom';
+import { BRN_DRAWER_KEYBOARD_OBSERVED, injectBrnDrawerOwnKeyboard } from './brn-drawer-keyboard-part';
+import { brnDrawerKeyboardTap } from './brn-drawer-keyboard-tap';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeCloseAnswer } from './model/brn-drawer-model';
 
@@ -34,6 +37,7 @@ export class BrnDrawerSwipeEvents {
 	private readonly _drawer = injectBrnDrawerRoot('Viewport');
 	private readonly _popover = inject(BrnPopover);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _keyboard = injectBrnDrawerOwnKeyboard(this._drawer);
 
 	protected _pointerDown(event: PointerEvent): void {
 		const popup = this._popover.parts.content();
@@ -49,7 +53,7 @@ export class BrnDrawerSwipeEvents {
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		if (event.buttons !== 0 && event.buttons % 2 === 0) {
+		if (event.buttons !== 0 && !brnPrimaryButtonHeld(event.buttons)) {
 			this._drawer.send({ type: 'swipe-moved-other-button', source: brnDrawerPointerSource(event) });
 			return;
 		}
@@ -77,6 +81,12 @@ export class BrnDrawerSwipeEvents {
 	protected _touchStart(event: TouchEvent): void {
 		const popup = this._popover.parts.content();
 		const touch = event.touches[0];
+		if (touch !== undefined && event.touches.length === 1)
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({
+				type: 'touch-started',
+				x: brnPx(touch.clientX),
+				y: brnPx(touch.clientY),
+			});
 		if (popup === null || touch === undefined || event.touches.length > 1) return;
 		this._drawer.sendTouch({
 			type: 'touch-started',
@@ -87,6 +97,14 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _touchEnd(event: TouchEvent): void {
+		if (
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({
+				type: 'touch-ended',
+				tap: brnDrawerKeyboardTap(event, this._element),
+			}) === true
+		) {
+			event.preventDefault();
+		}
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
 		this._drawer.sendTouch({
@@ -97,6 +115,7 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _touchCancel(event: TouchEvent): void {
+		this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'touch-cancelled' });
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
 		this._drawer.sendTouch({ type: 'touch-cancelled', source: brnDrawerTouchSource(touch) });
@@ -110,4 +129,12 @@ export class BrnDrawerSwipeEvents {
 })
 export class BrnDrawerViewport {
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _keyboard = injectBrnDrawerOwnKeyboard(injectBrnDrawerRoot('Viewport'));
+
+	constructor() {
+		this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'viewport-attached', root: this.element });
+		inject(DestroyRef).onDestroy(() => {
+			this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'viewport-detached' });
+		});
+	}
 }

@@ -64,6 +64,13 @@ export type {
 } from './lib/model/brn-popover-model';
 export type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './lib/positioning/brn-float';
+export {
+	brnFollowFloat,
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+} from './lib/positioning/brn-float-follow';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
@@ -132,7 +139,12 @@ export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover
 export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnDecisionAwaitsOpenInput, brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
-export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
+export {
+	brnPopoverHoverOpenedBy,
+	brnPopoverInstant,
+	brnPopoverPresent,
+	type BrnPopoverInstant,
+} from './lib/model/brn-popover-derived';
 export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {
 	toBrnTriggerId,

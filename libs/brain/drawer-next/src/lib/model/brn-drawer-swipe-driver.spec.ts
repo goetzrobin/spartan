@@ -58,8 +58,14 @@ const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
 		input: 'mouse',
 		direction: 'up',
 		pointer: at(300, 0),
+		scroller: { kind: 'not-observed' },
 	},
-	{ type: 'area-moved', source: mouse, pointer: at(250, 16) },
+	{
+		type: 'area-moved',
+		source: mouse,
+		pointer: at(250, 16),
+		scrollEdge: { kind: 'not-observed' },
+	},
 ];
 
 const areaSwiping = areaEvents.reduce<BrnDrawerSwipeAreaState>(
@@ -81,8 +87,8 @@ describe('BrnDrawer swipe driver', () => {
 		expect(brnDrawerDriverSwiping(driver)).toBe(true);
 		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
 		expect(brnDrawerDriverMovement(driver, popupSwiping, context)).toEqual({ x: brnPx(0), y: brnPx(50) });
-		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context)).toBe(0.25);
-		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context)).toBe(0.25);
+		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context, true)).toBe(0.25);
+		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context, true)).toBe(0.25);
 	});
 
 	it('names the swipe area once its swipe moves the open popup, ahead of the popup', () => {
@@ -91,8 +97,8 @@ describe('BrnDrawer swipe driver', () => {
 		expect(brnDrawerDriverSwiping(driver)).toBe(true);
 		expect(brnDrawerDriverHoldsTransition(driver)).toBe(true);
 		expect(brnDrawerDriverMovement(driver, popupSwiping, context)).toEqual({ x: brnPx(0), y: brnPx(150) });
-		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context)).toBe(0.25);
-		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context)).toBe(0.75);
+		expect(brnDrawerDriverOpenProgress(driver, popupSwiping, context, true)).toBe(0.25);
+		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context, true)).toBe(0.75);
 	});
 
 	it('names no driver for a swipe-area swipe while the drawer is still closed', () => {

@@ -118,4 +118,61 @@ describe('BrnToast timer, after the ng-primitives toast timer', () => {
 		harness.advance(500);
 		expect(harness.ending('a')).toBe(true);
 	});
+
+	it('should stop and reset timer [ngtoast-90]', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(3000) });
+		harness.advance(2000);
+		harness.pause();
+		harness.advance(5000);
+		expect(harness.ending('a')).toBe(false);
+		harness.update('a', { timeout: brnMs(3000) });
+		harness.resume();
+		harness.advance(2999);
+		expect(harness.ending('a')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('a')).toBe(true);
+	});
+
+	it('should not start if already running [ngtoast-91]', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(3000), onClose: () => undefined });
+		harness.advance(1000);
+		harness.resume();
+		harness.advance(2000);
+		expect(harness.ending('a')).toBe(true);
+		expect(harness.notified()).toEqual(['a']);
+	});
+
+	it('should not call callback after stop when persistent [ngtoast-98]', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(0), onClose: () => undefined });
+		harness.pause();
+		harness.advance(10_000);
+		expect(harness.ending('a')).toBe(false);
+		expect(harness.notified()).toEqual([]);
+	});
+
+	it('should not pause if not running [ngtoast-92]', () => {
+		const harness = toastHarness();
+		harness.pause();
+		harness.add('a', { timeout: brnMs(3000), onClose: () => undefined });
+		harness.advance(1000);
+		expect(harness.ending('a')).toBe(false);
+		harness.resume();
+		harness.advance(2999);
+		expect(harness.ending('a')).toBe(false);
+		harness.advance(1);
+		expect(harness.ending('a')).toBe(true);
+		expect(harness.notified()).toEqual(['a']);
+	});
+
+	it('reports the time remaining [ngtoast-85]', () => {
+		const harness = toastHarness();
+		harness.add('a', { timeout: brnMs(3000) });
+		const before = remaining(harness, 'a');
+		harness.advance(50);
+		expect(remaining(harness, 'a')).toBeLessThan(before);
+		expect(remaining(harness, 'a')).toBe(2950);
+	});
 });

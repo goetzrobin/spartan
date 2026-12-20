@@ -2,8 +2,8 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/progress`, commit c89b313. Ids `prg-<n>`.
-- Base UI `packages/react/src/meter`, commit c89b313. Ids `mtr-<n>`.
+- Base UI `packages/react/src/progress`, commit 37df60d (v1.10.0). Ids `prg-<n>`.
+- Base UI `packages/react/src/meter`, commit 37df60d (v1.10.0). Ids `mtr-<n>`.
 - ng-primitives `packages/ng-primitives/progress`, commit 9c4c57d. Ids `ngprg-<n>`.
 - ng-primitives `packages/ng-primitives/meter`, commit 9c4c57d. Ids `ngmtr-<n>`.
 - Our own Angular traces. Ids `ng-prg-<n>`.

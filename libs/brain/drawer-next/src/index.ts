@@ -1,4 +1,5 @@
 import { BrnDrawer } from './lib/brn-drawer';
+import { BrnDrawerVirtualKeyboardProvider } from './lib/brn-drawer-keyboard-part';
 import {
 	BrnDrawerBackdrop,
 	BrnDrawerClose,
@@ -20,6 +21,8 @@ export {
 export type { BrnPopoverChangeDetails as BrnDrawerChangeDetails } from '@spartan-ng/brain/popover-next';
 export { BrnDrawer } from './lib/brn-drawer';
 export { BRN_DRAWER_CONTENT_ATTRIBUTE, BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE } from './lib/brn-drawer-dom';
+export { BrnDrawerVirtualKeyboardProvider } from './lib/brn-drawer-keyboard-part';
+export { BRN_DRAWER_KEYBOARD_INSET } from './lib/brn-drawer-keyboard-runner';
 export {
 	BrnDrawerBackdrop,
 	BrnDrawerClose,
@@ -49,10 +52,15 @@ export { BrnDrawerSwipeEvents, BrnDrawerViewport } from './lib/brn-drawer-viewpo
 export * from './lib/model/brn-drawer-decision';
 export * from './lib/model/brn-drawer-derived';
 export * from './lib/model/brn-drawer-gesture';
+export * from './lib/model/brn-drawer-keyboard';
+export * from './lib/model/brn-drawer-keyboard-align';
+export * from './lib/model/brn-drawer-keyboard-model';
+export * from './lib/model/brn-drawer-keyboard-viewport';
 export * from './lib/model/brn-drawer-model';
 export * from './lib/model/brn-drawer-nesting';
 export * from './lib/model/brn-drawer-program';
 export * from './lib/model/brn-drawer-provider';
+export * from './lib/model/brn-drawer-registry';
 export * from './lib/model/brn-drawer-release';
 export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';
@@ -74,4 +82,5 @@ export const BrnDrawerImports = [
 	BrnDrawerIndent,
 	BrnDrawerIndentBackground,
 	BrnDrawerSwipeArea,
+	BrnDrawerVirtualKeyboardProvider,
 ] as const;

@@ -66,13 +66,13 @@ describe('grace start', () => {
 describe('grace inside', () => {
 	it('blocks the pointer and starts the rest timer for the item under it', () => {
 		const step = send(after(...browsing, started), inside);
-		expect(step.result).toEqual({ blocked: true });
+		expect(step.result).toEqual({ pointer: 'blocked' });
 		expect(step.commands).toEqual([idleCancel, { type: 'start-timer', timer: 'grace-rest', ms: REST, item: 'a' }]);
 	});
 
 	it('restarts the rest timer on every move inside, for the new item', () => {
 		const step = send(after(...browsing, started, inside), { type: 'pointer-moved', point: INSIDE, item: null });
-		expect(step.result).toEqual({ blocked: true });
+		expect(step.result).toEqual({ pointer: 'blocked' });
 		expect(step.commands).toEqual([
 			{ type: 'cancel-timer', timer: 'grace-rest' },
 			{ type: 'start-timer', timer: 'grace-rest', ms: REST, item: null },
@@ -91,7 +91,7 @@ describe('grace inside', () => {
 describe('grace outside', () => {
 	it('ends the grace and lets the pointer through', () => {
 		const step = send(after(...browsing, started), { type: 'pointer-moved', point: OUTSIDE, item: 'a' });
-		expect(step.result).toEqual({ blocked: false });
+		expect(step.result).toEqual({ pointer: 'free' });
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -101,7 +101,7 @@ describe('grace outside', () => {
 	});
 
 	it('lets every move through when no grace is armed', () => {
-		expect(send(after(...browsing), inside).result).toEqual({ blocked: false });
+		expect(send(after(...browsing), inside).result).toEqual({ pointer: 'free' });
 	});
 
 	it('ends on popup-unmounted and cancels a pending rest', () => {
@@ -117,8 +117,13 @@ describe('grace outside', () => {
 	});
 
 	it('blocks a pointer that enters an item inside the polygon and starts the rest for it', () => {
-		const step = send(after(...browsing, started), { type: 'pointer-entered', point: INSIDE, item: 'a' });
-		expect(step.result).toEqual({ blocked: true });
+		const step = send(after(...browsing, started), {
+			type: 'pointer-entered',
+			point: INSIDE,
+			item: 'a',
+			hover: 'immediate',
+		});
+		expect(step.result).toEqual({ pointer: 'blocked' });
 		expect(step.commands).toEqual([idleCancel, { type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'a' }]);
 	});
 });
@@ -140,7 +145,7 @@ describe('grace rest', () => {
 		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
 		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
 		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b' });
-		expect(next.result).toEqual({ blocked: true });
+		expect(next.result).toEqual({ pointer: 'blocked' });
 		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
 	});
 
@@ -223,7 +228,7 @@ describe('grace on the popup surface, off its items', () => {
 	it('restarts the idle wait while the pointer is inside the polygon and clear of every row', () => {
 		const step = send(after(...browsing, started), moved(INSIDE));
 		expect(step.commands).toEqual([idleCancel, idleStart]);
-		expect(step.result).toEqual({ blocked: false });
+		expect(step.result).toEqual({ pointer: 'free' });
 	});
 
 	it('holds the polygon without a timer while the pointer is beside a row', () => {

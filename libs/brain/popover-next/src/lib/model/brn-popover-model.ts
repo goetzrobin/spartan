@@ -102,11 +102,14 @@ export type BrnPopoverChangeReason =
 	| 'none'
 	| 'scroll'
 	| 'cancel-open'
-	| 'item-press';
+	| 'item-press'
+	| 'list-navigation';
 
 export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
 export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
+
+export type BrnClosePressReason = Extract<BrnPopoverChangeReason, 'close-press' | 'list-navigation'>;
 
 export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-open'>;
 
@@ -188,6 +191,8 @@ export interface BrnCloseRequest {
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
 
+export type BrnOutsideTarget = 'page' | 'added';
+
 export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
 	| { type: 'area-press'; input: BrnPressInput }
@@ -195,9 +200,9 @@ export type BrnPopoverEvent =
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
-	| { type: 'outside-press'; pressed: BrnPressedControl }
+	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
-	| { type: 'close-press' }
+	| { type: 'close-press'; reason: BrnClosePressReason }
 	| { type: 'swipe-dismiss' }
 	| { type: 'swipe-open'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'focus-out' }
@@ -267,7 +272,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
-			| 'behavior-keep-changed';
+			| 'behavior-keep-changed'
+			| 'press-released-outside';
 	}
 >;
 

@@ -113,7 +113,7 @@ A family (`describe.for`, `it.each`) is one line.
 34. `menu-34` **keeps the root menu open when a submenu opens and the trigger `render` element has a custom id** (browser; covered)
     brn-menu-root-a-nested.spec.ts: "keeps the root menu open when a submenu opens and the trigger `render` element has a custom id".
 35. `menu-35` **closes submenus when focus is lost by shift-tabbing from a nested menu** (browser; covered)
-    submenu: "closes every level on Shift+Tab from a submenu and focuses the root trigger".
+    submenu: "closes only the submenu on Shift+Tab from it and focuses the submenu trigger".
 36. `menu-36` **closes the entire tree when clicking outside the deepest submenu** (browser; covered)
     submenu: "closes every level on a press outside the deepest submenu".
 37. `menu-37` **calls onOpenChange with false exactly once per menu when a submenu item is clicked** (browser; covered)
@@ -223,7 +223,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-hover.spec.ts: "should not close when submenu is hovered after root menu is hovered".
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
     submenu: "closes a third level on a sibling hover and keeps the second level open".
-74. `menu-790` **does not focus the trigger when it closes because the pointer left** (browser; gap)
+74. `menu-790` **does not focus the trigger when it closes because the pointer left** (browser; covered)
+    brn-menu-root-a-hover.spec.ts: "does not focus the trigger when it closes because the pointer left".
     New upstream in v1.10.0 (#6488, from FloatingFocusManager's hover tests). A hover-opened menu that closes because the pointer left does not move focus to its trigger.
 
 ### contained and detached triggers › prop: openOnHover › modal behavior
@@ -374,7 +375,7 @@ A family (`describe.for`, `it.each`) is one line.
 120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; covered)
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
 121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
-     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has no such flag (`brnPointerMoved` runs on each pointer event). What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
+     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has the same fact as model state: the pointer motion of a browsing menu (`BrnMenuPointerMotion`: unmoved, entry-deferred, moved), which starts unmoved each time the menu starts browsing, so it is reset by the next open rather than read after unmount. What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
      Missing: no menu test for this yet.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
@@ -1263,9 +1264,10 @@ A family (`describe.for`, `it.each`) is one line.
     popup: 'is "click" when the menu is opened with an arrow key'.
 14. `menu-443` **is "click" when a submenu is opened with an arrow key** (browser; covered)
     popup: 'is "click" when a submenu is opened with an arrow key'.
-15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; missing feature)
-    The menu content has `data-instant` now, but ArrowLeft closes a submenu with `close-press`, which the
-    engine's press-popup rule maps to no instant. Needs an engine reason for an arrow-key close.
+15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; covered)
+    brn-menu-instant-close.spec.ts: "is "dismiss" when a submenu is closed with an arrow key".
+    ArrowLeft closes a submenu with a close-press of reason `list-navigation`, which the press-popup rule
+    maps to `dismiss`, as Base UI's getPressPopupInstantType does.
 
 ## MenuPopupEnterTransition.test.tsx
 
@@ -1464,7 +1466,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: disabled
 
-1. `menu-794` **reads its own root, not an enclosing Menu.Root** (browser; gap)
+1. `menu-794` **reads its own root, not an enclosing Menu.Root** (browser; covered)
+   brn-menu-handle-triggers.spec.ts: "reads its own root, not an enclosing BrnMenu".
    New upstream in v1.10.0 (#6465). A detached trigger of a menu nested in another menu reads the disabled state of its own root.
 
 ### nested menus › with $mode triggers
@@ -1529,8 +1532,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-submenu-trigger-press.spec.ts: "keeps a submenu that the pointer opened open when %s is pressed on its trigger".
 2. `menu-526` **closes a touch-opened submenu on a second tap** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "closes a submenu that a tap opened on a second tap and keeps its menu open".
-3. `menu-527` **keeps a submenu open on direct trigger focus but closes it on guard return** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-527` **keeps a submenu open on direct trigger focus but closes it on guard return** (browser; covered)
+   submenu: Base UI returns through its inside focus guard; this port returns with Shift+Tab, as spartan has no guards.
 4. `menu-528` **closes a submenu when its focus guard is in a shadow-root portal** (browser; gap)
    Missing: no menu test for this yet.
 5. `menu-529` **follows a submenu trigger id change** (browser; covered)
@@ -1546,7 +1549,8 @@ A family (`describe.for`, `it.each`) is one line.
 10. `menu-534` **uses the label prop for text navigation** (browser; covered)
     submenu: "uses the label input of a submenu trigger for text navigation".
 
-11. `menu-795` **does not open under a pointer resting over it after a keyboard open, until the pointer moves** (browser; gap)
+11. `menu-795` **does not open under a pointer resting over it after a keyboard open, until the pointer moves** (browser; covered)
+    brn-submenu-trigger-rest.spec.ts: "does not open under a pointer resting over it after a keyboard open, until the pointer moves".
     New upstream in v1.10.0 (#6488, from FloatingFocusManager). A submenu trigger under a resting pointer does not open the submenu after the parent was opened with the keyboard, until the pointer moves.
 
 ### prop: disabled
@@ -1588,8 +1592,11 @@ A family (`describe.for`, `it.each`) is one line.
 
 5. `menu-546` **removes the hover mouseup listener when unmounted before mouseup** (browser; gap)
    Missing: no menu test for this yet.
-6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; covered)
+   brn-menu-trigger-shadow-release.spec.ts: "a hover-opened menu in a shadow root $name".
+   The trigger that opened the menu by hover sends press-released-outside for a document mouseup outside
+   it and outside the menu tree (composedPath), which closes with cancel-open as Base UI does
+   (MenuTrigger.tsx:120-150 and 152-164 at v1.10.0: armed by the hover open, no press origin).
 
 ### keyboard navigation
 
@@ -1632,7 +1639,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-state.spec.ts: "has the button role inside a popover when it is not a native button".
 20. `menu-796` **allows a composed menubar trigger to prevent a press without losing its tab stop** (browser; gap)
     New upstream in v1.10.0 (#6550). A menubar trigger whose press is prevented keeps its roving tab stop.
-21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; gap)
+21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; covered)
+    brn-menu-trigger-toggle-group.spec.ts: "does not move toggle group focus with arrow keys pressed inside the menu".
     New upstream in v1.10.0 (#6070). A trigger inside a toggle group: arrow keys pressed in the open menu do not reach the group's roving focus.
 22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; gap)
     New upstream in v1.10.0 (#6070), the successor of `menu-433`. A trigger inside a toolbar: arrow keys in the open menu stay out of the toolbar's roving focus, other keys reach it.
@@ -1721,11 +1729,14 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### touch
 
-1. `menu-799` **opens on a tap on the trigger** (browser; gap)
+1. `menu-799` **opens on a tap on the trigger** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "opens on a tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `menu-800` **closes on another tap on the trigger** (browser; gap)
+1. `menu-800` **closes on another tap on the trigger** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "closes on another tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `menu-801` **covers the page with a backdrop when a tap opens it** (browser; gap)
+1. `menu-801` **covers the page with a backdrop when a tap opens it** (browser; covered)
+   brn-menu-popup-touch.spec.ts: "covers the page with a backdrop when a tap opens it".
    New upstream in v1.10.0 in popupConformanceTests; runs because the menu is modal.
 
 ## Shared suite: popupListConformanceTests
@@ -1959,7 +1970,8 @@ Called from MenuPositioner.test.tsx.
 10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
     As for the hover card: the engine has no such option.
 
-11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+    brn-menu-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it".
     New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: filterablePopupConformanceTests
@@ -2030,21 +2042,26 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 ### Escape key
 
-1. `menu-805` **prevents the default action of the Escape key that closes it** (browser; gap)
+1. `menu-805` **prevents the default action of the Escape key that closes it** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "prevents the default action of the Escape key that closes it".
    New for the menu in v1.10.0.
-2. `menu-806` **passes the Escape keydown to onOpenChange** (browser; gap)
+2. `menu-806` **passes the Escape keydown to onOpenChange** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "passes the Escape keydown to onOpenChange".
    New for the menu in v1.10.0.
-3. `menu-807` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+3. `menu-807` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "keeps the default action of an Escape key whose close is canceled".
    New for the menu in v1.10.0.
 
-4. `menu-808` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+4. `menu-808` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes only the later of the two on Escape, and the earlier on the next".
    New for the menu in v1.10.0.
 
 ### IME composition
 
 1. `menu-561` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition.
-2. `menu-809` **dismisses on an Escape after the composition ends** (browser; gap)
+2. `menu-809` **dismisses on an Escape after the composition ends** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends".
    New for the menu in v1.10.0.
 3. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; shared popover:conformance-2-3)
    Escape is the popover engine's: the menu content does not handle it, and the engine reads `isComposing` and keyCode 229.
@@ -2056,25 +2073,32 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 1. `menu-811` **stays open on an outside click** (browser; gap)
    New for the menu in v1.10.0. Upstream skips it for the menu (`outsidePressEvent === false`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-812` **closes on an outside click** (browser; gap)
+2. `menu-812` **closes on an outside click** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes on an outside click".
    New for the menu in v1.10.0.
-3. `menu-813` **stays open on a click inside the popup** (browser; gap)
+3. `menu-813` **stays open on a click inside the popup** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "stays open on a click inside the popup".
    New for the menu in v1.10.0.
-4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; gap)
+4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; covered)
+   brn-menu-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops".
    New for the menu in v1.10.0.
 5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
 6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the menu in v1.10.0.
-7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   brn-menu-dismiss-touch.spec.ts: "closes on a press on $name when rendered in a shadow root".
    New for the menu in v1.10.0.
 8. `menu-818` **registers its document touch listeners as passive** (browser; gap)
    New for the menu in v1.10.0.
-9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; gap)
+9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
+   brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
    New for the menu in v1.10.0.
-10. `menu-820` **stays open on a click on an element added to the page while open** (browser; gap)
+10. `menu-820` **stays open on a click on an element added to the page while open** (browser; covered)
+    brn-menu-dismiss-conformance.spec.ts: "stays open on a click on an element added to the page while open".
     New for the menu in v1.10.0.
-11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
+    brn-menu-dismiss-conformance.spec.ts: "$name on a press inside the $pressed of the two".
     New for the menu in v1.10.0.
 
 ### outside press › touch ownership in a shared portal container
@@ -2163,27 +2187,34 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 
 ### prop: finalFocus
 
-1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open".
    New for the menu in v1.10.0.
 2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
    New for the menu in v1.10.0.
-3. `menu-856` **focuses the trigger by default** (browser; gap)
+3. `menu-856` **focuses the trigger by default** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the trigger by default".
    New for the menu in v1.10.0.
-4. `menu-857` **focuses the element of a ref** (browser; gap)
+4. `menu-857` **focuses the element of a ref** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the element of a ref".
    New for the menu in v1.10.0.
-5. `menu-858` **focuses the right element when a function returns $name** (browser; gap)
+5. `menu-858` **focuses the right element when a function returns $name** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name".
    New for the menu in v1.10.0.
 6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
    New for the menu in v1.10.0.
-7. `menu-860` **does not move focus when a function returns $name** (browser; gap)
+7. `menu-860` **does not move focus when a function returns $name** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "does not move focus when a function returns $name".
    New for the menu in v1.10.0.
-8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; gap)
+8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; covered)
+   brn-menu-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the menu in v1.10.0.
 9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
    New for the menu in v1.10.0.
 10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; gap)
     New for the menu in v1.10.0.
-11. `menu-864` **does not move focus when `false`** (browser; gap)
+11. `menu-864` **does not move focus when `false`** (browser; covered)
+    brn-menu-final-focus-conformance.spec.ts: "does not move focus when `false`".
     New for the menu in v1.10.0.
 12. `menu-865` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New for the menu in v1.10.0.
@@ -2229,15 +2260,19 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### prop: container
 
-1. `menu-879` **renders the popup inside an element** (browser; gap)
+1. `menu-879` **renders the popup inside an element** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside an element".
    New for the menu in v1.10.0.
-2. `menu-880` **renders the popup inside the element of a ref** (browser; gap)
+2. `menu-880` **renders the popup inside the element of a ref** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name".
    New for the menu in v1.10.0.
-3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; gap)
+3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render".
    New for the menu in v1.10.0.
 4. `menu-882` **moves the popup when the container changes** (browser; gap)
    New for the menu in v1.10.0.
-5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass".
    New for the menu in v1.10.0.
 
 ### event propagation

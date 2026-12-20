@@ -4,6 +4,7 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuPointerMotion,
 	type BrnMenuState,
 	type BrnMenuStep,
 	brnInitialMenuState,
@@ -56,12 +57,21 @@ const browsing: TestEvent[] = [
 	rendered,
 	{ type: 'item-focused', item: 'c' },
 ];
-const idling: TestEvent[] = [
-	...browsing,
-	{ type: 'trigger-pointer-left', item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX },
-];
+const leftTrigger: TestEvent = {
+	type: 'trigger-pointer-left',
+	item: 'c',
+	toSubmenu: false,
+	exit: EXIT,
+	from: TRIGGER_BOX,
+	to: SUBMENU_BOX,
+};
+const idling: TestEvent[] = [...browsing, leftTrigger];
 const armed: TestEvent[] = [...idling, { type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }];
 const resting: TestEvent[] = [...idling, { type: 'pointer-moved', point: INSIDE, item: 'a' }];
+const deferred: TestEvent[] = [...browsing, { type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }];
+const idlingDeferred: TestEvent[] = [...deferred, leftTrigger];
+const restingOnB: TestEvent[] = [{ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }];
+const LEFT_B = { item: 'b', toItem: false, submenuOpen: false } as const;
 
 export const starts = {
 	idle: after(...registered),
@@ -75,9 +85,14 @@ export const starts = {
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
 	'browsing/none': after(...browsing),
+	'browsing/none/deferred': after(...deferred),
+	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
+	'browsing/idling/deferred': after(...idlingDeferred),
+	'browsing/armed/deferred': after(...idlingDeferred, ...restingOnB, { type: 'pointer-left-item', ...LEFT_B }),
+	'browsing/resting/deferred': after(...idlingDeferred, ...restingOnB),
 	destroyed: after(...registered, { type: 'destroyed' }),
 } as const satisfies Record<string, TestState>;
 
@@ -141,8 +156,9 @@ export const columns = {
 		from: TRIGGER_BOX,
 		to: null,
 	}),
-	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b' }),
-	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b' }),
+	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }),
+	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', hover: 'immediate' }),
+	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }),
 	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b' }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b' }),
 	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
@@ -205,14 +221,27 @@ function label(command: BrnMenuCommand<Item>): string {
 	}
 }
 
+function motionOf(motion: BrnMenuPointerMotion<Item>): string {
+	switch (motion.kind) {
+		case 'unmoved':
+		case 'moved': {
+			return motion.kind;
+		}
+		case 'entry-deferred': {
+			return `deferred(${motion.item})`;
+		}
+	}
+}
+
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	return `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}`;
+	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}`;
+	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
 }
 
 export function outcomeOf(step: BrnMenuStep<Item>): string {
 	const parts = [describeState(step.state), step.commands.map(label).join(', ')];
-	return step.result.blocked ? [...parts, 'blocked'].join(' | ') : parts.join(' | ');
+	return step.result.pointer === 'free' ? parts.join(' | ') : [...parts, step.result.pointer].join(' | ');
 }
 
 export function outcome(row: Row, column: Column): string {

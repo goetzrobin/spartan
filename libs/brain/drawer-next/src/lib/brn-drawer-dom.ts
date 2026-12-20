@@ -5,10 +5,15 @@ import type {
 	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeAreaTransformReading } from './model/brn-drawer-swipe-area-geometry';
 import type { BrnDrawerTouchScroller, BrnDrawerTouchTarget } from './model/brn-drawer-touch';
 
 export const BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE = 'data-brn-swipe-ignore';
 export const BRN_DRAWER_CONTENT_ATTRIBUTE = 'data-drawer-content';
+export const BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT =
+	'BrnDrawerPopup: brnDrawerPopup expected to be rendered within brnDrawerViewport. ' +
+	'Without the viewport the drawer has no swipe handling and no touch scroll locking. ' +
+	'Fix: wrap the `brnDrawerPopup` in an element with `brnDrawerViewport`.';
 
 const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
@@ -72,19 +77,34 @@ function scrollableAncestor(target: Element | null, root: HTMLElement, axis: Brn
 	return scrollableAncestor(target.parentElement, root, axis);
 }
 
+const SCROLL_EDGE_TOLERANCE = 1;
+
+function maxScroll(scroller: HTMLElement, axis: BrnOrientation): number {
+	return axis === 'vertical'
+		? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+		: Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+}
+
+function originOnRight(scroller: HTMLElement): boolean {
+	const style = getComputedStyle(scroller);
+	const reversed = style.flexDirection === 'row-reverse' && style.display.includes('flex');
+	return (style.direction === 'rtl') !== reversed;
+}
+
 function atSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
 	switch (direction) {
 		case 'down': {
 			return scroller.scrollTop <= 0;
 		}
 		case 'up': {
-			return scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight;
+			return scroller.scrollTop >= maxScroll(scroller, 'vertical');
 		}
-		case 'right': {
-			return scroller.scrollLeft <= 0;
-		}
+		case 'right':
 		case 'left': {
-			return scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth;
+			const fromRight = originOnRight(scroller);
+			const offset = fromRight ? -scroller.scrollLeft : scroller.scrollLeft;
+			if (direction === (fromRight ? 'left' : 'right')) return offset <= 0;
+			return offset > 0 && maxScroll(scroller, 'horizontal') - Math.ceil(offset) <= SCROLL_EDGE_TOLERANCE;
 		}
 	}
 }
@@ -230,4 +250,21 @@ export function brnDrawerCapturePointer(element: HTMLElement, pointerId: number)
 	} catch (error) {
 		if (!(error instanceof DOMException)) throw error;
 	}
+}
+
+const MATRIX = /matrix(3d)?\(([^)]+)\)/;
+
+function translation(transform: string): { readonly x: number; readonly y: number } {
+	const match = MATRIX.exec(transform);
+	const values = (match?.[2] ?? '').split(',').map((value) => Number.parseFloat(value));
+	const offset = match?.[1] === undefined ? 4 : 12;
+	if (values.length !== (offset === 4 ? 6 : 16)) return { x: 0, y: 0 };
+	return { x: values[offset] ?? 0, y: values[offset + 1] ?? 0 };
+}
+
+export function brnDrawerPopupTransform(popup: HTMLElement | null): BrnDrawerSwipeAreaTransformReading {
+	if (popup === null) return { kind: 'not-observed' };
+	const moved = translation(getComputedStyle(popup).transform);
+	if (!Number.isFinite(moved.x) || !Number.isFinite(moved.y)) return { kind: 'not-observed' };
+	return { kind: 'observed', translation: { x: brnPx(moved.x), y: brnPx(moved.y) } };
 }

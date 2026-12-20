@@ -63,6 +63,19 @@ export function brnPopoverFollowsHover(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && state.mode.kind === 'hovering';
 }
 
+export function brnPopoverPressOpened(state: BrnPopoverState): boolean {
+	if (state.kind !== 'open') return false;
+	switch (state.owner.kind) {
+		case 'trigger': {
+			return state.owner.gesture.kind === 'press';
+		}
+		case 'program':
+		case 'area': {
+			return false;
+		}
+	}
+}
+
 export function brnPopoverEntering(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && brnEnterPending(state.entering);
 }
@@ -103,6 +116,7 @@ function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopov
 		case 'scroll':
 		case 'cancel-open':
 		case 'item-press':
+		case 'list-navigation':
 		case null: {
 			return null;
 		}
@@ -270,4 +284,10 @@ export function brnPopoverPositionerInstant(choice: BrnPopoverPositionerInstant,
 			return choice.instant;
 		}
 	}
+}
+
+export function brnPopoverHoverOpenedBy(state: BrnPopoverState, trigger: BrnTriggerId | null): boolean {
+	if (state.kind !== 'open' || trigger === null || state.owner.kind !== 'trigger') return false;
+	const gesture = state.owner.gesture;
+	return state.owner.trigger === trigger && gesture.kind === 'hover' && gesture.via === 'hover';
 }

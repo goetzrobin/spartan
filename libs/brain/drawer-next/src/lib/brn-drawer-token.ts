@@ -46,6 +46,8 @@ export interface BrnDrawerRootRef {
 	readonly nestedCount: Signal<number>;
 	readonly nestedPresent: Signal<boolean>;
 	readonly nestedSwiping: Signal<boolean>;
+	readonly nestedSwipeProgress: Signal<number>;
+	readonly relayedSwipeProgress: Signal<number>;
 	readonly swipingWithProgress: Signal<boolean>;
 	readonly popupHeight: Signal<number>;
 	readonly frontmostHeight: Signal<number>;
@@ -58,7 +60,7 @@ export interface BrnDrawerRootRef {
 	attachNestedDrawer(child: BrnDrawerRootRef): BrnDrawerNestedReport;
 }
 
-export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content' | 'SwipeArea';
+export type BrnDrawerPart = 'Viewport' | 'Backdrop' | 'Popup' | 'Content' | 'SwipeArea' | 'VirtualKeyboardProvider';
 
 export const BRN_DRAWER_ROOT = new InjectionToken<BrnDrawerRootRef>('BrnDrawer');
 

@@ -1,6 +1,7 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import { type BrnPx, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnToastNaturalHeight } from './brn-toast-swipe-dom';
+import type { BrnToastCloseObservation } from './model/brn-toast-focus';
 import type { BrnToastCommand, BrnToastDerive, BrnToastDerivedUpdate } from './model/brn-toast-model';
 
 export interface BrnToastRunnerHost<Data> {
@@ -15,6 +16,8 @@ export interface BrnToastRunnerHost<Data> {
 	viewportElement(): HTMLElement | null;
 	activeElement(): Element | null;
 	restoreFocus(): boolean;
+	noCandidateLeft(): void;
+	closeObserved(observation: BrnToastCloseObservation, closed: string | null, candidates: readonly string[]): void;
 }
 
 function focusVisible(element: Element | null): boolean {
@@ -107,17 +110,33 @@ export class BrnToastRunner<Data> {
 
 	private _focusToast(id: string): void {
 		const element = this._host.rootElement(id);
-		if (element === null) this._host.restoreFocus();
+		if (element === null) this._host.noCandidateLeft();
 		else element.focus();
 	}
 
 	private _manageFocus(closed: string | null, candidates: readonly string[]): void {
 		const viewport = this._host.viewportElement();
 		const active = this._host.activeElement();
-		if (viewport === null || !viewport.contains(active) || !focusVisible(active)) return;
+		this._host.closeObserved(this._observe(viewport, active, closed), closed, candidates);
+	}
+
+	private _observe(
+		viewport: HTMLElement | null,
+		active: Element | null,
+		closed: string | null,
+	): BrnToastCloseObservation {
+		if (!(viewport?.contains(active) ?? false)) return { kind: 'focus-elsewhere' };
+		if (focusVisible(active)) return { kind: 'visible-focus' };
+		const closing = closed === null ? viewport : this._host.rootElement(closed);
+		return (closing?.contains(active) ?? false)
+			? { kind: 'pointer-focus-in-closing' }
+			: { kind: 'pointer-focus-in-other' };
+	}
+
+	public focusNext(closed: string | null, candidates: readonly string[]): void {
 		const next =
 			closed === null ? null : candidates.map((id) => this._host.rootElement(id)).find((element) => element !== null);
-		if (next === null || next === undefined) this._host.restoreFocus();
+		if (next === null || next === undefined) this._host.noCandidateLeft();
 		else next.focus();
 	}
 }

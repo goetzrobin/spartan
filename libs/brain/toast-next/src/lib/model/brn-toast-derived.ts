@@ -95,3 +95,30 @@ export function brnToastExpandedOrOutOfFocus(state: BrnToastState<unknown>): boo
 export function brnToastHasHighPriority(state: BrnToastState<unknown>): boolean {
 	return brnToastList(state).some((toast) => toast.phase !== 'ending' && toast.content.priority === 'high');
 }
+
+export function brnToastCloseHidden(expanded: boolean, entry: BrnToastEntry<unknown>): boolean {
+	switch (entry.closeFocus) {
+		case 'focused': {
+			return false;
+		}
+		case 'unfocused': {
+			return !expanded;
+		}
+	}
+}
+
+export function brnToastPlacementOf(placements: readonly BrnToastPlacement[], id: string): BrnToastPlacement {
+	return (
+		placements.find((placement) => placement.id === id) ?? {
+			id,
+			domIndex: -1,
+			visibleIndex: -1,
+			offsetY: brnPx(0),
+			limited: false,
+		}
+	);
+}
+
+export function brnToastStackIndex(entry: BrnToastEntry<unknown>, placement: BrnToastPlacement): number {
+	return entry.phase === 'ending' ? placement.domIndex : placement.visibleIndex;
+}

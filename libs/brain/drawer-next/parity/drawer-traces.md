@@ -2,12 +2,12 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/drawer`, commit c89b313. Ids `drw-<n>`. The drawer tests call no shared suite; `describeConformance` is one line per file, under Not applicable.
+- Base UI `packages/react/src/drawer`, commit 37df60d (v1.10.0), with the shared suite its tests call (`packages/react/test`). Ids `drw-<n>`. Since v1.10.0 DrawerPopup.test.tsx calls `dialogPopupKeyTests`, listed under DrawerPopup.test.tsx; `describeConformance` is one line per file, under Not applicable.
 - ng-primitives, commit 9c4c57d, has no drawer and nothing drawer-like. Its only swipe is the toast's swipe to dismiss, which is a toast trace. No ids.
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
 
-The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has a swipe area; it has no virtual keyboard provider yet. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
+The `-next` drawer lives in `libs/brain/drawer-next`, with its styled form in `libs/helm/drawer-next` and its browser tests in `apps/ui-e2e/src/drawer-next`. It has the root, Trigger, Portal, Backdrop, Viewport, Popup, Content, Title, Description, Close, Provider, Indent and Indent Background parts, and a nested drawer reports its height and its swipe to its parent. It has a swipe area and a virtual keyboard provider. The legacy drawer (`libs/brain/drawer`, `libs/helm/drawer`) will be replaced, so its tests carry no tags. The legacy drawer has a `direction` input and a handle that closes on a drag; it has no snap points.
 
 Base UI's drawer is its dialog plus swipes: it runs on the dialog store, with the same trigger, handle, Close, Title, Description, Backdrop and Portal parts. Each note holds the layer and one status:
 
@@ -119,12 +119,23 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 ## DrawerPopup.test.tsx
 
-1. `drw-54` **warns in development when not rendered within a viewport** (browser; missing feature)
+1. `drw-54` **warns in development when not rendered within a viewport** (browser)
 2. `drw-55` **defaults initial focus to the popup element** (browser; missing feature)
    The drawer focuses its popup, not the first tabbable element as the dialog does.
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
 4. `drw-57` **stops composite navigation keys from escaping the popup** (browser; missing feature)
    An arrow key pressed in a field inside the popup does not reach a listener outside it; other keys do.
+   Removed upstream in v1.10.0 (64e6cdf, #6426). Its successor is dialogPopupKeyTests "lets document listeners receive navigation keys when $name", which asserts the opposite: the arrow keys now reach document listeners. That is `drw-287`.
+
+### composite key propagation (dialogPopupKeyTests), added in v1.10.0
+
+Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyTests.tsx`, called from DrawerPopup.test.tsx and DialogPopup.test.tsx.
+
+1. `drw-287` **lets document listeners receive navigation keys when $name** (browser)
+   Two variants: standalone, and under a Menu.Root with no open menu (menu-next's `brnMenu`).
+2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
+   Two variants: portaled outside and inside a Toolbar.Root. Base UI's `useDialogPopupKeyDown` stops the composite keys when the popup sits inside a composite root's DOM; that is the dialog popup's behaviour (`BrnDialogPopup`), and there is no toolbar-next to port the test against.
+3. `drw-289` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser)
 
 ### prop: id
 
@@ -135,9 +146,10 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 
 1. `drw-60` **applies a negative snap point offset to upward drawers** (browser)
 2. `drw-61` **keeps the last measured popup height while nested content stretches it** (browser)
-3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser; missing feature)
+3. `drw-62` **ignores a queued measurement after the popup unmounts** (browser)
+   A measurement queued before the popup unmounted is ignored, so the drawer keeps the popup unmounted; Base UI checks only that it does not throw.
 4. `drw-63` **includes border size in frontmost height CSS variable for nested drawers** (browser)
-5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser; missing feature)
+5. `drw-64` **keeps the parent nested state when a closed handle-backed nested drawer mounts** (browser)
    The drawer counts nested drawers only. The dialog trace dlg-66 is the same case for dialogs.
 6. `drw-65` **does not treat dialogs inside nested drawers as nested drawers** (browser)
 7. `drw-66` **does not treat alert dialogs inside nested drawers as nested drawers** (browser)
@@ -169,7 +181,7 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 4. `drw-77` **does not open the drawer when disabled** (browser)
 5. `drw-78` **respects custom swipeDirection** (browser)
 6. `drw-79` **synchronizes overshoot styles across the popup, backdrop, and provider indent** (browser)
-7. `drw-80` **opens from the rendered transform distance in either horizontal direction** (browser; missing feature)
+7. `drw-80` **opens from the rendered transform distance in either horizontal direction** (browser)
 8. `drw-81` **omits frontmost height when an opening drawer has no measured height** (browser)
 9. `drw-82` **does not apply or close swipe state when a controlled parent rejects opening** (browser)
 10. `drw-83` **cancels an active opening gesture when the swipe area becomes disabled** (browser)
@@ -196,6 +208,15 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 30. `drw-103` **does not open on an in-place press-release without movement** (browser)
 31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser)
 
+### added in v1.10.0
+
+1. `drw-290` **opens on a single $name touch move flick inside a cross-axis scroll container** (browser)
+   Two variants: cancelable and non-cancelable. Added upstream in v1.10.0 (7f8b45f, #6461).
+2. `drw-291` **keeps the velocity of a single touch move flick inside $name** (browser)
+   Two variants: a cross-axis scroll container and a scroll container at its edge. Added upstream in v1.10.0 (6dbf158, #6548).
+3. `drw-292` **$name on a flick in a scroll container with dir="$dir"** (browser)
+   Eleven variants: right-to-left, fractional and reversed-row scroll edges. Added upstream in v1.10.0 (b6f173d, #6559). A touch on a swipe-axis scroller opens only once a move toward the open direction finds the scroller at its start edge; the edge test is shared with the viewport.
+
 ## DrawerViewport.test.tsx
 
 The viewport takes the pointer and touch input of a swipe to dismiss: where a swipe may start, when it yields to scrolling, and what it leaves behind. `data-base-ui-swipe-ignore` is Base UI's attribute; ours would have its own name.
@@ -209,9 +230,10 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 4. `drw-108` **does not clear text selection on touch swipe start** (browser)
 5. `drw-109` **starts touch swipes from interactive elements** (browser; missing feature)
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser; missing feature)
-7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser; missing feature)
+   The shadow-root hit test is in (drw-111). The test also expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-112`.
+7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser)
 8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
-9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser; missing feature)
+9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
 12. `drw-116` **dismisses with a touch swipe down that starts on an SVG inside a top-edge scroll container** (browser)
@@ -232,7 +254,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 ### scrolling and swiping
 
-1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser; missing feature)
+1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser)
+   Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
@@ -242,26 +265,26 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser)
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser)
 10. `drw-133` **prevents touchmove at scroll bottom when swiping up on scrollable content** (browser)
-11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser; missing feature)
-12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser; missing feature)
+11. `drw-134` **prevents touchmove when a scrollable ancestor wraps the popup at the top** (browser)
+12. `drw-135` **starts a swipe away from the page scroll edge when the body is a scroll container** (browser)
 13. `drw-136` **prevents touchmove when there is no scroll container** (browser)
 14. `drw-137` **does not block touchmove on native range inputs** (browser)
-15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser; missing feature)
+15. `drw-138` **does not block touchmove on slider thumb range inputs** (browser)
 16. `drw-139` **does not start swiping when adjusting input selection handles** (browser)
 17. `drw-140` **does not start swiping when adjusting textarea selection handles** (browser)
 18. `drw-141` **does not start swiping when adjusting contenteditable selection handles** (browser)
 19. `drw-142` **does not start swiping when adjusting regular text selection handles** (browser)
 20. `drw-143` **allows touchmove when scrolling down from scroll top** (browser)
 21. `drw-144` **does not start an opposite-direction swipe from scroll bottom for down drawers with snap points** (browser)
-22. `drw-145` **keeps damped snap-point styles when a duplicate-coordinate pointermove arrives** (browser; missing feature)
+22. `drw-145` **keeps damped snap-point styles when a duplicate-coordinate pointermove arrives** (browser)
 23. `drw-146` **does not start an opposite-direction swipe from scroll right edge for right drawers** (browser)
 24. `drw-147` **starts swipe-to-dismiss after a scrollable container reaches the dismiss edge** (browser)
 25. `drw-148` **dismisses from a top-edge scroll container with a touch swipe down** (browser)
 26. `drw-149` **dismisses from a bottom-edge scroll container with a touch swipe up** (browser)
 27. `drw-150` **dismisses from a left-edge horizontal scroll container with a touch swipe right** (browser)
 28. `drw-151` **dismisses from a right-edge horizontal scroll container with a touch swipe left** (browser)
-29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser; missing feature)
-    Two variants: an HTML and an SVG scroller.
+29. `drw-152` **expands a collapsed sheet when the first move from a %s leaves the popup** (browser)
+    Three variants at v1.10.0: an HTML scroller, an SVG scroller and a cross-axis ignore marker.
 30. `drw-153` **allows horizontal swipe dismiss from a vertical scroll container** (browser)
 31. `drw-154` **does not prevent a sub-slop first touchmove over cross-axis scrollable content** (browser)
 32. `drw-155` **claims the gesture once the drawer axis passes the slop over cross-axis scrollable content** (browser)
@@ -284,12 +307,12 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 2. `drw-169` **does not dismiss from a fast swipe that was never attributed to the snap point axis** (browser)
 3. `drw-170` **navigates snap points from a drag that was never attributed to the swipe axis** (browser)
 4. `drw-171` **clears nested swipe state after an unattributed snap point gesture** (browser; missing feature)
-5. `drw-172` **clears nested swipe state after an attributed drag settles on a snap point** (browser; missing feature)
+5. `drw-172` **clears nested swipe state after an attributed drag settles on a snap point** (browser)
 6. `drw-173` **does not dismiss from an unattributed fast swipe with snapToSequentialPoints** (browser)
 7. `drw-174` **does not start swipe dismissal when closing the snap point is canceled** (browser)
 8. `drw-175` **settles on the nearest snap point when an unattributed drag ends past the last snap point** (browser)
 9. `drw-176` **settles on the nearest snap point when an unattributed drag ends past the last snap point with snapToSequentialPoints** (browser)
-10. `drw-177` **keeps the resting snap point progress when a press never starts a swipe** (browser; missing feature)
+10. `drw-177` **keeps the resting snap point progress when a press never starts a swipe** (browser)
 11. `drw-178` **does not resolve snap points before the popup has a measurable height** (browser)
 12. `drw-179` **falls back to regular dismissal when all snap points are invalid** (browser)
 
@@ -309,103 +332,112 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 12. `drw-191` **keeps a claimed scroll-edge swipe moving through non-cancelable events** (browser)
 13. `drw-192` **does not claim a stationary touch in overflowing content** (browser)
 
+### added in v1.10.0
+
+1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser)
+   Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450). As in `drw-124`, ours portals a popover-next popup out of the drawer content: a DOM portal keeps its pointerdown away from the viewport, where Base UI's React portal bubbles it there. With the popup moved inside the drawer popup the swipe starts and the test fails.
+2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
+   Added upstream in v1.10.0 (c696101, #6450). The test expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-110` and `drw-112`.
+3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser)
+   Added upstream in v1.10.0 (6dbf158, #6548).
+
 ## DrawerVirtualKeyboardProvider.test.tsx
 
-The virtual keyboard provider keeps a focused field in a drawer visible above the software keyboard on phones. Every test runs in a real browser with a mocked visual viewport.
+The virtual keyboard provider keeps a focused field in a drawer visible above the software keyboard on phones. Every test runs in a real browser with a mocked visual viewport. Ours is `brnDrawerVirtualKeyboardProvider` with its own model (`model/brn-drawer-keyboard*.ts`); Base UI's `platform.os.android` mock is a stubbed `navigator.userAgent`.
 
 ### keyboard inset and scroll slack
 
-1. `drw-193` **compensates for keyboard overlap without adding extra spacing and centers the focused input** (browser; missing feature)
-2. `drw-194` **tops the scroll container padding up to the visibility margin below the overlap** (browser; missing feature)
-3. `drw-195` **adds scroll slack to a light-DOM scroller for an input inside a shadow root** (browser; missing feature)
-4. `drw-196` **adds keyboard scroll slack to a potential scroll ancestor for textareas** (browser; missing feature)
-5. `drw-197` **adds keyboard scroll slack to the scroll container, not an overflowing textarea** (browser; missing feature)
-6. `drw-198` **sets the keyboard inset CSS variable for a focused input without a scroll target** (browser; missing feature)
-7. `drw-199` **captures focusin targets through a shadow root** (browser; missing feature)
-8. `drw-200` **keeps the keyboard inset when focus moves directly to another keyboard input** (browser; missing feature)
-9. `drw-201` **does not add keyboard scroll slack by default** (browser; missing feature)
-10. `drw-202` **restores keyboard scroll slack when the drawer closes** (browser; missing feature)
-11. `drw-203` **releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)** (browser; missing feature)
+1. `drw-193` **compensates for keyboard overlap without adding extra spacing and centers the focused input** (browser)
+2. `drw-194` **tops the scroll container padding up to the visibility margin below the overlap** (browser)
+3. `drw-195` **adds scroll slack to a light-DOM scroller for an input inside a shadow root** (browser)
+4. `drw-196` **adds keyboard scroll slack to a potential scroll ancestor for textareas** (browser)
+5. `drw-197` **adds keyboard scroll slack to the scroll container, not an overflowing textarea** (browser)
+6. `drw-198` **sets the keyboard inset CSS variable for a focused input without a scroll target** (browser)
+7. `drw-199` **captures focusin targets through a shadow root** (browser)
+8. `drw-200` **keeps the keyboard inset when focus moves directly to another keyboard input** (browser)
+9. `drw-201` **does not add keyboard scroll slack by default** (browser)
+10. `drw-202` **restores keyboard scroll slack when the drawer closes** (browser)
+11. `drw-203` **releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)** (browser)
     Two variants.
-12. `drw-204` **activates an item on the first tap while the keyboard is open** (browser; missing feature)
-13. `drw-205` **does not add keyboard scroll slack while pinch-zoomed** (browser; missing feature)
+12. `drw-204` **activates an item on the first tap while the keyboard is open** (browser)
+13. `drw-205` **does not add keyboard scroll slack while pinch-zoomed** (browser)
 
 ### taps on fields
 
 1. `drw-206` **focuses an unfocused keyboard input on touchend without page scroll** (browser; missing feature)
-2. `drw-207` **preserves native taps on picker inputs** (browser; missing feature)
-3. `drw-208` **preserves native taps that lift over a neighboring interactive element** (browser; missing feature)
-4. `drw-209` **resolves the lift point through the shadow root when the drawer renders in one** (browser; missing feature)
-5. `drw-210` **preserves native taps on disabled inputs** (browser; missing feature)
-6. `drw-211` **preserves native taps on disabled textareas** (browser; missing feature)
-7. `drw-212` **preserves native taps on a disabled labelled control** (browser; missing feature)
-8. `drw-213` **focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe** (browser; missing feature)
-9. `drw-214` **does not focus a keyboard input on touchend without touchstart** (browser; missing feature)
-10. `drw-215` **does not focus a keyboard input after touchcancel** (browser; missing feature)
-11. `drw-216` **does not focus a keyboard input while a nested drawer is open** (browser; missing feature)
-12. `drw-217` **preserves native taps on an already-focused keyboard input** (browser; missing feature)
-13. `drw-218` **refocuses an already-focused keyboard input when the keyboard viewport is closed** (browser; missing feature)
-14. `drw-219` **preserves native taps on an already-focused keyboard input on Android when no keyboard is detected** (browser; missing feature)
-15. `drw-220` **refocuses a tapped input after focus moves from another input while the keyboard is closed** (browser; missing feature)
+2. `drw-207` **preserves native taps on picker inputs** (browser)
+3. `drw-208` **preserves native taps that lift over a neighboring interactive element** (browser)
+4. `drw-209` **resolves the lift point through the shadow root when the drawer renders in one** (browser)
+5. `drw-210` **preserves native taps on disabled inputs** (browser)
+6. `drw-211` **preserves native taps on disabled textareas** (browser)
+7. `drw-212` **preserves native taps on a disabled labelled control** (browser)
+8. `drw-213` **focuses a keyboard input with data-base-ui-swipe-ignore without starting drawer swipe** (browser)
+9. `drw-214` **does not focus a keyboard input on touchend without touchstart** (browser)
+10. `drw-215` **does not focus a keyboard input after touchcancel** (browser)
+11. `drw-216` **does not focus a keyboard input while a nested drawer is open** (browser)
+12. `drw-217` **preserves native taps on an already-focused keyboard input** (browser)
+13. `drw-218` **refocuses an already-focused keyboard input when the keyboard viewport is closed** (browser)
+14. `drw-219` **preserves native taps on an already-focused keyboard input on Android when no keyboard is detected** (browser)
+15. `drw-220` **refocuses a tapped input after focus moves from another input while the keyboard is closed** (browser)
 
 ### aligning the focused field
 
-1. `drw-221` **overrides the incoming field geometry when focus moves without a tap while the keyboard is open** (browser; missing feature)
-2. `drw-222` **centers a field focused without a tap inside the scrollable body** (browser; missing feature)
-3. `drw-223` **does not restart a progressing or settled reduced-motion alignment scroll** (browser; missing feature)
-4. `drw-224` **re-issues the alignment scroll when a delayed realign pass finds it stalled** (browser; missing feature)
-5. `drw-225` **stops pending realignment once the user starts scrolling while geometry is changing** (browser; missing feature)
-6. `drw-226` **clears keyboard state when a tapped input redirects focus away** (browser; missing feature)
-7. `drw-227` **clears keyboard state when a tapped input blurs itself** (browser; missing feature)
-8. `drw-228` **defers the alignment scroll until the destination stops moving** (browser; missing feature)
-9. `drw-229` **eventually aligns when geometry never settles** (browser; missing feature)
-10. `drw-230` **realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it** (browser; missing feature)
-11. `drw-231` **does not blur and re-focus for focus changes while the keyboard is closed** (browser; missing feature)
-12. `drw-232` **restores the page scroll position when a modal drawer page scrolls while the keyboard is open** (browser; missing feature)
-13. `drw-233` **does not restore the page scroll position for a non-modal drawer** (browser; missing feature)
-14. `drw-234` **does not treat a small visual viewport reduction as the software keyboard** (browser; missing feature)
-15. `drw-235` **computes the keyboard inset from a non-zero visual viewport offset** (browser; missing feature)
-16. `drw-236` **preserves preventScroll after activating an %s label with no input focused** (browser; missing feature)
+1. `drw-221` **overrides the incoming field geometry when focus moves without a tap while the keyboard is open** (browser)
+2. `drw-222` **centers a field focused without a tap inside the scrollable body** (browser)
+3. `drw-223` **does not restart a progressing or settled reduced-motion alignment scroll** (browser)
+4. `drw-224` **re-issues the alignment scroll when a delayed realign pass finds it stalled** (browser)
+5. `drw-225` **stops pending realignment once the user starts scrolling while geometry is changing** (browser)
+6. `drw-226` **clears keyboard state when a tapped input redirects focus away** (browser)
+7. `drw-227` **clears keyboard state when a tapped input blurs itself** (browser)
+8. `drw-228` **defers the alignment scroll until the destination stops moving** (browser)
+9. `drw-229` **eventually aligns when geometry never settles** (browser)
+10. `drw-230` **realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it** (browser)
+11. `drw-231` **does not blur and re-focus for focus changes while the keyboard is closed** (browser)
+12. `drw-232` **restores the page scroll position when a modal drawer page scrolls while the keyboard is open** (browser)
+13. `drw-233` **does not restore the page scroll position for a non-modal drawer** (browser)
+14. `drw-234` **does not treat a small visual viewport reduction as the software keyboard** (browser)
+15. `drw-235` **computes the keyboard inset from a non-zero visual viewport offset** (browser)
+16. `drw-236` **preserves preventScroll after activating an %s label with no input focused** (browser)
     Two variants: explicit and implicit label.
-17. `drw-237` **preserves a focus change from a label click handler** (browser; missing feature)
-18. `drw-238` **focuses a contentEditable element on touchend** (browser; missing feature)
-19. `drw-239` **focuses the editing host when tapping a nested element inside a contentEditable** (browser; missing feature)
-20. `drw-240` **probes nearby points to resolve a keyboard input retargeted on touchend** (browser; missing feature)
-21. `drw-241` **does not focus a keyboard input when the touch moves past the tap threshold** (browser; missing feature)
-22. `drw-242` **restores the previous scroll slack when focus moves to a different scroll container** (browser; missing feature)
-23. `drw-243` **does not steal a tap that lands on an interactive element near a keyboard input** (browser; missing feature)
-24. `drw-244` **preserves native taps on keyboard inputs while pinch-zoomed** (browser; missing feature)
-25. `drw-245` **restores slack from a removed scroll container before adjusting a new one** (browser; missing feature)
-26. `drw-246` **clears inset and slack when the focused field is removed** (browser; missing feature)
-27. `drw-247` **captures an initially focused input without attempting an unnecessary page restore** (browser; missing feature)
-28. `drw-248` **ignores a directly captured touch target while a closed drawer remains mounted** (browser; missing feature)
-29. `drw-249` **does not focus a lift-point target outside the drawer** (browser; missing feature)
-30. `drw-250` **falls back to the touch target when point lookup misses** (browser; missing feature)
-31. `drw-251` **uses the remaining touch and MouseEvent fallback for keyboard taps** (browser; missing feature)
-32. `drw-252` **ignores a keyboard tap whose native target is not an element** (browser; missing feature)
-33. `drw-253` **ignores touchend without a lift coordinate** (browser; missing feature)
-34. `drw-254` **does not align inputs when visualViewport is unavailable** (browser; missing feature)
+17. `drw-237` **preserves a focus change from a label click handler** (browser)
+18. `drw-238` **focuses a contentEditable element on touchend** (browser)
+19. `drw-239` **focuses the editing host when tapping a nested element inside a contentEditable** (browser)
+20. `drw-240` **probes nearby points to resolve a keyboard input retargeted on touchend** (browser)
+21. `drw-241` **does not focus a keyboard input when the touch moves past the tap threshold** (browser)
+22. `drw-242` **restores the previous scroll slack when focus moves to a different scroll container** (browser)
+23. `drw-243` **does not steal a tap that lands on an interactive element near a keyboard input** (browser)
+24. `drw-244` **preserves native taps on keyboard inputs while pinch-zoomed** (browser)
+25. `drw-245` **restores slack from a removed scroll container before adjusting a new one** (browser)
+26. `drw-246` **clears inset and slack when the focused field is removed** (browser)
+27. `drw-247` **captures an initially focused input without attempting an unnecessary page restore** (browser)
+28. `drw-248` **ignores a directly captured touch target while a closed drawer remains mounted** (browser)
+29. `drw-249` **does not focus a lift-point target outside the drawer** (browser)
+30. `drw-250` **falls back to the touch target when point lookup misses** (browser)
+31. `drw-251` **uses the remaining touch and MouseEvent fallback for keyboard taps** (browser)
+32. `drw-252` **ignores a keyboard tap whose native target is not an element** (browser)
+33. `drw-253` **ignores touchend without a lift coordinate** (browser)
+34. `drw-254` **does not align inputs when visualViewport is unavailable** (browser)
 
 ### layout viewport resized for the keyboard (Chrome on iOS)
 
-1. `drw-255` **applies no keyboard inset or slack when the small viewport follows the keyboard** (browser; missing feature)
-2. `drw-256` **aligns the focused field once the layout viewport has shrunk to the visual viewport** (browser; missing feature)
-3. `drw-257` **scrolls the focused field once the layout viewport reaches the visual viewport** (browser; missing feature)
-4. `drw-258` **waits for the layout viewport to grow to a shorter keyboard before scrolling** (browser; missing feature)
-5. `drw-259` **does not treat a plain resize of both viewports as the software keyboard** (browser; missing feature)
-6. `drw-260` **clears the keyboard inset and slack once the layout viewport catches up with the visual viewport** (browser; missing feature)
-7. `drw-261` **preserves native taps while the keyboard is open and refocuses once it closes** (browser; missing feature)
+1. `drw-255` **applies no keyboard inset or slack when the small viewport follows the keyboard** (browser)
+2. `drw-256` **aligns the focused field once the layout viewport has shrunk to the visual viewport** (browser)
+3. `drw-257` **scrolls the focused field once the layout viewport reaches the visual viewport** (browser)
+4. `drw-258` **waits for the layout viewport to grow to a shorter keyboard before scrolling** (browser)
+5. `drw-259` **does not treat a plain resize of both viewports as the software keyboard** (browser)
+6. `drw-260` **clears the keyboard inset and slack once the layout viewport catches up with the visual viewport** (browser)
+7. `drw-261` **preserves native taps while the keyboard is open and refocuses once it closes** (browser)
 
 ### alignment on Android
 
-1. `drw-262` **$name: where a visible or covered field ends up** (browser; missing feature)
+1. `drw-262` **$name: where a visible or covered field ends up** (browser)
    Six variants: on Android a field is left in place or revealed by the least distance; elsewhere it is centered.
-2. `drw-263` **re-issues a canceled alignment scroll within a few frames** (browser; missing feature)
-3. `drw-264` **$name: a keyboard that shrinks the layout viewport** (browser; missing feature)
+2. `drw-263` **re-issues a canceled alignment scroll within a few frames** (browser)
+3. `drw-264` **$name: a keyboard that shrinks the layout viewport** (browser)
    Two variants: revealed on Android, not taken for the keyboard elsewhere.
-4. `drw-265` **$name: scroll slack for a small overlap** (browser; missing feature)
+4. `drw-265` **$name: scroll slack for a small overlap** (browser)
    Two variants: none below a pixel, some above.
-5. `drw-266` **does not treat a rotation as the keyboard on Android** (browser; missing feature)
+5. `drw-266` **does not treat a rotation as the keyboard on Android** (browser)
 
 ## Not applicable
 

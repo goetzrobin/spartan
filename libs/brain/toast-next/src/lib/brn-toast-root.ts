@@ -1,12 +1,22 @@
 import { afterNextRender, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { type BrnActivationDirection, brnPx } from '@spartan-ng/brain/core';
+import { type BrnActivationDirection, brnProgram } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import {
 	BRN_TOAST_SWIPE_IGNORE_SELECTOR,
 	brnToastElementTransform,
 	brnToastNaturalHeight,
 } from './brn-toast-swipe-dom';
-import type { BrnToastPlacement } from './model/brn-toast-derived';
+import { brnToastAnchored } from './model/brn-toast-anchoring';
+import { brnToastCloseHidden, brnToastPlacementOf, brnToastStackIndex } from './model/brn-toast-derived';
+import {
+	BRN_TOAST_NO_LABELS,
+	brnToastLabelId,
+	type BrnToastLabelPart,
+	brnToastLabelPartRendered,
+	type BrnToastLabelsEvent,
+	type BrnToastLabelsState,
+	brnToastLabelsUpdate,
+} from './model/brn-toast-labels';
 import type { BrnToastEntry } from './model/brn-toast-model';
 import type { BrnToastSwipeEvent } from './model/brn-toast-swipe';
 import { brnToastSwipeDirection, brnToastSwipeMovement, brnToastSwipeTransform } from './model/brn-toast-swipe-derived';
@@ -56,30 +66,29 @@ export class BrnToastRoot<Data = unknown> {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly toast = input.required<BrnToastEntry<Data>>();
+
+	private readonly _labels = brnProgram<BrnToastLabelsState, BrnToastLabelsEvent, never, null>({
+		initial: BRN_TOAST_NO_LABELS,
+		update: (state, event) => ({ state: brnToastLabelsUpdate(state, event), commands: [], result: null }),
+		run: () => undefined,
+	});
 	public readonly swipeDirection = input<BrnToastSwipeDirections>(['down', 'right']);
 
 	protected readonly _entry = computed(
 		() => this._provider.toasts().find((entry) => entry.id === this.toast().id) ?? this.toast(),
 	);
-	protected readonly _placement = computed<BrnToastPlacement>(
-		() =>
-			this._provider.placements().find((placement) => placement.id === this._entry().id) ?? {
-				id: this._entry().id,
-				domIndex: -1,
-				visibleIndex: -1,
-				offsetY: brnPx(0),
-				limited: false,
-			},
-	);
+	protected readonly _placement = computed(() => brnToastPlacementOf(this._provider.placements(), this._entry().id));
 	public readonly expanded = this._provider.expanded;
+	public readonly id = computed(() => this._entry().id);
+	public readonly closeHidden = computed(() => brnToastCloseHidden(this.expanded(), this._entry()));
 	public readonly visibleIndex = computed(() => this._placement().visibleIndex);
 	public readonly baseId = computed(() => `${this._provider.ownerId}-${this._entry().id}`);
-	public readonly titleId = computed(() => (this._entry().content.title === null ? null : `${this.baseId()}-title`));
-	public readonly descriptionId = computed(() =>
-		this._entry().content.description === null ? null : `${this.baseId()}-description`,
-	);
+	public readonly titleId = computed(() => this._labelId('title'));
+	public readonly descriptionId = computed(() => this._labelId('description'));
 	public readonly type = computed(() => this._entry().content.type);
+	public readonly actionProps = computed(() => this._entry().content.actionProps);
 	public readonly directions = computed<readonly BrnActivationDirection[]>(() => {
+		if (brnToastAnchored(this._entry().content.positionerProps)) return [];
 		const directions = this.swipeDirection();
 		return typeof directions === 'string' ? [directions] : directions;
 	});
@@ -88,14 +97,28 @@ export class BrnToastRoot<Data = unknown> {
 	protected readonly _swipeDirection = computed(() => brnToastSwipeDirection(this._swipeState()));
 	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeState()));
 	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeState()));
-	protected readonly _index = computed(() =>
-		this._entry().phase === 'ending' ? this._placement().domIndex : this._placement().visibleIndex,
-	);
+	protected readonly _index = computed(() => brnToastStackIndex(this._entry(), this._placement()));
 
 	constructor() {
 		afterNextRender(() => {
 			this.measure();
 		});
+	}
+
+	public labelPartChanged(event: BrnToastLabelsEvent): void {
+		this._labels.send(event);
+	}
+
+	private _labelId(part: BrnToastLabelPart): string | null {
+		return brnToastLabelId(this._labels.state(), part, this.labelText(part));
+	}
+
+	public labelPartRendered(part: BrnToastLabelPart, id: string): boolean {
+		return brnToastLabelPartRendered(this._labels.state(), part, id, this.labelText(part));
+	}
+
+	public labelText(part: BrnToastLabelPart): string | null {
+		return this._entry().content[part];
 	}
 
 	public close(): void {

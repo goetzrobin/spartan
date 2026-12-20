@@ -30,6 +30,7 @@ import {
 	type BrnMenuItemKind,
 } from './brn-menu-item';
 import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { brnMenuHoverTiming } from './model/brn-menu-model';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
@@ -105,10 +106,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._popover.isOpen());
-	private readonly _pressOpened = computed(() => {
-		const state = this._popover.api.state();
-		return state.kind === 'open' && state.owner.kind === 'trigger' && state.owner.gesture.kind !== 'hover';
-	});
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
@@ -151,12 +148,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		const moved = this._parent.send({
+		this._parent.send({
 			type: 'pointer-entered',
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
+			hover: brnMenuHoverTiming(this.delay()),
 		});
-		if (!moved.blocked) this.pointerRested();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -187,7 +184,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		const keyboard = event.detail === 0;
-		if (keyboard && !this._pressOpened()) {
+		if (keyboard && !this._popover.pressOpened()) {
 			this._openWithKeyboard('activate', event);
 			return;
 		}

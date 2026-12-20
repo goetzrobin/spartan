@@ -5,8 +5,8 @@ The inventory of `checkbox-next`, the rewrite of the checkbox on the explicit-st
 `libs/brain/form-control-next`), with the checkbox group that Base UI has and 1.x did not. Sources, each test
 listed once:
 
-- Base UI `packages/react/src/checkbox`, commit c89b313. Ids `cb-<n>`.
-- Base UI `packages/react/src/checkbox-group`, commit c89b313. Ids `cbg-<n>`.
+- Base UI `packages/react/src/checkbox`, commit 37df60d (v1.10.0). Ids `cb-<n>`.
+- Base UI `packages/react/src/checkbox-group`, commit 37df60d (v1.10.0). Ids `cbg-<n>`.
 - ng-primitives `packages/ng-primitives/checkbox`, commit 9c4c57d. Ids `ngcb-<n>`. ng-primitives has no checkbox group.
 - Our own Angular traces: ids `ng-cb-<n>`.
 - 1.x tests of the checkbox, commit 1018df53. Ids `old-cb-<n>`, in the last part.
@@ -290,6 +290,15 @@ The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` re
 9. `cb-92` **can render a native button** (browser; covered)
    base-ui form.
 
+### prop: indeterminate › grouped parent
+
+1. `cb-109` **returns to the mixed value once no longer forced after a full cycle** (browser; gap)
+   New upstream since c89b313.
+2. `cb-110` **checks every child while forced indeterminate after a full cycle** (browser; gap)
+   New upstream since c89b313.
+3. `cb-111` **keeps the cycle when forced indeterminate while already mixed** (browser; gap)
+   New upstream since c89b313.
+
 ## CheckboxRoot.react17.test.tsx
 
 1. `cb-93` **drops an explicit id when the prop is removed (nativeButton=%s), React 17** (react-only: React 17 id fallback)
@@ -402,6 +411,8 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
     group field. A change of the bound `value` is validated as a change.
 14. `cbg-28` **prop: validationMode=onBlur** (browser; covered)
     group field.
+15. `cbg-91` **[data-dirty] is removed when the parent checkbox returns to the initial value** (browser; gap)
+    New upstream since c89b313.
 
 ### Field.Label
 
@@ -536,10 +547,80 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
     parent.
 18. `cbg-88` **does not pollute the parent snapshot when the group cancels a child change** (browser; covered)
     parent.
+    Title changed upstream in v1.10.0 by d6abbb8 (#6414): "does not remember a child change the group cancels". Only its comments changed; the assertions are the same.
 19. `cbg-89` **handles unchecked disabled checkboxes** (browser; covered)
     parent.
-20. `cbg-90` **handles checked disabled checkboxes** (browser; covered)
+20. `cbg-90` **handles checked disabled checkboxes** (browser; gap)
     parent.
+    Changed upstream in v1.10.0 by d6abbb8 (#6414): a third parent click, with only the disabled child checked, checks every child again. The rewrite fails it: after that third click `b` stays `aria-checked="false"`. The `[cbg-90]` tag was removed from `brn-checkbox-group-parent.spec.ts` "handles checked disabled checkboxes", which still asserts the first two clicks.
+21. `cbg-92` **returns to the mixed value in its original order** (browser; gap)
+    New upstream since c89b313.
+22. `cbg-96` **checks every child once a child is enabled after checking all from an empty group** (browser; gap)
+    New upstream since c89b313.
+23. `cbg-97` **checks every remaining child after unchecking all and the list shrinks** (browser; gap)
+    New upstream since c89b313.
+24. `cbg-98` **checks every child after unchecking all and the list grows** (browser; gap)
+    New upstream since c89b313.
+25. `cbg-99` **unchecks every child once a disabled checked child is enabled after checking all** (browser; gap)
+    New upstream since c89b313.
+26. `cbg-100` **cycles an uncontrolled group through all, none and the mixed value** (browser; gap)
+    New upstream since c89b313.
+27. `cbg-101` **checks every child after a child is checked and unchecked following a full cycle** (browser; gap)
+    New upstream since c89b313.
+28. `cbg-102` **returns to the mixed value after a child change is canceled** (browser; gap)
+    New upstream since c89b313.
+
+### child disabled after the parent was clicked
+
+1. `cbg-93` **keeps it checked when it was disabled after checking all** (browser; gap)
+   New upstream since c89b313.
+2. `cbg-94` **keeps it unchecked when it was disabled after unchecking all** (browser; gap)
+   New upstream since c89b313.
+3. `cbg-95` **returns to the mixed value around it** (browser; gap)
+   New upstream since c89b313.
+
+### value changed from outside
+
+1. `cbg-103` **returns to a mixed value set $name** (browser; gap)
+   New upstream since c89b313.
+2. `cbg-104` **unchecks every child after all of them were checked from outside** (browser; gap)
+   New upstream since c89b313.
+3. `cbg-105` **keeps the cycle when the same values are set from outside in another order** (browser; gap)
+   New upstream since c89b313.
+4. `cbg-106` **returns to the second of two mixed values set from outside** (browser; gap)
+   New upstream since c89b313.
+5. `cbg-107` **keeps a disabled child checked from outside while toggling the others** (browser; gap)
+   New upstream since c89b313.
+6. `cbg-108` **checks every child once a child is enabled after checking all around a disabled checked one** (browser; gap)
+   New upstream since c89b313.
+7. `cbg-109` **does not return to a mixed value that was cleared from outside** (browser; gap)
+   New upstream since c89b313.
+8. `cbg-110` **treats an outside value after a canceled change as a new mixed value** (browser; gap)
+   New upstream since c89b313.
+9. `cbg-111` **treats an outside value after an ignored change as a new mixed value** (browser; gap)
+   New upstream since c89b313.
+10. `cbg-112` **keeps the mixed value when a forced indeterminate change is canceled** (browser; gap)
+    New upstream since c89b313.
+
+### value stored by onValueChange
+
+1. `cbg-113` **keeps the cycle when a change is landed synchronously** (browser; gap)
+   New upstream since c89b313.
+2. `cbg-114` **keeps the cycle when the handler filters the value** (browser; gap)
+   New upstream since c89b313.
+3. `cbg-115` **retries a parent change when $name group keeps the same selection in a new array** (browser; gap)
+   New upstream since c89b313.
+4. `cbg-116` **keeps a child change that lands after the parent was clicked** (browser; gap)
+   New upstream since c89b313.
+5. `cbg-117` **returns to a mixed value set from outside while changes are deferred** (browser; gap)
+   New upstream since c89b313.
+6. `cbg-118` **keeps the cycle when a derived value rerenders before a deferred change lands** (browser; gap)
+   New upstream since c89b313.
+
+### nested group
+
+1. `cbg-119` **$name** (browser; gap)
+   New upstream since c89b313.
 
 # ng-primitives checkbox tests
 

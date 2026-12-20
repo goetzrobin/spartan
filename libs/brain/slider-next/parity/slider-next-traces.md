@@ -463,8 +463,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 3. `sld-163` **sets the thumb index data attribute** (browser; covered)
    thumb.
 4. `sld-164` **settles when the rendered component recreates its merged ref** (react-only: merged refs)
-5. `sld-247` **places the hidden input exactly over the thumb** (browser; gap)
-   Open, new in v1.10.0 (Base UI pull 6561, 8eb009f). Upstream (`thumb/SliderThumb.test.tsx:627-643`) compares the bounding box of the range input with the thumb's: top, left, width and height. No test of the rewrite covers it yet.
+5. `sld-247` **places the hidden input exactly over the thumb** (browser; covered)
+   thumb. New in v1.10.0 (Base UI pull 6561, 8eb009f). Upstream (`thumb/SliderThumb.test.tsx:627-643`) compares the bounding box of the range input with the thumb's: top, left, width and height. The input took the visually hidden `margin: -1px` and sat 1px off; it now sets `top: 0`, `left: 0` and `margin: 0` over the hidden style, as Base UI does.
 
 ### ARIA attributes
 

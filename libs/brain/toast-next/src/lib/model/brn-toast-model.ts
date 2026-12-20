@@ -1,9 +1,17 @@
 import type { BrnActivationDirection, BrnMs, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnToastPositionerProps } from './brn-toast-anchoring';
 import type { BrnToastSwipeEvent, BrnToastSwipeState } from './brn-toast-swipe';
 
 export type BrnToastPriority = 'low' | 'high';
 
 export type BrnToastCallback = () => void;
+
+export interface BrnToastActionProps {
+	readonly children: string | null;
+	readonly id: string | null;
+	readonly onClick: BrnToastCallback | null;
+	readonly disabled: boolean;
+}
 
 export interface BrnToastDetails<Data> {
 	readonly title: string | null;
@@ -14,6 +22,8 @@ export interface BrnToastDetails<Data> {
 	readonly data: Data | null;
 	readonly onClose: BrnToastCallback | null;
 	readonly onRemove: BrnToastCallback | null;
+	readonly actionProps: BrnToastActionProps | null;
+	readonly positionerProps: BrnToastPositionerProps | null;
 }
 
 export type BrnToastChanges<Data> = Readonly<Partial<BrnToastDetails<Data>>>;
@@ -37,6 +47,8 @@ export type BrnToastTimer =
 
 export type BrnToastPhase = 'open' | BrnTransitionPhase;
 
+export type BrnToastCloseFocus = 'unfocused' | 'focused';
+
 export interface BrnToastEntry<Data> {
 	readonly id: string;
 	readonly content: BrnToastDetails<Data>;
@@ -45,6 +57,7 @@ export interface BrnToastEntry<Data> {
 	readonly updateKey: number;
 	readonly timer: BrnToastTimer;
 	readonly swipe: BrnToastSwipeState;
+	readonly closeFocus: BrnToastCloseFocus;
 }
 
 export type BrnToastPresence = 'outside' | 'inside' | 'inside-released' | 'leaving';
@@ -104,6 +117,7 @@ export type BrnToastEvent<Data> =
 	| { readonly type: 'enter-finished'; readonly id: string }
 	| { readonly type: 'exit-finished'; readonly id: string; readonly at: BrnMs }
 	| { readonly type: 'toast-measured'; readonly id: string; readonly height: BrnPx }
+	| { readonly type: 'close-focus-changed'; readonly id: string; readonly focus: BrnToastCloseFocus }
 	| {
 			readonly type: 'toast-swiped';
 			readonly id: string;
@@ -181,6 +195,8 @@ export function brnToastDetails<Data>(changes: BrnToastChanges<Data>): BrnToastD
 		data: null,
 		onClose: null,
 		onRemove: null,
+		actionProps: null,
+		positionerProps: null,
 		...changes,
 	};
 }

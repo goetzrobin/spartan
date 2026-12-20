@@ -1,5 +1,16 @@
-import { brnMs } from '@spartan-ng/brain/core';
+import { type BrnPx, brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
+	BrnAlign,
+	BrnAlignCollision,
+	BrnAnchor,
+	BrnFallbackAxisSide,
+	BrnOffset,
+	BrnSideCollision,
+	BrnSideSetting,
+} from '@spartan-ng/brain/popover-next';
+import type { BrnToastPositionerProps } from './model/brn-toast-anchoring';
+import type {
+	BrnToastActionProps,
 	BrnToastCallback,
 	BrnToastChanges,
 	BrnToastEntry,
@@ -7,6 +18,20 @@ import type {
 	BrnToastTimeoutChange,
 	BrnToastUpdateChanges,
 } from './model/brn-toast-model';
+
+export interface BrnToastPositionerOptions {
+	readonly anchor?: BrnAnchor | null;
+	readonly side?: BrnSideSetting;
+	readonly align?: BrnAlign;
+	readonly sideOffset?: BrnOffset;
+	readonly alignOffset?: BrnOffset;
+	readonly collisionPadding?: number;
+	readonly arrowPadding?: number;
+	readonly sideCollision?: BrnSideCollision;
+	readonly alignCollision?: BrnAlignCollision;
+	readonly fallbackAxisSide?: BrnFallbackAxisSide;
+	readonly disableAnchorTracking?: boolean;
+}
 
 export interface BrnToastUpdateOptions<Data> {
 	readonly title?: string | null;
@@ -17,6 +42,8 @@ export interface BrnToastUpdateOptions<Data> {
 	readonly data?: Data | null;
 	readonly onClose?: BrnToastCallback | null;
 	readonly onRemove?: BrnToastCallback | null;
+	readonly actionProps?: Readonly<Partial<BrnToastActionProps>> | null;
+	readonly positionerProps?: BrnToastPositionerOptions | null;
 }
 
 export interface BrnToastAddOptions<Data> extends BrnToastUpdateOptions<Data> {
@@ -47,6 +74,41 @@ export function brnToastUpdateChanges<Data>(options: BrnToastUpdateOptions<Data>
 		...(options.data !== undefined && { data: options.data }),
 		...(options.onClose !== undefined && { onClose: options.onClose }),
 		...(options.onRemove !== undefined && { onRemove: options.onRemove }),
+		...(options.actionProps !== undefined && { actionProps: brnToastActionProps(options.actionProps) }),
+		...(options.positionerProps !== undefined && {
+			positionerProps: brnToastPositionerProps(options.positionerProps),
+		}),
+	};
+}
+
+function px(value: number | undefined): BrnPx | null {
+	return value === undefined ? null : brnPx(value);
+}
+
+export function brnToastPositionerProps(options: BrnToastPositionerOptions | null): BrnToastPositionerProps | null {
+	if (options === null) return null;
+	return {
+		anchor: options.anchor === undefined ? { kind: 'unset' } : { kind: 'set', anchor: options.anchor },
+		side: options.side ?? null,
+		align: options.align ?? null,
+		sideOffset: options.sideOffset ?? null,
+		alignOffset: options.alignOffset ?? null,
+		collisionPadding: px(options.collisionPadding),
+		arrowPadding: px(options.arrowPadding),
+		sideCollision: options.sideCollision ?? null,
+		alignCollision: options.alignCollision ?? null,
+		fallbackAxisSide: options.fallbackAxisSide ?? null,
+		disableAnchorTracking: options.disableAnchorTracking ?? null,
+	};
+}
+
+export function brnToastActionProps(props: Readonly<Partial<BrnToastActionProps>> | null): BrnToastActionProps | null {
+	if (props === null) return null;
+	return {
+		children: defined(props.children, null),
+		id: defined(props.id, null),
+		onClick: defined(props.onClick, null),
+		disabled: props.disabled ?? false,
 	};
 }
 

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { BRN_VISUALLY_HIDDEN } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 
 @Component({
 	selector: 'brn-toast-announcer',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
-		style:
-			'position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap',
+		'[style]': '_style',
 	},
 	template: `
 		@if (!_provider.focused()) {
@@ -21,6 +21,7 @@ import { injectBrnToastProvider } from './brn-toast-provider';
 })
 export class BrnToastAnnouncer {
 	protected readonly _provider = injectBrnToastProvider('BrnToastAnnouncer');
+	protected readonly _style = BRN_VISUALLY_HIDDEN;
 	protected readonly _urgent = computed(() =>
 		this._provider.toasts().filter((toast) => toast.phase !== 'ending' && toast.content.priority === 'high'),
 	);
