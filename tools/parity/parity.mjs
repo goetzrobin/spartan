@@ -446,9 +446,30 @@ export function unprovenReport(name, results) {
 	].join('\n');
 }
 
+/**
+ * One warning for an inventory with react-only or not applicable traces whose note names no
+ * `<file>:<line>`, listing their ids; none when every such note has one.
+ */
+export function unprovenWarning(results) {
+	const ids = results.filter((result) => result.result === 'out' && result.evidence !== true).map((r) => r.id);
+	if (ids.length === 0) return [];
+	return [
+		`${ids.length} react-only or not applicable traces name no <file>:<line> evidence: ${ids.join(', ')}. ` +
+			'A trace leaves the total only with the upstream line that shows why. ' +
+			'Fix: add `<upstream file>:<line>` to the note of each, as `pnpm parity <name> --report` lists them.',
+	];
+}
+
 /** Notes that no longer match the tests: "covered" without a tagged test, "gap" or "missing feature" with one. */
 export function drift(results) {
 	return results.flatMap((result) => {
+		if (result.status === 'skipped' && result.covered.length > 0) {
+			return [
+				`${result.id} says skipped upstream, but a test carries its tag. ` +
+					'A skipped trace is out of the total, so the tag scores nothing and the test proves no counted trace. ' +
+					`Fix: remove \`[${result.id}]\` from the test, or drop the \`skipped upstream\` note of \`${result.id}\`.`,
+			];
+		}
 		if (result.declared === 'covered' && result.result !== 'done') {
 			return [
 				`${result.id} says covered, but its tagged tests leave it ${result.result}. ` +
@@ -775,7 +796,8 @@ function main() {
 		for (const name of names) {
 			if (all) console.log(`\n## ${name}\n`);
 			console.log(table(summaries[name]));
-			for (const line of [...drift(results[name]), ...warnings[name]]) console.error(`parity: ${name}: ${line}`);
+			const lines = [...drift(results[name]), ...unprovenWarning(results[name]), ...warnings[name]];
+			for (const line of lines) console.error(`parity: ${name}: ${line}`);
 		}
 	}
 	if (!check && !update) return;

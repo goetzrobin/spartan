@@ -24,6 +24,7 @@ import {
 	scoreAll,
 	summarize,
 	unprovenReport,
+	unprovenWarning,
 } from '../parity.mjs';
 
 /** The <what> sentence of each fence message, after checking that each is one. */
@@ -748,6 +749,13 @@ describe('skipped upstream', () => {
 		assert.match(map, /skipped upstream" counts the tests the upstream library itself never runs/);
 	});
 
+	it('warns when a test tags a trace that is skipped upstream', () => {
+		const tags = [{ id: 'menu-1', layer: 'browser', file: 'libs/brain/menu-next/src/a.spec.ts' }];
+		const results = score(parseTraces(skipped), tags, () => false, parseIdSources(skipped));
+		assert.deepEqual(whats(drift(results)), ['menu-1 says skipped upstream, but a test carries its tag']);
+		assert.deepEqual(drift(score(parseTraces(skipped), [], () => false, parseIdSources(skipped))), []);
+	});
+
 	it('does not let a shared trace count through a trace that is skipped upstream', () => {
 		const results = scoreAll({
 			menu: { traces: parseTraces(skipped), tags: [], prefixes: parseIdSources(skipped) },
@@ -883,6 +891,14 @@ describe('react-only and not applicable stay visible', () => {
 				'own traces: none listed, 1 react-only',
 			],
 		);
+	});
+
+	it('warns once per inventory with the ids whose note names no file and line', () => {
+		const results = score(parseTraces(markdown), []);
+		assert.deepEqual(whats(unprovenWarning(results)), [
+			'3 react-only or not applicable traces name no <file>:<line> evidence: menu-2, menu-3, menu-6',
+		]);
+		assert.deepEqual(unprovenWarning(score(parseTraces('1. `menu-1` **x** (browser; react-only: a/b.tsx:3)'), [])), []);
 	});
 
 	it('lists the traces whose note names no file and line', () => {
