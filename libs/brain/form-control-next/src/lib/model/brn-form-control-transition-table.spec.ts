@@ -972,7 +972,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-disabled-changed':
 			'ready/disabled/field/popup-open | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 		'field-disabled-changed/off': 'ready/popup-open | ignored | {} | []',
-		'readonly-input-changed': 'ready/readonly/popup-open | accepted | {"readonly":true} | []',
+		'readonly-input-changed':
+			'ready/readonly/popup-open | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 		'readonly-input-changed/off': 'ready/popup-open | ignored | {} | []',
 		'id-input-changed': 'ready/popup-open | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/popup-open | ignored | {} | []',
@@ -1043,7 +1044,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-disabled-changed':
 			'ready/disabled/field/popup-open | accepted | {"disabledByField":true,"focus":{"kind":"blurred"}} | [{"type":"report-field-unfocused"},{"type":"relay-disabled","disabled":true}]',
 		'field-disabled-changed/off': 'ready/focused/popup-open | ignored | {} | []',
-		'readonly-input-changed': 'ready/readonly/popup-open | accepted | {"readonly":true} | []',
+		'readonly-input-changed':
+			'ready/readonly/popup-open | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 		'readonly-input-changed/off': 'ready/focused/popup-open | ignored | {} | []',
 		'id-input-changed': 'ready/focused/popup-open | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/focused/popup-open | ignored | {} | []',
@@ -1116,7 +1118,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-disabled-changed':
 			'ready/form/disabled/field/popup-open | accepted | {"disabledByField":true,"focus":{"kind":"blurred"}} | [{"type":"report-field-unfocused"},{"type":"relay-disabled","disabled":true}]',
 		'field-disabled-changed/off': 'ready/form/focused/popup-open | ignored | {} | []',
-		'readonly-input-changed': 'ready/form/readonly/popup-open | accepted | {"readonly":true} | []',
+		'readonly-input-changed':
+			'ready/form/readonly/popup-open | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 		'readonly-input-changed/off': 'ready/form/focused/popup-open | ignored | {} | []',
 		'id-input-changed': 'ready/form/focused/popup-open | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/form/focused/popup-open | ignored | {} | []',
