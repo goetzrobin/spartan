@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/otp-field`, commit c89b313. Ids `otp-<n>`. Its `describeConformance` and `hiddenInputSizeTests` calls are one line each.
+- Base UI `packages/react/src/otp-field`, commit 37df60d (v1.10.0). Ids `otp-<n>`. Its `describeConformance` and `hiddenInputSizeTests` calls are one line each.
 - ng-primitives `packages/ng-primitives/input-otp`, commit 9c4c57d. Ids `ngotp-<n>`.
 - Our own Angular-specific traces: ids `ng-otp-<n>`, in the last part.
 - shadcn third-party lib input-otp 1.5.0, commit cf81845 (github.com/guilhermerodz/input-otp). Ids `iotp-<n>`: its 20 Playwright tests in `apps/playground/src/tests`, run against the playground pages. It is the third-party reference of the Input OTP row, beside Base UI and ng-primitives.
@@ -238,8 +238,11 @@ As `otp-65`.
    `provideBrnLabelable` lets a Field label name the input. No test.
 2. `otp-92` **applies the Field description to the group** (browser; covered)
    hlm-input-otp.spec.ts: "merges consumer and Field descriptions on the input". The description goes to the one input.
+   Removed upstream in v1.10.0 by 95ec4b4 (#6421), which tokenizes the description ids; the same commit added otp-167 and otp-168.
 3. `otp-93` **validates the latest value only after focus leaves the OTP field in onBlur mode** (browser; gap)
    Angular forms with `updateOn: 'blur'`; the input calls `onTouched` on blur. No test.
+4. `otp-167` **combines external and Field descriptions in order without repeating IDs** (browser; gap)
+   New upstream since c89b313.
 
 ### accessibility
 
@@ -247,6 +250,8 @@ As `otp-65`.
    hlm-input-otp.spec.ts: "forwards aria-describedby to the input without a Field". brn-input-otp.spec.ts: "applies a manual aria-describedby without a Field". To the input; ours has no group element.
 2. `otp-95` **forwards root `aria-labelledby` to the group only** (browser; missing feature)
    `hlm-input-otp` does not forward `aria-labelledby` to the input.
+3. `otp-168` **omits aria-describedby when there are no description IDs** (browser; gap)
+   New upstream since c89b313.
 
 ### accessibility › prop: autoComplete
 
