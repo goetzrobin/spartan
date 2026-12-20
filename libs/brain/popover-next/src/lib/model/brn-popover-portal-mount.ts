@@ -76,9 +76,7 @@ function ignored<C, R, V, P, O>(
 
 export function brnPortalResolved<C, R>(request: BrnPortalRequest<C, R>): BrnPortalPlace<C, R> {
 	const requested = request.requested;
-	return requested !== null && requested.connected
-		? { container: requested.container, root: requested.root }
-		: request.fallback;
+	return requested?.connected === true ? { container: requested.container, root: requested.root } : request.fallback;
 }
 
 function moved<C, R, V, P, O>(state: Mounted<C, R, V, P, O>, place: BrnPortalPlace<C, R>): Step<C, R, V, P, O> {

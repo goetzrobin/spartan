@@ -180,7 +180,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	public readonly focusRegions = new BrnFormControlRegions(this._element, {
-		focused: (event) => this._focusedIn(event),
+		focused: (event: FocusEvent) => {
+			this._focusedIn(event);
+		},
 		blurred: () => this._program.send({ type: 'blurred' }),
 	});
 	public readonly state = this._program.state;
