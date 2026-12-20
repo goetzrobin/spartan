@@ -1,3 +1,4 @@
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnOverlayPressCommand,
 	type BrnOverlayPressEvent,
@@ -8,6 +9,8 @@ import {
 
 export type State = BrnOverlayPressState<string, string, string>;
 export type Event = BrnOverlayPressEvent<string, string, string>;
+
+const TOUCHING = { kind: 'started', x: brnPx(0), y: brnPx(0), path: ['t'], open: ['a'] } as const;
 
 export const starts = {
 	idle: { pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } },
@@ -65,9 +68,24 @@ export const starts = {
 		seen: [],
 		ignores: [],
 		pages: [],
-		touch: { kind: 'started', x: 0, y: 0, path: ['t'], open: ['a'] },
+		touch: TOUCHING,
 	},
 	canceled: { pointer: { kind: 'canceled' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } },
+	'down/touching': {
+		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' },
+		seen: ['a'],
+		ignores: [],
+		pages: [],
+		touch: TOUCHING,
+	},
+	'released/touching': {
+		pointer: { kind: 'released', path: ['x'], within: [] },
+		seen: ['a'],
+		ignores: [],
+		pages: [],
+		touch: TOUCHING,
+	},
+	'canceled/touching': { pointer: { kind: 'canceled' }, seen: [], ignores: [], pages: [], touch: TOUCHING },
 } as const satisfies Record<string, State>;
 
 export type Row = keyof typeof starts;
@@ -100,11 +118,18 @@ export const columns = {
 	'press-end-elapsed': { type: 'press-end-elapsed' },
 	'overlay-registered': { type: 'overlay-registered', overlay: 'a', present: ['p'] },
 	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c', present: ['p'] },
-	'touch-started': { type: 'touch-started', fingers: 1, x: 0, y: 0, path: ['u'], open: ['a', 'b'] },
-	'touch-started/two-fingers': { type: 'touch-started', fingers: 2, x: 0, y: 0, path: ['u'], open: ['a', 'b'] },
-	'touch-moved': { type: 'touch-moved', fingers: 1, x: 6, y: 0 },
-	'touch-moved/far': { type: 'touch-moved', fingers: 1, x: 12, y: 0 },
-	'touch-moved/two-fingers': { type: 'touch-moved', fingers: 2, x: 12, y: 0 },
+	'touch-started': { type: 'touch-started', fingers: 1, x: brnPx(0), y: brnPx(0), path: ['u'], open: ['a', 'b'] },
+	'touch-started/two-fingers': {
+		type: 'touch-started',
+		fingers: 2,
+		x: brnPx(0),
+		y: brnPx(0),
+		path: ['u'],
+		open: ['a', 'b'],
+	},
+	'touch-moved': { type: 'touch-moved', fingers: 1, x: brnPx(6), y: brnPx(0) },
+	'touch-moved/far': { type: 'touch-moved', fingers: 1, x: brnPx(12), y: brnPx(0) },
+	'touch-moved/two-fingers': { type: 'touch-moved', fingers: 2, x: brnPx(12), y: brnPx(0) },
 	'tree-emptied': { type: 'tree-emptied' },
 } as const satisfies Record<string, Event>;
 
@@ -165,3 +190,5 @@ export function outcome(row: Row, column: Column): string {
 	const step = nextBrnOverlayPress<string, string, string>(starts[row], columns[column]);
 	return [describeState(step.state), step.commands.map(label).join(', '), result(step.result)].join(' | ');
 }
+
+export type Cells = { readonly [C in Column]: string };

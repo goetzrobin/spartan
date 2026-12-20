@@ -1,6 +1,8 @@
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
-import type { BrnOutsidePlace, BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+import type { BrnOutsideTarget } from '../model/brn-popover-model';
+import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -52,7 +54,7 @@ export function brnOutsidePlace(
 	target: EventTarget | null,
 	present: readonly Node[] | null,
 	backdrops: readonly (Element | null)[],
-): BrnOutsidePlace {
+): BrnOutsideTarget {
 	const body = target instanceof Node ? target.ownerDocument?.body : undefined;
 	if (!(target instanceof Node) || present === null || body === undefined) return 'page';
 	const top = topNode(target, body);
@@ -82,12 +84,12 @@ export function brnClickedOutside(
 	});
 }
 
-export function brnTouchStart(event: TouchEvent): { fingers: number; x: number; y: number; path: Element[] } {
+export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y: BrnPx; path: Element[] } {
 	const [touch] = Array.from(event.touches);
 	return {
 		fingers: event.touches.length,
-		x: touch?.clientX ?? 0,
-		y: touch?.clientY ?? 0,
+		x: brnPx(touch?.clientX ?? 0),
+		y: brnPx(touch?.clientY ?? 0),
 		path: brnPathElements(event),
 	};
 }

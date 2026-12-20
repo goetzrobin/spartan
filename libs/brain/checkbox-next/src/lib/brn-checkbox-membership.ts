@@ -118,7 +118,7 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 				return;
 			}
 			case 'parent': {
-				group.send({ type: 'parent-toggled', cause, settle });
+				group.send({ type: 'parent-toggled', forced: untracked(this._root).forcedIndeterminate(), cause, settle });
 				return;
 			}
 			case 'child': {
