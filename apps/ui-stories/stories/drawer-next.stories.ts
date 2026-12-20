@@ -1,4 +1,4 @@
-import type { BrnDrawer } from '@spartan-ng/brain/drawer-next';
+import { type BrnDrawer, BrnDrawerVirtualKeyboardProvider } from '@spartan-ng/brain/drawer-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDrawer, HlmDrawerImports } from '@spartan-ng/helm/drawer-next';
 import { defineStories, type Story } from '../src/story';
@@ -118,6 +118,45 @@ export const SwipeArea: Story<BrnDrawer> = {
             <button id='close' variant='outline' hlmDrawerClose hlmBtn>Close</button>
           </hlm-drawer-footer>
         </hlm-drawer-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
+
+/** A form drawer that keeps the focused field above the software keyboard on phones. */
+export const VirtualKeyboard: Story<BrnDrawer> = {
+	imports: [BrnDrawerVirtualKeyboardProvider],
+	notes: {
+		try: 'On a phone, press Open delivery details and tap Postal code, then Instructions, then Delivery note. Scroll the form while the keyboard is open.',
+		expect:
+			'Each tapped field opens the keyboard on the first tap and settles in the middle of the visible part of the form, above the keyboard. The note field at the bottom stays above the keyboard. Scrolling by hand is not pulled back.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex h-[200vh] items-start justify-center py-40'>
+      <ng-container hlmDrawer>
+        <button id='open-keyboard-drawer' variant='outline' hlmDrawerTrigger hlmBtn>Open delivery details</button>
+        <ng-container brnDrawerVirtualKeyboardProvider>
+          <hlm-drawer-content id='keyboard-drawer' *hlmDrawerPortal>
+            <hlm-drawer-header>
+              <h3 hlmDrawerTitle>Delivery details</h3>
+              <p hlmDrawerDescription>Where should the driver go?</p>
+            </hlm-drawer-header>
+            <div id='keyboard-form' class='grid max-h-[50vh] gap-3 overflow-y-auto px-4 pb-4'>
+              <label class='grid gap-1 text-sm'>Name<input class='rounded-md border px-3 py-2' placeholder='Ada Lovelace' type='text' /></label>
+              <label class='grid gap-1 text-sm'>Phone<input class='rounded-md border px-3 py-2' placeholder='+1 (555) 123-4567' type='tel' /></label>
+              <label class='grid gap-1 text-sm'>Street address<input class='rounded-md border px-3 py-2' placeholder='12 Computing Way' type='text' /></label>
+              <label class='grid gap-1 text-sm'>City<input class='rounded-md border px-3 py-2' placeholder='San Francisco' type='text' /></label>
+              <label class='grid gap-1 text-sm'>Postal code<input id='postal-code' class='rounded-md border px-3 py-2' placeholder='94107' type='text' /></label>
+              <label class='grid gap-1 text-sm'>Instructions<textarea class='rounded-md border px-3 py-2' placeholder='Gate code or drop-off spot'></textarea></label>
+            </div>
+            <hlm-drawer-footer class='pb-[calc(1rem+var(--drawer-keyboard-inset,0px))]'>
+              <label class='grid gap-1 text-sm'>Delivery note<input id='delivery-note' class='rounded-md border px-3 py-2' placeholder='Add a note for the driver' type='text' /></label>
+              <button id='keyboard-close' variant='outline' hlmDrawerClose hlmBtn>Done</button>
+            </hlm-drawer-footer>
+          </hlm-drawer-content>
+        </ng-container>
       </ng-container>
     </div>
     `,
