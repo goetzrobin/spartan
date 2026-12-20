@@ -204,6 +204,153 @@ jobs:
           path: libs/brain/test-results/junit.xml
           if-no-files-found: ignore
 
+  # The 2.x brain specs (libs/brain/*-next) in Firefox and WebKit. The chromium run is the unit job.
+  unit-browsers:
+    needs: [commitlint, format-and-lint]
+    if: ${{ !cancelled() && !failure() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+        machine: [1, 2, 3]
+    name: unit (${{ matrix.browser }}, ${{ matrix.machine }}/3)
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: nrwl/nx-set-shas@v5
+      - uses: ./.github/actions/setup
+      - name: Detect changes that need this job
+        id: changes
+        run: |
+          if pnpm nx show projects --affected --base="$NX_BASE" --head="$NX_HEAD" | grep -qx brain; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "The brain project is not affected; nothing to do."
+          fi
+      # A cache of its own per browser: the chromium jobs save theirs under the shared key first.
+      - name: Cache Playwright browsers
+        if: steps.changes.outputs.needed == 'true'
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ matrix.browser }}-${{ runner.os }}-
+      - name: Install Playwright ${{ matrix.browser }}
+        if: steps.changes.outputs.needed == 'true'
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      # Each machine runs two sixths of the specs, one after the other. A browser session that runs
+      # several hundred spec files grows until WebKit drops the page, so no session runs more than one sixth.
+      - name: Test
+        if: steps.changes.outputs.needed == 'true'
+        env:
+          BRN_TEST_BROWSER: ${{ matrix.browser }}
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          STATUS=0
+          for PART in $((MACHINE * 2 - 1)) $((MACHINE * 2)); do
+            pnpm exec vitest run --config libs/brain/vite.config.mts --project browser --shard="$PART/6" \
+              --outputFile.junit="test-results/junit-$PART.xml" next/src/ || STATUS=1
+          done
+          exit $STATUS
+      - name: Show the failed brain tests
+        if: ${{ failure() && steps.changes.outputs.needed == 'true' }}
+        run: |
+          for PART in $((${{ matrix.machine }} * 2 - 1)) $((${{ matrix.machine }} * 2)); do
+            FILE=libs/brain/test-results/junit-$PART.xml
+            if [ -f "$FILE" ]; then
+              grep -B1 -A30 -E '<(failure|error)' "$FILE" | head -n 600 || echo "No failure is recorded in $FILE."
+            else
+              echo "$FILE was not written: that part of the brain suite ended before its report."
+            fi
+          done
+      - name: Upload the brain test report
+        if: ${{ !cancelled() && steps.changes.outputs.needed == 'true' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: unit-brain-junit-${{ matrix.browser }}-${{ matrix.machine }}
+          path: libs/brain/test-results/junit-*.xml
+          if-no-files-found: ignore
+
+  # The Playwright tests of the 2.x stories (apps/ui-e2e/src/*-next) in Firefox and WebKit. They wait
+  # for the verify workflow: its proof job collects every results-* artifact of the run, and these
+  # must not be mixed into the chromium proof. Waiting also lets them reuse its build of the pages.
+  verify-browsers:
+    needs: [verify]
+    if: ${{ !cancelled() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    name: verify (${{ matrix.browser }})
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - name: Pick the affected 2.x components
+        id: pick
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          BASE="${PR_BASE:-${QUEUE_BASE:-$PUSH_BASE}}"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=origin/main; fi
+          node tools/verify/verify.mjs --affected --list --base "$BASE" | tee affected.json
+          COMPONENTS=$(node -p "JSON.parse(require('fs').readFileSync('affected.json','utf8')).components.filter((c) => c.endsWith('-next')).join(' ')")
+          echo "components=$COMPONENTS" >> "$GITHUB_OUTPUT"
+          echo "Components: ${COMPONENTS:-none}"
+      - name: Restore a build of the same sources
+        if: steps.pick.outputs.components != ''
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: dist/apps/app/analog/public
+          key: test-app-zone-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'apps/ui-e2e/src/**/*.hydration.spec.ts', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
+      - uses: ./.github/actions/setup
+        if: steps.pick.outputs.components != ''
+      - name: Build the test pages
+        if: steps.pick.outputs.components != '' && steps.cache.outputs.cache-hit != 'true'
+        env:
+          VERIFY_BUILD: '1'
+        run: pnpm nx build app --skip-nx-cache
+      - name: Cache Playwright browsers
+        if: steps.pick.outputs.components != ''
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ matrix.browser }}-${{ runner.os }}-
+      - name: Install Playwright ${{ matrix.browser }}
+        if: steps.pick.outputs.components != ''
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }} ffmpeg
+      - name: Verify
+        if: steps.pick.outputs.components != ''
+        env:
+          BRN_TEST_BROWSER: ${{ matrix.browser }}
+          COMPONENTS: ${{ steps.pick.outputs.components }}
+        run: pnpm verify $COMPONENTS --prebuilt
+      - name: Name the results after the browser
+        if: ${{ !cancelled() && steps.pick.outputs.components != '' }}
+        run: mv dist/.playwright/ui-e2e/results.json dist/.playwright/ui-e2e/results-${{ matrix.browser }}-1.json
+      - name: Upload the results
+        if: ${{ !cancelled() && steps.pick.outputs.components != '' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: results-${{ matrix.browser }}-1
+          path: |
+            dist/.playwright/ui-e2e/results-${{ matrix.browser }}-1.json
+            dist/.playwright/ui-e2e/output
+          retention-days: 7
+
   verify:
     needs: [commitlint, format-and-lint]
     if: ${{ !cancelled() && !failure() }}
