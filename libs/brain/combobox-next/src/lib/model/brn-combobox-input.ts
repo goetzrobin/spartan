@@ -216,6 +216,25 @@ function closedKey<Key, Value, Cause>(
 	}
 }
 
+function readOnlyArrow<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	key: 'arrow-down' | 'arrow-up',
+	cause: Cause,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'open': {
+			return openKey<Key, Value, Cause>(state, key, context);
+		}
+		case 'closed': {
+			return closedKey(state, key, cause);
+		}
+		case 'closing': {
+			return brnComboboxUnchanged(state);
+		}
+	}
+}
+
 function readOnlyKey<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	key: BrnComboboxKey,
@@ -225,8 +244,7 @@ function readOnlyKey<Key, Value, Cause>(
 	switch (key) {
 		case 'arrow-down':
 		case 'arrow-up': {
-			if (state.kind === 'open') return openKey<Key, Value, Cause>(state, key, context);
-			return state.kind === 'closed' ? closedKey(state, key, cause) : brnComboboxUnchanged(state);
+			return readOnlyArrow(state, key, cause, context);
 		}
 		case 'enter': {
 			const blocks = state.kind === 'open' && state.highlight.kind === 'item';
