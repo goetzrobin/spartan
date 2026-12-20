@@ -4,15 +4,10 @@ import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
+import { brnGuardWhileOpen } from './brn-popover-guard';
 import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
 import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
-import type {
-	BrnInputSource,
-	BrnPopoverContext,
-	BrnPopoverEvent,
-	BrnPopoverState,
-	BrnPopoverStep,
-} from './brn-popover-model';
+import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import {
 	brnAnchorPressed,
 	brnClosePartsChanged,
@@ -37,14 +32,12 @@ import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhi
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
-import { closeFrom, ownerTrigger, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { closeFrom, unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 export { initialBrnPopoverState } from './brn-popover-initial';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
-
-const TAB: BrnInputSource = { kind: 'tab' };
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
 	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
@@ -91,74 +84,6 @@ export function nextBrnPopoverState(
 	}
 }
 
-function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
-	return { state, commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB }], request: null };
-}
-
-type Guard = Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'];
-
-function triggerGuard(
-	state: OpenState,
-	guard: Extract<Guard, 'after-trigger' | 'before-trigger'>,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	switch (state.mode.kind) {
-		case 'hovering': {
-			return unchanged(state);
-		}
-		case 'pinned': {
-			switch (guard) {
-				case 'after-trigger': {
-					return focusStep(state, 'popup-initial');
-				}
-				case 'before-trigger': {
-					return requestClose(state, 'focus-out', 'before-trigger', context);
-				}
-			}
-		}
-	}
-}
-
-function popupGuard(
-	state: OpenState,
-	guard: Extract<Guard, 'before-popup' | 'after-popup'>,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	switch (state.modality.focus) {
-		case 'trapped': {
-			return focusStep(state, guard === 'before-popup' ? 'popup-last' : 'popup-first');
-		}
-		case 'free': {
-			switch (guard) {
-				case 'before-popup': {
-					const trigger = ownerTrigger(state.owner);
-					return {
-						state,
-						commands: [{ type: 'focus', target: 'trigger', when: 'always', trigger, source: TAB }],
-						request: null,
-					};
-				}
-				case 'after-popup': {
-					return requestClose(state, 'focus-out', 'after-trigger', context);
-				}
-			}
-		}
-	}
-}
-
-function guardWhileOpen(state: OpenState, guard: Guard, context: BrnPopoverContext): BrnPopoverStep {
-	switch (guard) {
-		case 'after-trigger':
-		case 'before-trigger': {
-			return triggerGuard(state, guard, context);
-		}
-		case 'before-popup':
-		case 'after-popup': {
-			return popupGuard(state, guard, context);
-		}
-	}
-}
-
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -195,7 +120,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return focusOutWhileOpen(state, context);
 		}
 		case 'focus-guard': {
-			return guardWhileOpen(state, event.guard, context);
+			return brnGuardWhileOpen(state, event.guard, context);
 		}
 		case 'scroll':
 		case 'window-resize':
