@@ -714,12 +714,12 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'questionnaire',
+			id: 'questionnaire-next',
 			title: 'Questionnaire',
-			source: 'apps/ui-stories/stories/questionnaire.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/questionnaire-next.stories.ts',
+			group: 'next',
 			docs: '/components/questionnaire',
-			parity: null,
+			parity: 'questionnaire',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
@@ -1338,6 +1338,19 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'loading-started', name: 'Loading Started', args: ['value'] },
 				{ id: 'indeterminate', name: 'Indeterminate', args: ['value'] },
 				{ id: 'complete', name: 'Complete', args: ['value'] },
+			],
+		},
+		{
+			id: 'questionnaire',
+			title: 'Questionnaire 1.x',
+			source: 'apps/ui-stories/stories/questionnaire.stories.ts',
+			group: 'legacy',
+			docs: '/components/questionnaire',
+			parity: null,
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'freeform', name: 'Freeform', args: [] },
 			],
 		},
 		{

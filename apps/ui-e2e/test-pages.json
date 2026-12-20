@@ -2333,6 +2333,27 @@
 			"args": []
 		},
 		{
+			"id": "questionnaire-next--default",
+			"route": "/test/questionnaire-next/default",
+			"source": "apps/ui-stories/stories/questionnaire-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "questionnaire-next--freeform",
+			"route": "/test/questionnaire-next/freeform",
+			"source": "apps/ui-stories/stories/questionnaire-next.stories.ts",
+			"story": "Freeform",
+			"args": []
+		},
+		{
+			"id": "questionnaire-next--multiple",
+			"route": "/test/questionnaire-next/multiple",
+			"source": "apps/ui-stories/stories/questionnaire-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
 			"id": "radio-group--default",
 			"route": "/test/radio-group/default",
 			"source": "apps/ui-stories/stories/radio-group.stories.ts",
