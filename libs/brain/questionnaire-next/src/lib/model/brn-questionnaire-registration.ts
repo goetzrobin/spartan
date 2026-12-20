@@ -18,6 +18,7 @@ import type {
 	BrnQuestionnaireItemFacts,
 	BrnQuestionnaireValue,
 } from './brn-questionnaire-model';
+import { brnAwaitRestore } from './brn-questionnaire-render-wait';
 
 type Draft<I, A, C, T> = BrnQuestionnaireDraft<I, A, C, T>;
 
@@ -268,8 +269,7 @@ export function brnInputTyped<I, A, C, T>(
 	const entry = draft.data.answers.find((candidate) => candidate.answer === answer);
 	if (entry?.facts.kind !== 'input') return draft;
 	if (entry.facts.controlled !== null) {
-		if (draft.data.restore.includes(answer)) return draft;
-		return brnDraftData(draft, { ...draft.data, restore: [...draft.data.restore, answer] });
+		return brnAwaitRestore(draft, answer);
 	}
 	const typed = brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, text, nativeValid }));
 	return brnDraftInteract(typed, entry.item, answer, text.trim().length > 0);

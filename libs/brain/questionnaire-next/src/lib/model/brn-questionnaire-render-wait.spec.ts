@@ -26,7 +26,7 @@ describe('questionnaire render wait', () => {
 		const changed = step(ready, columns['item-facts-changed']);
 		expect(changed.types.filter((type) => type === 'await-render')).toHaveLength(1);
 		expect(changed.types).not.toContain('warn');
-		expect(brnQuestionnaireData(changed.state).warnings).toEqual({ kind: 'due', warned: [] });
+		expect(brnQuestionnaireData(changed.state).render).toEqual({ kind: 'awaiting', check: true, restore: [] });
 
 		const again = step(changed.state, columns['control-attached']);
 		expect(again.types).not.toContain('await-render');
@@ -37,17 +37,16 @@ describe('questionnaire render wait', () => {
 			message: 'Item "a" has different required values in Root.items and Questionnaire.Item.',
 		});
 		expect(rendered.types).not.toContain('await-render');
-		expect(brnQuestionnaireData(rendered.state).warnings).toEqual({
-			kind: 'checked',
-			warned: ['Item "a" has different required values in Root.items and Questionnaire.Item.'],
-		});
+		expect(brnQuestionnaireData(rendered.state).warned).toEqual([
+			'Item "a" has different required values in Root.items and Questionnaire.Item.',
+		]);
 		expect(brnQuestionnaireData(rendered.state).render).toEqual({ kind: 'idle' });
 	});
 
 	it('waits for a render when the inputs change, even with the active item unchanged', () => {
 		const changed = step(ready, columns['inputs-changed/unchanged']);
 		expect(changed.types).toEqual(['await-render']);
-		expect(brnQuestionnaireData(changed.state).warnings).toEqual({ kind: 'due', warned: [] });
+		expect(brnQuestionnaireData(changed.state).render).toEqual({ kind: 'awaiting', check: true, restore: [] });
 	});
 
 	it('does not wait for a render without definitions or earlier warnings', () => {
@@ -58,10 +57,10 @@ describe('questionnaire render wait', () => {
 	it('restores the controlled text of a rejected edit after the render', () => {
 		const typed = step(controlled, columns['input-typed'], context);
 		expect(typed.types).toEqual(['await-render']);
-		expect(brnQuestionnaireData(typed.state).restore).toEqual(['b-other']);
+		expect(brnQuestionnaireData(typed.state).render).toEqual({ kind: 'awaiting', check: false, restore: ['b-other'] });
 
 		const rendered = step(typed.state, columns.rendered, context);
 		expect(rendered.commands).toEqual([{ type: 'write-input', answer: 'b-other', text: 'kept' }]);
-		expect(brnQuestionnaireData(rendered.state).restore).toEqual([]);
+		expect(brnQuestionnaireData(rendered.state).render).toEqual({ kind: 'idle' });
 	});
 });

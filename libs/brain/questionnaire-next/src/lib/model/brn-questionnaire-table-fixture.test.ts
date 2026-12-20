@@ -63,8 +63,7 @@ const data: BrnQuestionnaireData<string, string, string, string> = {
 	focus: null,
 	items: [item('a', true), item('b', false)],
 	answers: [choice('a', 'red'), choice('a', 'blue'), choice('b', 's'), typed],
-	warnings: { kind: 'checked', warned: [] },
-	restore: [],
+	warned: [],
 	render: { kind: 'idle' },
 };
 
@@ -97,22 +96,20 @@ export const starts = {
 		active: null,
 		items: [],
 		answers: [],
-		warnings: { kind: 'due', warned: [] },
-		render: { kind: 'awaiting' },
+		render: { kind: 'awaiting', check: true, restore: [] },
 	},
 	'mounting/seen': {
 		kind: 'mounting',
 		...data,
 		active: null,
-		warnings: { kind: 'due', warned: [] },
-		render: { kind: 'awaiting' },
+		render: { kind: 'awaiting', check: true, restore: [] },
 	},
 	ready: { kind: 'ready', ...data },
 	'ready/answered': { kind: 'ready', ...answered },
 	'ready/last': { kind: 'ready', ...answered, active: 'b' },
 	'ready/defined': { kind: 'ready', ...data },
-	'ready/due': { kind: 'ready', ...data, warnings: { kind: 'due', warned: [] }, render: { kind: 'awaiting' } },
-	'ready/restore': { kind: 'ready', ...controlled, restore: ['b-other'], render: { kind: 'awaiting' } },
+	'ready/due': { kind: 'ready', ...data, render: { kind: 'awaiting', check: true, restore: [] } },
+	'ready/restore': { kind: 'ready', ...controlled, render: { kind: 'awaiting', check: false, restore: ['b-other'] } },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, State>;
 
@@ -190,9 +187,16 @@ function labelOf(state: State): string {
 				.join(' ');
 			const focus = state.focus === null ? 'none' : `${state.focus.name}:${state.focus.target}`;
 			const label = `${state.kind}/${state.inputs.kind} | active ${state.active ?? 'none'} | focus ${focus} | ${items}`;
-			const wait = `warnings ${state.warnings.kind} render ${state.render.kind} restore [${state.restore.join(',')}]`;
-			const settled = state.warnings.kind === 'checked' && state.render.kind === 'idle' && state.restore.length === 0;
-			return state.kind === 'ready' && !settled ? `${label} | ${wait}` : label;
+			const render = state.render;
+			switch (render.kind) {
+				case 'idle': {
+					return label;
+				}
+				case 'awaiting': {
+					const wait = `awaiting render${render.check ? ' check' : ''} restore [${render.restore.join(',')}]`;
+					return state.kind === 'ready' ? `${label} | ${wait}` : label;
+				}
+			}
 		}
 	}
 }

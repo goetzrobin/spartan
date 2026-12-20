@@ -37,12 +37,7 @@ import {
 	brnItemRemoved,
 	brnValueWritten,
 } from './brn-questionnaire-registration';
-import {
-	brnAwaitRender,
-	brnRendered,
-	brnWarningsDue,
-	brnWarningsDueAfterChange,
-} from './brn-questionnaire-render-wait';
+import { brnAwaitCheck, brnAwaitCheckAfterChange, brnRendered } from './brn-questionnaire-render-wait';
 import { brnQuestionnaireSettle } from './brn-questionnaire-settle';
 import { brnQuestionnaireData } from './brn-questionnaire-views';
 
@@ -53,7 +48,7 @@ function inputsChanged<I, A, C, T>(
 	item: BrnQuestionnaireItemInput,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
-	const marked = brnWarningsDue(draft, context);
+	const marked = brnAwaitCheck(draft, context);
 	const seen =
 		marked.data.inputs.kind === 'seen' ? marked : brnDraftData(marked, { ...marked.data, inputs: { kind: 'seen' } });
 	const name = item.kind === 'set' ? item.name : null;
@@ -201,8 +196,8 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 			}
 			const kind = event.type === 'rendered' ? 'ready' : state.kind;
 			const step = apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context);
-			const applied = event.type === 'rendered' ? step : brnWarningsDueAfterChange(step, context);
-			const draft = brnAwaitRender(brnQuestionnaireSettle(kind, applied, context));
+			const applied = event.type === 'rendered' ? step : brnAwaitCheckAfterChange(step, context);
+			const draft = brnQuestionnaireSettle(kind, applied, context);
 			const accepted = draft.handled || kind !== state.kind;
 			return {
 				state: accepted ? { ...draft.data, kind } : state,

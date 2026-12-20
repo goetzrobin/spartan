@@ -20,8 +20,7 @@ const EMPTY: Data<never, never, never, never> = {
 	focus: null,
 	items: [],
 	answers: [],
-	warnings: { kind: 'checked', warned: [] },
-	restore: [],
+	warned: [],
 	render: { kind: 'idle' },
 };
 
