@@ -29,6 +29,7 @@ import {
 	brnMenuMoved,
 	brnMenuPointed,
 	brnMenuPointerGone,
+	brnMenuUnhighlightCause,
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
@@ -60,12 +61,11 @@ function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> 
 	}
 	if (state.highlightedBy === 'move' && state.highlighted === item) return stepOf(state);
 	const others = state.items.filter((other) => other !== item);
-	const cause = state.kind === 'browsing' && state.motion.kind === 'moved' && state.motion.over === item;
 	return stepOf(
 		{ ...state, highlighted: item, highlightedBy: 'move' },
 		others.length === 0
 			? []
-			: [{ type: 'items-unhighlighted', items: others, cause: cause ? 'pointer-on-sibling' : 'moved-away' }],
+			: [{ type: 'items-unhighlighted', items: others, cause: brnMenuUnhighlightCause(state, item) }],
 	);
 }
 

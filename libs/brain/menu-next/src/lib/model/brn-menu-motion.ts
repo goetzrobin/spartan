@@ -1,3 +1,4 @@
+import type { BrnUnhighlightCause } from '@spartan-ng/brain/core/pure';
 import { type BrnMenuGraceStep, brnMenuGracePointer } from './brn-menu-grace';
 import {
 	BRN_MENU_BLOCKED,
@@ -114,4 +115,18 @@ export function brnMenuPointerGone<Item>(step: BrnMenuStep<Item>, item: Item | n
 	if (state.kind !== 'browsing' || state.motion.kind !== 'moved' || state.motion.over === null) return step;
 	if (item !== null && state.motion.over !== item) return step;
 	return { ...step, state: { ...state, motion: { kind: 'moved', over: null } } };
+}
+
+export function brnMenuUnhighlightCause<Item>(state: BrnMenuLive<Item>, item: Item): BrnUnhighlightCause {
+	if (state.kind !== 'browsing') return 'moved-away';
+	const motion = state.motion;
+	switch (motion.kind) {
+		case 'moved': {
+			return motion.over === item ? 'pointer-on-sibling' : 'moved-away';
+		}
+		case 'unmoved':
+		case 'entry-deferred': {
+			return 'moved-away';
+		}
+	}
 }

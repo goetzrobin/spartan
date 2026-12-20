@@ -63,7 +63,12 @@ export type BrnExitTracking = 'tracked' | 'untracked';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
-export type BrnLeavingReturn = 'following' | 'pinned-by-program' | 'pinned-by-press';
+export type BrnLeavingReturn =
+	'following' | 'pinned-by-program' | 'pinned-by-trigger-press' | 'pinned-by-early-click' | 'pinned-by-popup-press';
+
+export type BrnPressPinReturn = Exclude<BrnLeavingReturn, 'following' | 'pinned-by-program'>;
+
+export type BrnHoverLeavingReturn = Exclude<BrnLeavingReturn, BrnPressPinReturn>;
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -146,10 +151,10 @@ export type BrnPopoverMode =
 	| {
 			kind: 'hovering';
 			phase: 'leaving';
-			returnsTo: Exclude<BrnLeavingReturn, 'pinned-by-press'>;
+			returnsTo: BrnHoverLeavingReturn;
 			endReason: BrnHoverEndReason;
 	  }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'pinned-by-press'; endReason: 'sibling-open' }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
 
 export type BrnPopoverState =

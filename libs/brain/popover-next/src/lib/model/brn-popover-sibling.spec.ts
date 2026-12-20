@@ -68,7 +68,19 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 	});
 
 	it.each([
-		{ name: 'a press', opened: [press], since: 'trigger-press', returnsTo: 'pinned-by-press' },
+		{ name: 'a trigger press', opened: [press], since: 'trigger-press', returnsTo: 'pinned-by-trigger-press' },
+		{
+			name: 'an early click',
+			opened: [enter, hoverOpen, press],
+			since: 'early-click',
+			returnsTo: 'pinned-by-early-click',
+		},
+		{
+			name: 'a press in the popup',
+			opened: [enter, hoverOpen, { type: 'popup-press' } as const],
+			since: 'popup-press',
+			returnsTo: 'pinned-by-popup-press',
+		},
 		{
 			name: 'code',
 			opened: [{ type: 'program-open', trigger: T1 } as const],

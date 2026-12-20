@@ -3,6 +3,7 @@ import { requestCloseFor, staying } from './brn-popover-close-request';
 import type {
 	BrnCloseCause,
 	BrnLeavingReturn,
+	BrnPinnedSince,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverState,
@@ -10,12 +11,13 @@ import type {
 	BrnReleaseTiming,
 } from './brn-popover-model';
 import { BRN_BY_REQUEST } from './brn-popover-owner';
-import { unchanged, unpinCommands } from './brn-popover-steps';
+import { pinCommands, pinned, unchanged, unpinCommands } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type PinnedMode = Extract<OpenState['mode'], { kind: 'pinned' }>;
 
 const CANCEL_SWITCH: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
+const CANCEL_CLOSE: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
 
 function closeNow(state: OpenState, cause: BrnCloseCause, context: BrnPopoverContext): BrnPopoverStep {
 	const close = { reason: 'sibling-open', focus: null, cause, by: BRN_BY_REQUEST } as const;
@@ -41,16 +43,7 @@ function leaveFor(
 }
 
 function pinReturn(mode: PinnedMode): BrnLeavingReturn {
-	switch (mode.since) {
-		case 'program': {
-			return 'pinned-by-program';
-		}
-		case 'trigger-press':
-		case 'early-click':
-		case 'popup-press': {
-			return 'pinned-by-press';
-		}
-	}
+	return `pinned-by-${mode.since}`;
 }
 
 function siblingHoveredWhileHovering(
@@ -98,4 +91,29 @@ export function brnSiblingHoveredWhileOpen(
 			return siblingHoveredWhilePinned(state, mode, timing, context);
 		}
 	}
+}
+
+function pinOfReturn(returnsTo: Exclude<BrnLeavingReturn, 'following'>): BrnPinnedSince {
+	switch (returnsTo) {
+		case 'pinned-by-program': {
+			return 'program';
+		}
+		case 'pinned-by-trigger-press': {
+			return 'trigger-press';
+		}
+		case 'pinned-by-early-click': {
+			return 'early-click';
+		}
+		case 'pinned-by-popup-press': {
+			return 'popup-press';
+		}
+	}
+}
+
+export function brnBackToPin(state: OpenState, returnsTo: Exclude<BrnLeavingReturn, 'following'>): BrnPopoverStep {
+	return {
+		state: { ...state, mode: pinned(pinOfReturn(returnsTo)) },
+		commands: [CANCEL_CLOSE, ...pinCommands(state.modality, state.owner, null)],
+		request: null,
+	};
 }
