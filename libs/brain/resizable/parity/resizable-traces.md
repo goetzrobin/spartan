@@ -2,7 +2,7 @@
 
 Neither upstream library has resizable panels:
 
-- Base UI, commit c89b313, has no resizable panels.
+- Base UI, commit 37df60d (v1.10.0), has no resizable panels.
 - ng-primitives, commit 9c4c57d, has no resizable panels. Its `resize` primitive (`ngpResize`) only reports an element's size from a `ResizeObserver`; it is not a panel group.
 - Not inventoried: `react-resizable-panels`, which shadcn uses. It is not checked out here.
 - 1.x tests of the resizable, commit 1018df53. Ids `old-rsz-<n>`, in the last part.

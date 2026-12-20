@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/switch`, commit c89b313. Ids `sw-<n>`.
+- Base UI `packages/react/src/switch`, commit 37df60d (v1.10.0). Ids `sw-<n>`.
 - ng-primitives `packages/ng-primitives/switch`, commit 9c4c57d. Ids `ngsw-<n>`.
 - Our own Angular traces: ids `ng-sw-<n>`.
 - 1.x tests of the switch, commit 1018df53. Ids `old-sw-<n>`, in the last part.
