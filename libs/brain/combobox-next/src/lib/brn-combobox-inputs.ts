@@ -24,6 +24,8 @@ import { BrnComboboxStore } from './brn-combobox-store';
 			[disabled]="_store.control.disabled()"
 			[required]="_required()"
 			[readOnly]="_store.control.readonly()"
+			(focus)="onFocus()"
+			(input)="onInput($event)"
 		/>
 		@if (_store.control.name(); as name) {
 			@for (value of _serializedValues(); track $index) {
@@ -62,4 +64,18 @@ export class BrnComboboxInputs {
 		const submitted = this._store.control.name() !== null || this._options.autoComplete() !== undefined;
 		return submitted || this._store.control.required() ? null : 'hidden';
 	});
+
+	public onFocus(): void {
+		const trigger = this._store.popover.parts
+			.triggerElements()
+			.find((element) => !(element instanceof HTMLInputElement));
+		const target = this._store.inputInsidePopup() ? trigger : (this._store.input() ?? trigger);
+		target?.focus();
+	}
+
+	public onInput(event: Event): void {
+		const field = event.target;
+		if (!(field instanceof HTMLInputElement)) return;
+		this._store.send({ type: 'hidden-input-autofilled', value: field.value, cause: event });
+	}
 }

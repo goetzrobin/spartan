@@ -2,6 +2,7 @@ import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import { brnComboboxHiddenInputAutofilled } from './brn-combobox-hidden-input';
 import {
 	brnComboboxComposing,
 	brnComboboxInputEdited,
@@ -202,6 +203,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'list-enter-pressed': {
 			return brnComboboxListEnterPressed(state, context);
+		}
+		case 'hidden-input-autofilled': {
+			return brnComboboxHiddenInputAutofilled(state, event.value, event.cause, context);
 		}
 		case 'clear-pressed': {
 			return brnComboboxClearPressed(state, event.cause, context);

@@ -55,6 +55,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly match: (entries: readonly BrnComboboxEntry<Key, Value>[], query: string) => BrnFilterResult<Key>;
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringLabel: (value: Value) => string;
+	readonly itemToStringValue: (value: Value) => string;
 }
 
 export type BrnComboboxProposal =
@@ -159,6 +160,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'list-enter-pressed' }
+	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| {
 			readonly type: 'chip-remove-pressed';

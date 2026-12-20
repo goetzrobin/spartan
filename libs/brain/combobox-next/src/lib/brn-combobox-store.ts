@@ -10,7 +10,12 @@ import {
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import { type BrnSelectedValue, brnSelectStringLabel, brnSelectValues } from '@spartan-ng/brain/select-next';
+import {
+	type BrnSelectedValue,
+	brnSelectStringLabel,
+	brnSelectStringValue,
+	brnSelectValues,
+} from '@spartan-ng/brain/select-next';
 import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
 import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions } from './brn-combobox-options';
 import {
@@ -138,6 +143,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			match: (entries, query) => brnComboboxMatch(entries, query, matching),
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringLabel: (value) => brnSelectStringLabel(value, options.itemToStringLabel()),
+			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
 		};
 	}
 

@@ -55,6 +55,7 @@ export const CONTEXT: Context = {
 	match: contains,
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
+	itemToStringValue: (value) => value,
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
