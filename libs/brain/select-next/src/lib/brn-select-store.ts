@@ -3,6 +3,7 @@ import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
@@ -90,7 +91,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			this.scrolled(source);
 		},
 		propose: (value, cause) => {
-			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
+			this.control.propose(value.kind === 'single' ? value.value : value.values, 'none', cause);
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
@@ -220,7 +221,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'item-removed', key: item });
 	}
 
-	public propose(_value: unknown, _cause: globalThis.Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: unknown,
+		_reason: BrnFormControlChangeReason,
+		_cause: globalThis.Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 

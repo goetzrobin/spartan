@@ -56,7 +56,6 @@ import {
 	type BrnFormControlGovernance,
 	type BrnFormControlPopupEvent,
 	type BrnFormControlResult,
-	type BrnFormControlSettle,
 	brnInitialFormControlState,
 } from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
@@ -249,9 +248,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		});
 	}
 
-	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
-		this._program.send({ type: 'change-proposed', value, cause: cause ?? brnOwnEvent(), settle });
-	}
+	public readonly propose: BrnFormControlRef<Value>['propose'] = (value, reason, cause, settle = null) => {
+		this._program.send({ type: 'change-proposed', value, reason, cause: cause ?? brnOwnEvent(), settle });
+	};
 
 	public governorDisabledChanged(disabled: boolean): void {
 		this._program.send({ type: 'governor-disabled-changed', disabled });

@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectValueLabel, brnSelectValueLabels } from './brn-select-labels';
-import { BRN_SELECT_OPTIONS, BrnSelectStore } from './brn-select-store';
+import { BRN_SELECT_OPTIONS } from './brn-select-options';
+import { BrnSelectStore } from './brn-select-store';
 
 @Component({
 	selector: 'brn-select-value,[brnSelectValue]',
