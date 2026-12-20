@@ -1,13 +1,13 @@
-import { DestroyRef, NgZone } from '@angular/core';
-import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverCloseWatch } from './brn-popover-close-watch';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { brnWatchOriginLoss } from './brn-popover-origin-watch';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
+import { brnPopoverTimers, type BrnPopoverTimers } from './brn-popover-timers';
 import { brnEscapeDecision } from './model/brn-popover-decision';
-import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
+import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
 	BrnOverlayMembership,
@@ -15,9 +15,6 @@ import type {
 	BrnOverlayRegistration,
 } from './overlay-tree/brn-overlay-registration';
 import { brnShadowRoots } from './overlay-tree/brn-overlay-shadow-roots';
-
-type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
-type BrnHoverDelay = Extract<BrnTimeCommand<BrnHoverTimeout>, { type: 'after-delay' }>;
 
 type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
 
@@ -27,7 +24,7 @@ type BrnTreePlace =
 
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
-	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverDelay>>>;
+	private readonly _timers: BrnPopoverTimers;
 	private readonly _scroll: BrnPopoverScrollWatch;
 
 	private readonly _page: BrnPageBlock;
@@ -62,23 +59,9 @@ export class BrnPopoverRunner {
 	};
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {
-		const destroyRef = _host.injector.get(DestroyRef);
-		const zone = _host.injector.get(NgZone);
-		const timer = () =>
-			new BrnTimeExecutor<BrnHoverDelay>({
-				destroyRef,
-				zone,
-				finished: (elapsed) => {
-					this._host.emit(elapsed.token, null);
-				},
-			});
-		this._timers = {
-			'hover-open': timer(),
-			'hover-close': timer(),
-			'patient-click': timer(),
-			'hover-intent': timer(),
-			'area-release': timer(),
-		};
+		this._timers = brnPopoverTimers(_host.injector, (elapsed) => {
+			this._host.emit(elapsed, null);
+		});
 		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._closeWatch = new BrnPopoverCloseWatch(_host);
 		this._size = _host.size;
