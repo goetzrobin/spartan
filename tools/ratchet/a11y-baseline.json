@@ -514,6 +514,7 @@
 	"tooltip-next--default": 0,
 	"tooltip-next--detached-triggers-near-edge": 0,
 	"tooltip-next--logical-sides": 0,
+	"tooltip-next--provider": 0,
 	"trace--default": 0,
 	"typography--default": 0
 }
