@@ -9,7 +9,7 @@ These traces came from the sonner inventory (`libs/brain/sonner/parity/sonner-tr
 
 The layer is `model` for the tests of Base UI's store (`store.test.ts`) and ng-primitives' timer (`toast-timer.test.ts`), which test plain data and time without a page; every other test renders, so its layer is `browser`.
 
-A trace the sonner inventory marked react-only or not applicable is open here, with the sonner reason below it as a candidate: whether it is out for toast-next is the owner's decision.
+A trace the sonner inventory marked react-only or not applicable is open here, with the sonner reason below it as a candidate: whether it is out for toast-next is the owner's decision. A trace that a test of toast-next now closes no longer carries the candidate note (owner decision 190).
 
 toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in the sonner inventory.
 
@@ -89,7 +89,6 @@ Base UI does, each with the reason.
 ## ToastAction.test.tsx
 
 1. `toast-1` **describeConformance in ToastAction.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`). The non-native button is `brn-toast-action`.
 2. `toast-2` **performs an action when clicked** (browser)
 3. `toast-3` **forwards actionProps to the button** (browser)
@@ -104,7 +103,6 @@ Base UI does, each with the reason.
 ## ToastArrow.test.tsx
 
 1. `toast-8` **describeConformance in ToastArrow.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-9` **mirrors the resolved side of its positioner** (browser)
 3. `toast-10` **throws a descriptive error when rendered outside <Toast.Positioner>** (browser)
@@ -112,14 +110,12 @@ Base UI does, each with the reason.
 ## ToastClose.test.tsx
 
 1. `toast-11` **describeConformance in ToastClose.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-12` **closes the toast when clicked** (browser)
 
 ## ToastContent.test.tsx
 
 1. `toast-13` **describeConformance in ToastContent.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-14` **marks content behind the frontmost toast with data-behind** (browser)
 3. `toast-15` **reflects the expanded state when the viewport is hovered** (browser)
@@ -158,7 +154,6 @@ Base UI does, each with the reason.
 ## ToastDescription.test.tsx
 
 1. `toast-33` **describeConformance in ToastDescription.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 
 ## ToastPortal.test.tsx
@@ -169,7 +164,6 @@ Base UI does, each with the reason.
 ## ToastPositioner.test.tsx
 
 1. `toast-35` **describeConformance in ToastPositioner.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-36` **positions an anchored toast against its anchor element** (browser)
 3. `toast-37` **falls back to the viewport when no anchor is provided** (browser)
@@ -182,14 +176,11 @@ Base UI does, each with the reason.
 ### top level
 
 1. `toast-40` **throws a descriptive error when rendered outside <Toast.Provider>** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Toasts are one global state; the toaster is not a provider, so nothing is outside one.
 
 ## ToastProvider.test.tsx
 
 1. `toast-41` **syncs a changed timeout before descendant layout effects** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React render and layout effect timing.
 2. `toast-42` **syncs a changed limit before descendant layout effects** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React render and layout effect timing.
 3. `toast-43` **does not sync provider props from an abandoned render** (browser)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React render and layout effect timing.
 
@@ -205,7 +196,6 @@ Base UI does, each with the reason.
 ## ToastRoot.test.tsx
 
 1. `toast-47` **describeConformance in ToastRoot.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-48` **maps the active swipe direction to its data attribute** (browser)
 3. `toast-49` **sets the vertical offset CSS variable** (browser)
@@ -213,11 +203,9 @@ Base UI does, each with the reason.
 5. `toast-51` **recalculates height when content mutates** (browser)
 6. `toast-52` **clears the starting state and restores the height when re-adding an ending toast** (browser)
 7. `toast-53` **registers an active toast after its root remounts** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: a remount of the same React root.
 8. `toast-54` **keeps stacking intact when re-adding an ending toast among other toasts** (browser)
 9. `toast-55` **clears swipe state when re-adding a swipe-dismissed toast** (browser)
 10. `toast-56` **clears swipe state when a retained root is reused for another toast** (browser)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: a React root reused for another toast.
 11. `toast-57` **moves focus to the next toast when closing in an index-keyed list** (browser)
 12. `toast-58` **closes when pressing escape** (browser)
 13. `toast-59` **ignores Escape when focus is in portaled content** (browser)
@@ -263,10 +251,8 @@ Base UI does, each with the reason.
 ### object identity
 
 1. `toast-86` **works correctly when toast objects are recreated (not referentially equal)** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. React object identity; Angular tracks toasts by id.
    Ported with `[toast]` bound to a copy of the entry made on every change detection.
 2. `toast-87` **correctly calculates indices for multiple toasts with recreated objects** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-86`.
    Ported with `[toast]` bound to a copy of the entry made on every change detection.
 
 ## store.test.ts
@@ -308,7 +294,6 @@ Base UI does, each with the reason.
 ## ToastTitle.test.tsx
 
 1. `toast-114` **describeConformance in ToastTitle.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 
 ## useToastManager.test.tsx
@@ -317,14 +302,11 @@ Base UI does, each with the reason.
 
 1. `toast-115` **adds a toast to the viewport that auto-dismisses after 5s by default** (browser)
 2. `toast-116` **keeps multiple providers isolated when one provider updates** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Toasts are one global state; spartan has no provider to isolate.
 3. `toast-117` **replaces a closing toast when adding again with the same id** (browser)
 4. `toast-118` **does not call onRemove when replacing an ending toast** (browser)
 5. `toast-119` **calls onRemove once after replacing an ending toast and later removing the replacement** (browser)
 6. `toast-120` **ignores transitionStatus when upserting an existing toast** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Base UI fields (`transitionStatus`, `updateKey`) with no counterpart.
 7. `toast-121` **increments updateKey when adding again with the same id** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-120`.
 
 ### add › option: timeout
 
@@ -380,7 +362,6 @@ Base UI does, each with the reason.
 
 1. `toast-145` **updates the toast** (browser)
 2. `toast-146` **increments updateKey when updating a toast** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. `updateKey` is a Base UI field.
 3. `toast-147` **auto-dismisses when timeout changes from 0 to a positive value** (browser)
 4. `toast-148` **schedules a timer when updating a loading toast to a non-loading type** (browser)
 
@@ -421,13 +402,11 @@ Base UI does, each with the reason.
 ### <$name />
 
 1. `toast-162` **throws a descriptive error when rendered outside <Toast.Root>** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Title and description are fields of the toast, not parts.
 2. `toast-163` **renders the toast ${field} by default** (browser)
 3. `toast-164` **adds ${attribute} to the root element** (browser)
 4. `toast-165` **does not render if it has no children** (browser)
    The part is hidden instead of removed, see difference 1.
 5. `toast-166` **renders a numeric zero child** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. A React numeric node; ours takes a text or a component.
 
 ### <$name /> › prop: render
 
@@ -441,10 +420,8 @@ Base UI does, each with the reason.
    Ported with the attribute form on a `div` with its own `id`, see difference 2.
 5. `toast-171` **does not add ${attribute} when the render element removes the id** (browser)
 6. `toast-172` **renders the toast ${field} through a childless render prop** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: render prop.
    Ported with the element form, see difference 1.
 7. `toast-173` **does not render a childless render prop when there is no content** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: render prop.
    Ported with the element form, which stays in the DOM hidden, see difference 1.
 8. `toast-174` **does not render when a render function returns no element** (browser)
    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: render prop.
@@ -453,21 +430,17 @@ Base UI does, each with the reason.
 
 1. `toast-175` **clears ${attribute} from the root when the content is removed** (browser)
 2. `toast-176` **does not let an older part cleanup clear a newer part** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React effect cleanup order.
    See difference 2.
 3. `toast-177` **does not let an older part without an id clear a newer part** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React effect cleanup order.
    Ported with an older element part that stops rendering when the toast loses its text, see difference 2.
 
 ## ToastViewport.test.tsx
 
 1. `toast-178` **describeConformance in ToastViewport.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-179` **sets the measured frontmost toast height CSS variable** (browser)
 3. `toast-180` **rebinds owner-document listeners once across empty store cycles** (browser)
 4. `toast-181` **throws a descriptive error when rendered outside <Toast.Provider>** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-40`.
 5. `toast-182` **gets focused when F6 is pressed** (browser)
 6. `toast-183` **focuses first toast upon tab after viewport is focused** (browser)
 7. `toast-184` **returns focus to previous element when pressing shift+Tab on first toast** (browser)
@@ -481,11 +454,9 @@ Base UI does, each with the reason.
 15. `toast-192` **leaves F6 to the browser when the element focused before F6 was removed** (browser)
 16. `toast-193` **ignores F6 while the viewport is empty** (browser)
 17. `toast-194` **handles F6 in the focused viewport $name before other providers** (browser)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. One global toast state; several toasters show the same toasts. A family: one line.
 18. `toast-195` **returns focus to the body on F6 when nothing had focus before entering** (browser)
 19. `toast-196` **leaves shift+Tab to the browser on a viewport focused without F6 after an earlier F6 visit** (browser)
 20. `toast-197` **returns focus to the page on $name after F6 with two providers** (browser)
-    Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `toast-194`. A family: one line.
 21. `toast-198` **removes expanded on mouseleave when focus-visible not inside** (browser)
 22. `toast-199` **collapses when the pointer moves away after the hovered toast was closed** (browser)
 23. `toast-200` **keeps expanded on mouseleave when focus-visible is inside** (browser)
@@ -674,10 +645,8 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastManager behaviour › live regions › with a component-provided manager
 
 1. `ngtoast-49` **destroys the open toasts when the manager is destroyed** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Toasts are one global state; there is no manager provided by a component.
    Ported with the provider destroyed through `@if`.
 2. `ngtoast-50` **destroys a closing toast right away when the manager is destroyed** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-49`.
    Ported with the provider destroyed through `@if` while the exit animation is pending.
 
 ### NgpToastManager behaviour › live regions
@@ -776,7 +745,6 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 5. `ngtoast-91` **should not start if already running** (model)
    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): start is the pointer leaving a viewport it was not in; the sonner inventory had marked it not applicable.
 6. `ngtoast-92` **should not pause if not running** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-87`.
    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`): the pause is the pointer entering the viewport before the toast is added.
 7. `ngtoast-93` **should handle multiple pause/resume cycles** (model)
    Ported to the toast timer of the model (`brn-toast-timer-rules.spec.ts`); the sonner inventory had marked it not applicable.
