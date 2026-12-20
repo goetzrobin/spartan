@@ -190,7 +190,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 				: brnReopen(state, owner, context, request, 'impatient');
 		}
 		case 'area-press': {
-			const owner = brnAreaOwner(event.input, event.releaseDelay);
+			const owner = brnAreaOwner(event);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: null };
 			return context.controlled
 				? brnAskToReopen(state, owner, request)

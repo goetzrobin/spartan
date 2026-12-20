@@ -190,10 +190,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return pressWhileClosed(state, event, context);
 		}
 		case 'area-press': {
-			return withoutPendingHover(
-				state,
-				requestOpen(state, brnAreaOwner(event.input, event.releaseDelay), 'trigger-press', context),
-			);
+			return withoutPendingHover(state, requestOpen(state, brnAreaOwner(event), 'trigger-press', context));
 		}
 		case 'swipe-open': {
 			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);

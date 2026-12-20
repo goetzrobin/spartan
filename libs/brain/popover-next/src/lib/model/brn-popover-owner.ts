@@ -94,8 +94,8 @@ export function ownerSource(owner: BrnPopoverOwner): BrnInputSource | null {
 	}
 }
 
-export function brnAreaOwner(input: BrnPressInput, releaseDelay: BrnMs): BrnPopoverOwner {
-	return { kind: 'area', trigger: null, input, release: 'waiting', releaseDelay };
+export function brnAreaOwner(press: { readonly input: BrnPressInput; readonly releaseDelay: BrnMs }): BrnPopoverOwner {
+	return { kind: 'area', trigger: null, input: press.input, release: 'waiting', releaseDelay: press.releaseDelay };
 }
 
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {
