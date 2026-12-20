@@ -1,0 +1,66 @@
+{
+	"component": "calendar",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/calendar",
+		"helm": "@spartan-ng/helm/calendar"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/calendar-next",
+		"helm": "@spartan-ng/helm/calendar-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose. Read the note."
+	},
+	"rows": [
+		{
+			"id": "calendar-select-clamp",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a month or year picked in a select moves the focused day to that month, clamped to min/max; the select then shows the focused month",
+			"to": "a month or year picked in a select whose month lies outside min/max shows the nearest month inside min/max, and the selects show that month",
+			"by": "notice",
+			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves focus with it. A month whose every day is rejected by dateDisabled still leaves the shown months where they are."
+		},
+		{
+			"id": "calendar-range-one-day-clear",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a press on the only day of a one-day range starts a new range on that day",
+			"to": "a press on the only day of a one-day range clears the range",
+			"by": "notice",
+			"note": "As in react-day-picker. When the range is required, the press starts a new range on that day, as in 1.x."
+		},
+		{
+			"id": "calendar-multiple-max",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "with maxSelection reached, a press on a day that is not selected replaces the selection with that day",
+			"to": "with maxSelected reached, a press on a day that is not selected replaces the selection with that day",
+			"by": "nothing",
+			"note": "The behaviour stays as in 1.x; react-day-picker ignores that press instead. The input is called maxSelected in 2.0."
+		},
+		{
+			"id": "calendar-nav-aria-disabled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a previous or next month button that cannot move has the native disabled attribute and aria-disabled",
+			"to": "a previous or next month button that cannot move has aria-disabled=\"true\", data-disabled and tabindex=\"-1\", but not the native disabled attribute",
+			"by": "notice",
+			"note": "As in react-day-picker. A button that is focused when it becomes blocked keeps focus instead of dropping it to the page, and a press on it does nothing. Styles that target :disabled on these buttons need [aria-disabled=\"true\"] or [data-disabled] instead."
+		},
+		{
+			"id": "calendar-nav-shown-months",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "previous and next look at the month before or after the focused month, so with several months shown next can stay enabled while max lies in a shown month",
+			"to": "with several months shown, next is blocked while max lies in the shown months and previous is blocked while min lies in the first shown month, wherever the focused day is",
+			"by": "notice",
+			"note": "As in react-day-picker (getNextMonth and getPreviousMonth). With one month shown nothing changes."
+		}
+	]
+}

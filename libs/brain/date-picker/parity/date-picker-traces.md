@@ -4307,12 +4307,12 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 2. `old-cal-14` **keeps previous enabled when dateDisabled rejects only the same day number in the target month** (browser)
 3. `old-cal-15` **focuses the same day number when that day is enabled in the target month** (browser)
 4. `old-cal-16` **disables next when max is the last day of the focused month** (browser)
-   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled. Row `calendar-nav-aria-disabled` of `calendar-1x`.
 5. `old-cal-17` **disables previous when min is the first day of the focused month** (browser)
-   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled. Row `calendar-nav-aria-disabled` of `calendar-1x`.
 6. `old-cal-18` **focuses the constrained day when max cuts the target month and that day is enabled** (browser)
 7. `old-cal-19` **disables next when dateDisabled rejects every day in the target month** (browser)
-   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled.
+   Difference (calendar-next): a blocked month button is not natively disabled; it has aria-disabled="true" and tabindex="-1" (rdp-485), and the test asserts aria-disabled. Row `calendar-nav-aria-disabled` of `calendar-1x`.
 
 ### libs/brain/calendar/src/lib/i18n/calendar-i18n.spec.ts
 
