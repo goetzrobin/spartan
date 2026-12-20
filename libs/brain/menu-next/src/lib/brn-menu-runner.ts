@@ -6,6 +6,7 @@ import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-men
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
 	unhighlighted(): void;
+	siblingHovered(): void;
 	rested(): void;
 	abandoned(): void;
 }
@@ -78,6 +79,10 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 		}
 		case 'items-unhighlighted': {
 			for (const item of command.items) item.unhighlighted();
+			return;
+		}
+		case 'siblings-hovered': {
+			for (const item of command.items) item.siblingHovered();
 			return;
 		}
 		case 'focus-popup': {

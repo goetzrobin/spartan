@@ -55,6 +55,7 @@ export interface BrnMenuItemRef {
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
 	unhighlighted(): void;
+	siblingHovered(): void;
 	rested(): void;
 	abandoned(): void;
 }
