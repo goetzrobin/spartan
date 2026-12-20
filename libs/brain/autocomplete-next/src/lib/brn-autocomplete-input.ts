@@ -15,7 +15,7 @@ import {
 	brnComboboxKeyPress,
 	brnComboboxListId,
 } from '@spartan-ng/brain/combobox-next';
-import { brnTypedInput } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -46,7 +46,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
 		'[attr.aria-describedby]': '_store.control.fieldDescribedBy()',
-		'[attr.aria-invalid]': '_store.control.invalid() ? "true" : null',
+		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -70,6 +70,10 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
@@ -85,6 +89,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._store.control.invalid());
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
