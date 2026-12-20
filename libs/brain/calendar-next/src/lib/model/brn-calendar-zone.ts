@@ -20,8 +20,13 @@ function placed<D>(
 	return { focused, month: brnCalendarWindow(context, sameMonth(previous, context.dates, state.month), focused) };
 }
 
-function accepted<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
-	return { state, commands: [], result: 'accepted' };
+function accepted<D, Cause>(
+	before: { readonly focused: D },
+	state: BrnCalendarState<D> & { readonly focused: D },
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	const moved = context.dates.compare(before.focused, state.focused) !== 0;
+	return { state, commands: moved ? [{ type: 'emit-focused-change', date: state.focused }] : [], result: 'accepted' };
 }
 
 export function brnCalendarZoneChanged<D, Cause>(
@@ -37,40 +42,60 @@ export function brnCalendarZoneChanged<D, Cause>(
 		case 'resting':
 		case 'active':
 		case 'arriving': {
-			return accepted({ ...state, ...placed(state, previous, context) });
+			return accepted(state, { ...state, ...placed(state, previous, context) }, context);
 		}
 		case 'moving': {
-			return accepted({ ...state, ...placed(state, previous, context), from: sameDay(previous, dates, state.from) });
+			return accepted(
+				state,
+				{ ...state, ...placed(state, previous, context), from: sameDay(previous, dates, state.from) },
+				context,
+			);
 		}
 		case 'resting-asking':
 		case 'active-asking':
 		case 'arriving-asking': {
-			return accepted({ ...state, ...placed(state, previous, context), asked: sameDay(previous, dates, state.asked) });
+			return accepted(
+				state,
+				{ ...state, ...placed(state, previous, context), asked: sameDay(previous, dates, state.asked) },
+				context,
+			);
 		}
 		case 'moving-asking': {
-			return accepted({
-				...state,
-				...placed(state, previous, context),
-				asked: sameDay(previous, dates, state.asked),
-				from: sameDay(previous, dates, state.from),
-			});
+			return accepted(
+				state,
+				{
+					...state,
+					...placed(state, previous, context),
+					asked: sameDay(previous, dates, state.asked),
+					from: sameDay(previous, dates, state.from),
+				},
+				context,
+			);
 		}
 		case 'months':
 		case 'years': {
-			return accepted({
-				...state,
-				...placed(state, previous, context),
-				cursor: sameMonth(previous, dates, state.cursor),
-			});
+			return accepted(
+				state,
+				{
+					...state,
+					...placed(state, previous, context),
+					cursor: sameMonth(previous, dates, state.cursor),
+				},
+				context,
+			);
 		}
 		case 'months-moving':
 		case 'years-moving': {
-			return accepted({
-				...state,
-				...placed(state, previous, context),
-				cursor: sameMonth(previous, dates, state.cursor),
-				from: sameMonth(previous, dates, state.from),
-			});
+			return accepted(
+				state,
+				{
+					...state,
+					...placed(state, previous, context),
+					cursor: sameMonth(previous, dates, state.cursor),
+					from: sameMonth(previous, dates, state.from),
+				},
+				context,
+			);
 		}
 	}
 }

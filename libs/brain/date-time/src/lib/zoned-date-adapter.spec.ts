@@ -1,5 +1,6 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { injectDateAdapter, provideDateAdapter, provideUtcDateAdapter } from './date-adapter';
+import { injectDateAdapter, provideDateAdapter, provideNativeDateAdapter, provideUtcDateAdapter } from './date-adapter';
 import { BrnJalaliDateAdapter } from './jalali-date-adapter';
 import {
 	BrnZonedDateAdapter,
@@ -156,6 +157,49 @@ describe('BrnZonedDateAdapter', () => {
 		it('refuses a time zone for another date adapter that has no adapter in a zone', () => {
 			TestBed.configureTestingModule({ providers: [provideDateAdapter(BrnJalaliDateAdapter)] });
 			expect(() => inZone()('Asia/Tehran')).toThrow(/provideDateAdapterInZone/);
+		});
+
+		it('looks at the date adapter of the component that asks, not only at the root one', () => {
+			@Component({
+				selector: 'brn-jalali-host',
+				providers: [provideDateAdapter(BrnJalaliDateAdapter)],
+				changeDetection: ChangeDetectionStrategy.OnPush,
+				template: '',
+			})
+			class JalaliHost {
+				public readonly inZone = injectDateAdapterInZone();
+			}
+			@Component({
+				selector: 'brn-native-host',
+				providers: [provideNativeDateAdapter()],
+				changeDetection: ChangeDetectionStrategy.OnPush,
+				template: '',
+			})
+			class NativeHost {
+				public readonly inZone = injectDateAdapterInZone();
+			}
+			TestBed.configureTestingModule({ providers: [provideDateAdapter(BrnJalaliDateAdapter)] });
+			expect(() => TestBed.createComponent(JalaliHost).componentInstance.inZone('Asia/Tehran')).toThrow(
+				/provideDateAdapterInZone/,
+			);
+			expect(TestBed.createComponent(NativeHost).componentInstance.inZone('Asia/Tokyo')).toBeInstanceOf(
+				BrnZonedDateAdapter,
+			);
+		});
+
+		it('refuses a time zone when only a component provides a date adapter that does not work on Date', () => {
+			@Component({
+				selector: 'brn-jalali-only',
+				providers: [provideDateAdapter(BrnJalaliDateAdapter)],
+				changeDetection: ChangeDetectionStrategy.OnPush,
+				template: '',
+			})
+			class JalaliOnly {
+				public readonly inZone = injectDateAdapterInZone();
+			}
+			expect(() => TestBed.createComponent(JalaliOnly).componentInstance.inZone('Asia/Tehran')).toThrow(
+				/provideDateAdapterInZone/,
+			);
 		});
 
 		it('uses the adapter in a zone that is provided', () => {

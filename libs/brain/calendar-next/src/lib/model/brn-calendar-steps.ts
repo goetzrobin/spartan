@@ -74,9 +74,11 @@ function announced<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
-		case 'month-input':
-		case 'time-zone-input': {
+		case 'month-input': {
 			return placing(state, step, context);
+		}
+		case 'time-zone-input': {
+			return step;
 		}
 		case 'day-focused':
 		case 'days-blurred':

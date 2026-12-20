@@ -236,10 +236,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
-		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
 			this.send({ type: 'time-zone-input', previous: this._datesIn(changes.timeZone.previousValue) });
 		}
+		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
 	}
 
 	public direction(): BrnTextDirection {

@@ -41,6 +41,7 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[today]="today()"
 			[defaultFocusedDate]="defaultFocusedDate()"
 			[month]="month()"
+			[timeZone]="timeZone()"
 			[weekStartsOn]="weekStartsOn()"
 			[numberOfMonths]="numberOfMonths()"
 			[preserveTime]="preserveTime()"
@@ -110,6 +111,7 @@ export class BrnTestCalendar {
 	public readonly weekStartsOn = signal<number | undefined>(undefined);
 	public readonly numberOfMonths = signal<number | undefined>(undefined);
 	public readonly preserveTime = signal<boolean | undefined>(undefined);
+	public readonly timeZone = signal<string | undefined>(undefined);
 	public readonly homeEndScope = signal<BrnCalendarHomeEndScope | undefined>(undefined);
 	public readonly tabStop = signal<BrnCalendarTabStop | undefined>(undefined);
 	public readonly minSelected = signal<number | undefined>(undefined);

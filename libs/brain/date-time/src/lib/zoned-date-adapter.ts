@@ -226,31 +226,33 @@ export function provideZonedDateAdapter(timeZone: string): ValueProvider {
 
 export type BrnDateAdapterInZone<T> = (timeZone: string) => BrnDateAdapter<T>;
 
+const zonedDateAdapterInZone: BrnDateAdapterInZone<Date> = (timeZone: string) => new BrnZonedDateAdapter(timeZone);
+
 export const BrnDateAdapterInZoneToken = new InjectionToken<BrnDateAdapterInZone<unknown>>(
 	'BrnDateAdapterInZoneToken',
 	{
 		providedIn: 'root',
-		factory: () => {
-			const adapter = inject(BrnDateAdapterToken, { optional: true });
-			const dateBased =
-				adapter === null ||
-				adapter instanceof BrnNativeDateAdapter ||
-				adapter instanceof BrnUtcDateAdapter ||
-				adapter instanceof BrnZonedDateAdapter;
-			return (timeZone: string) => {
-				if (!dateBased) {
-					throw new Error(
-						`A time zone (${timeZone}) needs a date adapter in that zone: the provided date adapter does not work on Date, so provide one with provideDateAdapterInZone.`,
-					);
-				}
-				return new BrnZonedDateAdapter(timeZone);
-			};
-		},
+		factory: () => zonedDateAdapterInZone,
 	},
 );
 
+function worksOnDate(adapter: unknown): boolean {
+	return (
+		adapter === null ||
+		adapter instanceof BrnNativeDateAdapter ||
+		adapter instanceof BrnUtcDateAdapter ||
+		adapter instanceof BrnZonedDateAdapter
+	);
+}
+
 export function injectDateAdapterInZone<T>(): BrnDateAdapterInZone<T> {
-	return inject(BrnDateAdapterInZoneToken) as BrnDateAdapterInZone<T>;
+	const inZone = inject(BrnDateAdapterInZoneToken) as BrnDateAdapterInZone<T>;
+	if (inZone !== zonedDateAdapterInZone || worksOnDate(inject(BrnDateAdapterToken, { optional: true }))) return inZone;
+	return (timeZone: string): BrnDateAdapter<T> => {
+		throw new Error(
+			`A time zone (${timeZone}) needs a date adapter in that zone: the provided date adapter does not work on Date, so provide one with provideDateAdapterInZone.`,
+		);
+	};
 }
 
 export function provideDateAdapterInZone<T>(inZone: BrnDateAdapterInZone<T>): ValueProvider {
