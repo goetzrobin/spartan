@@ -180,7 +180,9 @@ function pinned(state: BrnPopoverState): boolean {
 }
 
 function modalityFollowsContext(state: BrnPopoverState, context: BrnPopoverContext): boolean {
-	return state.kind !== 'open' || JSON.stringify(state.modality) === JSON.stringify(brnModality(context));
+	return (
+		state.kind !== 'open' || JSON.stringify(state.modality) === JSON.stringify(brnModality(context, state.placedBy))
+	);
 }
 
 function invariants(context: BrnPopoverContext): Invariant[] {
@@ -222,11 +224,13 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'leaves the patient-click timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
-			after.outsideInert !== (brnModality(context).focus === 'trapped' && pinned(step.state))
+			after.outsideInert !== (brnModality(context, 'engine').focus === 'trapped' && pinned(step.state))
 				? 'leaves the page inert, or open without it, against the focus-trap rule'
 				: null,
 		(_before, _event, step) =>
-			modalityFollowsContext(step.state, context) ? null : 'holds a modality that the context did not decide',
+			modalityFollowsContext(step.state, context)
+				? null
+				: 'holds a modality that the context and who places the popup did not decide',
 		(before, _event, step) => {
 			if (step.request === null || step.request.open !== (before.state.kind === 'open')) return null;
 			const switching =
@@ -251,7 +255,11 @@ function path(node: Node): string {
 	return steps.join(' → ');
 }
 
-function explore(context: BrnPopoverContext, limit = 20_000): { states: number; violations: string[] } {
+function explore(
+	context: BrnPopoverContext,
+	sent: readonly BrnPopoverEvent[] = events,
+	limit = 20_000,
+): { states: number; violations: string[] } {
 	const start: Node = { state: initialBrnPopoverState(false, context), world: closedWorld, parent: null, via: null };
 	const key = (node: Node) => JSON.stringify([node.state, node.world]);
 	const seen = new Set([key(start)]);
@@ -261,7 +269,7 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 	for (let index = 0; index < queue.length && seen.size < limit; index++) {
 		const before = queue[index];
 		if (before === undefined) break;
-		for (const event of events) {
+		for (const event of sent) {
 			const step = nextBrnPopoverState(before.state, event, context);
 			const { world, problems } = apply(before.world, step);
 			const after: Node = { state: step.state, world, parent: before, via: event };
@@ -302,6 +310,40 @@ describe('BrnPopover model, every event order', () => {
 		'keeps its invariants in every reachable state: %s',
 		(_name, context) => {
 			const { states, violations } = explore(context);
+			expect(states).toBeGreaterThan(5);
+			expect(violations.slice(0, 5)).toEqual([]);
+		},
+	);
+});
+
+const placementEvents: readonly BrnPopoverEvent[] = [
+	...events,
+	{ type: 'trigger-press', trigger: T1, input: 'touch', action: 'activate' },
+	{ type: 'behavior-placement-changed', owned: false },
+	{ type: 'behavior-placement-changed', owned: true },
+	{ type: 'positioned' },
+];
+
+const placementSetups = (['always', 'unless-opened-by-touch'] as const).flatMap((behaviorOwnsPlacement) =>
+	[false, true].flatMap((modal) =>
+		(['reposition', 'block'] as const).flatMap((scrollBehavior) =>
+			(['immediate', 'cover-on-touch'] as const).map((modalScrollLock): BrnPopoverContext => ({
+				...brnDefaultContext(false),
+				behaviorOwnsPlacement,
+				modal,
+				modalScrollLock,
+				closePart: modal,
+				scrollBehavior,
+			})),
+		),
+	),
+);
+
+describe('BrnPopover model with a behavior that places the popup, every event order', () => {
+	it.each(placementSetups.map((context) => [JSON.stringify({ ...context, disabledTriggers: [] }), context] as const))(
+		'keeps its invariants, the scroll lock among them, whoever places the popup: %s',
+		(_name, context) => {
+			const { states, violations } = explore(context, placementEvents);
 			expect(states).toBeGreaterThan(5);
 			expect(violations.slice(0, 5)).toEqual([]);
 		},

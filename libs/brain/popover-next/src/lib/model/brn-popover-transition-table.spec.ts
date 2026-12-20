@@ -4895,7 +4895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/free/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
@@ -5151,7 +5151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		positioned: ['open/pinned/trigger-press/trapped/none/untracked'],
 		destroyed: [
@@ -6656,7 +6656,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/early-click/free/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/early-click/free/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/early-click/free/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/early-click/free/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/early-click/free/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/early-click/free/none/untracked'],
 		positioned: ['open/pinned/early-click/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
@@ -6908,7 +6908,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/early-click/trapped/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/early-click/trapped/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/early-click/trapped/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/early-click/trapped/none/untracked'],
 		positioned: ['open/pinned/early-click/trapped/none/untracked'],
 		destroyed: [
@@ -8410,7 +8410,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/popup-press/free/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/popup-press/free/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/popup-press/free/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/popup-press/free/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/popup-press/free/none/untracked'],
 		positioned: ['open/pinned/popup-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
@@ -8662,7 +8662,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/popup-press/trapped/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/popup-press/trapped/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/popup-press/trapped/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/popup-press/trapped/none/untracked'],
 		positioned: ['open/pinned/popup-press/trapped/none/untracked'],
 		destroyed: [
@@ -10164,7 +10164,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/program/free/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/program/free/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/program/free/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/program/free/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/program/free/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/program/free/none/untracked'],
 		positioned: ['open/pinned/program/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
@@ -10426,7 +10426,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/program/trapped/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/program/trapped/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/program/trapped/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/program/trapped/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/program/trapped/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/program/trapped/none/untracked'],
 		positioned: ['open/pinned/program/trapped/none/untracked'],
 		destroyed: [
@@ -12160,7 +12160,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/free/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/free/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/tracked'],
 		positioned: ['open/pinned/trigger-press/free/none/tracked'],
 		destroyed: [
@@ -12488,7 +12488,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/trapped/none/tracked'],
 		positioned: ['open/pinned/trigger-press/trapped/none/tracked'],
 		destroyed: [
@@ -14351,7 +14351,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/early-click/free/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/early-click/free/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/early-click/free/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/early-click/free/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/early-click/free/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/early-click/free/none/tracked'],
 		positioned: ['open/pinned/early-click/free/none/tracked'],
 		destroyed: [
@@ -14674,7 +14674,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/early-click/trapped/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/early-click/trapped/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/early-click/trapped/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/early-click/trapped/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/early-click/trapped/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/early-click/trapped/none/tracked'],
 		positioned: ['open/pinned/early-click/trapped/none/tracked'],
 		destroyed: [
@@ -16522,7 +16522,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/popup-press/free/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/popup-press/free/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/popup-press/free/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/popup-press/free/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/popup-press/free/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/popup-press/free/none/tracked'],
 		positioned: ['open/pinned/popup-press/free/none/tracked'],
 		destroyed: [
@@ -16845,7 +16845,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/popup-press/trapped/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/popup-press/trapped/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/popup-press/trapped/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/popup-press/trapped/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/popup-press/trapped/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/popup-press/trapped/none/tracked'],
 		positioned: ['open/pinned/popup-press/trapped/none/tracked'],
 		destroyed: [
@@ -18708,7 +18708,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/program/free/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/program/free/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/program/free/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/program/free/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/program/free/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/program/free/none/tracked'],
 		positioned: ['open/pinned/program/free/none/tracked'],
 		destroyed: [
@@ -19054,7 +19054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'keep-mounted-input/off': ['open/pinned/program/trapped/none/tracked'],
 		'behavior-keep-changed': ['open/pinned/program/trapped/none/tracked'],
 		'behavior-keep-changed/off': ['open/pinned/program/trapped/none/tracked'],
-		'behavior-placement-changed': ['open/pinned/program/trapped/none/tracked'],
+		'behavior-placement-changed': ['open/pinned/program/trapped/cover-on-touch/tracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/program/trapped/none/tracked'],
 		positioned: ['open/pinned/program/trapped/none/tracked'],
 		destroyed: [
@@ -22840,7 +22840,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'keep-mounted-input/off': ['open/pinned/trigger-press/free/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/free/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/free/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/free/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
@@ -23074,7 +23074,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'keep-mounted-input/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'behavior-keep-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'behavior-keep-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
-		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'behavior-placement-changed': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked', 'lock-scroll'],
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/trapped/none/untracked'],
 		positioned: ['open/pinned/trigger-press/trapped/none/untracked'],
 		destroyed: [
@@ -24266,6 +24266,7 @@ type PlacedByColumn = Extract<
 >;
 
 const owning: BrnPopoverContext = { ...free, behaviorOwnsPlacement: 'always' };
+const lockedOwning: BrnPopoverContext = { ...owning, modalScrollLock: 'immediate' };
 const releasesPlacement: BrnPopoverEvent = { type: 'behavior-placement-changed', owned: false };
 const escapes: BrnPopoverEvent = { type: 'escape-key' };
 
@@ -24378,17 +24379,17 @@ describe('who places a mounted popover: the engine, or the behavior that asked f
 		);
 	});
 
-	it('gives what an engine-placed popover gives in every column except the listed ones', () => {
-		const engine = starts['open/pinned/trigger-press/free/none/untracked'];
-		expect(differingColumns(placedByStarts['open/placed-by/behavior'], engine, placedByBehavior)).toEqual([
+	it('gives what an engine-placed popover that locks scroll the same way gives in every column except the listed ones', () => {
+		const engine = starts['open/pinned/trigger-press/free/immediate/untracked'];
+		expect(differingColumns(after(lockedOwning, press), engine, placedByBehavior)).toEqual([
 			'behavior-placement-changed/off',
 			'positioned',
 		]);
 	});
 
 	it('gives what an engine-placed popover gives once it has entered too: who places it no longer decides a trigger focus', () => {
-		const entered = after(free, press, enterStarted);
-		expect(differingColumns(placedByStarts['open/entered/placed-by/behavior'], entered, placedByBehavior)).toEqual([
+		const entered = after(blocking, press, enterStarted);
+		expect(differingColumns(after(lockedOwning, press, enterStarted), entered, placedByBehavior)).toEqual([
 			'behavior-placement-changed/off',
 			'positioned',
 		]);
@@ -24535,6 +24536,163 @@ describe('who places a popover in its first open state: the claim of the behavio
 			const claim = row.slice('claim/'.length) as BrnBehaviorPlacement;
 			expect(placedAtOpen(claim, column)).toBe(placedAtOpenTable[row][column]);
 		});
+	});
+});
+
+type LockRow =
+	| 'pinned/engine'
+	| 'pinned/behavior'
+	| 'pinned/behavior/immediate'
+	| 'pinned/released'
+	| 'pinned/modal/engine'
+	| 'pinned/modal/behavior'
+	| 'pinned/block/behavior'
+	| 'pinned/touch/unclaimed'
+	| 'pinned/touch/modal'
+	| 'hovering/behavior'
+	| 'closing/behavior';
+type LockColumn = Extract<
+	Column,
+	'behavior-placement-changed' | 'behavior-placement-changed/off' | 'positioned' | 'escape-key' | 'popup-press'
+>;
+
+const unlessTouch: BrnPopoverContext = { ...free, behaviorOwnsPlacement: 'unless-opened-by-touch' };
+
+const lockStarts: { readonly [Key in LockRow]: Start } = {
+	'pinned/engine': after(free, press),
+	'pinned/behavior': after(owning, press),
+	'pinned/behavior/immediate': after(lockedOwning, press),
+	'pinned/released': after(owning, press, releasesPlacement),
+	'pinned/modal/engine': after(modal, press),
+	'pinned/modal/behavior': after({ ...modal, behaviorOwnsPlacement: 'always' }, press),
+	'pinned/block/behavior': after({ ...blocking, behaviorOwnsPlacement: 'always' }, press),
+	'pinned/touch/unclaimed': after(unlessTouch, pressWith('touch')),
+	'pinned/touch/modal': after({ ...modal, behaviorOwnsPlacement: 'unless-opened-by-touch' }, pressWith('touch')),
+	'hovering/behavior': after(owning, enter, hoverOpen),
+	'closing/behavior': after(owning, press, escapes),
+};
+
+const lockStartLabels: { readonly [Key in LockRow]: string } = {
+	'pinned/engine': 'open placedBy=engine lock=none',
+	'pinned/behavior': 'open placedBy=behavior lock=cover-on-touch',
+	'pinned/behavior/immediate': 'open placedBy=behavior lock=immediate',
+	'pinned/released': 'open placedBy=engine lock=none',
+	'pinned/modal/engine': 'open placedBy=engine lock=cover-on-touch',
+	'pinned/modal/behavior': 'open placedBy=behavior lock=cover-on-touch',
+	'pinned/block/behavior': 'open placedBy=behavior lock=immediate',
+	'pinned/touch/unclaimed': 'open placedBy=engine lock=none',
+	'pinned/touch/modal': 'open placedBy=engine lock=cover-on-touch',
+	'hovering/behavior': 'open placedBy=behavior lock=cover-on-touch',
+	'closing/behavior': 'closing placedBy=behavior lock=-',
+};
+
+function lockLabel(state: BrnPopoverState): string {
+	const lock = state.kind === 'open' ? state.modality.scrollLock : '-';
+	return `${placedByLabel(state)} lock=${lock}`;
+}
+
+function lockCommand(command: BrnPopoverCommand): string[] {
+	if (command.type === 'lock-scroll') return [`lock-scroll/${command.when}`];
+	return command.type === 'unlock-scroll' ? ['unlock-scroll'] : [];
+}
+
+function lockOutcome(row: LockRow, column: LockColumn): readonly string[] {
+	const outcome = fullOutcomeFrom(lockStarts[row], column);
+	return [lockLabel(outcome.state), ...outcome.commands.flatMap(lockCommand)];
+}
+
+const lockTable: { readonly [Key in LockRow]: { readonly [Key in LockColumn]: readonly string[] } } = {
+	'pinned/engine': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch', 'lock-scroll/immediate'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none'],
+		positioned: ['open placedBy=engine lock=none'],
+		'escape-key': ['closing placedBy=engine lock=-'],
+		'popup-press': ['open placedBy=engine lock=none'],
+	},
+	'pinned/behavior': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none', 'unlock-scroll'],
+		positioned: ['open placedBy=behavior lock=cover-on-touch'],
+		'escape-key': ['closing placedBy=behavior lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=behavior lock=cover-on-touch'],
+	},
+	'pinned/behavior/immediate': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=immediate'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none', 'unlock-scroll'],
+		positioned: ['open placedBy=behavior lock=immediate'],
+		'escape-key': ['closing placedBy=behavior lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=behavior lock=immediate'],
+	},
+	'pinned/released': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch', 'lock-scroll/immediate'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none'],
+		positioned: ['open placedBy=engine lock=none'],
+		'escape-key': ['closing placedBy=engine lock=-'],
+		'popup-press': ['open placedBy=engine lock=none'],
+	},
+	'pinned/modal/engine': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=cover-on-touch'],
+		positioned: ['open placedBy=engine lock=cover-on-touch'],
+		'escape-key': ['closing placedBy=engine lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=engine lock=cover-on-touch'],
+	},
+	'pinned/modal/behavior': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=cover-on-touch'],
+		positioned: ['open placedBy=behavior lock=cover-on-touch'],
+		'escape-key': ['closing placedBy=behavior lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=behavior lock=cover-on-touch'],
+	},
+	'pinned/block/behavior': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=immediate'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=immediate'],
+		positioned: ['open placedBy=behavior lock=immediate'],
+		'escape-key': ['closing placedBy=behavior lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=behavior lock=immediate'],
+	},
+	'pinned/touch/unclaimed': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch', 'lock-scroll/when-covering'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none'],
+		positioned: ['open placedBy=engine lock=none'],
+		'escape-key': ['closing placedBy=engine lock=-'],
+		'popup-press': ['open placedBy=engine lock=none'],
+	},
+	'pinned/touch/modal': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=cover-on-touch'],
+		positioned: ['open placedBy=engine lock=cover-on-touch'],
+		'escape-key': ['closing placedBy=engine lock=-', 'unlock-scroll'],
+		'popup-press': ['open placedBy=engine lock=cover-on-touch'],
+	},
+	'hovering/behavior': {
+		'behavior-placement-changed': ['open placedBy=behavior lock=cover-on-touch'],
+		'behavior-placement-changed/off': ['open placedBy=engine lock=none'],
+		positioned: ['open placedBy=behavior lock=cover-on-touch'],
+		'escape-key': ['closing placedBy=behavior lock=-'],
+		'popup-press': ['open placedBy=behavior lock=cover-on-touch', 'lock-scroll/immediate'],
+	},
+	'closing/behavior': {
+		'behavior-placement-changed': ['closing placedBy=behavior lock=-'],
+		'behavior-placement-changed/off': ['closing placedBy=engine lock=-'],
+		positioned: ['closing placedBy=behavior lock=-'],
+		'escape-key': ['closing placedBy=behavior lock=-'],
+		'popup-press': ['closing placedBy=behavior lock=-'],
+	},
+};
+
+describe('the scroll lock of an open popover: locked while it is modal or its behavior places it', () => {
+	describe.each(Object.keys(lockStarts) as LockRow[])('from %s', (row) => {
+		it('starts with the listed owner of the placement and scroll lock', () => {
+			expect(lockLabel(lockStarts[row].state)).toBe(lockStartLabels[row]);
+		});
+
+		it.each(Object.keys(lockTable[row]) as LockColumn[])(
+			'%s gives the listed scroll lock, and locks or unlocks the page only when it changes while pinned',
+			(column) => {
+				expect(lockOutcome(row, column)).toEqual(lockTable[row][column]);
+			},
+		);
 	});
 });
 

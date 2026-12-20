@@ -617,21 +617,21 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 
 ### scroll locking › interaction type tracking (openMethod)
 
-1. `sel-223` **keeps touch interaction type when reopening quickly after close** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
-2. `sel-224` **keeps touch positioning during the close transition** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
-3. `sel-225` **keeps the selected item highlighted when reopening after a touch-driven mouseleave** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
+1. `sel-223` **keeps touch interaction type when reopening quickly after close** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps touch interaction type when reopening quickly after close". The third touch press lands while the popup still carries `data-ending-style`; upstream drives that with a mocked `requestAnimationFrame`, ours with a real 100ms exit animation.
+2. `sel-224` **keeps touch positioning during the close transition** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps touch positioning during the close transition". Upstream reads the computed `position` of the positioner (`absolute` when anchored, `fixed` when aligned). Ours is `fixed` in both, so the test reads what tells the two apart here: `data-side` stays `bottom`, the transform stays the anchored one and the popup takes no aligned height.
+3. `sel-225` **keeps the selected item highlighted when reopening after a touch-driven mouseleave** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps the selected item highlighted when reopening after a touch-driven mouseleave".
 4. `sel-226` **recomputes positioning before the popup becomes visible again after touch dismiss** (browser; missing feature)
    No touch-specific positioning or scroll lock.
 
 ### scroll locking › touch scroll lock
 
-1. `sel-227` **applies scroll lock when a touch-opened popup covers the viewport width** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-2. `sel-228` **does not apply scroll lock when a touch-opened popup is narrower than the viewport** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+1. `sel-227` **applies scroll lock when a touch-opened popup covers the viewport width** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "applies scroll lock when a touch-opened popup covers the viewport width". The width is set on the popup: the popover measures the popup, upstream the positioner.
+2. `sel-228` **does not apply scroll lock when a touch-opened popup is narrower than the viewport** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "does not apply scroll lock when a touch-opened popup is narrower than the viewport".
 
 ### prop: actionsRef
 
