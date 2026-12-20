@@ -166,20 +166,28 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 2. `cbx-53` **does not render without a value by default** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render without a value by default [cbx-53]".
    Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
-3. `cbx-54` **renders and clears the typed value in no-selection mode** (browser; gap)
-   Ours clears the search in popup mode.
-4. `cbx-55` **renders and clears chips in multiple mode** (browser; gap)
+3. `cbx-54` **renders and clears the typed value in no-selection mode** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "renders and clears the typed value in no-selection mode [cbx-54]".
+   Ours has no Autocomplete: the combobox with a `defaultInputValue` and no value plays the no-selection root.
+4. `cbx-55` **renders and clears chips in multiple mode** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "renders and clears chips in multiple mode [cbx-55]".
+   Ours has no `Combobox.Value`: the host renders the chips from `valueChange`.
 5. `cbx-56` **click clears selected value and focuses input** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "click clears selected value and focuses input [cbx-56]".
    Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
-6. `cbx-57` **clears after pointer interaction marks keyboard navigation inactive** (browser; gap)
+6. `cbx-57` **clears after pointer interaction marks keyboard navigation inactive** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "clears after pointer interaction marks keyboard navigation inactive [cbx-57]".
 7. `cbx-58` **does not dismiss the popup on click (outsidePress is blocked)** (browser; gap)
+   Blocked: a press on the clear outside the popup is an outside press for popover-next, so the popup closes. Base UI passes `clearRef` to its dismiss as inside; same owner decision as the anchor traces (cbx-8).
 8. `cbx-59` **does not dismiss a popup input when the clear button is rendered outside it** (browser; gap)
+   Blocked: a press on the clear outside the popup is an outside press for popover-next, so the popup closes. Base UI passes `clearRef` to its dismiss as inside; same owner decision as the anchor traces (cbx-8).
 9. `cbx-60` **is disabled when root disabled and does nothing on click** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "is disabled when root disabled and does nothing on click [cbx-60]".
-10. `cbx-61` **when root is readOnly it does nothing on click** (browser; missing feature)
-    No `readOnly` input.
-11. `cbx-62` **clears selection without closing and restores popup input focus** (browser; gap)
+10. `cbx-61` **when root is readOnly it does nothing on click** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "when root is readOnly it does nothing on click [cbx-61]".
+11. `cbx-62` **clears selection without closing and restores popup input focus** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "clears selection without closing and restores popup input focus [cbx-62]".
+    Ours keeps the clear in the DOM with `hidden` and has no `keepMounted`, `data-visible` or `Combobox.Value`: the test checks visibility and leaves out the trigger text.
 
 ### animations
 
@@ -394,11 +402,14 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ## ComboboxItemIndicator.test.tsx
 
 1. `cbx-140` **hides the indicator when the item comparator returns undefined** (browser; gap)
-2. `cbx-141` **updates a mounted indicator when its item becomes unselected** (browser; gap)
-3. `cbx-142` **mounts only while selected when keepMounted is false** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
-4. `cbx-143` **preserves the kept-mounted element across selection changes** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+   Not ported: a comparator that returns `undefined` cannot be written in TypeScript without a cast (`BrnSelectItemEquality` returns `boolean`).
+2. `cbx-141` **updates a mounted indicator when its item becomes unselected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-item-indicator.spec.ts`: "updates a mounted indicator when its item becomes unselected [cbx-141]".
+3. `cbx-142` **mounts only while selected when keepMounted is false** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-item-indicator.spec.ts`: "mounts only while selected when keepMounted is false [cbx-142]".
+   Ours keeps the indicator in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
+4. `cbx-143` **preserves the kept-mounted element across selection changes** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-item-indicator.spec.ts`: "preserves the kept-mounted element across selection changes [cbx-143]".
 
 ## ComboboxItem.test.tsx
 

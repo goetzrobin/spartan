@@ -146,9 +146,12 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	exportAs: 'brnComboboxItemIndicator',
 	host: {
 		'aria-hidden': 'true',
-		'[attr.hidden]': '_item.selected() ? null : ""',
+		'[attr.data-selected]': '_item.selected() ? "" : null',
+		'[attr.hidden]': '_item.selected() || keepMounted() ? null : ""',
 	},
 })
 export class BrnComboboxItemIndicator {
+	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
+
 	protected readonly _item = inject(BrnComboboxItem);
 }
