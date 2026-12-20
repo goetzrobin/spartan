@@ -7,7 +7,7 @@ Sources, each test listed once:
 - ng-primitives `packages/ng-primitives/date-picker`, commit 9c4c57d. Ids `ngdp-<n>`. Its date picker is a calendar grid with no popover, so every test is a calendar test.
 - Base UI, commit 37df60d (v1.10.0), has no date picker and no calendar.
 - Our own traces: ids `ng-dp-<n>`, in the last part. They list what our date picker and calendar do beyond the ng-primitives tests.
-- shadcn third-party lib react-day-picker 10.0.2, commit 968b28e (github.com/gpbl/react-day-picker). Ids `rdp-<n>`: all 913 tests of `packages/react-day-picker/src`, of `examples/*.test.tsx` and of the other calendars (`packages/buddhist`, `ethiopic`, `hebrew`, `hijri`, `persian`), in that order. Only the release tooling tests in `scripts/` are left out. It is the scored reference of the Date picker + Calendar row.
+- shadcn third-party lib react-day-picker, main after 10.0.2, commit 968b28e (github.com/gpbl/react-day-picker). Ids `rdp-<n>`: all 913 tests of `packages/react-day-picker/src`, of `examples/*.test.tsx` and of the other calendars (`packages/buddhist`, `ethiopic`, `hebrew`, `hijri`, `persian`), in that order. Only the release tooling tests in `scripts/` are left out. It is the scored reference of the Date picker + Calendar row.
 - 1.x tests of the date picker and calendar, commit 1018df53. Ids `old-dp-<n>` and `old-cal-<n>`, in the last part.
 
 Ours has one selection model per mode: `brnCalendar` (one date, a `date` model), `brnCalendarRange` (`startDate` and `endDate` models) and `brnCalendarMulti`. There is no controlled mode, no `defaultDate` and no `preserveTime`.
@@ -630,7 +630,7 @@ Onto components: day states are computed by brnCalendarDayMarks and bound by brn
 88. `rdp-88` **return the custom modifiers for a given day** (browser; covered)
     brn-calendar-modifiers.react-day-picker.spec.ts: "return the custom modifiers for a given day". The `modifiers` input of brnCalendarRoot is a record of functions; marks().modifiers lists the names a day matches and the cell and the day button carry them in data-modifiers.
 89. `rdp-89` **return the custom 'selected' modifier for a given day** (browser; covered)
-    brn-calendar-modifiers.react-day-picker.spec.ts: "return the custom 'selected' modifier for a given day". A modifier named selected marks the day as selected, as upstream; the value is not changed.
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the custom 'selected' modifier for a given day". A modifier named selected marks the day as selected, as upstream; the value is not changed. Only selected works that way (owner decision): a custom modifier named disabled, hidden, today or outside is listed in data-modifiers and leaves the built-in flag alone (brn-calendar-modifiers.react-day-picker.spec.ts: "lets a custom modifier set a built-in flag only for selected").
 90. `rdp-90` **return the today modifier for a given day** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "return the today modifier for a given day". No hidden modifier.
 91. `rdp-91` **return the hidden modifier for a given day** (browser; covered)
@@ -1122,10 +1122,10 @@ Onto components: the hlm-calendar month select has a default aria-label, monthSe
 
 ## packages/react-day-picker/src/labels/labelNav.test.ts
 
-Onto components: hlm-calendar wraps the previous and next buttons in a nav element with no accessible label.
+Onto components: hlm-calendar wraps the previous and next buttons in a nav landmark named by the navLabel string ("Navigation bar" by default, replaced through config or the labels input).
 
 201. `rdp-201` **should return the label** (unit; not applicable)
-     Upstream nav landmark label (empty by default); ours renders no nav landmark.
+     Upstream tests a label function; ours is the navLabel string, with no function to call (hlm-calendar-formatters.react-day-picker.spec.ts: "names the landmark of the previous and next buttons", "names that landmark with the label of the labels input"). The nav landmark stays: two calendars on one page need different navLabels, or axe reports landmark-unique; the consumer gives them, as documented on the labels input.
 
 ## packages/react-day-picker/src/labels/labelNext.test.ts
 
@@ -1157,7 +1157,7 @@ Onto components: the default week number labels of hlm-calendar (hlmCalendarLabe
 Onto components: the default week number labels of hlm-calendar (hlmCalendarLabelWeekNumber, hlmCalendarLabelWeekNumberHeader).
 
 207. `rdp-207` **should return the label** (unit; covered)
-     hlm-calendar-week-number.react-day-picker.spec.ts: "should return the label". hlmCalendarLabelWeekNumberHeader() is "Week Number", and it names the column header of hlm-calendar showWeekNumber.
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should return the label". hlmCalendarLabelWeekNumberHeader() is "Week Number", and it names the column header of hlm-calendar showWeekNumber. Difference forced by accessibility: react-day-picker and shadcn render that column header as an empty th with only an aria-label; ours also puts the label in the header as screen-reader-only text when no formatWeekNumberHeader text is shown, so the header cell has text of its own (axe empty-table-header).
 
 ## packages/react-day-picker/src/labels/labelWeekday.test.ts
 
@@ -3000,7 +3000,7 @@ Maps onto components: hlm-calendar showWeekNumber.
 ### when displaying November 2021
 
 671. `rdp-671` **should display the 45th week number** (browser; covered)
-     hlm-calendar-week-number.react-day-picker.spec.ts: "should display the 45th week number". hlm-calendar showWeekNumber in November 2021: a rowheader named "Week 45", rows 45 to 49.
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should display the 45th week number". hlm-calendar showWeekNumber in November 2021: a rowheader named "Week 45", rows 45 to 49. Difference forced by accessibility: shadcn renders each week number as a plain td; ours gives it role="rowheader" (and scope="row" when it is a th), so the week number heads its row the way the column header heads the column, and a screen reader reads the week with each day of it.
 
 ## examples/WeeknumberCustom.test.tsx
 

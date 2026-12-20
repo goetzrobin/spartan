@@ -49,6 +49,27 @@ describe('the marks of a day (react-day-picker createGetModifiers)', () => {
 			expect(marks(displayedMonth, date6, props).selectedSingle).toBe(true);
 		});
 
+		it('lets a custom modifier set a built-in flag only for selected', () => {
+			const named = {
+				...props,
+				modifiers: {
+					disabled: (date: Date) => sameDay(date, date4),
+					hidden: (date: Date) => sameDay(date, date4),
+					today: (date: Date) => sameDay(date, date4),
+					outside: (date: Date) => sameDay(date, date4),
+				},
+			};
+			expect(marks(displayedMonth, date4, named)).toMatchObject({
+				disabled: false,
+				closed: false,
+				hidden: false,
+				today: false,
+				outside: false,
+				selected: false,
+				modifiers: ['disabled', 'hidden', 'today', 'outside'],
+			});
+		});
+
 		it('return the hidden modifier for a given day [rdp-91]', () => {
 			expect(marks(displayedMonth, date3, props)).toMatchObject({
 				hidden: true,

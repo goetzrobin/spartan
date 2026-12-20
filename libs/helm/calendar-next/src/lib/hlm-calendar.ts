@@ -201,7 +201,11 @@ export class HlmCalendar<D> {
 		BrnUnset<HlmCalendarModifiersClassNames>
 	>(undefined, { transform: brnOptional });
 
-	/** Labels of the buttons and selects that replace the configured ones, and functions that name a grid or a day. */
+	/**
+	 * Labels of the buttons and selects that replace the configured ones, and functions that name a grid or a day.
+	 * Each calendar has a nav landmark named by `navLabel`: give two calendars on one page different `navLabel`s,
+	 * since landmarks of the same kind need unique names.
+	 */
 	public readonly labels = input<HlmCalendarLabelsInput<D> | undefined, BrnUnset<HlmCalendarLabelsInput<D>>>(
 		undefined,
 		{ transform: brnOptional },
