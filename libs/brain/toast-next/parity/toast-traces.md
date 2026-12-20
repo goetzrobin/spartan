@@ -60,13 +60,19 @@ Base UI does, each with the reason.
 7. **The live region is polite, with the region role** (`ngtoast-4`, `ngtoast-5`). Base UI's viewport is
    `role="region"` with `aria-live="polite"` (`viewport/ToastViewport.tsx:246-248`), and there is no assertive
    setting: a high priority toast is an `alertdialog` announced through a `role="alert"` element
-   (`viewport/ToastViewport.tsx:58`, `300`). ng-primitives pairs the live region with `status` or `alert`.
+   (`viewport/ToastViewport.tsx:58`, `300`). ng-primitives pairs the live region with `status` or `alert`
+   (`toast/toast-manager.ts:402-409` at 9c4c57d, from `ariaLive` in `config/toast-config.ts:58`). Owner decision:
+   no assertive live region ("i like our better"); the two traces are closed by tests of our region.
 8. **There are no placements** (`ngtoast-2`, `ngtoast-44` to `ngtoast-48`, `ngtoast-51`, `ngtoast-52`,
    `ngtoast-65` to `ngtoast-67`). Base UI's viewport is an element in the consumer's template,
    placed by the consumer's CSS. It has no placement, offset or gap option, and creates no container per
    placement (`viewport/ToastViewport.tsx`; `ToastManagerAddOptions` has no placement). Nothing is added to the
-   body, before the first toast or on the server. These traces stay open for the owner: no test of toast-next
-   can carry them.
+   body, before the first toast or on the server. Owner decision ("let's keep what we have for placements and
+   position attributes"): no placement option, so these traces are recorded as not applicable. ng-primitives
+   evidence at 9c4c57d: `placement`, the four offsets and `gap` in `config/toast-config.ts:8-33`, `63`; a container
+   per placement in `toast/toast-manager.ts:84-87`, `250-256`, all of them created ahead in `234-244`;
+   `data-position-x` / `-y` in `toast/toast.ts:23-24`, `159-164`. The `TopCenter` story places a viewport with its
+   own classes.
 9. **A press on a toast pauses its timer until the pointer leaves the viewport** (`ngtoast-86`). Base UI's root
    sets `hovering` on a press that can start a swipe (`root/ToastRoot.tsx:251`), and hovering lasts until the
    pointer leaves the viewport. Releasing the press does not resume the timer. ng-primitives resumes on release.
@@ -76,7 +82,10 @@ Base UI does, each with the reason.
 11. **An update replaces the data** (`ngtoast-103`). Base UI merges the update into the toast object
     (`store.ts:259-265`), so new `data` replaces the old. There is no separate context kept from `add()`.
 12. **Swiping is disabled per root** (`ngtoast-62`). Base UI turns swiping off with an empty `swipeDirection` on
-    the root (`root/ToastRoot.tsx:59-71`); `add()` has no `dismissible` option.
+    the root (`root/ToastRoot.tsx:59-71`); `add()` has no `dismissible` option. ng-primitives takes
+    `dismissible` from `show()` or the config (`toast/toast-manager.ts:104`, checked in `toast/toast.ts:223`,
+    `242` at 9c4c57d). Owner decision: one way, documented: `[swipeDirection]="[]"` (the
+    `NotDismissibleBySwipe` story), no `dismissible` option.
 13. **No gap property and no sequential mode** (`ngtoast-74`, `ngtoast-75`, `ngtoast-111`). Base UI exposes
     `data-expanded` on the root while the timers pause and has none of these. On top of Base UI, the owner asked for
     ng-primitives' `--toast-duration` and `data-paused` (`toast/toast.ts:30-31`, `143-149` at 9c4c57d): the root
@@ -533,7 +542,7 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### Toast (reusable component) › rendering
 
 1. `ngtoast-1` **renders the toast content into a placement container** (browser)
-2. `ngtoast-2` **applies the placement to the container data attribute and the toast position attributes** (browser)
+2. `ngtoast-2` **applies the placement to the container data attribute and the toast position attributes** (browser; not applicable; recorded difference 8, owner decision: no placements)
 
 ### Toast (reusable component) › live region (ARIA)
 
@@ -641,14 +650,14 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 
 ### NgpToastManager behaviour › config providers
 
-1. `ngtoast-44` **uses the configured placement when show() does not specify one** (browser)
-2. `ngtoast-45` **positions the container from the configured offsets and exposes the configured gap** (browser)
+1. `ngtoast-44` **uses the configured placement when show() does not specify one** (browser; not applicable; recorded difference 8, owner decision: no placements)
+2. `ngtoast-45` **positions the container from the configured offsets and exposes the configured gap** (browser; not applicable; recorded difference 8, owner decision: no placements)
 
 ### NgpToastManager behaviour › live regions
 
-1. `ngtoast-46` **adds a container for every placement before the first toast** (browser)
-2. `ngtoast-47` **shows a toast in the container created ahead of it, whatever its placement** (browser)
-3. `ngtoast-48` **removes the containers when the manager is destroyed** (browser)
+1. `ngtoast-46` **adds a container for every placement before the first toast** (browser; not applicable; recorded difference 8, owner decision: no placements)
+2. `ngtoast-47` **shows a toast in the container created ahead of it, whatever its placement** (browser; not applicable; recorded difference 8, owner decision: no placements)
+3. `ngtoast-48` **removes the containers when the manager is destroyed** (browser; not applicable; recorded difference 8, owner decision: no placements)
 
 ### NgpToastManager behaviour › live regions › with a component-provided manager
 
@@ -659,10 +668,8 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 
 ### NgpToastManager behaviour › live regions
 
-1. `ngtoast-51` **waits for the first toast to add the containers when the document has no body yet** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. The toaster is a component in a template, not added to the body.
-2. `ngtoast-52` **does not add the containers on the server** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. As `ngtoast-51`.
+1. `ngtoast-51` **waits for the first toast to add the containers when the document has no body yet** (browser; not applicable; recorded difference 8, owner decision: no placements)
+2. `ngtoast-52` **does not add the containers on the server** (browser; not applicable; recorded difference 8, owner decision: no placements)
 
 ### NgpToastManager behaviour › auto-dismiss
 
@@ -701,10 +708,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 
 ### NgpToast › roles & attributes
 
-1. `ngtoast-65` **reflects a top-end placement as data-position-x/y** (browser)
-2. `ngtoast-66` **reflects a bottom-start placement as data-position-x/y** (browser)
-3. `ngtoast-67` **reflects a center placement with a default x of end** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: not applicable. Ours names the center x position `center`.
+1. `ngtoast-65` **reflects a top-end placement as data-position-x/y** (browser; not applicable; recorded difference 8, owner decision: no placements)
+2. `ngtoast-66` **reflects a bottom-start placement as data-position-x/y** (browser; not applicable; recorded difference 8, owner decision: no placements)
+3. `ngtoast-67` **reflects a center placement with a default x of end** (browser; not applicable; recorded difference 8, owner decision: no placements)
 4. `ngtoast-68` **is visible by default** (browser)
    Ported with Base UI's `data-limited`: a new toast is neither limited nor inert (`brn-toast-ngp-parts.spec.ts`).
 5. `ngtoast-69` **is not swiping by default** (browser)
