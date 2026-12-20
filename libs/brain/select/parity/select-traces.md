@@ -649,14 +649,16 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 
 ### select inside popover
 
-1. `sel-234` **dismisses the popover with one outside press after reopening an aligned select** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-235` **dismisses the popover after reopening a selected aligned select** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-236` **keeps a modal popover open when choosing a non-modal aligned select item** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-237` **does not bubble Escape from a non-modal select to the popover** (browser; gap)
-5. `sel-238` **returns focus to the opener when a select is opened programmatically inside a popover** (browser; gap)
+1. `sel-234` **dismisses the popover with one outside press after reopening an aligned select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "dismisses the popover with one outside press after reopening an aligned select".
+2. `sel-235` **dismisses the popover after reopening a selected aligned select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "dismisses the popover after reopening a selected aligned select".
+3. `sel-236` **keeps a modal popover open when choosing a non-modal aligned select item** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "keeps a modal popover open when choosing a non-modal aligned select item".
+4. `sel-237` **does not bubble Escape from a non-modal select to the popover** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "does not bubble Escape from a non-modal select to the popover".
+5. `sel-238` **returns focus to the opener when a select is opened programmatically inside a popover** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "returns focus to the opener when a select is opened programmatically inside a popover".
 6. `sel-239` **does not consume the next outside press after a native drag from a modal select trigger outside all popups** (browser; missing feature)
    No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
 
