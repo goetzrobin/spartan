@@ -5,23 +5,30 @@ import {
 	DestroyRef,
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	inject,
 	type OnInit,
 	type Signal,
 	viewChild,
 } from '@angular/core';
+import { BrnIds } from '@spartan-ng/brain/core';
 import { type BrnToastRoot, injectBrnToastRoot } from './brn-toast-root';
 import { type BrnToastLabelPart, brnToastLabelRendered, type BrnToastLabelSource } from './model/brn-toast-labels';
+
+function labelPartId(part: BrnToastLabelPart): string {
+	return inject(new HostAttributeToken('id'), { optional: true }) ?? inject(BrnIds).next(`brn-toast-${part}-`);
+}
 
 function registerLabelPart(
 	root: BrnToastRoot,
 	part: BrnToastLabelPart,
+	id: string,
 	source: BrnToastLabelSource,
 	destroyRef: DestroyRef,
 ): void {
-	root.labelPartChanged({ type: 'part-mounted', part, source });
+	root.labelPartChanged({ type: 'part-mounted', part, id, source });
 	destroyRef.onDestroy(() => {
-		root.labelPartChanged({ type: 'part-unmounted', part, source });
+		root.labelPartChanged({ type: 'part-unmounted', part, id });
 	});
 }
 
@@ -29,15 +36,17 @@ function registerLabelPart(
 	selector: '[brnToastTitle]',
 	exportAs: 'brnToastTitle',
 	host: {
-		'[id]': '_root.baseId() + "-title"',
+		'[id]': 'id',
 		'[attr.data-type]': '_root.type()',
 	},
 })
-export class BrnToastTitle {
+export class BrnToastTitle implements OnInit {
 	protected readonly _root = injectBrnToastRoot('BrnToastTitle');
+	private readonly _destroyRef = inject(DestroyRef);
+	public readonly id = labelPartId('title');
 
-	constructor() {
-		registerLabelPart(this._root, 'title', 'projected', inject(DestroyRef));
+	ngOnInit(): void {
+		registerLabelPart(this._root, 'title', this.id, 'projected', this._destroyRef);
 	}
 }
 
@@ -45,15 +54,17 @@ export class BrnToastTitle {
 	selector: '[brnToastDescription]',
 	exportAs: 'brnToastDescription',
 	host: {
-		'[id]': '_root.baseId() + "-description"',
+		'[id]': 'id',
 		'[attr.data-type]': '_root.type()',
 	},
 })
-export class BrnToastDescription {
+export class BrnToastDescription implements OnInit {
 	protected readonly _root = injectBrnToastRoot('BrnToastDescription');
+	private readonly _destroyRef = inject(DestroyRef);
+	public readonly id = labelPartId('description');
 
-	constructor() {
-		registerLabelPart(this._root, 'description', 'projected', inject(DestroyRef));
+	ngOnInit(): void {
+		registerLabelPart(this._root, 'description', this.id, 'projected', this._destroyRef);
 	}
 }
 
@@ -70,15 +81,16 @@ function labelElement(
 	fallback: Signal<unknown>,
 ): BrnToastLabelElementParts {
 	const destroyRef = inject(DestroyRef);
+	const ownId = labelPartId(part);
 	const source = computed<BrnToastLabelSource>(() => (fallback() === undefined ? 'projected' : 'fallback'));
 	const text = computed(() => root.labelText(part));
 	const rendered = computed(() => brnToastLabelRendered(source(), text()));
 	return {
 		rendered,
 		text,
-		id: computed(() => (rendered() ? `${root.baseId()}-${part}` : null)),
+		id: computed(() => (rendered() ? ownId : null)),
 		register: () => {
-			registerLabelPart(root, part, source(), destroyRef);
+			registerLabelPart(root, part, ownId, source(), destroyRef);
 		},
 	};
 }

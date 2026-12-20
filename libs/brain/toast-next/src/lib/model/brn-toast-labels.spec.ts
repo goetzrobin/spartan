@@ -2,64 +2,80 @@ import { describe, expect, it } from 'vitest';
 import {
 	BRN_TOAST_NO_LABELS,
 	brnToastActionRendered,
-	brnToastLabelled,
+	brnToastLabelId,
 	brnToastLabelRendered,
 	brnToastLabelsUpdate,
-	type BrnToastLabelParts,
+	type BrnToastLabelEntry,
 	type BrnToastLabelsEvent,
 	type BrnToastLabelsState,
 } from './brn-toast-labels';
 
-const columns: Record<`${BrnToastLabelsEvent['type']}/${BrnToastLabelsEvent['source']}`, BrnToastLabelsEvent> = {
-	'part-mounted/projected': { type: 'part-mounted', part: 'title', source: 'projected' },
-	'part-mounted/fallback': { type: 'part-mounted', part: 'title', source: 'fallback' },
-	'part-unmounted/projected': { type: 'part-unmounted', part: 'title', source: 'projected' },
-	'part-unmounted/fallback': { type: 'part-unmounted', part: 'title', source: 'fallback' },
+const columns: Record<string, BrnToastLabelsEvent> = {
+	'part-mounted/a/projected': { type: 'part-mounted', part: 'title', id: 'a', source: 'projected' },
+	'part-mounted/b/fallback': { type: 'part-mounted', part: 'title', id: 'b', source: 'fallback' },
+	'part-unmounted/a': { type: 'part-unmounted', part: 'title', id: 'a' },
+	'part-unmounted/b': { type: 'part-unmounted', part: 'title', id: 'b' },
 };
 
-function parts(projected: number, fallback: number): BrnToastLabelParts {
-	return { projected, fallback };
+function projected(id: string): BrnToastLabelEntry {
+	return { id, source: 'projected' };
+}
+
+function fallback(id: string): BrnToastLabelEntry {
+	return { id, source: 'fallback' };
 }
 
 const rows: readonly BrnToastLabelsState[] = [
 	BRN_TOAST_NO_LABELS,
-	{ title: parts(1, 0), description: parts(0, 0) },
-	{ title: parts(0, 1), description: parts(0, 0) },
-	{ title: parts(2, 1), description: parts(1, 0) },
-	{ title: parts(0, 0), description: parts(0, 1) },
+	{ title: [projected('a')], description: [] },
+	{ title: [fallback('b')], description: [] },
+	{ title: [projected('a'), fallback('b'), projected('a')], description: [projected('d')] },
+	{ title: [], description: [fallback('d')] },
 ];
 
+function describeEntries(entries: readonly BrnToastLabelEntry[]): string {
+	return entries.map((entry) => `${entry.id}${entry.source === 'projected' ? 'p' : 'f'}`).join(',');
+}
+
 function describeParts(state: BrnToastLabelsState): string {
-	return `t${state.title.projected}/${state.title.fallback} d${state.description.projected}/${state.description.fallback}`;
+	return `t[${describeEntries(state.title)}] d[${describeEntries(state.description)}]`;
 }
 
 describe('BrnToast label parts transition table', () => {
-	it('counts the mounted parts of each kind and source and never goes below none', () => {
+	it('keeps the mounted parts of each kind in mount order and drops only the last part with the id', () => {
 		const table = rows.map((state) =>
 			Object.values(columns).map((event) => describeParts(brnToastLabelsUpdate(state, event))),
 		);
 		expect(table).toEqual([
-			['t1/0 d0/0', 't0/1 d0/0', 't0/0 d0/0', 't0/0 d0/0'],
-			['t2/0 d0/0', 't1/1 d0/0', 't0/0 d0/0', 't1/0 d0/0'],
-			['t1/1 d0/0', 't0/2 d0/0', 't0/1 d0/0', 't0/0 d0/0'],
-			['t3/1 d1/0', 't2/2 d1/0', 't1/1 d1/0', 't2/0 d1/0'],
-			['t1/0 d0/1', 't0/1 d0/1', 't0/0 d0/1', 't0/0 d0/1'],
+			['t[ap] d[]', 't[bf] d[]', 't[] d[]', 't[] d[]'],
+			['t[ap,ap] d[]', 't[ap,bf] d[]', 't[] d[]', 't[ap] d[]'],
+			['t[bf,ap] d[]', 't[bf,bf] d[]', 't[bf] d[]', 't[] d[]'],
+			['t[ap,bf,ap,ap] d[dp]', 't[ap,bf,ap,bf] d[dp]', 't[ap,bf] d[dp]', 't[ap,ap] d[dp]'],
+			['t[ap] d[df]', 't[bf] d[df]', 't[] d[df]', 't[] d[df]'],
 		]);
 	});
 
-	it('labels the root while a projected part, or a fallback part with text, of the kind is mounted', () => {
+	it('leaves the state as it was when no part has the unmounted id', () => {
+		const state: BrnToastLabelsState = { title: [projected('a')], description: [] };
+		expect(brnToastLabelsUpdate(state, { type: 'part-unmounted', part: 'title', id: 'z' })).toBe(state);
+		expect(brnToastLabelsUpdate(state, { type: 'part-unmounted', part: 'description', id: 'a' })).toBe(state);
+	});
+
+	it('labels the root with the newest part of the kind that renders: projected always, fallback with text', () => {
 		const texts = ['Text', '', null] as const;
 		expect(
 			rows.map((state) =>
-				texts.flatMap((text) => [brnToastLabelled(state, 'title', text), brnToastLabelled(state, 'description', text)]),
+				texts.flatMap((text) => [brnToastLabelId(state, 'title', text), brnToastLabelId(state, 'description', text)]),
 			),
 		).toEqual([
-			[false, false, false, false, false, false],
-			[true, false, true, false, true, false],
-			[true, false, false, false, false, false],
-			[true, true, true, true, true, true],
-			[false, true, false, false, false, false],
+			[null, null, null, null, null, null],
+			['a', null, 'a', null, 'a', null],
+			['b', null, null, null, null, null],
+			['a', 'd', 'a', 'd', 'a', 'd'],
+			[null, 'd', null, null, null, null],
 		]);
+		expect(brnToastLabelId({ title: [projected('a'), fallback('b')], description: [] }, 'title', 'Text')).toBe('b');
+		expect(brnToastLabelId({ title: [projected('a'), fallback('b')], description: [] }, 'title', '')).toBe('a');
 	});
 
 	it('renders a projected part always and a fallback part only with text', () => {
