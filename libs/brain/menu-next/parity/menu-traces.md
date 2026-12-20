@@ -303,8 +303,8 @@ A family (`describe.for`, `it.each`) is one line.
     parts: "does not close or activate items when controlled open".
 97. `menu-97` **disables submenu triggers when controlled open** (browser; covered)
     parts: "disables submenu triggers when controlled open".
-98. `menu-791` **enables the trigger before a parent $name runs** (browser; gap)
-    New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order: a react-only candidate for the owner, in the total until then.
+98. `menu-791` **enables the trigger before a parent $name runs** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:3816, the order of a child commit against a parent useEffect or useLayoutEffect in one React commit. Angular has no such effect order to assert)
+    New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order. Closed as react-only, by the owner's decision.
 
 ### dynamic items
 
@@ -1146,10 +1146,10 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 9. `menu-405` **when `closeOnClick=false` does not close the menu when the item is clicked** (browser; covered)
    brain: "stays open when the item has closeOnClick off".
-10. `menu-788` **returns focus to the item when a dialog opened in Strict Mode closes** (browser; gap)
-    New upstream in v1.10.0 (#6435). The focus return to the item after a dialog opened from it closes is ours to test; the Strict Mode replay is React's. A react-only candidate for the owner, in the total until then.
-11. `menu-789` **returns focus to the item when a Strict Mode replay focuses a different dialog element** (browser; gap)
-    New upstream in v1.10.0 (#6435). A React Strict Mode replay: a react-only candidate for the owner, in the total until then.
+10. `menu-788` **returns focus to the item when a dialog opened in Strict Mode closes** (browser; react-only: packages/react/src/menu/item/MenuItem.test.tsx:290, renders in React Strict Mode, whose replay mounts, cleans up and remounts the dialog effect. Angular runs no Strict Mode replay. Focus returning to the item from a dialog opened by it is a separate behaviour)
+    New upstream in v1.10.0 (#6435). The focus return to the item after a dialog opened from it closes is ours to test; the Strict Mode replay is React's. Closed as react-only, by the owner's decision.
+11. `menu-789` **returns focus to the item when a Strict Mode replay focuses a different dialog element** (browser; react-only: packages/react/src/menu/item/MenuItem.test.tsx:331, a React Strict Mode replay of a focus trap effect focuses a different dialog element. Angular runs no Strict Mode replay)
+    New upstream in v1.10.0 (#6435). A React Strict Mode replay. Closed as react-only, by the owner's decision.
 
 ### disabled state
 
