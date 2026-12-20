@@ -23,7 +23,14 @@ import type {
 	BrnQuestionnaireState,
 	BrnQuestionnaireUpdate,
 } from './brn-questionnaire-model';
-import { brnGoNext, brnGoPrevious, brnReset, brnSetItem, brnSkip, brnSubmitted } from './brn-questionnaire-navigation';
+import {
+	brnActivateInitial,
+	brnGoNext,
+	brnGoPrevious,
+	brnReset,
+	brnSkip,
+	brnSubmitted,
+} from './brn-questionnaire-navigation';
 import {
 	brnAnswerAdded,
 	brnAnswerFactsChanged,
@@ -59,10 +66,7 @@ function inputsChanged<I, A, C, T>(
 	}
 	if (seen.data.active !== null) return seen;
 	const initial = brnQuestionnaireInitialItem(context.definitions, context.defaultItem);
-	if (initial === null) return seen;
-	return context.initialNavigation
-		? brnSetItem(seen, initial, 'item')
-		: brnDraftData(seen, { ...seen.data, active: initial });
+	return initial === null ? seen : brnActivateInitial(seen, initial, context);
 }
 
 function patchEntry<I, A, C, T>(
