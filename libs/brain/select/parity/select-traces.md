@@ -610,10 +610,10 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 
 ### prop: modal
 
-1. `sel-221` **should render an internal backdrop when `true`** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-2. `sel-222` **should not render an internal backdrop when `false`** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+1. `sel-221` **should render an internal backdrop when `true`** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-modal.spec.ts`: "should render an internal backdrop when `true`". The backdrop is the popover's `[data-brn-popover-backdrop]`, the element before the positioner.
+2. `sel-222` **should not render an internal backdrop when `false`** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-modal.spec.ts`: "should not render an internal backdrop when `false`". The backdrop is the popover's `[data-brn-popover-backdrop]`, the element before the positioner.
 
 ### scroll locking › interaction type tracking (openMethod)
 
