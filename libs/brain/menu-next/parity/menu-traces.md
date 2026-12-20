@@ -1520,8 +1520,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 4. `menu-521` **reports the trigger, not a pressed descendant, as the opener** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press".
-5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "ignores an ordinary mouse press with the default openOnHover". A submenu trigger that opens on hover ignores a mouse or pen press, open or closed, as Base UI `MenuSubmenuTrigger` passes `ignoreMouse: openOnHover` and `stickIfOpen: openOnHover` to `useClick` (MenuSubmenuTrigger.tsx:176-187); it no longer reports the click as a hover with no delay. Touch, keyboard and screen reader presses still toggle.
 6. `menu-523` **opens a filterable submenu from a filterable parent and focuses its input** (browser; gap)
    Missing: no menu test for this yet.
 7. `menu-524` **keeps focus in a kept-mounted filterable submenu opened by a screen reader press** (browser; gap)

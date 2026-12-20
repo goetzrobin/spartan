@@ -71,6 +71,18 @@ describe('BrnSubmenuTrigger presses', () => {
 		expect(opened?.triggerId).toBe(get('more').id);
 	});
 
+	it('ignores an ordinary mouse press with the default openOnHover [menu-522]', async () => {
+		const more = get('more');
+		const pointerInit = { bubbles: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };
+		more.dispatchEvent(new PointerEvent('pointerdown', { ...pointerInit, detail: 0, buttons: 1 }));
+		more.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		more.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+		await settle(fixture);
+
+		expect(find('submenu')).toBeNull();
+	});
+
 	it('toggles the submenu on repeated screen reader activation with the default openOnHover [menu-518]', async () => {
 		const settleFrames = async (): Promise<void> => {
 			await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));

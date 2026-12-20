@@ -191,12 +191,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			return;
 		}
 		const input = keyboard ? 'keyboard' : this._cell.lastInput();
-		const hovers = input !== 'touch' && input !== 'keyboard' && this.openOnHover();
-		if (this._open() && hovers) return;
-		if (hovers) {
-			this._popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false }, event);
-			return;
-		}
+		if (input !== 'touch' && input !== 'keyboard' && this.openOnHover()) return;
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
 	}
 
