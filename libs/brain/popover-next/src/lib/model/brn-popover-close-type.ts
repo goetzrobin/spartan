@@ -25,7 +25,10 @@ function reasonCloseType(reason: BrnPopoverChangeReason): BrnCloseType {
 		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
-		case 'close-watcher': {
+		case 'close-watcher':
+		case 'input-change':
+		case 'input-press':
+		case 'input-clear': {
 			return null;
 		}
 	}

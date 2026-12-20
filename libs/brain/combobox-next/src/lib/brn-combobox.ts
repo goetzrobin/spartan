@@ -1,0 +1,229 @@
+import {
+	Directive,
+	Injector,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+	ViewContainerRef,
+	booleanAttribute,
+	computed,
+	contentChildren,
+	inject,
+	input,
+	output,
+	untracked,
+} from '@angular/core';
+import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import {
+	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_OPTIONS,
+	BrnFormControl,
+} from '@spartan-ng/brain/form-control-next';
+import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnSelectItemEquality,
+	type BrnSelectItemToString,
+	brnSelectFilled,
+	brnSelectSameValue,
+	brnSelectStringLabel,
+} from '@spartan-ng/brain/select-next';
+import { BrnComboboxChip } from './brn-combobox-chips';
+import { BrnComboboxInputs } from './brn-combobox-inputs';
+import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
+import {
+	type BrnComboboxInputValueChangeDetails,
+	type BrnComboboxOptions,
+	brnComboboxEqualityOf,
+} from './brn-combobox-options';
+import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
+import { BrnComboboxTrigger } from './brn-combobox-trigger';
+import {
+	type BrnComboboxItems,
+	brnComboboxIsItems,
+	brnComboboxPlainItems,
+	brnComboboxSourceOf,
+} from './model/brn-combobox-items';
+import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
+
+export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
+export type BrnComboboxAutoHighlightInput = boolean | 'always' | null | undefined;
+
+export interface BrnComboboxHighlightDetails {
+	readonly value: unknown;
+	readonly index: number;
+	readonly reason: BrnHighlightReason;
+}
+
+export type BrnComboboxItemsInput = BrnComboboxItems<unknown, unknown> | readonly unknown[] | null | undefined;
+
+export const BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION =
+	'BrnCombobox: [items] is not a collection. ' +
+	'It takes an array of items, an array of groups with an `items` array, or the result of `brnComboboxItems`. ' +
+	'Fix: pass an array, or build the collection with `brnComboboxItems(data, { getValue, getLabel })`.';
+
+function brnComboboxItemsOf(items: BrnComboboxItemsInput): BrnComboboxItems<unknown, unknown> | null {
+	if (Array.isArray(items)) return brnComboboxPlainItems(items);
+	return brnComboboxIsItems(items) ? items : null;
+}
+
+function brnComboboxCheckItems(items: BrnComboboxItemsInput): void {
+	if (items === null || items === undefined || Array.isArray(items) || brnComboboxIsItems(items)) return;
+	throw new Error(BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION);
+}
+
+export function brnComboboxAutoHighlightOf(value: BrnComboboxAutoHighlightInput): BrnComboboxAutoHighlight {
+	if (value === 'always') return 'always';
+	return value === true ? 'when-filtered' : 'off';
+}
+
+function matchingOf(
+	filter: BrnComboboxFilter | null | undefined,
+	itemToStringLabel: BrnSelectItemToString | undefined,
+	items: BrnComboboxItems<unknown, unknown> | null,
+	equal: (item: unknown, value: unknown) => boolean,
+): BrnComboboxMatching {
+	if (filter === undefined) return BRN_COMBOBOX_CONTAINS;
+	if (filter === null) return { kind: 'off' };
+	const test = filter as (value: unknown, query: string, toString: (value: unknown) => string) => boolean;
+	const accessors = items?.accessors ?? null;
+	if (items === null || accessors === null) {
+		return {
+			kind: 'value',
+			test: (value, query) => test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel)),
+		};
+	}
+	return {
+		kind: 'value',
+		test: (value, query) => {
+			const source = brnComboboxSourceOf(items, value, equal);
+			return source.found
+				? test(source.item, query, (item) => accessors.getLabel(item))
+				: test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel));
+		},
+	};
+}
+
+function brnComboboxOptions(): BrnComboboxOptions {
+	const combobox = inject(BrnCombobox);
+	return {
+		multiple: combobox.multiple,
+		inputValue: combobox.inputValue,
+		defaultInputValue: combobox.defaultInputValue,
+		autoHighlight: () => brnComboboxAutoHighlightOf(combobox.autoHighlight()),
+		highlightItemOnHover: combobox.highlightItemOnHover,
+		keepHighlight: combobox.keepHighlight,
+		loopFocus: combobox.loopFocus,
+		openOnInputClick: combobox.openOnInputClick,
+		limit: () => {
+			const limit = combobox.limit();
+			return limit === null || limit === undefined || limit < 0 ? null : limit;
+		},
+		matching: () =>
+			matchingOf(
+				combobox.filter(),
+				combobox.itemToStringLabel(),
+				brnComboboxItemsOf(combobox.items()),
+				brnComboboxEqualityOf(combobox.isItemEqualToValue()),
+			),
+		isItemEqualToValue: combobox.isItemEqualToValue,
+		itemToStringLabel: combobox.itemToStringLabel,
+		itemToStringValue: combobox.itemToStringValue,
+		autoComplete: combobox.autoComplete,
+		chips: combobox.chipElements,
+		items: () => brnComboboxItemsOf(combobox.items()),
+		trigger: () => untracked(combobox.triggers)[0]?.element ?? null,
+		renameTriggers: () => {
+			for (const trigger of untracked(combobox.triggers)) trigger.renamed();
+		},
+		inputValueProposed: (details) => {
+			combobox.inputValueChange.emit(details.value);
+			combobox.inputValueChangeDetails.emit(details);
+		},
+		itemHighlighted: (value, index, reason) => {
+			combobox.itemHighlighted.emit({ value, index, reason });
+		},
+	};
+}
+
+@Directive({
+	selector: '[brnCombobox],brn-combobox',
+	exportAs: 'brnCombobox',
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		{
+			provide: BRN_FORM_CONTROL_OPTIONS,
+			useValue: {
+				idPrefix: 'brn-combobox-',
+				empty: null,
+				labelTarget: false,
+				parse: (raw: unknown) => raw ?? null,
+				equal: brnSelectSameValue,
+				filled: brnSelectFilled,
+			},
+		},
+		provideBrnComboboxStore(brnComboboxOptions),
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+	],
+	hostDirectives: [
+		{
+			directive: BrnFormControl,
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
+			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+		},
+		{
+			directive: BrnPopover,
+			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnCombobox implements OnChanges, OnInit {
+	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly inputValue = input<string | undefined>(undefined);
+	public readonly defaultInputValue = input<string | undefined>(undefined);
+	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput>(undefined);
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly openOnInputClick = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly limit = input<number | null | undefined>(undefined);
+	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
+	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
+	public readonly itemToStringLabel = input<BrnSelectItemToString | undefined>(undefined);
+	public readonly itemToStringValue = input<BrnSelectItemToString | undefined>(undefined);
+	public readonly items = input<BrnComboboxItemsInput>(undefined);
+
+	public readonly inputValueChange = output<string>();
+	public readonly inputValueChangeDetails = output<BrnComboboxInputValueChangeDetails>();
+	public readonly itemHighlighted = output<BrnComboboxHighlightDetails>();
+
+	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
+	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
+	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
+	private readonly _popover = inject(BrnPopover);
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+	private readonly _container = inject(ViewContainerRef);
+	private readonly _injector = inject(Injector);
+
+	ngOnChanges(changes: SimpleChanges<BrnCombobox>): void {
+		if (changes.items !== undefined) brnComboboxCheckItems(this.items());
+		if (changes.multiple !== undefined) this._injector.get(BrnComboboxStore).modeChanged();
+		const inputValue = this.inputValue();
+		if (changes.inputValue?.firstChange === false && inputValue !== undefined) {
+			this._injector.get(BrnComboboxStore).inputValueInputChanged(inputValue);
+		}
+		const matching = changes.filter ?? changes.limit;
+		if (matching?.firstChange === false) this._injector.get(BrnComboboxStore).matchingChanged();
+		const labels = changes.itemToStringLabel ?? changes.items;
+		if (labels?.firstChange === false) this._injector.get(BrnComboboxStore).labelsChanged();
+	}
+
+	ngOnInit(): void {
+		this._container.createComponent(BrnComboboxInputs, { injector: this._injector });
+		const given = this.inputValue() ?? this.defaultInputValue();
+		if (given !== undefined) this._injector.get(BrnComboboxStore).inputValueInputChanged(given);
+	}
+}

@@ -2,7 +2,6 @@ import { brnCloseType } from './brn-popover-close-type';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseBy,
-	BrnCloseFocus,
 	BrnCloseRequest,
 	BrnFocusScope,
 	BrnFocusWhen,
@@ -47,6 +46,7 @@ export {
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOwner,
+	brnProgramRequest,
 	ownerTrigger,
 	programOwner,
 } from './brn-popover-owner';
@@ -241,13 +241,8 @@ function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen): BrnPopoverComm
 	}
 }
 
-function focusCommand(
-	owner: BrnPopoverOwner,
-	focus: BrnCloseFocus,
-	reason: BrnPopoverChangeReason,
-	by: BrnCloseBy,
-	context: BrnPopoverContext,
-): BrnPopoverCommand[] {
+function focusCommand(owner: BrnPopoverOwner, close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
+	const { focus, reason, by } = close;
 	if (focus === null) {
 		return [];
 	}
@@ -278,7 +273,7 @@ export function closeFrom(
 		...releaseChildren(close, context),
 		...leaveModeCommands(state),
 	];
-	commands.push(...focusCommand(state.owner, close.focus, close.reason, close.by, context));
+	commands.push(...focusCommand(state.owner, close, context));
 	return {
 		state: {
 			kind: 'closing',

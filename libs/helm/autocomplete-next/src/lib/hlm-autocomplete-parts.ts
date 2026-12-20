@@ -1,0 +1,48 @@
+import { Directive } from '@angular/core';
+import {
+	BrnAutocompleteClear,
+	BrnAutocompleteEmpty,
+	BrnAutocompleteSeparator,
+	BrnAutocompleteTrigger,
+} from '@spartan-ng/brain/autocomplete-next';
+import { classes } from '@spartan-ng/helm/utils';
+
+@Directive({
+	selector: '[hlmAutocompleteEmpty],hlm-autocomplete-empty',
+	exportAs: 'hlmAutocompleteEmpty',
+	hostDirectives: [BrnAutocompleteEmpty],
+	host: { 'data-slot': 'autocomplete-empty' },
+})
+export class HlmAutocompleteEmpty {
+	constructor() {
+		classes(() => 'spartan-autocomplete-empty');
+	}
+}
+
+@Directive({
+	selector: 'button[hlmAutocompleteClear]',
+	exportAs: 'hlmAutocompleteClear',
+	hostDirectives: [{ directive: BrnAutocompleteClear, inputs: ['disabled'] }],
+	host: { 'data-slot': 'autocomplete-clear' },
+})
+export class HlmAutocompleteClear {}
+
+@Directive({
+	selector: 'button[hlmAutocompleteTrigger]',
+	exportAs: 'hlmAutocompleteTrigger',
+	hostDirectives: [{ directive: BrnAutocompleteTrigger, inputs: ['id', 'disabled'] }],
+	host: { 'data-slot': 'autocomplete-trigger' },
+})
+export class HlmAutocompleteTrigger {}
+
+@Directive({
+	selector: '[hlmAutocompleteSeparator],hlm-autocomplete-separator',
+	exportAs: 'hlmAutocompleteSeparator',
+	hostDirectives: [{ directive: BrnAutocompleteSeparator, inputs: ['orientation'] }],
+	host: { 'data-slot': 'autocomplete-separator' },
+})
+export class HlmAutocompleteSeparator {
+	constructor() {
+		classes(() => 'spartan-autocomplete-separator');
+	}
+}

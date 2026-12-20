@@ -38,6 +38,9 @@ const REASONS = [
 	'window-resize',
 	'cancel-open',
 	'item-press',
+	'input-change',
+	'input-press',
+	'input-clear',
 	'list-navigation',
 	'close-watcher',
 ] as const satisfies readonly BrnPopoverChangeReason[];
@@ -102,6 +105,9 @@ const REQUEST_CLOSE: Record<(typeof REASONS)[number], { press: Row['press-popup'
 	'window-resize': { press: null, menubar: null },
 	'cancel-open': { press: null, menubar: null },
 	'item-press': { press: null, menubar: null },
+	'input-change': { press: null, menubar: null },
+	'input-press': { press: null, menubar: null },
+	'input-clear': { press: null, menubar: null },
 	'list-navigation': { press: 'dismiss', menubar: 'dismiss' },
 	'close-watcher': { press: 'dismiss', menubar: 'dismiss' },
 };

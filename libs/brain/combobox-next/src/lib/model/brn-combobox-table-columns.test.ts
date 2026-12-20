@@ -1,0 +1,197 @@
+import type { BrnModifierKey } from '@spartan-ng/brain/core';
+import {
+	type Context,
+	type Event,
+	type Row,
+	added,
+	describeCommand,
+	describeRequest,
+	describeResult,
+	describeState,
+	entry,
+	multiple,
+	single,
+	starts,
+	step,
+} from './brn-combobox-table-fixture.test';
+
+interface Sent<Sending extends Event> {
+	readonly event: Sending;
+	readonly context: Partial<Context>;
+}
+
+function sent<Sending extends Event>(event: Sending, context: Partial<Context> = {}): Sent<Sending> {
+	return { event, context };
+}
+
+function chipPressed(key: string, index = 1, count = 2): Event {
+	return {
+		type: 'chip-key-pressed',
+		press: { index, count, key, modifiers: [], direction: 'ltr', cause: 'key' },
+	};
+}
+
+function pressed(key: string, modifiers: readonly BrnModifierKey[] = [], composing = false): Event {
+	return {
+		type: 'key-pressed',
+		press: { key, modifiers, composing, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+		direction: 'ltr',
+		chips: { kind: 'outside' },
+		cause: 'key',
+	};
+}
+
+export const columns = {
+	'item-added': sent(added(entry('e', 'Elderberry'))),
+	'item-added/first': sent(added(entry('e', 'Elderberry'), ['e', 'a', 'b', 'c', 'd'])),
+	'item-changed': sent({ type: 'item-changed', entry: entry('a', 'Avocado'), follows: () => false }),
+	'item-changed/unknown': sent({ type: 'item-changed', entry: entry('x', 'Xigua'), follows: () => true }),
+	'item-removed': sent({ type: 'item-removed', key: 'b' }),
+	'item-removed/unknown': sent({ type: 'item-removed', key: 'x' }),
+	'matching-changed': sent({ type: 'matching-changed' }),
+	'labels-changed': sent(
+		{ type: 'labels-changed', entries: [{ ...entry('b', 'Banana'), label: 'Blueberry' }] },
+		{ itemToStringLabel: (value) => (value === 'Banana' ? 'Blueberry' : value) },
+	),
+	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
+	'value-changed/echo': sent({ type: 'value-changed', value: single('Banana') }),
+	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),
+	'value-changed/other-mode': sent({ type: 'value-changed', value: multiple('Cherry') }),
+	'value-changed/answer-to-clear': sent({ type: 'value-changed', value: single(null) }),
+	'value-changed/answer-to-pick': sent({ type: 'value-changed', value: multiple('Banana', 'Cherry', 'Apple') }),
+	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('Apple', 'Banana', 'Cherry') }),
+	'mode-changed': sent({ type: 'mode-changed', value: multiple('Banana') }),
+	'mode-changed/single': sent({ type: 'mode-changed', value: single('Cherry') }),
+	'value-settled': sent({ type: 'value-settled', taken: true }),
+	'value-settled/refused': sent({ type: 'value-settled', taken: false }),
+	'input-value-changed': sent({ type: 'input-value-changed', value: 'ch', reason: 'input-change', typed: true }),
+	'input-value-changed/auto': sent(
+		{ type: 'input-value-changed', value: 'ch', reason: 'input-change', typed: true },
+		{ autoHighlight: 'when-filtered' },
+	),
+	'input-value-changed/cleared': sent({ type: 'input-value-changed', value: '', reason: 'input-clear', typed: false }),
+	'input-value-input-changed': sent({ type: 'input-value-input-changed', value: 'Ch' }),
+	'input-value-input-changed/same': sent({ type: 'input-value-input-changed', value: 'Banana' }),
+	'input-edited': sent({ type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' }),
+	'input-edited/autofill': sent({ type: 'input-edited', value: 'ch', typed: false, composing: false, cause: 'input' }),
+	'input-edited/empty': sent({ type: 'input-edited', value: '', typed: true, composing: false, cause: 'input' }),
+	'input-edited/empty-no-click-open': sent(
+		{ type: 'input-edited', value: '', typed: true, composing: false, cause: 'input' },
+		{ openOnInputClick: false },
+	),
+	'input-edited/composing': sent({ type: 'input-edited', value: 'ch', typed: true, composing: true, cause: 'input' }),
+	'input-edited/read-only': sent(
+		{ type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' },
+		{ readOnly: true },
+	),
+	'composition-ended': sent({ type: 'composition-ended', value: 'ch', cause: 'compositionend' }),
+	'key-pressed': sent(pressed('ArrowDown')),
+	'key-pressed/up': sent(pressed('ArrowUp')),
+	'key-pressed/enter': sent(pressed('Enter')),
+	'key-pressed/space': sent(pressed(' ')),
+	'key-pressed/escape': sent(pressed('Escape')),
+	'key-pressed/backspace': sent(pressed('Backspace')),
+	'key-pressed/home': sent(pressed('Home')),
+	'key-pressed/end': sent(pressed('End')),
+	'key-pressed/character': sent(pressed('x')),
+	'key-pressed/shift-arrow': sent(pressed('ArrowDown', ['Shift'])),
+	'key-pressed/composing': sent(pressed('ArrowDown', [], true)),
+	'key-pressed/read-only-enter': sent(pressed('Enter'), { readOnly: true }),
+	'key-pressed/read-only-arrow': sent(pressed('ArrowDown'), { readOnly: true }),
+	'key-pressed/toward-chips': sent({
+		type: 'key-pressed',
+		press: { key: 'ArrowLeft', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+		direction: 'ltr',
+		chips: { kind: 'inside', count: 2 },
+		cause: 'key',
+	}),
+	'input-registered': sent({ type: 'input-registered', placement: 'in-popup' }),
+	'input-registered/given': sent(
+		{ type: 'input-registered', placement: 'in-popup' },
+		{ inputValueGiven: true, inputValueSeeded: true },
+	),
+	'input-registered/seeded': sent({ type: 'input-registered', placement: 'in-popup' }, { inputValueSeeded: true }),
+	'input-registered/beside': sent({ type: 'input-registered', placement: 'beside-trigger' }),
+	'input-pressed': sent({ type: 'input-pressed', cause: 'click' }),
+	'input-pressed/no-click-open': sent({ type: 'input-pressed', cause: 'click' }, { openOnInputClick: false }),
+	'input-pressed/disabled': sent({ type: 'input-pressed', cause: 'click' }, { disabled: true }),
+	'trigger-pressed': sent({ type: 'trigger-pressed', cause: 'click' }),
+	'trigger-pressed/read-only': sent({ type: 'trigger-pressed', cause: 'click' }, { readOnly: true }),
+	'trigger-approached': sent({ type: 'trigger-approached', by: 'focus' }),
+	'trigger-approached/mousedown': sent({ type: 'trigger-approached', by: 'mousedown' }),
+	'trigger-approached/disabled': sent({ type: 'trigger-approached', by: 'focus' }, { disabled: true }),
+	'item-hovered': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true }),
+	'item-hovered/still': sent({ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: false }),
+	'item-hovered/off': sent(
+		{ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true },
+		{ highlightItemOnHover: false },
+	),
+	'items-left': sent({ type: 'items-left', pointerType: 'mouse', to: 'outside' }),
+	'items-left/touch': sent({ type: 'items-left', pointerType: 'touch', to: 'outside' }),
+	'item-pressed': sent({ type: 'item-pressed', key: 'c', cause: 'click' }),
+	'item-pressed/disabled-item': sent({ type: 'item-pressed', key: 'd', cause: 'click' }),
+	'item-pressed/read-only': sent({ type: 'item-pressed', key: 'c', cause: 'click' }, { readOnly: true }),
+	'item-link-pressed': sent({ type: 'item-link-pressed', target: 'hash' }),
+	'item-link-pressed/page': sent({ type: 'item-link-pressed', target: 'page' }),
+	'item-link-pressed/skips-item-pressed': sent({ type: 'item-link-pressed', target: 'hash' }),
+	'list-enter-pressed': sent({ type: 'list-enter-pressed' }),
+	'hidden-input-autofilled': sent({ type: 'hidden-input-autofilled', value: 'cherry', cause: 'input' }),
+	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
+	'clear-pressed': sent({ type: 'clear-pressed', cause: 'click' }),
+	'clear-pressed/disabled': sent({ type: 'clear-pressed', cause: 'click' }, { disabled: true }),
+	'chip-remove-pressed': sent({
+		type: 'chip-remove-pressed',
+		index: 0,
+		modality: 'pointer',
+		disabled: false,
+		cause: 'click',
+	}),
+	'chip-remove-pressed/missing': sent({
+		type: 'chip-remove-pressed',
+		index: 5,
+		modality: 'pointer',
+		disabled: false,
+		cause: 'click',
+	}),
+	'chip-remove-pressed/read-only': sent(
+		{ type: 'chip-remove-pressed', index: 0, modality: 'pointer', disabled: false, cause: 'click' },
+		{ readOnly: true },
+	),
+	'chip-remove-pressed/disabled': sent({
+		type: 'chip-remove-pressed',
+		index: 0,
+		modality: 'pointer',
+		disabled: true,
+		cause: 'click',
+	}),
+	'chip-remove-pressed/keyboard': sent({
+		type: 'chip-remove-pressed',
+		index: 0,
+		modality: 'keyboard',
+		disabled: false,
+		cause: 'key',
+	}),
+	'chip-key-pressed': sent(chipPressed('ArrowLeft')),
+	'chip-key-pressed/past-last': sent(chipPressed('ArrowRight')),
+	'chip-key-pressed/remove': sent(chipPressed('Backspace', 0)),
+	'chip-key-pressed/open': sent(chipPressed('ArrowDown')),
+	'chip-key-pressed/character': sent(chipPressed('a')),
+	'chip-key-pressed/read-only': sent(chipPressed('ArrowLeft'), { readOnly: true }),
+	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
+	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
+	'popup-closed': sent({ type: 'popup-closed' }),
+	'popup-hidden': sent({ type: 'popup-hidden' }),
+	destroyed: sent({ type: 'destroyed' }),
+} satisfies Record<string, Sent<Event>>;
+
+export type ColumnName = keyof typeof columns;
+
+export function outcomeOf(row: Row, column: ColumnName): string {
+	const start = starts[row];
+	const { event, context } = columns[column];
+	const result = step(start, event, context);
+	const state = result.state === start ? 'same' : describeState(result.state);
+	const described = [...result.commands.map(describeCommand), ...describeRequest(result.result)];
+	const commands = described.length === 0 ? '-' : described.join(', ');
+	return `${state} | ${describeResult(result.result)} | ${commands}`;
+}

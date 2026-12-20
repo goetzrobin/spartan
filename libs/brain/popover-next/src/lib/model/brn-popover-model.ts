@@ -2,11 +2,17 @@ import type { BrnMs, BrnPressInput, BrnUnhighlightCause } from '@spartan-ng/brai
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
-import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
-import type { BrnPendingOpen } from './brn-popover-pending-open';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
-import type { BrnPopoverChangeReason } from './brn-popover-reason-model';
+import type {
+	BrnClosePressReason,
+	BrnHoverEndReason,
+	BrnPopoverChangeReason,
+	BrnPopoverOwnerCloseReason,
+	BrnPopoverOwnerOpenReason,
+} from './brn-popover-reason-model';
+import type { BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -32,11 +38,6 @@ export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
-
-export interface BrnLastClose {
-	reason: BrnPopoverChangeReason;
-	by: BrnCloseBy;
-}
 
 export type BrnPatienceAtOpen = 'impatient' | 'held';
 
@@ -73,8 +74,6 @@ export type BrnHoverLeavingReturn = Exclude<BrnLeavingReturn, BrnPressPinReturn>
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
-export type { BrnPendingOpen } from './brn-popover-pending-open';
-
 export type BrnBehaviorPlacement = 'never' | 'always' | 'unless-opened-by-touch';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
@@ -97,13 +96,14 @@ export interface BrnPopoverModality {
 	scrollLock: BrnScrollLock;
 }
 
-export type { BrnPopoverChangeReason } from './brn-popover-reason-model';
-
-export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
-
-export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'>;
-
-export type BrnClosePressReason = Extract<BrnPopoverChangeReason, 'close-press' | 'list-navigation' | 'item-press'>;
+export type {
+	BrnClosePressReason,
+	BrnHoverEndReason,
+	BrnHoverReason,
+	BrnPopoverChangeReason,
+	BrnPopoverOwnerCloseReason,
+	BrnPopoverOwnerOpenReason,
+} from './brn-popover-reason-model';
 
 export type BrnDismissReason = Extract<BrnPopoverChangeReason, 'disabled' | 'sibling-open'>;
 
@@ -182,15 +182,6 @@ export type BrnPopoverState =
 	  }
 	| { kind: 'destroyed' };
 
-export interface BrnCloseRequest {
-	reason: BrnPopoverChangeReason;
-	focus: BrnCloseFocus;
-	cause: BrnCloseCause;
-	by: BrnCloseBy;
-	exit: BrnCloseExit;
-	allowed: readonly number[];
-}
-
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
 
 export type BrnOutsideTarget = 'page' | 'added';
@@ -223,6 +214,8 @@ export type BrnPopoverEvent =
 	| { type: 'payload-changed'; trigger: BrnTriggerId }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
+	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason }
+	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'trigger-id-input'; target: BrnTriggerTarget }
 	| { type: 'trigger-mounted'; trigger: BrnTriggerId }
@@ -277,6 +270,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'hover-leave'
 			| 'program-open'
 			| 'program-close'
+			| 'owner-open'
+			| 'owner-close'
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
@@ -296,3 +291,5 @@ export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopover
 export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
 
 export type { BrnCloseFocus, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';
+
+export type { BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';

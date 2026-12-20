@@ -1,0 +1,126 @@
+import {
+	BRN_AUTOCOMPLETE_CONSUMED,
+	BRN_AUTOCOMPLETE_NOT_CLICKING,
+	BRN_AUTOCOMPLETE_NO_SUBMIT,
+	BRN_AUTOCOMPLETE_PASSED,
+	type BrnAutocompleteCommand,
+	type BrnAutocompleteContext,
+	type BrnAutocompleteEvent,
+	type BrnAutocompleteLive,
+	type BrnAutocompleteOpen,
+	type BrnAutocompleteStep,
+	brnAutocompleteStepped,
+} from './brn-autocomplete-model';
+
+export type BrnAutocompletePickedBy = 'press' | 'key';
+
+export function brnAutocompleteEditable<Key, Value>(context: BrnAutocompleteContext<Key, Value>): boolean {
+	return !context.disabled && !context.readOnly;
+}
+
+export function brnAutocompletePicked<Key, Value, Cause>(
+	state: BrnAutocompleteOpen<Key, Value>,
+	key: Key,
+	cause: Cause,
+	by: BrnAutocompletePickedBy,
+	context: BrnAutocompleteContext<Key, Value>,
+): BrnAutocompleteStep<Key, Value, Cause> {
+	const entry = state.entries.find((candidate) => candidate.key === key);
+	if (entry === undefined || entry.disabled || !brnAutocompleteEditable(context)) {
+		return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
+	}
+	const proposes = state.value !== entry.label;
+	const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = proposes
+		? [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }]
+		: [];
+	const click: readonly BrnAutocompleteCommand<Key, Cause>[] = by === 'key' ? [{ type: 'click-item', key }] : [];
+	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
+		context.submitOnItemClick && !proposes ? [{ type: 'request-submit', value: entry.label }] : [];
+	const picked: BrnAutocompleteOpen<Key, Value> = {
+		...state,
+		completion: proposes ? state.completion : '',
+		submit:
+			context.submitOnItemClick && proposes
+				? { kind: 'awaiting-value', value: entry.label }
+				: BRN_AUTOCOMPLETE_NO_SUBMIT,
+		pick: by === 'key' ? { kind: 'clicking', key } : BRN_AUTOCOMPLETE_NOT_CLICKING,
+	};
+	return brnAutocompleteStepped(picked, [...fill, ...click, ...submit], {
+		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
+		request: { kind: 'close', reason: 'item-press' },
+	});
+}
+
+export function brnAutocompleteDisarmed<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
+): BrnAutocompleteLive<Key, Value> {
+	if (state.submit.kind === 'idle') return state;
+	switch (event.type) {
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'clear-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'list-enter-pressed': {
+			return { ...state, submit: BRN_AUTOCOMPLETE_NO_SUBMIT };
+		}
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed':
+		case 'mode-changed':
+		case 'read-only-changed':
+		case 'value-changed':
+		case 'value-refused':
+		case 'input-registered':
+		case 'item-hovered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'item-link-pressed':
+		case 'popup-opened':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return state;
+		}
+	}
+}
+
+export function brnAutocompletePickEnded<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
+): BrnAutocompleteLive<Key, Value> {
+	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
+	switch (event.type) {
+		case 'item-link-pressed':
+		case 'item-hovered':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'clear-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'list-enter-pressed': {
+			return { ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING };
+		}
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed':
+		case 'mode-changed':
+		case 'read-only-changed':
+		case 'value-changed':
+		case 'value-refused':
+		case 'input-registered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'popup-opened':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return state;
+		}
+	}
+}

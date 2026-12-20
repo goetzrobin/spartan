@@ -82,5 +82,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/open-highlight\\.ts$",
 		"members": ["first", "last", "none"]
+	},
+	{
+		"name": "BrnListAutoHighlight",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/list-auto-highlight\\.ts$",
+		"members": ["off", "when-filtered", "always"]
 	}
 ]
