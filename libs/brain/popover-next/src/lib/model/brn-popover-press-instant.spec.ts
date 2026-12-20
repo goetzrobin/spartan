@@ -37,6 +37,7 @@ const REASONS = [
 	'scroll',
 	'cancel-open',
 	'item-press',
+	'list-navigation',
 ] as const satisfies readonly BrnPopoverChangeReason[];
 
 const everyRule: Exclude<BrnInstantRule, (typeof RULES)[number]> extends never ? true : false = true;
@@ -98,6 +99,7 @@ const REQUEST_CLOSE: Record<(typeof REASONS)[number], { press: Row['press-popup'
 	scroll: { press: null, menubar: null },
 	'cancel-open': { press: null, menubar: null },
 	'item-press': { press: null, menubar: null },
+	'list-navigation': { press: 'dismiss', menubar: 'dismiss' },
 };
 
 describe('BrnPopover model, data-instant of a press by its action', () => {

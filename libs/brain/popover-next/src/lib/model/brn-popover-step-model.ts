@@ -49,6 +49,7 @@ export interface BrnPopoverContext {
 	finalFocus: BrnPopoverFinalFocus;
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
+	ignoresAdded: boolean;
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
