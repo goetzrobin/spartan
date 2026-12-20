@@ -42,7 +42,7 @@ describe('BrnCalendarNextMonth (ng-primitives NgpDatePickerNextMonth)', () => {
 			march(h);
 			h.max.set(at(2025, 3, 31));
 		});
-		expect(next().disabled).toBe(true);
+		expect(next()).toHaveAttribute('aria-disabled', 'true');
 	});
 
 	it('should not be disabled when max date is in next month [ngdp-15]', async () => {
@@ -50,7 +50,7 @@ describe('BrnCalendarNextMonth (ng-primitives NgpDatePickerNextMonth)', () => {
 			march(h);
 			h.max.set(at(2025, 4, 1));
 		});
-		expect(next().disabled).toBe(false);
+		expect(next()).not.toHaveAttribute('aria-disabled');
 	});
 
 	it('should set time to midnight when navigating [ngdp-16]', async () => {
@@ -117,7 +117,7 @@ describe('BrnCalendarPreviousMonth (ng-primitives NgpDatePickerPreviousMonth)', 
 			march(h);
 			h.min.set(at(2025, 3, 1));
 		});
-		expect(previous().disabled).toBe(true);
+		expect(previous()).toHaveAttribute('aria-disabled', 'true');
 	});
 
 	it('should not be disabled when min date is in previous month [ngdp-26]', async () => {
@@ -125,7 +125,7 @@ describe('BrnCalendarPreviousMonth (ng-primitives NgpDatePickerPreviousMonth)', 
 			march(h);
 			h.min.set(at(2025, 2, 28));
 		});
-		expect(previous().disabled).toBe(false);
+		expect(previous()).not.toHaveAttribute('aria-disabled');
 	});
 
 	it('should set time to midnight when navigating [ngdp-27]', async () => {

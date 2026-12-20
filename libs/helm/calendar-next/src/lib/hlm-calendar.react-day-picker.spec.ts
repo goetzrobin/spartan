@@ -25,6 +25,27 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 	});
 
 	describe('when navigating with month callbacks', () => {
+		it('calls onNextClick with the first day of the next month [rdp-21]', async () => {
+			const nextClick = vi.fn();
+			await render(`<hlm-calendar [defaultFocusedDate]="start" (nextClick)="nextClick($event)" />`, {
+				imports,
+				componentProperties: { start: new Date(2024, 0, 15), nextClick },
+			});
+			fireEvent.click(nextButton());
+			expect(nextClick.mock.calls[0]?.[0]).toEqual(new Date(2024, 1, 1));
+		});
+
+		it('calls onPrevClick with the first day of the previous month [rdp-23]', async () => {
+			const prevClick = vi.fn();
+			await render(`<hlm-calendar [defaultFocusedDate]="start" (prevClick)="prevClick($event)" />`, {
+				imports,
+				componentProperties: { start: new Date(2024, 0, 15), prevClick },
+			});
+			fireEvent.click(nextButton());
+			fireEvent.click(previousButton());
+			expect(prevClick.mock.calls[0]?.[0]).toEqual(new Date(2024, 0, 1));
+		});
+
 		it('calls onMonthChange with the first day of the next month [rdp-22]', async () => {
 			const monthChange = vi.fn();
 			await render(`<hlm-calendar [defaultFocusedDate]="start" (monthChange)="monthChange($event)" />`, {
@@ -72,6 +93,36 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 			await userEvent.tab();
 			expect(document.activeElement).toBe(dateButton('Sunday, February 4, 2024'));
 		});
+
+		describe('when the today’s date is disabled', () => {
+			const today = new Date(2024, 1, 4);
+			const tabToGrid = async (): Promise<void> => {
+				await userEvent.tab();
+				await userEvent.tab();
+				await userEvent.tab();
+			};
+
+			it('should focus the first day of the month [rdp-29]', async () => {
+				await render(`<hlm-calendar mode="single" [today]="today" [dateDisabled]="today" />`, {
+					imports,
+					componentProperties: { today },
+				});
+				await tabToGrid();
+				expect(document.activeElement).toBe(dateButton('Thursday, February 1, 2024'));
+			});
+
+			it('focuses the next enabled day with tabStop next-enabled-day, as 1.x', async () => {
+				await render(
+					`<hlm-calendar mode="single" tabStop="next-enabled-day" [today]="today" [dateDisabled]="today" />`,
+					{
+						imports,
+						componentProperties: { today },
+					},
+				);
+				await tabToGrid();
+				expect(document.activeElement).toBe(dateButton('Monday, February 5, 2024'));
+			});
+		});
 	});
 
 	describe('when a disabled day is focused', () => {
@@ -102,8 +153,15 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 	it('places the month dropdown before the year dropdown by default [rdp-41]', async () => {
 		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
 		const combos = screen.getAllByRole('combobox');
-		expect(combos[0]).toHaveAttribute('aria-label', 'Choose the month');
-		expect(combos[1]).toHaveAttribute('aria-label', 'Choose the year');
+		expect(combos[0]).toHaveAttribute('aria-label', 'Choose the Month');
+		expect(combos[1]).toHaveAttribute('aria-label', 'Choose the Year');
+	});
+
+	it('places the year dropdown before the month dropdown for year-first locales [rdp-42]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" locale="ja" />`, { imports });
+		const combos = screen.getAllByRole('combobox');
+		expect(combos[0]).toHaveAccessibleName('Choose the Year');
+		expect(combos[1]).toHaveAccessibleName('Choose the Month');
 	});
 
 	describe('when using dropdowns with numberOfMonths > 1 (issue #2741)', () => {
@@ -115,14 +173,14 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 		};
 		const chooseJune = async (): Promise<HTMLElement[]> => {
 			await dropdowns();
-			const second = screen.getAllByRole('combobox', { name: 'Choose the month' })[1];
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Month' })[1];
 			if (second === undefined) throw new Error('no second month dropdown');
 			fireEvent.change(second, { target: { value: '5' } });
 			return screen.findAllByRole('grid', { name: /2024/ });
 		};
 		const choose2025 = async (): Promise<HTMLElement[]> => {
 			await dropdowns();
-			const second = screen.getAllByRole('combobox', { name: 'Choose the year' })[1];
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Year' })[1];
 			if (second === undefined) throw new Error('no second year dropdown');
 			fireEvent.change(second, { target: { value: '2025' } });
 			return screen.findAllByRole('grid', { name: /2025/ });
@@ -142,6 +200,40 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 
 		it('updates the second calendar to February 2025 [rdp-46]', async () => {
 			expect((await choose2025())[1]).toHaveAccessibleName('February 2025');
+		});
+	});
+
+	describe('when using reversed dropdowns with numberOfMonths > 1 (issue #2741)', () => {
+		const chooseJune = async (): Promise<HTMLElement[]> => {
+			await render(
+				`<hlm-calendar captionLayout="dropdown" numberOfMonths="2" reverseMonths [defaultFocusedDate]="start" />`,
+				{ imports, componentProperties: { start: new Date(2024, 0, 1) } },
+			);
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Month' })[1];
+			if (second === undefined) throw new Error('no second month dropdown');
+			fireEvent.change(second, { target: { value: '5' } });
+			return screen.findAllByRole('grid', { name: /2024/ });
+		};
+
+		it('updates the first calendar to July 2024 [rdp-47]', async () => {
+			expect((await chooseJune())[0]).toHaveAccessibleName('July 2024');
+		});
+
+		it('updates the second calendar to June 2024 [rdp-48]', async () => {
+			expect((await chooseJune())[1]).toHaveAccessibleName('June 2024');
+		});
+	});
+
+	describe('getMonths', () => {
+		it('should handle reverse months [rdp-150]', async () => {
+			await render(`<hlm-calendar numberOfMonths="2" reverseMonths [defaultFocusedDate]="start" />`, {
+				imports,
+				componentProperties: { start: new Date(2023, 4, 1) },
+			});
+			const grids = screen.getAllByRole('grid');
+			expect(grids).toHaveLength(2);
+			expect(grids[0]).toHaveAccessibleName('June 2023');
+			expect(grids[1]).toHaveAccessibleName('May 2023');
 		});
 	});
 

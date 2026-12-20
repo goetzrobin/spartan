@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/angular';
-import { HlmCalendarImports } from '../index';
+import { HlmCalendarImports, provideHlmCalendarConfig } from '../index';
 
 const imports = [...HlmCalendarImports];
 
 const monthDropdowns = (): HTMLSelectElement[] =>
-	screen.getAllByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+	screen.getAllByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 const monthDropdown = (): HTMLSelectElement =>
-	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 const yearDropdown = (): HTMLSelectElement =>
-	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 const grid = (): HTMLElement => screen.getByRole('grid');
 const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the next month' });
 
@@ -49,7 +49,7 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 	describe('Dropdown', () => {
 		beforeEach(async () => {
 			await render(
-				`<hlm-calendar captionLayout="dropdown" [today]="today" [defaultFocusedDate]="start" [min]="start" [max]="end" />`,
+				`<hlm-calendar captionLayout="dropdown" [today]="today" [defaultFocusedDate]="start" [startMonth]="start" [endMonth]="end" />`,
 				{
 					imports,
 					componentProperties: {
@@ -99,6 +99,28 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 				await screen.findByRole('grid', { name: 'July 2025' });
 				expect(grid()).toHaveAccessibleName('July 2025');
 			});
+
+			it('should display the first available month when selecting a month before startMonth [rdp-468]', async () => {
+				await selectOptions(yearDropdown(), '2025');
+				await screen.findByRole('grid', { name: 'July 2025' });
+				await selectOptions(monthDropdown(), 'Jan');
+				await screen.findByRole('grid', { name: 'January 2025' });
+				await selectOptions(yearDropdown(), '2024');
+				await screen.findByRole('grid', { name: 'July 2024' });
+				expect(grid()).toHaveAccessibleName('July 2024');
+				expect(monthDropdown().value).toEqual('6');
+				expect(yearDropdown().value).toEqual('2024');
+			});
+
+			it('should display the last available month when selecting a month after endMonth [rdp-469]', async () => {
+				await selectOptions(monthDropdown(), 'Dec');
+				await screen.findByRole('grid', { name: 'December 2024' });
+				await selectOptions(yearDropdown(), '2025');
+				await screen.findByRole('grid', { name: 'October 2025' });
+				expect(grid()).toHaveAccessibleName('October 2025');
+				expect(monthDropdown().value).toEqual('9');
+				expect(yearDropdown().value).toEqual('2025');
+			});
 		});
 
 		describe('when choosing a disabled month', () => {
@@ -120,7 +142,7 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 
 		it('should display the month dropdown [rdp-471]', () => {
 			expect(monthDropdown()).toBeInTheDocument();
-			expect(screen.queryByRole('combobox', { name: 'Choose the year' })).toBeNull();
+			expect(screen.queryByRole('combobox', { name: 'Choose the Year' })).toBeNull();
 		});
 
 		it('should allow all months [rdp-472]', async () => {
@@ -162,5 +184,77 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 				expect(screen.getAllByRole('grid')[2]).toHaveAccessibleName('October 2024');
 			});
 		});
+	});
+});
+
+describe('HlmCalendar (react-day-picker getYearOptions)', () => {
+	const years = (): { value: number; label: string | undefined; disabled: boolean }[] =>
+		within(yearDropdown())
+			.getAllByRole<HTMLOptionElement>('option')
+			.map((option) => ({
+				value: Number(option.value),
+				label: option.textContent?.trim(),
+				disabled: option.disabled,
+			}));
+	const threeYears = [provideHlmCalendarConfig({ yearsBefore: 1, yearsAfter: 1 })];
+	const today = new Date(2023, 5, 15);
+
+	it('return reversed dropdown options when reverse is true [rdp-188]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" reverseYears [today]="today" />`, {
+			imports,
+			providers: threeYears,
+			componentProperties: { today },
+		});
+		expect(years()).toEqual([
+			{ value: 2024, label: '2024', disabled: false },
+			{ value: 2023, label: '2023', disabled: false },
+			{ value: 2022, label: '2022', disabled: false },
+		]);
+		expect(yearDropdown().value).toBe('2023');
+	});
+
+	it('lists the years from the first to the last when reverseYears is not set', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			providers: threeYears,
+			componentProperties: { today },
+		});
+		expect(years().map((year) => year.value)).toEqual([2022, 2023, 2024]);
+	});
+});
+
+describe('HlmCalendar year select bounds (react-day-picker getNavMonths)', () => {
+	const today = new Date(2023, 5, 15);
+	const values = (): number[] =>
+		within(yearDropdown())
+			.getAllByRole<HTMLOptionElement>('option')
+			.map((option) => Number(option.value));
+
+	it('"endMonth" should be the end of this year [rdp-157]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			componentProperties: { today },
+		});
+		expect(values()[0]).toBe(1923);
+		expect(values().at(-1)).toBe(2023);
+	});
+
+	it('starts the years at startMonth and ends them at endMonth', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" [startMonth]="start" [endMonth]="end" />`, {
+			imports,
+			componentProperties: { today, start: new Date(2020, 2, 1), end: new Date(2027, 7, 1) },
+		});
+		expect(values()).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027]);
+	});
+
+	it('lists 100 years back and 10 ahead, as 1.x, with yearsAfter 10 in the config', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			providers: [provideHlmCalendarConfig({ yearsAfter: 10 })],
+			componentProperties: { today },
+		});
+		expect(values()).toHaveLength(111);
+		expect(values()[0]).toBe(1923);
+		expect(values().at(-1)).toBe(2033);
 	});
 });

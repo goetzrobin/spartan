@@ -121,8 +121,8 @@ describe('HlmCalendar', () => {
 		});
 		expect(document.querySelectorAll('select')).toHaveLength(0);
 		await rerender({ componentProperties: { start, layout: 'dropdown' } });
-		const month = screen.getByRole('combobox', { name: 'Choose the month' });
-		const year = screen.getByRole('combobox', { name: 'Choose the year' });
+		const month = screen.getByRole('combobox', { name: 'Choose the Month' });
+		const year = screen.getByRole('combobox', { name: 'Choose the Year' });
 		expect(month).toHaveClass('bg-popover', 'absolute', 'inset-0', 'opacity-0');
 		expect(month.parentElement).toHaveClass('spartan-calendar-dropdown-root', 'relative', 'rounded-(--cell-radius)');
 		expect(month.nextElementSibling).toHaveClass('spartan-calendar-caption-label', 'flex', 'items-center', 'gap-1');
@@ -143,11 +143,11 @@ describe('HlmCalendar', () => {
 			'Dec',
 		]);
 		await rerender({ componentProperties: { start, layout: 'dropdown-months' } });
-		expect(screen.queryByRole('combobox', { name: 'Choose the year' })).toBeNull();
-		expect(screen.getByRole('combobox', { name: 'Choose the month' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Choose the Year' })).toBeNull();
+		expect(screen.getByRole('combobox', { name: 'Choose the Month' })).toBeInTheDocument();
 		await rerender({ componentProperties: { start, layout: 'dropdown-years' } });
-		expect(screen.queryByRole('combobox', { name: 'Choose the month' })).toBeNull();
-		expect(screen.getByRole('combobox', { name: 'Choose the year' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Choose the Month' })).toBeNull();
+		expect(screen.getByRole('combobox', { name: 'Choose the Year' })).toBeInTheDocument();
 	});
 
 	it('moves to the month and the year picked in the selects and keeps the grid labelled', async () => {
@@ -155,9 +155,9 @@ describe('HlmCalendar', () => {
 			imports,
 			componentProperties: { start },
 		});
-		fireEvent.change(screen.getByRole('combobox', { name: 'Choose the month' }), { target: { value: '2' } });
+		fireEvent.change(screen.getByRole('combobox', { name: 'Choose the Month' }), { target: { value: '2' } });
 		await vi.waitFor(() => expect(captions()).toEqual(['March 2026']));
-		fireEvent.change(screen.getByRole('combobox', { name: 'Choose the year' }), { target: { value: '2024' } });
+		fireEvent.change(screen.getByRole('combobox', { name: 'Choose the Year' }), { target: { value: '2024' } });
 		await vi.waitFor(() => expect(captions()).toEqual(['March 2024']));
 		expect(screen.getByRole('grid', { name: 'March 2024' })).toBeInTheDocument();
 		expect(day(15)).toHaveAttribute('tabindex', '0');
@@ -176,7 +176,7 @@ describe('HlmCalendar', () => {
 		expect(captions()).toEqual(['June 2026', 'July 2026']);
 		expect(
 			screen
-				.getAllByRole('combobox', { name: 'Choose the month' })
+				.getAllByRole('combobox', { name: 'Choose the Month' })
 				.map((select) => (select as HTMLSelectElement).value),
 		).toEqual(['5', '6']);
 	});
@@ -193,7 +193,7 @@ describe('HlmCalendar', () => {
 		});
 		expect(document.querySelectorAll('table')).toHaveLength(2);
 		expect(document.querySelector('th')?.textContent?.trim()).toBe('Mo');
-		expect(screen.getAllByRole('combobox', { name: 'Choose the month' })).toHaveLength(2);
+		expect(screen.getAllByRole('combobox', { name: 'Choose the Month' })).toHaveLength(2);
 		expect(screen.getByRole('button', { name: 'Later' })).toBeInTheDocument();
 		await rerender({ componentProperties: { start, months: 1 } });
 		expect(document.querySelectorAll('table')).toHaveLength(1);

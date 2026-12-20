@@ -1,5 +1,6 @@
 import { at, type BrnTestCalendar, dayButton, renderCalendar, ymd } from './brn-calendar-host.test';
-import type { BrnCalendarRange, BrnCalendarValue } from './model/brn-calendar-selection';
+import type { BrnCalendarRange } from './model/brn-calendar-range';
+import type { BrnCalendarValue } from './model/brn-calendar-selection';
 
 function rangeOf(value: BrnCalendarValue<Date> | undefined): [string, string] {
 	const range = value as BrnCalendarRange<Date> | undefined;
@@ -45,6 +46,52 @@ describe('BrnCalendarRoot in range mode (react-day-picker useRange)', () => {
 		expect(dayButton(6)).not.toHaveAttribute('data-selected');
 	});
 
+	it('reset range if new range exceeds max days [rdp-216]', async () => {
+		const { host, update } = await july(null, (h) => h.maxSelected.set(5));
+		dayButton(1).click();
+		await update();
+		dayButton(10).click();
+		await update();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-10', 'none']);
+		expect(dayButton(1)).not.toHaveAttribute('data-range-start');
+		dayButton(15).click();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-10', '2023-7-15']);
+	});
+
+	it('reset range if new range is less than min days [rdp-217]', async () => {
+		const { host, update } = await july(null, (h) => h.minSelected.set(5));
+		dayButton(1).click();
+		await update();
+		dayButton(3).click();
+		await update();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-3', 'none']);
+		dayButton(8).click();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-3', '2023-7-8']);
+	});
+
+	it('exclude disabled dates when selecting range [rdp-218]', async () => {
+		const { host, update } = await july(null, (h) => {
+			h.excludeDisabled.set(true);
+			h.dateDisabled.set((date) => date.getDate() >= 5 && date.getDate() <= 7);
+		});
+		dayButton(1).click();
+		await update();
+		dayButton(10).click();
+		await update();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-10', 'none']);
+		expect(dayButton(6)).not.toHaveAttribute('data-range-middle');
+	});
+
+	it('keeps a range across disabled dates while excludeDisabled is not set', async () => {
+		const { host, update } = await july(null, (h) =>
+			h.dateDisabled.set((date) => date.getDate() >= 5 && date.getDate() <= 7),
+		);
+		dayButton(1).click();
+		await update();
+		dayButton(10).click();
+		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-1', '2023-7-10']);
+	});
+
 	describe('resetOnSelect', () => {
 		it('sets only from when selected is undefined [rdp-219]', async () => {
 			const { host } = await july(null);
@@ -58,6 +105,15 @@ describe('BrnCalendarRoot in range mode (react-day-picker useRange)', () => {
 			dayButton(15).click();
 			expect(host.changes).toHaveLength(1);
 			expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-15', 'none']);
+		});
+
+		it('clears a single-day range when required is false [rdp-221]', async () => {
+			const { host, update } = await july({ start: at(2023, 7, 15), end: at(2023, 7, 15) });
+			dayButton(15).click();
+			await update();
+			expect(host.changes).toHaveLength(1);
+			expect(rangeOf(host.changes.at(-1))).toEqual(['none', 'none']);
+			expect(dayButton(15)).not.toHaveAttribute('data-selected');
 		});
 
 		it('resets to an open range when required is true [rdp-222]', async () => {

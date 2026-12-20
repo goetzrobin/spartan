@@ -1,7 +1,36 @@
+import type { Locator } from '@playwright/test';
 import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
 
 const A11Y = { rules: { 'page-has-heading-one': { enabled: false }, 'landmark-one-main': { enabled: false } } };
-const STORIES = ['default', 'multiple', 'range', 'month-and-year-selection', 'disabled-dates', 'right-to-left'];
+const STORIES = [
+	'default',
+	'multiple',
+	'range',
+	'month-and-year-selection',
+	'disabled-dates',
+	'modifiers',
+	'right-to-left',
+	'nav-layout',
+	'week-numbers',
+];
+
+interface Box {
+	readonly left: number;
+	readonly right: number;
+	readonly top: number;
+	readonly bottom: number;
+}
+
+async function boxOf(locator: Locator): Promise<Box> {
+	await expect(locator).toBeVisible();
+	const box = await locator.boundingBox();
+	if (box === null) throw new Error('the element has no box');
+	return { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height };
+}
+
+const overlaps = (a: Box, b: Box): boolean =>
+	a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const sameRow = (a: Box, b: Box): boolean => a.top < b.bottom && b.top < a.bottom;
 
 test.describe('calendar-next', () => {
 	for (const story of STORIES) {
@@ -68,11 +97,11 @@ test.describe('calendar-next', () => {
 
 	test('moves to the month and the year chosen in the selects', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--month-and-year-selection');
-		await page.getByRole('combobox', { name: 'Choose the month' }).selectOption({ label: 'Feb' });
+		await page.getByRole('combobox', { name: 'Choose the Month' }).selectOption({ label: 'Feb' });
 		await expect(page.getByRole('grid', { name: 'February 2026' })).toBeVisible();
-		await page.getByRole('combobox', { name: 'Choose the year' }).selectOption('2024');
+		await page.getByRole('combobox', { name: 'Choose the Year' }).selectOption('2024');
 		await expect(page.getByRole('grid', { name: 'February 2024' })).toBeVisible();
-		await expect(page.getByRole('combobox', { name: 'Choose the year' })).toHaveValue('2024');
+		await expect(page.getByRole('combobox', { name: 'Choose the Year' })).toHaveValue('2024');
 		await expect(page.getByRole('button', { name: 'Thursday, February 15, 2024', exact: true })).toHaveAttribute(
 			'tabindex',
 			'0',
@@ -83,6 +112,8 @@ test.describe('calendar-next', () => {
 		await gotoStory(page, 'calendar-next--disabled-dates');
 		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
 		await expect(day('Saturday, June 20, 2026')).toBeDisabled();
+		await expect(day('Thursday, June 25, 2026')).toBeDisabled();
+		await expect(day('Wednesday, June 24, 2026')).toBeEnabled();
 		await day('Friday, June 19, 2026').click();
 		await page.keyboard.press('ArrowRight');
 		await expect(day('Monday, June 22, 2026')).toBeFocused();
@@ -90,6 +121,30 @@ test.describe('calendar-next', () => {
 		const next = page.getByRole('button', { name: 'Go to the next month' });
 		await next.click();
 		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		await expect(next).toBeDisabled();
+	});
+
+	test('hides days, names custom modifiers and stays between the first and the last month', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--modifiers');
+		const calendar = page.locator('#modifiers');
+		const day = (label: string) => calendar.getByRole('button', { name: label, exact: true });
+		const hidden = calendar.locator('[role="gridcell"][data-hidden]');
+		await expect(hidden).toHaveCount(3);
+		await expect(hidden.first()).toHaveCSS('visibility', 'hidden');
+		await expect(hidden.locator('button')).toHaveCount(0);
+		await expect(day('Wednesday, June 10, 2026')).toHaveCount(0);
+		await expect(day('Sunday, May 31, 2026')).toHaveCount(0);
+		await expect(day('Wednesday, July 1, 2026')).toBeVisible();
+		await day('Tuesday, June 9, 2026').click();
+		await page.keyboard.press('ArrowRight');
+		await expect(day('Friday, June 12, 2026')).toBeFocused();
+		await expect(calendar.locator('[role="gridcell"][data-modifiers="booked"]')).toHaveCount(2);
+		await expect(day('Monday, June 8, 2026')).toHaveCSS('text-decoration-line', 'line-through');
+		await expect(day('Friday, June 12, 2026')).toHaveCSS('text-decoration-line', 'none');
+		await expect(calendar.getByRole('button', { name: 'Go to the previous month' })).toBeDisabled();
+		const next = calendar.getByRole('button', { name: 'Go to the next month' });
+		await next.click();
+		await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
 		await expect(next).toBeDisabled();
 	});
 
@@ -106,5 +161,64 @@ test.describe('calendar-next', () => {
 		await page.keyboard.press('ArrowRight');
 		await page.keyboard.press('ArrowRight');
 		await expect(focused).toHaveAttribute('data-brn-calendar-day', '2026-5-17');
+	});
+
+	test('puts the month buttons around the caption, or both after it, without covering it', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--nav-layout');
+		for (const layout of ['around', 'after'] as const) {
+			const calendar = page.locator(`#${layout}`);
+			await expect(calendar).toHaveAttribute('data-nav-layout', layout);
+			const caption = await boxOf(calendar.getByText('June 2026', { exact: true }));
+			const previous = await boxOf(calendar.getByRole('button', { name: 'Go to the previous month' }));
+			const next = await boxOf(calendar.getByRole('button', { name: 'Go to the next month' }));
+			expect(caption.right - caption.left, `${layout}: the caption text has a width`).toBeGreaterThan(20);
+			expect(sameRow(previous, caption), `${layout}: previous is on the caption row`).toBe(true);
+			expect(sameRow(next, caption), `${layout}: next is on the caption row`).toBe(true);
+			expect(overlaps(previous, caption), `${layout}: previous covers the caption`).toBe(false);
+			expect(overlaps(next, caption), `${layout}: next covers the caption`).toBe(false);
+			expect(overlaps(previous, next), `${layout}: the buttons cover each other`).toBe(false);
+			expect(next.left, `${layout}: next is right of the caption`).toBeGreaterThanOrEqual(caption.right);
+			expect(next.left, `${layout}: next is right of previous`).toBeGreaterThanOrEqual(previous.right);
+			if (layout === 'around') {
+				expect(previous.right, 'around: previous is left of the caption').toBeLessThanOrEqual(caption.left);
+			} else {
+				expect(previous.left, 'after: previous is right of the caption').toBeGreaterThanOrEqual(caption.right);
+			}
+			await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+			await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		}
+	});
+
+	test('shows the number of each week before its days, in the numbering system', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--week-numbers');
+		const calendar = page.locator('#week-numbers');
+		await expect(calendar.getByRole('rowheader')).toHaveText(['23', '24', '25', '26', '27']);
+		await expect(calendar.getByRole('columnheader', { name: 'Week Number' })).toHaveCount(1);
+		const number = await boxOf(calendar.getByRole('rowheader', { name: 'Week 25' }));
+		const first = await boxOf(calendar.getByRole('button', { name: 'Sunday, June 14, 2026' }));
+		const header = await boxOf(calendar.locator('th[abbr="Sunday"]'));
+		expect(sameRow(number, first), 'the week number is on the row of its days').toBe(true);
+		expect(number.right, 'the week number is before the first day').toBeLessThanOrEqual(first.left + 1);
+		expect(Math.abs(header.left - first.left), 'the weekday header is above its days').toBeLessThanOrEqual(1);
+		const range = page.locator('#week-range');
+		await range.getByRole('button', { name: 'Thursday, June 11, 2026' }).click();
+		await range.getByRole('button', { name: 'Wednesday, June 17, 2026' }).click();
+		const startRadius = (name: string): Promise<number> =>
+			range
+				.getByRole('button', { name })
+				.evaluate((button) => Number.parseFloat(getComputedStyle(button).borderStartStartRadius));
+		await expect
+			.poll(() => startRadius('Monday, June 15, 2026'), { message: 'a day in the middle of a range is square' })
+			.toBe(0);
+		expect(
+			await startRadius('Sunday, June 14, 2026'),
+			'the first day after the week number is rounded in a range',
+		).toBeGreaterThan(0);
+		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect(calendar.getByRole('rowheader')).toHaveText(['27', '28', '29', '30', '31']);
+		const numerals = page.locator('#numerals');
+		await expect(numerals.getByRole('rowheader')).toHaveText(['٢٣', '٢٤', '٢٥', '٢٦', '٢٧']);
+		await expect(numerals.getByText('June ٢٠٢٦', { exact: true })).toBeVisible();
+		await expect(numerals.getByRole('button', { name: 'Monday, June ١٥, ٢٠٢٦' })).toHaveText('١٥');
 	});
 });

@@ -41,14 +41,14 @@ describe('BrnCalendarDay (ng-primitives NgpDatePicker)', () => {
 		});
 
 		it('should move focus to the first day of the month with Home [ngdp-52]', async () => {
-			const { update } = await renderCalendar();
+			const { update } = await renderCalendar((h) => h.homeEndScope.set('month'));
 			press(tabbable(), 'Home');
 			await update();
 			expect(text(tabbable())).toBe('1');
 		});
 
 		it('should move focus to the last day of the month with End [ngdp-53]', async () => {
-			const { update } = await renderCalendar();
+			const { update } = await renderCalendar((h) => h.homeEndScope.set('month'));
 			press(tabbable(), 'End');
 			await update();
 			expect(text(tabbable())).toBe('31');

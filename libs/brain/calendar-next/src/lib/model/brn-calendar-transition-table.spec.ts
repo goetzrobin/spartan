@@ -1,31 +1,44 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { BRN_CALENDAR_TABLE_ACTIVE_ASKING } from './brn-calendar-table-active-asking.test';
 import { BRN_CALENDAR_TABLE_ACTIVE } from './brn-calendar-table-active.test';
-import {
-	BRN_CALENDAR_TABLE_COLUMNS,
-	BRN_CALENDAR_TABLE_STARTS,
-	type CalendarColumn,
-	calendarOutcomeOf,
-	type CalendarRow,
-	calendarRowOf,
-} from './brn-calendar-table-fixture.test';
+import { BRN_CALENDAR_TABLE_ARRIVING_ASKING } from './brn-calendar-table-arriving-asking.test';
+import { BRN_CALENDAR_TABLE_ARRIVING } from './brn-calendar-table-arriving.test';
+import { BRN_CALENDAR_TABLE_COLUMNS, type CalendarColumn, calendarOutcomeOf } from './brn-calendar-table-columns.test';
+import { BRN_CALENDAR_TABLE_STARTS, type CalendarRow, calendarRowOf } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_MONTHS_MOVING } from './brn-calendar-table-months-moving.test';
 import { BRN_CALENDAR_TABLE_MONTHS } from './brn-calendar-table-months.test';
+import { BRN_CALENDAR_TABLE_MOVING_ASKING } from './brn-calendar-table-moving-asking.test';
 import { BRN_CALENDAR_TABLE_MOVING } from './brn-calendar-table-moving.test';
 import { BRN_CALENDAR_TABLE_PRISTINE } from './brn-calendar-table-pristine.test';
+import { BRN_CALENDAR_TABLE_REACH_ASKING } from './brn-calendar-table-reach-asking.test';
+import { BRN_CALENDAR_TABLE_REACH_DAYS } from './brn-calendar-table-reach-days.test';
+import { BRN_CALENDAR_TABLE_REACH_PICKING } from './brn-calendar-table-reach-picking.test';
+import { BRN_CALENDAR_TABLE_RESTING_ASKING } from './brn-calendar-table-resting-asking.test';
 import { BRN_CALENDAR_TABLE_RESTING } from './brn-calendar-table-resting.test';
 import { BRN_CALENDAR_TABLE_YEARS_MOVING } from './brn-calendar-table-years-moving.test';
 import { BRN_CALENDAR_TABLE_YEARS } from './brn-calendar-table-years.test';
 
+const reach = {
+	...BRN_CALENDAR_TABLE_REACH_DAYS,
+	...BRN_CALENDAR_TABLE_REACH_ASKING,
+	...BRN_CALENDAR_TABLE_REACH_PICKING,
+};
+
 const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
-	pristine: BRN_CALENDAR_TABLE_PRISTINE,
-	resting: BRN_CALENDAR_TABLE_RESTING,
-	active: BRN_CALENDAR_TABLE_ACTIVE,
-	moving: BRN_CALENDAR_TABLE_MOVING,
-	months: BRN_CALENDAR_TABLE_MONTHS,
-	years: BRN_CALENDAR_TABLE_YEARS,
-	'months-moving': BRN_CALENDAR_TABLE_MONTHS_MOVING,
-	'years-moving': BRN_CALENDAR_TABLE_YEARS_MOVING,
+	pristine: { ...BRN_CALENDAR_TABLE_PRISTINE, ...reach.pristine },
+	resting: { ...BRN_CALENDAR_TABLE_RESTING, ...reach.resting },
+	active: { ...BRN_CALENDAR_TABLE_ACTIVE, ...reach.active },
+	arriving: { ...BRN_CALENDAR_TABLE_ARRIVING, ...reach.arriving },
+	moving: { ...BRN_CALENDAR_TABLE_MOVING, ...reach.moving },
+	'resting-asking': { ...BRN_CALENDAR_TABLE_RESTING_ASKING, ...reach['resting-asking'] },
+	'active-asking': { ...BRN_CALENDAR_TABLE_ACTIVE_ASKING, ...reach['active-asking'] },
+	'arriving-asking': { ...BRN_CALENDAR_TABLE_ARRIVING_ASKING, ...reach['arriving-asking'] },
+	'moving-asking': { ...BRN_CALENDAR_TABLE_MOVING_ASKING, ...reach['moving-asking'] },
+	months: { ...BRN_CALENDAR_TABLE_MONTHS, ...reach.months },
+	years: { ...BRN_CALENDAR_TABLE_YEARS, ...reach.years },
+	'months-moving': { ...BRN_CALENDAR_TABLE_MONTHS_MOVING, ...reach['months-moving'] },
+	'years-moving': { ...BRN_CALENDAR_TABLE_YEARS_MOVING, ...reach['years-moving'] },
 };
 
 function declared(source: string, union: string, discriminant: string): string[] {

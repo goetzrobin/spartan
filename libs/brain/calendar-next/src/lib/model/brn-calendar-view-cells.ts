@@ -1,6 +1,7 @@
 import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
-import { brnCalendarMonthOutOfRange, type BrnCalendarPlace } from './brn-calendar-views';
+import { type BrnCalendarPlace } from './brn-calendar-place';
+import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export const BRN_CALENDAR_YEARS_PER_PAGE = 12;
 export const BRN_CALENDAR_VIEW_COLUMNS = 4;
@@ -25,7 +26,12 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
+		case 'moving-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving': {
 			return 'days';
 		}
@@ -38,12 +44,6 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 			return 'years';
 		}
 	}
-}
-
-export function brnCalendarYearOutOfRange<D>(context: BrnCalendarContext<D>, date: D): boolean {
-	const { dates, min, max } = context;
-	const year = dates.getYear(date);
-	return context.disabled || (min !== null && year < dates.getYear(min)) || (max !== null && year > dates.getYear(max));
 }
 
 export function brnCalendarYearPage<D>(context: BrnCalendarContext<D>, date: D): BrnCalendarYearPage {
@@ -106,7 +106,12 @@ export function brnCalendarViewCells<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
+		case 'moving-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving': {
 			return [];
 		}
@@ -130,7 +135,12 @@ export function brnCalendarViewYears<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
+		case 'moving-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving': {
 			return { start: dates.getYear(place.month), end: dates.getYear(place.month) };
 		}
