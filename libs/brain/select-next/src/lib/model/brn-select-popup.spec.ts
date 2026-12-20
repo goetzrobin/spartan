@@ -68,23 +68,29 @@ describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', ()
 	it('keeps what the open decided when alignItemWithTrigger changes while the popup is mounted', () => {
 		const off: Partial<Context> = { alignItemWithTrigger: false };
 		expect(brnSelectAlignsItemWithTrigger(open)).toBe(true);
-		expect(brnSelectOwnsPlacement(open, { ...CONTEXT, ...off })).toBe(true);
+		expect(brnSelectOwnsPlacement(open)).toBe(true);
 		const positioned = step(open, { type: 'popup-positioned' }, off);
 		expect(describeCommands(positioned.commands)).toBe('reset popup origin, measure alignment text=none value=none');
 		const closing = after(open, [{ type: 'popup-closed' }], off);
-		expect(brnSelectOwnsPlacement(closing, { ...CONTEXT, ...off })).toBe(true);
+		expect(brnSelectOwnsPlacement(closing)).toBe(true);
 		const unaligned = openedWith(off);
-		expect(brnSelectOwnsPlacement(unaligned, CONTEXT)).toBe(false);
+		expect(brnSelectOwnsPlacement(unaligned)).toBe(false);
 		expect(step(unaligned, { type: 'popup-positioned' }).commands).toEqual([]);
+	});
+
+	it('owns no placement while closed or destroyed, whatever the next open would do', () => {
+		expect(brnSelectOwnsPlacement(closed)).toBe(false);
+		expect(brnSelectOwnsPlacement(after(open, [{ type: 'popup-closed' }, { type: 'popup-hidden' }]))).toBe(false);
+		expect(brnSelectOwnsPlacement(after(open, [{ type: 'destroyed' }]))).toBe(false);
 	});
 
 	it('reads alignItemWithTrigger again once the popup has unmounted', () => {
 		const off: Partial<Context> = { alignItemWithTrigger: false };
 		const hidden = after(open, [{ type: 'popup-closed' }, { type: 'popup-hidden' }], off);
-		expect(brnSelectOwnsPlacement(hidden, { ...CONTEXT, ...off })).toBe(false);
+		expect(brnSelectOwnsPlacement(hidden)).toBe(false);
 		expect(brnSelectAlignsItemWithTrigger(after(hidden, [opening], off))).toBe(false);
 		const back = after(openedWith(off), [{ type: 'popup-closed' }, { type: 'popup-hidden' }]);
-		expect(brnSelectOwnsPlacement(back, CONTEXT)).toBe(true);
+		expect(brnSelectOwnsPlacement(back)).toBe(false);
 		expect(brnSelectAlignsItemWithTrigger(after(back, [opening]))).toBe(true);
 	});
 });

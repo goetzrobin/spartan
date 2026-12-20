@@ -221,16 +221,11 @@ export function brnSelectTriggerFocus<Key, Value, List>(state: BrnSelectState<Ke
 	return brnSelectAlignsItemWithTrigger(state) ? 'closes' : 'ignored';
 }
 
-export function brnSelectOwnsPlacement<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
-	context: BrnSelectContext<Value>,
-): boolean {
+export function brnSelectOwnsPlacement<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
 	switch (state.kind) {
+		case 'closed':
 		case 'destroyed': {
 			return false;
-		}
-		case 'closed': {
-			return brnSelectAlignmentOwnsPlacement(brnSelectAlignmentOfNextOpen(context));
 		}
 		case 'open':
 		case 'closing': {

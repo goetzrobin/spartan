@@ -112,7 +112,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	private readonly _list = computed(() => brnSelectListOf(this._program.state()));
 	public readonly listbox = computed(() => brnSelectListboxPart(this._list()));
 	public readonly controlsId = computed(() => brnSelectListId(this._list()) ?? this.popover.contentId());
-	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state(), this.context()));
+	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
 	public readonly hidesListScrollbar = computed(() => brnSelectHidesListScrollbar(this._program.state()));
 	public readonly multiple = computed(() => {
