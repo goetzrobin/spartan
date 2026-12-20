@@ -78,7 +78,7 @@ const TABLE: Record<BrnContextMenuGesture['kind'], Record<BrnContextMenuGestureE
 		'touch-move': ['right-pressed', []],
 		'touch-end': ['right-pressed', []],
 		'long-press-elapsed': ['right-pressed', []],
-		'mouse-up': ['idle', [{ type: 'activate-item' }]],
+		'mouse-up': ['idle', [{ type: 'activate-item' }, { type: 'report-release', place: 'inside' }]],
 		destroyed: ['idle', []],
 	},
 };
@@ -86,6 +86,9 @@ const TABLE: Record<BrnContextMenuGesture['kind'], Record<BrnContextMenuGestureE
 function step(state: BrnContextMenuGesture, event: BrnContextMenuGestureEvent, context = MAC) {
 	return nextBrnContextMenuGesture(state, event, context);
 }
+
+const INSIDE: BrnContextMenuGestureCommand = { type: 'report-release', place: 'inside' };
+const OUTSIDE: BrnContextMenuGestureCommand = { type: 'report-release', place: 'outside' };
 
 describe('context menu gesture transition table', () => {
 	for (const [kind, row] of Object.entries(TABLE)) {
@@ -170,18 +173,21 @@ describe('context menu gesture', () => {
 	});
 
 	it('selects the item under the release only on macOS, with the right button, away from the origin', () => {
-		expect(step(pressed, release('item', 1010)).commands).toEqual([{ type: 'activate-item' }]);
-		expect(step(pressed, release('item', 1010), { ...MAC, mac: false }).commands).toEqual([]);
-		expect(step(pressed, { ...release('item', 1010), button: 0 }).commands).toEqual([]);
-		expect(step(pressed, release('item', 1010, { x: 101, y: 99 })).commands).toEqual([]);
-		expect(step(pressed, release('item', 1010, { x: 102, y: 100 })).commands).toEqual([{ type: 'activate-item' }]);
-		expect(step(pressed, release('submenu-trigger', 1010)).commands).toEqual([]);
+		expect(step(pressed, release('item', 1010)).commands).toEqual([{ type: 'activate-item' }, INSIDE]);
+		expect(step(pressed, release('item', 1010), { ...MAC, mac: false }).commands).toEqual([INSIDE]);
+		expect(step(pressed, { ...release('item', 1010), button: 0 }).commands).toEqual([INSIDE]);
+		expect(step(pressed, release('item', 1010, { x: 101, y: 99 })).commands).toEqual([INSIDE]);
+		expect(step(pressed, release('item', 1010, { x: 102, y: 100 })).commands).toEqual([
+			{ type: 'activate-item' },
+			INSIDE,
+		]);
+		expect(step(pressed, release('submenu-trigger', 1010)).commands).toEqual([INSIDE]);
 	});
 
-	it('cancels the open on a release outside the menu from 500ms on, and ends the gesture either way', () => {
-		expect(step(pressed, release('outside', 1499))).toEqual({ state: BRN_CONTEXT_MENU_IDLE, commands: [] });
-		expect(step(pressed, release('outside', 1500)).commands).toEqual([{ type: 'cancel-open' }]);
-		expect(step(pressed, release('menu', 2000))).toEqual({ state: BRN_CONTEXT_MENU_IDLE, commands: [] });
+	it('reports where the release landed to the popover, which decides the close, and ends the gesture either way', () => {
+		expect(step(pressed, release('outside', 1499))).toEqual({ state: BRN_CONTEXT_MENU_IDLE, commands: [OUTSIDE] });
+		expect(step(pressed, release('outside', 1500))).toEqual({ state: BRN_CONTEXT_MENU_IDLE, commands: [OUTSIDE] });
+		expect(step(pressed, release('menu', 2000))).toEqual({ state: BRN_CONTEXT_MENU_IDLE, commands: [INSIDE] });
 	});
 
 	it('recognises macOS platform names', () => {

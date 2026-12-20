@@ -46,6 +46,16 @@ const tooltipConfig = brnLayeredConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN
 
 const TOOLTIP_GROUP_LAYER = new InjectionToken<BrnConfigLayer<BrnTooltipConfig>>('BrnTooltipGroupLayer');
 
+export interface BrnTooltipProviderSettings extends Pick<BrnTooltipTriggerInputs, 'delay' | 'closeDelay'> {
+	timeout(): number | undefined;
+}
+
+export const BRN_TOOLTIP_PROVIDER = new InjectionToken<BrnTooltipProviderSettings>('BrnTooltipProvider');
+
+export const BRN_TOOLTIP_GROUP_TIMEOUT_INPUT = new InjectionToken<() => number | undefined>(
+	'BrnTooltipGroupTimeoutInput',
+);
+
 export interface BrnTooltipGroupMember {
 	closeForSibling(reason: 'sibling-open'): void;
 }
@@ -62,7 +72,8 @@ function injectGroupTimeout(): number {
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
-	private readonly _timeout = injectGroupTimeout();
+	private readonly _configuredTimeout = injectGroupTimeout();
+	private readonly _timeoutInput = inject(BRN_TOOLTIP_GROUP_TIMEOUT_INPUT, { self: true, optional: true });
 	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
@@ -77,7 +88,7 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		const timeout = this._timeout;
+		const timeout = this._timeoutInput?.() ?? this._configuredTimeout;
 		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
@@ -158,9 +169,10 @@ export interface BrnTooltipTriggerSettings {
 
 export function injectBrnTooltipTriggerSettings(inputs: BrnTooltipTriggerInputs): BrnTooltipTriggerSettings {
 	const config = injectBrnTooltipConfig();
+	const provider = inject(BRN_TOOLTIP_PROVIDER, { optional: true });
 	return {
-		delay: computed(() => inputs.delay() ?? config.delay),
-		closeDelay: computed(() => inputs.closeDelay() ?? config.closeDelay),
+		delay: computed(() => inputs.delay() ?? provider?.delay() ?? config.delay),
+		closeDelay: computed(() => inputs.closeDelay() ?? provider?.closeDelay() ?? config.closeDelay),
 		useTextContent: computed(() => inputs.useTextContent() ?? config.useTextContent),
 	};
 }

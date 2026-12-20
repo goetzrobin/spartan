@@ -103,7 +103,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		this._menu.send({ type: 'popup-pointer-left' });
+		this._menu.send({ type: 'popup-pointer-left' }, event);
 		if (this._menu.parent !== null || event.pointerType === 'touch') return;
 		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
@@ -129,7 +129,7 @@ export class BrnMenuPopup implements OnDestroy {
 		event.preventDefault();
 		if (action === 'close-submenu') this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
 		else if (action !== 'open-submenu') {
-			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() });
+			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() }, event);
 		}
 	}
 
@@ -144,7 +144,7 @@ export class BrnMenuPopup implements OnDestroy {
 		};
 		if (!brnIsTypeaheadKey(key) || (event.key === ' ' && !this._menu.isTyping(event.timeStamp))) return false;
 		event.preventDefault();
-		this._menu.send({ type: 'typed', key: event.key, at: event.timeStamp, entries: this._menu.entries() });
+		this._menu.send({ type: 'typed', key: event.key, at: event.timeStamp, entries: this._menu.entries() }, event);
 		return true;
 	}
 }

@@ -4,6 +4,8 @@ import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
+import type { BrnPopoverOwner } from './brn-popover-owner-model';
+import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 import type {
 	BrnClosePressReason,
@@ -43,7 +45,7 @@ export type BrnPatienceAtOpen = 'impatient' | 'held';
 
 export type BrnInstantRule = 'press-popup' | 'menubar-popup' | 'hover-popup' | 'none';
 
-export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent';
+export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent' | 'area-release';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
@@ -68,9 +70,9 @@ export type BrnFocusScope = 'free' | 'trapped';
 export type BrnLeavingReturn =
 	'following' | 'pinned-by-program' | 'pinned-by-trigger-press' | 'pinned-by-early-click' | 'pinned-by-popup-press';
 
-export type BrnPressPinReturn = Exclude<BrnLeavingReturn, 'following' | 'pinned-by-program'>;
+export type BrnPinReturn = Exclude<BrnLeavingReturn, 'following'>;
 
-export type BrnHoverLeavingReturn = Exclude<BrnLeavingReturn, BrnPressPinReturn>;
+export type BrnPressPinReturn = Exclude<BrnPinReturn, 'pinned-by-program'>;
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -119,29 +121,21 @@ export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
 export type BrnGestureRelease = 'pending' | 'consumed';
 
-export type BrnPopoverOwner =
-	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture; release: BrnGestureRelease }
-	| {
-			kind: 'program';
-			trigger: BrnTriggerId | null;
-			fallback: BrnTriggerId | null;
-			/** The owning trigger was removed. The popup stays anchored to a new element with this id. */
-			removed: BrnTriggerId | null;
-	  }
-	| { kind: 'area'; trigger: null; input: BrnPressInput };
+export type { BrnPopoverOwner } from './brn-popover-owner-model';
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
-	| {
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'following'; endReason: BrnHoverEndReason }
+	| ({
 			kind: 'hovering';
 			phase: 'leaving';
-			returnsTo: BrnHoverLeavingReturn;
+			returnsTo: 'pinned-by-program';
 			endReason: BrnHoverEndReason;
-	  }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' }
-	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
+	  } & BrnPinMemory)
+	| ({ kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' } & BrnPinMemory)
+	| ({ kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null } & BrnPinMemory);
 
 export type BrnPopoverState =
 	| {
@@ -188,7 +182,7 @@ export type BrnOutsideTarget = 'page' | 'added';
 
 export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
-	| { type: 'area-press'; input: BrnPressInput }
+	| { type: 'area-press'; input: BrnPressInput; releaseDelay: BrnMs }
 	| { type: 'item-press' }
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
@@ -257,6 +251,7 @@ export type BrnPopoverOutsideEvent = Extract<
 	{
 		type:
 			| 'trigger-press'
+			| 'area-press'
 			| 'close-press'
 			| 'swipe-dismiss'
 			| 'swipe-open'

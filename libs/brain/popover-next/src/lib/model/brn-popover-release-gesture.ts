@@ -1,3 +1,4 @@
+import { brnAreaReleased } from './brn-popover-area-release';
 import { requestClose } from './brn-popover-close-request';
 import type { BrnPopoverContext, BrnPopoverOwner, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { unchanged } from './brn-popover-steps';
@@ -34,6 +35,7 @@ export function brnReleasedWhileOpen(
 	place: 'press-released-outside' | 'press-released-inside',
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
+	if (state.owner.kind === 'area') return brnAreaReleased(state, state.owner, place, context);
 	switch (place) {
 		case 'press-released-outside': {
 			return releasePending(state.owner) ? requestClose(state, 'cancel-open', 'final', context) : unchanged(state);

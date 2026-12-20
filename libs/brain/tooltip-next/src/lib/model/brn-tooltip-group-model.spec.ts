@@ -41,7 +41,8 @@ function run(
 
 type Kind = BrnTooltipGroupState<Member>['kind'];
 type EventType = BrnTooltipGroupEvent<Member>['type'];
-type Column = EventType | 'member-opened/press' | 'member-opened/program' | 'member-hidden/open';
+type Column =
+	EventType | 'member-opened/press' | 'member-opened/program' | 'member-hidden/open' | 'timeout-changed/zero';
 
 const starts: { readonly [K in Kind]: BrnTooltipGroupState<Member> } = {
 	cold: { kind: 'cold', fading: ['c'] },
@@ -58,7 +59,11 @@ const sent: { readonly [T in Column]: BrnTooltipGroupEvent<Member> } = {
 	'member-orphaned': { type: 'member-orphaned', member: 'a' },
 	'member-hidden': hidden('c'),
 	'warm-window-elapsed': elapsed,
+	'timeout-changed': { type: 'timeout-changed' },
+	'timeout-changed/zero': { type: 'timeout-changed' },
 };
+
+const contextOf = (column: Column): BrnTooltipGroupContext => (column === 'timeout-changed/zero' ? instant : windowed);
 
 const openedColumns: { readonly [By in BrnPopoverOpenedBy]: Column } = {
 	hover: 'member-opened',
@@ -76,6 +81,8 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-hidden': ['cold'],
 		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['cold'],
+		'timeout-changed': ['cold'],
+		'timeout-changed/zero': ['cold'],
 	},
 	showing: {
 		'member-opened': ['showing', 'close-member', 'close-member'],
@@ -86,6 +93,8 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-hidden': ['showing'],
 		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['showing'],
+		'timeout-changed': ['showing'],
+		'timeout-changed/zero': ['showing'],
 	},
 	warm: {
 		'member-opened': ['showing', 'cancel-timer', 'close-member'],
@@ -96,6 +105,8 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-hidden': ['warm'],
 		'member-hidden/open': ['warm'],
 		'warm-window-elapsed': ['cold'],
+		'timeout-changed': ['warm', 'start-timer'],
+		'timeout-changed/zero': ['cold', 'cancel-timer'],
 	},
 };
 
@@ -111,7 +122,7 @@ describe('tooltip group transition table', () => {
 			(Object.keys(sent) as Column[]).map((type) => [kind, type] as const),
 		),
 	)('%s × %s gives the listed kind and commands', (kind, type) => {
-		const step = nextBrnTooltipGroupState(starts[kind], sent[type], windowed);
+		const step = nextBrnTooltipGroupState(starts[kind], sent[type], contextOf(type));
 		expect([step.state.kind, ...step.commands.map((command) => command.type)]).toEqual(table[kind][type]);
 	});
 });
@@ -167,6 +178,20 @@ describe('tooltip group', () => {
 		const { state, steps } = run([opened('a', 'program'), opened('a')]);
 		expect(steps[1]?.commands).toEqual([]);
 		expect(state).toEqual({ kind: 'showing', open: [{ member: 'a', by: 'hover' }], fading: [] });
+	});
+
+	it('restarts the window for a changed timeout, and cools at once when it changes to 0', () => {
+		const { state } = run([opened('a'), closed('a')]);
+		const longer = nextBrnTooltipGroupState(state, { type: 'timeout-changed' }, { timeout: brnMs(1000) });
+		expect(longer).toEqual({
+			state: { kind: 'warm', fading: ['a'] },
+			commands: [{ type: 'start-timer', timer: 'warm-window', ms: 1000 }],
+		});
+		const zero = nextBrnTooltipGroupState(state, { type: 'timeout-changed' }, instant);
+		expect(zero).toEqual({
+			state: { kind: 'cold', fading: ['a'] },
+			commands: [{ type: 'cancel-timer', timer: 'warm-window' }],
+		});
 	});
 
 	it('opens no window when the timeout is 0', () => {
