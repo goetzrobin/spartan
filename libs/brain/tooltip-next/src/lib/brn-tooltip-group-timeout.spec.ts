@@ -13,9 +13,7 @@ class Group {}
 		<div brnTestGroup style="margin: 150px; display: flex; gap: 32px">
 			@for (name of names(); track name) {
 				<span brnTooltip (openChangeDetails)="changes.push($event)">
-					@if (name !== 'One' || showFirstTrigger()) {
-						<button brnTooltipTrigger [attr.data-testid]="name">{{ name }}</button>
-					}
+					<button brnTooltipTrigger [attr.data-testid]="name">{{ name }}</button>
 					<span brnTooltipPopup *brnTooltipPortal [attr.data-testid]="'popup-' + name">Content {{ name }}</span>
 				</span>
 			}
@@ -25,7 +23,6 @@ class Group {}
 })
 class GroupedTooltips {
 	public readonly names = signal(['One', 'Two']);
-	public readonly showFirstTrigger = signal(true);
 	public readonly changes: BrnPopoverChangeDetails[] = [];
 }
 
@@ -141,21 +138,5 @@ describe('BrnTooltip group timeout', () => {
 		hover('Two');
 		await settle(fixture, 150);
 		expect(get('popup-Two').hasAttribute('data-instant')).toBe(false);
-	});
-
-	it('waits for the opening delay when the active trigger unmounts [tt-208]', async () => {
-		hover('One');
-		await settle(fixture, 150);
-		expect(get('One').hasAttribute('data-popup-open')).toBe(true);
-
-		host.showFirstTrigger.set(false);
-		await settle(fixture);
-		expect(find('One')).toBeNull();
-		hover('Two');
-		await settle(fixture, 40);
-		expect(get('Two').hasAttribute('data-popup-open')).toBe(false);
-
-		await settle(fixture, 120);
-		expect(get('Two').hasAttribute('data-popup-open')).toBe(true);
 	});
 });

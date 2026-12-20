@@ -263,10 +263,6 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 		if (via !== null) this._sendCursor({ type: 'opened', via, element });
 	}
 
-	public activeTriggerRemoved(): void {
-		this._group?.send({ type: 'member-trigger-removed', member: this });
-	}
-
 	public closeNow(reason: BrnDismissReason): void {
 		if (!this._destroyRef.destroyed) this._popover.send({ type: 'dismiss', reason });
 	}

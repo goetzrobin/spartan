@@ -22,7 +22,6 @@ const opened = (member: Member, by: BrnPopoverOpenedBy = 'hover'): BrnTooltipGro
 });
 const closed = (member: Member): BrnTooltipGroupEvent<Member> => ({ type: 'member-closed', member });
 const hidden = (member: Member): BrnTooltipGroupEvent<Member> => ({ type: 'member-hidden', member });
-const triggerRemoved = (member: Member): BrnTooltipGroupEvent<Member> => ({ type: 'member-trigger-removed', member });
 const elapsed: BrnTooltipGroupEvent<Member> = { type: 'warm-window-elapsed' };
 
 function run(
@@ -57,7 +56,6 @@ const sent: { readonly [T in Column]: BrnTooltipGroupEvent<Member> } = {
 	'member-hidden/open': hidden('a'),
 	'member-closed': closed('a'),
 	'member-hidden': hidden('c'),
-	'member-trigger-removed': triggerRemoved('a'),
 	'warm-window-elapsed': elapsed,
 };
 
@@ -75,7 +73,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-closed': ['cold'],
 		'member-hidden': ['cold'],
 		'member-hidden/open': ['cold'],
-		'member-trigger-removed': ['cold'],
 		'warm-window-elapsed': ['cold'],
 	},
 	showing: {
@@ -85,7 +82,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-closed': ['warm', 'start-timer'],
 		'member-hidden': ['showing'],
 		'member-hidden/open': ['cold'],
-		'member-trigger-removed': ['cold'],
 		'warm-window-elapsed': ['showing'],
 	},
 	warm: {
@@ -95,7 +91,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-closed': ['warm'],
 		'member-hidden': ['warm'],
 		'member-hidden/open': ['warm'],
-		'member-trigger-removed': ['cold', 'cancel-timer'],
 		'warm-window-elapsed': ['cold'],
 	},
 };
@@ -190,18 +185,5 @@ describe('tooltip group', () => {
 		const { state, steps } = run([closed('a')]);
 		expect(steps[0]?.commands).toEqual([]);
 		expect(state).toEqual({ kind: 'cold', fading: ['a'] });
-	});
-
-	it('resets without a window when the trigger of the open member is removed, and keeps other open members', () => {
-		const { state, steps } = run([opened('a'), triggerRemoved('a'), closed('a')]);
-		expect(steps[1]?.commands).toEqual([]);
-		expect(steps[2]?.commands).toEqual([]);
-		expect(state).toEqual({ kind: 'cold', fading: ['a'] });
-		expect(brnTooltipGroupWarm(state, windowed)).toBe(false);
-		expect(run([opened('a', 'program'), opened('b', 'program'), triggerRemoved('a')]).state).toEqual({
-			kind: 'showing',
-			open: [{ member: 'b', by: 'program' }],
-			fading: [],
-		});
 	});
 });

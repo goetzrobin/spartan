@@ -348,8 +348,7 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
 14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; gap)
     New upstream in v1.10.0. React `<Activity>`: a react-only candidate for the owner, in the total until then.
-15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; covered)
-    brain (`brn-tooltip-group-timeout.spec.ts`): "waits for the opening delay when the active trigger unmounts". An active trigger that is destroyed sends `member-trigger-removed` to the group model, which goes cold instead of opening the timeout window.
+15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; gap)
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 
 ## TooltipTrigger.test.tsx
