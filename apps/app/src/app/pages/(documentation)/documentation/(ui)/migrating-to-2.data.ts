@@ -3844,6 +3844,32 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 		],
 	},
 	{
+		component: 'message-scroller',
+		label: 'Message Scroller',
+		from: {
+			version: '1.x',
+			brain: '@spartan-ng/brain/message-scroller',
+			helm: '@spartan-ng/helm/message-scroller',
+		},
+		to: {
+			version: '2.0',
+			brain: '@spartan-ng/brain/message-scroller-next',
+			helm: '@spartan-ng/helm/message-scroller-next',
+		},
+		healthChecks: [],
+		rows: [
+			{
+				id: 'visibility-requesters',
+				kind: 'behaviour',
+				lib: 'brain',
+				from: 'the first unobserveVisibility() stops visibility tracking and clears visibility, however many callers asked for it with observeVisibility()',
+				to: 'visibility tracking counts its requesters: it stops, and visibility clears, only when every observeVisibility() has had its unobserveVisibility()',
+				by: 'notice',
+				note: 'As in the shadcn message scroller, whose visibility store starts observing on its first subscriber and stops on its last. Code that called observeVisibility() more than once and relied on one unobserveVisibility() to stop calls it once per observeVisibility().',
+			},
+		],
+	},
+	{
 		component: 'navigation-menu',
 		label: 'Navigation Menu',
 		from: {

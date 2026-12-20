@@ -3,12 +3,13 @@ import type { BrnMessageScrollerObserver } from './brn-message-scroller-model';
 import { context, live, resting, type TestEvent, type TestState } from './brn-message-scroller-table-fixture.test';
 import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
-function tracking(observer: BrnMessageScrollerObserver<string>): TestState {
+function tracking(observer: BrnMessageScrollerObserver<string>, requesters = 1): TestState {
 	return live(
 		{ kind: 'free-scrolling' },
 		{
 			visibility: {
 				kind: 'tracking',
+				requesters,
 				observer,
 				intersecting: [],
 				published: { currentAnchorId: null, visibleMessageIds: [] },
@@ -22,6 +23,7 @@ export const observerRows = {
 	none: tracking({ kind: 'none' }),
 	creating: tracking({ kind: 'creating', inset: brnPx(64) }),
 	live: tracking({ kind: 'live', watch: 'w', inset: brnPx(64) }),
+	'live/two-requesters': tracking({ kind: 'live', watch: 'w', inset: brnPx(64) }, 2),
 	layout: tracking({ kind: 'layout' }),
 } satisfies Record<string, TestState>;
 

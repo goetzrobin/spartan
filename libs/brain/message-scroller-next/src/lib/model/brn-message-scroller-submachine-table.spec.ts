@@ -9,6 +9,7 @@ import {
 	waitRows,
 } from './brn-message-scroller-submachine-fixture.test';
 import { context, live } from './brn-message-scroller-table-fixture.test';
+import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
 const observerTable: Record<keyof typeof observerRows, Record<keyof typeof observerColumns, string>> = {
 	off: {
@@ -41,6 +42,15 @@ const observerTable: Record<keyof typeof observerRows, Record<keyof typeof obser
 	live: {
 		'visibility-requested': 'live | frame pending | autoscrolling off | observe,observe,observe',
 		'visibility-released': 'off | frame pending | autoscrolling off | disconnect-observer',
+		'observer-created': 'live | frame pending | autoscrolling off | disconnect-observer',
+		'observer-unavailable': 'live | frame pending | autoscrolling off | ',
+		'intersections-observed': 'live | frame pending | autoscrolling off | ',
+		'viewport-attached': 'creating | frame pending | autoscrolling off | disconnect-observer,create-observer',
+		'viewport-detached': 'none | frame pending | autoscrolling off | disconnect-observer',
+	},
+	'live/two-requesters': {
+		'visibility-requested': 'live | frame pending | autoscrolling off | observe,observe,observe',
+		'visibility-released': 'live | frame pending | autoscrolling off | ',
 		'observer-created': 'live | frame pending | autoscrolling off | disconnect-observer',
 		'observer-unavailable': 'live | frame pending | autoscrolling off | ',
 		'intersections-observed': 'live | frame pending | autoscrolling off | ',
@@ -108,5 +118,28 @@ describe('message scroller sub-machine tables', () => {
 		expect(Object.keys(left.state)).not.toContain('room');
 		expect(Object.keys(left.state)).not.toContain('turn');
 		expect(Object.keys(left.state)).not.toContain('after');
+	});
+
+	it('stops observing only when the last requester releases visibility [ng-msc-1]', () => {
+		const released = brnMessageScrollerUpdate(
+			observerRows['live/two-requesters'],
+			observerColumns['visibility-released'],
+			context,
+		);
+		const visibility = released.state.kind === 'destroyed' ? null : released.state.visibility;
+
+		expect(visibility?.kind === 'tracking' ? visibility.requesters : null).toBe(1);
+		expect(released.commands).toEqual([]);
+		expect(subOutcome(released.state, observerColumns['visibility-released'])).toBe(
+			'off | frame pending | autoscrolling off | disconnect-observer',
+		);
+	});
+
+	it('counts a second request without a second observer [ng-msc-1]', () => {
+		const requested = brnMessageScrollerUpdate(observerRows.live, observerColumns['visibility-requested'], context);
+		const visibility = requested.state.kind === 'destroyed' ? null : requested.state.visibility;
+
+		expect(visibility?.kind === 'tracking' ? visibility.requesters : null).toBe(2);
+		expect(requested.commands.map((command) => command.type)).not.toContain('create-observer');
 	});
 });
