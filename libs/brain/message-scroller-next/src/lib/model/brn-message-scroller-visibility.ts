@@ -33,6 +33,7 @@ function observerOf<Part, Watch>(draft: Draft<Part, Watch>): BrnMessageScrollerO
 
 function disconnected<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
 	const observer = observerOf(draft);
+	if (observer.kind === 'creating') return tracking(draft, { observer: { kind: 'none' } });
 	if (observer.kind !== 'live') return draft;
 	return tracking(brnMessageScrollerEmit(draft, { type: 'disconnect-observer', watch: observer.watch }), {
 		observer: { kind: 'none' },
@@ -58,7 +59,14 @@ export function brnMessageScrollerRequestVisibility<Part, Watch>(draft: Draft<Pa
 		case 'none': {
 			const settings = started.state.settings;
 			const inset = brnPx(settings.scrollMargin + settings.scrollPreviousItemPeek);
-			return brnMessageScrollerEmit(started, { type: 'create-observer', viewport, inset });
+			return brnMessageScrollerEmit(tracking(started, { observer: { kind: 'creating', inset } }), {
+				type: 'create-observer',
+				viewport,
+				inset,
+			});
+		}
+		case 'creating': {
+			return started;
 		}
 		case 'live': {
 			return brnMessageScrollerScheduleVisibility(observeAll(started, observer.watch));
@@ -83,7 +91,7 @@ export function brnMessageScrollerObserverCreated<Part, Watch>(
 	watch: Watch,
 	inset: Extract<BrnMessageScrollerObserver<Watch>, { readonly kind: 'live' }>['inset'],
 ): Draft<Part, Watch> {
-	if (observerOf(draft).kind !== 'none' || draft.state.visibility.kind === 'off') {
+	if (observerOf(draft).kind !== 'creating' || draft.state.visibility.kind === 'off') {
 		return brnMessageScrollerEmit(draft, { type: 'disconnect-observer', watch });
 	}
 	const live = tracking(draft, { observer: { kind: 'live', watch, inset } });
@@ -91,7 +99,7 @@ export function brnMessageScrollerObserverCreated<Part, Watch>(
 }
 
 export function brnMessageScrollerObserverUnavailable<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	if (observerOf(draft).kind !== 'none') return draft;
+	if (observerOf(draft).kind !== 'creating') return draft;
 	return brnMessageScrollerScheduleVisibility(tracking(draft, { observer: { kind: 'layout' } }));
 }
 

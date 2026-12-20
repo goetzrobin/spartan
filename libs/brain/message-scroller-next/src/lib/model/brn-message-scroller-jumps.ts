@@ -22,6 +22,7 @@ import {
 	BRN_MESSAGE_SCROLLER_POSITION_EPSILON,
 	type BrnMessageScrollerBehavior,
 	type BrnMessageScrollerDefaultScrollPosition,
+	brnMessageScrollerRestingMode,
 	type BrnMessageScrollerTarget,
 } from './brn-message-scroller-model';
 
@@ -46,9 +47,7 @@ export function brnMessageScrollerToEnd<Part, Watch>(
 ): BrnMessageScrollerJump<Part, Watch> {
 	if (draft.state.viewport === null || draft.view === null) return refused(draft);
 	const emptied = brnMessageScrollerSizeSpacer(draft, 0);
-	const mode = brnMessageScrollerWithMode(emptied, {
-		kind: draft.state.settings.autoScroll ? 'following-bottom' : 'free-scrolling',
-	});
+	const mode = brnMessageScrollerWithMode(emptied, brnMessageScrollerRestingMode(draft.state.settings));
 	const end = mode.view === null ? 0 : brnMessageScrollerMaxScrollTop(mode.view);
 	return done(brnMessageScrollerScheduleVisibility(brnMessageScrollerScrollTo(mode, end, behavior, true)));
 }

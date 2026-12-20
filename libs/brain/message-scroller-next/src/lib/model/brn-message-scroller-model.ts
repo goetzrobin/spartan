@@ -86,6 +86,7 @@ export type BrnMessageScrollerPrependAnchor<Part> =
 
 export type BrnMessageScrollerObserver<Watch> =
 	| { readonly kind: 'none' }
+	| { readonly kind: 'creating'; readonly inset: BrnPx }
 	| { readonly kind: 'live'; readonly watch: Watch; readonly inset: BrnPx }
 	| { readonly kind: 'layout' };
 
@@ -254,11 +255,17 @@ export const BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS: BrnMessageScrollerSettings =
 	scrollMargin: brnPx(0),
 };
 
+export function brnMessageScrollerRestingMode(
+	settings: BrnMessageScrollerSettings,
+): { readonly kind: 'following-bottom' } | { readonly kind: 'free-scrolling' } {
+	return { kind: settings.autoScroll ? 'following-bottom' : 'free-scrolling' };
+}
+
 export function brnInitialMessageScrollerState<Part, Watch>(
 	settings: BrnMessageScrollerSettings,
 ): BrnMessageScrollerLive<Part, Watch> {
 	return {
-		kind: settings.autoScroll ? 'following-bottom' : 'free-scrolling',
+		...brnMessageScrollerRestingMode(settings),
 		settings,
 		preserveScrollOnPrepend: true,
 		viewport: null,

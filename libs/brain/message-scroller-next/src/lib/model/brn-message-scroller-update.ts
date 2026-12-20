@@ -1,12 +1,12 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	brnMessageScrollerCommit,
-	type BrnMessageScrollerDraft,
 	brnMessageScrollerDraft,
 	brnMessageScrollerEmit,
 	brnMessageScrollerPatch,
 	brnMessageScrollerScheduleFrame,
 	brnMessageScrollerWithMode,
+	type BrnMessageScrollerDraft,
 } from './brn-message-scroller-draft';
 import {
 	brnMessageScrollerOpen,
@@ -16,6 +16,7 @@ import {
 } from './brn-message-scroller-jumps';
 import {
 	BRN_MESSAGE_SCROLLER_NO_EDGES,
+	brnMessageScrollerRestingMode,
 	type BrnMessageScrollerCommand,
 	type BrnMessageScrollerContext,
 	type BrnMessageScrollerEvent,
@@ -100,9 +101,7 @@ function resetForContent<Part, Watch>(draft: Draft<Part, Watch>, content: Part):
 		lastScrollTop: brnPx(0),
 		scrollable: BRN_MESSAGE_SCROLLER_NO_EDGES,
 	});
-	const moded = brnMessageScrollerWithMode(reset, {
-		kind: draft.state.settings.autoScroll ? 'following-bottom' : 'free-scrolling',
-	});
+	const moded = brnMessageScrollerWithMode(reset, brnMessageScrollerRestingMode(draft.state.settings));
 	return brnMessageScrollerScheduleFrame(moded, 'paint');
 }
 
