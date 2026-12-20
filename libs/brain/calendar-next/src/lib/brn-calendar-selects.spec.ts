@@ -104,12 +104,12 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect (bound to a month tha
 
 	it('sends nothing when its year is picked, and shows its own year again', async () => {
 		const { host, choose, displayed } = await renderStray();
-		const select = await choose('year', 2030);
+		const select = await choose('year', 2020);
 		expect(displayed()).toEqual([ymd(at(2026, 6, 1)), ymd(at(2026, 7, 1))]);
 		expect(host.calendar().state().kind).toBe('pristine');
 		expect(host.monthChanges).toEqual([]);
 		expect(select.value).toBe('2026');
-		expect(host.years().pick(2030)).toBeNull();
+		expect(host.years().pick(2020)).toBeNull();
 	});
 
 	it('still sends from the select of a month that is shown', async () => {

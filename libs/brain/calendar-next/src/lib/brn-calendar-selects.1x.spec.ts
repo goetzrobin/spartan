@@ -146,6 +146,7 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect (1.x BrnCalendarRange
 		const { choose, displayed, select } = await renderSelects((host) => {
 			host.dateDisabled.set(closed);
 			host.today.set(at(2026, 6, 10));
+			host.yearsAfter.set(10);
 		});
 		await choose('year', 1, 2027);
 		expect(displayed()).toEqual([
@@ -189,6 +190,7 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect', () => {
 
 	it('disables the months and years that lie wholly outside min and max', async () => {
 		const { select } = await renderSelects((host) => {
+			host.yearsAfter.set(10);
 			host.min.set(at(2026, 3, 15));
 			host.max.set(at(2027, 2, 1));
 		});
@@ -200,6 +202,7 @@ describe('BrnCalendarMonthSelect and BrnCalendarYearSelect', () => {
 
 	it('shows the nearest month inside min and max when the picked year leaves them', async () => {
 		const { choose, displayed, select } = await renderSelects((host) => {
+			host.yearsAfter.set(10);
 			host.min.set(at(2026, 3, 15));
 			host.max.set(at(2027, 2, 1));
 		});
