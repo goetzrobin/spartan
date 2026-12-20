@@ -163,8 +163,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
-		const by = this.menu.focusing() === this.ref ? 'pointer' : 'other';
-		this.menu.send({ type: 'item-focused', item: this.ref, by }, event);
+		this.menu.send({ type: 'item-focused', item: this.ref }, event);
 	}
 
 	protected onFocusOut(event: FocusEvent): void {

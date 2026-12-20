@@ -29,7 +29,7 @@ const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const LEFT = { item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
 const started: TestEvent = { type: 'trigger-pointer-left', ...LEFT };

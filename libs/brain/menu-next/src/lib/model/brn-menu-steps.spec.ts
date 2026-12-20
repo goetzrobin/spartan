@@ -61,7 +61,7 @@ describe('pending highlight on open', () => {
 	});
 
 	it('moves focus to the popup when opened without a highlight while an item is highlighted', () => {
-		const state = opened('none', { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', { type: 'item-focused', item: 'b' });
 		expect(send(state, rendered()).commands).toEqual([{ type: 'focus-popup' }]);
 	});
 
@@ -98,7 +98,7 @@ describe('entry index', () => {
 });
 
 describe('move with loop and skip-disabled', () => {
-	const at = (item: Item): TestState => opened('first', rendered(), { type: 'item-focused', item, by: 'other' });
+	const at = (item: Item): TestState => opened('first', rendered(), { type: 'item-focused', item });
 	const move = (state: TestState, direction: 'next' | 'previous' | 'first' | 'last', override = {}) =>
 		send(state, { type: 'key-moved', move: direction, entries: ENTRIES }, override).commands;
 
@@ -181,17 +181,17 @@ describe('typeahead with idle reset on open', () => {
 
 describe('highlight set and clear', () => {
 	it('highlights the item that received focus', () => {
-		expect(brnMenuHighlighted(opened('none', { type: 'item-focused', item: 'b', by: 'other' }))).toBe('b');
+		expect(brnMenuHighlighted(opened('none', { type: 'item-focused', item: 'b' }))).toBe('b');
 	});
 
 	it('clears the highlight when the highlighted item blurs, not when another item does', () => {
-		const state = opened('none', { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', { type: 'item-focused', item: 'b' });
 		expect(brnMenuHighlighted(send(state, { type: 'item-blurred', item: 'a' }).state)).toBe('b');
 		expect(brnMenuHighlighted(send(state, { type: 'item-blurred', item: 'b' }).state)).toBeNull();
 	});
 
 	it('clears the highlight when the highlighted item unregisters and forgets the item', () => {
-		const state = send(opened('none', { type: 'item-focused', item: 'b', by: 'other' }), {
+		const state = send(opened('none', { type: 'item-focused', item: 'b' }), {
 			type: 'item-unregistered',
 			item: 'b',
 		}).state;
@@ -204,7 +204,7 @@ describe('highlight set and clear', () => {
 	});
 
 	it('focuses the popup when the pointer leaves the highlighted item for no other item', () => {
-		const state = opened('none', rendered(), { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', rendered(), { type: 'item-focused', item: 'b' });
 		const leave = (toItem: boolean, submenuOpen: boolean): TestEvent => ({
 			type: 'pointer-left-item',
 			item: 'b',

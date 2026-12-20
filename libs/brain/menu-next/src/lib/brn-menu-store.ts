@@ -27,7 +27,6 @@ import {
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
-import { brnMenuHighlightReason } from './model/brn-menu-highlight';
 import {
 	BRN_MENU_FREE,
 	type BrnMenuCommand,
@@ -38,8 +37,8 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
-	brnMenuFocusing,
 	brnMenuGraceActive,
+	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -132,7 +131,6 @@ export class BrnMenuStore {
 	});
 
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
-	public readonly focusing = computed(() => brnMenuFocusing(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
 
@@ -158,7 +156,7 @@ export class BrnMenuStore {
 		if (after !== before) {
 			this._highlights?.reportHighlight({
 				item: after?.element ?? null,
-				reason: brnMenuHighlightReason(event),
+				reason: brnMenuHighlightReasonOf(this._program.state()),
 				event: cause,
 				label: after?.label() ?? null,
 			});

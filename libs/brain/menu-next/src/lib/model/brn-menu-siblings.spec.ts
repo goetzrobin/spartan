@@ -6,11 +6,11 @@ const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const moved = (item: string | null): TestEvent => ({ type: 'pointer-moved', point: INSIDE, item, focusable: false });
-const focused = (item: string): TestEvent => ({ type: 'item-focused', item, by: 'other' });
+const focused = (item: string): TestEvent => ({ type: 'item-focused', item });
 
 describe('the cause a menu gives the items it unhighlights', () => {
 	it('names the pointer on a sibling when the pointer moved onto the item that takes the highlight [menu-515]', () => {

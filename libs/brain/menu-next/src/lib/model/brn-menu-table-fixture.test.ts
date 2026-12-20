@@ -55,7 +55,7 @@ const browsing: TestEvent[] = [
 	...registered,
 	{ type: 'opening', highlight: 'first' },
 	rendered,
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const leftTrigger: TestEvent = {
 	type: 'trigger-pointer-left',
@@ -80,7 +80,7 @@ export const starts = {
 	'opening/none': after(...registered, { type: 'popup-mounted', direction: null }),
 	'opening/none/highlighted': after(
 		...registered,
-		{ type: 'item-focused', item: 'c', by: 'other' },
+		{ type: 'item-focused', item: 'c' },
 		{ type: 'popup-mounted', direction: null },
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
@@ -89,6 +89,13 @@ export const starts = {
 	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'browsing/none/over': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false }),
 	'browsing/none/focusing': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
+	'browsing/none/focusing-keyboard': after(...browsing, { type: 'key-moved', move: 'next', entries: ENTRIES }),
+	'browsing/none/focusing-popup': after(...browsing, {
+		type: 'pointer-left-item',
+		item: 'c',
+		toItem: false,
+		submenuOpen: false,
+	}),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
@@ -125,16 +132,17 @@ export const columns = {
 	typed: sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }),
 	'typed/no-match': sent({ type: 'typed', key: 'z', at: 1000, entries: ENTRIES }),
 	'typed/disabled': sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }, { disabled: true }),
-	'item-focused': sent({ type: 'item-focused', item: 'b', by: 'other' }),
-	'item-focused/rested': sent({ type: 'item-focused', item: 'a', by: 'other' }),
-	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c', by: 'other' }),
-	'item-focused/pointer': sent({ type: 'item-focused', item: 'b', by: 'pointer' }),
+	'item-focused': sent({ type: 'item-focused', item: 'b' }),
+	'item-focused/rested': sent({ type: 'item-focused', item: 'a' }),
+	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c' }),
 	'item-blurred': sent({ type: 'item-blurred', item: 'c' }),
 	'item-blurred/rested': sent({ type: 'item-blurred', item: 'a' }),
+	'item-blurred/requested': sent({ type: 'item-blurred', item: 'b' }),
 	'pointer-left-item': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false }),
 	'pointer-left-item/to-item': sent({ type: 'pointer-left-item', item: 'c', toItem: true, submenuOpen: false }),
 	'pointer-left-item/submenu-open': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: true }),
 	'pointer-left-item/rested': sent({ type: 'pointer-left-item', item: 'a', toItem: false, submenuOpen: false }),
+	'pointer-left-item/requested': sent({ type: 'pointer-left-item', item: 'b', toItem: false, submenuOpen: false }),
 	'trigger-pointer-left': sent({
 		type: 'trigger-pointer-left',
 		item: 'c',
@@ -243,8 +251,9 @@ function motionOf(motion: BrnMenuPointerMotion<Item>): string {
 
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	const focusing = state.focusing === null ? '' : ` fx=${state.focusing}`;
-	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}${focusing}`;
+	const focusing = state.focusing === null ? '' : ` fx=${state.focusing.item ?? 'popup'}:${state.focusing.reason}`;
+	const reason = state.highlightReason === 'none' ? '' : ` hr=${state.highlightReason}`;
+	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'}${reason} dir=${state.direction}${focusing}`;
 	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
 }
 
