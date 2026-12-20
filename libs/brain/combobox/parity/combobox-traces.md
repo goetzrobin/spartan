@@ -43,9 +43,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxChipRemove.test.tsx
 
-1. `cbx-1` **throws a descriptive error when rendered outside <Combobox.Chip>** (browser; missing feature)
-   No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
-   Test body changed upstream in v1.10.0 (error message).
+1. `cbx-1` **throws a descriptive error when rendered outside <Combobox.Chip>** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "throws a descriptive error when rendered outside <Combobox.Chip> [cbx-1]".
+   Ours throws its own message, `BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP`. Proof: fails when the chip is injected without the check (Angular's injector error is thrown instead).
 
 ### prop: disabled
 
@@ -321,8 +321,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-input-states.spec.ts`: "should render aria-disabled attribute when disabled [cbx-94]".
 2. `cbx-95` **should inherit disabled state from ComboboxRoot** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-states.spec.ts`: "should inherit disabled state from ComboboxRoot [cbx-95]".
-3. `cbx-96` **should inherit disabled state from Field.Root** (browser; gap)
-   Reading: `BrnField` passes no disabled state; the form control does.
+3. `cbx-96` **should inherit disabled state from Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-element.spec.ts`: "should inherit disabled state from Field.Root [cbx-96]".
+   Proof: fails when the input's `[disabled]` binding is removed.
 4. `cbx-97` **should not open popup when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-states.spec.ts`: "should not open popup when disabled [cbx-97]".
 5. `cbx-98` **should prioritize local disabled over root disabled** (browser; covered)
@@ -330,10 +331,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### rendering as a different element
 
-1. `cbx-99` **renders as a <textarea> without an invalid `type` attribute and stays editable** (browser; missing feature)
-   The input is always an `input` element (`input[brnComboboxInput]`).
-2. `cbx-100` **applies combobox aria attributes to a <textarea> only while the popup is open** (browser; missing feature)
-   The input is always an `input` element (`input[brnComboboxInput]`).
+1. `cbx-99` **renders as a <textarea> without an invalid `type` attribute and stays editable** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-element.spec.ts`: "renders as a <textarea> without an invalid `type` attribute and stays editable [cbx-99]".
+   Proof: fails when the input gets a static `type: 'text'` host attribute again.
+2. `cbx-100` **applies combobox aria attributes to a <textarea> only while the popup is open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-element.spec.ts`: "applies combobox aria attributes to a <textarea> only while the popup is open [cbx-100]".
+   Proof: fails when the textarea always carries the combobox ARIA (`_aria` is always true).
 3. `cbx-101` **applies combobox aria attributes to an inline <textarea> before it is interacted with** (browser; missing feature)
    No inline list: the list always sits in the popover content.
 
@@ -390,8 +393,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-chip-keys.spec.ts`: "treats a null selectionStart as the beginning of a custom input [cbx-121]".
 15. `cbx-122` **keeps the popup open after modified keyboard navigation** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-input-keys.spec.ts`: "keeps the popup open after modified keyboard navigation [cbx-122]".
-16. `cbx-123` **toggles the highlighted item with Space in multiple mode while keeping the popup open** (browser; missing feature)
-    Space types a space in the input; only Enter selects.
+16. `cbx-123` **toggles the highlighted item with Space in multiple mode while keeping the popup open** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-keys.spec.ts`: "toggles the highlighted item with Space in multiple mode while keeping the popup open [cbx-123]".
+    Proof: fails when Space in an empty input no longer clicks the highlighted item.
 17. `cbx-124` **ignores Space in an empty input without a highlighted item** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-input-keys.spec.ts`: "ignores Space in an empty input without a highlighted item [cbx-124]".
 18. `cbx-125` **types Space into a non-empty input with a highlighted item** (browser; covered)
@@ -410,8 +414,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-input-keys.spec.ts`: "closes on an empty composition update when input clicks do not open the popup [cbx-131]".
 25. `cbx-132` **clears the highlight on an empty composition update while staying open** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-input-keys.spec.ts`: "clears the highlight on an empty composition update while staying open [cbx-132]".
-26. `cbx-133` **removes the last rendered chip when pressing Backspace in an empty input** (browser)
-    1.x only, no test of the rewrite yet: brain chip input: "removes the last selected chip on Backspace when the search is empty". The brain test drives the part against a stubbed combobox.
+26. `cbx-133` **removes the last rendered chip when pressing Backspace in an empty input** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-keys.spec.ts`: "removes the last rendered chip when pressing Backspace in an empty input [cbx-133]".
+    Proof: fails when Backspace removes the last value instead of the last rendered chip.
 27. `cbx-134` **removes the last chip after tabbing from a chip back to the input** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-chip-keys.spec.ts`: "removes the last chip after tabbing from a chip back to the input [cbx-134]".
 28. `cbx-135` **focuses the last chip with ArrowLeft after tabbing from a chip back to the input** (browser; covered)
@@ -1066,9 +1071,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: disabled
 
-1. `cbx-410` **should render disabled state on all interactive components** (browser; gap)
-2. `cbx-411` **should not open popup when disabled** (browser; gap)
-3. `cbx-412` **should prevent keyboard interactions when disabled** (browser; gap)
+1. `cbx-410` **should render disabled state on all interactive components** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "should render disabled state on all interactive components [cbx-410]".
+   Proof: fails when the trigger's `[attr.disabled]` binding and its disabled click guard are removed.
+2. `cbx-411` **should not open popup when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "should not open popup when disabled [cbx-411]".
+   Proof: fails when the input's and the trigger's disabled bindings and guards and the model's input-press disabled guard are removed.
+3. `cbx-412` **should prevent keyboard interactions when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "should prevent keyboard interactions when disabled [cbx-412]".
+   Proof: fails when the input's `[disabled]` binding and the model's disabled edit guard are removed.
 4. `cbx-413` **should set disabled attribute on hidden input** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should set disabled attribute on hidden input [cbx-413]".
 5. `cbx-853` **enables the input and trigger before a parent $name runs** (react-only: the order of React effects in a parent)
@@ -1119,15 +1130,21 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### initial input value derivation
 
-1. `cbx-430` **derives input from defaultValue on first mount when unspecified** (browser; gap)
-   Ours shows the label of the initial `value` in the input.
-2. `cbx-431` **derives input from defaultValue on first mount with items prop** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-3. `cbx-432` **derives input from controlled value on first mount when unspecified** (browser; gap)
-4. `cbx-433` **defaultInputValue overrides derivation when provided** (browser; missing feature)
-   No separate default for the query: `search` is one `model()`.
-5. `cbx-434` **inputValue overrides derivation when provided** (browser; gap)
-   Ours takes the query from `search`.
+1. `cbx-430` **derives input from defaultValue on first mount when unspecified** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "derives input from defaultValue on first mount when unspecified [cbx-430]".
+   Proof: fails when a registered input that mirrors the label keeps its empty value.
+2. `cbx-431` **derives input from defaultValue on first mount with items prop** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "derives input from defaultValue on first mount with items prop [cbx-431]".
+   Proof: fails when the store's `itemToStringLabel` stringifies the item instead of reading its label.
+3. `cbx-432` **derives input from controlled value on first mount when unspecified** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "derives input from controlled value on first mount when unspecified [cbx-432]".
+   Proof: fails when a registered input that mirrors the label keeps its empty value.
+4. `cbx-433` **defaultInputValue overrides derivation when provided** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "defaultInputValue overrides derivation when provided [cbx-433]".
+   Proof: fails when the root ignores `inputValue` and `defaultInputValue` on init.
+5. `cbx-434` **inputValue overrides derivation when provided** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "inputValue overrides derivation when provided [cbx-434]".
+   Proof: fails when the root ignores `inputValue` and `defaultInputValue` on init.
 6. `cbx-435` **multiple mode initial input remains empty** (browser; gap)
 7. `cbx-436` **does not set input value for input-inside-popup pattern** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-placement.spec.ts`: "does not set input value for input-inside-popup pattern [cbx-436]".
