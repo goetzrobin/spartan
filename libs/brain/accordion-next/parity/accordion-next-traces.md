@@ -3,7 +3,7 @@
 The inventory of `accordion-next`, the rewrite of the accordion on the explicit-state architecture
 (`libs/brain/accordion-next`, `libs/helm/accordion-next`). It is scored against:
 
-- Base UI `packages/react/src/accordion`, commit c89b313. Ids `acc-<n>`.
+- Base UI `packages/react/src/accordion`, commit 37df60d (v1.10.0). Ids `acc-<n>`.
 - ng-primitives `packages/ng-primitives/accordion`, commit 9c4c57d. Ids `ngacc-<n>`.
 - Our own Angular traces. Ids `ng-acc-<n>`.
 - 1.x tests of the accordion, commit 1018df53. Ids `old-acc-<n>`, in the last part.
@@ -32,7 +32,7 @@ not do what an upstream library or 1.x does, each with the reason.
 1. **No arrow keys unless asked for** (`old-acc-20`, `old-acc-21`, `ng-acc-5`, `ng-acc-6`, `ng-acc-18` to
    `ng-acc-30`). 1.x moved focus between the triggers with the arrow keys, Home, End, PageUp and PageDown.
    Base UI did too, and removed it at mui/base-ui#4965 ("Align keyboard navigation with APG"), after the APG
-   dropped roving focus from the accordion pattern: at commit c89b313 its `loopFocus` prop is deprecated and "no
+   dropped roving focus from the accordion pattern: at commit 37df60d (v1.10.0) its `loopFocus` prop is deprecated and "no
    longer affects keyboard focus behavior", its trigger has no key handler, and its tests for it are gone.
    ng-primitives has none either. Base UI wins, so by default these keys do nothing here and every trigger is a
    tab stop. Who it affects: a keyboard user of a 1.x accordion who used the arrow keys now uses Tab. It is the
