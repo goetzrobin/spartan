@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
 	BrnPopover,
+	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnTriggerPress,
 	toBrnTriggerId,
@@ -50,6 +51,7 @@ export class BrnComboboxClear implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	protected readonly _shown = computed(() => this._store.filled() || this._store.inputValue() !== '');
 	private readonly _popover = inject(BrnPopover);
+	private readonly _cellId = inject(BrnPopoverIds).next('combobox-clear');
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 		disabled: () => this._disabled(),
@@ -59,7 +61,7 @@ export class BrnComboboxClear implements OnInit, OnDestroy {
 	});
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this._cellId));
 	}
 
 	ngOnDestroy(): void {
