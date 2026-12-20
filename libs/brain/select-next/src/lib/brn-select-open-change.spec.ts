@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnSelect, BrnSelectImports } from '../index';
@@ -56,7 +57,7 @@ function popupShown(): boolean {
 }
 
 function select(fixture: Fixture): BrnSelect {
-	return fixture.debugElement.children[0].injector.get(BrnSelect);
+	return fixture.debugElement.query(By.directive(BrnSelect)).injector.get(BrnSelect);
 }
 
 function expectPopupClosed(): void {
