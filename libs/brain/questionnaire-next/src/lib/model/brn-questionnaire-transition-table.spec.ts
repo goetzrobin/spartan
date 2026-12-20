@@ -6,9 +6,10 @@ const table: Record<Row, Record<Column, string>> = {
 	mounting: {
 		rendered: 'ready | active none | focus none |  | accepted | []',
 		'inputs-changed': 'mounting | active b | focus b:item |  | accepted | []',
-		'inputs-changed/unset': 'same | ignored | []',
+		'inputs-changed/unset': 'mounting | active none | focus none |  | accepted | []',
 		'item-added':
-			'mounting | active c | focus none | c[] | accepted | [{"type":"report-item","name":"c"},{"type":"focus-item","item":"item-c"},{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+			'mounting | active none | focus none | c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-placed': 'same | ignored | []',
 		'item-removed': 'same | ignored | []',
 		'item-facts-changed': 'same | ignored | []',
 		'item-focus-left': 'same | ignored | []',
@@ -41,6 +42,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed/unset': 'same | ignored | []',
 		'item-added':
 			'ready | active a | focus none | a[] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-placed': 'ready | active a | focus none | b[] a[] | accepted | []',
 		'item-removed': 'ready | active a | focus none | a[] | accepted | []',
 		'item-facts-changed':
 			'ready | active a | focus none | a[] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
@@ -49,7 +51,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'answer-added':
 			'ready | active a | focus none | a[a-green] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue","a-green"]}]',
 		'answer-removed': 'ready | active a | focus none | a[] b[] | accepted | []',
-		'control-attached': 'same | ignored | []',
+		'control-attached':
+			'ready | active a | focus none | a[] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
 		'control-detached':
 			'ready | active a | focus none | a[] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
 		'answer-facts-changed':
@@ -87,6 +90,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed/unset': 'same | ignored | []',
 		'item-added':
 			'ready | active a | focus none | a[a-red] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-placed': 'ready | active a | focus none | b[] a[a-red] | accepted | []',
 		'item-removed': 'ready | active a | focus none | a[a-red] | accepted | []',
 		'item-facts-changed':
 			'ready | active a | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
@@ -96,7 +100,8 @@ const table: Record<Row, Record<Column, string>> = {
 			'ready | active a | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue","a-green"]}]',
 		'answer-removed':
 			'ready | active a | focus none | a[] b[] | accepted | [{"type":"emit-status","item":"item-a","status":"unanswered"}]',
-		'control-attached': 'same | ignored | []',
+		'control-attached':
+			'ready | active a | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
 		'control-detached':
 			'ready | active a | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-status","item":"item-a","status":"unanswered"}]',
 		'answer-facts-changed':
@@ -137,6 +142,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed/unset': 'same | ignored | []',
 		'item-added':
 			'ready | active b | focus none | a[a-red] b[] c[] | accepted | [{"type":"emit-status","item":"item-c","status":"unanswered"}]',
+		'item-placed': 'ready | active b | focus none | b[] a[a-red] | accepted | []',
 		'item-removed':
 			'ready | active a | focus none | a[a-red] | accepted | [{"type":"report-item","name":"a"},{"type":"focus-item","item":"item-a"}]',
 		'item-facts-changed':
@@ -147,7 +153,8 @@ const table: Record<Row, Record<Column, string>> = {
 			'ready | active b | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue","a-green"]}]',
 		'answer-removed':
 			'ready | active b | focus none | a[] b[] | accepted | [{"type":"emit-status","item":"item-a","status":"unanswered"}]',
-		'control-attached': 'same | ignored | []',
+		'control-attached':
+			'ready | active b | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]}]',
 		'control-detached':
 			'ready | active b | focus none | a[a-red] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-status","item":"item-a","status":"unanswered"}]',
 		'answer-facts-changed':
@@ -184,6 +191,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'inputs-changed': 'same | ignored | []',
 		'inputs-changed/unset': 'same | ignored | []',
 		'item-added': 'same | ignored | []',
+		'item-placed': 'same | ignored | []',
 		'item-removed': 'same | ignored | []',
 		'item-facts-changed': 'same | ignored | []',
 		'item-focus-left': 'same | ignored | []',

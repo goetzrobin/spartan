@@ -14,7 +14,14 @@ type Data<I, A, C, T> = BrnQuestionnaireData<I, A, C, T>;
 type ItemEntry<I, A, C, T> = BrnQuestionnaireItemEntry<I, A, C, T>;
 type AnswerEntry<I, A> = BrnQuestionnaireAnswerEntry<I, A>;
 
-const EMPTY: Data<never, never, never, never> = { active: null, focus: null, items: [], answers: [], warned: [] };
+const EMPTY: Data<never, never, never, never> = {
+	started: false,
+	active: null,
+	focus: null,
+	items: [],
+	answers: [],
+	warned: [],
+};
 
 export function brnQuestionnaireData<I, A, C, T>(state: BrnQuestionnaireState<I, A, C, T>): Data<I, A, C, T> {
 	switch (state.kind) {
@@ -93,7 +100,9 @@ export function brnQuestionnaireItemAnswers<I, A, C, T>(
 	entry: ItemEntry<I, A, C, T>,
 ): readonly AnswerEntry<I, A>[] {
 	if (brnQuestionnaireItemDisabled(entry)) return [];
-	return data.answers.filter((answer) => answer.item === entry.item && answer.control && !answer.facts.ownDisabled);
+	return data.answers.filter(
+		(answer) => answer.item === entry.item && answer.control !== null && !answer.facts.ownDisabled,
+	);
 }
 
 export function brnQuestionnaireStatus<I, A, C, T>(

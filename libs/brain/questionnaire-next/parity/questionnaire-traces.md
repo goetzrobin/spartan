@@ -18,7 +18,9 @@ Layers: a **browser** trace needs a test of the directives in Chromium; a **serv
 a **model** trace needs a test under `src/lib/model/`. The `it.each` cases of upstream are one trace per case, with the
 case value in the title. The hydration cases render on the server and hydrate in the browser, so they are browser
 traces. React's Strict Mode, render callbacks and `act` have no Angular counterpart; the traces that use them keep the
-behaviour they assert (registration, the data attributes, the rendered element) and port that.
+behaviour they assert (registration, the data attributes, the rendered element) and port that. `old-qst-33` tests
+a helper that reads a DOM element, so it is a browser trace. A `gap` note with a reason marks an upstream case where
+1.x behaves differently; 1.x behaviour is kept until the owner decides.
 
 ## shadcn questionnaire tests
 
@@ -62,11 +64,11 @@ behaviour they assert (registration, the data attributes, the rendered element) 
     packages/react/src/questionnaire/questionnaire.test.tsx:346 (describe "Questionnaire").
 19. `qst-19` **returns to and blocks an externally invalid item** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:416 (describe "Questionnaire").
-20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser)
+20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; gap; 1.x emits statusChange once on registration, upstream does not: kept 1.x, owner question)
     packages/react/src/questionnaire/questionnaire.test.tsx:510 (describe "Questionnaire").
-21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser)
+21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; gap; 1.x reports itemChange and focuses the first item on initial render, upstream does neither: kept 1.x, owner question)
     packages/react/src/questionnaire/questionnaire.test.tsx:543 (describe "Questionnaire").
-22. `qst-22` **reports item names without navigation details** (browser)
+22. `qst-22` **reports item names without navigation details** (browser; gap; upstream drops the fieldset name attribute, 1.x keeps it (old-qst-27 asserts it): 1.x wins)
     packages/react/src/questionnaire/questionnaire.test.tsx:565 (describe "Questionnaire").
 23. `qst-23` **supports controlled active-item navigation** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:580 (describe "Questionnaire").
@@ -92,7 +94,7 @@ behaviour they assert (registration, the data attributes, the rendered element) 
     packages/react/src/questionnaire/questionnaire.test.tsx:970 (describe "Questionnaire").
 34. `qst-34` **submits after skipping the final optional item** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1014 (describe "Questionnaire").
-35. `qst-35` **validates unanswered items on native form submission** (browser)
+35. `qst-35` **validates unanswered items on native form submission** (browser; gap; an Angular (submit) listener on the form runs even when the questionnaire prevents the submit, so onSubmit-not-called has no direct port)
     packages/react/src/questionnaire/questionnaire.test.tsx:1048 (describe "Questionnaire").
 36. `qst-36` **keeps validation active until an attempted item remains valid** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1072 (describe "Questionnaire").
@@ -289,5 +291,5 @@ behaviour they assert (registration, the data attributes, the rendered element) 
     brn-questionnaire.spec.ts:831 (describe "brn-questionnaire.utils").
 32. `old-qst-32` **detects filled input values** (model)
     brn-questionnaire.spec.ts:837 (describe "brn-questionnaire.utils").
-33. `old-qst-33` **treats text controls as text-entry targets** (model)
+33. `old-qst-33` **treats text controls as text-entry targets** (browser)
     brn-questionnaire.spec.ts:844 (describe "brn-questionnaire.utils").

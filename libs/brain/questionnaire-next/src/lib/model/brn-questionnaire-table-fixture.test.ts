@@ -44,7 +44,7 @@ function choice(itemName: string, value: string): AnswerEntry {
 		facts: { kind: 'choice', value, ownDisabled: false, defaultChecked: false, controlled: null },
 		text: '',
 		nativeValid: true,
-		control: true,
+		control: `${itemName}-${value}`,
 	};
 }
 
@@ -54,10 +54,11 @@ const typed: AnswerEntry = {
 	facts: { kind: 'input', ownDisabled: false, navigable: true, defaultValue: null, controlled: null },
 	text: '',
 	nativeValid: true,
-	control: true,
+	control: 'b-other',
 };
 
 const data: BrnQuestionnaireData<string, string, string, string> = {
+	started: true,
 	active: 'a',
 	focus: null,
 	items: [item('a', true), item('b', false)],
@@ -71,7 +72,7 @@ const answered = {
 };
 
 export const starts = {
-	mounting: { kind: 'mounting', ...data, active: null, items: [], answers: [] },
+	mounting: { kind: 'mounting', ...data, started: false, active: null, items: [], answers: [] },
 	ready: { kind: 'ready', ...data },
 	'ready/answered': { kind: 'ready', ...answered },
 	'ready/last': { kind: 'ready', ...answered, active: 'b' },
@@ -91,6 +92,7 @@ export const columns = {
 		index: 2,
 		facts: { name: 'c', required: false, disabled: false, multiple: false, externallyInvalid: false },
 	},
+	'item-placed': { type: 'item-placed', item: 'item-b', index: 0 },
 	'item-removed': { type: 'item-removed', item: 'item-b' },
 	'item-facts-changed': {
 		type: 'item-facts-changed',
@@ -107,7 +109,7 @@ export const columns = {
 		text: '',
 	},
 	'answer-removed': { type: 'answer-removed', answer: 'a-red' },
-	'control-attached': { type: 'control-attached', answer: 'a-red' },
+	'control-attached': { type: 'control-attached', answer: 'a-red', control: 'a-red-input' },
 	'control-detached': { type: 'control-detached', answer: 'a-red' },
 	'answer-facts-changed': {
 		type: 'answer-facts-changed',

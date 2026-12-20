@@ -1,7 +1,6 @@
 import {
 	brnDraftCommand,
 	brnDraftData,
-	brnDraftEmitValue,
 	brnDraftEntry,
 	brnDraftInteract,
 	brnDraftPatchAnswer,
@@ -48,6 +47,13 @@ export function brnItemAdded<I, A, C, T>(
 		touch: null,
 		reported: null,
 	} as const;
+	return brnDraftData(draft, { ...draft.data, items: insertAt(others, index, entry) });
+}
+
+export function brnItemPlaced<I, A, C, T>(draft: Draft<I, A, C, T>, item: I, index: number): Draft<I, A, C, T> {
+	const entry = brnDraftEntry(draft, item);
+	if (entry === null || draft.data.items.indexOf(entry) === index) return draft;
+	const others = draft.data.items.filter((candidate) => candidate !== entry);
 	return brnDraftData(draft, { ...draft.data, items: insertAt(others, index, entry) });
 }
 
@@ -106,7 +112,7 @@ function brnApplyValue<I, A, C, T>(draft: Draft<I, A, C, T>, item: I, value: Brn
 	const entry = brnDraftEntry(draft, item);
 	if (entry === null) return draft;
 	const answers = draft.data.answers.filter(
-		(answer) => answer.item === item && answer.control && !answer.facts.ownDisabled && !entry.formDisabled,
+		(answer) => answer.item === item && answer.control !== null && !answer.facts.ownDisabled && !entry.formDisabled,
 	);
 	const scalar = typeof value === 'string' ? value : (value[0] ?? '');
 	const choiceMatch = answers.some((answer) => answer.facts.kind === 'choice' && answer.facts.value === scalar);
@@ -154,7 +160,7 @@ export function brnAnswerAdded<I, A, C, T>(
 		facts: event.facts,
 		text: event.text,
 		nativeValid: true,
-		control: event.facts.kind === 'input',
+		control: event.facts.kind === 'input' ? event.answer : null,
 	};
 	const siblings = draft.data.answers.filter((answer) => answer.item === event.item);
 	const before = siblings[event.index];
@@ -173,7 +179,7 @@ export function brnAnswerAdded<I, A, C, T>(
 	return brnApplyWritten(brnControlled(withDefault, entry), event.item);
 }
 
-function brnControlled<I, A, C, T>(
+export function brnControlled<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	entry: BrnQuestionnaireAnswerEntry<I, A>,
 ): Draft<I, A, C, T> {
@@ -210,7 +216,7 @@ export function brnAnswerRemoved<I, A, C, T>(draft: Draft<I, A, C, T>, answer: A
 export function brnControlChanged<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	answer: A,
-	control: boolean,
+	control: A | null,
 ): Draft<I, A, C, T> {
 	const entry = draft.data.answers.find((candidate) => candidate.answer === answer);
 	if (entry === undefined || entry.control === control) return draft;
@@ -263,36 +269,4 @@ export function brnInputTyped<I, A, C, T>(
 	const typed = brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, text, nativeValid }));
 	if (entry.facts.controlled !== null) return typed;
 	return brnDraftInteract(typed, entry.item, answer, text.trim().length > 0);
-}
-
-export function brnResetItem<I, A, C, T>(draft: Draft<I, A, C, T>, item: I): Draft<I, A, C, T> {
-	const entry = brnDraftEntry(draft, item);
-	if (entry === null) return draft;
-	const cleared = brnDraftPatchItem(draft, item, (current) => ({
-		...current,
-		written: { kind: 'none' },
-		attempted: false,
-		skipped: false,
-		selected: current.facts.multiple ? current.defaults : current.defaults.slice(0, 1),
-	}));
-	const inputs = cleared.data.answers.filter((answer) => answer.item === item);
-	const restored = inputs.reduce((next, answer) => {
-		if (answer.facts.kind === 'choice') return brnControlled(next, answer);
-		const text = answer.facts.controlled ?? answer.facts.defaultValue ?? '';
-		const typed = brnDraftPatchAnswer(next, answer.answer, (current) => ({ ...current, text, nativeValid: true }));
-		return answer.facts.controlled === null ? typed : brnControlled(typed, answer);
-	}, cleared);
-	return brnDraftEmitValue(brnDraftSyncChoices(restored, item), item);
-}
-
-export function brnSkipItem<I, A, C, T>(draft: Draft<I, A, C, T>, item: I): Draft<I, A, C, T> {
-	const entry = brnDraftEntry(draft, item);
-	if (entry === null || entry.facts.required) return draft;
-	const skipped = brnDraftPatchItem(draft, item, (current) => ({
-		...current,
-		written: { kind: 'none' },
-		selected: [],
-		skipped: true,
-	}));
-	return brnDraftEmitValue(brnDraftSyncChoices(skipped, item), item);
 }

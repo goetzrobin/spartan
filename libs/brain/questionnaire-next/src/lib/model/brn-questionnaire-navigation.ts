@@ -6,12 +6,12 @@ import {
 	brnDraftPatchItem,
 	type BrnQuestionnaireDraft,
 } from './brn-questionnaire-draft';
+import { brnResetItem, brnSkipItem } from './brn-questionnaire-item-steps';
 import type {
 	BrnQuestionnaireContext,
 	BrnQuestionnaireFocusTarget,
 	BrnQuestionnaireItemEntry,
 } from './brn-questionnaire-model';
-import { brnResetItem, brnSkipItem } from './brn-questionnaire-registration';
 import {
 	brnQuestionnaireActiveEntry,
 	brnQuestionnaireAnswerFilled,

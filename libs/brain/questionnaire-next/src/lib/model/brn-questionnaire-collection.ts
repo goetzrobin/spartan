@@ -36,7 +36,7 @@ export function brnQuestionnaireRenderedChoices<Item, Answer>(
 	item: Item,
 ): readonly BrnQuestionnaireRenderedChoice[] {
 	return answers.flatMap((entry) =>
-		entry.item === item && entry.control && entry.facts.kind === 'choice'
+		entry.item === item && entry.control !== null && entry.facts.kind === 'choice'
 			? [{ value: entry.facts.value, disabled: entry.facts.ownDisabled }]
 			: [],
 	);

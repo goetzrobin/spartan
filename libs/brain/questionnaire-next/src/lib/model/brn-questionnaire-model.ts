@@ -5,6 +5,19 @@ export type BrnQuestionnaireShortcutMode = 'letters' | 'numbers';
 export type BrnQuestionnaireFocusTarget = 'item' | 'invalid';
 export type BrnQuestionnaireStep = Extract<BrnSequenceMove, 'next' | 'previous'>;
 export type BrnQuestionnaireValue = string | readonly string[];
+export type BrnQuestionnaireInputType =
+	| 'date'
+	| 'datetime-local'
+	| 'email'
+	| 'month'
+	| 'number'
+	| 'password'
+	| 'search'
+	| 'tel'
+	| 'text'
+	| 'time'
+	| 'url'
+	| 'week';
 
 export interface BrnQuestionnaireChoiceDefinition {
 	readonly disabled?: boolean;
@@ -72,7 +85,7 @@ export interface BrnQuestionnaireAnswerEntry<Item, Answer> {
 	readonly facts: BrnQuestionnaireAnswerFacts;
 	readonly text: string;
 	readonly nativeValid: boolean;
-	readonly control: boolean;
+	readonly control: Answer | null;
 }
 
 export interface BrnQuestionnairePendingFocus {
@@ -81,6 +94,7 @@ export interface BrnQuestionnairePendingFocus {
 }
 
 export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
+	readonly started: boolean;
 	readonly active: string | null;
 	readonly focus: BrnQuestionnairePendingFocus | null;
 	readonly items: readonly BrnQuestionnaireItemEntry<Item, Answer, Change, Touch>[];
@@ -107,6 +121,7 @@ export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 			readonly index: number;
 			readonly facts: BrnQuestionnaireItemFacts;
 	  }
+	| { readonly type: 'item-placed'; readonly item: Item; readonly index: number }
 	| { readonly type: 'item-removed'; readonly item: Item }
 	| { readonly type: 'item-facts-changed'; readonly item: Item; readonly facts: BrnQuestionnaireItemFacts }
 	| { readonly type: 'item-focus-left'; readonly item: Item }
@@ -119,7 +134,7 @@ export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 			readonly text: string;
 	  }
 	| { readonly type: 'answer-removed'; readonly answer: Answer }
-	| { readonly type: 'control-attached'; readonly answer: Answer }
+	| { readonly type: 'control-attached'; readonly answer: Answer; readonly control: Answer }
 	| { readonly type: 'control-detached'; readonly answer: Answer }
 	| { readonly type: 'answer-facts-changed'; readonly answer: Answer; readonly facts: BrnQuestionnaireAnswerFacts }
 	| { readonly type: 'choice-toggled'; readonly answer: Answer; readonly checked: boolean }
@@ -188,5 +203,5 @@ export interface BrnQuestionnaireUpdate<Item, Answer, Change, Touch> {
 export function brnInitialQuestionnaireState<Item, Answer, Change, Touch>(
 	active: string | null,
 ): BrnQuestionnaireState<Item, Answer, Change, Touch> {
-	return { kind: 'mounting', active, focus: null, items: [], answers: [], warned: [] };
+	return { kind: 'mounting', started: false, active, focus: null, items: [], answers: [], warned: [] };
 }
