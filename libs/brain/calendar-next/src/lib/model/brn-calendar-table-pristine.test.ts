@@ -259,6 +259,7 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
 	'day-focus-missed/month-elsewhere': 'pristine | ignored | []',
 	'day-focus-missed/focus-elsewhere': 'pristine | ignored | []',
 	'day-focus-missed/from-closed': 'pristine | ignored | []',
+	'day-focus-missed/disabled': 'pristine | ignored | []',
 	'month-input/disabled': 'pristine | ignored | []',
 	'month-input/every-day-closed': 'pristine | ignored | []',
 	'month-input/elsewhere-every-day-closed': 'pristine | ignored | []',
