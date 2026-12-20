@@ -3,6 +3,7 @@ import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from 
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
 declare const brand: unique symbol;
@@ -149,29 +150,14 @@ export type BrnPopoverMode =
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
 	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'following'; endReason: BrnHoverEndReason }
-	| {
+	| ({
 			kind: 'hovering';
 			phase: 'leaving';
 			returnsTo: 'pinned-by-program';
 			endReason: BrnHoverEndReason;
-			exit: BrnExitTracking;
-			source: BrnInputSource | null;
-	  }
-	| {
-			kind: 'hovering';
-			phase: 'leaving';
-			returnsTo: BrnPressPinReturn;
-			endReason: 'sibling-open';
-			exit: BrnExitTracking;
-			source: BrnInputSource | null;
-	  }
-	| {
-			kind: 'pinned';
-			since: BrnPinnedSince;
-			pendingOpen: BrnPendingOpen | null;
-			exit: BrnExitTracking;
-			source: BrnInputSource | null;
-	  };
+	  } & BrnPinMemory)
+	| ({ kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' } & BrnPinMemory)
+	| ({ kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null } & BrnPinMemory);
 
 export type BrnPopoverState =
 	| {

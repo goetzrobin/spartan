@@ -27747,7 +27747,10 @@ function lockLabel(command: BrnPopoverCommand): string {
 
 function pinLeaveOutcome(row: PinLeaveRow, column: PinLeaveColumn): readonly string[] {
 	const opened: BrnPopoverStep = { state: after(modal, ...pinOpens[row]).state, commands: [], request: null };
-	const step = pinLeaveSteps[column].reduce((last, event) => nextBrnPopoverState(last.state, event, modal), opened);
+	const step = pinLeaveSteps[column].reduce<BrnPopoverStep>(
+		(last, event) => nextBrnPopoverState(last.state, event, modal),
+		opened,
+	);
 	return [pinMemoryOf(step.state), ...step.commands.map(lockLabel)];
 }
 
