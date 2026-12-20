@@ -197,12 +197,10 @@ export class BrnFocusMover {
 	private _focusedBeforeOpen(): HTMLElement | null {
 		const before = this._returnTarget();
 		switch (untracked(this._returnTo.state).seen) {
-			case 'nothing': {
-				return null;
-			}
 			case 'at-press': {
 				return before;
 			}
+			case 'nothing':
 			case 'at-open': {
 				return before === this._host.document.body ? null : before;
 			}

@@ -43,8 +43,12 @@ export class BrnPopoverCloseWatch {
 		this._program.send({ type: 'request-answered', kept });
 	};
 
+	private readonly _closed = () => {
+		this._program.send({ type: 'watcher-closed' });
+	};
+
 	public entered(): void {
-		if (this._host.behavior.closeWatcher()) this._program.send({ type: 'entered' });
+		this._program.send({ type: 'entered', wanted: this._host.behavior.closeWatcher() });
 	}
 
 	public left(): void {
@@ -66,12 +70,18 @@ export class BrnPopoverCloseWatch {
 				}
 				const watcher = new CloseWatcher();
 				watcher.addEventListener('cancel', this._cancel);
+				watcher.addEventListener('close', this._closed);
 				this._program.send({ type: 'armed', watcher });
 				return;
 			}
 			case 'destroy-watcher': {
 				command.watcher.removeEventListener('cancel', this._cancel);
+				command.watcher.removeEventListener('close', this._closed);
 				command.watcher.destroy();
+				return;
+			}
+			case 'request-close': {
+				this._host.emit({ type: 'close-requested', cancelable: false }, null);
 				return;
 			}
 		}

@@ -26,6 +26,12 @@ class CloseWatcherStub {
 		this.active = false;
 	}
 
+	public closeWithoutCancel(): void {
+		if (!this.active) return;
+		this.destroy();
+		this._events.dispatchEvent(new Event('close'));
+	}
+
 	public requestClose(cancelable: boolean): void {
 		if (!this.active) return;
 		const cancel = new Event('cancel', { cancelable });
@@ -162,6 +168,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		expect(host.changes).toHaveLength(2);
 		expect(popup()).toBeNull();
 		expect(watcher.active).toBe(false);
+	});
+
+	it('closes on a close request that skips the cancel event, as one without user activation does', async () => {
+		await openWith(true, (host) => host.cancels.set(true));
+		current().closeWithoutCancel();
+		await settle(fixture);
+		expect(host.changes.map(({ open, reason }) => ({ open, reason }))).toEqual([
+			{ open: false, reason: 'close-watcher' },
+		]);
+		expect(popup()).toBeNull();
 	});
 
 	it('closes on a close request that cannot be prevented even if the change is canceled', async () => {

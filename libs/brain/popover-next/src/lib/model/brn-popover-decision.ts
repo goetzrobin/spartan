@@ -22,7 +22,7 @@ export type BrnPopoverDecision =
 	| {
 			readonly kind: 'refused';
 			readonly requested: BrnPopoverChange;
-			readonly refusal: BrnPopoverRefusal;
+			readonly refusal: BrnRefusableRefusal;
 			readonly propagation: BrnPropagation;
 	  };
 
@@ -47,17 +47,15 @@ function brnAnsweredState(state: BrnPopoverState, exit: BrnCloseExit): BrnPopove
 	}
 }
 
-function brnAnswerHeeded(refusal: BrnPopoverRefusal, answer: BrnRequestAnswer): BrnRequestAnswer {
-	if (refusal.kind !== 'not-cancelable' || answer.kind === 'allowed') return answer;
-	return { kind: 'allowed', exit: 'unmount', propagation: answer.propagation };
-}
+export type BrnRefusableRefusal = Exclude<BrnPopoverRefusal, { kind: 'not-cancelable' }>;
 
 export function brnPopoverDecision(
 	step: BrnPopoverStep,
 	answer: (request: BrnPopoverChange) => BrnRequestAnswer,
 ): BrnPopoverDecision {
 	if (step.request === null) return { kind: 'no-request', state: step.state, commands: step.commands };
-	const answered = brnAnswerHeeded(step.refused, answer(step.request));
+	const answered = answer(step.request);
+	const refusal = step.refused;
 	switch (answered.kind) {
 		case 'allowed': {
 			const state = brnAnsweredState(step.state, answered.exit);
@@ -70,12 +68,16 @@ export function brnPopoverDecision(
 			};
 		}
 		case 'refused': {
-			return {
-				kind: 'refused',
-				requested: step.request,
-				refusal: step.refused,
-				propagation: answered.propagation,
-			};
+			if (refusal.kind === 'not-cancelable') {
+				return {
+					kind: 'granted',
+					change: step.request,
+					state: step.state,
+					commands: step.commands,
+					propagation: answered.propagation,
+				};
+			}
+			return { kind: 'refused', requested: step.request, refusal, propagation: answered.propagation };
 		}
 	}
 }
@@ -177,10 +179,9 @@ export function brnTakeDecision(decision: BrnPopoverDecision, steps: BrnDecision
 	}
 }
 
-function brnTakeRefusal(refusal: BrnPopoverRefusal, steps: BrnDecisionSteps): void {
+function brnTakeRefusal(refusal: BrnRefusableRefusal, steps: BrnDecisionSteps): void {
 	switch (refusal.kind) {
-		case 'unchanged':
-		case 'not-cancelable': {
+		case 'unchanged': {
 			steps.keep();
 			return;
 		}

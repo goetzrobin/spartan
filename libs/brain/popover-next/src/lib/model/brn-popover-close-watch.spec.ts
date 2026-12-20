@@ -7,7 +7,7 @@ import {
 } from './brn-popover-close-watch';
 
 type Row = BrnCloseWatchState<string>['kind'];
-type Column = BrnCloseWatchEvent<string>['type'] | 'request-answered/let-go';
+type Column = BrnCloseWatchEvent<string>['type'] | 'entered/unwanted' | 'request-answered/let-go';
 
 const starts: { readonly [Key in Row]: BrnCloseWatchState<string> } = {
 	idle: BRN_CLOSE_WATCH_IDLE,
@@ -17,7 +17,9 @@ const starts: { readonly [Key in Row]: BrnCloseWatchState<string> } = {
 };
 
 const sent: { readonly [Key in Column]: BrnCloseWatchEvent<string> } = {
-	entered: { type: 'entered' },
+	entered: { type: 'entered', wanted: true },
+	'entered/unwanted': { type: 'entered', wanted: false },
+	'watcher-closed': { type: 'watcher-closed' },
 	armed: { type: 'armed', watcher: 'w2' },
 	unavailable: { type: 'unavailable' },
 	'request-answered': { type: 'request-answered', kept: true },
@@ -27,6 +29,8 @@ const sent: { readonly [Key in Column]: BrnCloseWatchEvent<string> } = {
 
 const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] } } = {
 	idle: {
+		'entered/unwanted': ['idle'],
+		'watcher-closed': ['idle'],
 		entered: ['arming', 'create-watcher'],
 		armed: ['idle', 'destroy-watcher w2'],
 		unavailable: ['idle'],
@@ -35,6 +39,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] 
 		left: ['idle'],
 	},
 	arming: {
+		'entered/unwanted': ['arming'],
+		'watcher-closed': ['arming'],
 		entered: ['arming'],
 		armed: ['armed'],
 		unavailable: ['idle'],
@@ -43,6 +49,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] 
 		left: ['idle'],
 	},
 	armed: {
+		'entered/unwanted': ['armed'],
+		'watcher-closed': ['spent', 'request-close'],
 		entered: ['armed'],
 		armed: ['armed', 'destroy-watcher w2'],
 		unavailable: ['armed'],
@@ -51,6 +59,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] 
 		left: ['idle', 'destroy-watcher w1'],
 	},
 	spent: {
+		'entered/unwanted': ['spent'],
+		'watcher-closed': ['spent'],
 		entered: ['spent'],
 		armed: ['spent', 'destroy-watcher w2'],
 		unavailable: ['spent'],

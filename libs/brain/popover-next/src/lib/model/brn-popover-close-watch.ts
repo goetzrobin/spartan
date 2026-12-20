@@ -5,16 +5,19 @@ export type BrnCloseWatchState<Watcher> =
 	| { readonly kind: 'spent' };
 
 export type BrnCloseWatchEvent<Watcher> =
-	| { readonly type: 'entered' }
+	| { readonly type: 'entered'; readonly wanted: boolean }
 	| { readonly type: 'armed'; readonly watcher: Watcher }
 	| { readonly type: 'unavailable' }
 	| { readonly type: 'request-answered'; readonly kept: boolean }
+	| { readonly type: 'watcher-closed' }
 	| { readonly type: 'left' };
 
 export type BrnCloseWatchOutsideEvent = never;
 
 export type BrnCloseWatchCommand<Watcher> =
-	{ readonly type: 'create-watcher' } | { readonly type: 'destroy-watcher'; readonly watcher: Watcher };
+	| { readonly type: 'create-watcher' }
+	| { readonly type: 'destroy-watcher'; readonly watcher: Watcher }
+	| { readonly type: 'request-close' };
 
 export interface BrnCloseWatchStep<Watcher> {
 	readonly state: BrnCloseWatchState<Watcher>;
@@ -76,7 +79,12 @@ export function nextBrnCloseWatch<Watcher>(
 ): BrnCloseWatchStep<Watcher> {
 	switch (event.type) {
 		case 'entered': {
-			return state.kind === 'idle' ? step({ kind: 'arming' }, [{ type: 'create-watcher' }]) : step(state);
+			return state.kind === 'idle' && event.wanted
+				? step({ kind: 'arming' }, [{ type: 'create-watcher' }])
+				: step(state);
+		}
+		case 'watcher-closed': {
+			return state.kind === 'armed' ? step({ kind: 'spent' }, [{ type: 'request-close' }]) : step(state);
 		}
 		case 'armed': {
 			return armed(state, event.watcher);
