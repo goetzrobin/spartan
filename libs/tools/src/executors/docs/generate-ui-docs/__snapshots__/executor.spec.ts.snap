@@ -5962,6 +5962,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnSelectItemToString | undefined",
           },
           {
+            "name": "items",
+            "required": false,
+            "type": "BrnComboboxItemsInput",
+          },
+          {
             "name": "value",
             "required": false,
             "type": "Value | undefined",
@@ -6123,6 +6128,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "button[brnComboboxClear]",
       },
+      "BrnComboboxCollection": {
+        "inputs": [
+          {
+            "name": "brnComboboxCollectionOf",
+            "required": false,
+            "type": "readonly Item[] | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxCollection]",
+      },
+      "BrnComboboxCollectionView": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-combobox-collection-view",
+      },
       "BrnComboboxEmpty": {
         "exportAs": "brnComboboxEmpty",
         "inputs": [],
@@ -6139,7 +6162,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnComboboxGroup": {
         "exportAs": "brnComboboxGroup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "items",
+            "required": false,
+            "type": "readonly unknown[] | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnComboboxGroup]",
@@ -6364,6 +6393,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnSelectItemToString | undefined",
           },
           {
+            "name": "items",
+            "required": false,
+            "type": "BrnComboboxItemsInput",
+          },
+          {
             "name": "value",
             "required": false,
             "type": "Value | undefined",
@@ -6552,7 +6586,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmComboboxGroup": {
         "exportAs": "hlmComboboxGroup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "items",
+            "required": false,
+            "type": "readonly unknown[] | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmComboboxGroup],hlm-combobox-group",

@@ -23,6 +23,7 @@ import { classes } from '@spartan-ng/helm/utils';
 				'isItemEqualToValue',
 				'itemToStringLabel',
 				'itemToStringValue',
+				'items',
 			],
 			outputs: ['inputValueChange', 'inputValueChangeDetails', 'itemHighlighted'],
 		},

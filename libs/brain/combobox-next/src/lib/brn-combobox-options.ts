@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import type { BrnHighlightReason } from '@spartan-ng/brain/core';
 import type { BrnSelectItemEquality, BrnSelectItemToString } from '@spartan-ng/brain/select-next';
 import type { BrnComboboxMatching } from './brn-combobox-matching';
+import type { BrnComboboxItems } from './model/brn-combobox-items';
 import type { BrnComboboxAutoHighlight, BrnComboboxChangeReason } from './model/brn-combobox-model';
 
 export interface BrnComboboxInputValueChangeDetails {
@@ -26,6 +27,7 @@ export interface BrnComboboxOptions {
 	itemToStringValue(): BrnSelectItemToString | undefined;
 	autoComplete(): string | undefined;
 	chips(): readonly HTMLElement[];
+	items(): BrnComboboxItems<unknown, unknown> | null;
 	trigger(): HTMLElement | null;
 	renameTriggers(): void;
 	inputValueProposed(details: BrnComboboxInputValueChangeDetails): void;

@@ -19,6 +19,7 @@ import { BrnComboboxGroup } from './brn-combobox-group';
 import { BRN_COMBOBOX_OPTIONS } from './brn-combobox-options';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
+import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
 
 function pointerTypeOf(event: PointerEvent): BrnPointerType {
 	if (event.pointerType === 'touch') return 'touch';
@@ -88,6 +89,11 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	}
 
 	public label(): string {
+		const equal = this._options.isItemEqualToValue() ?? Object.is;
+		return brnComboboxCollectionLabel(this._options.items(), this.itemValue(), equal, () => this._ownLabel());
+	}
+
+	private _ownLabel(): string {
 		const itemToStringLabel = this._options.itemToStringLabel();
 		if (itemToStringLabel !== undefined) return brnSelectStringLabel(this.itemValue(), itemToStringLabel);
 		return (this.labelInput() ?? this.element.textContent).trim();

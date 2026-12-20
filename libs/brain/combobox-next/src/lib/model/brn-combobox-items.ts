@@ -1,0 +1,52 @@
+export interface BrnComboboxItemAccessors<Item, Value> {
+	getValue(item: Item): Value;
+	getLabel(item: Item): string;
+}
+
+export interface BrnComboboxItemsGroup<Item> {
+	readonly items: readonly Item[];
+}
+
+export type BrnComboboxItemsData<Item> = readonly Item[] | readonly BrnComboboxItemsGroup<Item>[];
+
+export interface BrnComboboxItems<Item, Value> {
+	readonly kind: 'brn-combobox-items';
+	readonly data: BrnComboboxItemsData<Item> | undefined;
+	readonly accessors: BrnComboboxItemAccessors<Item, Value> | null;
+}
+
+export function brnComboboxItems<Item, Value>(
+	data: BrnComboboxItemsData<Item> | undefined,
+	accessors: BrnComboboxItemAccessors<Item, Value>,
+): BrnComboboxItems<Item, Value> {
+	return { kind: 'brn-combobox-items', data, accessors };
+}
+
+export function brnComboboxPlainItems(data: readonly unknown[] | undefined): BrnComboboxItems<unknown, unknown> {
+	return { kind: 'brn-combobox-items', data, accessors: null };
+}
+
+export function brnComboboxIsItemsGroup(entry: unknown): entry is BrnComboboxItemsGroup<unknown> {
+	return typeof entry === 'object' && entry !== null && 'items' in entry && Array.isArray(entry.items);
+}
+
+export function brnComboboxLeafItems(items: BrnComboboxItems<unknown, unknown>): readonly unknown[] {
+	const data = items.data ?? [];
+	return data.flatMap((entry) => (brnComboboxIsItemsGroup(entry) ? entry.items : [entry]));
+}
+
+export function brnComboboxCollectionLabel(
+	items: BrnComboboxItems<unknown, unknown> | null,
+	value: unknown,
+	equal: (item: unknown, value: unknown) => boolean,
+	fallback: () => string,
+): string {
+	const accessors = items?.accessors ?? null;
+	if (items === null || accessors === null || value === null || value === undefined) return fallback();
+	for (const leaf of brnComboboxLeafItems(items)) {
+		if (leaf !== null && leaf !== undefined && equal(accessors.getValue(leaf), value)) {
+			return accessors.getLabel(leaf);
+		}
+	}
+	return fallback();
+}
