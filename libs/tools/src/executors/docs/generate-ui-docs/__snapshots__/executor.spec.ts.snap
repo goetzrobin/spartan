@@ -3367,6 +3367,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "fixedWeeks",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "preserveTime",
             "required": false,
             "type": "boolean | undefined",
@@ -3440,6 +3445,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "monthChange",
+            "type": "D",
+          },
+          {
+            "name": "nextClick",
+            "type": "D",
+          },
+          {
+            "name": "prevClick",
             "type": "D",
           },
           {
@@ -3529,6 +3542,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "lang",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "weekdayFormat",
             "required": false,
             "type": "HlmCalendarWeekdayFormat | undefined",
@@ -3590,6 +3608,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "disableNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "fixedWeeks",
             "required": false,
             "type": "boolean | undefined",
           },
@@ -3667,6 +3690,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "monthChange",
+            "type": "D",
+          },
+          {
+            "name": "nextClick",
+            "type": "D",
+          },
+          {
+            "name": "prevClick",
             "type": "D",
           },
           {
