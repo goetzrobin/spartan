@@ -35,6 +35,7 @@ type Row =
 	| `open/hovering/crossing/${BrnHoverPatience}/${BrnCrossingAim}`
 	| `open/hovering/interacted/${BrnHoverPatience}`
 	| `open/hovering/leaving/${BrnLeavingReturn}`
+	| 'open/hovering/leaving/following/sibling-open'
 	| `open/${Extract<BrnPopoverMode, { kind: 'pinned' }>['kind']}/${BrnPinnedSince}/${BrnFocusScope}/${BrnScrollLock}/${BrnExitTracking}`;
 type EventType = BrnPopoverEvent['type'];
 type Variant =
@@ -62,6 +63,7 @@ type Variant =
 	| 'trigger-unhighlighted/other-trigger'
 	| 'trigger-unhighlighted/sibling'
 	| 'trigger-unhighlighted/sibling-other-trigger'
+	| 'trigger-unhighlighted/sibling-delayed'
 	| 'trigger-abandoned/other-trigger'
 	| 'parts-settled-entering/instant'
 	| 'popup-tab/backward'
@@ -107,6 +109,7 @@ const dialog: BrnPopoverContext = { ...free, modal: true, closePart: true };
 function hoveringRowOf(mode: Extract<BrnPopoverMode, { kind: 'hovering' }>): Row {
 	switch (mode.phase) {
 		case 'leaving': {
+			if (mode.endReason === 'sibling-open') return 'open/hovering/leaving/following/sibling-open';
 			return `open/hovering/leaving/${mode.returnsTo}`;
 		}
 		case 'crossing': {
@@ -170,6 +173,12 @@ const blurTo = (to: BrnFocusDestination): EventOf<'hover-leave'> => ({
 	via: 'focus',
 	to,
 });
+const siblingDelayed: EventOf<'trigger-unhighlighted'> = {
+	type: 'trigger-unhighlighted',
+	trigger: T1,
+	closeDelay: brnMs(200),
+	cause: 'pointer-on-sibling',
+};
 const programOpen: EventOf<'program-open'> = { type: 'program-open', trigger: T1 };
 const patientClick: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 const cross: EventOf<'hover-cross'> = {
@@ -220,6 +229,7 @@ const starts: { readonly [Key in Row]: Start } = {
 	},
 	'open/hovering/interacted/patient': after(keepsHover, enter, hoverOpen, patientClick, openerPress),
 	'open/hovering/leaving/following': after(free, enter, hoverOpen, leave),
+	'open/hovering/leaving/following/sibling-open': after(free, press, siblingDelayed),
 	'open/hovering/leaving/pinned-by-program': after(free, programOpen, {
 		...leave,
 		from: { kind: 'trigger', trigger: T1 },
@@ -402,6 +412,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 		event: { type: 'trigger-unhighlighted', trigger: T1, closeDelay: brnMs(0), cause: 'pointer-on-sibling' },
 		context: {},
 	},
+	'trigger-unhighlighted/sibling-delayed': { event: siblingDelayed, context: {} },
 	'trigger-unhighlighted/sibling-other-trigger': {
 		event: { type: 'trigger-unhighlighted', trigger: T2, closeDelay: brnMs(0), cause: 'pointer-on-sibling' },
 		context: {},
@@ -556,6 +567,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['closed', 'cancel-timer'],
 		'trigger-unhighlighted/sibling': ['closed', 'cancel-timer'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closed', 'cancel-timer'],
+		'trigger-unhighlighted/sibling-delayed': ['closed', 'cancel-timer'],
 		'trigger-abandoned': ['closed', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['closed', 'cancel-timer'],
 		'popup-tab': ['closed'],
@@ -859,6 +871,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/impatient'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/hovering/impatient'],
 		'popup-tab': [
@@ -1025,6 +1042,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/held'],
 		'trigger-unhighlighted/sibling': ['open/hovering/held'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/held'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/hovering/held'],
 		'popup-tab': ['open/hovering/held'],
@@ -1330,6 +1352,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/patient'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/hovering/patient'],
 		'popup-tab': [
@@ -1727,6 +1754,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/impatient/trough'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/hovering/crossing/impatient/trough'],
 		'popup-tab': [
@@ -2190,6 +2223,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/impatient/triangle'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -2397,6 +2437,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/crossing/held/trough'],
 		'trigger-unhighlighted/sibling': ['open/hovering/crossing/held/trough'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/held/trough'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/hovering/crossing/held/trough'],
 		'popup-tab': ['open/hovering/crossing/held/trough'],
@@ -2584,6 +2630,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/crossing/held/triangle'],
 		'trigger-unhighlighted/sibling': ['open/hovering/crossing/held/triangle'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/held/triangle'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -2948,6 +3001,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/patient/trough'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/hovering/crossing/patient/trough'],
 		'popup-tab': [
@@ -3409,6 +3468,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/crossing/patient/triangle'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -3776,6 +3842,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/interacted/impatient'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/interacted/impatient'],
 		'trigger-abandoned/other-trigger': ['open/hovering/interacted/impatient'],
 		'popup-tab': [
@@ -3913,6 +3984,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/interacted/held'],
 		'trigger-unhighlighted/sibling': ['open/hovering/interacted/held'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/interacted/held'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/interacted/held'],
 		'trigger-abandoned/other-trigger': ['open/hovering/interacted/held'],
 		'popup-tab': ['open/hovering/interacted/held'],
@@ -4223,6 +4299,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/interacted/patient'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/interacted/patient'],
 		'trigger-abandoned/other-trigger': ['open/hovering/interacted/patient'],
 		'popup-tab': [
@@ -4541,6 +4622,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/leaving/following'],
 		'trigger-unhighlighted/sibling': ['open/hovering/leaving/following'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/leaving/following'],
+		'trigger-unhighlighted/sibling-delayed': ['open/hovering/leaving/following'],
 		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/hovering/leaving/following'],
 		'popup-tab': [
@@ -4589,6 +4671,348 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'cancel-timer',
 			'owner-changed/closing',
+		],
+	},
+	'open/hovering/leaving/following/sibling-open': {
+		'trigger-press': [
+			'open/pinned/early-click/free/none/untracked',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'trigger-press/ignored': ['open/hovering/leaving/following/sibling-open'],
+		'area-press': ['open/hovering/leaving/following/sibling-open'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'bubble',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'anchor-pressed': ['open/hovering/leaving/following/sibling-open', 'remember-pressed'],
+		'press-released-outside': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'press-released-inside': ['open/hovering/leaving/following/sibling-open'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'outside-press/added/ignored': ['open/hovering/leaving/following/sibling-open'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'escape-key/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'bubble',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'close-press/list-navigation': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'focus-out': ['open/hovering/leaving/following/sibling-open'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		scroll: ['open/hovering/leaving/following/sibling-open'],
+		'trigger-removed': ['open/hovering/leaving/following/sibling-open', 'owner-changed/unowned-open'],
+		'trigger-removed/close': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'origin-removed': ['open/hovering/leaving/following/sibling-open'],
+		'origin-removed/follow': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'trigger-removed/follow': ['open/hovering/leaving/following/sibling-open', 'owner-changed/unowned-open'],
+		'program-open/follow': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-renamed': ['open/hovering/leaving/following/sibling-open', 'owner-changed/renamed'],
+		'trigger-recycled': ['open/hovering/leaving/following/sibling-open', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/hovering/leaving/following/sibling-open', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/hovering/leaving/following/sibling-open'],
+		'program-open': [
+			'open/pinned/program/free/none/untracked',
+			'start-positioning',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/moved',
+		],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'trigger-id-input': ['open/hovering/leaving/following/sibling-open', 'start-positioning', 'owner-changed/moved'],
+		'trigger-id-input/unmounted': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-id-input/none': [
+			'open/hovering/leaving/following/sibling-open',
+			'start-positioning',
+			'owner-changed/unowned-open',
+		],
+		'trigger-mounted': ['open/hovering/leaving/following/sibling-open'],
+		hold: ['open/hovering/leaving/following/sibling-open'],
+		'enter-started': ['open/hovering/leaving/following/sibling-open'],
+		'enter-finished': ['open/hovering/leaving/following/sibling-open', 'emit-change-complete'],
+		'exit-finished': ['open/hovering/leaving/following/sibling-open'],
+		'close-parts-changed': ['open/hovering/leaving/following/sibling-open'],
+		'hover-enter': ['open/hovering/impatient', 'cancel-timer', 'start-timer'],
+		'hover-move': ['open/hovering/leaving/following/sibling-open'],
+		'popup-press': [
+			'open/pinned/popup-press/free/none/untracked',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'popup-press/keeps-hover': ['open/hovering/leaving/following/sibling-open'],
+		'popup-opener-press': [
+			'open/pinned/popup-press/free/none/untracked',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'popup-opener-press/keeps-hover': ['open/hovering/leaving/following/sibling-open'],
+		'hover-cross': ['open/hovering/leaving/following/sibling-open'],
+		'hover-aim': ['open/hovering/leaving/following/sibling-open'],
+		'hover-aim/triangle': ['open/hovering/leaving/following/sibling-open'],
+		'hover-aim/triangle/slow': ['open/hovering/leaving/following/sibling-open'],
+		'hover-leave': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'hover-leave/focus-trigger': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'hover-leave/focus-disabled-trigger/dismisses': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'hover-leave/focus-elsewhere/dismisses': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'timer-elapsed': ['open/hovering/leaving/following/sibling-open'],
+		'timer-elapsed/patient-click': ['open/hovering/leaving/following/sibling-open'],
+		'timer-elapsed/hover-intent': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-disabled': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'parent-released': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'parent-released/now': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'trigger-unhighlighted': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'trigger-unhighlighted/other-trigger': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-unhighlighted/sibling': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-unhighlighted/sibling-delayed': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/leaving/following/sibling-open'],
+		'trigger-abandoned': ['open/hovering/leaving/following/sibling-open', 'cancel-timer'],
+		'trigger-abandoned/other-trigger': ['open/hovering/leaving/following/sibling-open'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'popup-tab/bubbles': ['open/hovering/leaving/following/sibling-open', 'bubble'],
+		'popup-tab/backward-bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'program-unmount': ['open/hovering/leaving/following/sibling-open'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+		'content-replaced': ['open/hovering/leaving/following/sibling-open', 'remount-view', 'start-positioning'],
+		'portal-registered': ['open/hovering/leaving/following/sibling-open', 'mount-view'],
+		'created-open': ['open/hovering/leaving/following/sibling-open'],
+		'parts-settled': ['open/hovering/leaving/following/sibling-open'],
+		'parts-settled-entering': ['open/hovering/leaving/following/sibling-open'],
+		'parts-settled-entering/instant': ['open/hovering/leaving/following/sibling-open'],
+		'keep-mounted-input': ['open/hovering/leaving/following/sibling-open'],
+		'keep-mounted-input/off': ['open/hovering/leaving/following/sibling-open'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'stop-positioning',
+			'unmount-view',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closed',
 		],
 	},
 	'open/hovering/leaving/pinned-by-program': {
@@ -4874,6 +5298,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/hovering/leaving/pinned-by-program'],
 		'trigger-unhighlighted/sibling': ['open/hovering/leaving/pinned-by-program'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/leaving/pinned-by-program'],
+		'trigger-unhighlighted/sibling-delayed': ['open/hovering/leaving/pinned-by-program'],
 		'trigger-abandoned': ['open/hovering/leaving/pinned-by-program', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/hovering/leaving/pinned-by-program'],
 		'popup-tab': [
@@ -5026,6 +5451,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -5306,6 +5736,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/trapped/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'popup-tab': [
@@ -5609,6 +6045,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'popup-tab': [
@@ -5951,6 +6393,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/trapped/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		'popup-tab': [
@@ -6313,6 +6762,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -6697,6 +7153,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -6854,6 +7318,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/free/none/untracked'],
 		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -7130,6 +7599,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/trapped/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/trapped/none/untracked'],
 		'popup-tab': [
@@ -7433,6 +7908,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/free/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/free/immediate/untracked'],
 		'popup-tab': [
@@ -7775,6 +8256,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/trapped/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/trapped/immediate/untracked'],
 		'popup-tab': [
@@ -8137,6 +8625,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/free/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/free/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -8518,6 +9013,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/trapped/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/trapped/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -8675,6 +9178,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/free/none/untracked'],
 		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -8951,6 +9459,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/trapped/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/trapped/none/untracked'],
 		'popup-tab': [
@@ -9254,6 +9768,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/free/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/free/immediate/untracked'],
 		'popup-tab': [
@@ -9596,6 +10116,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/trapped/immediate/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/trapped/immediate/untracked'],
 		'popup-tab': [
@@ -9958,6 +10485,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/free/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/free/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -10339,6 +10873,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/trapped/cover-on-touch/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/trapped/cover-on-touch/untracked'],
 		'popup-tab': [
@@ -10496,6 +11038,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['open/pinned/program/free/none/untracked'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/program/free/none/untracked'],
 		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -10775,6 +11322,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'restore-outside', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/program/trapped/none/untracked'],
 		'popup-tab': [
@@ -11077,6 +11630,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'unlock-scroll', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/program/free/immediate/untracked'],
 		'popup-tab': [
@@ -11425,6 +11984,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/immediate/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -11803,6 +12369,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -12199,6 +12772,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/cover-on-touch/untracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -12540,6 +13121,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/tracked'],
 		'popup-tab': [
@@ -12883,6 +13470,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/trigger-press/trapped/none/untracked',
 			'cancel-timer',
@@ -13254,6 +13848,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/trigger-press/free/immediate/untracked',
 			'cancel-timer',
@@ -13641,6 +14242,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/trigger-press/trapped/immediate/untracked',
 			'cancel-timer',
@@ -14050,6 +14659,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/trigger-press/free/cover-on-touch/untracked',
 			'cancel-timer',
@@ -14472,6 +15089,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/trigger-press/trapped/cover-on-touch/untracked',
 			'cancel-timer',
@@ -14815,6 +15441,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/free/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/free/none/tracked'],
 		'popup-tab': [
@@ -15153,6 +15785,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/trapped/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/trapped/none/tracked'],
 		'popup-tab': [
@@ -15516,6 +16155,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/early-click/free/immediate/untracked',
 			'cancel-timer',
@@ -15899,6 +16545,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/early-click/trapped/immediate/untracked',
 			'cancel-timer',
@@ -16308,6 +16962,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/early-click/free/cover-on-touch/untracked',
 			'cancel-timer',
@@ -16727,6 +17389,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/trapped/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/early-click/trapped/cover-on-touch/untracked',
 			'cancel-timer',
@@ -17070,6 +17741,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/free/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/free/none/tracked'],
 		'popup-tab': [
@@ -17408,6 +18085,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/trapped/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/trapped/none/tracked'],
 		'popup-tab': [
@@ -17771,6 +18455,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/popup-press/free/immediate/untracked',
 			'cancel-timer',
@@ -18154,6 +18845,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/popup-press/trapped/immediate/untracked',
 			'cancel-timer',
@@ -18563,6 +19262,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/popup-press/free/cover-on-touch/untracked',
 			'cancel-timer',
@@ -18982,6 +19689,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/trapped/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/pinned/popup-press/trapped/cover-on-touch/untracked',
 			'cancel-timer',
@@ -19333,6 +20049,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -19686,6 +20408,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/none/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -20060,6 +20789,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -20448,6 +21184,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/immediate/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -20864,6 +21608,14 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -21296,6 +22048,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/trapped/cover-on-touch/tracked'],
+		'trigger-unhighlighted/sibling-delayed': [
+			'open/hovering/leaving/following/sibling-open',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'start-timer',
+			'stop-hover-exit-tracking',
+		],
 		'trigger-abandoned': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
@@ -21470,6 +22231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['closing/hover-ended'],
 		'trigger-unhighlighted/sibling': ['closing/hover-ended'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closing/hover-ended'],
+		'trigger-unhighlighted/sibling-delayed': ['closing/hover-ended'],
 		'trigger-abandoned': ['closing/hover-ended'],
 		'trigger-abandoned/other-trigger': ['closing/hover-ended'],
 		'popup-tab': ['closing/hover-ended'],
@@ -21585,6 +22347,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['closing/dismissed'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closing/dismissed'],
+		'trigger-unhighlighted/sibling-delayed': ['closing/dismissed'],
 		'trigger-abandoned': ['closing/dismissed'],
 		'trigger-abandoned/other-trigger': ['closing/dismissed'],
 		'popup-tab': ['closing/dismissed'],
@@ -21676,6 +22439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/other-trigger': ['destroyed'],
 		'trigger-unhighlighted/sibling': ['destroyed'],
 		'trigger-unhighlighted/sibling-other-trigger': ['destroyed'],
+		'trigger-unhighlighted/sibling-delayed': ['destroyed'],
 		'trigger-abandoned': ['destroyed'],
 		'trigger-abandoned/other-trigger': ['destroyed'],
 		'popup-tab': ['destroyed'],
@@ -21768,7 +22532,7 @@ describe('popover transition table', () => {
 				.filter((row) => row.startsWith(`open/${mode}/`))
 				.map((row) => row.split('/').slice(2).join('/'))
 				.sort();
-		const leaving = leavingReturns.map((returnsTo) => `leaving/${returnsTo}`);
+		const leaving = [...leavingReturns.map((returnsTo) => `leaving/${returnsTo}`), 'leaving/following/sibling-open'];
 		const patiences = hoverPhases.filter(
 			(phase) => phase !== 'crossing' && phase !== 'interacted' && phase !== 'leaving',
 		);
@@ -23615,6 +24379,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -23854,6 +24619,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'trigger-unhighlighted/sibling': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/trapped/none/untracked'],
+		'trigger-unhighlighted/sibling-delayed': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'trigger-abandoned': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'popup-tab': [
@@ -24011,6 +24777,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'trigger-unhighlighted/other-trigger': ['closing/dismissed'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closing/dismissed'],
+		'trigger-unhighlighted/sibling-delayed': ['closing/dismissed'],
 		'trigger-abandoned': ['closing/dismissed'],
 		'trigger-abandoned/other-trigger': ['closing/dismissed'],
 		'popup-tab': ['closing/dismissed'],
@@ -24147,6 +24914,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'trigger-unhighlighted/other-trigger': ['closed +requested', 'cancel-timer'],
 		'trigger-unhighlighted/sibling': ['closed +requested', 'cancel-timer'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closed +requested', 'cancel-timer'],
+		'trigger-unhighlighted/sibling-delayed': ['closed +requested', 'cancel-timer'],
 		'trigger-abandoned': ['closed +requested', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['closed +requested', 'cancel-timer'],
 		'popup-tab': ['closed +requested'],
@@ -24268,6 +25036,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'trigger-unhighlighted/other-trigger': ['closing/dismissed +requested'],
 		'trigger-unhighlighted/sibling': ['closing/dismissed +requested'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closing/dismissed +requested'],
+		'trigger-unhighlighted/sibling-delayed': ['closing/dismissed +requested'],
 		'trigger-abandoned': ['closing/dismissed +requested'],
 		'trigger-abandoned/other-trigger': ['closing/dismissed +requested'],
 		'popup-tab': ['closing/dismissed +requested'],
@@ -24416,6 +25185,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'trigger-unhighlighted/other-trigger': ['closed +requested', 'cancel-timer'],
 		'trigger-unhighlighted/sibling': ['closed +requested', 'cancel-timer'],
 		'trigger-unhighlighted/sibling-other-trigger': ['closed +requested', 'cancel-timer'],
+		'trigger-unhighlighted/sibling-delayed': ['closed +requested', 'cancel-timer'],
 		'trigger-abandoned': ['closed +requested', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['closed +requested', 'cancel-timer'],
 		'popup-tab': ['closed +requested'],

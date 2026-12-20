@@ -28,6 +28,7 @@ import {
 	brnMenuEntered,
 	brnMenuMoved,
 	brnMenuPointed,
+	brnMenuPointerGone,
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
@@ -239,7 +240,7 @@ function stepped<Item>(
 			return stepOf(blurred(state, event.item));
 		}
 		case 'pointer-left-item': {
-			return leftItem(state, event);
+			return brnMenuPointerGone(leftItem(state, event), event.item);
 		}
 		case 'trigger-pointer-left': {
 			return graced(state, (grace) => brnMenuGraceStarted(grace, event, context.graceIdleMs));
@@ -260,7 +261,10 @@ function stepped<Item>(
 			return brnMenuMoved(state, step, null);
 		}
 		case 'popup-pointer-left': {
-			return graced(state, (grace) => brnMenuGraceLeftPopup(grace, context.graceIdleMs));
+			return brnMenuPointerGone(
+				graced(state, (grace) => brnMenuGraceLeftPopup(grace, context.graceIdleMs)),
+				null,
+			);
 		}
 		case 'submenu-pointer-entered': {
 			return graced(state, (grace) => brnMenuGraceSubmenuEntered(grace, event.item));

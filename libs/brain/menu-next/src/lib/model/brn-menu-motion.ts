@@ -108,3 +108,10 @@ export function brnMenuUnregistered<Item>(state: BrnMenuLive<Item>, item: Item):
 	};
 	return next.kind === 'browsing' ? { ...next, motion: brnMenuMotionWithout(next.motion, item) } : next;
 }
+
+export function brnMenuPointerGone<Item>(step: BrnMenuStep<Item>, item: Item | null): BrnMenuStep<Item> {
+	const state = step.state;
+	if (state.kind !== 'browsing' || state.motion.kind !== 'moved' || state.motion.over === null) return step;
+	if (item !== null && state.motion.over !== item) return step;
+	return { ...step, state: { ...state, motion: { kind: 'moved', over: null } } };
+}

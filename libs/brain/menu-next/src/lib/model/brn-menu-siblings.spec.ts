@@ -39,4 +39,15 @@ describe('the cause a menu gives the items it unhighlights', () => {
 		expect(send(first.state, moved('a')).state).toEqual(first.state);
 		expect(send(first.state, moved(null)).state).toMatchObject({ motion: { kind: 'moved', over: null } });
 	});
+
+	it.each([
+		{ name: 'leaves the item', gone: { type: 'pointer-left-item', item: 'a', toItem: false, submenuOpen: false } },
+		{ name: 'leaves the popup', gone: { type: 'popup-pointer-left' } },
+	] as const)('names a move away for an item the pointer was over once the pointer $name', ({ gone }) => {
+		const left = send(send(after(...browsing), moved('a')).state, gone).state;
+		expect(left).toMatchObject({ motion: { kind: 'moved', over: null } });
+		expect(send(left, focused('a')).commands).toEqual([
+			{ type: 'items-unhighlighted', items: ['b', 'c'], cause: 'moved-away' },
+		]);
+	});
 });
