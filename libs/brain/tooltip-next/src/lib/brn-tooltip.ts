@@ -246,7 +246,10 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 			case 'announce-closed': {
 				this._sendCursor({ type: 'close-started' });
 				for (const trigger of this._triggerRefs()) trigger.tooltipClosed();
-				this._group?.send({ type: announcement.reason === 'none' ? 'member-orphaned' : 'member-closed', member: this });
+				this._group?.send({
+					type: announcement.cause === 'owner-removed' ? 'member-orphaned' : 'member-closed',
+					member: this,
+				});
 				return;
 			}
 			case 'announce-hidden': {

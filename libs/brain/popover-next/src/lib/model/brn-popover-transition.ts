@@ -71,7 +71,7 @@ export function nextBrnPopoverState(
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const settled = brnSettled(state, stepFor(state, event, context), context);
+	const settled = brnSettled(state, event, stepFor(state, event, context), context);
 	const step = { ...settled, commands: brnWithOwnerChange(state, settled.state, event, settled.commands) };
 	return brnRefusalSettled(state, event, step, context);
 }

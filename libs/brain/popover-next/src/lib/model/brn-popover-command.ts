@@ -13,6 +13,8 @@ import type {
 } from './brn-popover-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 
+export type BrnClosedCause = 'owner-removed' | 'other';
+
 export type BrnChildRelease = 'parent-closed' | 'parent-item-press';
 
 export type BrnBubbledEvent = Extract<BrnPopoverEvent, { type: 'escape-key' | 'item-press' | 'popup-tab' }>;
@@ -47,7 +49,7 @@ export type BrnPopoverCommand =
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed'; reason: BrnPopoverChangeReason }
+	| { type: 'announce-closed'; reason: BrnPopoverChangeReason; cause: BrnClosedCause }
 	| { type: 'announce-hidden' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };

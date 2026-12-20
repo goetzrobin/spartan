@@ -15,7 +15,7 @@ export function brnRefusalSettled(
 			return step;
 		}
 		case 'step': {
-			const refused = brnSettled(before, step.refused, context);
+			const refused = brnSettled(before, event, step.refused, context);
 			return {
 				...step,
 				refused: { ...refused, commands: brnWithOwnerChange(before, refused.state, event, refused.commands) },

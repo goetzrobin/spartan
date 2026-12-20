@@ -55,7 +55,7 @@ describe('popover announcements', () => {
 		);
 	});
 
-	it('names the reason of the close it announces, none when the owning trigger went', () => {
+	it('names the reason of the close it announces, and whether the owning trigger went', () => {
 		const closedWith = (events: readonly BrnPopoverEvent[], context: BrnPopoverContext) => {
 			let state: BrnPopoverState = initialBrnPopoverState(false, context);
 			const commands: BrnPopoverCommand[] = [];
@@ -67,11 +67,11 @@ describe('popover announcements', () => {
 			return commands.filter((command) => command.type === 'announce-closed');
 		};
 		expect(closedWith([enter(), openTimer, escape], announcing)).toEqual([
-			{ type: 'announce-closed', reason: 'escape-key' },
+			{ type: 'announce-closed', reason: 'escape-key', cause: 'other' },
 		]);
 		const removing: BrnPopoverContext = { ...announcing, ownerRemoved: 'close' };
 		expect(closedWith([enter(), openTimer, { type: 'trigger-removed', trigger: T1 }], removing)).toEqual([
-			{ type: 'announce-closed', reason: 'none' },
+			{ type: 'announce-closed', reason: 'none', cause: 'owner-removed' },
 		]);
 	});
 
