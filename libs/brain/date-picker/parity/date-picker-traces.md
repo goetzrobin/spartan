@@ -615,9 +615,9 @@ Onto components: the tab stop is marks().tabStop, the day equal to place().focus
 84. `rdp-84` **should prioritize the selected day if no day is focused or last focused** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "should prioritize the selected day if no day is focused or last focused".
 85. `rdp-85` **should prioritize today if no day is focused, last focused, or selected** (browser; covered)
-    brn-calendar-marks.react-day-picker.spec.ts: "should prioritize today if no day is focused, last focused, or selected".
+    brn-calendar-marks.react-day-picker.spec.ts: "should prioritize today if no day is focused, last focused, or selected". With tabStop "first-day" ours tries the selected day, then defaultFocusedDate, then today, each only when enabled and in the month of the start, before the first enabled day of the month; the port also hides the selected day, as upstream does.
 86. `rdp-86` **should fall back to the first focusable day if no other priority is met** (browser; covered)
-    brn-calendar-marks.react-day-picker.spec.ts: "should fall back to the first focusable day if no other priority is met". Upstream passes only the days 2 to 6, so day 1 is left out; ours renders the whole month, so the port disables days 1 to 5 to keep the same first focusable day (see rdp-29).
+    brn-calendar-marks.react-day-picker.spec.ts: "should fall back to the first focusable day if no other priority is met". Upstream marks day 1 as an outside day, which cannot take focus; in ours 1 January is a day of the month, so the port disables days 1 to 5 to keep the same first focusable day (see rdp-29).
 
 ## packages/react-day-picker/src/helpers/createGetModifiers.test.ts
 

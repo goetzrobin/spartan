@@ -90,6 +90,8 @@ describe('the tab stop (react-day-picker calculateFocusTarget)', () => {
 
 	it('should prioritize today if no day is focused, last focused, or selected [rdp-85]', () => {
 		expect(target({}, BRN_CALENDAR_INITIAL)).toEqual(dayToday);
+		const dateHidden = (date: Date): boolean => date.getTime() === daySelected.getTime();
+		expect(target({ selection, dateHidden }, BRN_CALENDAR_INITIAL)).toEqual(dayToday);
 	});
 
 	it('should fall back to the first focusable day if no other priority is met [rdp-86]', () => {

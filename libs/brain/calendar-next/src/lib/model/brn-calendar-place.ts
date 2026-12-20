@@ -13,6 +13,7 @@ import {
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
+	brnCalendarSameMonth,
 	brnCalendarShiftMonthStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
@@ -79,6 +80,11 @@ function tabStopOf<D>(context: BrnCalendarContext<D>, start: D): D {
 	if (!brnCalendarUnavailable(context, day)) return day;
 	switch (context.tabStop) {
 		case 'first-day': {
+			const kept = [context.defaultFocused, context.today]
+				.filter((candidate): candidate is D => candidate !== null && brnCalendarSameMonth(dates, candidate, day))
+				.map((candidate) => dates.startOfDay(candidate))
+				.find((candidate) => !brnCalendarUnavailable(context, candidate));
+			if (kept !== undefined) return kept;
 			const month = brnCalendarWithin(context, brnCalendarMonthStart(dates, day), brnCalendarMonthEnd(dates, day));
 			return brnCalendarFindEnabled(month, brnCalendarMonthStart(dates, day), 1) ?? brnCalendarSettle(context, day);
 		}
