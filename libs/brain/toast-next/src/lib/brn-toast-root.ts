@@ -7,6 +7,7 @@ import {
 	brnToastNaturalHeight,
 } from './brn-toast-swipe-dom';
 import { brnToastAnchored } from './model/brn-toast-anchoring';
+import { brnToastDuration, brnToastPaused } from './model/brn-toast-countdown';
 import { brnToastCloseHidden, brnToastPlacementOf, brnToastStackIndex } from './model/brn-toast-derived';
 import {
 	BRN_TOAST_NO_LABELS,
@@ -51,6 +52,8 @@ export type BrnToastSwipeDirections = BrnActivationDirection | readonly BrnActiv
 		'[style.--toast-index]': '_index()',
 		'[style.--toast-offset-y]': '_placement().offsetY + "px"',
 		'[style.--toast-height]': '_entry().height > 0 ? _entry().height + "px" : null',
+		'[style.--toast-duration]': '_duration()',
+		'[attr.data-paused]': '_paused() ? "" : null',
 		'(pointerdown)': '_pointerDown($event)',
 		'(pointermove)': '_pointerMove($event)',
 		'(pointerup)': '_pointerEnd($event, "pointer-released")',
@@ -98,6 +101,11 @@ export class BrnToastRoot<Data = unknown> {
 	protected readonly _swipeTransform = computed(() => brnToastSwipeTransform(this._swipeState()));
 	protected readonly _movement = computed(() => brnToastSwipeMovement(this._swipeState()));
 	protected readonly _index = computed(() => brnToastStackIndex(this._entry(), this._placement()));
+	protected readonly _duration = computed(() => {
+		const duration = brnToastDuration(this._entry());
+		return duration === null ? null : `${duration}ms`;
+	});
+	protected readonly _paused = computed(() => brnToastPaused(this._entry()));
 
 	constructor() {
 		afterNextRender(() => {

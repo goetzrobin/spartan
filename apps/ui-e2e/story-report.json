@@ -744,6 +744,12 @@
 			"pages": ["questionnaire--default", "questionnaire--multiple", "questionnaire--freeform"],
 			"skipped": []
 		},
+		"questionnaire-next": {
+			"source": "apps/ui-stories/stories/questionnaire-next.stories.ts",
+			"title": "questionnaire-next",
+			"pages": ["questionnaire-next--default", "questionnaire-next--multiple", "questionnaire-next--freeform"],
+			"skipped": []
+		},
 		"radio-group": {
 			"source": "apps/ui-stories/stories/radio-group.stories.ts",
 			"title": "radio-group",
@@ -1022,7 +1028,13 @@
 		"toast-next": {
 			"source": "apps/ui-stories/stories/toast-next.stories.ts",
 			"title": "toast-next",
-			"pages": ["toast-next--default", "toast-next--with-action"],
+			"pages": [
+				"toast-next--default",
+				"toast-next--with-action",
+				"toast-next--countdown-bar",
+				"toast-next--not-dismissible-by-swipe",
+				"toast-next--top-center"
+			],
 			"skipped": []
 		},
 		"toggle": {
@@ -1098,5 +1110,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 106, "pages": 509, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 107, "pages": 515, "skippedStories": 0, "skippedFiles": 0 }
 }

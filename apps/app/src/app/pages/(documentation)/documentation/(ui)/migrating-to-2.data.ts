@@ -3933,6 +3933,32 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 		],
 	},
 	{
+		component: 'message-scroller',
+		label: 'Message Scroller',
+		from: {
+			version: '1.x',
+			brain: '@spartan-ng/brain/message-scroller',
+			helm: '@spartan-ng/helm/message-scroller',
+		},
+		to: {
+			version: '2.0',
+			brain: '@spartan-ng/brain/message-scroller-next',
+			helm: '@spartan-ng/helm/message-scroller-next',
+		},
+		healthChecks: [],
+		rows: [
+			{
+				id: 'visibility-requesters',
+				kind: 'behaviour',
+				lib: 'brain',
+				from: 'the first unobserveVisibility() stops visibility tracking and clears visibility, however many callers asked for it with observeVisibility()',
+				to: 'visibility tracking counts its requesters: it stops, and visibility clears, only when every observeVisibility() has had its unobserveVisibility()',
+				by: 'notice',
+				note: 'As in the shadcn message scroller, whose visibility store starts observing on its first subscriber and stops on its last. Code that called observeVisibility() more than once and relied on one unobserveVisibility() to stop calls it once per observeVisibility().',
+			},
+		],
+	},
+	{
 		component: 'navigation-menu',
 		label: 'Navigation Menu',
 		from: {
@@ -4783,6 +4809,41 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'aria-labelledby written on the progress',
 				by: 'nothing',
 				note: 'Still wins. Without it, a brn-progress-label / hlm-progress-label inside the progress names it.',
+			},
+		],
+	},
+	{
+		component: 'questionnaire',
+		label: 'Questionnaire',
+		from: {
+			version: '1.x',
+			brain: '@spartan-ng/brain/questionnaire',
+			helm: '@spartan-ng/helm/questionnaire',
+		},
+		to: {
+			version: '2.0',
+			brain: '@spartan-ng/brain/questionnaire-next',
+			helm: '@spartan-ng/helm/questionnaire-next',
+		},
+		healthChecks: [],
+		rows: [
+			{
+				id: 'status-on-registration',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'statusChange of an item emits "unanswered" once when the item registers',
+				to: 'statusChange emits only when the status changes; an item\'s first status is "unanswered" and is not emitted',
+				by: 'notice',
+				note: 'As in the shadcn questionnaire, whose statusChange starts from the status of the first render. Code that waited for the first statusChange to learn an item exists reads the item\'s data-status attribute instead, or starts from "unanswered".',
+			},
+			{
+				id: 'defaults-keep-live-selection',
+				kind: 'behaviour',
+				lib: 'both',
+				from: "changing defaultChecked of a choice or defaultValue of an input after the first render changes the live answer: a choice that stops being a default is deselected, a new default is selected when nothing else is, and an input's filled state is read again from the new defaultValue",
+				to: 'a changed defaultChecked or defaultValue keeps the live answer; the new defaults apply on the next form reset',
+				by: 'notice',
+				note: "As in the shadcn questionnaire (qst-37: keeps live answers when default props change and uses new defaults on reset). To change the live answer, bind checked on the choice or value on the input, or write the item's value through its form control.",
 			},
 		],
 	},
