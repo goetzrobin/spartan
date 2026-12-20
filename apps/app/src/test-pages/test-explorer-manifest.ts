@@ -599,12 +599,12 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [{ id: 'conversation', name: 'Conversation', args: [] }],
 		},
 		{
-			id: 'message-scroller',
+			id: 'message-scroller-next',
 			title: 'Message Scroller',
-			source: 'apps/ui-stories/stories/message-scroller.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/message-scroller-next.stories.ts',
+			group: 'next',
 			docs: '/components/message-scroller',
-			parity: null,
+			parity: 'message-scroller',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'auto-scroll', name: 'Auto Scroll', args: [] },
@@ -1288,6 +1288,20 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/menubar',
 			parity: null,
 			stories: [{ id: 'default', name: 'Default', args: [] }],
+		},
+		{
+			id: 'message-scroller',
+			title: 'Message Scroller 1.x',
+			source: 'apps/ui-stories/stories/message-scroller.stories.ts',
+			group: 'legacy',
+			docs: '/components/message-scroller',
+			parity: null,
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'auto-scroll', name: 'Auto Scroll', args: [] },
+				{ id: 'scroll-anchors', name: 'Scroll Anchors', args: [] },
+				{ id: 'opening-start', name: 'Opening Start', args: [] },
+			],
 		},
 		{
 			id: 'navigation-menu',
