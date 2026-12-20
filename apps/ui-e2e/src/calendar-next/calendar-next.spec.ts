@@ -1,7 +1,34 @@
+import type { Locator } from '@playwright/test';
 import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
 
 const A11Y = { rules: { 'page-has-heading-one': { enabled: false }, 'landmark-one-main': { enabled: false } } };
-const STORIES = ['default', 'multiple', 'range', 'month-and-year-selection', 'disabled-dates', 'right-to-left'];
+const STORIES = [
+	'default',
+	'multiple',
+	'range',
+	'month-and-year-selection',
+	'disabled-dates',
+	'right-to-left',
+	'nav-layout',
+];
+
+interface Box {
+	readonly left: number;
+	readonly right: number;
+	readonly top: number;
+	readonly bottom: number;
+}
+
+async function boxOf(locator: Locator): Promise<Box> {
+	await expect(locator).toBeVisible();
+	const box = await locator.boundingBox();
+	if (box === null) throw new Error('the element has no box');
+	return { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height };
+}
+
+const overlaps = (a: Box, b: Box): boolean =>
+	a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const sameRow = (a: Box, b: Box): boolean => a.top < b.bottom && b.top < a.bottom;
 
 test.describe('calendar-next', () => {
 	for (const story of STORIES) {
@@ -106,5 +133,31 @@ test.describe('calendar-next', () => {
 		await page.keyboard.press('ArrowRight');
 		await page.keyboard.press('ArrowRight');
 		await expect(focused).toHaveAttribute('data-brn-calendar-day', '2026-5-17');
+	});
+
+	test('puts the month buttons around the caption, or both after it, without covering it', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--nav-layout');
+		for (const layout of ['around', 'after'] as const) {
+			const calendar = page.locator(`#${layout}`);
+			await expect(calendar).toHaveAttribute('data-nav-layout', layout);
+			const caption = await boxOf(calendar.getByText('June 2026', { exact: true }));
+			const previous = await boxOf(calendar.getByRole('button', { name: 'Go to the previous month' }));
+			const next = await boxOf(calendar.getByRole('button', { name: 'Go to the next month' }));
+			expect(caption.right - caption.left, `${layout}: the caption text has a width`).toBeGreaterThan(20);
+			expect(sameRow(previous, caption), `${layout}: previous is on the caption row`).toBe(true);
+			expect(sameRow(next, caption), `${layout}: next is on the caption row`).toBe(true);
+			expect(overlaps(previous, caption), `${layout}: previous covers the caption`).toBe(false);
+			expect(overlaps(next, caption), `${layout}: next covers the caption`).toBe(false);
+			expect(overlaps(previous, next), `${layout}: the buttons cover each other`).toBe(false);
+			expect(next.left, `${layout}: next is right of the caption`).toBeGreaterThanOrEqual(caption.right);
+			expect(next.left, `${layout}: next is right of previous`).toBeGreaterThanOrEqual(previous.right);
+			if (layout === 'around') {
+				expect(previous.right, 'around: previous is left of the caption').toBeLessThanOrEqual(caption.left);
+			} else {
+				expect(previous.left, 'after: previous is right of the caption').toBeGreaterThanOrEqual(caption.right);
+			}
+			await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+			await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		}
 	});
 });

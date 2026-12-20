@@ -103,3 +103,21 @@ export const RightToLeft: Story<BrnCalendarRoot<Date>> = {
     `,
 	}),
 };
+
+/** The month buttons around the caption, and both after it. */
+export const NavLayout: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Look at where the two month buttons sit in each calendar, then press them.',
+		expect:
+			'In the first calendar the previous button is left of the month name and the next button right of it. In the second both buttons follow the month name. Neither covers the month name.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15) },
+		template: `
+    <div class='flex flex-wrap items-start gap-6'>
+      <hlm-calendar id='around' class='rounded-lg border' navLayout='around' [today]='today' />
+      <hlm-calendar id='after' class='rounded-lg border' navLayout='after' [today]='today' />
+    </div>
+    `,
+	}),
+};

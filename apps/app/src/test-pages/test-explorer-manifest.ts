@@ -180,6 +180,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'month-and-year-selection', name: 'Month And Year Selection', args: [] },
 				{ id: 'disabled-dates', name: 'Disabled Dates', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
+				{ id: 'nav-layout', name: 'Nav Layout', args: [] },
 			],
 		},
 		{

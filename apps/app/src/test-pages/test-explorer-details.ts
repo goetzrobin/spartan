@@ -267,6 +267,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'calendar-next/nav-layout': {
+		description: 'The month buttons around the caption, and both after it.',
+		notes: {
+			try: 'Look at where the two month buttons sit in each calendar, then press them.',
+			expect:
+				'In the first calendar the previous button is left of the month name and the next button right of it. In the second both buttons follow the month name. Neither covers the month name.',
+		},
+		args: [],
+	},
 	'calendar-next/range': {
 		description: 'A range over two months.',
 		notes: {

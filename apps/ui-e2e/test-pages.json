@@ -485,6 +485,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--nav-layout",
+			"route": "/test/calendar-next/nav-layout",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "NavLayout",
+			"args": []
+		},
+		{
 			"id": "calendar-next--range",
 			"route": "/test/calendar-next/range",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
