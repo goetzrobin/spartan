@@ -1,4 +1,26 @@
-import type { BrnPopoverEvent, BrnPopoverPlacedBy, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverOwner,
+	BrnPopoverPlacedBy,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
+import { brnByTouch, ownerSource } from './brn-popover-owner';
+
+export function brnPlacedByAtOpen(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverPlacedBy {
+	switch (context.behaviorOwnsPlacement) {
+		case 'never': {
+			return 'engine';
+		}
+		case 'always': {
+			return 'behavior';
+		}
+		case 'unless-opened-by-touch': {
+			return brnByTouch(ownerSource(owner)) ? 'engine' : 'behavior';
+		}
+	}
+}
 
 export type BrnPlacementEvent = Extract<BrnPopoverEvent, { type: 'behavior-placement-changed' | 'positioned' }>;
 

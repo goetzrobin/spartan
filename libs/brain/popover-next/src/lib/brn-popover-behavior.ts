@@ -7,6 +7,7 @@ import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } fr
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
+	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
 	BrnModalScrollLock,
@@ -50,7 +51,7 @@ export interface BrnPopoverBehavior {
 	positionerInstant(): BrnPopoverPositionerInstant;
 	bubbles(): BrnPopoverBubbles;
 	keepsMounted(): boolean;
-	ownsPlacement(): boolean;
+	ownsPlacement(): BrnBehaviorPlacement;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -154,8 +155,8 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.keepsMounted?.() ?? false;
 	}
 
-	public ownsPlacement(): boolean {
-		return this._source.ownsPlacement?.() ?? false;
+	public ownsPlacement(): BrnBehaviorPlacement {
+		return this._source.ownsPlacement?.() ?? 'never';
 	}
 
 	public positionerInstant(): BrnPopoverPositionerInstant {

@@ -4,6 +4,7 @@ import type { BrnAimSample, BrnCrossingAim } from './brn-popover-aim';
 import { BRN_NO_BUBBLES as NO_BUBBLES, brnDefaultContext } from './brn-popover-context';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import {
+	type BrnBehaviorPlacement,
 	type BrnCloseCause,
 	type BrnCloseRequest,
 	type BrnExitTracking,
@@ -20,6 +21,7 @@ import {
 	type BrnPopoverMode,
 	type BrnPopoverOwner,
 	type BrnPopoverState,
+	type BrnPressInput,
 	type BrnScrollLock,
 	type BrnTriggerTarget,
 	toBrnTriggerId,
@@ -422,7 +424,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'behavior-keep-changed/off': { event: { type: 'behavior-keep-changed', keep: false }, context: {} },
 	'behavior-placement-changed': {
 		event: { type: 'behavior-placement-changed', owned: true },
-		context: { behaviorOwnsPlacement: true },
+		context: { behaviorOwnsPlacement: 'always' },
 	},
 	'behavior-placement-changed/off': { event: { type: 'behavior-placement-changed', owned: false }, context: {} },
 	positioned: { event: { type: 'positioned' }, context: {} },
@@ -24175,7 +24177,7 @@ type PlacedByColumn = Extract<
 	'behavior-placement-changed' | 'behavior-placement-changed/off' | 'positioned' | 'trigger-press' | 'trigger-focus'
 >;
 
-const owning: BrnPopoverContext = { ...free, behaviorOwnsPlacement: true };
+const owning: BrnPopoverContext = { ...free, behaviorOwnsPlacement: 'always' };
 const releasesPlacement: BrnPopoverEvent = { type: 'behavior-placement-changed', owned: false };
 const escapes: BrnPopoverEvent = { type: 'escape-key' };
 
@@ -24304,6 +24306,126 @@ describe('who places a mounted popover: the engine, or the behavior that asked f
 				expect([placedByLabel(outcome.state), ...outcome.commands]).toEqual([`${row} placedBy=engine`]);
 			}
 		}
+	});
+});
+
+type ClaimRow = `claim/${BrnBehaviorPlacement}`;
+type OpeningColumn =
+	| `trigger-press/${BrnPressInput}`
+	| `area-press/${BrnPressInput}`
+	| 'program-open'
+	| 'hover-open'
+	| 'created-open'
+	| 'controlled/trigger-press/touch'
+	| 'controlled/trigger-press/mouse'
+	| 'reopened-while-closing/touch'
+	| 'reopened-while-closing/mouse';
+
+const pressWith = (input: BrnPressInput): BrnPopoverEvent => ({ ...press, input });
+const opensByInput: BrnPopoverEvent = { type: 'open-input', open: true };
+
+const openings: { readonly [Key in OpeningColumn]: readonly BrnPopoverEvent[] } = {
+	'trigger-press/mouse': [pressWith('mouse')],
+	'trigger-press/pen': [pressWith('pen')],
+	'trigger-press/keyboard': [pressWith('keyboard')],
+	'trigger-press/touch': [pressWith('touch')],
+	'area-press/mouse': [{ type: 'area-press', input: 'mouse' }],
+	'area-press/pen': [{ type: 'area-press', input: 'pen' }],
+	'area-press/keyboard': [{ type: 'area-press', input: 'keyboard' }],
+	'area-press/touch': [{ type: 'area-press', input: 'touch' }],
+	'program-open': [{ type: 'program-open', trigger: null }],
+	'hover-open': [enter, hoverOpen],
+	'created-open': [createdOpen, settledOwn],
+	'controlled/trigger-press/touch': [pressWith('touch'), opensByInput],
+	'controlled/trigger-press/mouse': [pressWith('mouse'), opensByInput],
+	'reopened-while-closing/touch': [pressWith('mouse'), escapes, pressWith('touch')],
+	'reopened-while-closing/mouse': [pressWith('touch'), escapes, pressWith('mouse')],
+};
+
+function placedAtOpen(claim: BrnBehaviorPlacement, column: OpeningColumn): string {
+	const context = { ...free, behaviorOwnsPlacement: claim, controlled: column.startsWith('controlled/') };
+	return placedByLabel(after(context, ...openings[column]).state);
+}
+
+const ENGINE = 'open placedBy=engine';
+const BEHAVIOR = 'open placedBy=behavior';
+
+const placedAtOpenTable: { readonly [Key in ClaimRow]: { readonly [Key in OpeningColumn]: string } } = {
+	'claim/never': {
+		'trigger-press/mouse': ENGINE,
+		'trigger-press/pen': ENGINE,
+		'trigger-press/keyboard': ENGINE,
+		'trigger-press/touch': ENGINE,
+		'area-press/mouse': ENGINE,
+		'area-press/pen': ENGINE,
+		'area-press/keyboard': ENGINE,
+		'area-press/touch': ENGINE,
+		'program-open': ENGINE,
+		'hover-open': ENGINE,
+		'created-open': ENGINE,
+		'controlled/trigger-press/touch': ENGINE,
+		'controlled/trigger-press/mouse': ENGINE,
+		'reopened-while-closing/touch': ENGINE,
+		'reopened-while-closing/mouse': ENGINE,
+	},
+	'claim/always': {
+		'trigger-press/mouse': BEHAVIOR,
+		'trigger-press/pen': BEHAVIOR,
+		'trigger-press/keyboard': BEHAVIOR,
+		'trigger-press/touch': BEHAVIOR,
+		'area-press/mouse': BEHAVIOR,
+		'area-press/pen': BEHAVIOR,
+		'area-press/keyboard': BEHAVIOR,
+		'area-press/touch': BEHAVIOR,
+		'program-open': BEHAVIOR,
+		'hover-open': BEHAVIOR,
+		'created-open': BEHAVIOR,
+		'controlled/trigger-press/touch': BEHAVIOR,
+		'controlled/trigger-press/mouse': BEHAVIOR,
+		'reopened-while-closing/touch': BEHAVIOR,
+		'reopened-while-closing/mouse': BEHAVIOR,
+	},
+	'claim/unless-opened-by-touch': {
+		'trigger-press/mouse': BEHAVIOR,
+		'trigger-press/pen': BEHAVIOR,
+		'trigger-press/keyboard': BEHAVIOR,
+		'trigger-press/touch': ENGINE,
+		'area-press/mouse': BEHAVIOR,
+		'area-press/pen': BEHAVIOR,
+		'area-press/keyboard': BEHAVIOR,
+		'area-press/touch': ENGINE,
+		'program-open': BEHAVIOR,
+		'hover-open': BEHAVIOR,
+		'created-open': BEHAVIOR,
+		'controlled/trigger-press/touch': ENGINE,
+		'controlled/trigger-press/mouse': BEHAVIOR,
+		'reopened-while-closing/touch': ENGINE,
+		'reopened-while-closing/mouse': BEHAVIOR,
+	},
+};
+
+describe('who places a popover in its first open state: the claim of the behavior, answered for the opening input', () => {
+	let claims: string[] = [];
+
+	beforeAll(async () => {
+		const source = await commands.readFile('popover-next/src/lib/model/brn-popover-model.ts');
+		claims = literals(source, 'BrnBehaviorPlacement');
+	});
+
+	it('has a row for every claim declared in BrnBehaviorPlacement, and no other row', () => {
+		expect(claims).toEqual(['always', 'never', 'unless-opened-by-touch']);
+		expect(
+			Object.keys(placedAtOpenTable)
+				.map((row) => row.split('/')[1])
+				.sort(),
+		).toEqual(claims);
+	});
+
+	describe.each(Object.keys(placedAtOpenTable) as ClaimRow[])('with %s', (row) => {
+		it.each(Object.keys(openings) as OpeningColumn[])('%s opens placed by the listed owner', (column) => {
+			const claim = row.slice('claim/'.length) as BrnBehaviorPlacement;
+			expect(placedAtOpen(claim, column)).toBe(placedAtOpenTable[row][column]);
+		});
 	});
 });
 

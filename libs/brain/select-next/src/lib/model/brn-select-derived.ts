@@ -1,4 +1,5 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
+import type { BrnBehaviorPlacement } from '@spartan-ng/brain/popover-next';
 import {
 	BRN_SELECT_ALIGNMENT_ANCHORED,
 	BRN_SELECT_ALIGNMENT_PENDING,
@@ -201,6 +202,10 @@ export function brnSelectHidesListScrollbar<Key, Value, List>(state: BrnSelectSt
 
 export function brnSelectAsksForPlacement<Value>(context: BrnSelectContext<Value>): boolean {
 	return context.alignItemWithTrigger && !context.filterable;
+}
+
+export function brnSelectPlacementClaim<Value>(context: BrnSelectContext<Value>): BrnBehaviorPlacement {
+	return brnSelectAsksForPlacement(context) ? 'unless-opened-by-touch' : 'never';
 }
 
 export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Value>): BrnSelectAlignment {

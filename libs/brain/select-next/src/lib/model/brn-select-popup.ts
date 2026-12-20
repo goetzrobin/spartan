@@ -1,8 +1,7 @@
 import { BRN_LIST_NO_HIGHLIGHT, BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
-import { brnSelectAlignmentOwnsPlacement } from './brn-select-alignment';
 import { brnSelectAlignmentCleared } from './brn-select-alignment-steps';
-import { brnSelectAlignmentOfNextOpen, brnSelectAsksForPlacement, brnSelectOpenHighlight } from './brn-select-derived';
+import { brnSelectAlignmentOfNextOpen, brnSelectOpenHighlight } from './brn-select-derived';
 import { brnSelectAnchoredHighlight, brnSelectHighlightCommands } from './brn-select-highlight';
 import {
 	type BrnSelectBase,
@@ -56,10 +55,8 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				autoScroll: null,
 			};
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
-			const declines = brnSelectAsksForPlacement(context) && !brnSelectAlignmentOwnsPlacement(dark.alignment);
 			return brnSelectStepped({ ...dark, highlight }, [
 				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
-				...(declines ? [{ type: 'release-placement' } as const] : []),
 				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
 				...brnSelectHighlightCommands<Key, Value, List, Cause>(dark.highlight, highlight, 'none', context),
 			]);

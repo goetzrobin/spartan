@@ -143,6 +143,7 @@ export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './
 export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {
 	toBrnTriggerId,
+	type BrnBehaviorPlacement,
 	type BrnInstantRule,
 	type BrnPopoverCommand,
 	type BrnPressAction,

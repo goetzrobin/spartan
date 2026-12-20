@@ -24,6 +24,7 @@ import type {
 } from './brn-popover-model';
 import { anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
+import { brnPlacedByAtOpen } from './brn-popover-placed-by';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -121,7 +122,7 @@ export function openState(
 		pendingTrigger: null,
 		modality: brnModality(context),
 		mode,
-		placedBy: context.behaviorOwnsPlacement ? 'behavior' : 'engine',
+		placedBy: brnPlacedByAtOpen(owner, context),
 		closes,
 	};
 }

@@ -28,7 +28,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		closePart: false,
 		keepMounted: false,
 		behaviorKeepsMounted: false,
-		behaviorOwnsPlacement: false,
+		behaviorOwnsPlacement: 'never',
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
 		triggerPress: new Map(),
@@ -713,7 +713,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('a focus on the trigger closes a painted popover its behavior placed, for the reason none', () => {
-			const owning = context({ behaviorOwnsPlacement: true });
+			const owning = context({ behaviorOwnsPlacement: 'always' });
 			const painted = nextBrnPopoverState(openedByT1(owning), { type: 'enter-started' }, owning).state;
 			const step = nextBrnPopoverState(painted, { type: 'trigger-focus' }, owning);
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'none' });
@@ -721,7 +721,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('the focus the opening press gives the trigger does not close the popover that is still entering', () => {
-			const owning = context({ behaviorOwnsPlacement: true });
+			const owning = context({ behaviorOwnsPlacement: 'always' });
 			const entering = openedByT1(owning);
 			const step = nextBrnPopoverState(entering, { type: 'trigger-focus' }, owning);
 			expect(step).toEqual({ state: entering, commands: [], request: null });
@@ -734,7 +734,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('a focus on the trigger keeps a painted popover open once its behavior gave the placement back', () => {
-			const owning = context({ behaviorOwnsPlacement: true });
+			const owning = context({ behaviorOwnsPlacement: 'always' });
 			const painted = nextBrnPopoverState(openedByT1(owning), { type: 'enter-started' }, owning).state;
 			const released = nextBrnPopoverState(painted, { type: 'behavior-placement-changed', owned: false }, owning).state;
 			const step = nextBrnPopoverState(released, { type: 'trigger-focus' }, owning);

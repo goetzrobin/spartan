@@ -12,7 +12,7 @@ class TestOwnsPlacement {
 
 	constructor() {
 		this._popover.behavior.use({
-			ownsPlacement: () => true,
+			ownsPlacement: () => 'always',
 			announced: (announcement) => {
 				if (announcement.type !== 'announce-positioned') return;
 				this.passes.update((count) => count + 1);

@@ -24,7 +24,6 @@ import {
 } from './brn-select-runner';
 import {
 	brnSelectArrowVisible,
-	brnSelectAsksForPlacement,
 	brnSelectEntries,
 	brnSelectHidesListScrollbar,
 	brnSelectHighlightedKey,
@@ -33,6 +32,7 @@ import {
 	brnSelectKeepsItemsMounted,
 	brnSelectListOf,
 	brnSelectOwnsPlacement,
+	brnSelectPlacementClaim,
 	brnSelectShowsPlaceholder,
 } from './model/brn-select-derived';
 import {
@@ -137,7 +137,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			mounted: () => {
 				this.send({ type: 'popup-mounted' });
 			},
-			ownsPlacement: () => brnSelectAsksForPlacement(this.context()),
+			ownsPlacement: () => brnSelectPlacementClaim(this.context()),
 		});
 		this._destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brnSelectAsksForPlacement } from './brn-select-derived';
+import { brnSelectAsksForPlacement, brnSelectPlacementClaim } from './brn-select-derived';
 import {
 	after,
 	CONTEXT,
@@ -35,8 +35,17 @@ describe('who places the select popup: the select while it aligns, the popover o
 		expect(describeCommands(step(measuring(open), SIZED).commands)).not.toContain(RELEASE);
 	});
 
-	it('gives the placement back at once for a popup opened by touch, which never aligns', () => {
-		expect(describeCommands(step(closed, opening, { openInput: 'touch' }).commands).split(', ')).toContain(RELEASE);
+	it('claims the placement for every open except one by touch, so the popover never places a touch open for it', () => {
+		expect(brnSelectPlacementClaim(CONTEXT)).toBe('unless-opened-by-touch');
+		expect(brnSelectPlacementClaim({ ...CONTEXT, openInput: 'touch' })).toBe('unless-opened-by-touch');
+		expect(brnSelectPlacementClaim({ ...CONTEXT, alignItemWithTrigger: false })).toBe('never');
+		expect(brnSelectPlacementClaim({ ...CONTEXT, filterable: true })).toBe('never');
+	});
+
+	it('has nothing to give back for a popup opened by touch, which it never claimed', () => {
+		const touch = step(closed, opening, { openInput: 'touch' });
+		expect(describeCommands(touch.commands).split(', ')).not.toContain(RELEASE);
+		expect(touch.state.kind === 'open' && touch.state.alignment.kind).toBe('anchored');
 	});
 
 	it('gives the placement back when the aligned frame is refused', () => {
