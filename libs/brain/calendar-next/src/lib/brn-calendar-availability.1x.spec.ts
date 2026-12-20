@@ -5,7 +5,16 @@ const adapter = new BrnNativeDateAdapter();
 const weekend = (date: Date): boolean => date.getDay() === 0 || date.getDay() === 6;
 
 function limits(overrides: Partial<BrnCalendarLimits<Date>> = {}): BrnCalendarLimits<Date> {
-	return { dates: adapter, min: null, max: null, isDateDisabled: () => false, ...overrides };
+	return {
+		dates: adapter,
+		min: null,
+		max: null,
+		navStart: null,
+		navEnd: null,
+		isDateDisabled: () => false,
+		isDateHidden: () => false,
+		...overrides,
+	};
 }
 
 describe('enabled calendar focus (1.x findEnabledDate) on the native date adapter', () => {

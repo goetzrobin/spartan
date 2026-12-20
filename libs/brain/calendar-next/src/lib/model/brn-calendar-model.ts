@@ -41,6 +41,8 @@ export type BrnCalendarMovingPickingState<D> = Extract<BrnCalendarState<D>, { ki
 
 export type BrnCalendarPickingState<D> = BrnCalendarSettledPickingState<D> | BrnCalendarMovingPickingState<D>;
 
+export type BrnCalendarModifiers<D> = Readonly<Record<string, (date: D) => boolean>>;
+
 export type BrnCalendarView = 'days' | 'months' | 'years';
 
 export type BrnCalendarPickingView = Exclude<BrnCalendarView, 'days'>;
@@ -110,6 +112,8 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly numberOfMonths: number;
 	readonly pagedNavigation: boolean;
 	readonly fixedWeeks: boolean;
+	readonly showOutsideDays: boolean;
+	readonly modifiers: BrnCalendarModifiers<D>;
 	readonly disableNavigation: boolean;
 	readonly disabled: boolean;
 	readonly readOnly: boolean;

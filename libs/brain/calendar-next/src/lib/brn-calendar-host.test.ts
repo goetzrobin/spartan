@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { BrnCalendarImports } from '../index';
+import type { BrnCalendarModifiers } from './model/brn-calendar-model';
 import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-selection';
 
 type Value = BrnCalendarValue<Date>;
@@ -30,6 +31,12 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[min]="min()"
 			[max]="max()"
 			[dateDisabled]="dateDisabled()"
+			[startMonth]="startMonth()"
+			[endMonth]="endMonth()"
+			[dateHidden]="dateHidden()"
+			[showOutsideDays]="showOutsideDays()"
+			[modifiers]="modifiers()"
+			[ISOWeek]="isoWeek()"
 			[today]="today()"
 			[defaultFocusedDate]="defaultFocusedDate()"
 			[month]="month()"
@@ -88,6 +95,12 @@ export class BrnTestCalendar {
 	public readonly min = signal<Date | undefined>(undefined);
 	public readonly max = signal<Date | undefined>(undefined);
 	public readonly dateDisabled = signal<((date: Date) => boolean) | undefined>(undefined);
+	public readonly startMonth = signal<Date | undefined>(undefined);
+	public readonly endMonth = signal<Date | undefined>(undefined);
+	public readonly dateHidden = signal<((date: Date) => boolean) | undefined>(undefined);
+	public readonly showOutsideDays = signal<boolean | undefined>(undefined);
+	public readonly modifiers = signal<BrnCalendarModifiers<Date> | undefined>(undefined);
+	public readonly isoWeek = signal<boolean | undefined>(undefined);
 	public readonly today = signal<Date | undefined>(undefined);
 	public readonly defaultFocusedDate = signal<Date | undefined>(new Date(2025, 7, 15));
 	public readonly month = signal<Date | undefined>(undefined);

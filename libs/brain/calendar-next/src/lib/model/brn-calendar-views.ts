@@ -1,7 +1,12 @@
 import {
 	brnCalendarAfterMax,
+	brnCalendarAfterNavEnd,
 	brnCalendarBeforeMin,
+	brnCalendarBeforeNavStart,
+	brnCalendarEarliest,
+	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
+	brnCalendarOutsideMinMax,
 	type BrnCalendarSearchStep,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
@@ -30,20 +35,26 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 	readonly tabStop: boolean;
 	readonly focused: boolean;
 	readonly selectedSingle: boolean;
+	readonly hidden: boolean;
+	readonly modifiers: readonly string[];
 }
 
 const WEEKS_LIMIT = 8;
+const SELECTED_MODIFIER = 'selected';
 const FIXED_WEEKS = 6;
 
 export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): readonly D[] {
+	const { dates, navEnd } = context;
 	return Array.from({ length: Math.max(context.numberOfMonths, 1) }, (_, index) =>
-		brnCalendarShiftMonthStart(context.dates, month, index),
-	);
+		brnCalendarShiftMonthStart(dates, month, index),
+	).filter((each, index) => index === 0 || navEnd === null || brnCalendarCompareMonths(dates, each, navEnd) <= 0);
 }
 
 export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): readonly (readonly D[])[] {
-	const { dates, weekStartsOn } = context;
-	const last = brnCalendarWeekEnd(dates, brnCalendarMonthEnd(dates, month), weekStartsOn);
+	const { dates, weekStartsOn, navEnd } = context;
+	const monthLast = brnCalendarWeekEnd(dates, brnCalendarMonthEnd(dates, month), weekStartsOn);
+	const navLast = navEnd === null ? monthLast : brnCalendarWeekEnd(dates, navEnd, weekStartsOn);
+	const last = dates.compare(navLast, monthLast) < 0 ? navLast : monthLast;
 	const weeks: D[][] = [];
 	for (
 		let start = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
@@ -72,6 +83,15 @@ export function brnCalendarWeekdays<D>(context: BrnCalendarContext<D>, month: D)
 
 export function brnCalendarDayDisabled<D>(context: BrnCalendarContext<D>, date: D): boolean {
 	return context.disabled || brnCalendarUnavailable(context, date);
+}
+
+export function brnCalendarDayHidden<D>(context: BrnCalendarContext<D>, date: D, outside: boolean): boolean {
+	return (
+		context.isDateHidden(date) ||
+		brnCalendarBeforeNavStart(context, date) ||
+		brnCalendarAfterNavEnd(context, date) ||
+		(outside && !context.showOutsideDays)
+	);
 }
 
 function focusInDays<D>(state: BrnCalendarState<D>): boolean {
@@ -106,15 +126,21 @@ export function brnCalendarDayMarks<D>(
 	const { dates } = context;
 	const outside = !brnCalendarSameMonth(dates, date, month);
 	const selection = brnCalendarDaySelection(dates, context.selection, date);
-	const tabStop = !outside && brnCalendarSameDay(dates, date, place.focused);
+	const hidden = brnCalendarDayHidden(context, date, outside);
+	const modifiers = Object.keys(context.modifiers).filter((name) => context.modifiers[name]?.(date) === true);
+	const selected = selection.selected || modifiers.includes(SELECTED_MODIFIER);
+	const tabStop = !outside && !hidden && brnCalendarSameDay(dates, date, place.focused);
 	return {
 		...selection,
+		selected,
 		outside,
 		today: brnCalendarSameDay(dates, date, context.today),
-		disabled: brnCalendarDayDisabled(context, date),
+		disabled: context.disabled || brnCalendarOutsideMinMax(context, date) || context.isDateDisabled(date),
 		tabStop,
 		focused: tabStop && focusInDays(state),
-		selectedSingle: selection.selected && !selection.rangeStart && !selection.rangeEnd,
+		selectedSingle: selected && !selection.rangeStart && !selection.rangeEnd,
+		hidden,
+		modifiers,
 	};
 }
 
@@ -123,7 +149,9 @@ export function brnCalendarEdgeShown<D>(
 	month: D,
 	step: BrnCalendarSearchStep,
 ): boolean {
-	const { dates, min, max } = context;
+	const { dates } = context;
+	const min = brnCalendarEarliest(context);
+	const max = brnCalendarLatest(context);
 	if (step < 0) return min !== null && brnCalendarCompareMonths(dates, min, month) >= 0;
 	const last = brnCalendarShiftMonthStart(dates, month, Math.max(context.numberOfMonths, 1) - 1);
 	return max !== null && brnCalendarCompareMonths(dates, max, last) <= 0;
@@ -179,7 +207,9 @@ export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, mo
 }
 
 export function brnCalendarYearOutOfRange<D>(context: BrnCalendarContext<D>, date: D): boolean {
-	const { dates, min, max } = context;
+	const { dates } = context;
+	const min = brnCalendarEarliest(context);
+	const max = brnCalendarLatest(context);
 	const year = dates.getYear(date);
 	return context.disabled || (min !== null && year < dates.getYear(min)) || (max !== null && year > dates.getYear(max));
 }

@@ -621,20 +621,20 @@ Onto components: the tab stop is marks().tabStop, the day equal to place().focus
 
 ## packages/react-day-picker/src/helpers/createGetModifiers.test.ts
 
-Onto components: day states are computed by brnCalendarDayMarks and bound by brnCalendarDay and brnCalendarCell (disabled, today, outside, selected, range marks); hidden and custom modifiers do not exist.
+Onto components: day states are computed by brnCalendarDayMarks and bound by brnCalendarDay and brnCalendarCell (disabled, today, outside, selected, range marks, hidden, and the names of the custom modifiers).
 
 ### createGetModifiers › default props
 
 87. `rdp-87` **return the modifiers for a given day** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "return the modifiers for a given day". No hidden and no custom modifiers.
-88. `rdp-88` **return the custom modifiers for a given day** (browser; missing feature)
-    calendar-next: no custom named modifiers and no highlight input; a day carries only the built-in marks (selected, focused, disabled, outside, today, range start/middle/end).
-89. `rdp-89` **return the custom 'selected' modifier for a given day** (browser; missing feature)
-    calendar-next: no custom named modifiers and no highlight input; a day carries only the built-in marks (selected, focused, disabled, outside, today, range start/middle/end).
+88. `rdp-88` **return the custom modifiers for a given day** (browser; covered)
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the custom modifiers for a given day". The `modifiers` input of brnCalendarRoot is a record of functions; marks().modifiers lists the names a day matches and the cell and the day button carry them in data-modifiers.
+89. `rdp-89` **return the custom 'selected' modifier for a given day** (browser; covered)
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the custom 'selected' modifier for a given day". A modifier named selected marks the day as selected, as upstream; the value is not changed.
 90. `rdp-90` **return the today modifier for a given day** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "return the today modifier for a given day". No hidden modifier.
-91. `rdp-91` **return the hidden modifier for a given day** (browser; missing feature)
-    No hidden matcher and no showOutsideDays toggle: days are only disabled, never hidden.
+91. `rdp-91` **return the hidden modifier for a given day** (browser; covered)
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the hidden modifier for a given day". The `dateHidden` input (a function, as dateDisabled) and marks().hidden; a hidden day is not disabled.
 92. `rdp-92` **return the modifiers for a given day before the displayed month** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "return the modifiers for a given day before the displayed month". No hidden modifier.
 93. `rdp-93` **return the modifiers for a given day after the displayed month** (browser; covered)
@@ -644,10 +644,10 @@ Onto components: day states are computed by brnCalendarDayMarks and bound by brn
 
 94. `rdp-94` **return the modifiers for a given day** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "return the modifiers for a given day". min and max stand for startMonth and endMonth.
-95. `rdp-95` **return the modifiers for a given day before the displayed month** (browser; missing feature)
-    No hidden matcher and no showOutsideDays toggle: days are only disabled, never hidden.
-96. `rdp-96` **return the modifiers for a given day after the displayed month** (browser; missing feature)
-    No hidden matcher and no showOutsideDays toggle: days are only disabled, never hidden.
+95. `rdp-95` **return the modifiers for a given day before the displayed month** (browser; covered)
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the modifiers for a given day before the displayed month". startMonth and endMonth inputs (brnCalendarNavMonths): a day before the start month is hidden, not disabled.
+96. `rdp-96` **return the modifiers for a given day after the displayed month** (browser; covered)
+    brn-calendar-modifiers.react-day-picker.spec.ts: "return the modifiers for a given day after the displayed month". A day after the end month is hidden, not disabled. Ours marks the selected day itself, so the test selects nothing (as rdp-93).
 
 ## packages/react-day-picker/src/helpers/endOfBroadcastWeek.test.ts
 
@@ -671,7 +671,7 @@ Onto neither: React prop spreading, Angular host attributes need no helper.
 
 ## packages/react-day-picker/src/helpers/getDates.test.ts
 
-Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) from adapter primitives; `fixedWeeks` pads it to six weeks; ISOWeek and max clamping do not exist.
+Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) from adapter primitives; `fixedWeeks` pads it to six weeks; `ISOWeek` starts the weeks on Monday and the grid is cut at the week of the end month.
 
 ### when the first month and the last month are the same › when the month has 6 weeks › when not using fixed weeks
 
@@ -710,23 +710,23 @@ Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) f
 
 ### when the first month and the last month are the same › when using a max date
 
-108. `rdp-108` **the last day should be the end of that week** (unit; missing feature)
-     The grid is never cut at the week of max: min/max only disable days, all padded weeks of the month are rendered.
+108. `rdp-108` **the last day should be the end of that week** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "the last day should be the end of that week". brnCalendarWeeks cuts the grid at the week of context.navEnd; the root sets navEnd to the last day of endMonth, as upstream useCalendar does.
 
 ### when the first month and the last month are the same › when using ISO weeks
 
-109. `rdp-109` **the first day should be Monday** (unit; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+109. `rdp-109` **the first day should be Monday** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "the first day should be Monday". The `ISOWeek` input: brnCalendarWeekRulesOf gives a Monday start and the week of 4 January, whatever weekStartsOn says.
 
 ### when the first month and the last month are the same › when using a custom week start with a max date
 
-110. `rdp-110` **clamps to the end of the custom week** (unit; missing feature)
-     The grid is never cut at the week of max: min/max only disable days, all padded weeks of the month are rendered.
+110. `rdp-110` **clamps to the end of the custom week** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "clamps to the end of the custom week".
 
 ### when the first month and the last month are the same › when using ISO weeks with a max date
 
-111. `rdp-111` **clamps to the end of the ISO week** (unit; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+111. `rdp-111` **clamps to the end of the ISO week** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "clamps to the end of the ISO week".
 
 ### when the first month and the last month are different › when not using fixed weeks
 
@@ -735,13 +735,13 @@ Onto components: the padded grid is brnCalendarWeeks (brnCalendarGrid.weeks()) f
 
 ### when the first month and the last month are different › when using a max date
 
-113. `rdp-113` **the last day should be the end of that week** (unit; missing feature)
-     The grid is never cut at the week of max: min/max only disable days, all padded weeks of the month are rendered.
+113. `rdp-113` **the last day should be the end of that week** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "the last day should be the end of that week". Ours builds one grid per shown month: the test checks the last day of the last grid and the number of distinct days over all grids.
 
 ### when the first month and the last month are different › when using ISO weeks
 
-114. `rdp-114` **the first day should be Monday** (unit; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+114. `rdp-114` **the first day should be Monday** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "the first day should be Monday".
 
 ## packages/react-day-picker/src/helpers/getDays.test.ts
 
@@ -759,7 +759,7 @@ Onto neither: rdp-* class names, ours styles via data attributes.
 
 ## packages/react-day-picker/src/helpers/getDisplayMonths.test.ts
 
-Onto components: root.months() (brnCalendarMonths) with numberOfMonths, in every mode; no clamping at max.
+Onto components: root.months() (brnCalendarMonths) with numberOfMonths, in every mode; no month after endMonth is shown.
 
 ### getDisplayMonths
 
@@ -767,8 +767,8 @@ Onto components: root.months() (brnCalendarMonths) with numberOfMonths, in every
      brn-calendar-dates.react-day-picker.spec.ts: "should return the months to display in the calendar".
 118. `rdp-118` **should return the months to display in the calendar when the number of months is greater than 1** (unit; covered)
      libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts: "renders the given number of consecutive months [ngdp-78, ng-dp-27]".
-119. `rdp-119` **should return the months to display in the calendar when passing a max date** (unit; missing feature)
-     The number of displayed months is not reduced when max falls inside the displayed span.
+119. `rdp-119` **should return the months to display in the calendar when passing a max date** (unit; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "should return the months to display in the calendar when passing a max date". brnCalendarMonths shows no month after context.navEnd (endMonth).
 
 ## packages/react-day-picker/src/helpers/getFocusableDate.test.ts
 
@@ -828,8 +828,8 @@ Onto components: the pristine place of the model (selected date ?? defaultFocuse
 
 ### when endMonth is given › when endMonth is before the default initial month › when the number of month is 3
 
-133. `rdp-133` **returns the initial month so that initialMonth + 2 months = endMonth (last displayed month is endMonth)** (browser; missing feature)
-     With numberOfMonths the first displayed month is the focused month; it is not shifted back so that the last displayed month ends at max.
+133. `rdp-133` **returns the initial month so that initialMonth + 2 months = endMonth (last displayed month is endMonth)** (browser; covered)
+     brn-calendar-grid-cut.react-day-picker.spec.ts: "returns the initial month so that initialMonth + 2 months = endMonth (last displayed month is endMonth)". brnCalendarCappedMonth, for the month input and for the first month of a pristine calendar; max alone does not shift it.
 
 ## packages/react-day-picker/src/helpers/getLabels.test.ts
 
@@ -879,8 +879,8 @@ Onto components: brnCalendarWeeks builds the weeks of a month and root.months() 
 
 148. `rdp-148` **should return the correct months without ISO weeks and reverse months** (unit; covered)
      brn-calendar-months.react-day-picker.spec.ts: "should return the correct months without ISO weeks and reverse months".
-149. `rdp-149` **should handle ISO weeks** (unit; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+149. `rdp-149` **should handle ISO weeks** (unit; covered)
+     brn-calendar-nav-months.react-day-picker.spec.ts: "should handle ISO weeks".
 150. `rdp-150` **should handle reverse months** (unit; covered)
      hlm-calendar.react-day-picker.spec.ts: "should handle reverse months". reverseMonths on hlm-calendar with two months: the grids are June 2023, then May 2023.
 151. `rdp-151` **should handle fixed weeks** (unit; covered)
@@ -916,13 +916,13 @@ Onto components partly: our navigation range is min/max (day-precise) and the ye
 
 ### when "captionLayout" is "%s" › when "startMonth" is set
 
-158. `rdp-158` **"startMonth" should be the start of that month** (browser; missing feature)
-     calendar-next: the year select lists today's year minus yearsBefore to plus yearsAfter and disables the years outside min/max; the list does not start at min.
+158. `rdp-158` **"startMonth" should be the start of that month** (browser; covered)
+     brn-calendar-nav-months.react-day-picker.spec.ts: "'startMonth' should be the start of that month". brnCalendarNavMonths.
 
 ### when "captionLayout" is "%s" › when "endMonth" is set
 
-159. `rdp-159` **"endMonth" should be the end of that month** (browser; missing feature)
-     calendar-next: the year select lists today's year minus yearsBefore to plus yearsAfter and disables the years outside min/max; the list does not end at max.
+159. `rdp-159` **"endMonth" should be the end of that month** (browser; covered)
+     brn-calendar-nav-months.react-day-picker.spec.ts: "'endMonth' should be the end of that month". brnCalendarNavMonths.
 
 ### when "captionLayout" is "dropdown-months"
 
@@ -941,8 +941,8 @@ Onto components: brnCalendarFindEnabled / brnCalendarResolve in the calendar-nex
      brn-calendar-marks.react-day-picker.spec.ts: "should return the focus date if it is not disabled or hidden".
 164. `rdp-164` **should return the next focus date if it is disabled** (browser; covered)
      brn-calendar-marks.react-day-picker.spec.ts: "should return the next focus date if it is disabled".
-165. `rdp-165` **should return the next focus date if it is hidden** (browser; missing feature)
-     No hidden matcher and no showOutsideDays toggle: days are only disabled, never hidden.
+165. `rdp-165` **should return the next focus date if it is hidden** (browser; covered)
+     brn-calendar-nav-months.react-day-picker.spec.ts: "should return the next focus date if it is hidden". A hidden day is skipped as a disabled one (brnCalendarFindEnabled).
 
 ## packages/react-day-picker/src/helpers/getNextMonth.test.ts
 
@@ -1027,8 +1027,8 @@ Onto components: brnCalendarGrid.weekdays() (brnCalendarWeekdays) is the first p
 
 ### when using ISO week
 
-184. `rdp-184` **should return Monday as first day** (unit; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+184. `rdp-184` **should return Monday as first day** (unit; covered)
+     brn-calendar-nav-months.react-day-picker.spec.ts: "should return Monday as first day".
 
 ## packages/react-day-picker/src/helpers/getWeeks.test.ts
 
@@ -2424,19 +2424,19 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ## examples/ModifiersClassnames.test.tsx
 
-Maps onto components: custom modifier class names on calendar cells, which ours lacks.
+Maps onto components: the modifiers and modifiersClassNames inputs of hlm-calendar.
 
-557. `rdp-557` **the day %s should have the 'my-booked-class' class** (browser; missing feature)
-     calendar-next: no custom named modifiers or modifiersClassNames, and no highlightDays input; the day marks are the fixed data-* set (selected, today, outside, disabled, range-*). A `test.each` family, one line.
+557. `rdp-557` **the day %s should have the 'my-booked-class' class** (browser; covered)
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "the day %s should have the 'my-booked-class' class". The `modifiers` and `modifiersClassNames` inputs of hlm-calendar; the class goes on the cell, as upstream. A modifier is a function, not a list of dates.
 
 ## examples/ModifiersCustom.test.tsx
 
 Maps onto components: custom day modifiers on calendar cells.
 
-558. `rdp-558` **%s should have the booked style** (browser; missing feature)
-     calendar-next: no custom modifiers with matchers (dates and from/to ranges), and no highlightDays input. A `test.each` family, one line.
-559. `rdp-559` **%s should have the booked style** (browser; missing feature)
-     calendar-next: no custom modifiers with matchers, and no highlightDays input. A `test.each` family, one line.
+558. `rdp-558` **%s should have the booked style** (browser; covered)
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "%s should have the booked style". A modifier is a function, so the dates and the from/to range of the example are one function.
+559. `rdp-559` **%s should have the booked style** (browser; covered)
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "%s should have the booked style". The negative case of rdp-558: a day that matches no modifier has no class.
 
 ## examples/ModifiersDisabled.test.tsx
 
@@ -2449,8 +2449,8 @@ Maps onto components: disabled days in the calendar via dateDisabled.
 
 Maps onto components: hidden days in the calendar grid.
 
-561. `rdp-561` **the day %s should be hidden** (browser; missing feature)
-     No hidden matcher: every day of the grid is rendered. A `test.each` family, one line.
+561. `rdp-561` **the day %s should be hidden** (browser; covered)
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "the day %s should be hidden". The `dateHidden` input: the cell stays, with data-hidden and the shadcn `invisible` class, and has no button.
 
 ## examples/ModifiersStyle.test.tsx
 

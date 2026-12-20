@@ -1,12 +1,13 @@
 import { computed, numberAttribute, type Provider, type Signal } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 import type { BrnCalendarMode } from './model/brn-calendar-selection';
-import type { BrnCalendarFirstWeekContainsDate } from './model/brn-calendar-week-number';
+import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekRulesOf } from './model/brn-calendar-week-number';
 
 export interface BrnCalendarConfig {
 	readonly mode: BrnCalendarMode;
 	readonly weekStartsOn: number;
 	readonly firstWeekContainsDate: BrnCalendarFirstWeekContainsDate;
+	readonly ISOWeek: boolean;
 	readonly numberOfMonths: number;
 	readonly preserveTime: boolean;
 	readonly yearsBefore: number;
@@ -17,6 +18,7 @@ export const BRN_CALENDAR_DEFAULTS: BrnCalendarConfig = {
 	mode: 'single',
 	weekStartsOn: 0,
 	firstWeekContainsDate: 1,
+	ISOWeek: false,
 	numberOfMonths: 1,
 	preserveTime: false,
 	yearsBefore: 100,
@@ -37,7 +39,8 @@ export function injectBrnCalendarConfig(): BrnCalendarConfig {
 	return calendarConfig.inject();
 }
 
-type BrnCalendarRootKey = 'mode' | 'weekStartsOn' | 'firstWeekContainsDate' | 'numberOfMonths' | 'preserveTime';
+type BrnCalendarRootKey =
+	'mode' | 'weekStartsOn' | 'firstWeekContainsDate' | 'ISOWeek' | 'numberOfMonths' | 'preserveTime';
 type BrnCalendarYearKey = 'yearsBefore' | 'yearsAfter';
 
 export type BrnCalendarConfigInputs = {
@@ -66,10 +69,19 @@ export function brnCalendarOptionalFirstWeek(raw: unknown): BrnCalendarFirstWeek
 
 export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnCalendarSettings {
 	const config = injectBrnCalendarConfig();
+	const ISOWeek = computed(() => inputs.ISOWeek() ?? config.ISOWeek);
+	const week = computed(() =>
+		brnCalendarWeekRulesOf({
+			ISOWeek: ISOWeek(),
+			weekStartsOn: inputs.weekStartsOn() ?? config.weekStartsOn,
+			firstWeekContainsDate: inputs.firstWeekContainsDate() ?? config.firstWeekContainsDate,
+		}),
+	);
 	return {
 		mode: computed(() => inputs.mode() ?? config.mode),
-		weekStartsOn: computed(() => inputs.weekStartsOn() ?? config.weekStartsOn),
-		firstWeekContainsDate: computed(() => inputs.firstWeekContainsDate() ?? config.firstWeekContainsDate),
+		weekStartsOn: computed(() => week().weekStartsOn),
+		firstWeekContainsDate: computed(() => week().firstWeekContainsDate),
+		ISOWeek,
 		numberOfMonths: computed(() => inputs.numberOfMonths() ?? config.numberOfMonths),
 		preserveTime: computed(() => inputs.preserveTime() ?? config.preserveTime),
 	};

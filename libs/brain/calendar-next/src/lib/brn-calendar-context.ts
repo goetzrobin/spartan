@@ -1,0 +1,70 @@
+import type { BrnCalendarSettings } from './brn-calendar-config';
+import { BRN_CALENDAR_NEVER, type BrnCalendarDateDisabled, type BrnCalendarDateHidden } from './brn-calendar-control';
+import { brnCalendarNavMonths } from './model/brn-calendar-availability';
+import type { BrnCalendarDates } from './model/brn-calendar-dates';
+import type { BrnCalendarContext, BrnCalendarModifiers } from './model/brn-calendar-model';
+import { brnCalendarSelectionOf, type BrnCalendarValue } from './model/brn-calendar-selection';
+
+export interface BrnCalendarContextSource<D> {
+	readonly settings: BrnCalendarSettings;
+	readonly defaultFocusedDate: () => D | undefined;
+	readonly month: () => D | undefined;
+	readonly min: () => D | undefined;
+	readonly max: () => D | undefined;
+	readonly startMonth: () => D | undefined;
+	readonly endMonth: () => D | undefined;
+	readonly dateDisabled: () => BrnCalendarDateDisabled<D> | undefined;
+	readonly dateHidden: () => BrnCalendarDateHidden<D> | undefined;
+	readonly showOutsideDays: () => boolean | undefined;
+	readonly modifiers: () => BrnCalendarModifiers<D> | undefined;
+	readonly pagedNavigation: () => boolean | undefined;
+	readonly fixedWeeks: () => boolean | undefined;
+	readonly disableNavigation: () => boolean | undefined;
+	readonly disabled: () => boolean;
+	readonly readOnly: () => boolean;
+	readonly minSelected: () => number | undefined;
+	readonly maxSelected: () => number | undefined;
+	readonly excludeDisabled: () => boolean | undefined;
+	readonly value: () => BrnCalendarValue<D>;
+}
+
+const NO_MODIFIERS = {};
+
+export function brnCalendarContextOf<D>(
+	dates: BrnCalendarDates<D>,
+	today: D,
+	required: boolean,
+	source: BrnCalendarContextSource<D>,
+): BrnCalendarContext<D> {
+	return {
+		dates,
+		today,
+		defaultFocused: source.defaultFocusedDate() ?? null,
+		month: source.month() ?? null,
+		min: source.min() ?? null,
+		max: source.max() ?? null,
+		...brnCalendarNavMonths(dates, source.startMonth() ?? null, source.endMonth() ?? null),
+		isDateDisabled: source.dateDisabled() ?? BRN_CALENDAR_NEVER,
+		isDateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
+		showOutsideDays: source.showOutsideDays() ?? true,
+		modifiers: source.modifiers() ?? NO_MODIFIERS,
+		weekStartsOn: source.settings.weekStartsOn(),
+		numberOfMonths: source.settings.numberOfMonths(),
+		pagedNavigation: source.pagedNavigation() ?? false,
+		fixedWeeks: source.fixedWeeks() ?? false,
+		disableNavigation: source.disableNavigation() ?? false,
+		disabled: source.disabled(),
+		readOnly: source.readOnly(),
+		preserveTime: source.settings.preserveTime(),
+		selection: brnCalendarSelectionOf(
+			{
+				mode: source.settings.mode(),
+				required,
+				min: source.minSelected() ?? 0,
+				max: source.maxSelected() ?? null,
+				excludeDisabled: source.excludeDisabled() ?? false,
+			},
+			source.value(),
+		),
+	};
+}

@@ -24,35 +24,31 @@ import {
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
-import {
-	BRN_FORM_CONTROL_OPTIONS,
-	BrnFormControl,
-	type BrnFormControlOptions,
-} from '@spartan-ng/brain/form-control-next';
+import { BRN_FORM_CONTROL_OPTIONS, BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import {
 	brnCalendarOptionalFirstWeek,
 	brnCalendarOptionalNumber,
 	injectBrnCalendarSettings,
 } from './brn-calendar-config';
+import { brnCalendarContextOf } from './brn-calendar-context';
+import {
+	brnCalendarControlOptions,
+	type BrnCalendarDateDisabled,
+	type BrnCalendarDateHidden,
+} from './brn-calendar-control';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
 import { BRN_CALENDAR, brnCalendarHoldsDay, type BrnCalendarRef } from './brn-calendar-token';
-import { type BrnCalendarDates, brnCalendarDayKey } from './model/brn-calendar-dates';
+import { brnCalendarDayKey } from './model/brn-calendar-dates';
 import {
 	BRN_CALENDAR_INITIAL,
 	type BrnCalendarCommand,
 	type BrnCalendarContext,
 	type BrnCalendarEvent,
+	type BrnCalendarModifiers,
 	type BrnCalendarState,
 } from './model/brn-calendar-model';
 import { brnCalendarPlace } from './model/brn-calendar-place';
-import {
-	type BrnCalendarMode,
-	brnCalendarSelectionOf,
-	brnCalendarSubmission,
-	type BrnCalendarValue,
-	brnCalendarValueFilled,
-	brnCalendarValuesEqual,
-} from './model/brn-calendar-selection';
+import { type BrnCalendarMode, brnCalendarSubmission, type BrnCalendarValue } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import { brnCalendarViewCells, brnCalendarViewOf, brnCalendarViewYears } from './model/brn-calendar-view-cells';
 import { brnCalendarNavigationBlocked } from './model/brn-calendar-view-steps';
@@ -64,21 +60,6 @@ import {
 	brnCalendarShownDay,
 } from './model/brn-calendar-views';
 import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './model/brn-calendar-week-number';
-
-export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
-
-const NEVER_DISABLED = (): boolean => false;
-
-export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFormControlOptions<BrnCalendarValue<D>> {
-	return {
-		idPrefix: 'brn-calendar-',
-		empty: null,
-		filled: brnCalendarValueFilled,
-		parse: (raw) => (raw ?? null) as BrnCalendarValue<D>,
-		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as BrnCalendarValue<D>)),
-		equal: (a, b) => brnCalendarValuesEqual(dates, a, b),
-	};
-}
 
 @Directive({
 	selector: '[brnCalendarRoot]',
@@ -124,6 +105,16 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		undefined,
 		{ transform: brnOptional },
 	);
+	public readonly startMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly endMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly dateHidden = input<BrnCalendarDateHidden<D> | undefined, BrnUnset<BrnCalendarDateHidden<D>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly modifiers = input<BrnCalendarModifiers<D> | undefined, BrnUnset<BrnCalendarModifiers<D>>>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly showOutsideDays = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly today = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly defaultFocusedDate = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly month = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
@@ -134,6 +125,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly firstWeekContainsDateInput = input<BrnCalendarFirstWeekContainsDate | undefined, unknown>(undefined, {
 		alias: 'firstWeekContainsDate',
 		transform: brnCalendarOptionalFirstWeek,
+	});
+	public readonly isoWeekInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'ISOWeek',
+		transform: brnOptionalBoolean,
 	});
 	public readonly numberOfMonthsInput = input<number | undefined, unknown>(undefined, {
 		alias: 'numberOfMonths',
@@ -162,6 +157,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		mode: this.modeInput,
 		weekStartsOn: this.weekStartsOnInput,
 		firstWeekContainsDate: this.firstWeekContainsDateInput,
+		ISOWeek: this.isoWeekInput,
 		numberOfMonths: this.numberOfMonthsInput,
 		preserveTime: this.preserveTimeInput,
 	});
@@ -202,33 +198,9 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly name = this._control.name;
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
-	public readonly context = computed<BrnCalendarContext<D>>(() => ({
-		dates: this._adapter,
-		today: this.today() ?? this._now,
-		defaultFocused: this.defaultFocusedDate() ?? null,
-		month: this.month() ?? null,
-		min: this.min() ?? null,
-		max: this.max() ?? null,
-		isDateDisabled: this.dateDisabled() ?? NEVER_DISABLED,
-		weekStartsOn: this.settings.weekStartsOn(),
-		numberOfMonths: this.settings.numberOfMonths(),
-		pagedNavigation: this.pagedNavigation() ?? false,
-		fixedWeeks: this.fixedWeeks() ?? false,
-		disableNavigation: this.disableNavigation() ?? false,
-		disabled: this.disabled(),
-		readOnly: this.readOnly(),
-		preserveTime: this.settings.preserveTime(),
-		selection: brnCalendarSelectionOf(
-			{
-				mode: this.settings.mode(),
-				required: this._control.required(),
-				min: this.minSelected() ?? 0,
-				max: this.maxSelected() ?? null,
-				excludeDisabled: this.excludeDisabled() ?? false,
-			},
-			this.value(),
-		),
-	}));
+	public readonly context = computed<BrnCalendarContext<D>>(() =>
+		brnCalendarContextOf(this._adapter, this.today() ?? this._now, this._control.required(), this),
+	);
 	public readonly submission = computed(() => brnCalendarSubmission(this._adapter, this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));

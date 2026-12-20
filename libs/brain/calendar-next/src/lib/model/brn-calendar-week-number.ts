@@ -15,6 +15,16 @@ export interface BrnCalendarWeekRules {
 
 export const BRN_CALENDAR_ISO_WEEK_RULES: BrnCalendarWeekRules = { weekStartsOn: 1, firstWeekContainsDate: 4 };
 
+export interface BrnCalendarWeekSettings extends BrnCalendarWeekRules {
+	readonly ISOWeek: boolean;
+}
+
+export function brnCalendarWeekRulesOf(settings: BrnCalendarWeekSettings): BrnCalendarWeekRules {
+	return settings.ISOWeek
+		? BRN_CALENDAR_ISO_WEEK_RULES
+		: { weekStartsOn: settings.weekStartsOn, firstWeekContainsDate: settings.firstWeekContainsDate };
+}
+
 const WEEKS_LIMIT = 54;
 
 function firstWeekStart<D>(dates: BrnCalendarDates<D>, date: D, year: number, rules: BrnCalendarWeekRules): D {

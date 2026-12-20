@@ -10,7 +10,54 @@ export interface BrnCalendarLimits<D> {
 	readonly dates: BrnCalendarDates<D>;
 	readonly min: D | null;
 	readonly max: D | null;
+	readonly navStart: D | null;
+	readonly navEnd: D | null;
 	readonly isDateDisabled: (date: D) => boolean;
+	readonly isDateHidden: (date: D) => boolean;
+}
+
+export interface BrnCalendarNavMonths<D> {
+	readonly navStart: D | null;
+	readonly navEnd: D | null;
+}
+
+export function brnCalendarNavMonths<D>(
+	dates: BrnCalendarDates<D>,
+	startMonth: D | null,
+	endMonth: D | null,
+): BrnCalendarNavMonths<D> {
+	return {
+		navStart: startMonth === null ? null : brnCalendarMonthStart(dates, startMonth),
+		navEnd: endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth),
+	};
+}
+
+export function brnCalendarEarliest<D>(limits: BrnCalendarLimits<D>): D | null {
+	const { dates, min, navStart } = limits;
+	if (min === null || navStart === null) return min ?? navStart;
+	return brnCalendarCompareDays(dates, min, navStart) < 0 ? navStart : min;
+}
+
+export function brnCalendarLatest<D>(limits: BrnCalendarLimits<D>): D | null {
+	const { dates, max, navEnd } = limits;
+	if (max === null || navEnd === null) return max ?? navEnd;
+	return brnCalendarCompareDays(dates, max, navEnd) > 0 ? navEnd : max;
+}
+
+export function brnCalendarBeforeNavStart<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
+	return limits.navStart !== null && brnCalendarCompareDays(limits.dates, date, limits.navStart) < 0;
+}
+
+export function brnCalendarAfterNavEnd<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
+	return limits.navEnd !== null && brnCalendarCompareDays(limits.dates, date, limits.navEnd) > 0;
+}
+
+export function brnCalendarOutsideMinMax<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
+	const { dates, min, max } = limits;
+	return (
+		(min !== null && brnCalendarCompareDays(dates, date, min) < 0) ||
+		(max !== null && brnCalendarCompareDays(dates, date, max) > 0)
+	);
 }
 
 export type BrnCalendarSearchStep = 1 | -1;
@@ -19,15 +66,22 @@ const SEARCH_LIMIT = 3660;
 const MONTH_LIMIT = 62;
 
 export function brnCalendarBeforeMin<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
-	return limits.min !== null && brnCalendarCompareDays(limits.dates, date, limits.min) < 0;
+	const earliest = brnCalendarEarliest(limits);
+	return earliest !== null && brnCalendarCompareDays(limits.dates, date, earliest) < 0;
 }
 
 export function brnCalendarAfterMax<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
-	return limits.max !== null && brnCalendarCompareDays(limits.dates, date, limits.max) > 0;
+	const latest = brnCalendarLatest(limits);
+	return latest !== null && brnCalendarCompareDays(limits.dates, date, latest) > 0;
 }
 
 export function brnCalendarUnavailable<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
-	return brnCalendarBeforeMin(limits, date) || brnCalendarAfterMax(limits, date) || limits.isDateDisabled(date);
+	return (
+		brnCalendarBeforeMin(limits, date) ||
+		brnCalendarAfterMax(limits, date) ||
+		limits.isDateDisabled(date) ||
+		limits.isDateHidden(date)
+	);
 }
 
 export function brnCalendarFindEnabled<D>(
@@ -44,7 +98,7 @@ export function brnCalendarFindEnabled<D>(
 		const beforeMin = brnCalendarBeforeMin(limits, date);
 		const afterMax = brnCalendarAfterMax(limits, date);
 		if ((beforeMin && step === -1) || (afterMax && step === 1)) return null;
-		if (!beforeMin && !afterMax && !limits.isDateDisabled(date)) return date;
+		if (!beforeMin && !afterMax && !limits.isDateDisabled(date) && !limits.isDateHidden(date)) return date;
 	}
 	return null;
 }
@@ -76,16 +130,20 @@ export function brnCalendarSettle<D>(limits: BrnCalendarLimits<D>, date: D): D {
 
 export function brnCalendarResolve<D>(limits: BrnCalendarLimits<D>, target: D, step: BrnCalendarSearchStep): D | null {
 	const day = limits.dates.startOfDay(target);
-	if (limits.min !== null && brnCalendarBeforeMin(limits, day)) return brnCalendarFindEnabled(limits, limits.min, 1);
-	if (limits.max !== null && brnCalendarAfterMax(limits, day)) return brnCalendarFindEnabled(limits, limits.max, -1);
+	const earliest = brnCalendarEarliest(limits);
+	const latest = brnCalendarLatest(limits);
+	if (earliest !== null && brnCalendarBeforeMin(limits, day)) return brnCalendarFindEnabled(limits, earliest, 1);
+	if (latest !== null && brnCalendarAfterMax(limits, day)) return brnCalendarFindEnabled(limits, latest, -1);
 	return brnCalendarFindEnabled(limits, day, step);
 }
 
 export function brnCalendarWithin<D>(limits: BrnCalendarLimits<D>, first: D, last: D): BrnCalendarLimits<D> {
 	const { dates } = limits;
+	const earliest = brnCalendarEarliest(limits);
+	const latest = brnCalendarLatest(limits);
 	return {
 		...limits,
-		min: limits.min !== null && brnCalendarCompareDays(dates, limits.min, first) > 0 ? limits.min : first,
-		max: limits.max !== null && brnCalendarCompareDays(dates, limits.max, last) < 0 ? limits.max : last,
+		min: earliest !== null && brnCalendarCompareDays(dates, earliest, first) > 0 ? earliest : first,
+		max: latest !== null && brnCalendarCompareDays(dates, latest, last) < 0 ? latest : last,
 	};
 }

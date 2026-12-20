@@ -1,4 +1,6 @@
 import {
+	brnCalendarEarliest,
+	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
 	brnCalendarSettle,
 	brnCalendarUnavailable,
@@ -28,11 +30,23 @@ export function brnCalendarWindow<D>(context: BrnCalendarContext<D>, month: D, f
 	return brnCalendarMonthStart(dates, month);
 }
 
+export function brnCalendarCappedMonth<D>(context: BrnCalendarContext<D>, month: D): D {
+	const { dates, navEnd } = context;
+	const start = brnCalendarMonthStart(dates, month);
+	if (navEnd === null) return start;
+	const last = brnCalendarShiftMonthStart(dates, navEnd, 1 - Math.max(context.numberOfMonths, 1));
+	return brnCalendarCompareMonths(dates, start, last) > 0 ? last : start;
+}
+
 export function brnCalendarNearestMonth<D>(context: BrnCalendarContext<D>, month: D): D {
-	const { dates, min, max } = context;
-	if (min !== null && brnCalendarCompareMonths(dates, month, min) < 0) return brnCalendarMonthStart(dates, min);
-	if (max !== null && brnCalendarCompareMonths(dates, month, max) > 0) return brnCalendarMonthStart(dates, max);
-	return brnCalendarMonthStart(dates, month);
+	const { dates } = context;
+	const min = brnCalendarEarliest(context);
+	const max = brnCalendarLatest(context);
+	const capped = brnCalendarCappedMonth(
+		context,
+		max !== null && brnCalendarCompareMonths(dates, month, max) > 0 ? max : month,
+	);
+	return min !== null && brnCalendarCompareMonths(dates, capped, min) < 0 ? brnCalendarMonthStart(dates, min) : capped;
 }
 
 export function brnCalendarShows<D>(context: BrnCalendarContext<D>, month: D, date: D): boolean {
@@ -64,7 +78,7 @@ export function brnCalendarRequestedPlace<D>(
 		case 'pristine': {
 			const start = brnCalendarSelectionAnchor(context.selection) ?? context.defaultFocused ?? context.today;
 			const focused = brnCalendarSettle(context, start);
-			return { focused, month: brnCalendarMonthStart(context.dates, focused) };
+			return { focused, month: brnCalendarNearestMonth(context, focused) };
 		}
 		case 'resting':
 		case 'resting-asking':
