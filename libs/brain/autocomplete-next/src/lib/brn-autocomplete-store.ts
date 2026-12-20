@@ -14,7 +14,6 @@ import {
 	BRN_FORM_CONTROL_OWN,
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
-	type BrnFormControlRef,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
@@ -51,7 +50,7 @@ function modalityOf(input: BrnPressInput | null): BrnFilterModality {
 @Injectable()
 export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly popover = inject(BrnPopover);
-	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
