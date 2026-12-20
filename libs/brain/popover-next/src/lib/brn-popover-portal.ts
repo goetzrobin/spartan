@@ -7,9 +7,11 @@ import {
 	type EmbeddedViewRef,
 	EnvironmentInjector,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 	createComponent,
@@ -75,6 +77,27 @@ function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLEleme
 	}
 }
 
+function brnMovedMount<TContext>(
+	mount: BrnPortalMount<TContext>,
+	container: HTMLElement | ShadowRoot,
+): BrnPortalMount<TContext> {
+	switch (mount.kind) {
+		case 'unmounted':
+		case 'server':
+		case 'mounting': {
+			return mount;
+		}
+		case 'placed': {
+			for (const node of mount.view.rootNodes) if (node instanceof Node) container.appendChild(node);
+			return { ...mount, container };
+		}
+		case 'positioned': {
+			container.appendChild(mount.positioner.location.nativeElement);
+			return { ...mount, container };
+		}
+	}
+}
+
 function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	switch (mount.kind) {
 		case 'unmounted':
@@ -101,7 +124,7 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
-	implements OnInit, OnDestroy, BrnPopoverPortalRef
+	implements OnInit, OnChanges, OnDestroy, BrnPopoverPortalRef
 {
 	public readonly context = input<TContext | undefined>(undefined, { alias: 'brnPopoverPortalContext' });
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
@@ -136,6 +159,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 
 	ngOnInit(): void {
 		this._unregister = this._popover.parts.registerPortal(this);
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
+		const container = changes.container;
+		if (container === undefined || container.firstChange) return;
+		const target = this._containerElement();
+		if (target !== brnMountContainer(this._mount)) this._mount = brnMovedMount(this._mount, target);
 	}
 
 	ngOnDestroy(): void {
@@ -225,7 +255,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 
 	private _containerElement(): HTMLElement | ShadowRoot {
 		const container = this.container();
-		if (typeof container !== 'string') return container ?? this._document.body;
+		if (typeof container !== 'string') return container?.isConnected ? container : this._document.body;
 		const found = this._document.querySelector<HTMLElement>(container);
 		if (found === null && isDevMode()) {
 			console.warn(
