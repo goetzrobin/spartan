@@ -77,9 +77,11 @@ Base UI does, each with the reason.
     (`store.ts:259-265`), so new `data` replaces the old. There is no separate context kept from `add()`.
 12. **Swiping is disabled per root** (`ngtoast-62`). Base UI turns swiping off with an empty `swipeDirection` on
     the root (`root/ToastRoot.tsx:59-71`); `add()` has no `dismissible` option.
-13. **No duration, gap or paused attributes, and no sequential mode** (`ngtoast-71` to `ngtoast-75`,
-    `ngtoast-111`). Base UI exposes `data-expanded` on the root while the timers pause, and none of
-    `--toast-duration`, a gap property, `data-paused` or a sequential mode. These traces stay open for the owner.
+13. **No gap property and no sequential mode** (`ngtoast-74`, `ngtoast-75`, `ngtoast-111`). Base UI exposes
+    `data-expanded` on the root while the timers pause and has none of these. On top of Base UI, the owner asked for
+    ng-primitives' `--toast-duration` and `data-paused` (`toast/toast.ts:30-31`, `143-149` at 9c4c57d): the root
+    sets `--toast-duration` to its timer's delay and `data-paused` while its timer is stopped or it has none
+    (`ngtoast-71` to `ngtoast-73`; the `CountdownBar` story). The other three traces stay open for the owner.
 14. **The portal has no element of its own** (`toast-34`). Base UI's `Toast.Portal` renders a `div` that takes
     props. `*brnToastPortal` is a structural directive that moves its template's nodes; there is no host element to
     forward attributes, style or class to. This trace stays open for the owner.
@@ -709,8 +711,11 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 6. `ngtoast-70` **reflects the expanded signal via data-expanded** (browser)
    Ported with Base UI's presence attribute and its expanded state, which hovering the viewport sets: `data-expanded` is absent, then present (`brn-toast-ngp-parts.spec.ts`).
 7. `ngtoast-71` **exposes the duration as a custom property** (browser)
+   Built on top of Base UI on the owner's request, see difference 13.
 8. `ngtoast-72` **sets data-paused while expanded** (browser)
+   Built on top of Base UI on the owner's request, see difference 13.
 9. `ngtoast-73` **sets data-paused on persistent toasts** (browser)
+   Built on top of Base UI on the owner's request, see difference 13.
 10. `ngtoast-74` **sets data-paused on background toasts in sequential mode** (browser)
 11. `ngtoast-75` **exposes the configured gap as a custom property** (browser)
 

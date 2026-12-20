@@ -2270,6 +2270,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'toast-next/countdown-bar': {
+		description:
+			"A countdown bar built from the toast's `--toast-duration` and `data-paused`: the bar shrinks over the toast's timeout and stops while the timers pause.",
+		notes: {
+			try: 'Press "Show toast", then hover the toast and move the pointer away again.',
+			expect:
+				'A bar under the text shrinks from full width to nothing over 5 seconds, then the toast closes. While the pointer is over the toasts the bar stops and the toast has data-paused; it continues when the pointer leaves.',
+		},
+		args: [],
+	},
 	'toast-next/default': {
 		description:
 			'A toast added from a button: it stacks, expands on hover or focus, and closes on its own after 5 seconds.',

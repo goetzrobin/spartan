@@ -980,6 +980,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-action', name: 'With Action', args: [] },
+				{ id: 'countdown-bar', name: 'Countdown Bar', args: [] },
 			],
 		},
 		{

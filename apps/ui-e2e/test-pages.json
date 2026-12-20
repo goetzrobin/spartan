@@ -3491,6 +3491,13 @@
 			"args": []
 		},
 		{
+			"id": "toast-next--countdown-bar",
+			"route": "/test/toast-next/countdown-bar",
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"story": "CountdownBar",
+			"args": []
+		},
+		{
 			"id": "toast-next--default",
 			"route": "/test/toast-next/default",
 			"source": "apps/ui-stories/stories/toast-next.stories.ts",
