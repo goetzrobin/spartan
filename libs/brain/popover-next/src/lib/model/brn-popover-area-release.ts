@@ -1,8 +1,8 @@
 import type { BrnMs } from '@spartan-ng/brain/core/pure';
+import { brnAreaReleaseTimer } from './brn-popover-area-timer';
 import { requestClose } from './brn-popover-close-request';
 import type {
 	BrnHoverTimer,
-	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverState,
@@ -28,10 +28,6 @@ export type BrnHoverTimerElapsed = Extract<BrnPopoverEvent, { type: 'timer-elaps
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type AreaOwner = Extract<OpenState['owner'], { kind: 'area' }>;
-
-export function brnAreaReleaseTimer(releaseDelay: BrnMs): BrnPopoverCommand {
-	return { type: 'start-timer', timer: 'area-release', ms: releaseDelay, trigger: null };
-}
 
 function withRelease(state: OpenState, owner: AreaOwner, release: BrnAreaRelease): OpenState {
 	return owner.release === release ? state : { ...state, owner: { ...owner, release } };

@@ -1,4 +1,4 @@
-import { brnAreaReleaseTimer } from './brn-popover-area-release';
+import { brnAreaReleaseTimer } from './brn-popover-area-timer';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseFocus,
