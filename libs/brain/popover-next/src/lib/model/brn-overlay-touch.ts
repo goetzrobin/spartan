@@ -4,24 +4,24 @@ export type BrnOverlayTouch<Node, Overlay> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'started';
-			readonly x: number;
-			readonly y: number;
+			readonly x: BrnPx;
+			readonly y: BrnPx;
 			readonly path: readonly Node[];
 			readonly open: readonly Overlay[];
 	  };
 
 export interface BrnOverlayTouchStarted<Node, Overlay> {
 	readonly fingers: number;
-	readonly x: number;
-	readonly y: number;
+	readonly x: BrnPx;
+	readonly y: BrnPx;
 	readonly path: readonly Node[];
 	readonly open: readonly Overlay[];
 }
 
 export interface BrnOverlayTouchMoved {
 	readonly fingers: number;
-	readonly x: number;
-	readonly y: number;
+	readonly x: BrnPx;
+	readonly y: BrnPx;
 }
 
 export type BrnOverlayTouchDrag<Node, Overlay> = Extract<BrnOverlayTouch<Node, Overlay>, { readonly kind: 'started' }>;

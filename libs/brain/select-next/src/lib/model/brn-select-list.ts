@@ -1,30 +1,51 @@
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
 import { brnSelectHighlightCommands, brnSelectRelistedHighlight } from './brn-select-highlight';
+import { type BrnSelectListPart, brnSelectListSourceOf } from './brn-select-list-part';
 import {
+	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
 	type BrnSelectLive,
+	type BrnSelectOpen,
 	type BrnSelectStep,
+	BRN_SELECT_IGNORED,
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
+import { brnSelectPartsWithout } from './brn-select-parts';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectOrphanRepair } from './brn-select-selection';
 
-type Live<Key, Value> = BrnSelectLive<Key, Value>;
+type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
-type Listing<Key, Value, Cause> = Extract<
-	BrnSelectEvent<Key, Value, Cause>,
+type ListPartChange<Key, Value, List, Mark, Part, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
+	{ readonly type: 'list-added' | 'list-renamed' | 'list-removed' }
+>;
+type Listing<Key, Value, List, Mark, Part, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' }
 >;
 
-function relisted<Key, Value, Cause>(
-	state: Live<Key, Value>,
+function heldAfter<Key, Value, List, Mark, Part>(
+	state: BrnSelectOpen<Key, Value, List, Mark, Part>,
 	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
-	const repair = brnSelectOrphanRepair<Key, Value, Cause>(state, entries, context);
+): Key | null {
+	const before = state.entries.find((entry) => entry.key === state.heldAnchor);
+	const after = entries.find((entry) => entry.key === state.heldAnchor);
+	if (before === undefined || after === undefined) return state.heldAnchor;
+	if (context.isItemEqualToValue(after.value, before.value)) return state.heldAnchor;
+	return brnSelectFirstSelected(entries, state.value, context);
+}
+
+function relisted<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	entries: Entries<Key, Value>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	const repair = brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(state, entries, context);
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
@@ -32,10 +53,19 @@ function relisted<Key, Value, Cause>(
 		}
 		case 'open': {
 			const highlight = brnSelectRelistedHighlight(state, entries, context);
-			const arrows = brnSelectAlignsItemWithTrigger(state, context) ? BRN_SELECT_NO_ARROWS : state.arrows;
-			return brnSelectStepped({ ...state, entries, highlight, arrows }, [
+			const moved =
+				entries.length !== state.entries.length ||
+				entries.some((entry, index) => entry.key !== state.entries[index]?.key);
+			const resets = moved && brnSelectAlignsItemWithTrigger(state);
+			const reset: readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] = resets
+				? [{ type: 'reset-aligned-height' }]
+				: [];
+			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
+			const heldAnchor = heldAfter(state, entries, context);
+			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor }, [
 				...repair,
-				...brnSelectHighlightCommands<Key, Value, Cause>(state.highlight, highlight, 'none', context),
+				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(state.highlight, highlight, 'none', context),
+				...reset,
 			]);
 		}
 	}
@@ -51,28 +81,82 @@ export function brnSelectPlaced<Key, Value>(
 	return next === -1 ? [...others, entry] : [...others.slice(0, next), entry, ...others.slice(next)];
 }
 
-export function brnSelectListed<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: Listing<Key, Value, Cause>,
+export function brnSelectListed<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	event: Listing<Key, Value, List, Mark, Part, Cause>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (event.type) {
 		case 'item-added': {
 			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
 		}
 		case 'item-changed': {
-			const known = state.entries.some((entry) => entry.key === event.entry.key);
-			if (!known) return brnSelectIgnored(state);
+			const known = state.entries.find((entry) => entry.key === event.entry.key);
+			if (known === undefined) return brnSelectIgnored(state);
 			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
 		}
 		case 'item-removed': {
 			const known = state.entries.some((entry) => entry.key === event.key);
 			if (!known) return brnSelectIgnored(state);
 			return relisted(
-				state,
+				{
+					...state,
+					indicators: state.indicators.filter((slot) => slot.key !== event.key),
+					parts: brnSelectPartsWithout(state.parts, event.key),
+				},
 				state.entries.filter((entry) => entry.key !== event.key),
 				context,
 			);
+		}
+	}
+}
+
+function listPartSet<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	list: BrnSelectListPart<List>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	switch (state.kind) {
+		case 'closed': {
+			return brnSelectStepped({ ...state, list });
+		}
+		case 'closing': {
+			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS });
+		}
+		case 'open': {
+			const stop: readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] =
+				state.autoScroll === null ? [] : [{ type: 'cancel-timer', timer: 'scroll-tick' }];
+			return brnSelectStepped({ ...state, list, arrows: BRN_SELECT_NO_ARROWS, autoScroll: null }, [
+				...stop,
+				{ type: 'measure-list', source: brnSelectListSourceOf(list) },
+			]);
+		}
+	}
+}
+
+export function brnSelectListPartChanged<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	event: ListPartChange<Key, Value, List, Mark, Part, Cause>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	const current = state.list;
+	switch (event.type) {
+		case 'list-added': {
+			if (current.kind === 'none') return listPartSet(state, { kind: 'present', ref: event.ref, id: event.id });
+			if (current.ref === event.ref) return brnSelectIgnored(state);
+			return {
+				state,
+				commands: [{ type: 'report-second-list', held: current.ref, rejected: event.ref }],
+				result: BRN_SELECT_IGNORED,
+			};
+		}
+		case 'list-renamed': {
+			if (current.kind === 'none' || current.ref !== event.ref || current.id === event.id) {
+				return brnSelectIgnored(state);
+			}
+			return brnSelectStepped({ ...state, list: { ...current, id: event.id } });
+		}
+		case 'list-removed': {
+			if (current.kind === 'none' || current.ref !== event.ref) return brnSelectIgnored(state);
+			return listPartSet(state, { kind: 'none' });
 		}
 	}
 }

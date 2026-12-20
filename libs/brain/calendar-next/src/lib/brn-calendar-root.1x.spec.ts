@@ -77,7 +77,9 @@ describe('BrnCalendarRoot (1.x calendar story tests)', () => {
 	});
 
 	it('should allow keyboard navigation on home and end [old-cal-58]', async () => {
-		const { update } = await june();
+		const { host, update } = await june();
+		host.homeEndScope.set('month');
+		await update();
 		dayButton(1).focus();
 		press(dayButton(1), 'End');
 		await update();

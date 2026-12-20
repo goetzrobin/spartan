@@ -13,6 +13,8 @@ import { fireTouch } from './brn-drawer-viewport-testing.test';
 				<div brnDrawerBackdrop data-testid="backdrop"></div>
 				<div brnDrawerPopup data-testid="popup" style="position: fixed; top: 0; left: 0; width: 200px; height: 200px">
 					Content
+					<div data-testid="target">Target</div>
+					<div data-brn-swipe-ignore data-testid="ignored">Ignore</div>
 				</div>
 			</div>
 		</div>
@@ -43,10 +45,36 @@ async function renderInShadowRoot() {
 			);
 		return element;
 	};
-	return { fixture, inShadow };
+	return { fixture, inShadow, shadowRoot };
 }
 
 describe('BrnDrawerViewport shadow root hit testing, from Base UI DrawerViewport.test.tsx', () => {
+	it('uses shadow-root hit testing for touch swipe targets [drw-110]', async () => {
+		const { fixture, inShadow, shadowRoot } = await renderInShadowRoot();
+		const target = inShadow('target');
+		const ignored = inShadow('ignored');
+		const backdrop = inShadow('backdrop');
+		const documentHit = document.elementFromPoint.bind(document);
+		const shadowHit = shadowRoot.elementFromPoint.bind(shadowRoot);
+		restores.push(() => {
+			document.elementFromPoint = documentHit;
+			shadowRoot.elementFromPoint = shadowHit;
+		});
+		document.elementFromPoint = () => target;
+		shadowRoot.elementFromPoint = () => ignored;
+
+		fireTouch(ignored, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		await settle(fixture);
+		expect(backdrop).not.toHaveAttribute('data-swiping');
+
+		fireTouch(ignored, 'touchend', [{ clientX: 0, clientY: 0 }]);
+		shadowRoot.elementFromPoint = () => target;
+		fireTouch(target, 'touchstart', [{ clientX: 0, clientY: 0 }]);
+		await settle(fixture);
+
+		expect(backdrop).toHaveAttribute('data-swiping', '');
+	});
+
 	it('starts a swipe inside a shadow root using real hit testing [drw-111]', async () => {
 		const { fixture, inShadow } = await renderInShadowRoot();
 		const popup = inShadow('popup');

@@ -97,11 +97,11 @@ export class BrnScrollAreaViewport implements OnInit {
 	}
 
 	public remeasure(): void {
-		this._root.send({ type: 'measured', measurement: this._root.measure() });
+		this._root.send({ type: 'measured', reading: this._root.read() });
 	}
 
 	protected _scrolled(): void {
-		this._root.send({ type: 'scrolled', measurement: this._root.measure() });
+		this._root.send({ type: 'scrolled', reading: this._root.read() });
 	}
 
 	protected _interacted(): void {

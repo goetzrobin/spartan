@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { brnSelectArrowVisible } from './brn-select-derived';
+import { brnSelectArrowVisible, brnSelectHidesListScrollbar } from './brn-select-derived';
 import { brnSelectArrowsOf, brnSelectNormalizedScroll, brnSelectScrollTarget } from './brn-select-scroll';
 import {
 	after,
-	CONTEXT,
 	describeCommands,
 	type Event,
 	listed,
@@ -15,11 +14,13 @@ import {
 } from './brn-select-table-fixture.test';
 
 const TOLERANCE = px(1);
+const ANCHORED = { alignItemWithTrigger: false };
 const open = opened(single('banana'));
 const hover: Event = { type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) };
 const relit: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
 const scrolled = (scrollTop: number): Event => ({
 	type: 'list-measured',
+	source: { kind: 'popup' },
 	metrics: { scrollTop: px(scrollTop), maxScrollTop: px(60) },
 });
 
@@ -55,20 +56,29 @@ describe('select/root/SelectRoot.tsx handleScrollArrowVisibility', () => {
 
 describe('select/scroll-arrow/SelectScrollArrow.tsx', () => {
 	it('visible: follows the scroll position of the open popup', () => {
-		const state = after(open, [scrolled(30)]);
-		expect(brnSelectArrowVisible(state, 'up', CONTEXT)).toBe(true);
-		expect(brnSelectArrowVisible(state, 'down', CONTEXT)).toBe(true);
+		const state = after(opened(single('banana'), ANCHORED), [scrolled(30)], ANCHORED);
+		expect(brnSelectArrowVisible(state, 'up')).toBe(true);
+		expect(brnSelectArrowVisible(state, 'down')).toBe(true);
 	});
 
 	it('visible: never for a popup opened by touch, where an arrow cannot be hovered', () => {
-		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)]);
-		expect(brnSelectArrowVisible(touch, 'up', { ...CONTEXT, openInput: 'touch' })).toBe(false);
+		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)], { openInput: 'touch' });
+		expect(touch).toMatchObject({ arrows: { up: true, down: true } });
+		expect(brnSelectArrowVisible(touch, 'up')).toBe(false);
+	});
+
+	it('visible: stays hidden while a popup opened by touch animates out, when the popover no longer names the input', () => {
+		const touch = after(listed(single('banana')), [{ type: 'popup-opened' }, scrolled(30)], { openInput: 'touch' });
+		const closing = after(touch, [{ type: 'popup-closed' }], { openInput: null });
+		expect(closing).toMatchObject({ kind: 'closing', arrows: { up: true, down: true }, openedBy: 'touch' });
+		expect(brnSelectArrowVisible(closing, 'up')).toBe(false);
+		expect(brnSelectArrowVisible(closing, 'down')).toBe(false);
 	});
 
 	it('prepareUnmount: stays visible while the popup animates out and hides once it is unmounted', () => {
-		const closing = after(open, [scrolled(30), { type: 'popup-closed' }]);
-		expect(brnSelectArrowVisible(closing, 'up', CONTEXT)).toBe(true);
-		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up', CONTEXT)).toBe(false);
+		const closing = after(opened(single('banana'), ANCHORED), [scrolled(30), { type: 'popup-closed' }], ANCHORED);
+		expect(brnSelectArrowVisible(closing, 'up')).toBe(true);
+		expect(brnSelectArrowVisible(after(closing, [{ type: 'popup-hidden' }]), 'up')).toBe(false);
 	});
 
 	it('onMouseMove: clears the highlight and schedules the first scroll after 40 ms', () => {
@@ -161,5 +171,36 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx getTargetScrollTop', () => {
 		expect(scrolling).toMatchObject({ autoScroll: { direction: 'down', arrowHeight: 25 } });
 		expect(describeCommands(step(scrolling, tick).commands)).toContain('scroll 25');
 		expect(describeCommands(step(step(open, hover).state, tick).commands)).toContain('scroll 10');
+	});
+});
+
+describe('select/scroll-arrow/SelectScrollArrow.tsx hasScrollArrows', () => {
+	const added: Event = { type: 'scroll-arrow-added' };
+	const removed: Event = { type: 'scroll-arrow-removed' };
+	const closed = listed(single('banana'));
+
+	it('counts the scroll arrows that are mounted, in every state of the popup', () => {
+		expect(after(closed, [added, added])).toMatchObject({ parts: { scrollArrows: 2 } });
+		expect(after(open, [added, added, removed])).toMatchObject({ parts: { scrollArrows: 1 } });
+		expect(after(open, [added, { type: 'popup-closed' }, removed])).toMatchObject({ parts: { scrollArrows: 0 } });
+	});
+
+	it('ignores the removal of an arrow that was never counted', () => {
+		expect(step(closed, removed).result.decision).toBe('ignored');
+		expect(after(closed, [removed])).toMatchObject({ parts: { scrollArrows: 0 } });
+	});
+
+	it('hides the scrollbar of the list while an arrow is mounted', () => {
+		expect(brnSelectHidesListScrollbar(open)).toBe(false);
+		expect(brnSelectHidesListScrollbar(after(open, [added]))).toBe(true);
+		expect(brnSelectHidesListScrollbar(after(open, [added, removed]))).toBe(false);
+		expect(brnSelectHidesListScrollbar(after(closed, [added]))).toBe(true);
+	});
+
+	it('keeps the scrollbar of a popup opened by touch, where the arrows never show, also while it closes', () => {
+		const touch = after(closed, [added, { type: 'popup-opened' }], { openInput: 'touch' });
+		expect(brnSelectHidesListScrollbar(touch)).toBe(false);
+		const closing = after(touch, [{ type: 'popup-closed' }], { openInput: null });
+		expect(brnSelectHidesListScrollbar(closing)).toBe(false);
 	});
 });

@@ -3,6 +3,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { BrnCalendarImports } from '../index';
+import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
+import type { BrnCalendarHomeEndScope, BrnCalendarModifiers, BrnCalendarTabStop } from './model/brn-calendar-model';
 import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-selection';
 
 type Value = BrnCalendarValue<Date>;
@@ -30,18 +32,29 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[min]="min()"
 			[max]="max()"
 			[dateDisabled]="dateDisabled()"
+			[startMonth]="startMonth()"
+			[endMonth]="endMonth()"
+			[dateHidden]="dateHidden()"
+			[showOutsideDays]="showOutsideDays()"
+			[modifiers]="modifiers()"
+			[ISOWeek]="isoWeek()"
 			[today]="today()"
 			[defaultFocusedDate]="defaultFocusedDate()"
+			[month]="month()"
+			[timeZone]="timeZone()"
 			[weekStartsOn]="weekStartsOn()"
 			[numberOfMonths]="numberOfMonths()"
 			[preserveTime]="preserveTime()"
+			[homeEndScope]="homeEndScope()"
+			[tabStop]="tabStop()"
 			[minSelected]="minSelected()"
 			[maxSelected]="maxSelected()"
+			[excludeDisabled]="excludeDisabled()"
 			[dir]="dir()"
 			(valueChange)="changed($event)"
 			(valueChangeDetails)="details.push($event)"
 			(focusedDateChange)="focusChanges.push($event)"
-			(monthChange)="monthChanges.push($event)"
+			(monthChange)="monthChanged($event)"
 		>
 			<button brnCalendarPreviousMonth aria-label="previous month">prev</button>
 			@for (month of calendar.months(); track month.getTime()) {
@@ -85,14 +98,25 @@ export class BrnTestCalendar {
 	public readonly required = signal(false);
 	public readonly min = signal<Date | undefined>(undefined);
 	public readonly max = signal<Date | undefined>(undefined);
-	public readonly dateDisabled = signal<((date: Date) => boolean) | undefined>(undefined);
+	public readonly dateDisabled = signal<BrnCalendarMatchers<Date> | undefined>(undefined);
+	public readonly startMonth = signal<Date | undefined>(undefined);
+	public readonly endMonth = signal<Date | undefined>(undefined);
+	public readonly dateHidden = signal<((date: Date) => boolean) | undefined>(undefined);
+	public readonly showOutsideDays = signal<boolean | undefined>(undefined);
+	public readonly modifiers = signal<BrnCalendarModifiers<Date> | undefined>(undefined);
+	public readonly isoWeek = signal<boolean | undefined>(undefined);
 	public readonly today = signal<Date | undefined>(undefined);
 	public readonly defaultFocusedDate = signal<Date | undefined>(new Date(2025, 7, 15));
+	public readonly month = signal<Date | undefined>(undefined);
 	public readonly weekStartsOn = signal<number | undefined>(undefined);
 	public readonly numberOfMonths = signal<number | undefined>(undefined);
 	public readonly preserveTime = signal<boolean | undefined>(undefined);
+	public readonly timeZone = signal<string | undefined>(undefined);
+	public readonly homeEndScope = signal<BrnCalendarHomeEndScope | undefined>(undefined);
+	public readonly tabStop = signal<BrnCalendarTabStop | undefined>(undefined);
 	public readonly minSelected = signal<number | undefined>(undefined);
 	public readonly maxSelected = signal<number | undefined>(undefined);
+	public readonly excludeDisabled = signal<boolean | undefined>(undefined);
 	public readonly dir = signal<BrnTextDirection | undefined>(undefined);
 	public readonly header = signal(true);
 	public readonly roundTrip = signal(true);
@@ -111,6 +135,11 @@ export class BrnTestCalendar {
 
 	protected weekdayLetter(date: Date): string {
 		return NARROW.format(date);
+	}
+
+	protected monthChanged(month: Date): void {
+		this.monthChanges.push(month);
+		if (this.month() !== undefined && this.roundTrip()) this.month.set(month);
 	}
 
 	protected changed(value: Value): void {

@@ -317,7 +317,7 @@ describe('BrnCheckboxGroup parent checkbox, Base UI useCheckboxGroupParent', () 
 		expect(box('b')).toHaveAttribute('aria-checked', 'true');
 	});
 
-	it('handles checked disabled checkboxes', async () => {
+	it('handles checked disabled checkboxes [cbg-90]', async () => {
 		await renderGroup(['a'], true);
 		fireEvent.click(box('parent'));
 		expect(box('a')).toHaveAttribute('aria-checked', 'true');
@@ -325,6 +325,9 @@ describe('BrnCheckboxGroup parent checkbox, Base UI useCheckboxGroupParent', () 
 		fireEvent.click(box('parent'));
 		expect(box('a')).toHaveAttribute('aria-checked', 'true');
 		expect(box('b')).toHaveAttribute('aria-checked', 'false');
+		fireEvent.click(box('parent'));
+		expect(box('a')).toHaveAttribute('aria-checked', 'true');
+		expect(box('b')).toHaveAttribute('aria-checked', 'true');
 	});
 
 	it('the parent emits the checked state its input took, as Base UI, also when it ends up mixed', async () => {

@@ -1,9 +1,10 @@
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import { brnCalendarDaySelection, brnCalendarSelectionOf } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
-import { brnCalendarMonths, brnCalendarPlace, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
+import { brnCalendarMonths, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
 
 const adapter = new BrnNativeDateAdapter();
 
@@ -12,11 +13,23 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		dates: adapter,
 		today: new Date(2023, 0, 1),
 		defaultFocused: null,
+		month: null,
 		min: null,
 		max: null,
-		isDateDisabled: () => false,
+		navStart: null,
+		navEnd: null,
+		dateHidden: () => false,
+		showOutsideDays: true,
+		modifiers: {},
+		dateDisabled: () => false,
+		timeZone: null,
 		weekStartsOn: 0,
+		homeEndScope: 'week',
+		tabStop: 'first-day',
 		numberOfMonths: 1,
+		pagedNavigation: false,
+		fixedWeeks: false,
+		disableNavigation: false,
 		disabled: false,
 		preserveTime: false,
 		readOnly: false,
@@ -51,6 +64,13 @@ describe('calendar grid dates (react-day-picker getDates)', () => {
 		expect(dates.at(-1)).toEqual(new Date(2024, 0, 6));
 	});
 
+	it('should return 42 dates [rdp-102]', () => {
+		const dates = datesOf(new Date(2023, 11, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2023, 10, 26));
+		expect(dates.at(-1)).toEqual(new Date(2024, 0, 6));
+	});
+
 	it('should return 35 dates [rdp-103]', () => {
 		const dates = datesOf(new Date(2023, 4, 1));
 		expect(dates).toHaveLength(35);
@@ -58,8 +78,22 @@ describe('calendar grid dates (react-day-picker getDates)', () => {
 		expect(dates.at(-1)).toEqual(new Date(2023, 5, 3));
 	});
 
+	it('should return 42 dates [rdp-104]', () => {
+		const dates = datesOf(new Date(2023, 4, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2023, 3, 30));
+		expect(dates.at(-1)).toEqual(new Date(2023, 5, 10));
+	});
+
 	it('should return 28 dates [rdp-105]', () => {
 		expect(datesOf(new Date(2026, 1))).toHaveLength(28);
+	});
+
+	it('should return 42 dates [rdp-106]', () => {
+		const dates = datesOf(new Date(2026, 1), { fixedWeeks: true });
+		expect(dates).toHaveLength(42);
+		expect(dates[0]).toEqual(new Date(2026, 1, 1));
+		expect(dates.at(-1)).toEqual(new Date(2026, 2, 14));
 	});
 
 	it('the first day should be Monday [rdp-107]', () => {
@@ -135,7 +169,10 @@ describe('days of a range (react-day-picker rangeIncludesDate)', () => {
 	const date = new Date(2026, 4, 15);
 	const tomorrow = new Date(2026, 4, 16);
 	const includes = (start: Date | null, end: Date | null, day: Date): boolean => {
-		const selection = brnCalendarSelectionOf({ mode: 'range', required: false, min: 0, max: null }, { start, end });
+		const selection = brnCalendarSelectionOf(
+			{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false },
+			{ start, end },
+		);
 		const marks = brnCalendarDaySelection(adapter, selection, day);
 		return marks.selected || marks.rangeMiddle;
 	};

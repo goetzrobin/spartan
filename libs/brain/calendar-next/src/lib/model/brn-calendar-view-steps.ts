@@ -1,5 +1,6 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
 import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
+import { brnCalendarMoved } from './brn-calendar-focusing';
 import type {
 	BrnCalendarCommand,
 	BrnCalendarContext,
@@ -19,19 +20,11 @@ import {
 	brnCalendarPickingView,
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
-import {
-	BRN_CALENDAR_YEARS_PER_PAGE,
-	brnCalendarViewCells,
-	brnCalendarYearOutOfRange,
-	brnCalendarYearPage,
-} from './brn-calendar-view-cells';
+import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
+import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
-import {
-	type BrnCalendarPlace,
-	brnCalendarPlace,
-	brnCalendarStepTarget,
-	brnCalendarWindow,
-} from './brn-calendar-views';
+import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
+import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
 export function brnCalendarIgnored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
 	return { state, commands: [], result: 'ignored' };
@@ -100,7 +93,12 @@ export function brnCalendarNavigationBlocked<D>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
+		case 'resting-asking':
 		case 'active':
+		case 'active-asking':
+		case 'moving-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving': {
 			return brnCalendarStepTarget(context, place, step) === null;
 		}
@@ -167,14 +165,16 @@ function monthCellPressed<D, Cause>(
 		}
 		case 'months':
 		case 'months-moving': {
-			const start = brnCalendarMonthStart(dates, month);
+			const start = brnCalendarMonthStart(dates, context.disableNavigation ? state.focused : month);
 			const focused = brnCalendarNearestEnabledInMonth(context, start, dates.getDate(state.focused));
 			if (context.disabled || focused === null) return brnCalendarIgnored(state);
-			return {
-				state: { kind: 'resting', focused, month: brnCalendarWindow(context, state.month, focused) },
-				commands: [{ type: 'focus-day', date: focused, month: start }],
-				result: 'accepted',
-			};
+			return brnCalendarMoved(
+				context,
+				brnCalendarPlace(state, context),
+				focused,
+				brnCalendarWindow(context, state.month, focused),
+				{ kind: 'unknown' },
+			);
 		}
 	}
 }
@@ -216,7 +216,7 @@ export function brnCalendarViewOpened<D, Cause>(
 	context: BrnCalendarContext<D>,
 	view: BrnCalendarPickingView,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled) return brnCalendarIgnored(state);
+	if (brnCalendarNavigationLocked(context)) return brnCalendarIgnored(state);
 	const place = brnCalendarPlace(state, context);
 	return {
 		state: {
@@ -236,8 +236,19 @@ export function brnCalendarPickingStep<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
+		case 'time-zone-input': {
+			return brnCalendarZoneChanged(state, event.previous, context);
+		}
+		case 'month-input': {
+			return {
+				state: brnCalendarAdopted(state, context),
+				commands: [],
+				result: 'accepted',
+			};
+		}
 		case 'day-focused':
 		case 'days-blurred':
+		case 'day-focus-missed':
 		case 'key-pressed':
 		case 'day-pressed':
 		case 'month-picked':
@@ -251,7 +262,7 @@ export function brnCalendarPickingStep<D, Cause>(
 			return viewStepped(state, context, 1);
 		}
 		case 'view-opened': {
-			return context.disabled || event.view === brnCalendarPickingView(state)
+			return brnCalendarNavigationLocked(context) || event.view === brnCalendarPickingView(state)
 				? brnCalendarIgnored(state)
 				: {
 						state: settled(

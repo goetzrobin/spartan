@@ -8,7 +8,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnOpenHighlight, brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -30,9 +31,13 @@ import { BrnSelectStore } from './brn-select-store';
 		'aria-haspopup': 'listbox',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_popover.isOpen() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_popover.isOpen() ? _select.controlsId() : null',
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_select.control.required() ? "true" : null',
+		'[attr.aria-invalid]': 'invalid() ? "true" : null',
+		'[attr.aria-label]': 'ariaLabel()',
+		'[attr.aria-labelledby]': 'labelledBy()',
+		'[attr.aria-describedby]': 'describedBy()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
@@ -45,13 +50,29 @@ import { BrnSelectStore } from './brn-select-store';
 		'(mousedown)': 'onMouseDown($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
-		'(focus)': 'onFocus()',
+		'(focus)': 'onFocus($event)',
 		'(blur)': 'onBlur($event)',
 	},
 })
 export class BrnSelectTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _select = inject(BrnSelectStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -67,6 +88,13 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
 	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());
+	public readonly labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._select.control.labelId()),
+	);
+	public readonly describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),
+	);
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
@@ -82,36 +110,35 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event, 'none');
+		this._press(this._cell.lastInput(), 'activate', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
 		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event, 'first');
+		this._press('keyboard', 'activate', event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event, null);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
 	}
 
-	protected onFocus(): void {
+	protected onFocus(event: FocusEvent): void {
 		this._select.send({ type: 'trigger-focused' });
+		this._popover.send({ type: 'trigger-focus' }, event);
 	}
 
 	protected onBlur(event: FocusEvent): void {
 		const popup = this._popover.parts.content();
 		if (popup !== null && brnFocusStaysInside(popup, event)) return;
 		this._select.send({ type: 'focus-left' });
-		this._select.control.focusLost();
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event, opening: BrnOpenHighlight | null): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		if (opening !== null) this._select.send({ type: 'opening', highlight: opening });
 		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
 	}
 }

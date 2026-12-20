@@ -271,11 +271,11 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectItemIndicator.test.tsx
 
-1. `sel-87` **settles out of its transition state after the item is deselected** (browser; missing feature)
+1. `sel-87` **settles out of its transition state after the item is deselected** (browser; covered)
    The check icon of the styled item has no transition state attributes.
-2. `sel-88` **mounts only while selected when keepMounted is false** (browser; gap)
+2. `sel-88` **mounts only while selected when keepMounted is false** (browser; covered)
    The check icon of `hlm-select-item` is rendered only while the item is selected.
-3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; missing feature)
+3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; covered)
    No `keepMounted`: the content is destroyed when it closes.
    Changed upstream in v1.10.0: also asserts that the kept-mounted indicator never gets the `hidden` attribute (styles hide it, so they can animate it).
 4. `sel-554` **marks its exit transition while the item is deselected** (browser; gap)
@@ -283,14 +283,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectItemText.test.tsx
 
-1. `sel-90` **throws a descriptive error when rendered outside <Select.Item>** (browser; missing feature)
+1. `sel-90` **throws a descriptive error when rendered outside <Select.Item>** (browser; covered)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 
 ## SelectItem.test.tsx
 
-1. `sel-91` **treats a null value as an empty selection in multiple mode** (browser; gap)
-2. `sel-92` **keeps the selection while grouped items are reordered and inserted** (browser; gap)
+1. `sel-91` **treats a null value as an empty selection in multiple mode** (browser; covered)
+2. `sel-92` **keeps the selection while grouped items are reordered and inserted** (browser; covered)
 3. `sel-93` **should select the item and close popup when clicked** (browser; covered)
    e2e manual: "should close after selecting an option in single mode".
 4. `sel-94` **navigating with keyboard should focus item** (browser; not applicable)
@@ -315,30 +315,30 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### quick selection
 
-1. `sel-106` **calls onClick once for a click made after the opening delay** (browser; gap)
-2. `sel-107` **should not select an item on quick mouseup when showing a placeholder (no null item)** (browser; missing feature)
+1. `sel-106` **calls onClick once for a click made after the opening delay** (browser; covered)
+2. `sel-107` **should not select an item on quick mouseup when showing a placeholder (no null item)** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-quick-selection-aligned.spec.ts`: "should not select an unselected item within the selected delay when aligned with the trigger".
 4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-6. `sel-111` **should not select a disabled item via drag-to-select** (browser; missing feature)
+6. `sel-111` **should not select a disabled item via drag-to-select** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; missing feature)
+7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-8. `sel-113` **should accumulate drag-to-select movement across items** (browser; missing feature)
+8. `sel-113` **should accumulate drag-to-select movement across items** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-9. `sel-114` **should select via drag-to-select when hover highlighting is disabled** (browser; missing feature)
+9. `sel-114` **should select via drag-to-select when hover highlighting is disabled** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-10. `sel-115` **focuses the selected item after drag-to-select so arrow navigation continues from it** (browser; missing feature)
+10. `sel-115` **focuses the selected item after drag-to-select so arrow navigation continues from it** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-11. `sel-116` **should not treat small pointer movement as drag-to-select** (browser; missing feature)
+11. `sel-116` **should not treat small pointer movement as drag-to-select** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-12. `sel-117` **should allow small pointer movement to select after the opening delay** (browser; missing feature)
+12. `sel-117` **should allow small pointer movement to select after the opening delay** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-13. `sel-118` **should ignore an opening click that did not start on the item** (browser; missing feature)
+13. `sel-118` **should ignore an opening click that did not start on the item** (browser; covered)
     No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 14. `sel-119` **should not select item when onClick calls preventBaseUIHandler during drag-to-select** (react-only: `event.preventBaseUIHandler`)
 
@@ -363,77 +363,82 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; gap)
 3. `sel-126` **moves focus into the items when the boundary item is already highlighted** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
-4. `sel-127` **has aria attributes when no Select.List is present** (browser; gap)
-5. `sel-128` **places aria attributes on Select.List instead if it is present** (browser; gap)
-6. `sel-129` **restores transform-related inline styles after measurement** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-7. `sel-130` **keeps alignItemWithTrigger active at browser zoom** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-8. `sel-131` **aligns the selected item with the trigger inline start in ltr** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-132` **aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-133` **aligns the selected item with the trigger inline end in rtl** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-11. `sel-134` **aligns the popup with the trigger inline end in rtl when no selected item text is available** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-12. `sel-135` **keeps item text aligned with the trigger after reopening** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-13. `sel-555` **paints the popup aligned with the trigger from its first frame when nothing is selected** (browser; gap)
+4. `sel-127` **has aria attributes when no Select.List is present** (browser; covered)
+   rewrite brn-select-list.spec.ts: "has aria attributes when no Select.List is present".
+5. `sel-128` **places aria attributes on Select.List instead if it is present** (browser; covered)
+   rewrite brn-select-list.spec.ts: "places aria attributes on Select.List instead if it is present".
+6. `sel-129` **restores transform-related inline styles after measurement** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "restores transform-related inline styles after measurement".
+7. `sel-130` **keeps alignItemWithTrigger active at browser zoom** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps alignItemWithTrigger active at browser zoom".
+8. `sel-131` **aligns the selected item with the trigger inline start in ltr** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline start in ltr".
+9. `sel-132` **aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline start in ltr when popup padding shifts the item text".
+10. `sel-133` **aligns the selected item with the trigger inline end in rtl** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger inline end in rtl".
+11. `sel-134` **aligns the popup with the trigger inline end in rtl when no selected item text is available** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the popup with the trigger inline end in rtl when no selected item text is available".
+12. `sel-135` **keeps item text aligned with the trigger after reopening** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps item text aligned with the trigger after reopening".
+13. `sel-555` **paints the popup aligned with the trigger from its first frame when nothing is selected** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "paints the popup aligned with the trigger from its first frame when nothing is selected".
     New upstream since c89b313.
-14. `sel-556` **aligns the selected item with the trigger while a transform animation runs on the popup** (browser; gap)
+14. `sel-556` **aligns the selected item with the trigger while a transform animation runs on the popup** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the selected item with the trigger while a transform animation runs on the popup".
     New upstream since c89b313.
-15. `sel-557` **keeps the aligned layout when a re-render recreates the item values** (browser; gap)
+15. `sel-557` **keeps the aligned layout when a re-render recreates the item values** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "keeps the aligned layout when a re-render recreates the item values".
     New upstream since c89b313.
 
 ### rtl alignment
 
-1. `sel-136` **aligns the selected item with the trigger inline end on first open in the docs-style rtl layout** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-136` **aligns the selected item with the trigger inline end on first open in the docs-style rtl layout** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-rtl.spec.ts`: "aligns the selected item with the trigger inline end on first open in the docs-style rtl layout".
+2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-rtl.spec.ts`: "seeds anchor width from the custom anchor on first open". The anchor is the `anchor` input of `BrnSelect`, where Base UI has it on the positioner.
 
-3. `sel-138` **keeps scrolling the aligned list at browser zoom after the popup fills the available height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-139` **treats short popups as top-positioned when maxScrollTop is off by 1px** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-5. `sel-140` **keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-6. `sel-141` **does not resize the positioner when the list scrolls before the popup is placed** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+3. `sel-138` **keeps scrolling the aligned list at browser zoom after the popup fills the available height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "keeps scrolling the aligned list at browser zoom after the popup fills the available height".
+4. `sel-139` **treats short popups as top-positioned when maxScrollTop is off by 1px** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "treats short popups as top-positioned when maxScrollTop is off by 1px".
+5. `sel-140` **keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "keeps alignItemWithTrigger active when the aligned height is fractionally below minHeight".
+6. `sel-141` **does not resize the positioner when the list scrolls before the popup is placed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "does not resize the positioner when the list scrolls before the popup is placed".
 
 ### aligned popup scroll resizing
 
-1. `sel-142` **anchors the popup to the viewport bottom when the selection sits near the list top** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-143` **grows a bottom-anchored popup as the list is scrolled and re-pins it to the top** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-144` **consumes a sub-pixel overscroll into the popup height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-145` **leaves the popup height alone when the list is already at the anchored edge** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-5. `sel-146` **grows a top-anchored popup upward and keeps the list pinned to the bottom** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-6. `sel-147` **stops growing a top-anchored popup once it fills the available height** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-7. `sel-148` **pins a top-anchored popup that already fills the viewport to the end of the list** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-8. `sel-149` **stops resizing once a max-height constrained popup is fully grown** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-150` **treats a zero max-height as unconstrained rather than collapsing the popup** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-151` **centers the transform origin when the positioner has no measurable height** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-11. `sel-152` **never applies a non-positive height when the viewport collapses below the margins** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-12. `sel-153` **ignores a pinch-zoomed visual viewport outside WebKit** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-13. `sel-154` **ignores scroll events bubbling to the popup while a Select.List owns scrolling** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-14. `sel-155` **grows the popup when it is itself the scroll container** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-15. `sel-156` **closes the aligned popup when the window is resized** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-142` **anchors the popup to the viewport bottom when the selection sits near the list top** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "anchors the popup to the viewport bottom when the selection sits near the list top".
+2. `sel-143` **grows a bottom-anchored popup as the list is scrolled and re-pins it to the top** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows a bottom-anchored popup as the list is scrolled and re-pins it to the top".
+3. `sel-144` **consumes a sub-pixel overscroll into the popup height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "consumes a sub-pixel overscroll into the popup height".
+4. `sel-145` **leaves the popup height alone when the list is already at the anchored edge** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "leaves the popup height alone when the list is already at the anchored edge".
+5. `sel-146` **grows a top-anchored popup upward and keeps the list pinned to the bottom** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows a top-anchored popup upward and keeps the list pinned to the bottom".
+6. `sel-147` **stops growing a top-anchored popup once it fills the available height** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "stops growing a top-anchored popup once it fills the available height".
+7. `sel-148` **pins a top-anchored popup that already fills the viewport to the end of the list** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "pins a top-anchored popup that already fills the viewport to the end of the list".
+8. `sel-149` **stops resizing once a max-height constrained popup is fully grown** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "stops resizing once a max-height constrained popup is fully grown".
+9. `sel-150` **treats a zero max-height as unconstrained rather than collapsing the popup** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "treats a zero max-height as unconstrained rather than collapsing the popup".
+10. `sel-151` **centers the transform origin when the positioner has no measurable height** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "centers the transform origin when the positioner has no measurable height".
+11. `sel-152` **never applies a non-positive height when the viewport collapses below the margins** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "never applies a non-positive height when the viewport collapses below the margins".
+12. `sel-153` **ignores a pinch-zoomed visual viewport outside WebKit** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "ignores a pinch-zoomed visual viewport outside WebKit".
+13. `sel-154` **ignores scroll events bubbling to the popup while a Select.List owns scrolling** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "ignores scroll events bubbling to the popup while a Select.List owns scrolling".
+14. `sel-155` **grows the popup when it is itself the scroll container** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "grows the popup when it is itself the scroll container".
+15. `sel-156` **closes the aligned popup when the window is resized** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes the aligned popup when the window is resized". The close reason is `window-resize`.
 
 16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; missing feature)
     No `finalFocus` input.
@@ -483,7 +488,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-169` **finishes closing when a layout effect closes it on mount** (react-only: React layout effects closing the popup on mount)
 2. `sel-170` **finishes closing when a layout effect closes it right after a press opens it** (react-only: React layout effects closing the popup on mount)
 
-3. `sel-171` **exposes the orientation attribute rendered by Separator** (browser; gap)
+3. `sel-171` **exposes the orientation attribute rendered by Separator** (browser; covered)
 
 ### manual unmount lifecycle
 
@@ -522,12 +527,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: value
 
 1. `sel-185` **should select the item specified by the value prop** (browser)
-2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; gap)
+2. `sel-186` **selects the controlled value when the popup is mounted on the initial render** (browser; covered)
 3. `sel-187` **should update the selected item when the value prop changes** (browser)
-4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; gap)
+4. `sel-188` **keeps a new controlled value and focus in $name mode when the previous item is removed in the same update** (browser; covered)
 5. `sel-189` **uses the current multiple setting when options and value change together** (browser; not applicable)
    Not applicable: single and multiple are two directives (`hlm-select` and `hlm-select-multiple`), chosen in the template, so `multiple` cannot change at run time.
-6. `sel-190` **uses the current comparator when options and value change together** (browser; gap)
+6. `sel-190` **uses the current comparator when options and value change together** (browser; covered)
 7. `sel-191` **should not update the internal value if the controlled value prop does not change** (browser)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
 8. `sel-192` **updates <Select.Value /> label when the value prop changes before the popup opens** (browser)
@@ -599,53 +604,56 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: modal
 
-1. `sel-221` **should render an internal backdrop when `true`** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-2. `sel-222` **should not render an internal backdrop when `false`** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+1. `sel-221` **should render an internal backdrop when `true`** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-modal.spec.ts`: "should render an internal backdrop when `true`". The backdrop is the popover's `[data-brn-popover-backdrop]`, the element before the positioner.
+2. `sel-222` **should not render an internal backdrop when `false`** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-modal.spec.ts`: "should not render an internal backdrop when `false`". The backdrop is the popover's `[data-brn-popover-backdrop]`, the element before the positioner.
 
 ### scroll locking › interaction type tracking (openMethod)
 
-1. `sel-223` **keeps touch interaction type when reopening quickly after close** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
-2. `sel-224` **keeps touch positioning during the close transition** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
-3. `sel-225` **keeps the selected item highlighted when reopening after a touch-driven mouseleave** (browser; missing feature)
-   No touch-specific positioning or scroll lock.
+1. `sel-223` **keeps touch interaction type when reopening quickly after close** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps touch interaction type when reopening quickly after close". The third touch press lands while the popup still carries `data-ending-style`; upstream drives that with a mocked `requestAnimationFrame`, ours with a real 100ms exit animation.
+2. `sel-224` **keeps touch positioning during the close transition** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps touch positioning during the close transition". Upstream reads the computed `position` of the positioner (`absolute` when anchored, `fixed` when aligned). Ours is `fixed` in both, so the test reads what tells the two apart here: `data-side` stays `bottom`, the transform stays the anchored one and the popup takes no aligned height.
+3. `sel-225` **keeps the selected item highlighted when reopening after a touch-driven mouseleave** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "keeps the selected item highlighted when reopening after a touch-driven mouseleave".
 4. `sel-226` **recomputes positioning before the popup becomes visible again after touch dismiss** (browser; missing feature)
    No touch-specific positioning or scroll lock.
 
 ### scroll locking › touch scroll lock
 
-1. `sel-227` **applies scroll lock when a touch-opened popup covers the viewport width** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-2. `sel-228` **does not apply scroll lock when a touch-opened popup is narrower than the viewport** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+1. `sel-227` **applies scroll lock when a touch-opened popup covers the viewport width** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "applies scroll lock when a touch-opened popup covers the viewport width". The width is set on the popup: the popover measures the popup, upstream the positioner.
+2. `sel-228` **does not apply scroll lock when a touch-opened popup is narrower than the viewport** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-scroll-lock.spec.ts`: "does not apply scroll lock when a touch-opened popup is narrower than the viewport".
 
 ### prop: actionsRef
 
-1. `sel-229` **unmounts the select when the `unmount` method is called** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-229` **unmounts the select when the `unmount` method is called** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "unmounts the select when the `unmount` method is called". Ours has no `actionsRef`: the method is `api.unmount()` of the exported `brnSelect`, and `preventUnmountOnClose()` comes with `openChangeDetails`.
 2. `sel-230` **clears scroll arrow visibility when manually unmounted (strict: %s)** (react-only: Strict Mode)
-3. `sel-231` **does not leave a tabbable option while closed and kept mounted after tabbing out** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+3. `sel-231` **does not leave a tabbable option while closed and kept mounted after tabbing out** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "does not leave a tabbable option while closed and kept mounted after tabbing out".
 
 ### scroll arrows
 
-1. `sel-232` **normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility** (browser; gap)
+1. `sel-232` **normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility". The list's scroll metrics are stubbed before the controlled open, where upstream stubs them in a ref callback.
 2. `sel-233` **keeps a scroll arrow mounted while its exit animation runs** (browser; missing feature)
    The scroll arrows have no exit animation; `hlm-select-content` removes them with `@if`.
 
 ### select inside popover
 
-1. `sel-234` **dismisses the popover with one outside press after reopening an aligned select** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-235` **dismisses the popover after reopening a selected aligned select** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-236` **keeps a modal popover open when choosing a non-modal aligned select item** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-4. `sel-237` **does not bubble Escape from a non-modal select to the popover** (browser; gap)
-5. `sel-238` **returns focus to the opener when a select is opened programmatically inside a popover** (browser; gap)
+1. `sel-234` **dismisses the popover with one outside press after reopening an aligned select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "dismisses the popover with one outside press after reopening an aligned select".
+2. `sel-235` **dismisses the popover after reopening a selected aligned select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "dismisses the popover after reopening a selected aligned select".
+3. `sel-236` **keeps a modal popover open when choosing a non-modal aligned select item** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "keeps a modal popover open when choosing a non-modal aligned select item".
+4. `sel-237` **does not bubble Escape from a non-modal select to the popover** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "does not bubble Escape from a non-modal select to the popover".
+5. `sel-238` **returns focus to the opener when a select is opened programmatically inside a popover** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-in-popover.spec.ts`: "returns focus to the opener when a select is opened programmatically inside a popover".
 6. `sel-239` **does not consume the next outside press after a native drag from a modal select trigger outside all popups** (browser; missing feature)
    No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
 
@@ -662,10 +670,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `readOnly` input.
 2. `sel-243` **opens the popup when clicked** (browser)
    No `readOnly` input.
-3. `sel-244` **marks the listbox as readonly when rendered with Select.List** (browser; missing feature)
-   No `readOnly` input.
-4. `sel-245` **opens the popup with $name** (browser; missing feature)
-   No `readOnly` input.
+3. `sel-244` **marks the listbox as readonly when rendered with Select.List** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "marks the listbox as readonly when rendered with Select.List".
+4. `sel-245` **opens the popup with $name** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "opens the popup with $name", for ArrowDown, Enter and Space.
 5. `sel-246` **does not commit a value when an item is clicked in a popup the user opened** (browser)
    No `readOnly` input.
 6. `sel-247` **does not commit a value with Enter on a highlighted item** (browser)
@@ -747,9 +755,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Field
 
 1. `sel-275` **does not mark as touched when focus moves into the popup** (browser; covered)
-   e2e: "should have form validation classes and reflect control status". The trigger has no `data-touched` while the content is open.
+   rewrite brn-select-touched.spec.ts: "does not mark as touched when focus moves into the popup". The control and its field stay untouched and the field stays focused while focus is in the popup; the trigger has no `data-touched` / `data-focused` of its own (see old-sel-41).
 2. `sel-276` **validates when the popup is blurred** (browser; covered)
-   e2e: "should have form validation classes and reflect control status". `aria-invalid` appears once the content closes. Ours marks the control touched when the content closes; the form control validates.
+   rewrite brn-select-touched.spec.ts: "validates when the popup is blurred". The field is touched and invalid and the trigger has `aria-invalid` once an outside press closes the popup.
    Changed upstream in v1.10.0: a real click opens it and Tab leaves the popup; validation must not run before the blur, and focus must land on the outside element.
 3. `sel-277` **prop: validate** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
@@ -764,16 +772,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `sel-282` **prop: validationMode=onBlur** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 9. `sel-283` **Field.Label** (browser; covered)
-   e2e name: "is named by the label of the field it sits in".
+   rewrite brn-select-field.spec.ts: "Field.Label".
 10. `sel-284` **Select.Label** (browser; covered)
     e2e name: "is named by the label that targets it in a form".
-11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; gap)
+11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
+    rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
 12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
 13. `sel-287` **Select.Label focuses trigger without opening** (browser; gap)
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
 15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
 16. `sel-290` **Field.Description** (browser; covered)
-    helm form: "assigns description/error ids to the trigger".
+    rewrite brn-select-field.spec.ts: "Field.Description".
 
 ### dynamic items
 
@@ -789,12 +798,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; missing feature)
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning after controlled value reset and option replacement". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
+9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when value reset, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
+10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll. The popup lets go of the item it opened on once that item takes another value, so the stale value aligns with nothing.
 11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; missing feature)
     The value is kept when its item is removed or replaced: the select does not check the value against its items.
 12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; missing feature)
@@ -843,8 +852,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; gap)
 10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
 11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; gap)
-12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the first selected item with the trigger when alignItemWithTrigger is active".
 13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "anchors to the first selected item when opened with the keyboard".
 14. `sel-326` **continues arrow navigation from the anchor rather than the top of the list** (browser; covered)
@@ -890,8 +899,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: highlightItemOnHover
 
 1. `sel-344` **highlights an item on mouse move by default** (browser)
-2. `sel-345` **highlights the first item after opening when alignItemWithTrigger is active and no value is selected** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+2. `sel-345` **highlights the first item after opening when alignItemWithTrigger is active and no value is selected** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "highlights the first item after opening when alignItemWithTrigger is active and no value is selected".
 3. `sel-346` **does not highlight items from mouse movement when disabled** (browser)
    No `highlightItemOnHover` option: hovering an item always highlights it.
 4. `sel-347` **does not remove highlight when mousing out of popup when disabled** (browser)
@@ -975,10 +984,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; missing feature)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
-2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-3. `sel-371` **keeps a non-aligned popup open when focus lands on the trigger** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes an aligned popup when focus lands on the trigger so it is not obscured". The close reason is `none`. The focus the opening press gives the trigger arrives while the popup is still entering and does not close it; Base UI gets the same from its not yet rendered `open`.
+3. `sel-371` **keeps a non-aligned popup open when focus lands on the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "keeps a non-aligned popup open when focus lands on the trigger".
 
 ### releasing the opening press
 
@@ -1134,15 +1143,15 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### controlled mode
 
-1. `sel-426` **opens the popup with the `open` prop** (browser; gap)
-   Ours opens with `state="open"` on the popover.
+1. `sel-426` **opens the popup with the `open` prop** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "opens the popup with the `open` prop".
 2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 
 ### prop: defaultOpen
 
-1. `sel-428` **opens initially and remains uncontrolled** (browser; gap)
-   Ours opens initially with `state="open"`.
+1. `sel-428` **opens initially and remains uncontrolled** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "opens initially and remains uncontrolled".
 2. `sel-429` **is ignored when `open={false}` is passed** (browser; missing feature)
    No separate `defaultOpen`: `state` is one input.
 3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; missing feature)
@@ -1184,15 +1193,15 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 ### ARIA attributes
 
 1. `sel-445` **has the listbox role on the popup** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
+   rewrite brn-select-popup-conformance.spec.ts: "has the listbox role on the popup".
 2. `sel-446` **has the `aria-controls` attribute on the trigger** (browser; covered)
-   helm keyboard: "links the trigger to the listbox via aria-controls while expanded".
+   rewrite brn-select-popup-conformance.spec.ts: "has the `aria-controls` attribute on the trigger".
 3. `sel-447` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; covered)
-   e2e manual: "click on trigger should open and close it content".
+   rewrite brn-select-popup-conformance.spec.ts: "opens on trigger click and sets `aria-expanded` on the trigger".
 4. `sel-448` **has the `aria-haspopup` attribute on the trigger** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first. It checks the closed trigger only. Ours sets `aria-haspopup="listbox"` on the trigger.
-5. `sel-449` **allows a custom `id` prop** (browser; gap)
-   Ours takes `id` on the trigger and on the list.
+   rewrite brn-select-popup-conformance.spec.ts: "has the `aria-haspopup` attribute on the trigger".
+5. `sel-449` **allows a custom `id` prop** (browser; covered)
+   rewrite brn-select-popup-conformance.spec.ts: "allows a custom `id` prop".
 
 ### prop: onOpenChangeComplete without animations
 
@@ -1284,7 +1293,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
 10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
 11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
-12. `sel-492` **prevents the default scrolling of navigation keys** (browser; gap)
+12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
+    rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
 ### list boundaries
 
@@ -1301,16 +1311,16 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 ### dismissal
 
 1. `sel-499` **closes on Escape without committing, and keeps focus on the trigger** (browser; covered)
-   helm keyboard: "closes on Escape without committing". Focus never leaves the trigger.
+   rewrite brn-select-popup-conformance.spec.ts: "closes on Escape without committing, and keeps focus on the trigger".
 2. `sel-500` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
    helm keyboard: "closes without committing on Tab". The test does not check where focus goes; the trigger does not prevent the default of Tab.
 3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
-   e2e manual: "click outside should close the content".
+   rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
    Reading: the select is not modal, so the click reaches the page.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
-   e2e manual: "second click on trigger should close the content".
+   rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
 7. `sel-505` **closes only itself on Escape inside a dialog** (browser; gap)
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
@@ -1576,20 +1586,24 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-component.test.ts
 
-1. `ngsel-6` **renders the placeholder when no value is selected** (browser; gap)
+1. `ngsel-6` **renders the placeholder when no value is selected** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render with placeholder when no value is selected".
 2. `ngsel-7` **opens the dropdown on click and selects an option** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-select.spec.ts: "opens on click and selects an option".
 3. `ngsel-8` **closes the dropdown after selecting an option in single mode** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
 4. `ngsel-9` **does not open the dropdown when disabled** (browser; covered)
-   e2e manual: "should not open if disabled".
-5. `ngsel-10` **emits valueChange when the user selects an option** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not open when clicked and disabled".
+5. `ngsel-10` **emits valueChange when the user selects an option** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "opens on click and selects an option".
 6. `ngsel-11` **allows multiple selection when [multiple] is true** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 7. `ngsel-12` **renders an empty message when no options are provided** (browser; missing feature)
    No empty part in the select.
-8. `ngsel-13` **reflects an externally bound [value] input** (browser; gap)
-9. `ngsel-14` **closes the dropdown on outside click and re-opens cleanly** (browser; gap)
+8. `ngsel-13` **reflects an externally bound [value] input** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should update the selected value when the value input changes".
+9. `ngsel-14` **closes the dropdown on outside click and re-opens cleanly** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
 ## select-dropdown-press.test.ts
 
@@ -1601,7 +1615,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-18` **toggles a checkbox and stays open, with focus still on the select** (browser; gap)
 5. `ngsel-19` **lets a text field inside the dropdown take focus** (browser; gap)
 6. `ngsel-20` **still closes on an outside click** (browser; covered)
-   e2e manual: "click outside should close the content".
+   rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
 ### with an input
 
@@ -1627,23 +1641,32 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-focus-restore.test.ts
 
-1. `ngsel-29` **returns focus to the select after a mouse pick** (browser; gap)
-2. `ngsel-30` **returns focus to the select on Escape** (browser; gap)
+1. `ngsel-29` **returns focus to the select after a mouse pick** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger after a mouse pick".
+2. `ngsel-30` **returns focus to the select on Escape** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger on Escape".
 3. `ngsel-31` **returns focus to the select on an outside click on empty space** (browser; covered)
-   e2e manual: "click outside should close the content". The story check in `verifySelectSetup` runs first. It clicks the body and expects focus on the trigger.
+   rewrite brn-select-ng-select.spec.ts: "returns focus to the trigger on an outside click on empty space".
 4. `ngsel-32` **leaves focus on a control the outside click landed on** (browser; gap)
 
 ## select-forms.test.ts
 
-1. `ngsel-33` **binds with [(ngModel)] two-way** (browser; gap)
-2. `ngsel-34` **reflects initial form control value** (browser; gap)
-3. `ngsel-35` **updates form control on user selection and DOM on setValue** (browser; gap)
-4. `ngsel-36` **reflects disabled state from the form control** (browser; gap)
-5. `ngsel-37` **treats a select disabled only through its form control status as disabled** (browser; gap)
-6. `ngsel-38` **does not loop writeValue back through onChange (regression)** (browser; gap)
-7. `ngsel-39` **supports multiple selection bound to a FormControl<string[]>** (browser; gap)
-8. `ngsel-40` **marks the control as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
+1. `ngsel-33` **binds with [(ngModel)] two-way** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "binds with [(ngModel)] two-way".
+2. `ngsel-34` **reflects initial form control value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects initial form control value".
+3. `ngsel-35` **updates form control on user selection and DOM on setValue** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+4. `ngsel-36` **reflects disabled state from the form control** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+5. `ngsel-37` **treats a select disabled only through its form control status as disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+6. `ngsel-38` **does not loop writeValue back through onChange (regression)** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
+7. `ngsel-39` **supports multiple selection bound to a FormControl<string[]>** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "supports multiple selection bound to a FormControl<string[]>".
+8. `ngsel-40` **marks the control as touched on blur** (browser; covered)
+   rewrite brn-select-touched.spec.ts: "marks the control as touched on blur". Untouched while the popup is open, touched once an outside press closes it.
 
 ## select-haspopup.test.ts
 
@@ -1682,41 +1705,51 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Basic functionality
 
-1. `ngsel-54` **should render with placeholder when no value is selected** (browser; gap)
+1. `ngsel-54` **should render with placeholder when no value is selected** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render with placeholder when no value is selected".
 2. `ngsel-55` **should have correct ARIA attributes when closed** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-1x-keyboard.spec.ts: "omits aria-controls while collapsed". The trigger is a `button`, so it is focusable without the `tabindex` ng-primitives sets; ours writes it as well.
 3. `ngsel-56` **should open dropdown when clicked** (browser; covered)
-   e2e manual: "click on trigger should open and close it content".
+   rewrite brn-select-ng-select.spec.ts: "should open when clicked and close when clicked again".
 4. `ngsel-57` **should close dropdown when clicked again** (browser; covered)
-   e2e manual: "second click on trigger should close the content".
+   rewrite brn-select-ng-select.spec.ts: "should open when clicked and close when clicked again".
 5. `ngsel-58` **should set aria-expanded="false" as soon as closing starts, before the exit animation ends** (browser; gap)
-6. `ngsel-59` **should render all options when dropdown is open** (browser; gap)
+6. `ngsel-59` **should render all options when dropdown is open** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should render all options when the popup is open".
 7. `ngsel-60` **should select option and close dropdown when option is clicked** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-8. `ngsel-61` **should update selected value when value input changes** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
+8. `ngsel-61` **should update selected value when value input changes** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should update the selected value when the value input changes".
 
 ### Keyboard navigation
 
 1. `ngsel-62` **should open dropdown when ArrowDown is pressed** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
-2. `ngsel-63` **should open dropdown when ArrowUp is pressed** (browser; gap)
-3. `ngsel-64` **should activate the last option when ArrowUp opens the dropdown** (browser; gap)
-   Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
+2. `ngsel-63` **should open dropdown when ArrowUp is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
+3. `ngsel-64` **should activate the last option when ArrowUp opens the dropdown** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
 4. `ngsel-65` **should scroll the last option into view when ArrowUp opens the dropdown** (browser; gap)
 5. `ngsel-66` **should not scroll when ArrowUp opens a dropdown with no activatable option** (browser; gap)
-6. `ngsel-67` **should keep the selected option active when ArrowUp opens the dropdown** (browser; gap)
-7. `ngsel-68` **should open dropdown when Enter is pressed** (browser; gap)
-8. `ngsel-69` **should open dropdown when Space is pressed** (browser; gap)
-9. `ngsel-70` **should navigate through options with arrow keys when dropdown is open** (browser; gap)
+6. `ngsel-67` **should keep the selected option active when ArrowUp opens the dropdown** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should keep the selected option active when ArrowUp opens the popup".
+7. `ngsel-68` **should open dropdown when Enter is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should open the popup when %s is pressed".
+8. `ngsel-69` **should open dropdown when Space is pressed** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should open the popup when %s is pressed".
+9. `ngsel-70` **should navigate through options with arrow keys when dropdown is open** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowUp".
 10. `ngsel-71` **should select active option when Enter is pressed** (browser; covered)
-    helm keyboard: "commits the active value and closes on Enter".
-11. `ngsel-72` **should jump to first option when Home is pressed** (browser; gap)
-12. `ngsel-73` **should jump to last option when End is pressed** (browser; gap)
+    rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Enter".
+11. `ngsel-72` **should jump to first option when Home is pressed** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
+12. `ngsel-73` **should jump to last option when End is pressed** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
 
 ### Multiple selection
 
 1. `ngsel-74` **should allow multiple selections** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; missing feature)
    No `data-multiple` attribute.
 
@@ -1727,12 +1760,14 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; gap)
 4. `ngsel-79` **should carry aria-disabled while closed and hand the disabled state over to ngpSelectInput while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; gap)
+5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set aria-disabled on a disabled option and follow its disabled input". An enabled option carries no `aria-disabled`, as in Base UI; ng-primitives writes `false`.
 6. `ngsel-81` **should disable every option while the select is disabled** (browser; covered)
-   brain: "ignores option clicks after disabling through its %s".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option on click when the select is disabled". An enabled option carries no `aria-disabled`, as in Base UI; ng-primitives writes `false`.
 7. `ngsel-82` **should not open dropdown when clicked and disabled** (browser; covered)
-   e2e manual: "should not open if disabled".
-8. `ngsel-83` **should not respond to keyboard events when disabled** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not open when clicked and disabled".
+8. `ngsel-83` **should not respond to keyboard events when disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not respond to keyboard events when disabled".
 
 ### Focus management
 
@@ -1740,9 +1775,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Mouse interactions
 
-1. `ngsel-85` **should activate option on pointer enter** (browser; gap)
-2. `ngsel-86` **should deactivate option on pointer leave** (browser; gap)
-   Ours keeps the active option when the pointer leaves it.
+1. `ngsel-85` **should activate option on pointer enter** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should activate option on pointer enter".
+2. `ngsel-86` **should deactivate option on pointer leave** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should deactivate option on pointer leave".
 
 ### Keyboard focus ring
 
@@ -1770,7 +1806,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 1. `ngsel-95` **should carry its id on the host** (browser; gap)
 2. `ngsel-96` **should have correct aria-controls when dropdown is open** (browser; covered)
-   helm keyboard: "links the trigger to the listbox via aria-controls while expanded".
+   rewrite brn-select-1x-keyboard.spec.ts: "links the trigger to the listbox via aria-controls while expanded".
 3. `ngsel-97` **should have correct aria-activedescendant when option is active** (browser; gap)
 4. `ngsel-98` **should validate aria-activedescendant when the active option is filtered out while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
@@ -1779,15 +1815,15 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 6. `ngsel-100` **should not validate changed options while closed** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 7. `ngsel-101` **should set aria-selected on selected options** (browser; covered)
-   e2e manual: "should toggle an item on keypress".
+   rewrite brn-select-ng-select.spec.ts: "should set aria-selected on selected options".
 8. `ngsel-102` **should have listbox role on dropdown** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
 9. `ngsel-103` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; missing feature)
    The list sets no `aria-multiselectable`.
 10. `ngsel-104` **should set aria-multiselectable="true" on the dropdown in multiple selection mode** (browser; missing feature)
     The list sets no `aria-multiselectable`.
 11. `ngsel-105` **should have option role on options** (browser; covered)
-    e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+    rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 
 ### Virtual Scrolling › Virtual Scrolling Integration
 
@@ -1847,10 +1883,14 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### openChange events
 
-1. `ngsel-128` **should emit when clicking outside** (browser; gap)
-2. `ngsel-129` **should emit when pressing Escape key** (browser; gap)
-3. `ngsel-130` **should emit on outside click after selecting an option in multi-select** (browser; gap)
-4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; gap)
+1. `ngsel-128` **should emit when clicking outside** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit when clicking outside".
+2. `ngsel-129` **should emit when pressing Escape key** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit when pressing Escape key".
+3. `ngsel-130` **should emit on outside click after selecting an option in multi-select** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit on outside click after selecting an option in multi-select".
+4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; covered)
+   rewrite brn-select-ng-select.spec.ts: "should emit on Escape key after selecting an option in multi-select".
 5. `ngsel-132` **should emit openChange false when destroyed while open** (browser; gap)
 6. `ngsel-133` **should not emit openChange on destroy when already closed** (browser; gap)
 
@@ -1918,13 +1958,18 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-signal-forms.test.ts
 
-1. `ngsel-160` **reflects the initial field value** (browser; gap)
-2. `ngsel-161` **updates the model on user selection and the DOM on a model change** (browser; gap)
-3. `ngsel-162` **reflects the disabled state from the field** (browser; gap)
-4. `ngsel-163` **supports multiple selection bound to a string[] field** (browser; gap)
-5. `ngsel-164` **marks the field as touched on blur** (browser; gap)
-   Ours marks the control touched when the content closes.
-6. `ngsel-165` **reports validation errors from the field** (browser; gap)
+1. `ngsel-160` **reflects the initial field value** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the initial field value".
+2. `ngsel-161` **updates the model on user selection and the DOM on a model change** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+3. `ngsel-162` **reflects the disabled state from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
+4. `ngsel-163` **supports multiple selection bound to a string[] field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "supports multiple selection bound to a string[] field".
+5. `ngsel-164` **marks the field as touched on blur** (browser; covered)
+   rewrite brn-select-touched.spec.ts: "marks the field as touched on blur". Untouched while the popup is open, touched once an outside press closes it.
+6. `ngsel-165` **reports validation errors from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reports validation errors from the field".
 
 # ng-primitives listbox tests
 
@@ -1933,31 +1978,41 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ## listbox-component.test.ts
 
 1. `nglb-1` **renders with role="listbox" and options with role="option"** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 2. `nglb-2` **forwards aria-label onto the listbox element** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 3. `nglb-3` **renders with initial unselected state** (browser; gap)
 4. `nglb-4` **selects an option on click** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-5. `nglb-5` **moves selection when a different option is clicked (single mode)** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should select option on click".
+5. `nglb-5` **moves selection when a different option is clicked (single mode)** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should replace the selection when a different option is clicked".
 6. `nglb-6` **accumulates selection in multiple mode** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 7. `nglb-7` **does not select a disabled option on click** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select disabled options on click".
 
 ## listbox-forms.test.ts
 
-1. `nglb-8` **renders with [(ngModel)] and reflects the initial value** (browser; gap)
-2. `nglb-9` **updates the form control on click** (browser; gap)
-3. `nglb-10` **accumulates the form control value on click in multiple mode** (browser; gap)
-4. `nglb-11` **reflects the initial form control value** (browser; gap)
-5. `nglb-12` **reflects the DOM when the form control value is set** (browser; gap)
-6. `nglb-13` **clears the selection and does not throw when the form control is reset** (browser; gap)
-7. `nglb-14` **reflects the disabled state from the form control** (browser; gap)
-8. `nglb-15` **does not allow selection while the form control is disabled** (browser; gap)
+1. `nglb-8` **renders with [(ngModel)] and reflects the initial value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "binds with [(ngModel)] two-way".
+2. `nglb-9` **updates the form control on click** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+3. `nglb-10` **accumulates the form control value on click in multiple mode** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "supports multiple selection bound to a FormControl<string[]>".
+4. `nglb-11` **reflects the initial form control value** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects initial form control value".
+5. `nglb-12` **reflects the DOM when the form control value is set** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+6. `nglb-13` **clears the selection and does not throw when the form control is reset** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "updates form control on user selection and DOM on setValue".
+7. `nglb-14` **reflects the disabled state from the form control** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
+8. `nglb-15` **does not allow selection while the form control is disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
 9. `nglb-16` **marks the control as touched on focusout** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; gap)
+10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; covered)
+    rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 
 ## listbox-primitive.test.ts
 
@@ -1965,9 +2020,9 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 1. `nglb-18` **should initialise correctly** (browser; gap)
 2. `nglb-19` **should set role="listbox" on the container** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 3. `nglb-20` **should set role="option" on each option** (browser; covered)
-   e2e manual: "click on trigger should open and close it content". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 4. `nglb-21` **should set tabindex="0" when not disabled** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 5. `nglb-22` **should set tabindex="-1" when disabled** (browser; missing feature)
@@ -1983,71 +2038,89 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ### keyboard navigation
 
 1. `nglb-27` **should set aria-activedescendant to the active option** (browser; gap)
-2. `nglb-28` **should navigate options with ArrowDown** (browser; gap)
-3. `nglb-29` **should navigate options with ArrowUp** (browser; gap)
-4. `nglb-30` **should navigate to first option with Home key** (browser; gap)
-5. `nglb-31` **should navigate to last option with End key** (browser; gap)
-6. `nglb-32` **should prevent default on arrow keys to stop the page scrolling** (browser; gap)
+2. `nglb-28` **should navigate options with ArrowDown** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowDown".
+3. `nglb-29` **should navigate options with ArrowUp** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowUp".
+4. `nglb-30` **should navigate to first option with Home key** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
+5. `nglb-31` **should navigate to last option with End key** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
+6. `nglb-32` **should prevent default on arrow keys to stop the page scrolling** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should prevent default on arrow keys to stop the page scrolling".
 7. `nglb-33` **should move the active option using typeahead** (browser; covered)
-   helm keyboard: "moves visual focus by letter type-ahead without committing".
-8. `nglb-34` **should cycle through matches when a typeahead character is repeated** (browser; gap)
-9. `nglb-35` **should keep the active option when no option matches the typed character** (browser; gap)
-10. `nglb-36` **should skip disabled options during typeahead** (browser; gap)
-11. `nglb-37` **should not wrap past the last option with ArrowDown** (browser; gap)
-    Ours wraps from the last option to the first (`withWrap()`).
-12. `nglb-38` **should not wrap before the first option with ArrowUp** (browser; gap)
-    Ours wraps from the last option to the first (`withWrap()`).
-13. `nglb-39` **should make the selected option the active descendant on init** (browser; gap)
+   rewrite brn-select-1x-keyboard.spec.ts: "moves visual focus by letter type-ahead without committing".
+8. `nglb-34` **should cycle through matches when a typeahead character is repeated** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should cycle through matches when a typeahead character is repeated".
+9. `nglb-35` **should keep the active option when no option matches the typed character** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should keep the active option when no option matches the typed character".
+10. `nglb-36` **should skip disabled options during typeahead** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should skip disabled options during typeahead".
+11. `nglb-37` **should not wrap past the last option with ArrowDown** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should not wrap past the last option with ArrowDown".
+12. `nglb-38` **should not wrap before the first option with ArrowUp** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should not wrap before the first option with ArrowUp".
+13. `nglb-39` **should make the selected option the active descendant on init** (browser; covered)
+    rewrite brn-select-ng-listbox.spec.ts: "should make the selected option the active one when the popup opens".
 
 ### single selection
 
 1. `nglb-40` **should select option on Enter key** (browser; covered)
-   helm keyboard: "commits the active value and closes on Enter".
+   rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Enter".
 2. `nglb-41` **should select option on Space key** (browser; covered)
-   helm keyboard: "commits the active value and closes on Space".
+   rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Space".
 3. `nglb-42` **should select option on click** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
-4. `nglb-43` **should replace the selection when a different option is clicked** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should select option on click".
+4. `nglb-43` **should replace the selection when a different option is clicked** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should replace the selection when a different option is clicked".
 5. `nglb-44` **should reflect data-selected from the value input** (browser; missing feature)
    No `data-selected` attribute; the item sets `aria-selected`.
-6. `nglb-45` **should set aria-selected on every option and move it with the selection** (browser; gap)
-7. `nglb-46` **should move aria-selected with a selection made from the keyboard** (browser; gap)
+6. `nglb-45` **should set aria-selected on every option and move it with the selection** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected on every option and move it with the selection".
+7. `nglb-46` **should move aria-selected with a selection made from the keyboard** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should move aria-selected with a selection made from the keyboard".
 
 ### multiple selection
 
 1. `nglb-47` **should accumulate selected values** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
-2. `nglb-48` **should deselect an already-selected value on click** (browser; gap)
-3. `nglb-49` **should set aria-selected on every option as options are selected and deselected** (browser; gap)
-4. `nglb-50` **should set aria-selected from a two-way bound value and keep both in step** (browser; gap)
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
+2. `nglb-48` **should deselect an already-selected value on click** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should deselect an already-selected value on click".
+3. `nglb-49` **should set aria-selected on every option as options are selected and deselected** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected on every option as options are selected and deselected".
+4. `nglb-50` **should set aria-selected from a two-way bound value and keep both in step** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected from a two-way bound value and keep both in step".
 
 ### disabled options
 
 1. `nglb-51` **should set data-disabled on disabled options** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set data-disabled and aria-disabled on disabled options".
 2. `nglb-52` **should set aria-disabled on disabled options** (browser; covered)
-   e2e: "should not be able to select a disabled option".
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set data-disabled and aria-disabled on disabled options".
 3. `nglb-53` **should not select disabled options on click** (browser; covered)
-   e2e: "should not be able to select a disabled option".
-4. `nglb-54` **should set aria-selected on a disabled option selected by the default value** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select disabled options on click".
+4. `nglb-54` **should set aria-selected on a disabled option selected by the default value** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should set aria-selected on a disabled option selected by the default value".
 5. `nglb-55` **should skip disabled options during keyboard navigation** (browser; gap)
 6. `nglb-56` **should not activate a disabled option on mouseenter** (browser; gap)
 
 ### disabled listbox
 
 1. `nglb-57` **should not select an option on click when the listbox is disabled** (browser; covered)
-   brain: "ignores option clicks after disabling through its %s".
-2. `nglb-58` **should not select an option via keyboard when the listbox is disabled** (browser; gap)
-3. `nglb-59` **cascades data-disabled onto options when the listbox is disabled** (browser; gap)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option on click when the select is disabled".
+2. `nglb-58` **should not select an option via keyboard when the listbox is disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should not select an option via keyboard when the select is disabled".
+3. `nglb-59` **cascades data-disabled onto options when the listbox is disabled** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "cascades data-disabled onto options when the select is disabled".
 
 ### sections and headers
 
 1. `nglb-60` **should set role="group" on sections** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 2. `nglb-61` **should set role="presentation" on headers** (browser; gap)
    Ours gives the group label (`brnSelectLabel`) no role.
 3. `nglb-62` **should link section aria-labelledby to header id** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 
 ### dynamic options
 
@@ -2059,7 +2132,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### mouse activation
 
-1. `nglb-68` **should activate option on mouseenter** (browser; gap)
+1. `nglb-68` **should activate option on mouseenter** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should activate option on pointer enter".
 
 ### keyboard focus ring
 
@@ -2074,13 +2148,17 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### compareWith
 
-1. `nglb-73` **should use the compareWith function to determine the selected option** (browser; gap)
-2. `nglb-74` **should move aria-selected when the parent writes a new value** (browser; gap)
+1. `nglb-73` **should use the compareWith function to determine the selected option** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should use the comparison function to determine the selected option".
+2. `nglb-74` **should move aria-selected when the parent writes a new value** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should move aria-selected when the parent writes a new value".
 
 ### controlled mode
 
-1. `nglb-75` **should reflect a controlled value binding** (browser; gap)
-2. `nglb-76` **should update the DOM when a controlled value changes via two-way binding on click** (browser; gap)
+1. `nglb-75` **should reflect a controlled value binding** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should move aria-selected when the parent writes a new value".
+2. `nglb-76` **should update the DOM when a controlled value changes via two-way binding on click** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "should update the DOM when a controlled value changes via two-way binding on click".
 3. `nglb-77` **should emit valueChange on click but not update the DOM when the parent does not update the binding** (browser; missing feature)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
 
@@ -2094,42 +2172,51 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ## listbox-section.test.ts
 
 1. `nglb-81` **should have role="group"** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
 2. `nglb-82` **should set aria-labelledby from header** (browser; covered)
-   e2e manual: "should be scrollable". The story check in `verifySelectSetup` runs first. Ours gives the group label (`brnSelectLabel`) no role.
-3. `nglb-83` **should not have aria-labelledby when no header is present** (browser; gap)
-   Ours gives the group label (`brnSelectLabel`) no role.
+   rewrite brn-select-group.spec.ts: "should associate label with group".
+3. `nglb-83` **should not have aria-labelledby when no header is present** (browser; covered)
+   rewrite brn-select-group.spec.ts: "should not have aria-labelledby when no label is present".
 4. `nglb-84` **should render header with role="presentation"** (browser; gap)
    Ours gives the group label (`brnSelectLabel`) no role.
-5. `nglb-85` **should remove aria-labelledby when the header is removed** (browser; gap)
-   Ours gives the group label (`brnSelectLabel`) no role.
+5. `nglb-85` **should remove aria-labelledby when the header is removed** (browser; covered)
+   rewrite brn-select-group.spec.ts: "removes the group aria-labelledby attribute when unmounted".
 
 ## listbox-signal-forms.test.ts
 
-1. `nglb-86` **reflects the initial field value** (browser; gap)
-2. `nglb-87` **updates the model on click** (browser; gap)
-3. `nglb-88` **accumulates the model value on click in multiple mode** (browser; gap)
-4. `nglb-89` **reflects the DOM when the model value is set** (browser; gap)
-5. `nglb-90` **clears the selection when the model is emptied** (browser; gap)
-6. `nglb-91` **reflects the disabled state from the field** (browser; gap)
-7. `nglb-92` **does not allow selection while the field is disabled** (browser; gap)
+1. `nglb-86` **reflects the initial field value** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the initial field value".
+2. `nglb-87` **updates the model on click** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+3. `nglb-88` **accumulates the model value on click in multiple mode** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "supports multiple selection bound to a string[] field".
+4. `nglb-89` **reflects the DOM when the model value is set** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+5. `nglb-90` **clears the selection when the model is emptied** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "updates the model on user selection and the DOM on a model change".
+6. `nglb-91` **reflects the disabled state from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
+7. `nglb-92` **does not allow selection while the field is disabled** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reflects the disabled state from the field".
 8. `nglb-93` **marks the field as touched on focusout** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-9. `nglb-94` **reports validation errors from the field** (browser; gap)
+9. `nglb-94` **reports validation errors from the field** (browser; covered)
+   rewrite brn-select-ng-primitives-signal-forms.spec.ts: "reports validation errors from the field".
 
 ## listbox-trigger.test.ts
 
 1. `nglb-95` **opens the popover on ArrowDown** (browser; covered)
-   helm keyboard: "opens on ArrowDown".
-2. `nglb-96` **opens the popover on ArrowUp** (browser; gap)
+   rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
+2. `nglb-96` **opens the popover on ArrowUp** (browser; covered)
+   rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
 3. `nglb-97` **does not open the popover on other keys** (browser; not applicable)
    Not applicable: ng-primitives' generic listbox trigger leaves Enter to the popover trigger; a select opens on Enter, as in Base UI.
 4. `nglb-98` **closes the popover when an option is selected in single mode** (browser; covered)
-   e2e manual: "should close after selecting an option in single mode".
+   rewrite brn-select-ng-listbox-state.spec.ts: "closes the popup when an option is selected in single mode".
 5. `nglb-99` **keeps the popover open on a single selection when closeOnSelect is false** (browser; missing feature)
    No `closeOnSelect` on the single select: it always closes on a selection.
 6. `nglb-100` **keeps the popover open when an option is selected in multiple mode** (browser; covered)
-   e2e manual: "should stay open after selecting an option in multi mode".
+   rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
 
 # Our own Angular cases
 

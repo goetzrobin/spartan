@@ -52,13 +52,16 @@ describe('BrnCalendarDay (1.x BrnCalendar keyboard navigation)', () => {
 	});
 
 	it('keeps the tab stop on an enabled day when the initial day is disabled [old-cal-4]', async () => {
-		await closedWeekends(at(2026, 9, 19));
+		await closedWeekends(at(2026, 9, 19), (h) => h.tabStop.set('next-enabled-day'));
 		expect(dayButton(21).tabIndex).toBe(0);
 		expect(dayButton(19).tabIndex).toBe(-1);
 	});
 
 	it('falls back when the max date blocks forward focus [old-cal-5]', async () => {
-		await closedWeekends(at(2026, 9, 19), (h) => h.max.set(at(2026, 9, 19)));
+		await closedWeekends(at(2026, 9, 19), (h) => {
+			h.max.set(at(2026, 9, 19));
+			h.tabStop.set('next-enabled-day');
+		});
 		expect(dayButton(18).tabIndex).toBe(0);
 	});
 
@@ -73,7 +76,7 @@ describe('BrnCalendarDay (1.x BrnCalendar keyboard navigation)', () => {
 	});
 
 	it('finds the first enabled day on Home [old-cal-7]', async () => {
-		const { update } = await closedWeekends(at(2026, 11, 18));
+		const { update } = await closedWeekends(at(2026, 11, 18), (h) => h.homeEndScope.set('month'));
 		dayButton(18).focus();
 		press(dayButton(18), 'Home');
 		await update();
@@ -82,9 +85,10 @@ describe('BrnCalendarDay (1.x BrnCalendar keyboard navigation)', () => {
 
 	it.each(['Home', 'End'])('keeps %s inside the focused month when availability changes [old-cal-8]', async (key) => {
 		const availability = { septemberClosed: false };
-		const { host } = await closedWeekends(at(2026, 9, 18), (h) =>
-			h.dateDisabled.set((date) => (availability.septemberClosed ? date.getMonth() === 8 : weekend(date))),
-		);
+		const { host } = await closedWeekends(at(2026, 9, 18), (h) => {
+			h.dateDisabled.set((date) => (availability.septemberClosed ? date.getMonth() === 8 : weekend(date)));
+			h.homeEndScope.set('month');
+		});
 		const current = dayButton(18);
 		current.focus();
 		host.focusChanges.length = 0;
@@ -95,7 +99,10 @@ describe('BrnCalendarDay (1.x BrnCalendar keyboard navigation)', () => {
 	});
 
 	it('moves Home to the first enabled day when min falls inside the month [old-cal-9]', async () => {
-		const { update } = await closedWeekends(at(2026, 9, 15), (h) => h.min.set(at(2026, 9, 10)));
+		const { update } = await closedWeekends(at(2026, 9, 15), (h) => {
+			h.min.set(at(2026, 9, 10));
+			h.homeEndScope.set('month');
+		});
 		dayButton(15).focus();
 		press(dayButton(15), 'Home');
 		await update();
@@ -103,7 +110,10 @@ describe('BrnCalendarDay (1.x BrnCalendar keyboard navigation)', () => {
 	});
 
 	it('moves End to the last enabled day when max falls inside the month [old-cal-10]', async () => {
-		const { update } = await closedWeekends(at(2026, 9, 15), (h) => h.max.set(at(2026, 9, 18)));
+		const { update } = await closedWeekends(at(2026, 9, 15), (h) => {
+			h.max.set(at(2026, 9, 18));
+			h.homeEndScope.set('month');
+		});
 		dayButton(15).focus();
 		press(dayButton(15), 'End');
 		await update();

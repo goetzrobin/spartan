@@ -274,6 +274,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
+		case 'window-resize':
+		case 'trigger-focus':
 		case 'owner-gone':
 		case 'origin-removed':
 		case 'portal-registered':
@@ -289,6 +291,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'item-press':
 		case 'popup-tab':
 		case 'press-released-outside':
+		case 'press-released-inside':
 		case 'program-unmount': {
 			return unchanged(state);
 		}

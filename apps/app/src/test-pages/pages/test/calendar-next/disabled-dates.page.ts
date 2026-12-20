@@ -21,7 +21,7 @@ export const routeMeta: RouteMeta = {
 				[today]="today"
 				[min]="min"
 				[max]="max"
-				[dateDisabled]="weekend"
+				[dateDisabled]="closed"
 			/>
 		</spartan-test-shell>
 	`,
@@ -30,5 +30,5 @@ export default class CalendarNextDisabledDatesTestPage {
 	protected readonly today = new Date(2026, 5, 15);
 	protected readonly min = new Date(2026, 4, 20);
 	protected readonly max = new Date(2026, 6, 10);
-	protected readonly weekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
+	protected readonly closed = [{ dayOfWeek: [0, 6] }, (date: Date) => date.getMonth() === 5 && date.getDate() === 25];
 }
