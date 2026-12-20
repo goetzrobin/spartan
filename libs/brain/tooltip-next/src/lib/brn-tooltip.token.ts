@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import {
 	Injectable,
 	InjectionToken,
-	Injector,
 	NgZone,
 	type OnDestroy,
 	type Provider,
@@ -55,27 +54,28 @@ export interface BrnTooltipProviderSettings {
 
 export const BRN_TOOLTIP_PROVIDER = new InjectionToken<BrnTooltipProviderSettings>('BrnTooltipProvider');
 
+export const BRN_TOOLTIP_GROUP_TIMEOUT_INPUT = new InjectionToken<() => number | undefined>(
+	'BrnTooltipGroupTimeoutInput',
+);
+
 export interface BrnTooltipGroupMember {
 	closeForSibling(reason: 'sibling-open'): void;
 }
 
 type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];
 
-function injectGroupTimeout(): Signal<number> {
+function injectGroupTimeout(): number {
 	const layer = inject(TOOLTIP_GROUP_LAYER, { optional: true });
 	const provided = tooltipConfig.injectLayer().set;
-	const injector = inject(Injector);
-	const configured = layer?.set.timeout ?? provided.timeout ?? layer?.defaults.timeout ?? BRN_TOOLTIP_GROUP_TIMEOUT;
-	return computed(
-		() => injector.get(BRN_TOOLTIP_PROVIDER, null, { self: true, optional: true })?.timeout() ?? configured,
-	);
+	return layer?.set.timeout ?? provided.timeout ?? layer?.defaults.timeout ?? BRN_TOOLTIP_GROUP_TIMEOUT;
 }
 
 @Injectable()
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
-	private readonly _timeout = injectGroupTimeout();
+	private readonly _configuredTimeout = injectGroupTimeout();
+	private readonly _timeoutInput = inject(BRN_TOOLTIP_GROUP_TIMEOUT_INPUT, { self: true, optional: true });
 	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
@@ -90,7 +90,7 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		const timeout = this._timeout();
+		const timeout = this._timeoutInput?.() ?? this._configuredTimeout;
 		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
