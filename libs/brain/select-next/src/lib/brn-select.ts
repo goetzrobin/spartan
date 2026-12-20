@@ -66,7 +66,7 @@ function brnSelectOptions(): BrnSelectOptions {
 			useValue: {
 				idPrefix: 'brn-select-',
 				empty: null,
-				labelTarget: false,
+				labelTarget: true,
 				parse: (raw: unknown) => raw ?? null,
 				equal: brnSelectSameValue,
 				filled: brnSelectFilled,

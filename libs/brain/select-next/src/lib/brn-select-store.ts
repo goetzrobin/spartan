@@ -32,6 +32,7 @@ import {
 	brnSelectItemDisabled,
 	brnSelectItemSelected,
 	brnSelectKeepsItemsMounted,
+	brnSelectLabelled,
 	brnSelectListOf,
 	brnSelectOwnsPlacement,
 	brnSelectPlacementClaim,
@@ -122,6 +123,8 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly filled = computed(() => brnSelectFilled(this.control.value()));
+	public readonly labelled = computed(() => brnSelectLabelled(this._program.state()));
+	public readonly labelId = computed(() => `${this.control.controlId()}-label`);
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
 	private readonly _openPress = computed(() => {
 		const state = this.popover.api.state();

@@ -96,8 +96,11 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());
+	private readonly _labelId = computed(
+		() => this._select.control.labelId() ?? (this._select.labelled() ? this._select.labelId() : null),
+	);
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._select.control.labelId()),
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._labelId()),
 	);
 	public readonly describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),

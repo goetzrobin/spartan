@@ -596,7 +596,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 18. `sel-217` **does not invoke isItemEqualToValue with the value array in multiple mode when empty** (browser; not applicable)
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
-19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; gap)
+19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; covered)
+    rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
 20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; missing feature)
@@ -694,14 +695,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### with Field.Root parent
 
-1. `sel-253` **applies the root id to the trigger** (browser; gap)
-2. `sel-254` **should receive disabled prop from Field.Root** (browser; gap)
-   Reading: `BrnField` passes no disabled state; the form control does.
+1. `sel-253` **applies the root id to the trigger** (browser; covered)
+   rewrite brn-select-label.spec.ts: "applies the root id to the trigger". The select now registers as the field's label target (`labelTarget: true`), so a field label's `for` names the trigger; fails with `labelTarget: false`.
+2. `sel-254` **should receive disabled prop from Field.Root** (browser; covered)
+   rewrite brn-select-label.spec.ts: "should receive disabled prop from Field.Root". Fails when the trigger ignores the control's disabled state.
 3. `sel-255` **should receive name prop from Field.Root** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 
-4. `sel-256` **resets selected index when value is set to null without a null item** (browser; gap)
-5. `sel-257` **does not force-mount the popup on a programmatic value change** (browser; gap)
+4. `sel-256` **resets selected index when value is set to null without a null item** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "resets selected index when value is set to null without a null item". The outside buttons are clicked with `element.click()`: the modal select blocks real pointer input outside it. Fails when the model ignores a null value-changed.
+5. `sel-257` **does not force-mount the popup on a programmatic value change** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "does not force-mount the popup on a programmatic value change". Fails with items always mounted.
 
 ### Form
 
@@ -774,11 +778,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 9. `sel-283` **Field.Label** (browser; covered)
    rewrite brn-select-field.spec.ts: "Field.Label".
 10. `sel-284` **Select.Label** (browser; covered)
-    e2e name: "is named by the label that targets it in a form".
+    rewrite brn-select-label.spec.ts: "Select.Label". New part `brnSelectLabel` (id `<root id>-label`, counted in the model as `label-added` / `label-removed`); the trigger names it only while one is rendered. Fails without the `label-added` or the `label-removed` send.
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
     rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
 12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
-13. `sel-287` **Select.Label focuses trigger without opening** (browser; gap)
+13. `sel-287` **Select.Label focuses trigger without opening** (browser; covered)
+    rewrite brn-select-label.spec.ts: "Select.Label focuses trigger without opening". Fails with the label's focus call removed.
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
 15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
 16. `sel-290` **Field.Description** (browser; covered)
@@ -786,7 +791,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### dynamic items
 
-1. `sel-291` **skips null items when navigating** (browser; gap)
+1. `sel-291` **skips null items when navigating** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "skips null items when navigating". The items are filtered on `(openChange)`. Fails when the model ignores item-removed.
 2. `sel-292` **unselects the selected item if removed** (browser; missing feature)
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; missing feature)
