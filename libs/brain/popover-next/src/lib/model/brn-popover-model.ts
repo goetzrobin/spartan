@@ -45,6 +45,8 @@ export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
+export type BrnParentRelease = { kind: 'unasked' } | { kind: 'asked'; reason: BrnPopoverChangeReason };
+
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
 
 export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>;
@@ -233,7 +235,7 @@ export type BrnPopoverEvent =
 	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
-	| { type: 'parent-released'; timing: BrnReleaseTiming; reason: BrnPopoverChangeReason | null }
+	| { type: 'parent-released'; timing: BrnReleaseTiming; release: BrnParentRelease }
 	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'sibling-hovered'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }

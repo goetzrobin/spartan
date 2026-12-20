@@ -65,7 +65,7 @@ function unhighlightedWhileOpen(
 	if (event.type === 'sibling-hovered' && state.mode.kind === 'pinned') {
 		return requestClose(state, 'sibling-open', null, context);
 	}
-	return releaseWhileOpen(state, { kind: 'after-delay', closeDelay: event.closeDelay }, context);
+	return releaseWhileOpen(state, { kind: 'after-delay', closeDelay: event.closeDelay }, context, 'none');
 }
 
 export function brnNestedWhileOpen(

@@ -4,6 +4,7 @@ import type { BrnPressedControl, BrnPressedControlFocus, BrnTargetFocus } from '
 import type {
 	BrnHoverSource,
 	BrnHoverTimer,
+	BrnParentRelease,
 	BrnPopoverChangeReason,
 	BrnPopoverEvent,
 	BrnPopoverOpenedBy,
@@ -37,7 +38,7 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
-	| { type: 'release-children'; as: BrnChildRelease; reason: BrnPopoverChangeReason | null }
+	| { type: 'release-children'; as: BrnChildRelease; release: BrnParentRelease }
 	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }

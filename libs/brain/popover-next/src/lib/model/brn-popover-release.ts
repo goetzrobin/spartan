@@ -2,6 +2,7 @@ import { requestClose, requestCloseFor, requestDismiss, requestHoverClose, stayi
 import { leaveHovering } from './brn-popover-hover';
 import type {
 	BrnDismissal,
+	BrnParentRelease,
 	BrnPopoverChangeReason,
 	BrnPopoverContext,
 	BrnPopoverState,
@@ -61,7 +62,7 @@ export function releaseWhileOpen(
 	state: OpenState,
 	timing: BrnReleaseTiming,
 	context: BrnPopoverContext,
-	pinned: BrnPopoverChangeReason = 'none',
+	pinned: BrnPopoverChangeReason,
 ): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
@@ -75,6 +76,13 @@ export function releaseWhileOpen(
 	}
 }
 
-export function brnParentReleaseReason(reason: BrnPopoverChangeReason | null): BrnPopoverChangeReason {
-	return reason ?? 'sibling-open';
+export function brnParentReleaseReason(release: BrnParentRelease): BrnPopoverChangeReason {
+	switch (release.kind) {
+		case 'unasked': {
+			return 'sibling-open';
+		}
+		case 'asked': {
+			return release.reason;
+		}
+	}
 }

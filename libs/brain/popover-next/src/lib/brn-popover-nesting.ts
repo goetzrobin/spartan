@@ -56,7 +56,7 @@ export class BrnPopoverNesting {
 function release(child: BrnNestedPopover, command: Extract<BrnNestingCommand, { type: 'release-children' }>): void {
 	switch (command.as) {
 		case 'parent-closed': {
-			child.send({ type: 'parent-released', timing: { kind: 'now' }, reason: command.reason }, null);
+			child.send({ type: 'parent-released', timing: { kind: 'now' }, release: command.release }, null);
 			return;
 		}
 		case 'parent-item-press': {

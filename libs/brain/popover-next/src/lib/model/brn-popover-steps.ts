@@ -5,6 +5,7 @@ import type {
 	BrnFocusScope,
 	BrnFocusWhen,
 	BrnInputSource,
+	BrnParentRelease,
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
@@ -246,7 +247,9 @@ function focusCommand(
 function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
 	if (!context.hasChildren) return [];
 	const as = close.reason === 'item-press' ? 'parent-item-press' : 'parent-closed';
-	return [{ type: 'release-children', as, reason: close.by.kind === 'prop' ? null : close.reason }];
+	const release: BrnParentRelease =
+		close.by.kind === 'prop' ? { kind: 'unasked' } : { kind: 'asked', reason: close.reason };
+	return [{ type: 'release-children', as, release }];
 }
 
 export function closeFrom(

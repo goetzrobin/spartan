@@ -261,7 +261,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return dismissWhileOpen(state, event.reason, context);
 		}
 		case 'parent-released': {
-			return releaseWhileOpen(state, event.timing, context, brnParentReleaseReason(event.reason));
+			return releaseWhileOpen(state, event.timing, context, brnParentReleaseReason(event.release));
 		}
 		case 'close-parts-changed': {
 			return brnClosePartsChanged(state, context);
