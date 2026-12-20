@@ -8,6 +8,7 @@ import {
 	type BrnMenuGrace,
 	type BrnMenuHoverTiming,
 	type BrnMenuLive,
+	type BrnMenuPointerMotion,
 	type BrnMenuStep,
 } from './brn-menu-model';
 
@@ -37,6 +38,18 @@ function defers<Item>(before: BrnMenuLive<Item>, step: BrnMenuStep<Item>, hover:
 	return before.motion.kind !== 'moved';
 }
 
+function settled<Item>(motion: BrnMenuPointerMotion<Item>): BrnMenuPointerMotion<Item> {
+	switch (motion.kind) {
+		case 'entry-deferred': {
+			return { kind: 'unmoved' };
+		}
+		case 'unmoved':
+		case 'moved': {
+			return motion;
+		}
+	}
+}
+
 export function brnMenuEntered<Item>(
 	before: BrnMenuLive<Item>,
 	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' }>,
@@ -51,7 +64,8 @@ export function brnMenuEntered<Item>(
 			result: BRN_MENU_DEFERRED,
 		};
 	}
-	return { state: step.state, commands: [...step.commands, { type: 'item-rested', item }], result: step.result };
+	const state = step.state.kind === 'browsing' ? { ...step.state, motion: settled(step.state.motion) } : step.state;
+	return { state, commands: [...step.commands, { type: 'item-rested', item }], result: step.result };
 }
 
 export function brnMenuMoved<Item>(

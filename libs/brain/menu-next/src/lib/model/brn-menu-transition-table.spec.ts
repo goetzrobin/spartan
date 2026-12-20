@@ -376,8 +376,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'trigger-pointer-left': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | start-timer(grace-idle,c,150)',
 		'trigger-pointer-left/to-submenu': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'trigger-pointer-left/no-popup': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
-		'pointer-entered': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | item-rested(b)',
-		'pointer-entered/outside': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | item-rested(b)',
+		'pointer-entered': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | item-rested(b)',
+		'pointer-entered/outside': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | item-rested(b)',
 		'pointer-entered/waits': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) |  | deferred',
 		'pointer-moved': 'browsing/none items=abc hl=c dir=ltr ptr=moved | item-rested(b), siblings-hovered(ac)',
 		'pointer-moved/outside': 'browsing/none items=abc hl=c dir=ltr ptr=moved | item-rested(b), siblings-hovered(ac)',
@@ -648,7 +648,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'pointer-entered':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-idle), start-timer(grace-rest,b,100) | blocked',
 		'pointer-entered/outside':
-			'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-idle), item-rested(b)',
+			'browsing/none items=abc hl=c dir=ltr ptr=unmoved | cancel-timer(grace-idle), item-rested(b)',
 		'pointer-entered/waits':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-idle), start-timer(grace-rest,b,100) | blocked',
 		'pointer-moved':
@@ -704,7 +704,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'trigger-pointer-left/no-popup': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'pointer-entered':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | start-timer(grace-rest,b,100) | blocked',
-		'pointer-entered/outside': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | item-rested(b)',
+		'pointer-entered/outside': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | item-rested(b)',
 		'pointer-entered/waits':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | start-timer(grace-rest,b,100) | blocked',
 		'pointer-moved': 'browsing/resting items=abc hl=c dir=ltr ptr=moved | start-timer(grace-rest,b,100) | blocked',
@@ -759,7 +759,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'pointer-entered':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-rest), start-timer(grace-rest,b,100) | blocked',
 		'pointer-entered/outside':
-			'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-rest), item-rested(b)',
+			'browsing/none items=abc hl=c dir=ltr ptr=unmoved | cancel-timer(grace-rest), item-rested(b)',
 		'pointer-entered/waits':
 			'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-rest), start-timer(grace-rest,b,100) | blocked',
 		'pointer-moved':

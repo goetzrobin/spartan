@@ -287,6 +287,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'item-press':
 		case 'popup-tab':
 		case 'press-released-outside':
+		case 'press-released-inside':
 		case 'portal-registered':
 		case 'trigger-mounted':
 		case 'created-open':
