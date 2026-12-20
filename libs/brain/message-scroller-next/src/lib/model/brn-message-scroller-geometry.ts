@@ -111,7 +111,8 @@ export function brnMessageScrollerFirstVisible<Part>(measurement: Measurement<Pa
 }
 
 export function brnMessageScrollerProbeOf<Part>(measurement: Measurement<Part>, part: Part): Probe<Part> | null {
-	return measurement.items.find((item) => item.part === part) ?? null;
+	const matches = (item: Probe<Part>) => item.part === part;
+	return measurement.items.find(matches) ?? measurement.nested.find(matches) ?? null;
 }
 
 export function brnMessageScrollerVisibilityOf<Part>(
@@ -143,6 +144,7 @@ export function brnMessageScrollerScrolledTo<Part>(measurement: Measurement<Part
 		...measurement,
 		scrollTop: brnPx(clamped),
 		items: measurement.items.map((item) => ({ ...item, top: brnPx(item.top - shift) })),
+		nested: measurement.nested.map((item) => ({ ...item, top: brnPx(item.top - shift) })),
 	};
 }
 

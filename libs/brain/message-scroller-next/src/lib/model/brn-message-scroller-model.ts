@@ -50,6 +50,7 @@ export interface BrnMessageScrollerMeasurement<Part> {
 	readonly paddingEnd: BrnPx;
 	readonly spacerHeight: BrnPx;
 	readonly items: readonly BrnMessageScrollerItemProbe<Part>[];
+	readonly nested: readonly BrnMessageScrollerItemProbe<Part>[];
 }
 
 export type BrnMessageScrollerView<Part> = BrnMessageScrollerMeasurement<Part> | null;

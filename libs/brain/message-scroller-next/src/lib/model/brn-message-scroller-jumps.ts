@@ -182,7 +182,12 @@ export function brnMessageScrollerRestorePrepended<Part, Watch>(
 	const moved: Draft<Part, Watch> = {
 		...draft,
 		commands: [...draft.commands, { type: 'scroll-viewport', viewport, top, behavior: 'instant' }],
-		view: { ...view, scrollTop: top, items: view.items.map((probe) => ({ ...probe, top: brnPx(probe.top - delta) })) },
+		view: {
+			...view,
+			scrollTop: top,
+			items: view.items.map((probe) => ({ ...probe, top: brnPx(probe.top - delta) })),
+			nested: view.nested.map((probe) => ({ ...probe, top: brnPx(probe.top - delta) })),
+		},
 	};
 	return done(brnMessageScrollerScheduleVisibility(brnMessageScrollerScheduleFrame(moved, 'commit')));
 }

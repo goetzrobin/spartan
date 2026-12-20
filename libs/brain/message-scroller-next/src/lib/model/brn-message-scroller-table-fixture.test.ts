@@ -35,6 +35,7 @@ export function measurement(
 		paddingEnd: brnPx(0),
 		spacerHeight: brnPx(0),
 		items,
+		nested: [],
 		...overrides,
 	};
 }

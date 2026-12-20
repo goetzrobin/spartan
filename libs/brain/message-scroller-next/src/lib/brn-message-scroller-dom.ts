@@ -70,7 +70,8 @@ export function brnMeasureMessageScroller(state: BrnMessageScrollerMachine): Brn
 	const { content, spacer } = state.content;
 	const viewportRect = viewport.getBoundingClientRect();
 	const padding = brnMessageScrollerPadding(content);
-	const spacerHeight = spacer === null || spacer.hidden ? 0 : spacer.getBoundingClientRect().height;
+	const spacerHeight = spacer === null ? 0 : spacer.getBoundingClientRect().height;
+	const items = brnMessageScrollerItemsOf(content, spacer);
 	return {
 		scrollTop: brnPx(viewport.scrollTop),
 		clientHeight: brnPx(viewport.clientHeight),
@@ -79,7 +80,10 @@ export function brnMeasureMessageScroller(state: BrnMessageScrollerMachine): Brn
 		paddingStart: brnPx(padding.start),
 		paddingEnd: brnPx(padding.end),
 		spacerHeight: brnPx(spacerHeight),
-		items: brnMessageScrollerItemsOf(content, spacer).map((item) => probeOf(item, viewportRect.top)),
+		items: items.map((item) => probeOf(item, viewportRect.top)),
+		nested: state.messages
+			.filter((message) => !items.includes(message.part) && content.contains(message.part))
+			.map((message) => probeOf(message.part, viewportRect.top)),
 	};
 }
 
