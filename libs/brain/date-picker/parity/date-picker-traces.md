@@ -500,21 +500,21 @@ Onto neither: trivial getters of upstream data classes; calendar-next has no mon
 
 ## packages/react-day-picker/src/classes/CalendarWeek.test.ts
 
-Onto neither: data-class getters and week numbers, which we do not have.
+Onto components for the week number (brnCalendarWeekNumber); the data-class getters have no counterpart.
 
-62. `rdp-62` **should have a weekNumber** (unit; missing feature)
-    No week numbers: the calendar has no week-number column, formatter or label.
+62. `rdp-62` **should have a weekNumber** (unit; covered)
+    brn-calendar-week-number.react-day-picker.spec.ts: "should have a weekNumber". A week has a number: brnCalendarWeekNumber (date-fns getWeek rules: weekStartsOn and firstWeekContainsDate) through the brnCalendarWeekNumber directive, here weeks 1 to 5 of January 2023.
 63. `rdp-63` **should have an array of days** (unit; not applicable)
     Property getters of upstream data classes; ours passes plain BrnCalendarMonthData { month, days } and week arrays.
 
 ## packages/react-day-picker/src/classes/DateLib.test.ts
 
-Onto the date adapter: DateLib is the counterpart of BrnDateAdapter (provideDateAdapter replaces it whole), but numerals have no counterpart.
+Onto the date adapter: DateLib is the counterpart of BrnDateAdapter (provideDateAdapter replaces it whole). Numerals are not on the adapter: hlm-calendar has a numerals input and hlmCalendarFormatNumber.
 
 ### DateLib numerals
 
-64. `rdp-64` **formats numbers using %s digits** (unit; missing feature)
-    No numerals option: BrnDateAdapter and calendar-next have none. hlm-calendar prints the day number from adapter.getDate unformatted; only its Intl texts (caption, day label) follow the digits of the locale. A `test.each` family, one line.
+64. `rdp-64` **formats numbers using %s digits** (unit; covered)
+    hlm-calendar-week-number.react-day-picker.spec.ts: "formats numbers using %s digits". hlmCalendarFormatNumber(123, numerals) for the 18 numbering systems of upstream, geez falling back to Latin digits as upstream. A `test.each` family, one line.
 
 ### DateLib overrides
 
@@ -561,14 +561,14 @@ Onto components: the month select options are brnCalendarMonthSelect.options(), 
 
 ## packages/react-day-picker/src/formatters/formatWeekNumber.test.ts
 
-Onto neither: we have no week numbers.
+Onto components: hlmCalendarFormatWeekNumber, the default of the formatWeekNumber formatter of hlm-calendar.
 
-73. `rdp-73` **should return the formatted week number** (unit; missing feature)
-    No week numbers: the calendar has no week-number column, formatter or label.
-74. `rdp-74` **should return the formatted week number with leading zero** (unit; missing feature)
-    No week numbers: the calendar has no week-number column, formatter or label.
-75. `rdp-75` **should format with the provided numeral system** (unit; missing feature)
-    No week numbers: the calendar has no week-number column, formatter or label.
+73. `rdp-73` **should return the formatted week number** (unit; covered)
+    hlm-calendar-week-number.react-day-picker.spec.ts: "should return the formatted week number". hlmCalendarFormatWeekNumber(10) is "10".
+74. `rdp-74` **should return the formatted week number with leading zero** (unit; covered)
+    hlm-calendar-week-number.react-day-picker.spec.ts: "should return the formatted week number with leading zero". hlmCalendarFormatWeekNumber(1) is "01".
+75. `rdp-75` **should format with the provided numeral system** (unit; covered)
+    hlm-calendar-week-number.react-day-picker.spec.ts: "should format with the provided numeral system". hlmCalendarFormatWeekNumber(1, { numerals: "arab" }) is "٠١".
 
 ## packages/react-day-picker/src/formatters/formatWeekdayName.test.ts
 
@@ -1147,17 +1147,17 @@ Onto components: brnCalendarPreviousMonth button, aria-label from the hlm-calend
 
 ## packages/react-day-picker/src/labels/labelWeekNumber.test.ts
 
-Onto neither: no week numbers.
+Onto components: the default week number labels of hlm-calendar (hlmCalendarLabelWeekNumber, hlmCalendarLabelWeekNumberHeader).
 
-206. `rdp-206` **should return the label** (unit; missing feature)
-     No week numbers: the calendar has no week-number column, formatter or label.
+206. `rdp-206` **should return the label** (unit; covered)
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should return the label". hlmCalendarLabelWeekNumber(2) is "Week 2".
 
 ## packages/react-day-picker/src/labels/labelWeekNumberHeader.test.ts
 
-Onto neither: no week numbers.
+Onto components: the default week number labels of hlm-calendar (hlmCalendarLabelWeekNumber, hlmCalendarLabelWeekNumberHeader).
 
-207. `rdp-207` **should return the label** (unit; missing feature)
-     No week numbers: the calendar has no week-number column, formatter or label.
+207. `rdp-207` **should return the label** (unit; covered)
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should return the label". hlmCalendarLabelWeekNumberHeader() is "Week Number", and it names the column header of hlm-calendar showWeekNumber.
 
 ## packages/react-day-picker/src/labels/labelWeekday.test.ts
 
@@ -2580,8 +2580,8 @@ Maps onto components: numberOfMonths bounded by an end month.
 
 Maps onto components: numbering system for day cells (rendering, not adapter maths).
 
-589. `rdp-589` **should use Devanagari numerals** (browser; missing feature)
-     No numerals option: day cells render adapter getDate() as Latin digits; only the header/weekday text can be localized through i18n.
+589. `rdp-589` **should use Devanagari numerals** (browser; covered)
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should use Devanagari numerals". hlm-calendar numerals="deva" locale="hi" on 25 November 2025: the grid holds २५ and no 25.
 
 ## examples/OutsideDays.test.tsx
 
@@ -2995,19 +2995,19 @@ Maps onto the date adapter: time-zone aware grids and week numbers, which ours l
 
 ## examples/Weeknumber.test.tsx
 
-Maps onto components: week numbers, which ours lacks.
+Maps onto components: hlm-calendar showWeekNumber.
 
 ### when displaying November 2021
 
-671. `rdp-671` **should display the 45th week number** (browser; missing feature)
-     No week numbers (showWeekNumber, labelWeekNumber, WeekNumber slot).
+671. `rdp-671` **should display the 45th week number** (browser; covered)
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should display the 45th week number". hlm-calendar showWeekNumber in November 2021: a rowheader named "Week 45", rows 45 to 49.
 
 ## examples/WeeknumberCustom.test.tsx
 
-Maps onto components: custom week number labels, which ours lacks.
+Maps onto components: hlm-calendar showWeekNumber with a custom label and formatter.
 
-672. `rdp-672` **should display the 1st week (even if December)** (browser; missing feature)
-     No week numbers (showWeekNumber, labelWeekNumber, WeekNumber slot).
+672. `rdp-672` **should display the 1st week (even if December)** (browser; covered)
+     hlm-calendar-week-number.react-day-picker.spec.ts: "should display the 1st week (even if December)". hlm-calendar showWeekNumber in December 2020 with labels.labelWeekNumber and formatters.formatWeekNumber: a rowheader named "W1". The custom WeekNumber component of the example has no counterpart (no component slots).
 
 ## examples/timezone/TestCase2833.test.tsx
 

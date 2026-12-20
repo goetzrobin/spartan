@@ -506,6 +506,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--week-numbers",
+			"route": "/test/calendar-next/week-numbers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "WeekNumbers",
+			"args": []
+		},
+		{
 			"id": "card--default",
 			"route": "/test/card/default",
 			"source": "apps/ui-stories/stories/card.stories.ts",

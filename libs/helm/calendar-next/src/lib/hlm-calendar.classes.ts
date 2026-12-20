@@ -8,6 +8,15 @@ export const HLM_CALENDAR_ROOT_CLASS =
 export const HLM_CALENDAR_CELL_CLASS =
 	'group/day data-outside:text-muted-foreground data-outside:aria-selected:text-muted-foreground data-disabled:text-muted-foreground data-range-end:bg-muted data-range-end:after:bg-muted data-range-start:bg-muted data-range-start:after:bg-muted data-today:bg-muted data-today:text-foreground relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none data-disabled:opacity-50 data-range-end:relative data-range-end:isolate data-range-end:z-0 data-range-end:rounded-e-(--cell-radius) data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:start-0 data-range-end:after:w-4 data-range-middle:rounded-none data-range-start:relative data-range-start:isolate data-range-start:z-0 data-range-start:rounded-s-(--cell-radius) data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:end-0 data-range-start:after:w-4 data-today:rounded-(--cell-radius) data-today:data-[selected]:rounded-none [&:first-child[aria-selected=true]_button]:rounded-s-(--cell-radius) [&:last-child[aria-selected=true]_button]:rounded-e-(--cell-radius)';
 
+export const HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS = HLM_CALENDAR_CELL_CLASS.replace(
+	'[&:first-child[aria-selected=true]_button]',
+	'[&:nth-child(2)[aria-selected=true]_button]',
+);
+
+export const HLM_CALENDAR_WEEK_NUMBER_HEADER_CLASS = 'w-(--cell-size) select-none';
+export const HLM_CALENDAR_WEEK_NUMBER_CLASS = 'text-muted-foreground text-[0.8rem] select-none';
+export const HLM_CALENDAR_WEEK_NUMBER_CONTENT_CLASS = 'flex size-(--cell-size) items-center justify-center text-center';
+
 const DAY_CLASS =
 	'data-range-end:bg-primary data-range-end:text-primary-foreground data-range-middle:bg-muted data-range-middle:text-foreground data-range-start:bg-primary data-range-start:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground group-data-focused/day:border-ring group-data-focused/day:ring-ring/50 dark:hover:text-foreground relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-focused/day:relative group-data-focused/day:z-10 group-data-focused/day:ring-[3px] data-range-end:rounded-(--cell-radius) data-range-end:rounded-e-(--cell-radius) data-range-middle:rounded-none data-range-start:rounded-(--cell-radius) data-range-start:rounded-s-(--cell-radius) [&>span]:text-xs [&>span]:opacity-70';
 
@@ -30,6 +39,15 @@ export const HLM_CALENDAR_VIEW_TRIGGER_CLASS = hlm(
 	buttonVariants({ variant: 'ghost' }),
 	'h-(--cell-size) py-0 select-none aria-disabled:opacity-50',
 );
+
+export const HLM_CALENDAR_UI_CLASSES = {
+	day: HLM_CALENDAR_DAY_BUTTON_CLASS,
+	viewCell: HLM_CALENDAR_VIEW_CELL_BUTTON_CLASS,
+	viewTrigger: HLM_CALENDAR_VIEW_TRIGGER_CLASS,
+	weekNumberHeader: HLM_CALENDAR_WEEK_NUMBER_HEADER_CLASS,
+	weekNumber: HLM_CALENDAR_WEEK_NUMBER_CLASS,
+	weekNumberContent: HLM_CALENDAR_WEEK_NUMBER_CONTENT_CLASS,
+} as const;
 
 export function hlmCalendarCaptionClass(layout: HlmCalendarCaptionLayout): string {
 	return hlm(

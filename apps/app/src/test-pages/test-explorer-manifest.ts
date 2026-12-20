@@ -181,6 +181,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'disabled-dates', name: 'Disabled Dates', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 				{ id: 'nav-layout', name: 'Nav Layout', args: [] },
+				{ id: 'week-numbers', name: 'Week Numbers', args: [] },
 			],
 		},
 		{

@@ -10,6 +10,7 @@ const STORIES = [
 	'disabled-dates',
 	'right-to-left',
 	'nav-layout',
+	'week-numbers',
 ];
 
 interface Box {
@@ -159,5 +160,24 @@ test.describe('calendar-next', () => {
 			await calendar.getByRole('button', { name: 'Go to the next month' }).click();
 			await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
 		}
+	});
+
+	test('shows the number of each week before its days, in the numbering system', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--week-numbers');
+		const calendar = page.locator('#week-numbers');
+		await expect(calendar.getByRole('rowheader')).toHaveText(['23', '24', '25', '26', '27']);
+		await expect(calendar.getByRole('columnheader', { name: 'Week Number' })).toHaveCount(1);
+		const number = await boxOf(calendar.getByRole('rowheader', { name: 'Week 25' }));
+		const first = await boxOf(calendar.getByRole('button', { name: 'Sunday, June 14, 2026' }));
+		const header = await boxOf(calendar.locator('th[abbr="Sunday"]'));
+		expect(sameRow(number, first), 'the week number is on the row of its days').toBe(true);
+		expect(number.right, 'the week number is before the first day').toBeLessThanOrEqual(first.left + 1);
+		expect(Math.abs(header.left - first.left), 'the weekday header is above its days').toBeLessThanOrEqual(1);
+		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect(calendar.getByRole('rowheader')).toHaveText(['27', '28', '29', '30', '31']);
+		const numerals = page.locator('#numerals');
+		await expect(numerals.getByRole('rowheader')).toHaveText(['٢٣', '٢٤', '٢٥', '٢٦', '٢٧']);
+		await expect(numerals.getByText('June ٢٠٢٦', { exact: true })).toBeVisible();
+		await expect(numerals.getByRole('button', { name: 'Monday, June ١٥, ٢٠٢٦' })).toHaveText('١٥');
 	});
 });

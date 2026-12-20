@@ -29,7 +29,11 @@ import {
 	BrnFormControl,
 	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
-import { brnCalendarOptionalNumber, injectBrnCalendarSettings } from './brn-calendar-config';
+import {
+	brnCalendarOptionalFirstWeek,
+	brnCalendarOptionalNumber,
+	injectBrnCalendarSettings,
+} from './brn-calendar-config';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
 import { BRN_CALENDAR, brnCalendarHoldsDay, type BrnCalendarRef } from './brn-calendar-token';
 import { type BrnCalendarDates, brnCalendarDayKey } from './model/brn-calendar-dates';
@@ -59,6 +63,7 @@ import {
 	brnCalendarNavigationLocked,
 	brnCalendarShownDay,
 } from './model/brn-calendar-views';
+import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './model/brn-calendar-week-number';
 
 export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
 
@@ -126,6 +131,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		alias: 'weekStartsOn',
 		transform: brnCalendarOptionalNumber,
 	});
+	public readonly firstWeekContainsDateInput = input<BrnCalendarFirstWeekContainsDate | undefined, unknown>(undefined, {
+		alias: 'firstWeekContainsDate',
+		transform: brnCalendarOptionalFirstWeek,
+	});
 	public readonly numberOfMonthsInput = input<number | undefined, unknown>(undefined, {
 		alias: 'numberOfMonths',
 		transform: brnCalendarOptionalNumber,
@@ -152,6 +161,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly settings = injectBrnCalendarSettings({
 		mode: this.modeInput,
 		weekStartsOn: this.weekStartsOnInput,
+		firstWeekContainsDate: this.firstWeekContainsDateInput,
 		numberOfMonths: this.numberOfMonthsInput,
 		preserveTime: this.preserveTimeInput,
 	});
@@ -256,6 +266,13 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 
 	public marks(month: D, date: D): BrnCalendarDayMarks {
 		return brnCalendarDayMarks(this.state(), this.context(), this.place(), month, date);
+	}
+
+	public weekNumber(date: D): number {
+		return brnCalendarWeekNumber(this._adapter, date, {
+			weekStartsOn: this.settings.weekStartsOn(),
+			firstWeekContainsDate: this.settings.firstWeekContainsDate(),
+		});
 	}
 
 	public holdsDay(target: EventTarget | null): boolean {

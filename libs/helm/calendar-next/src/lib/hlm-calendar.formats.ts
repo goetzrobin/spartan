@@ -1,6 +1,13 @@
 import { computed, type Signal } from '@angular/core';
 import type { BrnCalendarDayMarks } from '@spartan-ng/brain/calendar-next';
 import type { BrnDateAdapter } from '@spartan-ng/brain/date-time';
+import {
+	hlmCalendarFormatNumber,
+	hlmCalendarFormatWeekNumber,
+	hlmCalendarLabelWeekNumber,
+	hlmCalendarLabelWeekNumberHeader,
+	type HlmCalendarNumerals,
+} from './hlm-calendar.numerals';
 import type { HlmCalendarLabels, HlmCalendarTextSettings } from './hlm-calendar.token';
 
 const UTC = 'UTC';
@@ -19,6 +26,8 @@ export interface HlmCalendarFormats {
 /** What every formatter and label function is told besides the date. */
 export interface HlmCalendarFormatOptions {
 	readonly locale: string;
+	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
+	readonly numerals: HlmCalendarNumerals | undefined;
 }
 
 export interface HlmCalendarFormatters<D> {
@@ -26,6 +35,10 @@ export interface HlmCalendarFormatters<D> {
 	readonly formatCaption: (month: D, options: HlmCalendarFormatOptions, dates: BrnDateAdapter<D>) => string;
 	/** The text of a day button. */
 	readonly formatDay: (date: D, options: HlmCalendarFormatOptions, dates: BrnDateAdapter<D>) => string;
+	/** The text of the week number of a row. */
+	readonly formatWeekNumber: (weekNumber: number, options: HlmCalendarFormatOptions) => string;
+	/** The text of the header of the week number column. */
+	readonly formatWeekNumberHeader: (options: HlmCalendarFormatOptions) => string;
 }
 
 export interface HlmCalendarLabelFunctions<D> {
@@ -38,6 +51,10 @@ export interface HlmCalendarLabelFunctions<D> {
 		options: HlmCalendarFormatOptions,
 		dates: BrnDateAdapter<D>,
 	) => string;
+	/** The accessible name of the week number of a row. */
+	readonly labelWeekNumber: (weekNumber: number, options: HlmCalendarFormatOptions) => string;
+	/** The accessible name of the column of the week numbers. */
+	readonly labelWeekNumberHeader: (options: HlmCalendarFormatOptions) => string;
 }
 
 /** The labels input: label texts, and functions that name a grid or a day. */
@@ -59,20 +76,26 @@ export interface HlmCalendarTexts<D> {
 	readonly weekdayName: (weekday: D, width: 'long' | 'header') => string;
 	readonly day: (date: D) => string | number;
 	readonly dayLabel: (month: D, date: D) => string;
+	readonly number: (value: number) => string | number;
+	readonly weekNumber: (weekNumber: number | null) => string;
+	readonly weekNumberLabel: (weekNumber: number | null) => string | null;
+	readonly weekNumberHeader: () => string;
+	readonly weekNumberHeaderLabel: () => string;
 }
 
 export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<HlmCalendarFormats> {
 	return computed(() => {
 		const locale = settings.locale();
+		const shared = { timeZone: UTC, numberingSystem: settings.numerals() };
 		return {
-			caption: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: UTC }),
-			month: new Intl.DateTimeFormat(locale, { month: 'short', timeZone: UTC }),
-			long: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: UTC }),
+			caption: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', ...shared }),
+			month: new Intl.DateTimeFormat(locale, { month: 'short', ...shared }),
+			long: new Intl.DateTimeFormat(locale, { weekday: 'long', ...shared }),
 			header: new Intl.DateTimeFormat(locale, {
 				weekday: settings.weekdayFormat() === 'narrow' ? 'narrow' : 'short',
-				timeZone: UTC,
+				...shared,
 			}),
-			day: new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: UTC }),
+			day: new Intl.DateTimeFormat(locale, { dateStyle: 'full', ...shared }),
 		};
 	});
 }
@@ -80,7 +103,12 @@ export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<Hl
 export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCalendarTexts<D> {
 	const { settings, dates } = sources;
 	const formats = hlmCalendarFormats(settings);
-	const options = computed<HlmCalendarFormatOptions>(() => ({ locale: settings.locale() }));
+	const options = computed<HlmCalendarFormatOptions>(() => ({
+		locale: settings.locale(),
+		numerals: settings.numerals(),
+	}));
+	const number = (value: number): string | number =>
+		settings.numerals() === undefined ? value : hlmCalendarFormatNumber(value, settings.numerals());
 	return {
 		caption: (month) =>
 			sources.formatters()?.formatCaption?.(month, options(), dates) ??
@@ -97,9 +125,24 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 			const name = formats()[width].format(Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + dates.getDay(weekday)));
 			return width === 'header' && settings.weekdayFormat() === 'two-letters' ? name.slice(0, TWO_LETTERS) : name;
 		},
-		day: (date) => sources.formatters()?.formatDay?.(date, options(), dates) ?? dates.getDate(date),
+		day: (date) => sources.formatters()?.formatDay?.(date, options(), dates) ?? number(dates.getDate(date)),
 		dayLabel: (month, date) =>
 			sources.labels()?.labelDayButton?.(date, sources.marks(month, date), options(), dates) ??
 			formats().day.format(Date.UTC(dates.getYear(date), dates.getMonth(date), dates.getDate(date))),
+		number,
+		weekNumber: (weekNumber) => {
+			if (weekNumber === null) return '';
+			return (
+				sources.formatters()?.formatWeekNumber?.(weekNumber, options()) ??
+				hlmCalendarFormatWeekNumber(weekNumber, options())
+			);
+		},
+		weekNumberLabel: (weekNumber) => {
+			if (weekNumber === null) return null;
+			return sources.labels()?.labelWeekNumber?.(weekNumber, options()) ?? hlmCalendarLabelWeekNumber(weekNumber);
+		},
+		weekNumberHeader: () => sources.formatters()?.formatWeekNumberHeader?.(options()) ?? '',
+		weekNumberHeaderLabel: () =>
+			sources.labels()?.labelWeekNumberHeader?.(options()) ?? hlmCalendarLabelWeekNumberHeader(),
 	};
 }

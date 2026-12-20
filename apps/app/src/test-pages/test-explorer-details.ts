@@ -293,6 +293,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'calendar-next/week-numbers': {
+		description: 'The number of each week before its days, and a calendar printed in another numbering system.',
+		notes: {
+			try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar.',
+			expect:
+				'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits.',
+		},
+		args: [],
+	},
 	'carousel-next/default': {
 		description: 'Five square cards, one at a time, with the previous and next buttons beside them.',
 		notes: {

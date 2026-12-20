@@ -54,17 +54,17 @@ import type { HlmCalendarTextSettings } from './hlm-calendar.token';
 					>
 						@for (option of _yearOptions(years.options()); track option.value) {
 							<option [value]="option.value" [selected]="option.selected" [disabled]="option.disabled">
-								{{ option.value }}
+								{{ text().number(option.value) }}
 							</option>
 						}
 					</select>
 					<span [class]="_captionClass()" aria-hidden="true">
-						{{ years.value() }}
+						{{ text().number(years.value()) }}
 						<ng-icon name="lucideChevronDown" />
 					</span>
 				</span>
 			} @else {
-				<span class="font-medium select-none">{{ _dates.getYear(month()) }}</span>
+				<span class="font-medium select-none">{{ text().number(_dates.getYear(month())) }}</span>
 			}
 		</ng-template>
 		<ng-container [ngTemplateOutlet]="text().yearFirst() ? yearPart : monthPart" />

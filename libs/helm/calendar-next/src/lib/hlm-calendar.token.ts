@@ -5,6 +5,7 @@ import {
 	provideBrnCalendarConfigLayer,
 } from '@spartan-ng/brain/calendar-next';
 import { brnConfig } from '@spartan-ng/brain/core';
+import type { HlmCalendarNumerals } from './hlm-calendar.numerals';
 
 export type HlmCalendarCaptionLayout = 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years' | 'views';
 
@@ -19,6 +20,8 @@ export interface HlmCalendarText {
 	readonly locale: string;
 	/** How a weekday is named in the header: its first two letters, or the narrow or short name of the locale. */
 	readonly weekdayFormat: HlmCalendarWeekdayFormat;
+	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
+	readonly numerals: HlmCalendarNumerals | undefined;
 	readonly previousMonthLabel: string;
 	readonly nextMonthLabel: string;
 	/** The previous and next button in the month view, where they step a year. */
@@ -51,6 +54,7 @@ const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	captionLayout: 'label',
 	locale: 'en-US',
 	weekdayFormat: 'two-letters',
+	numerals: undefined,
 	previousMonthLabel: 'Go to the previous month',
 	nextMonthLabel: 'Go to the next month',
 	previousYearLabel: 'Go to the previous year',
@@ -75,6 +79,7 @@ export interface HlmCalendarTextInputs {
 	readonly captionLayout: () => HlmCalendarCaptionLayout | undefined;
 	readonly locale: () => string | undefined;
 	readonly weekdayFormat: () => HlmCalendarWeekdayFormat | undefined;
+	readonly numerals: () => HlmCalendarNumerals | undefined;
 	readonly labels: () => Partial<HlmCalendarLabels> | undefined;
 }
 
@@ -88,6 +93,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		captionLayout: config.captionLayout ?? HLM_CALENDAR_TEXT_DEFAULTS.captionLayout,
 		locale: config.locale ?? HLM_CALENDAR_TEXT_DEFAULTS.locale,
 		weekdayFormat: config.weekdayFormat ?? HLM_CALENDAR_TEXT_DEFAULTS.weekdayFormat,
+		numerals: config.numerals ?? HLM_CALENDAR_TEXT_DEFAULTS.numerals,
 		previousMonthLabel: config.previousMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousMonthLabel,
 		nextMonthLabel: config.nextMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextMonthLabel,
 		previousYearLabel: config.previousYearLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousYearLabel,
@@ -101,6 +107,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		captionLayout: computed(() => inputs.captionLayout() ?? text.captionLayout),
 		locale: computed(() => inputs.locale() ?? text.locale),
 		weekdayFormat: computed(() => inputs.weekdayFormat() ?? text.weekdayFormat),
+		numerals: computed(() => inputs.numerals() ?? text.numerals),
 		previousMonthLabel: computed(() => inputs.labels()?.previousMonthLabel ?? text.previousMonthLabel),
 		nextMonthLabel: computed(() => inputs.labels()?.nextMonthLabel ?? text.nextMonthLabel),
 		previousYearLabel: computed(() => inputs.labels()?.previousYearLabel ?? text.previousYearLabel),

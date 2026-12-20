@@ -121,3 +121,21 @@ export const NavLayout: Story<BrnCalendarRoot<Date>> = {
     `,
 	}),
 };
+
+/** The number of each week before its days, and a calendar printed in another numbering system. */
+export const WeekNumbers: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar.',
+		expect:
+			'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15) },
+		template: `
+    <div class='flex flex-wrap items-start gap-6'>
+      <hlm-calendar id='week-numbers' class='rounded-lg border' showWeekNumber [today]='today' />
+      <hlm-calendar id='numerals' class='rounded-lg border' navLayout='around' showWeekNumber numerals='arab' [today]='today' />
+    </div>
+    `,
+	}),
+};

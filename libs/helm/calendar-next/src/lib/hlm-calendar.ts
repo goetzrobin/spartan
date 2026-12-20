@@ -8,15 +8,15 @@ import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmCalendarCaptionSelects } from './hlm-calendar-caption-selects';
 import {
+	HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS,
 	HLM_CALENDAR_CELL_CLASS,
-	HLM_CALENDAR_DAY_BUTTON_CLASS,
 	HLM_CALENDAR_LAYOUT_CLASSES,
 	HLM_CALENDAR_ROOT_CLASS,
-	HLM_CALENDAR_VIEW_CELL_BUTTON_CLASS,
-	HLM_CALENDAR_VIEW_TRIGGER_CLASS,
+	HLM_CALENDAR_UI_CLASSES,
 	hlmCalendarCaptionClass,
 } from './hlm-calendar.classes';
 import { hlmCalendarTexts, type HlmCalendarFormatters, type HlmCalendarLabelsInput } from './hlm-calendar.formats';
+import type { HlmCalendarNumerals } from './hlm-calendar.numerals';
 import {
 	hlmCalendarNavigationLabel,
 	injectHlmCalendarSettings,
@@ -45,6 +45,7 @@ import {
 				'defaultFocusedDate',
 				'month',
 				'weekStartsOn',
+				'firstWeekContainsDate',
 				'numberOfMonths',
 				'pagedNavigation',
 				'disableNavigation',
@@ -90,7 +91,7 @@ import {
 				<div [class]="_class().month">
 					<ng-container [ngTemplateOutlet]="navLayout() === 'around' ? previous : null" />
 					<div [class]="_class().caption">
-						<button brnCalendarViewTrigger="years" [class]="_viewTriggerClass" aria-live="polite">
+						<button brnCalendarViewTrigger="years" [class]="_ui.viewTrigger" aria-live="polite">
 							{{ _viewHeading() }}
 						</button>
 					</div>
@@ -99,11 +100,11 @@ import {
 					<div class="grid grid-cols-4 gap-2">
 						@for (cell of _root.viewCells(); track cell.value) {
 							@if (_root.view() === 'months') {
-								<button [brnCalendarMonthCell]="cell" [class]="_viewCellClass">
+								<button [brnCalendarMonthCell]="cell" [class]="_ui.viewCell">
 									{{ _text.monthName(cell.value) }}
 								</button>
 							} @else {
-								<button [brnCalendarYearCell]="cell" [class]="_viewCellClass">{{ cell.value }}</button>
+								<button [brnCalendarYearCell]="cell" [class]="_ui.viewCell">{{ _text.number(cell.value) }}</button>
 							}
 						}
 					</div>
@@ -123,7 +124,7 @@ import {
 								}
 							</span>
 						} @else if (settings.captionLayout() === 'views') {
-							<button brnCalendarViewTrigger="years" brnCalendarLabel [class]="_viewTriggerClass" [month]="month">
+							<button brnCalendarViewTrigger="years" brnCalendarLabel [class]="_ui.viewTrigger" [month]="month">
 								@if (_text.gridLabel(month); as label) {
 									<span aria-hidden="true">{{ _text.caption(month) }}</span>
 									<span class="sr-only">{{ label }}</span>
@@ -150,6 +151,19 @@ import {
 					<table brnCalendarGrid #grid="brnCalendarGrid" class="w-full border-collapse" [month]="month">
 						<thead>
 							<tr class="flex">
+								@if (showWeekNumber()) {
+									<th
+										brnCalendarWeekNumberHeader
+										[class]="_ui.weekNumberHeader"
+										[attr.aria-label]="_text.weekNumberHeaderLabel()"
+									>
+										@if (_text.weekNumberHeader(); as header) {
+											{{ header }}
+										} @else {
+											<span class="sr-only">{{ _text.weekNumberHeaderLabel() }}</span>
+										}
+									</th>
+								}
 								@for (weekday of grid.weekdays(); track $index) {
 									<th
 										brnCalendarWeekday
@@ -164,9 +178,19 @@ import {
 						<tbody>
 							@for (week of grid.weeks(); track $index) {
 								<tr class="mt-2 flex w-full">
+									@if (showWeekNumber()) {
+										<td
+											#number="brnCalendarWeekNumber"
+											[brnCalendarWeekNumber]="week"
+											[class]="_ui.weekNumber"
+											[attr.aria-label]="_text.weekNumberLabel(number.weekNumber())"
+										>
+											<div [class]="_ui.weekNumberContent">{{ _text.weekNumber(number.weekNumber()) }}</div>
+										</td>
+									}
 									@for (day of week; track _root.key(day)) {
-										<td [brnCalendarCell]="day" [class]="_cellClass">
-											<button [brnCalendarDay]="day" [class]="_dayClass" [attr.aria-label]="_text.dayLabel(month, day)">
+										<td [brnCalendarCell]="day" [class]="_cellClass()">
+											<button [brnCalendarDay]="day" [class]="_ui.day" [attr.aria-label]="_text.dayLabel(month, day)">
 												{{ _text.day(day) }}
 											</button>
 										</td>
@@ -202,6 +226,14 @@ export class HlmCalendar<D> {
 		{ transform: brnOptional },
 	);
 
+	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
+	public readonly numerals = input<HlmCalendarNumerals | undefined, BrnUnset<HlmCalendarNumerals>>(undefined, {
+		transform: brnOptional,
+	});
+
+	/** Shows the number of each week in a column before the days. */
+	public readonly showWeekNumber = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
 	/** Labels of the buttons and selects that replace the configured ones, and functions that name a grid or a day. */
 	public readonly labels = input<HlmCalendarLabelsInput<D> | undefined, BrnUnset<HlmCalendarLabelsInput<D>>>(
 		undefined,
@@ -229,6 +261,7 @@ export class HlmCalendar<D> {
 		captionLayout: this.captionLayout,
 		locale: this.locale,
 		weekdayFormat: this.weekdayFormat,
+		numerals: this.numerals,
 		labels: this.labels,
 	});
 
@@ -242,7 +275,8 @@ export class HlmCalendar<D> {
 	protected readonly _nextLabel = computed(() => hlmCalendarNavigationLabel(this.settings, this._root.view(), 'next'));
 	protected readonly _viewHeading = computed(() => {
 		const { start, end } = this._root.viewYears();
-		return start === end ? String(start) : `${start} – ${end}`;
+		const first = this._text.number(start);
+		return start === end ? String(first) : `${first} – ${this._text.number(end)}`;
 	});
 
 	protected readonly _text = hlmCalendarTexts<D>({
@@ -253,12 +287,12 @@ export class HlmCalendar<D> {
 		marks: (month, date) => this._root.marks(month, date),
 	});
 
+	protected readonly _ui = HLM_CALENDAR_UI_CLASSES;
 	protected readonly _class = computed(() => HLM_CALENDAR_LAYOUT_CLASSES[this.navLayout() ?? 'before']);
 	protected readonly _captionClass = computed(() => hlmCalendarCaptionClass(this.settings.captionLayout()));
-	protected readonly _viewTriggerClass = HLM_CALENDAR_VIEW_TRIGGER_CLASS;
-	protected readonly _viewCellClass = HLM_CALENDAR_VIEW_CELL_BUTTON_CLASS;
-	protected readonly _cellClass = HLM_CALENDAR_CELL_CLASS;
-	protected readonly _dayClass = HLM_CALENDAR_DAY_BUTTON_CLASS;
+	protected readonly _cellClass = computed(() =>
+		this.showWeekNumber() === true ? HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS : HLM_CALENDAR_CELL_CLASS,
+	);
 
 	constructor() {
 		classes(() => HLM_CALENDAR_ROOT_CLASS);
