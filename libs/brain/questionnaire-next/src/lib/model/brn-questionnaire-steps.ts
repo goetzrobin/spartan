@@ -38,7 +38,7 @@ import {
 	brnItemRemoved,
 	brnValueWritten,
 } from './brn-questionnaire-registration';
-import { brnAwaitCheck, brnAwaitCheckAfterChange, brnRendered } from './brn-questionnaire-render-wait';
+import { brnAwaitCheck, brnRendered } from './brn-questionnaire-render-wait';
 import { brnQuestionnaireSettle } from './brn-questionnaire-settle';
 import { brnQuestionnaireData } from './brn-questionnaire-views';
 
@@ -72,6 +72,14 @@ function patchEntry<I, A, C, T>(
 	return brnDraftEntry(draft, item) === null ? draft : brnDraftPatchItem(draft, item, patch);
 }
 
+function registered<I, A, C, T>(
+	draft: Draft<I, A, C, T>,
+	next: Draft<I, A, C, T>,
+	context: BrnQuestionnaireContext,
+): Draft<I, A, C, T> {
+	return next === draft ? next : brnAwaitCheck(next, context);
+}
+
 function apply<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	event: BrnQuestionnaireEvent<I, A, C, T>,
@@ -89,35 +97,35 @@ function apply<I, A, C, T>(
 			return inputsChanged(draft, event.item, context);
 		}
 		case 'item-added': {
-			return brnItemAdded(draft, event.item, event.index, event.facts);
+			return registered(draft, brnItemAdded(draft, event.item, event.index, event.facts), context);
 		}
 		case 'item-placed': {
-			return brnItemPlaced(draft, event.item, event.index);
+			return registered(draft, brnItemPlaced(draft, event.item, event.index), context);
 		}
 		case 'item-removed': {
-			return brnItemRemoved(draft, event.item);
+			return registered(draft, brnItemRemoved(draft, event.item), context);
 		}
 		case 'item-facts-changed': {
-			return brnItemFactsChanged(draft, event.item, event.facts);
+			return registered(draft, brnItemFactsChanged(draft, event.item, event.facts), context);
 		}
 		case 'item-focus-left': {
 			const touch = brnDraftEntry(draft, event.item)?.touch ?? null;
 			return touch === null ? draft : brnDraftCommand(draft, { type: 'emit-touched', touch });
 		}
 		case 'answer-added': {
-			return brnAnswerAdded(draft, event);
+			return registered(draft, brnAnswerAdded(draft, event), context);
 		}
 		case 'answer-removed': {
-			return brnAnswerRemoved(draft, event.answer);
+			return registered(draft, brnAnswerRemoved(draft, event.answer), context);
 		}
 		case 'control-attached': {
-			return brnControlChanged(draft, event.answer, event.control);
+			return registered(draft, brnControlChanged(draft, event.answer, event.control), context);
 		}
 		case 'control-detached': {
-			return brnControlChanged(draft, event.answer, null);
+			return registered(draft, brnControlChanged(draft, event.answer, null), context);
 		}
 		case 'answer-facts-changed': {
-			return brnAnswerFactsChanged(draft, event.answer, event.facts);
+			return registered(draft, brnAnswerFactsChanged(draft, event.answer, event.facts), context);
 		}
 		case 'choice-toggled': {
 			return brnChoiceToggled(draft, event.answer, event.checked);
@@ -204,9 +212,7 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 			}
 			const kind = event.type === 'rendered' ? 'ready' : state.kind;
 			const step = apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context);
-			const rendered = event.type === 'rendered' || event.type === 'render-awaited';
-			const applied = rendered ? step : brnAwaitCheckAfterChange(step, context);
-			const draft = brnQuestionnaireSettle(kind, applied, context);
+			const draft = brnQuestionnaireSettle(kind, step, context);
 			const accepted = draft.handled || kind !== state.kind;
 			return {
 				state: accepted ? { ...draft.data, kind } : state,

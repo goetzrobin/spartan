@@ -267,7 +267,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'item-facts-changed':
 			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"await-render"}]',
 		'item-focus-left':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"emit-touched","touch":"touch-a"},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"emit-touched","touch":"touch-a"}]',
 		'answer-added':
 			'ready/seen | active a | focus none | a[a-green] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue","a-green"]},{"type":"await-render"}]',
 		'answer-removed':
@@ -279,37 +279,31 @@ const table: Record<Row, Record<Column, string>> = {
 		'answer-facts-changed':
 			'ready/seen | active a | focus none | a[a-blue] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"await-render"},{"type":"emit-status","item":"item-a","status":"answered"}]',
 		'choice-toggled':
-			'ready/seen | active a | focus none | a[a-blue] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-value","change":"change-a","value":"blue"},{"type":"await-render"},{"type":"emit-status","item":"item-a","status":"answered"}]',
+			'ready/seen | active a | focus none | a[a-blue] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-value","change":"change-a","value":"blue"},{"type":"emit-status","item":"item-a","status":"answered"}]',
 		'input-typed':
-			'ready/seen | active a | focus none | a[] b[b-other] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["b-s","b-other"]},{"type":"emit-value","change":"change-b","value":"teal"},{"type":"await-render"},{"type":"emit-status","item":"item-b","status":"answered"}]',
-		'input-validity-read':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[] b[b-other] | accepted | [{"type":"sync-answers","answers":["b-s","b-other"]},{"type":"emit-value","change":"change-b","value":"teal"},{"type":"emit-status","item":"item-b","status":"answered"}]',
+		'input-validity-read': 'ready/seen | active a | focus none | a[] b[] | accepted | []',
 		'value-written':
-			'ready/seen | active a | focus none | a[a-blue] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"await-render"},{"type":"emit-status","item":"item-a","status":"answered"}]',
-		'change-registered':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
-		'touch-registered':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
-		'form-disabled-set':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[a-blue] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-status","item":"item-a","status":"answered"}]',
+		'change-registered': 'ready/seen | active a | focus none | a[] b[] | accepted | []',
+		'touch-registered': 'ready/seen | active a | focus none | a[] b[] | accepted | []',
+		'form-disabled-set': 'ready/seen | active a | focus none | a[] b[] | accepted | []',
 		'previous-pressed': 'same | ignored | []',
 		'next-pressed':
-			'ready/seen | active a | focus none | a[]! b[] | awaiting render check restore [] | accepted | [{"type":"focus-answer","answer":"a-red"},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[]! b[] | accepted | [{"type":"focus-answer","answer":"a-red"}]',
 		'skip-pressed': 'same | ignored | []',
 		submitted:
-			'ready/seen | active a | focus none | a[]! b[] | awaiting render check restore [] | accepted prevent | [{"type":"focus-answer","answer":"a-red"},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[]! b[] | accepted prevent | [{"type":"focus-answer","answer":"a-red"}]',
 		reset:
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-value","change":"change-a","value":""},{"type":"sync-answers","answers":["b-s","b-other"]},{"type":"emit-value","change":"change-b","value":""},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"sync-answers","answers":["a-red","a-blue"]},{"type":"emit-value","change":"change-a","value":""},{"type":"sync-answers","answers":["b-s","b-other"]},{"type":"emit-value","change":"change-b","value":""}]',
 		'confirm-key-pressed':
-			'ready/seen | active a | focus none | a[]! b[] | awaiting render check restore [] | accepted prevent | [{"type":"focus-answer","answer":"a-red"},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[]! b[] | accepted prevent | [{"type":"focus-answer","answer":"a-red"}]',
 		'vertical-arrow-pressed':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted prevent | [{"type":"focus-answer-now","answer":"a-red"},{"type":"click-answer","answer":"a-red"},{"type":"await-render"}]',
-		'horizontal-arrow-pressed':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted prevent | [{"type":"await-render"}]',
-		'enter-pressed':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted prevent | [{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[] b[] | accepted prevent | [{"type":"focus-answer-now","answer":"a-red"},{"type":"click-answer","answer":"a-red"}]',
+		'horizontal-arrow-pressed': 'ready/seen | active a | focus none | a[] b[] | accepted prevent | []',
+		'enter-pressed': 'ready/seen | active a | focus none | a[] b[] | accepted prevent | []',
 		'shortcut-pressed':
-			'ready/seen | active a | focus none | a[] b[] | awaiting render check restore [] | accepted prevent | [{"type":"focus-answer-now","answer":"a-blue"},{"type":"click-answer","answer":"a-blue"},{"type":"await-render"}]',
+			'ready/seen | active a | focus none | a[] b[] | accepted prevent | [{"type":"focus-answer-now","answer":"a-blue"},{"type":"click-answer","answer":"a-blue"}]',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'ready/due': {

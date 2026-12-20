@@ -31,13 +31,6 @@ export function brnAwaitCheck<I, A, C, T>(
 	return brnQuestionnaireWarningsPossible(draft.data, context) ? awaitRender(draft, true, []) : draft;
 }
 
-export function brnAwaitCheckAfterChange<I, A, C, T>(
-	draft: Draft<I, A, C, T>,
-	context: BrnQuestionnaireContext,
-): Draft<I, A, C, T> {
-	return draft.handled ? brnAwaitCheck(draft, context) : draft;
-}
-
 export function brnAwaitRestore<I, A, C, T>(draft: Draft<I, A, C, T>, answer: A): Draft<I, A, C, T> {
 	return awaitRender(draft, false, [answer]);
 }
