@@ -35,3 +35,9 @@ export interface BrnComboboxOptions {
 }
 
 export const BRN_COMBOBOX_OPTIONS = new InjectionToken<BrnComboboxOptions>('BrnComboboxOptions');
+
+export function brnComboboxEqualityOf(
+	equal: BrnSelectItemEquality | undefined,
+): (item: unknown, value: unknown) => boolean {
+	return equal === undefined ? Object.is : (equal as (item: unknown, value: unknown) => boolean);
+}
