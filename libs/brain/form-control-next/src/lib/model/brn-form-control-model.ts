@@ -3,7 +3,17 @@ import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 
 export type BrnFormControlDecision = BrnDecision;
 export type BrnFormControlChangeReason =
-	'none' | 'input-change' | 'input-clear' | 'input-paste' | 'keyboard' | 'track-press' | 'drag';
+	| 'none'
+	| 'input-change'
+	| 'input-clear'
+	| 'input-paste'
+	| 'keyboard'
+	| 'track-press'
+	| 'drag'
+	| 'item-press'
+	| 'clear-press'
+	| 'escape-key'
+	| 'chip-remove-press';
 
 export interface BrnFormControlBinding<Change, Touch> {
 	readonly listener: Change;

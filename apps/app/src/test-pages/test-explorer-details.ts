@@ -474,6 +474,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'combobox-next/default': {
+		description: 'A single combobox with the input beside the trigger.',
+		notes: {
+			try: 'Type "an", move with the arrow keys and press Enter.',
+			expect:
+				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'combobox-next/multiple': {
+		description: 'A multiple combobox: picks toggle and keep the list open.',
+		notes: {
+			try: 'Pick two fruits, then press Backspace in the empty input.',
+			expect: 'Each pick marks its item selected and keeps the list open. Backspace drops the last picked fruit.',
+		},
+		args: [],
+	},
 	'command-next/bound-search': {
 		description: 'The search set from outside: only the items that match "S" show.',
 		notes: {

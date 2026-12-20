@@ -6,17 +6,20 @@ import {
 	brnComboboxSettledHighlight,
 } from './brn-combobox-highlight';
 import {
+	BRN_COMBOBOX_CONSUMED,
+	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
 	type BrnComboboxEntry,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
+	type BrnComboboxOpening,
 	type BrnComboboxState,
 	type BrnComboboxStep,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxMatched, brnComboboxRendered } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
 
 export function brnComboboxHighlightOf<Key, Value>(state: BrnComboboxState<Key, Value>): BrnListHighlight<Key> {
 	switch (state.kind) {
@@ -39,6 +42,23 @@ export interface BrnComboboxSettle {
 
 export const BRN_COMBOBOX_LIST_SETTLE: BrnComboboxSettle = { cause: 'list', opening: 'none', clearedBy: 'none' };
 
+const BRN_COMBOBOX_LISTED_SETTLE: BrnComboboxSettle = { cause: 'listed', opening: 'none', clearedBy: 'none' };
+
+function awaitedOpening<Key>(
+	opening: BrnComboboxOpening,
+	settle: BrnComboboxSettle,
+	highlight: BrnListHighlight<Key>,
+): BrnOpenHighlight | null {
+	switch (opening.kind) {
+		case 'awaiting-items': {
+			return settle.cause === 'listed' && highlight.kind === 'none' ? opening.at : null;
+		}
+		case 'settled': {
+			return null;
+		}
+	}
+}
+
 export function brnComboboxSettled<Key, Value, Cause>(
 	before: BrnComboboxLive<Key, Value>,
 	changed: BrnComboboxLive<Key, Value>,
@@ -46,26 +66,29 @@ export function brnComboboxSettled<Key, Value, Cause>(
 	settle: BrnComboboxSettle,
 	commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = [],
 ): BrnComboboxStep<Key, Value, Cause> {
-	const result = brnComboboxMatched(changed, context);
-	const rendered = brnComboboxRendered(changed.entries, result, context.limit);
+	const rendered = brnComboboxRenderedOf(changed, context);
 	const settled = ((): BrnComboboxLive<Key, Value> => {
 		switch (changed.kind) {
 			case 'closed': {
-				return { ...changed, result };
+				return changed;
 			}
 			case 'open': {
-				const listed = { ...changed, result };
-				return {
-					...listed,
-					highlight: brnComboboxSettledHighlight(listed, rendered, settle.cause, settle.opening, context),
-				};
+				const awaited = awaitedOpening(changed.opening, settle, changed.highlight);
+				const cause = awaited === null ? settle.cause : 'opened';
+				const at = awaited ?? settle.opening;
+				const highlight = brnComboboxSettledHighlight(changed, rendered, cause, at, context);
+				const opening: BrnComboboxOpening =
+					cause === 'opened' && highlight.kind === 'none'
+						? { kind: 'awaiting-items', at }
+						: BRN_COMBOBOX_OPENING_SETTLED;
+				return { ...changed, opening, highlight };
 			}
 			case 'closing': {
 				const held =
 					changed.highlight.kind === 'item'
 						? brnListHighlightOf(rendered, changed.highlight.key, 'none')
 						: BRN_LIST_NO_HIGHLIGHT;
-				return { ...changed, result, highlight: held };
+				return { ...changed, highlight: held };
 			}
 		}
 	})();
@@ -91,7 +114,7 @@ function placed<Key, Value>(
 
 export type BrnComboboxListEvent<Key, Value, Cause> = Extract<
 	BrnComboboxEvent<Key, Value, Cause>,
-	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' }
+	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' | 'labels-changed' }
 >;
 
 export function brnComboboxListed<Key, Value, Cause>(
@@ -105,7 +128,7 @@ export function brnComboboxListed<Key, Value, Cause>(
 				state,
 				{ ...state, entries: placed(state.entries, event.entry, event.follows) },
 				context,
-				BRN_COMBOBOX_LIST_SETTLE,
+				BRN_COMBOBOX_LISTED_SETTLE,
 			);
 		}
 		case 'item-changed': {
@@ -114,16 +137,38 @@ export function brnComboboxListed<Key, Value, Cause>(
 				state,
 				{ ...state, entries: placed(state.entries, event.entry, event.follows) },
 				context,
-				BRN_COMBOBOX_LIST_SETTLE,
+				BRN_COMBOBOX_LISTED_SETTLE,
 			);
 		}
 		case 'item-removed': {
 			if (!state.entries.some((entry) => entry.key === event.key)) return brnComboboxUnchanged(state);
 			const entries = state.entries.filter((entry) => entry.key !== event.key);
-			return brnComboboxSettled(state, { ...state, entries }, context, BRN_COMBOBOX_LIST_SETTLE);
+			return brnComboboxSettled(state, { ...state, entries }, context, BRN_COMBOBOX_LISTED_SETTLE);
 		}
 		case 'matching-changed': {
-			return brnComboboxSettled(state, state, context, BRN_COMBOBOX_LIST_SETTLE);
+			return brnComboboxSettled(state, state, context, BRN_COMBOBOX_LISTED_SETTLE);
+		}
+		case 'labels-changed': {
+			const entries = state.entries.map(
+				(entry) => event.entries.find((relabelled) => relabelled.key === entry.key) ?? entry,
+			);
+			const target = state.inputMode === 'mirrors-label' ? brnComboboxLabelOf(state.value, context) : state.inputValue;
+			const relabelled: BrnComboboxLive<Key, Value> = { ...state, entries, inputValue: target };
+			const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
+				target === state.inputValue
+					? []
+					: [{ type: 'propose-input-value', value: target, reason: 'none', typed: false, cause: null }];
+			return brnComboboxSettled(state, relabelled, context, BRN_COMBOBOX_LISTED_SETTLE, commands);
 		}
 	}
+}
+
+export function brnComboboxListEnterPressed<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	if (context.disabled || context.readOnly || state.kind !== 'open' || state.highlight.kind !== 'item') {
+		return brnComboboxUnchanged(state);
+	}
+	return brnComboboxStepped(state, [{ type: 'click-item', key: state.highlight.key }], BRN_COMBOBOX_CONSUMED);
 }

@@ -46,6 +46,7 @@ export {
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOwner,
+	brnProgramRequest,
 	ownerTrigger,
 	programOwner,
 } from './brn-popover-owner';
