@@ -1359,8 +1359,8 @@ A family (`describe.for`, `it.each`) is one line.
 11. `menu-471` **uses the visual viewport for a context menu submenu** (browser; gap)
     Missing: no menu test for this yet.
 
-12. `menu-472` **closes an open submenu with a sibling reason when its controlled parent closes** (browser; gap)
-    Missing: no menu test for this yet.
+12. `menu-472` **closes an open submenu with a sibling reason when its controlled parent closes** (browser; covered)
+    brn-menu-parent-close.spec.ts: "closes an open submenu with a sibling reason when its controlled parent closes". A parent tells the children it releases whether its close was asked or made unasked by its open input (`parent-released.release`); a pinned child released by an unasked close closes as `sibling-open`, as Base UI `MenuPositioner` `onParentClose` does (`details.reason ?? REASONS.siblingOpen`). Difference recorded: after an asked close Base UI hands the parent's reason to the child; spartan keeps `none` there (popover-next nesting tests expect it), and a hover-opened child still closes as `trigger-hover`.
 
 ### prop: anchor
 
@@ -1503,8 +1503,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 2. `menu-514` **supports an external anchor across reopen, keepMounted=%s** (browser; covered)
    brn-menu-triggerless.spec.ts: "opens at an external anchor, closes from a nested item and opens again, with keepMounted %s".
-3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; gap)
-   Missing: a menu opened with `[open]` and an `[anchor]`, without a trigger.
+3. `menu-515` **closes a sibling submenu without closing the root on %s** (browser; covered)
+   brn-menu-triggerless-siblings.spec.ts: "closes a sibling submenu without closing the root on %s". It asserts the one reason `sibling-open` on click and on hover, where upstream also accepts `trigger-hover` on hover. The menu model records the item under the last free pointer move (`motion.over`); when that item takes the highlight, `items-unhighlighted` carries the cause `pointer-on-sibling` (else `moved-away`) on to `trigger-unhighlighted`, so the reason is decided once. As in Base UI `MenuPositioner` `onItemHover`, an open sibling closes as `sibling-open`: at once with a close delay of 0, otherwise after the close delay (the `hover-close` timer of the leaving phase), and a close already under way is not restarted and keeps its reason (a hover close stays `trigger-hover`). A pinned submenu leaving for a sibling remembers its pin (`pinned-by-press` or `pinned-by-program`) and is pinned again when the pointer comes back before the delay ends, as Base UI clears the pending close. Difference recorded: the cause travels with the highlight, so an item the pointer moves onto that takes no focus (natively disabled without `focusableWhenDisabled`) does not close an open sibling, where Base UI's `onMouseMove` reports every item. A submenu trigger turns its close delay into the release timing with `brnReleaseTimingOf` (0 is a release now), for a sibling close and for a plain lost highlight alike, so a hover-opened submenu that loses the highlight with a close delay of 0 now closes at once instead of after a 0 ms timer.
 4. `menu-516` **keeps an initially open submenu attached to the root** (browser; covered)
    brn-menu-triggerless.spec.ts: "keeps an initially open submenu attached to the root".
 5. `menu-517` **keeps one tree node for the menu when a real trigger renders $name** (browser; gap)
@@ -1877,8 +1877,8 @@ Called from MenuRoot.detached-triggers.test.tsx.
    brn-menu-handle-triggers.spec.ts: "allows controlling the open state and active trigger programmatically".
 9. `menu-650` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (browser; missing feature)
    The handle exists. A controlled `triggerId` set to null while a held close runs clears the owner (`triggerIdWhileClosing` in popover-next), so the closing popup loses trigger 2 and its payload; Base UI keeps them. Engine decision for the owner.
-10. `menu-651` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    The menu has no Viewport part yet (menu-660 and on); Base UI runs this test only with one.
+10. `menu-651` **does not leave an inline scale style on the popup after switching triggers** (browser; covered)
+    brn-menu-viewport-switch.spec.ts: "does not leave an inline scale style on the popup after switching $mode triggers". For contained and detached triggers, with the `brnMenuViewport` part.
 
 ### detached triggers › imperative actions on the handle
 
@@ -1912,29 +1912,29 @@ Called from MenuRoot.detached-triggers.test.tsx.
 
 Called from MenuViewport.test.tsx.
 
-1. `menu-660` **renders children in the `current` container by default** (browser; missing feature)
-   No Viewport part.
-2. `menu-661` **remounts the `current` container when the active trigger changes** (browser; missing feature)
-   No Viewport part.
+1. `menu-660` **renders children in the `current` container by default** (browser; covered)
+   brn-menu-viewport-anchoring.spec.ts: "renders children in the `current` container by default". `brnMenuViewport` and `brnMenuViewportContent` are the popover viewport parts under the menu names.
+2. `menu-661` **remounts the `current` container when the active trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "remounts the `current` container when the active trigger changes".
 3. `menu-662` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; missing feature)
    No Viewport part.
-4. `menu-663` **anchors the popup for side=$side in $direction mode** (browser; missing feature)
-   No Viewport part.
+4. `menu-663` **anchors the popup for side=$side in $direction mode** (browser; covered)
+   brn-menu-viewport-anchoring.spec.ts: "anchors the popup for side=$side in $dir mode". Every case of the suite: top, bottom, left, right, inline-start and inline-end, in ltr and rtl.
 
 ### morphing containers
 
-5. `menu-664` **creates morphing containers during transitions** (browser; missing feature)
-   No Viewport part.
-6. `menu-665` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
-   No Viewport part.
-7. `menu-666` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
-   No Viewport part.
-8. `menu-667` **shows the latest content after rapid trigger changes** (browser; missing feature)
-   No Viewport part.
-9. `menu-668` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
-   No Viewport part.
-10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-    No Viewport part.
+5. `menu-664` **creates morphing containers during transitions** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "creates morphing containers during transitions".
+6. `menu-665` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "sets `data-activation-direction` from the previous to the new trigger".
+7. `menu-666` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "creates morphing containers after a kept-mounted popup closes and reopens".
+8. `menu-667` **shows the latest content after rapid trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "shows the latest content after rapid trigger changes".
+9. `menu-668` **keeps the latest transition active during rapid trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "keeps the latest transition active during rapid trigger changes".
+10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
+    brn-menu-viewport-conformance.spec.ts: "cleans up the transition when a lagging payload remounts the current container".
 
 11. `menu-803` **anchors a transitioning fixed positioner with $name** (browser; gap)
     New upstream in v1.10.0 in viewportConformanceTests.
@@ -1966,10 +1966,10 @@ Called from MenuPositioner.test.tsx.
 
 8. `menu-677` **uses transform positioning without Viewport** (browser; covered)
    positioner: "uses transform positioning without Viewport".
-9. `menu-678` **uses top/left positioning with Viewport** (browser; missing feature)
-   As for the hover card: the engine has no such option.
-10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
-    As for the hover card: the engine has no such option.
+9. `menu-678` **uses top/left positioning with Viewport** (browser; covered)
+   brn-menu-viewport-positioning.spec.ts: "uses top/left positioning with Viewport".
+10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    brn-menu-viewport-positioning.spec.ts: "updates positioning when Viewport mounts and unmounts".
 
 11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
     brn-menu-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it".
@@ -2530,8 +2530,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-bridge.test.ts
 
-1. `ngmenu-79` **keeps the menu open while the pointer stays inside the corridor and closes when it leaves** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-79` **keeps the menu open while the pointer stays inside the corridor and closes when it leaves** (browser; covered)
+   brn-menu-trigger-bridge.spec.ts: "keeps the menu open while the pointer stays inside the corridor and closes when it leaves". Real geometry (popup below the trigger) instead of mocked rects; the corridor is the popover's trough.
 2. `ngmenu-80` **closes the menu when the pointer leaves the trigger and never reaches the panel** (browser; covered)
    brn-menu-trigger-hover.spec.ts: "closes the menu when the pointer leaves the trigger and never reaches the panel".
 3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
@@ -2561,10 +2561,10 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-focus.test.ts
 
-1. `ngmenu-93` **leaves focus where it was when the pointer moves away** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
-2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-93` **leaves focus where it was when the pointer moves away** (browser; covered)
+   brn-menu-hover-focus.spec.ts: "leaves focus where it was when the pointer moves away".
+2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; covered)
+   brn-menu-hover-focus.spec.ts: "does not focus the trigger when nothing had focus before the hover".
 3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
    The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; missing feature)

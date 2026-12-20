@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPointerType, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
@@ -45,6 +45,8 @@ export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
+export type BrnParentRelease = 'asked' | 'unasked';
+
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
 
 export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>;
@@ -61,7 +63,12 @@ export type BrnExitTracking = 'tracked' | 'untracked';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
-export type BrnLeavingReturn = 'following' | 'pinned-by-program';
+export type BrnLeavingReturn =
+	'following' | 'pinned-by-program' | 'pinned-by-trigger-press' | 'pinned-by-early-click' | 'pinned-by-popup-press';
+
+export type BrnPressPinReturn = Exclude<BrnLeavingReturn, 'following' | 'pinned-by-program'>;
+
+export type BrnHoverLeavingReturn = Exclude<BrnLeavingReturn, BrnPressPinReturn>;
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -106,7 +113,7 @@ export type BrnPopoverChangeReason =
 
 export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
-export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
+export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'>;
 
 export type BrnClosePressReason = Extract<BrnPopoverChangeReason, 'close-press' | 'list-navigation'>;
 
@@ -124,8 +131,10 @@ export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
+export type BrnGestureRelease = 'pending' | 'consumed';
+
 export type BrnPopoverOwner =
-	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
+	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture; release: BrnGestureRelease }
 	| {
 			kind: 'program';
 			trigger: BrnTriggerId | null;
@@ -139,7 +148,13 @@ export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
+	| {
+			kind: 'hovering';
+			phase: 'leaving';
+			returnsTo: BrnHoverLeavingReturn;
+			endReason: BrnHoverEndReason;
+	  }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
 
 export type BrnPopoverState =
@@ -199,6 +214,7 @@ export type BrnPopoverEvent =
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
+	| { type: 'press-released-inside' }
 	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
 	| { type: 'close-press'; reason: BrnClosePressReason }
@@ -233,8 +249,8 @@ export type BrnPopoverEvent =
 	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
-	| { type: 'parent-released'; timing: BrnReleaseTiming }
-	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
+	| { type: 'parent-released'; timing: BrnReleaseTiming; release: BrnParentRelease }
+	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; timing: BrnReleaseTiming; cause: BrnUnhighlightCause }
 	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }
@@ -266,7 +282,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
-			| 'press-released-outside';
+			| 'press-released-outside'
+			| 'press-released-inside';
 	}
 >;
 

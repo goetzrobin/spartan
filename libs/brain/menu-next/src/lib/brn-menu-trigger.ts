@@ -22,7 +22,6 @@ import {
 	brnDecisionOpens,
 	brnMsInput,
 	brnPhysicalSide,
-	brnPopoverHoverOpenedBy,
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
@@ -107,11 +106,6 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		return state?.kind === 'open' && state.owner.trigger === this._cell.id();
 	});
 
-	private readonly _hoverOpened = computed(() => {
-		const state = this._popover()?.api.state();
-		return state !== undefined && brnPopoverHoverOpenedBy(state, this._cell.id());
-	});
-
 	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(TRIGGER_HANDLE_CHANGED);
 		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
@@ -130,14 +124,17 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	}
 
 	protected onDocumentMouseUp(event: MouseEvent): void {
-		if (!this._hoverOpened()) return;
+		if (!this._active()) return;
+		if (this._releasedInside(event)) this._popover()?.send({ type: 'press-released-inside' }, event);
+		else this._popover()?.send({ type: 'press-released-outside' }, event);
+	}
+
+	private _releasedInside(event: MouseEvent): boolean {
 		const [target] = event.composedPath();
 		const content = this._menu()?.content() ?? null;
-		if (target instanceof Node && this._element.contains(target)) return;
-		if (target instanceof Node && content !== null && this._tree.within(content, target)) return;
-		if (brnPointNearBox({ x: event.clientX, y: event.clientY }, this._element.getBoundingClientRect(), brnPx(0)))
-			return;
-		this._popover()?.send({ type: 'press-released-outside' }, event);
+		if (target instanceof Node && this._element.contains(target)) return true;
+		if (target instanceof Node && content !== null && this._tree.within(content, target)) return true;
+		return brnPointNearBox({ x: event.clientX, y: event.clientY }, this._element.getBoundingClientRect(), brnPx(0));
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -167,6 +164,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected onClick(event: MouseEvent): void {
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._press(input, input === 'keyboard' ? 'first' : 'none', 'activate', event);
+		if (input !== 'keyboard' && this._active()) this._popover()?.send({ type: 'press-released-inside' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
