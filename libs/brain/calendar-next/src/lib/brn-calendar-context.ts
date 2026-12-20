@@ -28,7 +28,7 @@ export interface BrnCalendarContextSource<D> {
 	readonly value: () => BrnCalendarValue<D>;
 }
 
-const NO_MODIFIERS = {};
+const NO_MODIFIERS = Object.freeze({});
 
 export function brnCalendarContextOf<D>(
 	dates: BrnCalendarDates<D>,

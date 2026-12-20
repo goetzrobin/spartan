@@ -20,7 +20,7 @@ export function brnCalendarModifiersOf(event: KeyboardEvent): readonly BrnModifi
 		'[attr.data-brn-calendar-month]': '_monthKey()',
 		'[attr.data-brn-calendar-root]': '_calendar.daysMark',
 		'[attr.tabindex]': 'marks().tabStop ? 0 : -1',
-		'[disabled]': 'marks().disabled || marks().hidden',
+		'[disabled]': 'marks().closed',
 		'[attr.data-selected]': 'marks().selected ? "" : null',
 		'[attr.data-selected-single]': 'marks().selectedSingle ? "true" : null',
 		'[attr.data-focused]': 'marks().focused ? "" : null',

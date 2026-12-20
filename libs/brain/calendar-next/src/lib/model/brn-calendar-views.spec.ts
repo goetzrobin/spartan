@@ -55,6 +55,32 @@ describe('calendar day marks', () => {
 		});
 	});
 
+	describe('closed', () => {
+		const fifteenth = (date: Date): boolean => date.getDate() === 15;
+
+		it('closes and marks disabled a shown day that min or dateDisabled rejects', () => {
+			const start = BRN_CALENDAR_TABLE_STARTS.pristine;
+			expect(marks(start, '2026-05-15', { dateDisabled: fifteenth })).toMatchObject({ closed: true, disabled: true });
+			expect(marks(start, '2026-05-09', { min: day('2026-05-10') })).toMatchObject({ closed: true, disabled: true });
+			expect(marks(start, '2026-05-16', { dateDisabled: fifteenth })).toMatchObject({ closed: false, disabled: false });
+		});
+
+		it('closes a hidden day without marking it disabled, as the days refuse it', () => {
+			const start = BRN_CALENDAR_TABLE_STARTS.pristine;
+			const hiddenAndDisabled = { dateHidden: fifteenth, dateDisabled: fifteenth };
+			expect(marks(start, '2026-05-15', hiddenAndDisabled)).toMatchObject({
+				hidden: true,
+				closed: true,
+				disabled: false,
+			});
+			expect(marks(start, '2026-04-30', { showOutsideDays: false })).toMatchObject({
+				hidden: true,
+				closed: true,
+				disabled: false,
+			});
+		});
+	});
+
 	describe('selectedSingle', () => {
 		it('marks the selected day of the single mode', () => {
 			const picked = { selection: selection('single', day('2026-05-20')) };

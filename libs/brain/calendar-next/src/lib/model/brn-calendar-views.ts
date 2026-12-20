@@ -6,7 +6,6 @@ import {
 	brnCalendarEarliest,
 	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
-	brnCalendarOutsideMinMax,
 	type BrnCalendarSearchStep,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
@@ -33,6 +32,7 @@ export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
 	readonly outside: boolean;
 	readonly today: boolean;
 	readonly disabled: boolean;
+	readonly closed: boolean;
 	readonly tabStop: boolean;
 	readonly focused: boolean;
 	readonly selectedSingle: boolean;
@@ -133,15 +133,14 @@ export function brnCalendarDayMarks<D>(
 	);
 	const selected = selection.selected || modifiers.includes(SELECTED_MODIFIER);
 	const tabStop = !outside && !hidden && brnCalendarSameDay(dates, date, place.focused);
+	const closed = brnCalendarDayDisabled(context, date) || hidden;
 	return {
 		...selection,
 		selected,
 		outside,
 		today: brnCalendarSameDay(dates, date, context.today),
-		disabled:
-			context.disabled ||
-			brnCalendarOutsideMinMax(context, date) ||
-			brnCalendarDateMatches(dates, date, context.dateDisabled),
+		disabled: closed && !hidden,
+		closed,
 		tabStop,
 		focused: tabStop && focusInDays(state),
 		selectedSingle: selected && !selection.rangeStart && !selection.rangeEnd,
