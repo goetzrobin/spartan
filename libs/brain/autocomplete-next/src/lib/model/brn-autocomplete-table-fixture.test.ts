@@ -25,6 +25,7 @@ export type Row =
 	| 'open/highlighted'
 	| 'open/hovered'
 	| 'open/typing'
+	| 'open/queried'
 	| 'open/awaiting-items'
 	| 'open/completing';
 
@@ -100,6 +101,14 @@ export const starts: Record<Row, State> = {
 	'open/highlighted': after(open, [press('ArrowDown')]),
 	'open/hovered': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
 	'open/typing': after(open, [{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' }]),
+	'open/queried': after(
+		open,
+		[
+			{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
+			{ type: 'value-changed', value: 'an' },
+		],
+		{ autoHighlight: 'when-filtered' },
+	),
 	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value>('a'), [press('ArrowDown'), OPENED], {
 		autoHighlight: 'when-filtered',
 	}),
@@ -121,7 +130,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 		.join(' ');
 	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
 	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
-	if (state.typing === 'typed') parts.push('typing');
+	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
@@ -194,6 +203,7 @@ export function rowOf(state: State): Row {
 	if (state.kind !== 'open') return state.kind;
 	if (state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
 	if (state.typing === 'typed') return 'open/typing';
+	if (state.typing === 'queried') return 'open/queried';
 	if (state.completion !== '') return 'open/completing';
 	if (state.highlight.kind !== 'item') return 'open';
 	return state.highlight.reason === 'pointer' ? 'open/hovered' : 'open/highlighted';

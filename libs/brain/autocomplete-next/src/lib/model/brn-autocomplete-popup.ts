@@ -68,7 +68,7 @@ export function brnAutocompletePopupClosed<Key, Value, Cause>(
 			return brnAutocompleteStepped(state);
 		}
 		case 'open': {
-			return brnAutocompleteStepped({ kind: 'closing', ...base(state), typing: 'settled', highlight: state.highlight });
+			return brnAutocompleteStepped({ kind: 'closing', ...base(state), typing: 'idle', highlight: state.highlight });
 		}
 	}
 }

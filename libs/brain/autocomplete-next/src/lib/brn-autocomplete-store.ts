@@ -1,4 +1,13 @@
-import { DestroyRef, Injectable, type Provider, computed, inject, untracked } from '@angular/core';
+import {
+	DestroyRef,
+	Injectable,
+	Injector,
+	type Provider,
+	afterNextRender,
+	computed,
+	inject,
+	untracked,
+} from '@angular/core';
 import {
 	type BrnComboboxItemRef,
 	brnComboboxEntryOf,
@@ -53,6 +62,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
 	private readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
+	private readonly _injector = inject(Injector);
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
 			this.control.propose(value, reason, cause, (taken) => {
@@ -65,6 +75,14 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		input: () => this.input(),
 		list: () =>
 			this.input()?.ownerDocument.getElementById(brnComboboxListId(untracked(this.popover.contentId))) ?? null,
+		submit: () => {
+			afterNextRender(
+				() => {
+					this.input()?.form?.requestSubmit();
+				},
+				{ injector: this._injector },
+			);
+		},
 	};
 	private readonly _program = brnProgram<
 		State,

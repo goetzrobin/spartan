@@ -103,7 +103,7 @@ function settledHighlight<Key, Value>(
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnListHighlight<Key> {
 	const query = context.normalizeQuery(state.value);
-	const auto = brnListAutoHighlights(context.autoHighlight, query);
+	const auto = brnListAutoHighlights(context.autoHighlight, state.typing === 'queried' ? query : '');
 	const first = auto ? brnListOpenHighlight(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT;
 	switch (cause) {
 		case 'opened': {

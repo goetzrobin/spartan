@@ -2,13 +2,21 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	Directive,
+	ElementRef,
+	type OnDestroy,
+	type OnInit,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
 } from '@angular/core';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	BrnPopoverTriggerCell,
+	type BrnTriggerPress,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
 
 @Directive({
@@ -39,12 +47,27 @@ export class BrnAutocompleteEmpty {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteClear {
+export class BrnAutocompleteClear implements OnInit, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	private readonly _cell = new BrnPopoverTriggerCell({
+		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		disabled: () => this._disabled(),
+		payload: () => undefined,
+		closeDelay: () => 0,
+		press: (): BrnTriggerPress => 'ignored',
+	});
+
+	ngOnInit(): void {
+		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngOnDestroy(): void {
+		this._cell.unregister();
+	}
 
 	protected onMouseDown(event: MouseEvent): void {
 		event.preventDefault();

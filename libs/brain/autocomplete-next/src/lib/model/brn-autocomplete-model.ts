@@ -44,7 +44,7 @@ export interface BrnAutocompleteContext<Key, Value> {
 	) => readonly BrnAutocompleteEntry<Key, Value>[];
 }
 
-export type BrnAutocompleteTyping = 'typed' | 'settled';
+export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
 
 export interface BrnAutocompleteBase<Key, Value> {
 	readonly entries: readonly BrnAutocompleteEntry<Key, Value>[];

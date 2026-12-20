@@ -24,14 +24,17 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 			[defaultOpen]="defaultOpen()"
 			[keepMounted]="keepMounted()"
 			[itemToStringValue]="itemToStringValue()"
+			[name]="name()"
 			(valueChange)="changed($event)"
 			(valueChangeDetails)="details.push($event)"
 			(itemHighlighted)="highlights.push($event)"
 			(openChange)="opens.push($event)"
 		>
-			<input brnAutocompleteInput data-testid="input" [autocomplete]="autocomplete()" />
-			<button brnAutocompleteTrigger data-testid="trigger">open</button>
-			<button brnAutocompleteClear data-testid="clear">clear</button>
+			<div brnAutocompleteInputGroup data-testid="group">
+				<input brnAutocompleteInput data-testid="input" [autocomplete]="autocomplete()" />
+				<button brnAutocompleteTrigger data-testid="trigger">open</button>
+				<button brnAutocompleteClear data-testid="clear">clear</button>
+			</div>
 			<div brnAutocompletePopup *brnAutocompletePortal data-testid="popup">
 				<div brnAutocompleteList data-testid="list" [style.max-height.px]="listHeight()" style="overflow-y: auto">
 					@for (item of items(); track item) {
@@ -44,12 +47,12 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 	`,
 })
 export class AutocompleteHost {
-	public readonly items = signal<readonly string[]>(['alpha', 'beta']);
+	public readonly items = signal<readonly unknown[]>(['alpha', 'beta']);
 	public readonly mode = signal<BrnAutocompleteMode | undefined>(undefined);
 	public readonly autoHighlight = signal<boolean | 'always' | undefined>(undefined);
 	public readonly keepHighlight = signal(false);
 	public readonly openOnInputClick = signal(false);
-	public readonly filter = signal<((item: string, query: string) => boolean) | null | undefined>(undefined);
+	public readonly filter = signal<((item: never, query: string) => boolean) | null | undefined>(undefined);
 	public readonly value = signal<string | null | undefined>(undefined);
 	public readonly defaultValue = signal<string | undefined>(undefined);
 	public readonly readOnly = signal(false);
@@ -57,7 +60,9 @@ export class AutocompleteHost {
 	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly defaultOpen = signal(false);
 	public readonly keepMounted = signal(false);
-	public readonly itemToStringValue = signal<((item: string) => string) | undefined>(undefined);
+	public readonly itemToStringValue = signal<((item: never) => string) | undefined>(undefined);
+	public readonly name = signal<string | undefined>(undefined);
+	public readonly text = signal<(item: unknown) => string>(String);
 	public readonly autocomplete = signal('off');
 	public readonly listHeight = signal<number | null>(null);
 	public readonly controlled = signal(false);
@@ -65,10 +70,11 @@ export class AutocompleteHost {
 	public readonly details: BrnFormControlChangeDetails<string>[] = [];
 	public readonly highlights: BrnAutocompleteHighlightDetails[] = [];
 	public readonly opens: boolean[] = [];
-	public readonly clicks: string[] = [];
+	public readonly clicks: unknown[] = [];
 
-	public label(item: string): string {
-		return this.itemToStringValue()?.(item) ?? item;
+	public label(item: unknown): string {
+		const itemToStringValue = this.itemToStringValue() as ((item: unknown) => string) | undefined;
+		return itemToStringValue?.(item) ?? this.text()(item);
 	}
 
 	public changed(value: string): void {

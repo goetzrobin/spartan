@@ -21,6 +21,8 @@ Layers: **browser** (real DOM) for every trace except one **server** trace.
 
 Spec files: `brain` is `libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts`; `helm form`, `helm accessibility` and `helm aria-invalid` are `hlm-autocomplete-form.spec.ts`, `hlm-autocomplete-accessibility.spec.ts` and `hlm-autocomplete-aria-invalid.spec.ts` in `libs/helm/autocomplete/src/lib/__tests__`; `e2e` is `apps/ui-e2e/src/autocomplete/autocomplete.spec.ts` and `e2e manual` is `autocomplete.manual.spec.ts` next to it.
 
+Tests of the rewrite: `brain next` is a spec in `libs/brain/autocomplete-next/src/lib`, `helm next` one in `libs/helm/autocomplete-next/src/lib`, `e2e next` one in `apps/ui-e2e/src/autocomplete-next`.
+
 A family (`describe.for`, `it.each`) is one line. "Reading" means I read our code and ran no test.
 
 # Base UI autocomplete tests
@@ -29,13 +31,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: onClick
 
-1. `ac-1` **calls onClick when clicked with a pointer** (browser; gap)
-   Ours binds `(click)` on the item.
-2. `ac-2` **calls onClick when selected with Enter key (via root interaction)** (browser; gap)
-   Ours binds `(click)` on the item.
+1. `ac-1` **calls onClick when clicked with a pointer** (browser; covered)
+   brain next `brn-autocomplete-item.spec.ts`: "calls onClick when clicked with a pointer".
+2. `ac-2` **calls onClick when selected with Enter key (via root interaction)** (browser; covered)
+   brain next `brn-autocomplete-item.spec.ts`: "calls onClick when selected with Enter key (via root interaction)".
 
-3. `ac-3` **does not expose data-selected when reopening after a value is chosen** (browser; gap)
-   Ours sets `aria-selected` on the active item only; there is no `data-selected`.
+3. `ac-3` **does not expose data-selected when reopening after a value is chosen** (browser; covered)
+   brain next `brn-autocomplete-item.spec.ts`: "does not expose data-selected when reopening after a value is chosen".
 
 ## AutocompleteRoot.test.tsx
 
@@ -69,11 +71,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### keyboard interactions
 
-1. `ac-108` **does not fill the input with the highlighted item on an Enter that commits IME text** (browser; missing feature)
-   New upstream in v1.10.0.
-2. `ac-17` **closes popup on Tab after selecting with Enter and typing again** (browser; gap)
-3. `ac-18` **fills the input with the highlighted item on Space while the input is empty** (browser; missing feature)
-   Reading: Space types a space; it never fills the input with the highlighted item.
+1. `ac-108` **does not fill the input with the highlighted item on an Enter that commits IME text** (browser; covered)
+   brain next `brn-autocomplete-keyboard.spec.ts`: "does not fill the input with the highlighted item on an Enter that commits IME text". New upstream in v1.10.0.
+2. `ac-17` **closes popup on Tab after selecting with Enter and typing again** (browser; covered)
+   brain next `brn-autocomplete-keyboard.spec.ts`: "closes popup on Tab after selecting with Enter and typing again".
+3. `ac-18` **fills the input with the highlighted item on Space while the input is empty** (browser; covered)
+   brain next `brn-autocomplete-keyboard.spec.ts`: "fills the input with the highlighted item on Space while the input is empty".
 
 ### input inside popup composition
 
@@ -92,19 +95,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    New upstream in v1.10.0, in place of `ac-22` and `ac-27`. A family (`each`): readOnly, disabled.
 7. `ac-22` **ignores hidden-input autofill when readOnly** (browser; missing feature)
    No `readOnly` input. Removed upstream in v1.10.0; its successor is `ac-111`.
-8. `ac-23` **opens the list with the arrow keys but does not commit on item press when readOnly** (browser; missing feature)
-   No `readOnly` input.
-9. `ac-24` **does not fill the input with the highlighted item when readOnly** (browser; missing feature)
-   No `readOnly` input.
+8. `ac-23` **opens the list with the arrow keys but does not commit on item press when readOnly** (browser; covered)
+   brain next `brn-autocomplete-read-only.spec.ts`: "opens the list with the arrow keys but does not commit on item press when readOnly".
+9. `ac-24` **does not fill the input with the highlighted item when readOnly** (browser; covered)
+   brain next `brn-autocomplete-read-only.spec.ts`: "does not fill the input with the highlighted item when readOnly".
 10. `ac-25` **drops a pending inline completion when readOnly is turned on** (browser; missing feature)
     No `readOnly` input.
-11. `ac-26` **exposes aria-autocomplete="none" when readOnly** (browser; missing feature)
-    No `readOnly` input.
+11. `ac-26` **exposes aria-autocomplete="none" when readOnly** (browser; covered)
+    brain next `brn-autocomplete-read-only.spec.ts`: "exposes aria-autocomplete="none" when readOnly".
 12. `ac-27` **ignores hidden-input autofill when disabled** (browser; missing feature)
     No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only. Removed upstream in v1.10.0; its successor is `ac-111`.
 13. `ac-28` **should pass autoComplete to the visible input** (browser; covered)
-    helm accessibility: "exposes the active option and names the listbox". The test checks `autocomplete="postal-code"` on the input. Ours takes `autocomplete` on the input; it defaults to `off`.
-14. `ac-29` **does not expose data-placeholder on Trigger or InputGroup** (browser; gap)
+    brain next `brn-autocomplete-read-only.spec.ts`: "should pass autoComplete to the visible input". Recorded difference: Base UI also renders a hidden input here and the test checks that it has an id, no name and no autocomplete; ours renders no hidden input beside the visible one, so the test checks that exactly one input carries the name.
+14. `ac-29` **does not expose data-placeholder on Trigger or InputGroup** (browser; covered)
+    brain next `brn-autocomplete-read-only.spec.ts`: "does not expose data-placeholder on Trigger or InputGroup".
 
 ### highlight when items change
 
@@ -126,108 +130,116 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: autoHighlight
 
-1. `ac-31` **calls onItemHighlighted when the popup auto highlights on open** (browser; missing feature)
-   No `onItemHighlighted` output.
-2. `ac-32` **highlights the first item when typing and keeps it during filtering** (browser; gap)
-3. `ac-33` **does not highlight on open via click or when pressing arrow keys initially** (browser; gap)
-4. `ac-34` **highlights the first item when opening via ArrowDown** (browser; gap)
-   Reading: ours opens on ArrowDown and makes no option active until the next key.
-5. `ac-35` **links aria-activedescendant to the highlighted item after filtering** (browser; gap)
-6. `ac-36` **does not highlight first/last item when pressing ArrowDown/ArrowUp initially** (browser; gap)
-7. `ac-37` **retains highlight when clearing the query with autoHighlight enabled** (browser; gap)
-   Reading: ours empties the value and keeps no highlight when the query is cleared.
-8. `ac-38` **highlights the first item immediately when behavior is "always"** (browser; missing feature)
-   `autoHighlight` is a boolean: no `'always'` mode.
+1. `ac-31` **calls onItemHighlighted when the popup auto highlights on open** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "calls onItemHighlighted when the popup auto highlights on open".
+2. `ac-32` **highlights the first item when typing and keeps it during filtering** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights the first item when typing and keeps it during filtering".
+3. `ac-33` **does not highlight on open via click or when pressing arrow keys initially** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "does not highlight on open via click or when pressing arrow keys initially".
+4. `ac-34` **highlights the first item when opening via ArrowDown** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights the first item when opening via ArrowDown".
+5. `ac-35` **links aria-activedescendant to the highlighted item after filtering** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "links aria-activedescendant to the highlighted item after filtering".
+6. `ac-36` **does not highlight first/last item when pressing ArrowDown/ArrowUp initially** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "does not highlight first/last item when pressing ArrowDown/ArrowUp initially".
+7. `ac-37` **retains highlight when clearing the query with autoHighlight enabled** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "retains highlight when clearing the query with autoHighlight enabled".
+8. `ac-38` **highlights the first item immediately when behavior is "always"** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights the first item immediately when behavior is "always"".
 9. `ac-39` **keeps the latest pointer highlight on outside blur when behavior is "always"** (browser; missing feature)
    `autoHighlight` is a boolean: no `'always'` mode.
 
 ### prop: autoHighlight › asynchronous items
 
-1. `ac-40` **highlights a candidate arriving after typing** (browser; gap)
+1. `ac-40` **highlights a candidate arriving after typing** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights a candidate arriving after typing".
 2. `ac-41` **highlights asynchronous results while an inline input stays focused** (browser; missing feature)
    No `mode` input: ours never fills the input inline, and the consumer filters the items.
 3. `ac-42` **handles asynchronous results after an inline input blurs with autoHighlight=%s** (browser; missing feature)
    No `mode` input: ours never fills the input inline, and the consumer filters the items.
-4. `ac-43` **discards the request when the clear button clears the query** (browser; gap)
-5. `ac-44` **discards the request when closing with keepMounted=%s** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
-6. `ac-45` **discards the request when a controlled popup closes** (browser; missing feature)
-   No controlled open state.
+4. `ac-43` **discards the request when the clear button clears the query** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "discards the request when the clear button clears the query".
+5. `ac-44` **discards the request when closing with keepMounted=%s** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "discards the request when closing with keepMounted=%s".
+6. `ac-45` **discards the request when a controlled popup closes** (browser; covered)
+   brain next `brn-autocomplete-auto-highlight.spec.ts`: "discards the request when a controlled popup closes".
 
 ### prop: keepHighlight
 
-1. `ac-46` **keeps the current highlight when the pointer leaves the list** (browser; missing feature)
-   No `keepHighlight` option.
-2. `ac-47` **clears the highlight when the pointer leaves the list without keepHighlight** (browser; gap)
-   Ours keeps the active option when the pointer leaves it.
-3. `ac-48` **continues keyboard navigation from the kept highlight after pointer leave** (browser; missing feature)
-   No `keepHighlight` option.
+1. `ac-46` **keeps the current highlight when the pointer leaves the list** (browser; covered)
+   brain next `brn-autocomplete-keep-highlight.spec.ts`: "keeps the current highlight when the pointer leaves the list".
+2. `ac-47` **clears the highlight when the pointer leaves the list without keepHighlight** (browser; covered)
+   brain next `brn-autocomplete-keep-highlight.spec.ts`: "clears the highlight when the pointer leaves the list without keepHighlight".
+3. `ac-48` **continues keyboard navigation from the kept highlight after pointer leave** (browser; covered)
+   brain next `brn-autocomplete-keep-highlight.spec.ts`: "continues keyboard navigation from the kept highlight after pointer leave".
 
 ### prop: mode
 
 1. `ac-49` **mode="%s": uses the locale when applying the default filter** (browser; missing feature)
    No `filter` input: the consumer filters the items.
-2. `ac-50` **mode="list" (default): no inline overlay, consumer handles filtering** (browser; gap)
-3. `ac-51` **mode="both": inline overlay + autocomplete handles filtering** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-4. `ac-52` **mode="both": hovering items should not change the inline overlay (preserve temporary value)** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-5. `ac-53` **mode="both": external controlled updates replace the temporary inline value** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-6. `ac-54` **mode="both": a completion queued after a pointer highlight does not replace an external controlled update** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-7. `ac-55` **mode="inline": static items with inline overlay** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-8. `ac-56` **mode="none": static items without inline overlay** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+2. `ac-50` **mode="list" (default): no inline overlay, consumer handles filtering** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="list" (default): no inline overlay, consumer handles filtering".
+3. `ac-51` **mode="both": inline overlay + autocomplete handles filtering** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="both": inline overlay + autocomplete handles filtering".
+4. `ac-52` **mode="both": hovering items should not change the inline overlay (preserve temporary value)** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="both": hovering items should not change the inline overlay (preserve temporary value)".
+5. `ac-53` **mode="both": external controlled updates replace the temporary inline value** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="both": external controlled updates replace the temporary inline value".
+6. `ac-54` **mode="both": a completion queued after a pointer highlight does not replace an external controlled update** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="both": a completion queued after a pointer highlight does not replace an external controlled update".
+7. `ac-55` **mode="inline": static items with inline overlay** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="inline": static items with inline overlay".
+8. `ac-56` **mode="none": static items without inline overlay** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="none": static items without inline overlay".
 
 ### scroll reset on input value change
 
-1. `ac-57` **resets the list scroll position to the top when typing** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-2. `ac-58` **mode="both": inline navigation does not reset the scroll to the top** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+1. `ac-57` **resets the list scroll position to the top when typing** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "resets the list scroll position to the top when typing".
+2. `ac-58` **mode="both": inline navigation does not reset the scroll to the top** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="both": inline navigation does not reset the scroll to the top".
 
 ### prop: filter
 
-1. `ac-59` **mode="both": keeps filtering against the typed query during inline completion** (browser; missing feature)
-   No `filter` input: the consumer filters the items.
-2. `ac-60` **mode="inline": does not call a custom filter** (browser; missing feature)
-   No `filter` input: the consumer filters the items.
-3. `ac-61` **mode="%s": uses a custom filter instead of the locale-aware default** (browser; missing feature)
-   No `filter` input: the consumer filters the items.
-4. `ac-62` **mode="%s": does not apply default filtering when filter is null** (browser; missing feature)
-   No `filter` input: the consumer filters the items.
+1. `ac-59` **mode="both": keeps filtering against the typed query during inline completion** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "mode="both": keeps filtering against the typed query during inline completion".
+2. `ac-60` **mode="inline": does not call a custom filter** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "mode="inline": does not call a custom filter".
+3. `ac-61` **mode="%s": uses a custom filter instead of the locale-aware default** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "mode="%s": uses a custom filter instead of the locale-aware default". Recorded difference: no `locale` input; the default filter uses the collator of the browser locale.
+4. `ac-62` **mode="%s": does not apply default filtering when filter is null** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "mode="%s": does not apply default filtering when filter is null".
 
 ### prop: value
 
-1. `ac-63` **treats a controlled null value as an empty query** (browser; gap)
-   Ours shows an empty input for a `null` value.
-2. `ac-64` **delivers a burst of controlled input without exceeding the update depth (mode="$mode")** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+1. `ac-63` **treats a controlled null value as an empty query** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "treats a controlled null value as an empty query".
+2. `ac-64` **delivers a burst of controlled input without exceeding the update depth (mode="$mode")** (browser; covered)
+   brain next `brn-autocomplete-filter.spec.ts`: "delivers a burst of controlled input without exceeding the update depth (mode="$mode")".
 
 ### prop: submitOnItemClick
 
-1. `ac-65` **prevents submit on Enter when an item is highlighted by default (false)** (browser; gap)
-   Ours prevents the default of every Enter.
-2. `ac-66` **when true, clicking with pointer submits the owning form** (browser; missing feature)
-   No `submitOnItemClick` option.
+1. `ac-65` **prevents submit on Enter when an item is highlighted by default (false)** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "prevents submit on Enter when an item is highlighted by default (false)".
+2. `ac-66` **when true, clicking with pointer submits the owning form** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "when true, clicking with pointer submits the owning form".
 3. `ac-67` **submits the form of the input when only the input is inside the form** (browser; missing feature)
    No `submitOnItemClick` option.
-4. `ac-68` **submits its own form when an unscoped control in another form owns the validation ref** (browser; missing feature)
-   No `submitOnItemClick` option.
-5. `ac-69` **when true, pressing Enter in the Input submits the owning form when an item is highlighted** (browser; missing feature)
-   No `submitOnItemClick` option.
-6. `ac-70` **when true, clicking with pointer submits an associated external form when `form` is provided** (browser; missing feature)
-   No `submitOnItemClick` option.
-7. `ac-71` **focusing the listbox should keep the input focused and maintain functionality** (browser; gap)
+4. `ac-68` **submits its own form when an unscoped control in another form owns the validation ref** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "submits its own form when an unscoped control in another form owns the validation ref".
+5. `ac-69` **when true, pressing Enter in the Input submits the owning form when an item is highlighted** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "when true, pressing Enter in the Input submits the owning form when an item is highlighted".
+6. `ac-70` **when true, clicking with pointer submits an associated external form when `form` is provided** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "when true, clicking with pointer submits an associated external form when `form` is provided".
+7. `ac-71` **focusing the listbox should keep the input focused and maintain functionality** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "focusing the listbox should keep the input focused and maintain functionality".
 
 ### Form
 
-1. `ac-72` **submits the typed input value when wrapped in Field.Root** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `ac-73` **submits the typed input value when name is provided on Autocomplete.Root** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `ac-72` **submits the typed input value when wrapped in Field.Root** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "submits the typed input value when wrapped in Field.Root".
+2. `ac-73` **submits the typed input value when name is provided on Autocomplete.Root** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "submits the typed input value when name is provided on Autocomplete.Root".
 3. `ac-74` **submits the popup input value through native FormData when rendering a field-aware input** (browser; missing feature)
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `ac-75` **submits the inline input value through native FormData** (browser; missing feature)
@@ -237,29 +249,29 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; missing feature)
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
 8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: React server rendering and hydration)
-9. `ac-80` **submits to an external form when `form` is provided** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
+9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".
 10. `ac-81` **triggers native validation when required and empty** (browser; missing feature)
     No `required` input.
 11. `ac-82` **clears external errors on change** (browser; not applicable)
     Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
-12. `ac-83` **submits the input value directly (not selection value)** (browser; missing feature)
-    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-13. `ac-84` **Enter submits when no item is highlighted** (browser; missing feature)
-    Enter never submits a form: the input prevents the default of every Enter.
-14. `ac-85` **pressing Enter in the Input submits the owning form when no item is highlighted** (browser; missing feature)
-    Enter never submits a form: the input prevents the default of every Enter.
-15. `ac-86` **pressing Enter in the List when it has focus submits the owning form** (browser; missing feature)
-    Enter never submits a form: the input prevents the default of every Enter.
+12. `ac-83` **submits the input value directly (not selection value)** (browser; covered)
+    brain next `brn-autocomplete-form.spec.ts`: "submits the input value directly (not selection value)".
+13. `ac-84` **Enter submits when no item is highlighted** (browser; covered)
+    brain next `brn-autocomplete-form.spec.ts`: "Enter submits when no item is highlighted".
+14. `ac-85` **pressing Enter in the Input submits the owning form when no item is highlighted** (browser; covered)
+    brain next `brn-autocomplete-form.spec.ts`: "pressing Enter in the Input submits the owning form when no item is highlighted".
+15. `ac-86` **pressing Enter in the List when it has focus submits the owning form** (browser; covered)
+    brain next `brn-autocomplete-form.spec.ts`: "pressing Enter in the List when it has focus submits the owning form".
 
 ### object item stringification
 
-1. `ac-87` **filters and displays using label for {label} objects** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`), or takes `itemToString`; the consumer filters.
-2. `ac-88` **uses itemToStringValue when object lacks label** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `ac-89` **filters and displays using value for {value} objects** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`), or takes `itemToString`; the consumer filters.
+1. `ac-87` **filters and displays using label for {label} objects** (browser; covered)
+   brain next `brn-autocomplete-objects.spec.ts`: "filters and displays using label for {label} objects".
+2. `ac-88` **uses itemToStringValue when object lacks label** (browser; covered)
+   brain next `brn-autocomplete-objects.spec.ts`: "uses itemToStringValue when object lacks label".
+3. `ac-89` **filters and displays using value for {value} objects** (browser; covered)
+   brain next `brn-autocomplete-objects.spec.ts`: "filters and displays using value for {value} objects".
 
 ### Field
 
@@ -298,14 +310,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: children
 
-1. `ac-104` **renders current input value via function child** (browser; missing feature)
-   No Value part: the input shows the query.
-2. `ac-105` **renders function child with empty string when no value typed** (browser; missing feature)
-   No Value part: the input shows the query.
-3. `ac-106` **overrides the display when children is a static ReactNode** (browser; missing feature)
-   No Value part: the input shows the query.
-4. `ac-107` **renders complex ReactNode children** (browser; missing feature)
-   No Value part: the input shows the query.
+1. `ac-104` **renders current input value via function child** (browser; covered)
+   brain next `brn-autocomplete-value.spec.ts`: "renders current input value via function child".
+2. `ac-105` **renders function child with empty string when no value typed** (browser; covered)
+   brain next `brn-autocomplete-value.spec.ts`: "renders function child with empty string when no value typed".
+3. `ac-106` **overrides the display when children is a static ReactNode** (browser; covered)
+   brain next `brn-autocomplete-value.spec.ts`: "overrides the display when children is a static ReactNode".
+4. `ac-107` **renders complex ReactNode children** (browser; covered)
+   brain next `brn-autocomplete-value.spec.ts`: "renders complex ReactNode children".
 
 # Our own Angular cases
 

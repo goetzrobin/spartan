@@ -13,6 +13,7 @@ const EXTRA_ROWS = [
 	'open/highlighted',
 	'open/hovered',
 	'open/typing',
+	'open/queried',
 	'open/awaiting-items',
 	'open/completing',
 ];
@@ -56,7 +57,7 @@ describe('autocomplete transition table', () => {
 			expect(source).toContain('export type BrnAutocompleteEvent');
 		});
 
-		it('has a row for every state kind, for an arrow key waiting to open, for a keyboard and a pointer highlight, for a typed edit waiting for its value, for items still to arrive and for an inline completion', () => {
+		it('has a row for every state kind, for an arrow key waiting to open, for a keyboard and a pointer highlight, for a typed edit waiting for its value, for a typed query that keeps auto highlight armed, for items still to arrive and for an inline completion', () => {
 			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnAutocompleteState', 'kind'));
 			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});

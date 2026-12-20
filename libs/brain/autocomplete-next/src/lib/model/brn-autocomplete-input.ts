@@ -64,7 +64,7 @@ export function brnAutocompleteInputEdited<Key, Value, Cause>(
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!brnAutocompleteEditable(context)) return brnAutocompleteStepped(state);
-	const step = brnAutocompleteStepped<Key, Value, Cause>({ ...state, typing: typed ? 'typed' : 'settled' }, [
+	const step = brnAutocompleteStepped<Key, Value, Cause>({ ...state, typing: typed ? 'typed' : 'idle' }, [
 		{ type: 'propose-value', value, reason: 'input-change', cause },
 	]);
 	return brnAutocompleteRequesting(step, editRequest(state, value, typed, context));
@@ -103,9 +103,10 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	value: string,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const changed: Live<Key, Value> = { ...state, value, completion: '', typing: 'settled' };
-	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed);
 	const typed = state.typing === 'typed';
+	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
+	const changed: Live<Key, Value> = { ...state, value, completion: '', typing };
+	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed);
 	const scroll = typed && state.kind === 'open' ? [{ type: 'reset-scroll' as const }] : [];
 	return brnAutocompleteSettled<Key, Value, Cause>(
 		state,

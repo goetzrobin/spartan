@@ -46,7 +46,7 @@ export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutoc
 		entries: [],
 		value,
 		completion: '',
-		typing: 'settled',
+		typing: 'idle',
 		inputPlacement: 'beside-trigger',
 		opening: 'none',
 	};
@@ -95,11 +95,10 @@ function left<Key, Value, Cause>(
 		context.highlightItemOnHover &&
 		!context.keepHighlight;
 	if (!pointerLeftList(event.pointerType, event.to) || !hoverOwns) return brnAutocompleteStepped(state);
-	return brnAutocompleteSettled(state, { ...state, highlight: BRN_LIST_NO_HIGHLIGHT }, context, {
-		cause: 'list',
-		opening: 'none',
-		clearedBy: 'pointer',
-	});
+	return brnAutocompleteStepped(
+		{ ...state, highlight: BRN_LIST_NO_HIGHLIGHT },
+		brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'pointer'),
+	);
 }
 
 function inputPressed<Key, Value, Cause>(
@@ -156,7 +155,7 @@ function clearPressed<Key, Value, Cause>(
 		state.value === '' ? [] : [{ type: 'propose-value', value: '', reason: 'clear-press', cause: event.cause }];
 	const cleared: Live<Key, Value> =
 		state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT, completion: '' } : state;
-	return brnAutocompleteStepped<Key, Value, Cause>({ ...cleared, typing: 'settled' }, [
+	return brnAutocompleteStepped<Key, Value, Cause>({ ...cleared, typing: 'idle' }, [
 		...brnListHighlightCommands(brnAutocompleteHighlightOf(state), brnAutocompleteHighlightOf(cleared), 'none'),
 		...clear,
 		{ type: 'focus-input' },
@@ -182,7 +181,7 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteValueChanged(state, event.value, context);
 		}
 		case 'value-refused': {
-			return brnAutocompleteStepped({ ...state, typing: 'settled' });
+			return brnAutocompleteStepped(state.typing === 'typed' ? { ...state, typing: 'idle' } : state);
 		}
 		case 'input-edited': {
 			if (event.composing) return brnAutocompleteComposing<Key, Value, Cause>(state, event.value, context);

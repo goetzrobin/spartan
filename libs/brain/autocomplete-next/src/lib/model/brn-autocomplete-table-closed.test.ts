@@ -67,7 +67,7 @@ export const CLOSED_ROWS: Record<
 		'clear-pressed/read-only': 'same | - | -',
 		'popup-opened': 'open "a" [a b d] pointer | - | -',
 		'popup-opened/always': 'open "a" [a*@0/none b d] pointer | - | report a@0 none, scroll a',
-		'popup-opened/auto': 'open "a" [a*@0/none b d] pointer | - | report a@0 none, scroll a',
+		'popup-opened/auto': 'open "a" [a b d] pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

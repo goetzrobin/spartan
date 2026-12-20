@@ -114,6 +114,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/highlighted': {},
 	'open/hovered': {},
 	'open/typing': {},
+	'open/queried': { autoHighlight: 'when-filtered' },
 	'open/awaiting-items': {},
 	'open/completing': BOTH,
 	closing: {},

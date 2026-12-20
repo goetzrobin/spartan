@@ -15,6 +15,7 @@ export interface BrnAutocompleteRunTarget {
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	input(): HTMLInputElement | null;
 	list(): HTMLElement | null;
+	submit(): void;
 }
 
 export function brnRunAutocompleteCommand(
@@ -58,7 +59,7 @@ export function brnRunAutocompleteCommand(
 			return;
 		}
 		case 'request-submit': {
-			target.input()?.form?.requestSubmit();
+			target.submit();
 			return;
 		}
 	}
