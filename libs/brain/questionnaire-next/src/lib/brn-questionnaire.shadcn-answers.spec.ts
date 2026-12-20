@@ -67,7 +67,7 @@ describe('BrnQuestionnaire (shadcn answers)', () => {
 			{ disabled: false, status: (value: string) => statuses.push(value) },
 		);
 		const rerender = async (disabled: boolean) => {
-			view.fixture.componentInstance.disabled = disabled;
+			Object.assign(view.fixture.componentInstance, { disabled });
 			view.fixture.changeDetectorRef.markForCheck();
 			view.detectChanges();
 			await settle();

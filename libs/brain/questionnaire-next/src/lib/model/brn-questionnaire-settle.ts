@@ -41,7 +41,8 @@ function settleActive<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestion
 
 function settleFocus<I, A, C, T>(draft: Draft<I, A, C, T>): Draft<I, A, C, T> {
 	const focus = draft.data.focus;
-	if (focus?.name !== draft.data.active || focus === null) return draft;
+	if (focus === null) return draft;
+	if (focus.name !== draft.data.active) return draft;
 	const entry = draft.data.items.find((candidate) => !candidate.facts.disabled && candidate.facts.name === focus.name);
 	if (entry === undefined) return draft;
 	const cleared = brnDraftData(draft, { ...draft.data, focus: null });

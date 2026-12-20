@@ -35,7 +35,7 @@ type ItemEntry = BrnQuestionnaireItemEntry<Item, Answer, unknown, unknown>;
 const NO_ROOT =
 	'BrnQuestionnaire: a questionnaire part is outside a questionnaire. ' +
 	'It reads the active item and the answers from the form with brnQuestionnaire. ' +
-	'Fix: place it inside <form brnQuestionnaire>.';
+	'Fix: place it inside `<form brnQuestionnaire>`.';
 
 @Injectable()
 export class BrnQuestionnaireProgram {
@@ -157,7 +157,13 @@ export class BrnQuestionnaireProgram {
 				return;
 			}
 			case 'warn': {
-				if (brnDevMode) console.warn(`[Questionnaire] ${command.message}`);
+				if (brnDevMode) {
+					console.warn(
+						`BrnQuestionnaire: ${command.message.replace(/\.$/, '')}. ` +
+							'The rendered questionnaire and its `items` disagree. ' +
+							'Fix: give each `brnQuestionnaireItem` and `brnQuestionnaireChoice` the same entry as in `items`.',
+					);
+				}
 				return;
 			}
 		}

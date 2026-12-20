@@ -58,11 +58,11 @@ export const BRN_QUESTIONNAIRE_CHOICE = new InjectionToken<BrnQuestionnaireChoic
 const NO_ITEM =
 	'BrnQuestionnaire: an item part is outside a questionnaire item. ' +
 	'It reads its answers and validity from the fieldset with brnQuestionnaireItem. ' +
-	'Fix: place it inside <fieldset brnQuestionnaireItem>.';
+	'Fix: place it inside `<fieldset brnQuestionnaireItem>`.';
 const NO_CHOICE =
 	'BrnQuestionnaire: a choice part is outside a questionnaire choice. ' +
 	'It reads its checked state and shortcut from the label with brnQuestionnaireChoice. ' +
-	'Fix: place it inside <label brnQuestionnaireChoice>.';
+	'Fix: place it inside `<label brnQuestionnaireChoice>`.';
 
 export function brnQuestionnaireItemParent(): BrnQuestionnaireItemHost {
 	const item = inject(BRN_QUESTIONNAIRE_ITEM, { optional: true });
