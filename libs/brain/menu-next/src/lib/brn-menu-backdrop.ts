@@ -6,7 +6,7 @@ function injectMenuPopover(): BrnPopover {
 	if (popover === null) {
 		throw new Error(
 			'BrnMenuBackdrop: brnMenuBackdrop must be placed inside an element with brnMenu or brnSubmenu. ' +
-				'It reads its state from that menu. Fix: put brnMenuBackdrop inside the element with brnMenu, beside its trigger.',
+				'It reads its state from that menu. Fix: put `brnMenuBackdrop` inside the element with `brnMenu`, beside its trigger.',
 		);
 	}
 	return popover;

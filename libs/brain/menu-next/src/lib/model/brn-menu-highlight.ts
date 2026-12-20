@@ -1,9 +1,8 @@
+import type { BrnHighlightReason } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuEvent } from './brn-menu-model';
 
 /** Why the highlighted item changed, as Base UI's `onItemHighlighted` names it. */
-export type BrnMenuHighlightReason = 'keyboard' | 'pointer' | 'none';
-
-export function brnMenuHighlightReason<Item>(event: BrnMenuEvent<Item>): BrnMenuHighlightReason {
+export function brnMenuHighlightReason<Item>(event: BrnMenuEvent<Item>): BrnHighlightReason {
 	switch (event.type) {
 		case 'key-moved':
 		case 'typed': {

@@ -251,8 +251,9 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				return;
 			}
 			case 'report-release': {
-				const released = command.place === 'outside' ? 'press-released-outside' : 'press-released-inside';
-				this._popover.send({ type: released }, release?.cause ?? null);
+				const cause = release?.cause ?? null;
+				if (command.place === 'outside') this._popover.send({ type: 'press-released-outside' }, cause);
+				else this._popover.send({ type: 'press-released-inside' }, cause);
 				return;
 			}
 		}

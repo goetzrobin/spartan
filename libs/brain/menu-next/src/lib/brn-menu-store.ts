@@ -10,6 +10,7 @@ import {
 	inject,
 } from '@angular/core';
 import {
+	type BrnHighlightReason,
 	type BrnTextDirection,
 	BrnTimeExecutor,
 	type BrnUnhighlightCause,
@@ -26,7 +27,7 @@ import {
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
-import { type BrnMenuHighlightReason, brnMenuHighlightReason } from './model/brn-menu-highlight';
+import { brnMenuHighlightReason } from './model/brn-menu-highlight';
 import {
 	BRN_MENU_FREE,
 	type BrnMenuCommand,
@@ -55,7 +56,7 @@ export type { BrnMenuItemFocusability };
 export interface BrnMenuHighlightDetails {
 	/** The item now highlighted, or null when no item is. */
 	readonly item: HTMLElement | null;
-	readonly reason: BrnMenuHighlightReason;
+	readonly reason: BrnHighlightReason;
 	/** The DOM event that led to the change, or null when none did. */
 	readonly event: Event | null;
 	readonly label: string | null;
