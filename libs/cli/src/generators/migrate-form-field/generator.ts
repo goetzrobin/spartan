@@ -20,7 +20,6 @@ export async function migrateFormFieldGenerator(
  */
 function updateImports(tree: Tree, importAlias: string) {
 	visitFiles(tree, '/', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -49,7 +48,6 @@ function updateImports(tree: Tree, importAlias: string) {
 
 function replaceSelector(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

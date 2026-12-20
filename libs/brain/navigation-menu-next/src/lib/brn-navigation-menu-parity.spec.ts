@@ -4,7 +4,7 @@ import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
 import { type BrnPopoverChangeDetails, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, focused, get, settle } from './brn-navigation-menu-testing';
+import { find, focused, get, settle } from './brn-navigation-menu-testing.test';
 
 @Component({
 	imports: [BrnNavigationMenuImports],
@@ -560,6 +560,7 @@ describe('BrnNavigationMenu with popups in its content', () => {
 		await settle(fixture, 150);
 		expect(find('popup')).not.toBeNull();
 		await click('dialog-trigger');
+		await settle(fixture, 100);
 		expect(find('dialog-popup')).not.toBeNull();
 		expect(find('popup')).not.toBeNull();
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');

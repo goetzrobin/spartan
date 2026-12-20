@@ -6,12 +6,10 @@ export const helmMenuHealthcheck: Healthcheck = {
 	name: 'Helm Menu',
 	async detect(tree, failure, _, { importAlias }) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for helm menu
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			// skip HlmMenu itself
 			if (ignoreMenuFiles.some((menuFile) => file.endsWith(menuFile))) {
 				return;
 			}

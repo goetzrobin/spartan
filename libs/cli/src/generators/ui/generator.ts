@@ -99,7 +99,6 @@ export async function createPrimitiveLibraries(
 		tasks.push(task);
 	}
 
-	// Use Promise.all() to handle parallel execution of primitive library creation tasks
 	const installTasks = await Promise.all(
 		primitivesToCreate.map(async (primitiveName) => {
 			const name = availablePrimitives[primitiveName].name;

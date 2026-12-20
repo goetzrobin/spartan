@@ -1,4 +1,5 @@
 import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+import { brnNextIndex } from '@spartan-ng/brain/core/pure';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 
 export type BrnMenuOrientation = BrnOrientation;
@@ -19,28 +20,6 @@ export interface BrnMenuKeyContext {
 	readonly orientation: BrnMenuOrientation;
 	readonly parentOrientation: BrnMenuOrientation | null;
 	readonly rtl: boolean;
-}
-
-export function brnMenuNextIndex(count: number, current: number, move: BrnMenuMove, loop: boolean): number {
-	if (count <= 0) return -1;
-	switch (move) {
-		case 'first': {
-			return 0;
-		}
-		case 'last': {
-			return count - 1;
-		}
-		case 'next': {
-			if (current < 0) return 0;
-			if (current < count - 1) return current + 1;
-			return loop ? 0 : current;
-		}
-		case 'previous': {
-			if (current < 0) return count - 1;
-			if (current > 0) return current - 1;
-			return loop ? count - 1 : current;
-		}
-	}
 }
 
 const STEP_AFTER: Readonly<Record<BrnMenuMove, BrnMenuMove>> = {
@@ -72,6 +51,22 @@ export function brnPointerMoved(event: { readonly movementX: number; readonly mo
 	return event.movementX !== 0 || event.movementY !== 0;
 }
 
+export interface BrnMenuPress {
+	readonly pointerType: string;
+	readonly width: number;
+	readonly height: number;
+	readonly pressure: number;
+	readonly detail: number;
+	readonly buttons: number;
+}
+
+export function brnMenuVirtualPress(press: BrnMenuPress): boolean {
+	if (press.width === 0 && press.height === 0) return true;
+	if (press.pressure !== 0 || press.detail !== 0) return false;
+	if (press.pointerType === 'mouse') return press.width === 1 && press.height === 1 && press.buttons === 0;
+	return press.pointerType === 'touch' && press.width < 1 && press.height < 1;
+}
+
 export function brnMenuNextFocusable(
 	focusable: readonly boolean[],
 	current: number,
@@ -80,9 +75,9 @@ export function brnMenuNextFocusable(
 ): number {
 	const count = focusable.length;
 	const step = STEP_AFTER[move];
-	let index = brnMenuNextIndex(count, current, move, loop);
+	let index = brnNextIndex(count, current, move, loop);
 	for (let tried = 0; index !== -1 && !focusable[index] && tried < count; tried++) {
-		const next = brnMenuNextIndex(count, index, step, loop);
+		const next = brnNextIndex(count, index, step, loop);
 		if (next === index) return current;
 		index = next;
 	}
@@ -150,3 +145,5 @@ export function brnMenuTriggerOpenEdge(key: string, context: BrnMenuTriggerKeyCo
 		}
 	}
 }
+
+export { brnNextIndex as brnMenuNextIndex } from '@spartan-ng/brain/core/pure';

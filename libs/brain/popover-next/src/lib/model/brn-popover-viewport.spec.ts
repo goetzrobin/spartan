@@ -685,7 +685,7 @@ describe('brnPopoverViewport model table', () => {
 
 	beforeAll(async () => {
 		const model = await commands.readFile('popover-next/src/lib/model/brn-popover-viewport.ts');
-		const core = await commands.readFile('core/src/helpers/transition-vocabulary.ts');
+		const core = await commands.readFile('core/pure/src/transition-vocabulary.ts');
 		shownKinds = [...new Set(literalsOf(model, 'BrnPopoverViewportShown').filter((kind) => kind !== 'kind'))];
 		payloadKinds = literalsOf(model, 'BrnPopoverViewportPayloadWait');
 		phases = literalsOf(core, 'BrnTransitionPhase');

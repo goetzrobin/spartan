@@ -94,7 +94,8 @@ function groupByComponent(tests) {
 		if (!groups.has(test.component)) groups.set(test.component, []);
 		groups.get(test.component).push(test);
 	}
-	return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+	const pagesLast = (component) => (component === '_pages' ? 1 : 0);
+	return [...groups.entries()].sort(([a], [b]) => pagesLast(a) - pagesLast(b) || a.localeCompare(b));
 }
 
 export function buildMarkdown(run, baseline) {

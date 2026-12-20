@@ -15,7 +15,6 @@ export async function helmComponentGenerator(tree: Tree, options: HelmComponentG
 		selector: `hlm-${fileName}`,
 	});
 
-	// the path to the index.ts file
 	const indexPath = joinPathFragments(root, options.entrypoint, 'src', 'index.ts');
 	let sourceCode = tree.read(indexPath, 'utf-8');
 

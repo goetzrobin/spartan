@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverTriggerStatus } from './brn-popover-derived';
 import type {
@@ -32,10 +33,10 @@ const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverE
 	input,
 	action: 'activate',
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(50), from: { kind: 'popup' }, via: 'hover' };
 const leaveTrigger: BrnPopoverEvent = {
 	type: 'hover-leave',
-	closeDelay: 50,
+	closeDelay: brnMs(50),
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'hover',
 };
@@ -419,7 +420,11 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 	});
 
 	it('a focus trap stays a trap and is released when it closes', () => {
-		const { steps } = run(trapping, [press(), [focusOut, blocking], [{ type: 'close-press' }, blocking]]);
+		const { steps } = run(trapping, [
+			press(),
+			[focusOut, blocking],
+			[{ type: 'close-press', reason: 'close-press' }, blocking],
+		]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(types(steps[2])).toEqual(['leave-tree', 'restore-outside', 'focus', 'owner-changed']);
 	});

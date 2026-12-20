@@ -1,0 +1,132 @@
+import type { BrnUnhighlightCause } from '@spartan-ng/brain/core/pure';
+import { type BrnMenuGraceStep, brnMenuGracePointer } from './brn-menu-grace';
+import {
+	BRN_MENU_BLOCKED,
+	BRN_MENU_DEFERRED,
+	BRN_MENU_FREE,
+	type BrnMenuContext,
+	type BrnMenuEvent,
+	type BrnMenuGrace,
+	type BrnMenuHoverTiming,
+	type BrnMenuLive,
+	type BrnMenuPointerMotion,
+	type BrnMenuStep,
+} from './brn-menu-model';
+
+export function brnMenuGraced<Item>(
+	state: BrnMenuLive<Item>,
+	step: (grace: BrnMenuGrace<Item>) => BrnMenuGraceStep<Item>,
+): BrnMenuStep<Item> {
+	if (state.kind !== 'browsing') return { state, commands: [], result: BRN_MENU_FREE };
+	const next = step(state.grace);
+	return {
+		state: { ...state, grace: next.grace },
+		commands: next.commands,
+		result: next.blocked ? BRN_MENU_BLOCKED : BRN_MENU_FREE,
+	};
+}
+
+export function brnMenuPointed<Item>(
+	state: BrnMenuLive<Item>,
+	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' | 'pointer-moved' }>,
+	context: BrnMenuContext,
+): BrnMenuStep<Item> {
+	return brnMenuGraced(state, (grace) => brnMenuGracePointer(grace, event.point, event.item, context.graceRestMs));
+}
+
+function defers<Item>(before: BrnMenuLive<Item>, step: BrnMenuStep<Item>, hover: BrnMenuHoverTiming): boolean {
+	if (hover === 'immediate' || before.kind !== 'browsing' || step.state.kind !== 'browsing') return false;
+	return before.motion.kind !== 'moved';
+}
+
+function settled<Item>(motion: BrnMenuPointerMotion<Item>): BrnMenuPointerMotion<Item> {
+	switch (motion.kind) {
+		case 'entry-deferred': {
+			return { kind: 'unmoved' };
+		}
+		case 'unmoved':
+		case 'moved': {
+			return motion;
+		}
+	}
+}
+
+export function brnMenuEntered<Item>(
+	before: BrnMenuLive<Item>,
+	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' }>,
+	step: BrnMenuStep<Item>,
+): BrnMenuStep<Item> {
+	const item = event.item;
+	if (step.result.pointer !== 'free' || item === null) return step;
+	if (step.state.kind === 'browsing' && defers(before, step, event.hover)) {
+		return {
+			state: { ...step.state, motion: { kind: 'entry-deferred', item } },
+			commands: step.commands,
+			result: BRN_MENU_DEFERRED,
+		};
+	}
+	const state = step.state.kind === 'browsing' ? { ...step.state, motion: settled(step.state.motion) } : step.state;
+	return { state, commands: [...step.commands, { type: 'item-rested', item }], result: step.result };
+}
+
+export function brnMenuMoved<Item>(
+	before: BrnMenuLive<Item>,
+	step: BrnMenuStep<Item>,
+	item: Item | null,
+): BrnMenuStep<Item> {
+	if (before.kind !== 'browsing' || step.state.kind !== 'browsing') return step;
+	const over = step.result.pointer === 'free' ? item : null;
+	const deferred = before.motion.kind === 'entry-deferred' ? before.motion.item : null;
+	const rests = item !== null && item === deferred && step.result.pointer === 'free';
+	if (before.motion.kind === 'moved' && before.motion.over === over) return step;
+	return {
+		state: { ...step.state, motion: { kind: 'moved', over } },
+		commands: rests ? [...step.commands, { type: 'item-rested', item }] : step.commands,
+		result: step.result,
+	};
+}
+
+export function brnMenuMotionWithout<Item>(motion: BrnMenuPointerMotion<Item>, item: Item): BrnMenuPointerMotion<Item> {
+	switch (motion.kind) {
+		case 'entry-deferred': {
+			return motion.item === item ? { kind: 'unmoved' } : motion;
+		}
+		case 'moved': {
+			return motion.over === item ? { kind: 'moved', over: null } : motion;
+		}
+		case 'unmoved': {
+			return motion;
+		}
+	}
+}
+
+export function brnMenuUnregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
+	const next = {
+		...state,
+		items: state.items.filter((other) => other !== item),
+		highlighted: state.highlighted === item ? null : state.highlighted,
+		entry: state.entry === item ? null : state.entry,
+	};
+	return next.kind === 'browsing' ? { ...next, motion: brnMenuMotionWithout(next.motion, item) } : next;
+}
+
+export function brnMenuPointerGone<Item>(step: BrnMenuStep<Item>, item: Item | null): BrnMenuStep<Item> {
+	const state = step.state;
+	if (state.kind !== 'browsing' || state.motion.kind !== 'moved' || state.motion.over === null) return step;
+	if (item !== null && state.motion.over !== item) return step;
+	return { ...step, state: { ...state, motion: { kind: 'moved', over: null } } };
+}
+
+export function brnMenuUnhighlightCause<Item>(state: BrnMenuLive<Item>, item: Item): BrnUnhighlightCause {
+	if (state.kind !== 'browsing') return 'moved-away';
+	const motion = state.motion;
+	switch (motion.kind) {
+		case 'moved': {
+			return motion.over === item ? 'pointer-on-sibling' : 'moved-away';
+		}
+		case 'unmoved':
+		case 'entry-deferred': {
+			return 'moved-away';
+		}
+	}
+}

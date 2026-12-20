@@ -38,14 +38,53 @@ The note in brackets after a title holds the layers and, after a semicolon, one 
 | `missing feature`                          | the same; open until we have the feature and a tagged test    |
 | `shared root-70`, `shared popover:root-70` | done when that trace is done in its own component, else open  |
 | `waits for the menu rewrite`               | waits; not in the total                                       |
-| `react-only`, `not applicable`             | out; not in the total                                         |
+| `react-only`, `not applicable`             | out; not in the total, counted in its own column              |
+| `skipped upstream: <file>:<line>`          | skipped; not in the total, counted in its own column          |
 
 A trace under `## Not applicable` is out as well, whatever its note says.
+
+An out trace is not dropped: the map cell and the terminal table count it as `N react-only` or
+`N not applicable` (a trace under `## Not applicable` counts as react-only when its note says so, else as
+not applicable). Its note should say why, with the upstream `<file>:<line>` of the test:
+`(browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits)`.
+A note without one is not an error yet; `pnpm parity <name> --report` (or `--all --report`) lists every
+such trace, the terminal table prints their count, and `--json` has them under `out.unproven`.
+
+## Tests upstream never runs
+
+`skipped upstream` is for a Base UI or ng-primitives test that its own library never runs for the
+component: an `it.skip`, `describe.skip` or `skipIf` that is always true in the upstream CI, or a test of a
+shared suite that the component's call does not register (an option it leaves out, or a branch of the
+suite it never takes). The note names the line of that skip at the pinned commit, with its path from the
+upstream repository root, and may add why after a comma:
+
+```md
+1. `menu-811` **stays open on an outside click** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:271, registered only when outsidePressEvent is false)
+```
+
+A `skipped upstream` note without a path that starts with `packages/` and names a `.ts`, `.tsx`, `.js`,
+`.jsx` or `.mjs` file, then `:` and a line number, fails the run, and so does one on a 1.x trace or one of our own. Such a
+trace is neither done nor in the total, but it is not dropped: the map and the terminal table show it
+as `N skipped upstream` next to the library's count. A `shared` trace that points to it stays open.
+A `react-only` or `not applicable` note, or the `## Not applicable` section, still wins over it.
 
 A `shared` id without a component is looked up in the other inventories; if several have it, the popover
 wins, otherwise write `shared <component>:<id>`. An id that exists nowhere fails the run. `covered`, `gap`
 and `missing feature` do not change the score, the tags do; when a note and the tags disagree the tool
 prints a warning (`drift` in `--json`).
+
+## Only a test of the rewrite covers an upstream trace
+
+A Base UI or ng-primitives trace is done only when a test of the rewrite carries its id. A test of the
+rewrite is a spec file in a `-next` library (`libs/brain/<name>-next`, `libs/helm/<name>-next`,
+`apps/ui-e2e/src/<name>-next`) or in `libs/brain/core`; every other spec file is a 1.x test, and its tags
+score nothing for these traces, even when the inventory's test directories include it. Our own, 1.x and
+third-party traces still count every tagged test.
+
+A `shared` note on a Base UI or ng-primitives trace follows one step: the trace is done when the trace it
+points to is covered by its own component's tests of the rewrite. It is not done when that trace is a
+1.x trace, is closed by a `breaking` note, is itself `shared`, or is tagged only by 1.x tests. A `shared`
+note on any other trace is done when the trace it points to is done, however that one is done.
 
 ## By upstream library
 
@@ -88,8 +127,10 @@ from the repo root. The titles are the 1.x test titles, word for word:
 
 A 1.x trace is done when a test of the rewrite carries its id, or when its note says
 `breaking <migration>:<row>`: an intended change from 1.x, with that row in
-`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. A
-`breaking` note on any other trace, or one naming no row, fails the run.
+`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. An
+ng-primitives trace may carry the same note, for an ng-primitives behaviour the 1.x primitive had and the
+rewrite drops on purpose; the same row is required. A `breaking` note on any other trace, or one naming
+no row, fails the run.
 
 **Deleting 1.x code.** The run also fails when a 1.x spec file is gone while one of its traces is
 still open. So a 1.x primitive can be deleted only once every one of its tests is covered by the

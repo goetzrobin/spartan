@@ -210,7 +210,7 @@ export async function loadOrInitConfig(
 			message: 'Which design system style do you want to use?',
 			name: 'style',
 			initial: 0,
-			skip: !!defaults?.style, // Skip when a style was already provided by the caller.
+			skip: !!defaults?.style,
 		},
 	];
 

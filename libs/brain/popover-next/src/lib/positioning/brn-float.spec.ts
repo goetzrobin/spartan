@@ -4,6 +4,7 @@ import { itemAt } from '@spartan-ng/brain/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	type BrnFloatOptions,
+	type BrnFloatRootBoundary,
 	brnApplyFloat,
 	brnFloatMiddleware,
 	brnFloatPlacement,
@@ -98,7 +99,35 @@ async function placeWithArrow(anchorBox: Box): Promise<{ floating: HTMLElement; 
 	return { floating, arrowElement };
 }
 
+async function clippingBoundaries(rootBoundary?: BrnFloatRootBoundary): Promise<unknown[]> {
+	const options: BrnFloatOptions = { ...defaults, sideCollision: 'flip', alignCollision: 'shift' };
+	const anchor = box({ x: 100, y: 100, width: 40, height: 20 });
+	const floating = box({ x: 0, y: 0, width: 100, height: 50 });
+	const platform = brnFloatPlatform(anchor);
+	const seen: unknown[] = [];
+	await computePosition(anchor, floating, {
+		strategy: 'fixed',
+		placement: brnFloatPlacement(options),
+		middleware: brnFloatMiddleware(options, null, 'transform', rootBoundary).filter(
+			(middleware) => middleware.name === 'shift',
+		),
+		platform: {
+			...platform,
+			getClippingRect(args) {
+				seen.push(args.rootBoundary);
+				return platform.getClippingRect.call(this, args);
+			},
+		},
+	});
+	return seen;
+}
+
 describe('brn float', () => {
+	it('hands the root boundary it is given to the shift middleware, the visual viewport by default', async () => {
+		expect(await clippingBoundaries('layoutViewport')).toEqual(['layoutViewport']);
+		expect(await clippingBoundaries()).toEqual(['viewport']);
+	});
+
 	afterEach(() => document.body.replaceChildren());
 
 	it('places with a transform from left 0, top 0, so the size never depends on the position', async () => {

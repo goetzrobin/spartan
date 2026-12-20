@@ -1,5 +1,8 @@
+import { ESLint } from 'eslint';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { compare, lower, missing } from '../lib/compare.mjs';
 import {
 	componentOf,
@@ -7,6 +10,7 @@ import {
 	EXPLICIT_STATE_FILES,
 	formatExplicitStateReport,
 	MISSING_MODEL,
+	PURE_BUCKET,
 	SHARED_BUCKET,
 	startAtZero,
 } from '../lib/explicit-state.mjs';
@@ -35,6 +39,14 @@ describe('componentOf', () => {
 		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/src/time/**/*.ts'));
 	});
 
+	it('puts every file of the pure entry point of core in its own core-pure bucket', () => {
+		assert.equal(componentOf('libs/brain/core/pure/src/brn-units.ts'), PURE_BUCKET);
+		assert.equal(componentOf('libs\\brain\\core\\pure\\src\\typeahead.ts'), PURE_BUCKET);
+		assert.equal(componentOf('libs/brain/core/pure/nested/anything.ts'), PURE_BUCKET);
+		assert.equal(componentOf('libs/brain/core/src/helpers/pure/x.ts'), undefined);
+		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/pure/**/*.ts'));
+	});
+
 	it('ignores files outside a -next entry point', () => {
 		assert.equal(componentOf('libs/brain/tooltip/src/lib/brn-tooltip.ts'), undefined);
 		assert.equal(componentOf('libs/helm/tooltip-next/src/lib/hlm-tooltip.ts'), undefined);
@@ -61,6 +73,15 @@ describe('countExplicitState', () => {
 		const counts = countExplicitState(findings, [...files, core], rules);
 		assert.deepEqual(counts[fields], { core: 1, 'popover-next': 0, 'tooltip-next': 0 });
 		assert.deepEqual(counts[timers], { core: 0, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
+	});
+
+	it('counts the findings of the core-pure bucket per rule, and never asks it for a model', () => {
+		const pure = 'libs/brain/core/pure/src/brn-units.ts';
+		const findings = [{ relativePath: pure, ruleId: timers, line: 3 }];
+		const counts = countExplicitState(findings, [...files, pure], rules);
+		assert.deepEqual(counts[timers], { 'core-pure': 1, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[fields], { 'core-pure': 0, 'popover-next': 0, 'tooltip-next': 0 });
 		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
 	});
 
@@ -135,5 +156,36 @@ describe('formatExplicitStateReport', () => {
 			`    2  ${files[3]}:282,289`,
 			`    1  ${files[1]}:5`,
 		]);
+	});
+});
+
+describe('the explicit-state config', () => {
+	const root = fileURLToPath(new URL('../../..', import.meta.url));
+	const eslint = new ESLint({
+		cwd: root,
+		overrideConfigFile: path.join(root, 'tools/ratchet/eslint.explicit-state.config.cjs'),
+	});
+	const severityOf = async (file, rule) => {
+		const config = await eslint.calculateConfigForFile(path.join(root, file));
+		return config?.rules?.[rule]?.[0];
+	};
+	const pureRules = [
+		'@nx/workspace-overlay-pure-model',
+		'@nx/workspace-overlay-no-module-state',
+		'@nx/workspace-overlay-no-closure-state',
+		'@nx/workspace-overlay-no-raw-timers',
+		'@nx/workspace-overlay-shared-vocabulary',
+	];
+
+	it('holds every file of the pure entry point of core to the pure-model rules', async () => {
+		for (const file of ['libs/brain/core/pure/src/brn-units.ts', 'libs/brain/core/pure/src/nested/later.ts']) {
+			for (const rule of pureRules) assert.equal(await severityOf(file, rule), 2, `${rule} on ${file}`);
+		}
+	});
+
+	it('holds the model files of a -next entry point to the pure-model rule, and nothing else in core', async () => {
+		assert.equal(await severityOf('libs/brain/menu-next/src/lib/model/brn-menu-model.ts', pureRules[0]), 2);
+		assert.equal(await severityOf('libs/brain/menu-next/src/lib/brn-menu-popup.ts', pureRules[0]), undefined);
+		assert.equal(await severityOf('libs/brain/core/src/helpers/brn-program.ts', pureRules[0]), undefined);
 	});
 });

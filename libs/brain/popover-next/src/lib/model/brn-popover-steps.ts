@@ -1,9 +1,11 @@
+import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
 	BrnFocusScope,
 	BrnFocusWhen,
 	BrnInputSource,
+	BrnParentRelease,
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
@@ -115,7 +117,7 @@ export function openState(
 		kind: 'open',
 		owner,
 		closeRequested: null,
-		entering,
+		entering: entering ? BRN_ENTERING_OWN : BRN_NOT_ENTERING,
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context),
@@ -242,13 +244,24 @@ function focusCommand(
 	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source: ownerSource(owner) }];
 }
 
+function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
+	if (!context.hasChildren) return [];
+	const as = close.reason === 'item-press' ? 'parent-item-press' : 'parent-closed';
+	const release: BrnParentRelease = close.by.kind === 'prop' ? 'unasked' : 'asked';
+	return [{ type: 'release-children', as, release }];
+}
+
 export function closeFrom(
 	state: OpenState,
 	close: BrnCloseRequest,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
-	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }, ...leaveModeCommands(state)];
+	const commands: BrnPopoverCommand[] = [
+		{ type: 'leave-tree' },
+		...releaseChildren(close, context),
+		...leaveModeCommands(state),
+	];
 	commands.push(...focusCommand(state.owner, close.focus, close.reason, context));
 	return {
 		state: {

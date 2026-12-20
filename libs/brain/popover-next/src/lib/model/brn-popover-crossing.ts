@@ -62,6 +62,7 @@ export function brnCrossWhileOpen(state: OpenState, event: CrossEvent): BrnPopov
 					const again = track({ ...state, mode: crossingFrom(mode.patience, event) }, event);
 					return mode.aim === 'triangle' ? { ...again, commands: [CANCEL_INTENT, ...again.commands] } : again;
 				}
+				case 'interacted':
 				case 'leaving': {
 					return unchanged(state);
 				}

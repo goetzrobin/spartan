@@ -9,24 +9,33 @@ import {
 	computed,
 	inject,
 	input,
-	signal,
 } from '@angular/core';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnPressAction, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
-import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
+import { type BrnMs, type BrnUnhighlightCause, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
 import {
-	type BrnMenuTriggerRegistration,
-	brnMenuTriggerRegisteredId,
-	brnPointerInput,
-	brnRegisterMenuTrigger,
-	brnRenameMenuTrigger,
-	brnUnregisterMenuTrigger,
-} from './brn-menu-registration';
-import { BrnMenuState } from './brn-menu-state';
+	BrnPopover,
+	BrnPopoverIds,
+	BrnPopoverTriggerCell,
+	type BrnPressAction,
+	type BrnTriggerPress,
+	brnDecisionOpens,
+	brnMsInput,
+	brnPressInput,
+	brnReleaseTimingOf,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
+import {
+	BRN_MENU_ITEM_KIND,
+	BRN_MENU_ITEM_LIST,
+	BRN_MENU_PLAIN_ITEM,
+	BrnMenuItem,
+	type BrnMenuItemKind,
+} from './brn-menu-item';
+import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { brnMenuHoverTiming } from './model/brn-menu-model';
+import { brnMenuKeyAction } from './model/brn-menu-navigation';
 
-function parentMenu(): BrnMenuState {
-	const parent = inject(BrnMenuState).parent;
+function parentMenu(): BrnMenuStore {
+	const parent = inject(BRN_MENU_PARENT);
 	if (parent === null) {
 		throw new Error(
 			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
@@ -37,132 +46,183 @@ function parentMenu(): BrnMenuState {
 	return parent;
 }
 
+function submenuTriggerKind(): BrnMenuItemKind {
+	const injector = inject(Injector);
+	return {
+		...BRN_MENU_PLAIN_ITEM,
+		closesByDefault: false,
+		submenu: inject(BrnMenuStore),
+		rested: () => {
+			injector.get(BrnSubmenuTrigger).pointerRested();
+		},
+		unhighlighted: (cause) => {
+			injector.get(BrnSubmenuTrigger).highlightLost(cause);
+		},
+		abandoned: () => {
+			injector.get(BrnSubmenuTrigger).pointerGone();
+		},
+	};
+}
+
 @Directive({
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
-	providers: [{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu }],
+	providers: [
+		{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu },
+		{ provide: BRN_MENU_ITEM_KIND, useFactory: submenuTriggerKind },
+	],
 	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] }],
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
 		'[attr.aria-expanded]': '_open()',
-		'[attr.aria-controls]': '_open() ? _submenu.popover.contentId() : null',
+		'[attr.aria-controls]': '_open() ? _popover.contentId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(click)': 'onClick($event)',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
-	public readonly delay = input<number, unknown>(100, { transform: brnMilliseconds('delay', 100) });
-	public readonly closeDelay = input<number, unknown>(0, { transform: brnMilliseconds('closeDelay', 0) });
+	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
+	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
 
-	protected readonly _submenu = inject(BrnMenuState);
+	private readonly _submenu = inject(BrnMenuStore);
+	protected readonly _popover = inject(BrnPopover);
 	private readonly _item = inject(BrnMenuItem);
+	private readonly _parent = this._item.menu;
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
-	private readonly _registration = signal<BrnMenuTriggerRegistration>({ kind: 'unregistered' });
-	private readonly _registered = computed<BrnTriggerId | null>(() => brnMenuTriggerRegisteredId(this._registration()));
-	private _lastPointer: BrnPointerType = 'mouse';
+	private readonly _cell = new BrnPopoverTriggerCell({
+		element: this._element,
+		disabled: () => this._item.isDisabled(),
+		payload: () => undefined,
+		closeDelay: () => this.closeDelay(),
+		press: (): BrnTriggerPress => 'toggles',
+	});
 
-	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
-	protected readonly _open = computed(() => this._submenu.popover.isOpen());
-
-	constructor() {
-		this._item.closesByDefault = false;
-		this._item.submenu = {
-			state: this._submenu,
-			open: (highlight, cause) => {
-				this._openWithKeyboard(highlight, 'list-navigation', cause);
-			},
-			pointerRested: () => {
-				this._hover();
-			},
-		};
-		this._submenu.closeDelay = () => this.closeDelay();
-		this._submenu.directionSource = () => this._element;
-	}
+	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
+	protected readonly _open = computed(() => this._popover.isOpen());
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._registration.set(brnRenameMenuTrigger(this._registration(), this.id() ?? this._generatedId));
+		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
 	}
 
 	ngOnInit(): void {
-		this._registration.set({
-			kind: 'registered',
-			entry: brnRegisterMenuTrigger(this._submenu.popover, this._element, this.triggerId(), () =>
-				this._item.isDisabled(),
-			),
-		});
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this.id() ?? this._generatedId));
 	}
 
 	ngOnDestroy(): void {
-		brnUnregisterMenuTrigger(this._registration());
+		this._cell.unregister();
+	}
+
+	public highlightLost(cause: BrnUnhighlightCause): void {
+		const trigger = this._cell.id();
+		if (trigger === null) return;
+		const timing = brnReleaseTimingOf(this.closeDelay());
+		this._popover.send({ type: 'trigger-unhighlighted', trigger, timing, cause });
+	}
+
+	public pointerGone(): void {
+		const trigger = this._cell.id();
+		if (trigger === null) return;
+		this._popover.send({ type: 'trigger-abandoned', trigger, closeDelay: this.closeDelay() });
+	}
+
+	private _inSubmenu(node: EventTarget | null): boolean {
+		return node instanceof Node && this._submenu.content()?.contains(node) === true;
+	}
+
+	public pointerRested(): void {
+		const trigger = this._cell.id();
+		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
+		this._popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover', warm: false });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._lastPointer = brnPointerInput(event);
+		this._cell.pressedWith(brnPressInput(event));
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		if (this._item.menu.inGrace({ x: event.clientX, y: event.clientY }, this._item.ref)) return;
-		this._hover();
+		this._parent.send({
+			type: 'pointer-entered',
+			point: { x: event.clientX, y: event.clientY },
+			item: this._item.ref,
+			hover: brnMenuHoverTiming(this.delay()),
+		});
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		if (!this._open()) {
-			const trigger = this._registered();
-			if (trigger !== null)
-				this._submenu.popover.send({
+			const trigger = this._cell.id();
+			if (trigger !== null) {
+				this._popover.send({
 					type: 'hover-leave',
-					closeDelay: 0,
+					closeDelay: brnMs(0),
 					from: { kind: 'trigger', trigger },
 					via: 'hover',
 				});
+			}
 			return;
 		}
-		this._item.menu.startGrace({ x: event.clientX, y: event.clientY }, this._element, this._submenu);
+		this._parent.send({
+			type: 'trigger-pointer-left',
+			item: this._item.ref,
+			toSubmenu: this._inSubmenu(event.relatedTarget),
+			exit: { x: event.clientX, y: event.clientY },
+			from: this._element.getBoundingClientRect(),
+			to: this._submenu.content()?.getBoundingClientRect() ?? null,
+		});
 	}
 
 	protected onClick(event: MouseEvent): void {
-		const trigger = this._registered();
+		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
-		if (event.detail === 0) {
-			this._openWithKeyboard('first', 'activate', event);
+		const keyboard = event.detail === 0;
+		if (keyboard && !this._popover.pressOpened()) {
+			this._openWithKeyboard('activate', event);
 			return;
 		}
-		const hovers = this._lastPointer !== 'touch' && this.openOnHover();
+		const input = keyboard ? 'keyboard' : this._cell.lastInput();
+		const hovers = input !== 'touch' && input !== 'keyboard' && this.openOnHover();
 		if (this._open() && hovers) return;
 		if (hovers) {
-			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false }, event);
+			this._popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false }, event);
 			return;
 		}
-		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer, action: 'activate' }, event);
+		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
 	}
 
-	private _hover(): void {
-		const trigger = this._registered();
-		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
-		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover', warm: false });
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.defaultPrevented || event.target !== this._element || this._item.isDisabled()) return;
+		const parent = this._parent;
+		const action = brnMenuKeyAction(event.key, true, {
+			orientation: parent.orientation(),
+			parentOrientation: parent.parent?.orientation() ?? null,
+			rtl: parent.direction() === 'rtl',
+		});
+		if (action !== 'open-submenu') return;
+		event.preventDefault();
+		this._openWithKeyboard('list-navigation', event);
 	}
 
-	private _openWithKeyboard(highlight: 'first' | null, action: BrnPressAction, cause: Event): void {
-		const trigger = this._registered();
+	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {
+		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		if (this._open()) {
-			if (highlight !== null) this._submenu.move(highlight);
+			this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}
-		this._submenu.highlightOnOpen(highlight);
-		this._submenu.readDirection();
-		this._submenu.popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
-		this._submenu.highlightAfterRender(this._injector);
+		const before = this._popover.api.state();
+		const decision = this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
+		if (!brnDecisionOpens(before, decision)) return;
+		this._submenu.send({ type: 'opening', highlight: 'first' });
 	}
 }

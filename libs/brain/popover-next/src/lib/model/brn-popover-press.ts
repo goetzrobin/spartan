@@ -45,6 +45,11 @@ function pressWhileLeaving(
 	close: BrnPopoverStep,
 ): BrnPopoverStep {
 	switch (returnsTo) {
+		case 'pinned-by-trigger-press':
+		case 'pinned-by-early-click':
+		case 'pinned-by-popup-press': {
+			return close;
+		}
 		case 'following': {
 			return brnStick(state, brnPressGesture(press.input, press.action), 'early-click');
 		}
@@ -93,7 +98,8 @@ function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, press: Tr
 				case 'leaving': {
 					return pressWhileLeaving(state, state.mode.returnsTo, press, close);
 				}
-				case 'crossing': {
+				case 'crossing':
+				case 'interacted': {
 					return pressByPatience(state, state.mode.patience, press, close);
 				}
 				case 'impatient':

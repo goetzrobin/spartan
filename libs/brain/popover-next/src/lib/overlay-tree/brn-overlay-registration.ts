@@ -1,8 +1,10 @@
 import type { BrnEscapeDecision } from '../model/brn-popover-decision';
+import type { BrnOutsideTarget } from '../model/brn-popover-model';
 
 export interface BrnOutsidePress {
 	target: EventTarget | null;
 	control: HTMLElement | null;
+	place: BrnOutsideTarget;
 }
 
 export interface BrnOverlayRegistration {

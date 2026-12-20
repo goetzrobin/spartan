@@ -10,14 +10,12 @@ export function hasHelmClasses(tree: Tree, path: string, { component, classes }:
 
 	const ast = tsquery.ast(content);
 
-	// find the component class if it exists
 	const componentClass = tsquery.query(ast, `ClassDeclaration:has(Identifier[name="${component}"])`);
 
 	if (componentClass.length === 0) {
 		return false;
 	}
 
-	// try and find the _computedClass property string
 	const computedClass = tsquery.query(
 		componentClass[0],
 		`PropertyDeclaration:has(Identifier[name="_computedClass"]) CallExpression CallExpression:has(Identifier[name="hlm"]) StringLiteral`,
@@ -27,11 +25,9 @@ export function hasHelmClasses(tree: Tree, path: string, { component, classes }:
 		return false;
 	}
 
-	// get the computed class value
 	const classesString = computedClass[0].getText();
 	const classesArray = classesString.split(' ');
 
-	// check if the classes exist
 	return classes.some((c) => classesArray.includes(c));
 }
 
@@ -59,14 +55,12 @@ export function updateHelmClasses(
 
 	const ast = tsquery.ast(content);
 
-	// find the component class if it exists
 	const componentClass = tsquery.query(ast, `ClassDeclaration:has(Identifier[name="${component}"])`);
 
 	if (componentClass.length === 0) {
 		return;
 	}
 
-	// try and find the _computedClass property string
 	const computedClass = tsquery.query(
 		componentClass[0],
 		`PropertyDeclaration:has(Identifier[name="_computedClass"]) CallExpression CallExpression:has(Identifier[name="hlm"]) StringLiteral`,
@@ -76,20 +70,15 @@ export function updateHelmClasses(
 		return;
 	}
 
-	// get the computed class value
 	const classes = computedClass[0].getText();
 	let modifiedClasses = classes.split(' ');
 
-	// remove the classes that need to be removed
 	modifiedClasses = modifiedClasses.filter((c) => !classesToRemove.includes(c));
 
-	// add the classes that need to be added
 	modifiedClasses = modifiedClasses.concat(classesToAdd);
 
-	// update the classes
 	const updatedClasses = modifiedClasses.join(' ');
 
-	// replace the original classes with the updated classes
 	const updatedContent = content.replace(classes, updatedClasses);
 
 	tree.write(path, updatedContent);

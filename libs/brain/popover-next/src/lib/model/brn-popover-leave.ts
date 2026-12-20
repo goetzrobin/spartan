@@ -1,10 +1,14 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnFocusDestination,
+	BrnHoverReason,
 	BrnHoverSource,
 	BrnPendingOpen,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnTriggerId,
 } from './brn-popover-model';
+import { brnHoverReason } from './brn-popover-owner';
 
 export function brnFocusLeaveDismisses(
 	event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>,
@@ -40,4 +44,26 @@ export function brnLeavesPending(pending: BrnPendingOpen | null, from: BrnHoverS
 			return pending === null || pending.trigger === from.trigger;
 		}
 	}
+}
+
+export function brnUnhighlightsPending(pending: BrnPendingOpen | null, trigger: BrnTriggerId): boolean {
+	return pending === null || pending.trigger === trigger;
+}
+
+export interface BrnHoverEnd {
+	readonly from: BrnHoverSource;
+	readonly closeDelay: BrnMs;
+	readonly endReason: BrnHoverReason;
+}
+
+export function brnLeaveEnd(event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>): BrnHoverEnd {
+	return { from: event.from, closeDelay: event.closeDelay, endReason: brnHoverReason(event.via) };
+}
+
+export function brnAbandonedEnd(event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>): BrnHoverEnd {
+	return {
+		from: { kind: 'trigger', trigger: event.trigger },
+		closeDelay: event.closeDelay,
+		endReason: 'trigger-hover',
+	};
 }

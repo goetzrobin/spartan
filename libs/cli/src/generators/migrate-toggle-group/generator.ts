@@ -17,7 +17,6 @@ export async function migrateToggleGroupGenerator(tree: Tree, { skipFormat }: Mi
  */
 function updateBrainImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		// Filter for TypeScript files that might contain the imports we're interested in
 		if (!path.endsWith('.ts')) return;
 
 		let content = tree.read(path)?.toString();
@@ -40,11 +39,9 @@ function updateBrainImports(tree: Tree) {
 						.filter((item) => item !== 'BrnToggleGroupModule')
 						.join(', ');
 
-					// If there are still imports remaining, return the modified import statement
 					if (newImportList.length > 0) {
 						return `import { ${newImportList} } from '@spartan-ng/brain/toggle';`;
 					} else {
-						// If no imports remain, remove the entire import statement
 						return '';
 					}
 				},
@@ -59,12 +56,10 @@ function updateBrainImports(tree: Tree) {
 				lastImportEndIndex = match.index + match[0].length;
 			}
 
-			// If we found imports, add after the last one
 			if (lastImportEndIndex > 0) {
 				const newImport = `\nimport { BrnToggleGroupComponent, BrnToggleGroupItemDirective } from '@spartan-ng/brain/toggle-group';`;
 				content = content.substring(0, lastImportEndIndex) + newImport + content.substring(lastImportEndIndex);
 			} else {
-				// If no imports found, add at the beginning
 				const newImport = `import { BrnToggleGroupComponent, BrnToggleGroupItemDirective } from '@spartan-ng/brain/toggle-group';\n\n`;
 				content = newImport + content;
 			}
@@ -93,7 +88,6 @@ function updateBrainImports(tree: Tree) {
  */
 function updateHlmImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		// Filter for TypeScript files that might contain the imports we're interested in
 		if (!path.endsWith('.ts')) return;
 
 		let content = tree.read(path)?.toString();

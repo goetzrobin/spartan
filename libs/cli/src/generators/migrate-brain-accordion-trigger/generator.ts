@@ -107,7 +107,6 @@ function fixComponentFile(content: string, filePath: string, project: Project, i
 		return { content, modified: false, fixedCount: 0 };
 	}
 
-	// Fix the template content
 	const result = fixTemplate(templateInfo.text, filePath, issues);
 
 	if (result.modified && templateInfo.propertyAssignment.getInitializer()) {

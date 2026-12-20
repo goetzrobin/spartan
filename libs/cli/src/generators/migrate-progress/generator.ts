@@ -13,7 +13,6 @@ function replaceSelector(tree: Tree) {
 	// if the element is `<brn-progress hlm>` then we need to replace it with `<hlm-progress>`
 	// we also need to replace the closing tag `</brn-progress>` with `</hlm-progress>`
 	visitNotIgnoredFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

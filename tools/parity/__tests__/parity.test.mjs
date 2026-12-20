@@ -6,9 +6,11 @@ import { describe, it } from 'node:test';
 import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	checkLegacy,
+	checkSkipped,
 	collectTags,
 	discoverComponents,
 	drift,
+	isRewriteTest,
 	layerOf,
 	libraryOf,
 	load,
@@ -21,6 +23,8 @@ import {
 	score,
 	scoreAll,
 	summarize,
+	unprovenReport,
+	unprovenWarning,
 } from '../parity.mjs';
 
 /** The <what> sentence of each fence message, after checking that each is one. */
@@ -68,7 +72,7 @@ describe('parity scoreboard', () => {
 	it('counts a trace as done only when every layer it needs has a test', () => {
 		const files = {
 			'lib/model/a.spec.ts': "it('opens [root-1, root-2]')",
-			'apps/ui-e2e/b.spec.ts': "test('nested [ngp-4]')",
+			'apps/ui-e2e/src/popover-next/b.spec.ts': "test('nested [ngp-4]')",
 		};
 		const tags = collectTags(Object.keys(files), (file) => files[file]);
 		const results = score(parseTraces(markdown), tags);
@@ -142,7 +146,7 @@ describe('parity scoreboard', () => {
 	it('counts a shared trace as done only when the trace it points to is done in its own component', () => {
 		const results = scoreAll(
 			inventories(
-				{ 'hover-card/a.spec.ts': "it('opens [pc-1, ngpc-1]')" },
+				{ 'libs/brain/hover-card-next/src/a.spec.ts': "it('opens [pc-1, ngpc-1]')" },
 				{ 'lib/model/a.spec.ts': "it('x [root-1, root-2]')" },
 			),
 		);
@@ -245,7 +249,7 @@ describe('parity scoreboard', () => {
 			parseIdSources('- Base UI: ids `root-<n>`, `detached-conformance-<n>`.\n- ng-primitives: ids `ngp-<n>`.'),
 			{ root: 'Base UI', 'detached-conformance': 'Base UI', ngp: 'ng-primitives' },
 		);
-		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
+		const results = scoreAll(inventories({ 'libs/brain/hover-card-next/src/a.spec.ts': "it('opens [pc-1]')" }, {}));
 		assert.deepEqual(summarize(results['hover-card'], prefixes).libraries, {
 			'Base UI': { done: 1, total: 5, open: 4, waits: 0, breaking: 0 },
 			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0, breaking: 0 },
@@ -285,7 +289,9 @@ describe('parity scoreboard', () => {
 	});
 
 	it('reports notes that no longer match the tests', () => {
-		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-2, pc-3]')" }, {}));
+		const results = scoreAll(
+			inventories({ 'libs/brain/hover-card-next/src/a.spec.ts': "it('opens [pc-2, pc-3]')" }, {}),
+		);
 		assert.deepEqual(whats(drift(results['hover-card'])), [
 			'pc-1 says covered, but its tagged tests leave it open',
 			'pc-2 says gap, but a tagged test covers it',
@@ -333,7 +339,7 @@ describe('parity scoreboard', () => {
 
 	it('writes one map row per roadmap entry, with unknown where no inventory exists', () => {
 		const prefixes = parseIdSources(hoverCard);
-		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
+		const results = scoreAll(inventories({ 'libs/brain/hover-card-next/src/a.spec.ts': "it('opens [pc-1]')" }, {}));
 		const map = renderMap(
 			[
 				{ step: 1, primitive: 'Popover', state: 'done', inventory: 'popover' },
@@ -375,9 +381,18 @@ describe('parity scoreboard', () => {
 				'0/1 (0%), 1 open',
 				'unknown',
 				'-',
-				'own traces: 0/2 (0%), 2 open; 1 wait for another rewrite',
+				'own traces: 0/2 (0%), 2 open, 1 react-only; 1 wait for another rewrite',
 			],
-			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', 'unknown', '-', 'thin'],
+			[
+				'2',
+				'Hover card',
+				'on the engine',
+				'1/5 (20%), 4 open, 1 react-only, 1 not applicable',
+				'0/2 (0%), 2 open',
+				'unknown',
+				'-',
+				'thin',
+			],
 			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', 'unknown', '-', 'no inventory yet'],
 			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'unknown', 'vaul', '-'],
 			['-', 'Menubar', 'not started', 'unknown', 'not applicable', 'unknown', '-', '-'],
@@ -391,7 +406,16 @@ describe('parity scoreboard', () => {
 				'-',
 				'1 wait for another rewrite',
 			],
-			['-', 'Preview card', 'not started', '0/5 (0%), 5 open', '0/2 (0%), 2 open', 'unknown', '-', '-'],
+			[
+				'-',
+				'Preview card',
+				'not started',
+				'0/5 (0%), 5 open, 1 react-only, 1 not applicable',
+				'0/2 (0%), 2 open',
+				'unknown',
+				'-',
+				'-',
+			],
 		]);
 		const widths = new Set(
 			map
@@ -472,7 +496,7 @@ describe('1.x traces', () => {
 			const { errors, warnings } = checkLegacy(score(parseTraces(markdown), []), prefixes, readMigrations(root), root);
 			assert.deepEqual(whats(errors), [
 				'old-pop-2 says breaking popover-1x:gone, which no migration row has',
-				'ng-1 says breaking, but it is not a 1.x trace',
+				'ng-1 says breaking, but it is neither a 1.x nor an ng-primitives trace',
 			]);
 			assert.deepEqual(whats(warnings), [
 				'old-pop-2: libs/helm/popover/src/lib/hlm-popover.spec.ts no longer has a test titled "renders the hlm-popover element"',
@@ -480,5 +504,412 @@ describe('1.x traces', () => {
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
+	});
+
+	it('lets a breaking note with a migration row close an ng-primitives trace, and no Base UI trace', () => {
+		const root = setup(undefined);
+		try {
+			const markdown = [
+				'- Base UI: ids `otp-<n>`.',
+				'- ng-primitives: ids `ng-otp-<n>`.',
+				'## input-otp.spec.ts',
+				'1. `ng-otp-2` **pastes into every slot** (browser; breaking popover-1x:root-element)',
+				'2. `ng-otp-9` **keeps the caret** (browser; breaking popover-1x:gone)',
+				'3. `otp-1` **fills the slots** (browser; breaking popover-1x:root-element)',
+			].join('\n');
+			const prefixes = parseIdSources(markdown);
+			const results = score(parseTraces(markdown), [], () => false, prefixes);
+			assert.deepEqual(
+				results.map((result) => [result.id, result.result]),
+				[
+					['ng-otp-2', 'done'],
+					['ng-otp-9', 'done'],
+					['otp-1', 'done'],
+				],
+			);
+			assert.deepEqual(whats(checkLegacy(results, prefixes, readMigrations(root), root).errors), [
+				'ng-otp-9 says breaking popover-1x:gone, which no migration row has',
+				'otp-1 says breaking, but it is neither a 1.x nor an ng-primitives trace',
+			]);
+			assert.deepEqual(summarize(results, prefixes).libraries['ng-primitives'], {
+				done: 2,
+				total: 2,
+				open: 0,
+				waits: 0,
+				breaking: 2,
+			});
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('credit only from tests of the rewrite', () => {
+	const tag = (id, file, layer = 'browser') => ({ id, file, layer });
+	const popoverNext = 'libs/brain/popover-next/src/lib/a.spec.ts';
+	const popoverOld = 'libs/helm/popover/src/lib/hlm-popover.spec.ts';
+
+	it('tells a test of a rewrite from a 1.x test by where its file lives', () => {
+		for (const file of [
+			popoverNext,
+			'libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts',
+			'apps/ui-e2e/src/tooltip-next/tooltip-next.spec.ts',
+			'libs/brain/core/src/time/brn-time.spec.ts',
+			'/repo/libs/brain/popover-next/src/lib/model/x.spec.ts',
+		]) {
+			assert.equal(isRewriteTest(file), true, file);
+		}
+		for (const file of [
+			popoverOld,
+			'libs/brain/select/src/lib/brn-select.spec.ts',
+			'apps/ui-e2e/src/select/select.spec.ts',
+			'libs/helm/pagination/src/lib/next/hlm-pagination-next.spec.ts',
+			'libs/brain/input-otp-next.spec.ts',
+		]) {
+			assert.equal(isRewriteTest(file), false, file);
+		}
+	});
+
+	it('does not count a 1.x test that carries a Base UI or ng-primitives id', () => {
+		const markdown = [
+			'- Base UI: ids `root-<n>`.',
+			'- ng-primitives: ids `ngp-<n>`.',
+			'- 1.x tests of the popover. Ids `old-pop-<n>`.',
+			'1. `root-1` **opens** (browser)',
+			'2. `ngp-1` **closes** (browser)',
+			'3. `ng-1` **our own** (browser)',
+			'4. `root-2` **in both** (browser)',
+		].join('\n');
+		const prefixes = parseIdSources(markdown);
+		const tags = [tag('root-1', popoverOld), tag('ngp-1', popoverOld), tag('ng-1', popoverOld)];
+		tags.push(tag('root-2', popoverOld), tag('root-2', popoverNext));
+		const results = score(parseTraces(markdown), tags, () => false, prefixes);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result, result.covered.join('+')]),
+			[
+				['root-1', 'open', ''],
+				['ngp-1', 'open', ''],
+				['ng-1', 'done', 'browser'],
+				['root-2', 'done', 'browser'],
+			],
+		);
+		const rewritten = [tag('root-1', popoverNext), tag('ngp-1', 'apps/ui-e2e/src/popover-next/a.spec.ts')];
+		assert.deepEqual(
+			score(parseTraces(markdown), rewritten, () => false, prefixes).map((result) => result.result),
+			['done', 'done', 'open', 'open'],
+		);
+	});
+
+	const popover = [
+		'- Base UI: ids `root-<n>`.',
+		'- ng-primitives: ids `ngp-<n>`.',
+		'- 1.x tests of the popover. Ids `old-pop-<n>`.',
+		'1. `root-1` **covered by the popover rewrite** (browser)',
+		'2. `old-pop-1` **a 1.x test the rewrite covers** (browser)',
+		'3. `ngp-1` **closed by a breaking change** (browser; breaking popover-1x:root-element)',
+		'4. `ng-1` **our own, shared on** (browser; shared tooltip:tt-1)',
+		'5. `root-2` **covered only by a 1.x test** (browser)',
+		'6. `ng-2` **our own, covered by the rewrite** (browser)',
+		'7. `ng-3` **our own, covered only by a 1.x test** (browser)',
+	].join('\n');
+	const tooltip = ['- Base UI: ids `tt-<n>`.', '1. `tt-1` **covered by the tooltip rewrite** (browser)'].join('\n');
+	const menu = (note) =>
+		[
+			'- Base UI: ids `menu-<n>`.',
+			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
+			`1. \`menu-1\` **x** (browser; ${note})`,
+		].join('\n');
+	const all = (menuNote, menuTraces = menu(menuNote)) => ({
+		popover: {
+			traces: parseTraces(popover),
+			prefixes: parseIdSources(popover),
+			tags: [
+				tag('root-1', popoverNext),
+				tag('old-pop-1', popoverNext),
+				tag('root-2', popoverOld),
+				tag('ng-2', popoverNext),
+				tag('ng-3', popoverOld),
+			],
+		},
+		tooltip: {
+			traces: parseTraces(tooltip),
+			prefixes: parseIdSources(tooltip),
+			tags: [tag('tt-1', 'apps/ui-e2e/src/tooltip-next/a.spec.ts')],
+		},
+		menu: { traces: parseTraces(menuTraces), prefixes: parseIdSources(menuTraces), tags: [] },
+	});
+	const menuResult = (note) => scoreAll(all(note)).menu[0].result;
+
+	it('counts a Base UI trace through a pointer when the other component covers the id with its own test', () => {
+		assert.equal(menuResult('shared popover:root-1'), 'done');
+		assert.equal(menuResult('shared popover:ng-2'), 'done');
+		assert.equal(menuResult('shared tt-1'), 'done');
+	});
+
+	it('does not count a Base UI trace through a pointer to a 1.x trace', () => {
+		assert.equal(scoreAll(all('')).popover[1].result, 'done');
+		assert.equal(menuResult('shared popover:old-pop-1'), 'open');
+	});
+
+	it('does not count a Base UI trace through a pointer the other component closes by a note or a pointer', () => {
+		const results = scoreAll(all(''));
+		assert.equal(results.popover[2].result, 'done');
+		assert.equal(results.popover[3].result, 'done');
+		assert.equal(menuResult('shared popover:ngp-1'), 'open');
+		assert.equal(menuResult('shared popover:ng-1'), 'open');
+	});
+
+	it('does not count a Base UI trace through a pointer to an id only a 1.x test carries', () => {
+		assert.equal(menuResult('shared popover:root-2'), 'open');
+		assert.equal(scoreAll(all('')).popover[6].result, 'done');
+		assert.equal(menuResult('shared popover:ng-3'), 'open');
+	});
+
+	it('still lets a trace of our own or of 1.x follow a pointer as before', () => {
+		const own = [
+			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
+			'1. `old-menu-1` **x** (browser; shared popover:old-pop-1)',
+		];
+		own.push('2. `ng-9` **y** (browser; shared popover:ng-1)');
+		assert.deepEqual(
+			scoreAll(all('', own.join('\n'))).menu.map((result) => result.result),
+			['done', 'done'],
+		);
+	});
+});
+
+describe('skipped upstream', () => {
+	const skipped = [
+		'- Base UI `packages/react/src/menu`, commit 37df60d. Ids `menu-<n>`.',
+		'- ng-primitives: ids `ngmenu-<n>`.',
+		'## popupFocusConformanceTests',
+		'1. `menu-1` **focuses the first element** (browser; skipped upstream: packages/react/test/PopupFocus.test.tsx:119, not registered)',
+		'2. `menu-2` **traps focus** (browser; gap)',
+		'3. `ngmenu-1` **opens** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:12)',
+		'4. `menu-3` **closes** (browser)',
+	].join('\n');
+
+	it('reads the upstream file and line of the skip, in the case it is written', () => {
+		assert.deepEqual(
+			parseTraces(skipped).map((trace) => [trace.id, trace.status, trace.skipped]),
+			[
+				['menu-1', 'skipped', { file: 'packages/react/test/PopupFocus.test.tsx', line: 119 }],
+				['menu-2', 'open', undefined],
+				['ngmenu-1', 'skipped', { file: 'packages/ng-primitives/menu/src/menu.spec.ts', line: 12 }],
+				['menu-3', 'open', undefined],
+			],
+		);
+	});
+
+	it('fails on a skipped upstream note that names no file and line', () => {
+		for (const note of [
+			'skipped upstream',
+			'skipped upstream: it.skip',
+			'skipped upstream: MenuRoot.test.tsx:12',
+			'skipped upstream: packages/react/test/x.test.tsx',
+			'skipped upstream: packages/react/test/x.test.tsx:0',
+			'skipped upstream: packages/react/test/x.md:3',
+			'skipped upstream: libs/brain/menu-next/src/x.spec.ts:3',
+			'skipped upstream: packages/../x.ts:3',
+			'skipped upstream: packages/react/test/x.test.tsx:1.5',
+		]) {
+			assert.throws(
+				() => parseTraces(`1. \`menu-9\` **x** (browser; ${note})`),
+				(error) => {
+					assert.ok(error instanceof ParityError);
+					assert.deepEqual(whats(error.problems), ['menu-9 says skipped upstream without naming where']);
+					return true;
+				},
+				note,
+			);
+		}
+	});
+
+	it('takes a trace out of the total and the done count, and counts it in its own column', () => {
+		const tags = [{ id: 'menu-1', layer: 'browser', file: 'libs/brain/menu-next/src/a.spec.ts' }];
+		const prefixes = parseIdSources(skipped);
+		const results = score(parseTraces(skipped), tags, () => false, prefixes);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result]),
+			[
+				['menu-1', 'skipped'],
+				['menu-2', 'open'],
+				['ngmenu-1', 'skipped'],
+				['menu-3', 'open'],
+			],
+		);
+		const summary = summarize(results, prefixes);
+		assert.deepEqual(summary.total, { done: 0, partial: 0, open: 2, waits: 0, skipped: 2 });
+		assert.deepEqual(summary.libraries, {
+			'Base UI': { done: 0, total: 2, open: 2, waits: 0, breaking: 0, skipped: 1 },
+			'ng-primitives': { done: 0, total: 0, open: 0, waits: 0, breaking: 0, skipped: 1 },
+		});
+		const map = renderMap([{ primitive: 'Menu', state: 'rewrite', inventory: 'menu' }], { menu: summary });
+		assert.match(map, /\| 0\/2 \(0%\), 2 open, 1 skipped upstream +\| none listed, 1 skipped upstream +\|/);
+		assert.match(map, /skipped upstream" counts the tests the upstream library itself never runs/);
+	});
+
+	it('warns when a test tags a trace that is skipped upstream', () => {
+		const tags = [{ id: 'menu-1', layer: 'browser', file: 'libs/brain/menu-next/src/a.spec.ts' }];
+		const results = score(parseTraces(skipped), tags, () => false, parseIdSources(skipped));
+		assert.deepEqual(whats(drift(results)), ['menu-1 says skipped upstream, but a test carries its tag']);
+		assert.deepEqual(drift(score(parseTraces(skipped), [], () => false, parseIdSources(skipped))), []);
+	});
+
+	it('does not let a shared trace count through a trace that is skipped upstream', () => {
+		const results = scoreAll({
+			menu: { traces: parseTraces(skipped), tags: [], prefixes: parseIdSources(skipped) },
+			popover: { traces: parseTraces('1. `ng-1` **x** (browser; shared menu:menu-1)'), tags: [] },
+		});
+		assert.equal(results.popover[0].result, 'open');
+	});
+
+	it('allows skipped upstream only on a Base UI or ng-primitives trace', () => {
+		const markdown = [
+			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
+			'- ng-primitives: ids `ngmenu-<n>`.',
+			'1. `old-menu-1` **x** (browser; skipped upstream: packages/menu/src/menu.spec.ts:4)',
+			'2. `own-1` **y** (browser; skipped upstream: packages/menu/src/menu.spec.ts:5)',
+			'3. `ngmenu-1` **z** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:6)',
+		].join('\n');
+		const results = score(parseTraces(markdown), []);
+		assert.deepEqual(whats(checkSkipped(results, parseIdSources(markdown))), [
+			'old-menu-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
+			'own-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
+		]);
+	});
+
+	it('fails the whole run on a skipped upstream note without evidence', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			mkdirSync(path.join(root, 'libs/brain/menu-next/parity'), { recursive: true });
+			writeFileSync(
+				path.join(root, 'libs/brain/menu-next/parity/menu-traces.md'),
+				'1. `menu-1` **x** (browser; skipped upstream)\n',
+			);
+			assert.throws(() => load(root), /menu-traces\.md: menu-1 says skipped upstream without naming where/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('keeps react-only and not applicable as they were, even next to a skipped upstream note', () => {
+		const traces = parseTraces(
+			[
+				'1. `menu-1` **x** (browser; react-only: MenuRoot.test.tsx:4, skipped upstream)',
+				'2. `menu-2` **y** (browser; not applicable; skipped upstream)',
+				'## Not applicable',
+				'3. `menu-3` **z** (browser; skipped upstream)',
+			].join('\n'),
+		);
+		assert.deepEqual(
+			traces.map((trace) => trace.status),
+			['out', 'out', 'out'],
+		);
+	});
+});
+
+describe('react-only and not applicable stay visible', () => {
+	const markdown = [
+		'- Base UI `packages/react/src/menu`, commit 37df60d. Ids `menu-<n>`.',
+		'## MenuRoot.test.tsx',
+		'1. `menu-1` **strict mode** (browser; react-only: MenuRoot.test.tsx:4792, a store field)',
+		'2. `menu-2` **render prop** (browser; react-only: ref type)',
+		'3. `menu-3` **writes top and left** (browser; not applicable)',
+		'4. `menu-4` **opens** (browser)',
+		'## Not applicable',
+		'5. `menu-5` **describeConformance** (browser; react-only: packages/react/test/describeConformance.tsx:12)',
+		'6. `menu-6` **a prop we do not have** (browser)',
+	].join('\n');
+
+	it('reads why a trace is out and whether its note names a file and line', () => {
+		assert.deepEqual(
+			parseTraces(markdown).map((trace) => [trace.id, trace.status, trace.out, trace.evidence]),
+			[
+				['menu-1', 'out', 'react-only', true],
+				['menu-2', 'out', 'react-only', false],
+				['menu-3', 'out', 'not applicable', false],
+				['menu-4', 'open', undefined, undefined],
+				['menu-5', 'out', 'react-only', true],
+				['menu-6', 'out', 'not applicable', false],
+			],
+		);
+	});
+
+	it('counts them per library and area without changing the total or the done count', () => {
+		const prefixes = parseIdSources(markdown);
+		const summary = summarize(
+			score(parseTraces(markdown), [], () => false, prefixes),
+			prefixes,
+		);
+		assert.deepEqual(summary.total, { done: 0, partial: 0, open: 1, waits: 0 });
+		assert.deepEqual(summary.libraries, { 'Base UI': { done: 0, total: 1, open: 1, waits: 0, breaking: 0 } });
+		assert.deepEqual(summary.out.libraries, { 'Base UI': { 'react-only': 3, 'not applicable': 2 } });
+		assert.deepEqual(Object.fromEntries(summary.out.areas), {
+			'MenuRoot.test.tsx': { 'react-only': 2, 'not applicable': 1 },
+			'Not applicable': { 'react-only': 1, 'not applicable': 1 },
+		});
+		assert.deepEqual(summary.out.unproven, ['menu-2', 'menu-3', 'menu-6']);
+		const map = renderMap([{ primitive: 'Menu', state: 'rewrite', inventory: 'menu' }], { menu: summary });
+		assert.match(map, /\| 0\/1 \(0%\), 1 open, 3 react-only, 2 not applicable +\|/);
+		assert.match(map, /"N react-only" and "N not applicable" count the tests of React itself/);
+	});
+
+	it('shows a library that has only traces out of the total', () => {
+		const only = '1. `ngp-1` **x** (browser; not applicable)';
+		const summary = summarize(score(parseTraces(only), []));
+		const map = renderMap([{ primitive: 'X', state: 'rewrite', inventory: 'x' }], { x: summary });
+		assert.match(map, /\| none listed +\| none listed, 1 not applicable +\|/);
+	});
+
+	it('shows own, 1.x and third-party libraries that have only traces out of the total', () => {
+		const markdown = [
+			'- 1.x tests of the menu. Ids `onex-<n>`.',
+			'- shadcn third-party lib vaul: ids `vaul-<n>`.',
+			'1. `own-1` **x** (browser; react-only)',
+			'2. `onex-1` **y** (browser; not applicable)',
+			'3. `vaul-1` **z** (browser; not applicable)',
+		].join('\n');
+		const prefixes = parseIdSources(markdown);
+		const summary = summarize(
+			score(parseTraces(markdown), [], () => false, prefixes),
+			prefixes,
+		);
+		const map = renderMap([{ primitive: 'X', state: 'rewrite', inventory: 'x', thirdParty: 'vaul' }], {
+			x: summary,
+		});
+		const row = map.split('\n').find((line) => line.includes('| X '));
+		assert.deepEqual(
+			row
+				?.split('|')
+				.slice(5, -1)
+				.map((cell) => cell.trim()),
+			[
+				'none listed',
+				'none listed, 1 not applicable',
+				'vaul: none listed, 1 not applicable',
+				'own traces: none listed, 1 react-only',
+			],
+		);
+	});
+
+	it('warns once per inventory with the ids whose note names no file and line', () => {
+		const results = score(parseTraces(markdown), []);
+		assert.deepEqual(whats(unprovenWarning(results)), [
+			'3 react-only or not applicable traces name no <file>:<line> evidence: menu-2, menu-3, menu-6',
+		]);
+		assert.deepEqual(unprovenWarning(score(parseTraces('1. `menu-1` **x** (browser; react-only: a/b.tsx:3)'), [])), []);
+	});
+
+	it('lists the traces whose note names no file and line', () => {
+		assert.equal(
+			unprovenReport('menu', score(parseTraces(markdown), [])),
+			[
+				'menu: 3 react-only or not applicable traces without <file>:<line> evidence',
+				'  menu-2 (react-only): render prop',
+				'  menu-3 (not applicable): writes top and left',
+				'  menu-6 (not applicable): a prop we do not have',
+			].join('\n'),
+		);
 	});
 });

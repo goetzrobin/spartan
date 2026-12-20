@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/navigation-menu`, commit c89b313. Ids `nav-<n>`.
+- Base UI `packages/react/src/navigation-menu`, commit 37df60d (v1.10.0). Ids `nav-<n>`.
 - Base UI source, commit c89b313: behaviour of `NavigationMenuContent`, `NavigationMenuPositioner` and `useTransitionStatus` that no Base UI test asserts. Ids `navsrc-<n>`, in their own part after the tests.
 - ng-primitives `packages/ng-primitives/navigation-menu`, commit 9c4c57d. Ids `ngnav-<n>`.
 - 1.x tests of the navigation menu, commit 2e76e127. Ids `old-nav-<n>`.
@@ -59,6 +59,9 @@ Where we differ from both on purpose:
    brain: "keeps one popup and renders the content of the open item inside it when the trigger changes".
 6. `nav-7` **keeps content mounted inside the popup when closed if the portal is kept mounted** (browser; covered)
    features: "keeps kept content hidden inside the popup after it closes when the popup is kept mounted".
+7. `nav-144` **does not move focus to the next trigger with arrow keys pressed inside the content** (browser; covered)
+   brn-navigation-menu-content-keys.spec.ts: "does not move focus to the next trigger with arrow keys pressed inside the content".
+   New upstream in v1.10.0. With a single link in the content, ArrowRight on that link leaves focus on it and does not reach the list's triggers.
 
 ## NavigationMenuIcon.test.tsx
 
@@ -96,10 +99,24 @@ Where we differ from both on purpose:
 3. `nav-16` **navigates from the focused trigger after an earlier item is removed** (browser; covered)
    parity: "moves from the focused trigger after an earlier item is removed".
 
+## NavigationMenuPopup.test.tsx
+
+### size transitions
+
+1. `nav-145` **transitions from the previous panel size when switching items by hover** (browser; covered)
+   brn-navigation-menu-size-transitions.spec.ts: "transitions from the previous panel size when switching items by hover". The writes are read with a MutationObserver on the style attribute, so a value set and restored inside one measurement does not count as a write.
+   New upstream in v1.10.0. After a hover switch from a wide to a narrow item, the first `--popup-width` written is the wide size, then `auto`. size: "does not apply the size of a previously hovered trigger after a later switch" asserts the new size and the release to `auto`, not that the first write is the previous size.
+2. `nav-146` **transitions from the previous panel size when the controlled value switches** (browser; covered)
+   brn-navigation-menu-size-transitions.spec.ts: "transitions from the previous panel size when the controlled value switches".
+   New upstream in v1.10.0. The same as `nav-145`, with the switch made by the controlled value.
+3. `nav-147` **does not start from the closed panel size when reopening a kept-mounted popup** (browser; covered)
+   brn-navigation-menu-size-transitions.spec.ts: "does not start from the closed panel size when reopening a kept-mounted popup".
+   New upstream in v1.10.0. Closing a kept-mounted popup by value and opening another item by value never writes the size of the item open before the close. size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero" covers the close, not the reopen.
+
 ## NavigationMenuPositioner.test.tsx
 
-1. `nav-17` **uses the layout viewport** (browser; missing feature)
-   Engine change needed in popover-next: Base UI passes `rootBoundary: 'layoutViewport'` to the shift middleware, and the engine's positioning (`brnFloatMiddleware`) takes no root boundary option.
+1. `nav-17` **uses the layout viewport** (browser; covered)
+   positioning-inputs: "uses the layout viewport": the menu provides `BRN_POPOVER_ROOT_BOUNDARY` as `'layoutViewport'`, and the engine hands it to the shift middleware as its root boundary (popover-next float: "hands the root boundary it is given to the shift middleware, the visual viewport by default").
 2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; covered)
    features: "a popup outside the portal throws an error that names both".
 
@@ -553,10 +570,10 @@ Behaviour of the content and the positioner that Base UI has in its source and n
     parity: "follows a change of orientation while open".
 50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; not applicable)
     The two libraries disagree and Base UI was chosen: a trigger switch does not set `data-instant`, so the popup moves and resizes with its transitions (navsrc-8).
-51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
-52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; missing feature)
-    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
+51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; covered)
+    The libraries disagree and Base UI was chosen: the container belongs to the portal (Base UI `NavigationMenu.Portal` `container`), not to a trigger. `*brnNavigationMenuPortal="let ctx; container: ..."` passes it to the engine's portal, which reads it each time the popup mounts. container: "renders the content into the container the portal names".
+52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; covered)
+    The libraries disagree and Base UI was chosen: the container belongs to the portal (Base UI `NavigationMenu.Portal` `container`), not to a trigger. `*brnNavigationMenuPortal="let ctx; container: ..."` passes it to the engine's portal, which reads it each time the popup mounts. container: "renders the content into the updated container when the container changes between opens".
 53. `ngnav-53` **should swap the open content when the reference changes** (browser; covered)
     parity: "shows the new content when the content of the open item is replaced".
 

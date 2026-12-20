@@ -1,4 +1,5 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_TABS_PAGING_VIEW_FRACTION,
 	type BrnTabsPagingLabel,
@@ -6,10 +7,9 @@ import {
 	type BrnTabsPagingShared,
 	type BrnTabsScrollDirection,
 } from './brn-tabs-paging-model';
-import { brnTabsPixels } from './brn-tabs-pixels';
 
 function clamped(position: BrnPx, max: BrnPx): BrnPx {
-	return brnTabsPixels(Math.max(0, Math.min(max, position)));
+	return brnPx(Math.max(0, Math.min(max, position)));
 }
 
 export function brnTabsPagingMeasured(
@@ -24,13 +24,13 @@ export function brnTabsPagingMeasured(
 		case 'fitting':
 		case 'paginated': {
 			const paginated = metrics.content > metrics.host;
-			const max = clamped(brnTabsPixels(metrics.content - metrics.view), metrics.content);
+			const max = clamped(brnPx(metrics.content - metrics.view), metrics.content);
 			return {
 				...shared,
 				mode: paginated ? 'paginated' : 'fitting',
 				max,
 				direction: metrics.direction,
-				distance: paginated ? clamped(shared.distance, max) : clamped(brnTabsPixels(0), max),
+				distance: paginated ? clamped(shared.distance, max) : clamped(brnPx(0), max),
 			};
 		}
 	}
@@ -62,7 +62,7 @@ export function brnTabsPagingPaged(
 ): BrnTabsPagingShared {
 	if (metrics === null) return shared;
 	const amount = ((toward === 'before' ? -1 : 1) * metrics.view) / BRN_TABS_PAGING_VIEW_FRACTION;
-	return brnTabsPagingScrolled(shared, brnTabsPixels(shared.distance + amount), metrics);
+	return brnTabsPagingScrolled(shared, brnPx(shared.distance + amount), metrics);
 }
 
 export function brnTabsPagingRevealed(
@@ -84,7 +84,7 @@ export function brnTabsPagingRevealed(
 			if (label.before < visibleBefore) return { ...next, distance: clamped(label.before, next.max) };
 			if (label.after > visibleAfter) {
 				const shift = Math.min(label.after - visibleAfter, label.before - visibleBefore);
-				return { ...next, distance: clamped(brnTabsPixels(next.distance + shift), next.max) };
+				return { ...next, distance: clamped(brnPx(next.distance + shift), next.max) };
 			}
 			return next;
 		}

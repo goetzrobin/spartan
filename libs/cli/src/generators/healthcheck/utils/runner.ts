@@ -21,7 +21,6 @@ export async function runHealthcheck(
 	};
 
 	const failure: HealthcheckFailureFn = (details: string, severity: HealthcheckSeverity, fixable: boolean) => {
-		// check if this issue already exists
 		if (report.issues?.some((issue) => issue.details === details)) {
 			return;
 		}

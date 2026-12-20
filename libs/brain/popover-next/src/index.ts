@@ -26,6 +26,7 @@ export {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverPositionerClass,
 } from './lib/brn-popover-positioner-class';
+export { BRN_POPOVER_HANDLE_SOURCE, type BrnPopoverHandleSource } from './lib/brn-popover-relations';
 export {
 	BrnPopoverTrigger,
 	brnRegisteredId,
@@ -33,6 +34,7 @@ export {
 	brnUnregister,
 	type BrnTriggerRegistration,
 } from './lib/brn-popover-trigger';
+export { BrnPopoverTriggerCell, type BrnTriggerCellOwner } from './lib/brn-popover-trigger-cell';
 export {
 	BrnPopoverViewport,
 	BrnPopoverViewportContent,
@@ -60,8 +62,15 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
-export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
+export type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './lib/positioning/brn-float';
+export {
+	brnFollowFloat,
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+} from './lib/positioning/brn-float-follow';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
@@ -101,16 +110,18 @@ export const BrnPopoverImports = [
 
 export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
+export { BrnPopoverGroup, type BrnPopoverGroupMember, type BrnPopoverGroupMembership } from './lib/brn-popover-group';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
-export { brnMilliseconds, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { brnMilliseconds, brnMsInput, brnOptionalMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export { injectBrnPopoverInstantRule, provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
+export { BRN_POPOVER_PARENT, type BrnNestedPopover } from './lib/brn-popover-nesting';
 export {
 	provideBrnPopoverObserver,
 	type BrnPopoverObserver,
 	type BrnPopoverOutcome,
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
-export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
+export { provideBrnPopoverFamily, provideBrnPopoverParent } from './lib/brn-popover-parent';
 export {
 	BRN_POPOVER_PORTAL_OWNER,
 	provideBrnPopoverPortalOwner,
@@ -119,6 +130,7 @@ export {
 export {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
+	BRN_POPOVER_ROOT_BOUNDARY,
 	BRN_POPOVER_SURFACE,
 	type BrnPopoverSurface,
 } from './lib/brn-popover-positioning';
@@ -126,6 +138,7 @@ export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
 export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
+export { brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {
@@ -135,6 +148,7 @@ export {
 	type BrnPressAction,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
+export { brnReleaseTimingOf } from './lib/model/brn-popover-release';
 export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';
 export type {
 	BrnPopoverSizeBox,

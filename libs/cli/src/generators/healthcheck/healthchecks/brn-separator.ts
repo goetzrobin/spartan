@@ -6,12 +6,10 @@ export const brainSeparatorHealthcheck: Healthcheck = {
 	name: 'Brain Separator',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file, check for brain separator
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			// if it is the HlmSeparator itself skip it.
 			if (file.endsWith('hlm-separator.ts')) {
 				return;
 			}

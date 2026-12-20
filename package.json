@@ -17,6 +17,7 @@
 		"migration-docs": "node tools/migration/migration-docs.mjs",
 		"parity": "node tools/parity/parity.mjs",
 		"pre-manual-release": "pnpm run prepare-manual-release && pnpm run format && nx run tools:lint --fix",
+		"prepare": "git config core.hooksPath .githooks || true",
 		"prepare-manual-release": "nx g @spartan-ng/tools:set-release-version && nx run-many --target=lint --parallel --fix && nx g @spartan-ng/tools:hlm-to-cli-generator && pnpm run helm-baseline",
 		"ratchet": "node tools/ratchet/ratchet.mjs",
 		"release": "pnpm run release-ui && pnpm run release-cli && pnpm run release-mcp",

@@ -1,15 +1,18 @@
-import { Directive, ElementRef, booleanAttribute, computed, inject, input, signal } from '@angular/core';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import type { BrnMenuMove, BrnMenuOrientation, BrnMenuState } from '@spartan-ng/brain/menu-next';
+import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
+import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnMs, brnProgram } from '@spartan-ng/brain/core';
+import type { BrnMenuMove, BrnMenuOrientation, BrnMenuRelayed, BrnMenuStore } from '@spartan-ng/brain/menu-next';
+import { BrnPopoverGroup } from '@spartan-ng/brain/popover-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
+import { type BrnMenubarEvent, brnMenubarInitial, nextBrnMenubarState } from './model/brn-menubar-model';
 
 export type BrnMenubarInput = BrnPointerType | 'keyboard';
 
 export interface BrnMenubarEntry {
 	readonly element: HTMLElement;
-	readonly menu: BrnMenuState;
+	readonly menu: BrnMenuStore;
 	disabled(): boolean;
+	cooldown(): BrnMs;
 	open(highlight: 'first' | 'last' | null, input: BrnMenubarInput): void;
 }
 
@@ -43,8 +46,14 @@ export class BrnMenubar {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _entries = signal<readonly BrnMenubarEntry[]>([]);
-	private readonly _active = signal<BrnMenubarEntry | null>(null);
+	public readonly group = new BrnPopoverGroup();
+	private readonly _program = brnProgram({
+		initial: brnMenubarInitial<BrnMenubarEntry>(),
+		update: nextBrnMenubarState<BrnMenubarEntry>,
+		run: () => undefined,
+	});
+	private readonly _entries = computed(() => this._program.state().entries);
+	private readonly _active = computed(() => this._program.state().active);
 
 	public readonly hasSubmenuOpen = computed(() => this._entries().some((entry) => entry.menu.popover.isOpen()));
 	public readonly tabStop = computed(() => {
@@ -54,16 +63,8 @@ export class BrnMenubar {
 		return [...usable].sort(inDocumentOrder)[0] ?? null;
 	});
 
-	public register(entry: BrnMenubarEntry): () => void {
-		this._entries.update((entries) => [...entries, entry]);
-		return () => {
-			this._entries.update((entries) => entries.filter((other) => other !== entry));
-			if (this._active() === entry) this._active.set(null);
-		};
-	}
-
-	public setActive(entry: BrnMenubarEntry): void {
-		this._active.set(entry);
+	public send(event: BrnMenubarEvent<BrnMenubarEntry>): void {
+		this._program.send(event);
 	}
 
 	public rtl(): boolean {
@@ -81,30 +82,30 @@ export class BrnMenubar {
 		const target = entries[index];
 		if (target === undefined || target === from) return;
 		const wasOpen = this.hasSubmenuOpen();
-		if (wasOpen) this._closeOthers(target);
 		target.element.focus();
 		if (wasOpen) target.open(null, 'keyboard');
 	}
 
 	public switchTo(target: BrnMenubarEntry, input: BrnMenubarInput): void {
-		if (!this.hasSubmenuOpen() || target.menu.popover.isOpen() || target.disabled()) return;
-		this._closeOthers(target);
+		if (!this.group.hoverOpens(target.cooldown()) || target.menu.popover.isOpen() || target.disabled()) return;
 		target.open(null, input);
 	}
 
-	public menuKey(entry: BrnMenubarEntry, event: KeyboardEvent): void {
-		const action = brnMenubarMenuAction(event.key, { orientation: this.orientation(), rtl: this.rtl() });
-		if (action === null) return;
-		event.preventDefault();
-		if (action === 'close') entry.menu.closeTree(event);
-		else this.move(entry, action);
+	public cooldownOf(popover: BrnMenuStore['popover']): BrnMs {
+		return (
+			this._entries()
+				.find((entry) => entry.menu.popover === popover)
+				?.cooldown() ?? brnMs(0)
+		);
 	}
 
-	private _closeOthers(keep: BrnMenubarEntry): void {
-		for (const entry of this._entries()) {
-			if (entry === keep || !entry.menu.popover.isOpen()) continue;
-			entry.menu.closeChildren();
-			entry.menu.popover.send({ type: 'focus-out' });
-		}
+	public menuKey(menu: BrnMenuStore, event: KeyboardEvent): BrnMenuRelayed {
+		const entry = this._entries().find((candidate) => candidate.menu === menu);
+		const action = brnMenubarMenuAction(event.key, { orientation: this.orientation(), rtl: this.rtl() });
+		if (entry === undefined || action === null) return 'unhandled';
+		event.preventDefault();
+		if (action === 'close') return 'close';
+		this.move(entry, action);
+		return 'handled';
 	}
 }

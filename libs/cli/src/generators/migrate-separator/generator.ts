@@ -15,7 +15,6 @@ function replaceSelector(tree: Tree) {
 	// if the element is `<brn-separator hlmSeparator` then we need to replace it with `<hlm-separator`
 	// we also need to replace the closing tag `</brn-separator>` with `</hlm-separator>`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -39,7 +38,6 @@ function replaceBrnSeparator(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			// Skip if not a brn-separator tag
 			if (!tag.startsWith('<brn-separator')) {
 				return tag;
 			}
@@ -69,7 +67,6 @@ function replaceBrnSeparator(input) {
  */
 function updateImports(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		// skip HlmSeparator itself
 		if (path.endsWith('hlm-separator.ts')) {
 			return;
 		}

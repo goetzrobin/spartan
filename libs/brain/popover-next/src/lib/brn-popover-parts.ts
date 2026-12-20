@@ -17,6 +17,7 @@ import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BrnPopoverPopupBase } from './brn-popover-popup-base';
 import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
+import { brnPopupPressType } from './brn-popover-press-target';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
@@ -83,7 +84,7 @@ export class BrnPopoverPopup implements OnDestroy {
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._popover.send({ type: 'popup-press' }, event);
+		this._popover.send({ type: brnPopupPressType(event) }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -93,7 +94,7 @@ export class BrnPopoverPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.key !== 'Tab') return;
+		if (event.key !== 'Tab' || event.defaultPrevented) return;
 		const inside = brnTabbables(this._element);
 		const edge = event.shiftKey ? inside[0] : inside.at(-1);
 		const active = this._element.ownerDocument.activeElement;
@@ -130,7 +131,7 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 
 	protected close(event: MouseEvent): void {
 		if (this.disabled()) return;
-		this._popover.send({ type: 'close-press' }, event);
+		this._popover.send({ type: 'close-press', reason: 'close-press' }, event);
 	}
 }
 

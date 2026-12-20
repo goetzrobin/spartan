@@ -1,8 +1,8 @@
 import { formatFiles, readJson, readProjectConfiguration, type Tree, writeJson } from '@nx/devkit';
 import * as path from 'node:path';
-import { basename } from 'node:path';
 import type { PackageJson } from 'nx/src/utils/package-json';
 import { addPrimitiveToSupportedUILibraries } from './lib/add-primitive-to-supported-ui-libraries';
+import { findEntrypoints } from './lib/entrypoints';
 import {
 	copyFilesFromHlmLibToGenerator,
 	createSharedGeneratorFiles,
@@ -20,14 +20,12 @@ async function createGeneratorFromHlmLibrary(
 ) {
 	const supportedUILibsJsonPath = path.join(outputDir, 'supported-ui-libraries.json');
 
-	// delete the current generator if it exists
 	const generatorPath = path.join(outputDir, 'libs', entrypoint);
 
 	if (tree.exists(generatorPath)) {
 		recursivelyDelete(tree, generatorPath);
 	}
 
-	// detect the peer dependencies of the entrypoint
 	const peerDependencies = getPeerDependencies(tree, entrypoint);
 
 	const srcPath = path.join('libs/helm', entrypoint, 'src');
@@ -43,7 +41,6 @@ export async function hlmCliNxGeneratorGenerator(tree: Tree, options: HlmToCliGe
 	// empty the output json file - this ensures that we don't include any old entries
 	writeJson(tree, path.join(outputDir, 'supported-ui-libraries.json'), {});
 
-	// get all the entrypoints within the helm library
 	const entrypoints = getEntrypoints(tree);
 
 	for (const entrypoint of entrypoints) {
@@ -56,23 +53,7 @@ export async function hlmCliNxGeneratorGenerator(tree: Tree, options: HlmToCliGe
 export default hlmCliNxGeneratorGenerator;
 
 function getEntrypoints(tree: Tree) {
-	const project = readProjectConfiguration(tree, 'helm');
-
-	// we need to iterate over every directory in the project and if it contains an ng-package.json file, we need to add it to the entrypoints
-	const entrypoints = [];
-	const sourceRoot = project.root;
-
-	for (const file of tree.children(sourceRoot)) {
-		const entrypointDir = path.join(sourceRoot, file);
-
-		if (!tree.isFile(entrypointDir)) {
-			const ngPackageJsonPath = path.join(entrypointDir, 'ng-package.json');
-			if (tree.exists(ngPackageJsonPath)) {
-				entrypoints.push(basename(entrypointDir));
-			}
-		}
-	}
-	return entrypoints;
+	return findEntrypoints(tree, readProjectConfiguration(tree, 'helm').root);
 }
 
 /**

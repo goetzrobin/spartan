@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnAlignCollision, BrnSideCollision } from '@spartan-ng/brain/popover-next';
 import { BrnMenuImports } from '../index';
-import { centre, find, get, hover, pointer, settle, until } from './brn-menu-testing';
+import { centre, find, get, hover, pointer, settle, until } from './brn-menu-testing.test';
 
 const WIDE_POPUP = '80vw';
 const HOVER_SETTLE_MS = 300;

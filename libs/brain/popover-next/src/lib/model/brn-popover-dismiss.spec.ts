@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import type {
 	BrnCloseCause,
@@ -18,7 +19,7 @@ const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open',
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const dismiss: BrnPopoverEvent = {
 	type: 'hover-leave',
-	closeDelay: 0,
+	closeDelay: brnMs(0),
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'focus',
 	to: { kind: 'elsewhere' },
@@ -93,7 +94,7 @@ describe('dismiss', () => {
 	it('reopens at once on a hover during the exit of a popover whose hover ended', () => {
 		const leave: BrnPopoverEvent = {
 			type: 'hover-leave',
-			closeDelay: 0,
+			closeDelay: brnMs(0),
 			from: { kind: 'trigger', trigger: T1 },
 			via: 'hover',
 		};
@@ -161,7 +162,7 @@ describe('re-entry while closing, per close cause and the warmth the hover carri
 	const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 	const leave: BrnPopoverEvent = {
 		type: 'hover-leave',
-		closeDelay: 0,
+		closeDelay: brnMs(0),
 		from: { kind: 'trigger', trigger: T1 },
 		via: 'hover',
 	};

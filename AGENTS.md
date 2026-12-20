@@ -29,13 +29,19 @@ reword it, delete a story or an example, loosen a tsconfig, or soften a CI step.
 
 ## Commit messages (Conventional Commits, enforced by commitlint with `failOnWarnings`)
 
+The hooks in `.githooks` (commit message, format, pre-push type check) are switched on by
+`pnpm install` (the `prepare` script sets `core.hooksPath`). In a clone where install has not run yet,
+run `git config core.hooksPath .githooks` before the first commit. Before pushing a branch, run
+`pnpm exec commitlint --from origin/main --to HEAD`: CI checks every commit of the pull request, merge
+commits with a custom message included (only the default `Merge X into Y` wording is skipped).
+
 See `commitlint.config.cjs` and `CONTRIBUTING.md`.
 
 - Format: `<type>(<scope>): <subject>` - the scope is OPTIONAL.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`, `revert`.
 - If you include a scope it MUST be one of the `scope-enum` values (the component names plus
-  `cli`, `nx`, `repo`, `trpc`, `typography`). NOTE: `app` is NOT a valid scope - omit the scope
+  `cli`, `core`, `nx`, `repo`, `trpc`, `typography`). NOTE: `app` is NOT a valid scope - omit the scope
   for docs-app changes rather than inventing one.
 - A blank line is required between the subject and the body, and before the footer.
 - No line in the message may exceed 100 characters.
@@ -93,7 +99,12 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
   module-level `Map` / `Set` / `WeakMap` / `WeakSet` / `let`, no `setTimeout` / `setInterval` /
   `requestAnimationFrame`. Time is a `start-timer` command the runner executes.
 - Model files are pure: no `@angular/*`, no DOM types or globals, no clocks, value imports only from
-  the same `model/` directory.
+  the same `model/` directory and from `@spartan-ng/brain/core/pure`.
+- `@spartan-ng/brain/core/pure` (`libs/brain/core/pure`) is the one entry point a model may import
+  values from: `brnMs`, `brnPx`, typeahead matching, the next-index helpers and the shared unions.
+  Every file in it is held to the same pure rule (bucket `core-pure` of the ratchet, which stays
+  at 0), and `@spartan-ng/brain/core` re-exports it. Pure code two models need goes there, not into a
+  copy per model.
 - State types have no optional fields. A `switch` over `.kind` or `.type` lists every case and has no
   `default:`.
 - Never wrap, mute or cancel the engine's outputs: no `.cancel()` on an open change, no `.subscribe(`
@@ -111,7 +122,7 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
   mutable field) and `effect` / `afterRenderEffect` (a parent signal replayed as sends by child
   effects is a hidden command channel) are counted per component as `overlay-no-linked-signal`,
   `overlay-no-signal-fields` and `overlay-no-effect`.
-- Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core`;
+- Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core/pure`;
   build them only with `brnMs(n)` (finite, `>= 0`) and `brnPx(n)` (finite), which throw a
   `RangeError` otherwise. `overlay-branded-units` counts model type properties named `*Delay`,
   `*Timeout`, `*Duration`, `*Offset`, `*Ms` or `*Px` (or `delay`, `ms`, ...) that are still a raw

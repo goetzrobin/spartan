@@ -6,6 +6,7 @@ import {
 	BrnMenuItemShortcut,
 	BrnMenuPopup,
 	BrnMenuSeparator,
+	provideBrnMenuPortalOwner,
 } from '@spartan-ng/brain/menu-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
@@ -25,6 +26,7 @@ export class HlmContextMenuTrigger {
 @Directive({
 	selector: '[hlmContextMenuPortal]',
 	exportAs: 'hlmContextMenuPortal',
+	providers: [provideBrnMenuPortalOwner()],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

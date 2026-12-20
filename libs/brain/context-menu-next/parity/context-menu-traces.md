@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/context-menu`, commit c89b313. Ids `ctx-<n>`.
+- Base UI `packages/react/src/context-menu`, commit 37df60d (v1.10.0). Ids `ctx-<n>`.
 - ng-primitives `packages/ng-primitives/context-menu`, commit 9c4c57d. Ids `ngctx-<n>`.
 - 1.x tests of the context menu, commit 2e76e127. Ids `old-ctx-<n>`.
 
@@ -85,37 +85,43 @@ A family (`describe.for`, `it.each`) is one line.
 9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; covered)
    release: "stops waiting for the release when the area is removed".
 
+### a menu inside it
+
+10. `ctx-36` **opens on ArrowDown on its trigger** (browser; covered)
+    brn-context-menu-nested-menu.spec.ts: "opens on ArrowDown on its trigger".
+    New upstream in v1.10.0 (ContextMenuTrigger.test.tsx). A dropdown menu trigger placed inside the area opens its own menu on ArrowDown, and the context menu stays closed.
+
 ### prop: disabled
 
-10. `ctx-22` **does not open on right-click when disabled** (browser; covered)
+11. `ctx-22` **does not open on right-click when disabled** (browser; covered)
     brain: "does not open when disabled, and leaves the native menu alone".
-11. `ctx-23` **does not block the native context menu when disabled** (browser; covered)
+12. `ctx-23` **does not block the native context menu when disabled** (browser; covered)
     brain: "does not open when disabled, and leaves the native menu alone".
 
-12. `ctx-24` **blocks native context menus on both internal and external backdrops** (browser; covered)
+13. `ctx-24` **blocks native context menus on both internal and external backdrops** (browser; covered)
     brain: "blocks the native menu on the backdrop outside the area and stays where it is".
-13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; covered)
+14. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; covered)
     container (`brn-context-menu-container.spec.ts`): "blocks native context menus in a menu mounted inside the area, and leaves the menu where it is". `container` on `*brnMenuPortal` puts the menu inside the area; a right click in the menu is prevented and does not move the menu.
-14. `ctx-26` **blocks the native context menu when onContextMenu skips the Base UI handler** (react-only: preventBaseUIHandler skips the library handler from a React prop; an Angular host listener cannot be skipped by the consumer, and the trigger always prevents the native menu)
+15. `ctx-26` **blocks the native context menu when onContextMenu skips the Base UI handler** (react-only: preventBaseUIHandler skips the library handler from a React prop; an Angular host listener cannot be skipped by the consumer, and the trigger always prevents the native menu)
 
 ### long press
 
-15. `ctx-27` **should open menu on long press on touchscreen devices** (browser; covered)
+16. `ctx-27` **should open menu on long press on touchscreen devices** (browser; covered)
     brain: "opens after a long press on a touch screen".
-16. `ctx-28` **should cancel long press when touch moves beyond threshold** (browser; covered)
+17. `ctx-28` **should cancel long press when touch moves beyond threshold** (browser; covered)
     brain: "keeps a long press pending through a small move and drops it after a large one".
-17. `ctx-29` **keeps a pending long press when touch movement stays within the threshold** (browser; covered)
+18. `ctx-29` **keeps a pending long press when touch movement stays within the threshold** (browser; covered)
     brain: "keeps a long press pending through a small move and drops it after a large one".
-18. `ctx-30` **cancels a pending long press when the touch ends** (browser; covered)
+19. `ctx-30` **cancels a pending long press when the touch ends** (browser; covered)
     brain: "drops a long press when the touch ends or a second finger joins".
-19. `ctx-31` **cancels a pending long press when the gesture becomes multi-touch** (browser; covered)
+20. `ctx-31` **cancels a pending long press when the gesture becomes multi-touch** (browser; covered)
     brain: "drops a long press when the touch ends or a second finger joins".
-20. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; covered)
+21. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; covered)
     brain: "delays outside-press dismissal after opening from a long press"; controlled: "holds back an outside press for 500 ms after the parent opens the menu". The guard is the context menu's own model (`model/brn-context-menu-guard.ts`), as in Base UI's MenuRoot: every open starts the window, a close ends it, and an open from a right-click or the keyboard is not held back; it feeds the popover's `closeOnOutsidePress`.
-21. `ctx-33` **does not open on long press when disabled** (browser; covered)
+22. `ctx-33` **does not open on long press when disabled** (browser; covered)
     brain: "does not open on a long press when disabled".
 
-22. `ctx-34` **should handle nested context menus correctly** (browser; covered)
+23. `ctx-34` **should handle nested context menus correctly** (browser; covered)
     brain: "opens only the innermost context menu and the outer one on its own area".
 
 # ng-primitives context menu tests

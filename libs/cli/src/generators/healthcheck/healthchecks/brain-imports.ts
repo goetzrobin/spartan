@@ -7,7 +7,6 @@ export const brainImportsHealthcheck: Healthcheck = {
 	name: 'Brain imports',
 	async detect(tree, failure) {
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .json file, check for brain imports/packages
 			if (!file.endsWith('.ts') || file.endsWith('.json')) {
 				return;
 			}

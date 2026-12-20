@@ -1,5 +1,5 @@
 import { type Injector, type Signal, computed, signal } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnMs, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverInline } from './brn-popover-inline';
 import { BRN_POPOVER_SECOND_PORTAL, BRN_POPOVER_SECOND_VIEWPORT } from './brn-popover-messages';
@@ -193,10 +193,10 @@ export class BrnPopoverRegistry {
 		return first?.element ?? null;
 	}
 
-	public closeDelayOf(trigger: BrnTriggerId | null): number {
-		if (trigger === null) return 0;
+	public closeDelayOf(trigger: BrnTriggerId | null): BrnMs {
+		if (trigger === null) return brnMs(0);
 		const entry = this._handle().triggers().get(trigger);
-		return entry === undefined ? 0 : entry.closeDelay();
+		return brnMs(entry === undefined ? 0 : entry.closeDelay());
 	}
 
 	public triggerAt(node: EventTarget | null): BrnTriggerId | null {

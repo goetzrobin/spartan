@@ -399,6 +399,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'nested-submenus', name: 'Nested Submenus', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 				{ id: 'in-dialog', name: 'In Dialog', args: [] },
+				{ id: 'detached-trigger', name: 'Detached Trigger', args: [] },
+				{ id: 'triggers-with-payloads', name: 'Triggers With Payloads', args: [] },
 			],
 		},
 		{
@@ -536,7 +538,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/label-next.stories.ts',
 			group: 'next',
 			docs: '/components/label',
-			parity: null,
+			parity: 'label',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input-required', name: 'Input Required', args: [] },
@@ -565,6 +567,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'disabled-trigger', name: 'Disabled Trigger', args: [] },
 				{ id: 'vertical', name: 'Vertical', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
+				{ id: 'cooldown', name: 'Cooldown', args: [] },
 			],
 		},
 		{

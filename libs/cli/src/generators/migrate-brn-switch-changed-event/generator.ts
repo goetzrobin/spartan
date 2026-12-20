@@ -13,7 +13,6 @@ export async function migrateBrnSwitchChangedEvent(tree: Tree, { skipFormat }: M
 function replaceOpenChangeEvent(tree: Tree) {
 	// if the element is `'<hlm-select' and it has an `(openedChange)` event, we need to replace it with `(openChange)`
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

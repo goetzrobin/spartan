@@ -5,15 +5,18 @@ import {
 	BrnMenuItemShortcut,
 	BrnMenuPopup,
 	BrnMenuSeparator,
+	provideBrnMenuPortalOwner,
 } from '@spartan-ng/brain/menu-next';
 import { BrnMenubarTrigger } from '@spartan-ng/brain/menubar-next';
 import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmMenubarTriggerConfigLayer } from './hlm-menubar.token';
 
 @Directive({
 	selector: '[hlmMenubarTrigger]',
 	exportAs: 'hlmMenubarTrigger',
-	hostDirectives: [{ directive: BrnMenubarTrigger, inputs: ['id', 'disabled'] }],
+	providers: [provideHlmMenubarTriggerConfigLayer()],
+	hostDirectives: [{ directive: BrnMenubarTrigger, inputs: ['id', 'disabled', 'cooldown'] }],
 	host: { 'data-slot': 'menubar-trigger' },
 })
 export class HlmMenubarTrigger {
@@ -28,6 +31,7 @@ export class HlmMenubarTrigger {
 @Directive({
 	selector: '[hlmMenubarPortal]',
 	exportAs: 'hlmMenubarPortal',
+	providers: [provideBrnMenuPortalOwner()],
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,

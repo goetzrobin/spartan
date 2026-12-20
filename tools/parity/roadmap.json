@@ -243,8 +243,8 @@
 	},
 	{
 		"primitive": "Label",
-		"state": "not started",
-		"notes": "Base UI's label is Field.Label and ng-primitives' is NgpLabel inside the form field: their traces are shared with the Field inventory and score here once Field passes them.",
+		"state": "rewritten (field-next label, helm label-next), unmerged",
+		"notes": "Base UI has no label primitive: its label is Field.Label, ng-primitives' is NgpLabel inside the form field. The 2.x label is BrnFieldLabel of field-next, styled by helm label-next; there is no brain label-next. Its traces are shared with the field-next inventory; the 1.x label is untouched.",
 		"inventory": "label"
 	},
 	{

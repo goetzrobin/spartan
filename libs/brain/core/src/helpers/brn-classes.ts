@@ -24,9 +24,7 @@ export interface BrnClassesOptions {
 	injector?: Injector;
 }
 
-// Global map to track class managers per element
 const elementClassManagers = new WeakMap<HTMLElement, ElementClassManager>();
-// Global mutation observer for all elements
 let globalObserver: MutationObserver | null = null;
 const observedElements = new Set<HTMLElement>();
 // Managers whose suppressed transitions are restored in the next frame, all in one callback
@@ -85,14 +83,11 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 
 		const element = elementRef.nativeElement;
 
-		// Create unique identifier for this source
 		const sourceId = sourceCounter++;
 
-		// Get or create the class manager for this element
 		let manager = elementClassManagers.get(element);
 
 		if (!manager) {
-			// Initialize base classes from variation (host attribute 'class')
 			const initialBaseClasses = new Set<string>();
 
 			if (baseClasses) {
@@ -152,7 +147,6 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 				manager.sortedSources = null;
 			}
 
-			// Update the element
 			updateElement(manager);
 
 			// Re-enable transitions after the first effect writes correct classes.
@@ -166,7 +160,6 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 			scheduleTransitionRestore(manager);
 		};
 
-		// Register cleanup with DestroyRef
 		destroyRef.onDestroy(() => {
 			if (pendingTransitionRestores.delete(manager)) {
 				restoreTransitionSuppression(manager);
@@ -177,15 +170,12 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 				restoreTransitionSuppression(manager);
 			}
 
-			// Remove this source from the manager
 			manager.sources.delete(sourceId);
 			manager.sortedSources = null;
 
-			// If no more sources, clean up the manager
 			if (manager.sources.size === 0) {
 				cleanupManager(element);
 			} else {
-				// Update element without this source's classes
 				updateElement(manager);
 			}
 		});
@@ -228,14 +218,12 @@ function setupGlobalObserver(platformId: Object): void {
 		return;
 	}
 
-	// Create single global observer that watches the entire document
 	globalObserver = new MutationObserver((mutations) => {
 		for (const mutation of mutations) {
 			if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
 				const element = mutation.target as HTMLElement;
 				const manager = elementClassManagers.get(element);
 
-				// Only process elements we're managing
 				if (manager && observedElements.has(element)) {
 					// Wait for the first source (it adopts the live classes), and skip our own writes:
 					// the callback runs after they're done, so only the written value tells them apart
@@ -247,11 +235,10 @@ function setupGlobalObserver(platformId: Object): void {
 		}
 	});
 
-	// Start observing the entire document for class attribute changes
 	globalObserver.observe(document, {
 		attributes: true,
 		attributeFilter: ['class'],
-		subtree: true, // Watch all descendants
+		subtree: true,
 	});
 }
 
@@ -274,7 +261,6 @@ function updateElement(manager: ElementClassManager): void {
 
 	const classesToApply = toMerge.length > 0 ? manager.merge(toMerge) : '';
 
-	// Apply the classes to the element
 	if (manager.element.className !== classesToApply) {
 		manager.element.className = classesToApply;
 	}
@@ -417,12 +403,10 @@ function untrackClassList(element: HTMLElement): void {
 }
 
 function cleanupManager(element: HTMLElement): void {
-	// Remove from global tracking
 	observedElements.delete(element);
 	elementClassManagers.delete(element);
 	untrackClassList(element);
 
-	// If no more elements being tracked, cleanup global observer
 	if (observedElements.size !== 0 || !globalObserver) {
 		return;
 	}
@@ -435,7 +419,6 @@ function cleanupManager(element: HTMLElement): void {
 const classListCache = new Map<string, string[]>();
 
 function toClassList(className: string): string[] {
-	// Use the cache to avoid repeated parsing
 	const cached = classListCache.get(className);
 	if (cached) {
 		return cached;

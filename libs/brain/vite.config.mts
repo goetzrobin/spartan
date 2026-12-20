@@ -20,7 +20,9 @@ export default defineConfig(({ mode }) => ({
 	},
 	test: {
 		globals: true,
-		reporters: ['default'],
+		// nx prints only the start of this suite's output in CI, so a failure there cannot be read from the
+		// job log. The JUnit file carries every failure; the unit job prints and uploads it.
+		reporters: process.env['CI'] ? ['default', ['junit', { outputFile: 'test-results/junit.xml' }]] : ['default'],
 		projects: [
 			{
 				extends: true,

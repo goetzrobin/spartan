@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { get, settle } from './brn-navigation-menu-testing';
+import { get, settle } from './brn-navigation-menu-testing.test';
 
 const SHORT_EXIT_MS = 325;
 const WAIT = { timeout: 2000, interval: 5 };

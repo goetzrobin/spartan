@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnSideSetting } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, get, settle, visible } from './brn-navigation-menu-testing';
+import { find, get, settle, visible } from './brn-navigation-menu-testing.test';
 
 const fadingStyle = '.fading { transition: opacity 400ms !important } .fading[data-ending-style] { opacity: 0 }';
 
@@ -371,7 +371,7 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		const heights = await open();
 		expect(find('nested-popup-1')).not.toBeNull();
 		expect(size()).toEqual([250, 140, 250, 140]);
-		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual(['140px']);
+		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual([]);
 	});
 
 	it('takes the size with kept nested default content at once, without a smaller step first [nav-102]', async () => {
@@ -380,7 +380,7 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		const heights = await open();
 		expect(visible('nested-popup-1')).toBe(true);
 		expect(size()).toEqual([250, 140, 250, 140]);
-		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual(['140px']);
+		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual([]);
 	});
 
 	it('follows a switch between kept nested contents [nav-103]', async () => {

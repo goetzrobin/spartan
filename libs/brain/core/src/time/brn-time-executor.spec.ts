@@ -1,7 +1,7 @@
 import type { Injector } from '@angular/core';
 import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { brnMs } from '../helpers/brn-units';
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import type { BrnTimeOutcome } from './brn-time';
 import { type BrnTimeCommand, type BrnTimeEnded, BrnTimeExecutor } from './brn-time-executor';
 

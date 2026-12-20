@@ -10,23 +10,39 @@ import {
 	inject,
 	input,
 	output,
-	signal,
 } from '@angular/core';
-import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnhighlightCause, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
-import {
-	type BrnMenuItemFocusability,
-	type BrnMenuItemRef,
-	BrnMenuState,
-	type BrnSubmenuControl,
-} from './brn-menu-state';
+import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
 import { brnMenuMergeTokens } from './model/brn-menu-tokens';
 
-export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
+export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuStore>('BrnMenuItemList');
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
+
+export interface BrnMenuItemKind {
+	readonly role: BrnMenuItemRole;
+	readonly closesByDefault: boolean;
+	readonly submenu: BrnMenuStore | null;
+	groupDisabled(): boolean;
+	rested(): void;
+	unhighlighted(cause: BrnUnhighlightCause): void;
+	abandoned(): void;
+}
+
+export const BRN_MENU_ITEM_KIND = new InjectionToken<BrnMenuItemKind>('BrnMenuItemKind');
+
+export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
+	role: 'menuitem',
+	closesByDefault: true,
+	submenu: null,
+	groupDisabled: () => false,
+	rested: () => undefined,
+	unhighlighted: () => undefined,
+	abandoned: () => undefined,
+};
 
 export type BrnMenuChangeReason = 'item-press';
 
@@ -57,16 +73,16 @@ function staticAttribute(name: string): string | null {
 	selector: '[brnMenuItem]',
 	exportAs: 'brnMenuItem',
 	host: {
-		'[attr.role]': 'role()',
-		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'[attr.role]': 'role',
+		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'[attr.disabled]': '_focusability() === "native-disabled" ? "" : null',
 		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
 		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
-		'(focus)': 'onFocus()',
-		'(blur)': 'onBlur()',
+		'(focusin)': 'onFocusIn()',
+		'(focusout)': 'onFocusOut($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
@@ -90,13 +106,12 @@ export class BrnMenuItem implements OnDestroy {
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = this.element instanceof HTMLButtonElement;
-	public readonly menu = inject(BRN_MENU_ITEM_LIST, { optional: true, self: true }) ?? inject(BrnMenuState);
-	public readonly role = signal<BrnMenuItemRole>('menuitem');
-	public readonly groupDisabled = signal<() => boolean>(() => false);
-	public closesByDefault = true;
-	public submenu: BrnSubmenuControl | null = null;
+	public readonly menu = inject(BRN_MENU_ITEM_LIST, { optional: true, self: true }) ?? inject(BrnMenuStore);
+	private readonly _popover = this.menu.popover;
+	private readonly _kind = inject(BRN_MENU_ITEM_KIND, { optional: true, self: true }) ?? BRN_MENU_PLAIN_ITEM;
+	public readonly role = this._kind.role;
 
-	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()() || this.menu.disabled());
+	public readonly isDisabled = computed(() => this.disabled() || this._kind.groupDisabled() || this.menu.disabled());
 	protected readonly _focusability = computed<BrnMenuItemFocusability>(() => {
 		if (!this.isDisabled()) return 'enabled';
 		return this._native && !this.focusableWhenDisabled() ? 'native-disabled' : 'aria-disabled';
@@ -105,9 +120,19 @@ export class BrnMenuItem implements OnDestroy {
 		element: this.element,
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? spokenText(this.element),
-		submenu: () => this.submenu,
+		submenu: () => this._kind.submenu,
+		unhighlighted: (cause) => {
+			this._kind.unhighlighted(cause);
+		},
+		rested: () => {
+			this._kind.rested();
+		},
+		abandoned: () => {
+			this._kind.abandoned();
+		},
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
+	protected readonly _tabbable = computed(() => this.highlighted() || this._submenuOpen());
 	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
 	protected readonly _describedBy = computed(() =>
 		brnMenuMergeTokens(
@@ -121,9 +146,9 @@ export class BrnMenuItem implements OnDestroy {
 			this._shortcuts().flatMap((shortcut) => shortcut.keys() ?? []),
 		),
 	);
-	private readonly _unregister = this.menu.register(this.ref);
 
 	constructor() {
+		this.menu.send({ type: 'item-registered', item: this.ref });
 		this.element.addEventListener(
 			'click',
 			(event) => {
@@ -134,15 +159,17 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this._unregister();
+		this.menu.send({ type: 'item-unregistered', item: this.ref });
 	}
 
-	protected onFocus(): void {
-		this.menu.setHighlighted(this.ref);
+	protected onFocusIn(): void {
+		this.menu.send({ type: 'item-focused', item: this.ref });
 	}
 
-	protected onBlur(): void {
-		this.menu.clearHighlighted(this.ref);
+	protected onFocusOut(event: FocusEvent): void {
+		const to = event.relatedTarget;
+		if (to instanceof Node && this.element.contains(to)) return;
+		this.menu.send({ type: 'item-blurred', item: this.ref });
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -156,12 +183,12 @@ export class BrnMenuItem implements OnDestroy {
 			},
 		});
 		if (decision.signal.aborted) return;
-		if (this.closeOnClick() ?? this.closesByDefault) this.menu.pressItem(event);
+		if (this.closeOnClick() ?? this._kind.closesByDefault) this._popover.send({ type: 'item-press' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.target !== this.element || (event.key !== 'Enter' && event.key !== ' ')) return;
-		if (event.key === ' ' && this.menu.isTyping()) return;
+		if (event.key === ' ' && this.menu.isTyping(event.timeStamp)) return;
 		event.preventDefault();
 		this.element.click();
 	}
@@ -173,7 +200,12 @@ export class BrnMenuItem implements OnDestroy {
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
 		if (!brnPointerMoved(event)) return;
-		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
+		const moved = this.menu.send({
+			type: 'pointer-moved',
+			point: { x: event.clientX, y: event.clientY },
+			item: this.ref,
+		});
+		if (moved.pointer === 'blocked') return;
 		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
 		this.element.focus({ preventScroll: true });
 	}
@@ -193,8 +225,16 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'touch' || !this.highlighted()) return;
-		if (this.submenu?.state.popover.isOpen() || this.menu.itemAt(event.relatedTarget) !== null) return;
-		this.menu.focusContent();
+		if (event.pointerType === 'touch') return;
+		this.menu.send({
+			type: 'pointer-left-item',
+			item: this.ref,
+			toItem: this.menu.itemAt(event.relatedTarget) !== null,
+			submenuOpen: this._submenuOpen(),
+		});
+	}
+
+	private _submenuOpen(): boolean {
+		return this._kind.submenu?.popover.isOpen() ?? false;
 	}
 }

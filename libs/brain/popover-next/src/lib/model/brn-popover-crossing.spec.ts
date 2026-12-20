@@ -28,10 +28,13 @@ const context: BrnPopoverContext = {
 	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	ignoresAdded: false,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
 	popupPress: 'pins',
 	triggerRenamed: 'follow',
+	hasChildren: false,
+	bubbles: { escapeKey: false, itemPress: false, popupTab: false },
 };
 
 const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
@@ -48,7 +51,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	input,
 	action: 'activate',
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(0), from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 
@@ -135,7 +138,7 @@ describe('BrnPopover model, the pointer crossing from the trigger to the popup',
 	it('keeps tracking the pointer on a pinned popup when focus leaves the trigger, as only the pointer ends it', () => {
 		const blur: BrnPopoverEvent = {
 			type: 'hover-leave',
-			closeDelay: 0,
+			closeDelay: brnMs(0),
 			from: { kind: 'trigger', trigger: T1 },
 			via: 'focus',
 			to: { kind: 'elsewhere' },

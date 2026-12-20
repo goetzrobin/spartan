@@ -35,12 +35,10 @@ export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias
  */
 function updateImports(tree: Tree, importAlias: string) {
 	visitFiles(tree, '/', (path) => {
-		// if this is not a typescript file then skip
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		// skip HlmMenu itself
 		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
 			return;
 		}
@@ -118,12 +116,10 @@ function updateImports(tree: Tree, importAlias: string) {
 
 function replaceSelector(tree: Tree) {
 	visitFiles(tree, '.', (path) => {
-		// if this is not an html file or typescript file (inline templates) then skip
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		// skip HlmMenu itself
 		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
 			return;
 		}

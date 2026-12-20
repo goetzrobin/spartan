@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
@@ -35,10 +36,10 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'area-press', input: 'touch' },
 	{ type: 'item-press' },
 	{ type: 'press-released-outside' },
-	{ type: 'outside-press', pressed: { kind: 'none' } },
-	{ type: 'outside-press', pressed: { kind: 'control', element: document.createElement('button') } },
+	{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
+	{ type: 'outside-press', pressed: { kind: 'control', element: document.createElement('button') }, target: 'page' },
 	{ type: 'escape-key' },
-	{ type: 'close-press' },
+	{ type: 'close-press', reason: 'close-press' },
 	{ type: 'focus-out' },
 	{ type: 'focus-guard', guard: 'after-popup' },
 	{ type: 'focus-guard', guard: 'before-trigger' },
@@ -57,8 +58,8 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false },
 	{ type: 'hover-enter', trigger: T2, delay: 0, via: 'hover', warm: false },
 	{ type: 'hover-move', trigger: T1, delay: 300 },
-	{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' },
-	{ type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger: T1 }, via: 'hover' },
+	{ type: 'hover-leave', closeDelay: brnMs(0), from: { kind: 'popup' }, via: 'hover' },
+	{ type: 'hover-leave', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 }, via: 'hover' },
 	{ type: 'owner-gone', trigger: T1 },
 	{ type: 'popup-press' },
 	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T1 },

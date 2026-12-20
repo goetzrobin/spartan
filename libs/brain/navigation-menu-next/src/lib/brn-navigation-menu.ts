@@ -14,6 +14,7 @@ import {
 import {
 	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
+	BRN_POPOVER_ROOT_BOUNDARY,
 	BrnPopover,
 	type BrnTriggerId,
 	brnOptionalMilliseconds,
@@ -71,6 +72,7 @@ export type {
 		provideBrnPopoverInstantRule('none'),
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 		{ provide: BRN_POPOVER_ADAPTIVE_ORIGIN, useValue: true },
+		{ provide: BRN_POPOVER_ROOT_BOUNDARY, useValue: 'layoutViewport' },
 	],
 	hostDirectives: [
 		{
@@ -219,7 +221,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	public linkPressed(cause: Event): void {
-		this.popover.send({ type: 'close-press' }, cause);
+		this.popover.send({ type: 'close-press', reason: 'close-press' }, cause);
 		this.parent?.linkPressed(cause);
 	}
 

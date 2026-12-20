@@ -8,7 +8,6 @@ export const brainToggleGroup2Healthcheck: Healthcheck = {
 	async detect(tree, failure) {
 		const owned = ownedHelmCopies(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			// if the file is a .ts or .htlm file
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}

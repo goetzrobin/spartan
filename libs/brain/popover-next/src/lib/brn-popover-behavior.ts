@@ -2,9 +2,10 @@ import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import { brnOwnEvent } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
-import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
+import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
-import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
@@ -14,12 +15,11 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
-	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
-import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
+import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -29,11 +29,14 @@ export type BrnPopoverAnnouncement = Extract<
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	popupPress(): BrnPopupPress;
 	modalScrollLock(): BrnModalScrollLock;
 	opensByDefault(): boolean;
+	initialEntry(): BrnInitialEntry;
+	inheritedInstant(): BrnPopoverInstant | null;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
@@ -45,15 +48,28 @@ export interface BrnPopoverBehavior {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	hoverExit(command: BrnHoverExitCommand): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
+	bubbles(): BrnPopoverBubbles;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+
+export type BrnInitialEntry = 'still' | 'with-parent';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
 
 	public use(source: Partial<BrnPopoverBehavior>): void {
+		const earlier = this._source.announced;
+		const later = source.announced;
 		this._source = { ...this._source, ...source };
+		if (earlier === undefined || later === undefined) return;
+		this._source = {
+			...this._source,
+			announced: (announcement) => {
+				earlier(announcement);
+				later(announcement);
+			},
+		};
 	}
 
 	public closeOnEscape(): boolean {
@@ -62,6 +78,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public closeOnOutsidePress(): boolean {
 		return this._source.closeOnOutsidePress?.() ?? true;
+	}
+
+	public ignoresAdded(): boolean {
+		return this._source.ignoresAdded?.() ?? false;
 	}
 
 	public closeOnFocusOut(): boolean {
@@ -82,6 +102,14 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public opensByDefault(): boolean {
 		return this._source.opensByDefault?.() ?? true;
+	}
+
+	public initialEntry(): BrnInitialEntry {
+		return this._source.initialEntry?.() ?? 'still';
+	}
+
+	public inheritedInstant(): BrnPopoverInstant | null {
+		return this._source.inheritedInstant?.() ?? null;
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {
@@ -116,6 +144,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.role?.() ?? 'dialog';
 	}
 
+	public bubbles(): BrnPopoverBubbles {
+		return this._source.bubbles?.() ?? BRN_NO_BUBBLES;
+	}
+
 	public positionerInstant(): BrnPopoverPositionerInstant {
 		return this._source.positionerInstant?.() ?? { kind: 'engine' };
 	}
@@ -132,6 +164,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		BrnPopoverContext,
 		| 'closeOnEscape'
 		| 'closeOnOutsidePress'
+		| 'ignoresAdded'
 		| 'closeOnFocusOut'
 		| 'programPinReleasedBy'
 		| 'popupPress'
@@ -139,6 +172,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
 		| 'announces'
+		| 'bubbles'
 	> {
 		return {
 			ownerRemoved: this.ownerRemoved(),
@@ -147,9 +181,11 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
+			ignoresAdded: this.ignoresAdded(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			programPinReleasedBy: this.programPinReleasedBy(),
 			popupPress: this.popupPress(),
+			bubbles: this.bubbles(),
 		};
 	}
 }

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenubarImports } from '../index';
-import { focused, get, settle } from './brn-menubar-testing';
+import { focused, get, settle } from './brn-menubar-testing.test';
 
 @Component({
 	imports: [BrnMenubarImports],
