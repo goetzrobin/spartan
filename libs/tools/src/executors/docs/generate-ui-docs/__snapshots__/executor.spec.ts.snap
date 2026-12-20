@@ -19174,6 +19174,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "initialNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "shortcutsWithoutChoices",
+            "required": false,
+            "type": "boolean | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -19463,6 +19473,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "noValidate",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "initialNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "shortcutsWithoutChoices",
+            "required": false,
+            "type": "boolean | undefined",
           },
         ],
         "models": [],
