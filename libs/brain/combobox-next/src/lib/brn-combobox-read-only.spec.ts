@@ -169,7 +169,7 @@ describe('BrnCombobox readOnly, ported from ComboboxRoot.test.tsx and ComboboxTr
 		expect(input().value).toBe('');
 	});
 
-	it('should handle readOnly state with chips [cbx-370]', async () => {
+	it('should handle readOnly state with chips', async () => {
 		const created = TestBed.createComponent(ReadOnlyChipsHost);
 		fixture = created;
 		await settle(created);

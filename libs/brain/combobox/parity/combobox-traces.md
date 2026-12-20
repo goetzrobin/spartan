@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/combobox`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
+- Base UI `packages/react/src/combobox`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
 - ng-primitives `packages/ng-primitives/combobox`, commit 9c4c57d. Ids `ngcbx-<n>`.
 - Our own Angular cases: ids `cbng-<n>`.
 - 1.x tests of the combobox, commit 1018df53. Ids `old-cbx-<n>`, in the last part.
@@ -45,6 +45,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-1` **throws a descriptive error when rendered outside <Combobox.Chip>** (browser; missing feature)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+   Test body changed upstream in v1.10.0 (error message).
 
 ### prop: disabled
 
@@ -87,21 +88,24 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: disabled
 
-1. `cbx-19` **should render aria-disabled attribute when disabled** (browser; covered)
+1. `cbx-846` **has data-readonly only while the combobox is readOnly** (browser; gap)
+2. `cbx-19` **should render aria-disabled attribute when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "should render aria-disabled attribute when disabled [cbx-19]".
-2. `cbx-20` **should prevent keyboard navigation when disabled** (browser; covered)
+3. `cbx-20` **should prevent keyboard navigation when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent keyboard navigation when disabled [cbx-20]".
-3. `cbx-21` **should prevent deletion when disabled** (browser; covered)
+4. `cbx-21` **should prevent deletion when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent deletion when disabled [cbx-21]".
-4. `cbx-22` **should prevent mouse interactions when disabled** (browser; missing feature)
+5. `cbx-22` **should prevent mouse interactions when disabled** (browser; missing feature)
    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
-5. `cbx-23` **should prevent focus when disabled** (browser; missing feature)
+6. `cbx-23` **should prevent focus when disabled** (browser; missing feature)
    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+7. `cbx-847` **does not set aria-readonly on the chip when readOnly** (browser; gap)
+   Successor of cbx-24 in v1.10.0.
 
 ### prop: readOnly
 
-1. `cbx-24` **should render aria-readonly attribute when readOnly** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "should render aria-readonly attribute when readOnly [cbx-24]".
+1. `cbx-24` **should render aria-readonly attribute when readOnly** (browser)
+   Removed upstream in v1.10.0: Base UI now leaves `aria-readonly` off the chip; its successor is cbx-847.
 2. `cbx-25` **should prevent deletion when readOnly** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent deletion when readOnly [cbx-25]".
 3. `cbx-26` **should prevent navigation when readOnly and also prevent deletion** (browser; covered)
@@ -261,17 +265,19 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No input group part: the popover is anchored with `brnComboboxAnchor`.
 2. `cbx-85` **focuses the input and opens when clicking input-group padding around chips** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
-3. `cbx-86` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
+3. `cbx-848` **focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor** (browser; missing feature)
+   No input group part.
+4. `cbx-86` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
    Not applicable: a React portal inside the content.
-4. `cbx-87` **does not handle chip presses a second time when chips are nested inside the input group** (browser; missing feature)
+5. `cbx-87` **does not handle chip presses a second time when chips are nested inside the input group** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
-5. `cbx-88` **focuses the input without opening when openOnInputClick is false** (browser; missing feature)
+6. `cbx-88` **focuses the input without opening when openOnInputClick is false** (browser; missing feature)
    No `openOnInputClick` option: a press on the input always opens the list.
-6. `cbx-89` **does not focus or open when disabled by Field.Root** (browser; missing feature)
+7. `cbx-89` **does not focus or open when disabled by Field.Root** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
-7. `cbx-90` **focuses the input and opens when readOnly** (browser; missing feature)
+8. `cbx-90` **focuses the input and opens when readOnly** (browser; missing feature)
    No `readOnly` input.
-8. `cbx-91` **has role prop** (browser; missing feature)
+9. `cbx-91` **has role prop** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
 
 ## ComboboxInput.android.test.tsx
@@ -410,6 +416,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Ours keeps the indicator in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
 4. `cbx-143` **preserves the kept-mounted element across selection changes** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-item-indicator.spec.ts`: "preserves the kept-mounted element across selection changes [cbx-143]".
+   Assertion changed upstream in v1.10.0 (also checks that the kept-mounted indicator is never `hidden`); the test already asserts it.
 
 ## ComboboxItem.test.tsx
 
@@ -799,14 +806,16 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 11. `cbx-303` **does not dismiss when pressing content inside a nested popover** (browser; gap)
 12. `cbx-304` **wraps modal focus from popup controls back to the input** (browser; missing feature)
     No modal combobox.
-13. `cbx-305` **does not cause infinite re-renders when items becomes undefined** (react-only: React re-render counts)
-14. `cbx-306` **hides the trigger when popup is open with input outside the popup** (browser; gap)
+13. `cbx-849` **closes a modal popup when Tab moves focus on from the input outside it** (browser; missing feature)
+    No `modal` input: the combobox popup is never modal.
+14. `cbx-305` **does not cause infinite re-renders when items becomes undefined** (react-only: React re-render counts)
+15. `cbx-306` **hides the trigger when popup is open with input outside the popup** (browser; gap)
     Blocked (engine): the non-modal combobox popup makes nothing outside it inert; Base UI does.
-15. `cbx-307` **does not render the start dismiss button while closed** (browser; missing feature)
+16. `cbx-307` **does not render the start dismiss button while closed** (browser; missing feature)
     No hidden dismiss buttons for screen readers around the input and the content.
-16. `cbx-308` **renders internal dismiss buttons before the input and after the popup** (browser; missing feature)
+17. `cbx-308` **renders internal dismiss buttons before the input and after the popup** (browser; missing feature)
     No hidden dismiss buttons for screen readers around the input and the content.
-17. `cbx-309` **renders an internal dismiss button for the input-outside-popup pattern** (browser; missing feature)
+18. `cbx-309` **renders an internal dismiss button for the input-outside-popup pattern** (browser; missing feature)
     No hidden dismiss buttons for screen readers around the input and the content.
 
 ### selection behavior › single
@@ -934,9 +943,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 24. `cbx-368` **does not submit multiple values when disabled** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "does not submit multiple values when disabled [cbx-368]".
 25. `cbx-369` **should handle disabled state with chips** (browser; gap)
-26. `cbx-370` **should handle readOnly state with chips** (browser; covered)
-    `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "should handle readOnly state with chips [cbx-370]".
-    The test dispatches the click: Playwright refuses to click an `aria-disabled` button.
+26. `cbx-370` **should handle readOnly state with chips** (browser)
+    Assertion changed upstream in v1.10.0: the chip no longer gets `aria-readonly`, the input does.
 
 ### keyboard interaction
 
@@ -957,6 +965,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No inline list: the list always sits in the popover content.
 8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
 9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
+10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; gap)
 
 ### aria attributes
 
@@ -986,27 +995,29 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-14. `cbx-393` **should handle browser autofill with object values** (browser; missing feature)
+14. `cbx-851` **shows all options on open when the selected label has $name** (browser; gap)
+15. `cbx-852` **shows all options on reopen after selecting an object item whose label has surrounding spaces** (browser; gap)
+16. `cbx-393` **should handle browser autofill with object values** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-15. `cbx-394` **should handle browser autofill with object values when autofill uses the label** (browser; missing feature)
+17. `cbx-394` **should handle browser autofill with object values when autofill uses the label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-16. `cbx-395` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; missing feature)
+18. `cbx-395` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-17. `cbx-396` **matches browser autofill by serialized value before an earlier rendered label** (browser; missing feature)
+19. `cbx-396` **matches browser autofill by serialized value before an earlier rendered label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-18. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; missing feature)
+20. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-19. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
+21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-20. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
+22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-21. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
+23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-22. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
+24. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-23. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; missing feature)
+25. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-24. `cbx-403` **should pass autoComplete to the hidden input** (browser; covered)
+26. `cbx-403` **should pass autoComplete to the hidden input** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should pass autoComplete to the hidden input [cbx-403]".
 
 ### scroll locking › touch scroll lock
@@ -1035,6 +1046,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 3. `cbx-412` **should prevent keyboard interactions when disabled** (browser; gap)
 4. `cbx-413` **should set disabled attribute on hidden input** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should set disabled attribute on hidden input [cbx-413]".
+5. `cbx-853` **enables the input and trigger before a parent $name runs** (react-only: the order of React effects in a parent)
 
 ### prop: required
 
@@ -1135,8 +1147,10 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
 10. `cbx-455` **shows every item when selection reopens the popup** (browser; gap)
     Ours has no close animation of its own; the CDK overlay detaches at once.
+11. `cbx-854` **highlights the first item when ArrowDown reopens the popup** (browser; gap)
+12. `cbx-855` **selects the first enabled item after Enter closes and ArrowDown reopens the popup** (browser; gap)
 
-11. `cbx-456` **does not render aria-orientation on the listbox role** (browser; gap)
+13. `cbx-456` **does not render aria-orientation on the listbox role** (browser; gap)
 
 ### prop: grid
 
@@ -1207,6 +1221,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
 2. `cbx-492` **resets filtered results after selecting when using a custom search stringifier** (browser; gap)
    Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
+3. `cbx-856` **$name** (browser; gap)
+4. `cbx-857` **highlights a newly registered $name option for a controlled selection** (browser; gap)
 
 ### prop: filteredItems
 
@@ -1216,11 +1232,13 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
 3. `cbx-495` **highlights the externally filtered item order when filtering reorders items** (browser; missing feature)
    No `filteredItems` input: our items filter themselves with `filter`.
-4. `cbx-496` **opens a reordered external list at the selected value in rendered-list coordinates** (browser; missing feature)
+4. `cbx-858` **keeps the navigated item for an equivalent $name selection** (browser; missing feature)
+   No `filteredItems` input (collection API, owner decision pending).
+5. `cbx-496` **opens a reordered external list at the selected value in rendered-list coordinates** (browser; missing feature)
    No `filteredItems` input: our items filter themselves with `filter`.
-5. `cbx-497` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
+6. `cbx-497` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
    No `filteredItems` input: our items filter themselves with `filter`.
-6. `cbx-498` **does not re-render the list while typing when the external result is unchanged** (react-only: React re-render counts)
+7. `cbx-498` **does not re-render the list while typing when the external result is unchanged** (react-only: React re-render counts)
 
 ### prop: openOnInputClick
 
@@ -1475,6 +1493,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Ours marks the control touched when focus leaves the combobox and its content.
 2. `cbx-607` **validates when the popup is blurred** (browser; gap)
    Ours marks the control touched when focus leaves the combobox and its content.
+   Assertion changed upstream in v1.10.0.
 3. `cbx-608` **[data-invalid]** (browser)
    1.x only, no test of the rewrite yet: brain input: "sets only data-invalid while the error state matcher does not report the error". The brain test drives the part against a stubbed combobox.
 4. `cbx-609` **[data-valid]** (browser; missing feature)
@@ -1500,11 +1519,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ### prop: isItemEqualToValue
 
 1. `cbx-620` **matches object values using the provided comparator** (browser; gap)
-2. `cbx-621` **properly deselects object values using the provided comparator** (browser; gap)
-3. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; gap)
-4. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
-5. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
-6. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
+2. `cbx-859` **selects the highlighted item after a refresh when $name** (browser; gap)
+3. `cbx-621` **properly deselects object values using the provided comparator** (browser; gap)
+4. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; gap)
+5. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
+6. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
+7. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
 
 ### prop: highlightItemOnHover
 
@@ -1808,11 +1828,6 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 ### IME dismissal
 
-1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
-   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
-2. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
-   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
-
 ### controlled mode
 
 1. `cbx-750` **opens the popup with the `open` prop** (browser; gap)
@@ -1833,6 +1848,7 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 1. `cbx-755` **is called with the new open state and the change details** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Assertion changed upstream in v1.10.0.
 2. `cbx-756` **keeps the popup closed when the open change is canceled** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 3. `cbx-757` **is not called when the `close` action is called while closed** (browser; missing feature)
@@ -1860,6 +1876,9 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 1. `cbx-767` **keeps the same node from the first commit through open and close** (react-only: React keeping the same DOM node between renders)
 2. `cbx-768` **keeps the same node when the `id` prop changes** (react-only: React keeping the same DOM node between renders)
+3. `cbx-860` **opens on a tap on the trigger** (browser; gap)
+4. `cbx-861` **closes on another tap on the trigger** (browser; gap)
+5. `cbx-862` **covers the page with a backdrop when a tap opens it** (browser; gap)
 
 ### ARIA attributes
 
@@ -2010,6 +2029,7 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 4. `cbx-838` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
    The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
 5. `cbx-839` **places the popup on the default side when it fits** (browser; gap)
+6. `cbx-863` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
 
 ### prop: collisionAvoidance
 
@@ -2030,6 +2050,112 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 # ng-primitives combobox tests
 
 ng-primitives' combobox can work without an input, can hold a list part beside other content in its dropdown, and supports virtual scrolling; ours has none of these.
+
+## Shared suite: popupDismissConformanceTests
+
+Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen`; only the tests those options run are listed.
+
+### Escape key
+
+1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; gap)
+2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; gap)
+3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+
+### IME composition
+
+1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
+   Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
+2. `cbx-868` **dismisses on an Escape after the composition ends** (browser; gap)
+3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
+   Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
+4. `cbx-869` **$name** (browser; gap)
+
+### outside press
+
+1. `cbx-870` **closes on an outside click** (browser; gap)
+2. `cbx-871` **stays open on a click inside the popup** (browser; gap)
+3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; gap)
+4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; gap)
+5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+6. `cbx-875` **registers its document touch listeners as passive** (browser; gap)
+7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; gap)
+8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; gap)
+9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)
+11. `cbx-880` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
+12. `cbx-881` **stays open when a press starts inside and is released outside** (browser; gap)
+13. `cbx-882` **stays open when a press starts outside and is released inside** (browser; gap)
+14. `cbx-883` **ignores only the first outside click after a press is dragged out** (browser; gap)
+15. `cbx-884` **closes on an outside click after a right-click inside the popup** (browser; gap)
+16. `cbx-885` **stays open on the rest of the press that opened it** (browser; gap)
+17. `cbx-886` **closes on $name outside click without a press** (browser; gap)
+18. `cbx-887` **closes on an outside click whose press had only a pointerdown** (browser; gap)
+19. `cbx-888` **ignores only an outside click right after the press is $name outside** (browser; gap)
+20. `cbx-889` **closes on the next outside click when no click follows the release** (browser; gap)
+21. `cbx-890` **stays open on an outside click after $name while open** (browser; gap)
+22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+
+## Shared suite: popupFocusConformanceTests
+
+Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: false`, `alwaysMounted` and `focusTrap: false`; only the tests those options run are listed.
+
+### input inside the popup
+
+1. `cbx-893` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
+
+### input inside the popup › prop: finalFocus
+
+1. `cbx-894` **uses the latest finalFocus target without moving focus while open** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+2. `cbx-895` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+3. `cbx-896` **focuses the trigger by default** (browser; gap)
+4. `cbx-897` **focuses the element of a ref** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+5. `cbx-898` **focuses the right element when a function returns $name** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+6. `cbx-899` **focuses the first tabbable element inside a target that is not focusable** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+7. `cbx-900` **does not move focus when a function returns $name** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+8. `cbx-901` **calls a function while the refs inside the popup are still set** (browser; missing feature)
+   No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+9. `cbx-902` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+10. `cbx-903` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+11. `cbx-904` **does not move focus when `false`** (browser; missing feature)
+    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+12. `cbx-905` **passes the close type of a click without a pointer type and $name** (browser; missing feature)
+    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+13. `cbx-906` **passes the close type to a function** (browser; missing feature)
+    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
+
+### input inside the popup › Tab order
+
+1. `cbx-907` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
+2. `cbx-908` **keeps the popup content exposed to assistive technology while open** (browser; gap)
+3. `cbx-909` **moves focus from the trigger into the popup on Tab** (browser; gap)
+4. `cbx-910` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
+5. `cbx-911` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+
+## Shared suite: portalConformanceTests
+
+Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that run are listed.
+
+### prop: container
+
+1. `cbx-912` **renders the popup inside an element** (browser; gap)
+2. `cbx-913` **renders the popup inside the element of a ref** (browser; gap)
+3. `cbx-914` **renders the popup inside a container that is set after the first render** (browser; gap)
+4. `cbx-915` **moves the popup when the container changes** (browser; gap)
+5. `cbx-916` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (react-only: React refs attached in one commit)
+
+### event propagation
+
+1. `cbx-917` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+2. `cbx-918` **dispatches a bubbling event from the popup to React ancestors once** (react-only: React synthetic event bubbling through a portal)
+3. `cbx-919` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
 
 ## combobox-list.test.ts
 

@@ -133,7 +133,7 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		expect(get('chip-apple').getAttribute('aria-disabled')).toBe('true');
 	});
 
-	it('should render aria-readonly attribute when readOnly [cbx-24]', async () => {
+	it('should render aria-readonly attribute when readOnly', async () => {
 		await mount(['apple'], { readOnly: true });
 		expect(get('chip-apple').getAttribute('aria-readonly')).toBe('true');
 	});
