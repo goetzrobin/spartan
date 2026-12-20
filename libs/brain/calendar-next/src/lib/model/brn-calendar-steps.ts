@@ -96,12 +96,41 @@ function announced<D, Cause>(
 	}
 }
 
+function entering<D, Cause>(
+	state: BrnCalendarState<D>,
+	event: BrnCalendarEvent<D, Cause>,
+	context: BrnCalendarContext<D>,
+): BrnCalendarState<D> {
+	switch (event.type) {
+		case 'month-input': {
+			return state;
+		}
+		case 'day-focused':
+		case 'days-blurred':
+		case 'day-focus-missed':
+		case 'key-pressed':
+		case 'day-pressed':
+		case 'previous-month-pressed':
+		case 'next-month-pressed':
+		case 'month-picked':
+		case 'year-picked':
+		case 'view-opened':
+		case 'view-closed':
+		case 'month-cell-pressed':
+		case 'year-cell-pressed':
+		case 'cell-focused':
+		case 'cell-key-pressed': {
+			return brnCalendarAdopted(state, context);
+		}
+	}
+}
+
 export function nextBrnCalendarState<D, Cause>(
 	state: BrnCalendarState<D>,
 	event: BrnCalendarEvent<D, Cause>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
-	const step = stepped(brnCalendarAdopted(state, context), event, context);
+	const step = stepped(entering(state, event, context), event, context);
 	switch (step.result) {
 		case 'ignored': {
 			return { state, commands: step.commands, result: step.result };

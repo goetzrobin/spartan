@@ -20,11 +20,11 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'month-input':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',
 	'month-input/elsewhere':
-		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
+		'arriving 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
 	'month-input/to-the-selected-day':
-		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-20","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-20"}]',
+		'arriving 2026-08-20 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-20","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'month-input/before-min':
-		'active 2026-04-20 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-20","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-20"}]',
+		'arriving 2026-04-20 in 2026-04-01 | accepted | [{"type":"focus-day","date":"2026-04-20","month":"2026-04-01"},{"type":"emit-focused-change","date":"2026-04-20"}]',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/from-the-day-focus-leaves':
@@ -185,7 +185,7 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'year-picked/rejected': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'year-picked/navigation-disabled': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'month-input/to-the-asked-month':
-		'active 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"}]',
+		'arriving 2026-06-15 in 2026-06-01 | accepted | [{"type":"focus-day","date":"2026-06-15","month":"2026-06-01"},{"type":"emit-focused-change","date":"2026-06-15"}]',
 	'key-pressed/month-held-leaving':
 		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'key-pressed/month-held-leaving-back':
@@ -220,7 +220,7 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'day-pressed/month-held-navigation-disabled-outside':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"single","value":"2026-06-02","required":false},"reason":"day-press","cause":"click"}]',
 	'month-input/navigation-disabled':
-		'active 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
+		'arriving 2026-08-15 in 2026-08-01 | accepted | [{"type":"focus-day","date":"2026-08-15","month":"2026-08-01"},{"type":"emit-focused-change","date":"2026-08-15"}]',
 	'day-focused/min-raised-past-the-held-month':
 		'active 2026-08-20 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'days-blurred/min-raised-past-the-held-month': 'resting 2026-08-01 in 2026-08-01 | accepted | []',

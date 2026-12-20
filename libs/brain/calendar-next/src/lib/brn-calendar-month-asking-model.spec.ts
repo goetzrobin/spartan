@@ -32,13 +32,13 @@ describe('what the calendar model announces for a request under a held month', (
 	it('announces the day it lands on when the parent drops the request by writing another month', () => {
 		const asked = nextBrnCalendarState<Date, string>(active, key, may);
 		const dropped = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, august);
-		expect(calendarRowOf(dropped.state)).toBe('active 2026-08-31 in 2026-08-01');
+		expect(calendarRowOf(dropped.state)).toBe('arriving 2026-08-31 in 2026-08-01');
 		expect(calendarTold(dropped.commands)).toEqual(['focus 2026-08-31', 'focused 2026-08-31']);
 	});
 
 	it('announces the day a month the parent writes moves the focus to, with no request pending', () => {
 		const moved = nextBrnCalendarState<Date, string>(active, { type: 'month-input' }, august);
-		expect(calendarRowOf(moved.state)).toBe('active 2026-08-31 in 2026-08-01');
+		expect(calendarRowOf(moved.state)).toBe('arriving 2026-08-31 in 2026-08-01');
 		expect(calendarTold(moved.commands)).toEqual(['focus 2026-08-31', 'focused 2026-08-31']);
 	});
 
