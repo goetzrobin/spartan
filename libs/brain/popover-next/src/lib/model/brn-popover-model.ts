@@ -3,7 +3,7 @@ import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from 
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
-import type { BrnCloseExit, BrnPopoverPlacedBy, BrnScrollLock } from './brn-popover-option-model';
+import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
 declare const brand: unique symbol;
@@ -42,8 +42,6 @@ export type BrnInstantRule = 'press-popup' | 'menubar-popup' | 'hover-popup' | '
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent';
 
-export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
-
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
@@ -72,14 +70,20 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
+export type BrnBehaviorPlacement = 'never' | 'always' | 'unless-opened-by-touch';
+
+export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
+
+export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
+
 export type {
-	BrnBehaviorPlacement,
 	BrnCloseExit,
-	BrnModalScrollLock,
+	BrnOwnerRemoved,
 	BrnPopoverPlacedBy,
+	BrnProgramPinRelease,
 	BrnScrollBehavior,
-	BrnScrollLock,
 	BrnScrollLockTiming,
+	BrnTriggerFocused,
 } from './brn-popover-option-model';
 
 export interface BrnPopoverModality {
@@ -122,10 +126,6 @@ export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | {
 export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
-
-export type BrnTriggerFocused = 'ignored' | 'closes';
-
-export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
