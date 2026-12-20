@@ -17,7 +17,7 @@ import {
 	brnSelectValues,
 } from '@spartan-ng/brain/select-next';
 import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
-import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions } from './brn-combobox-options';
+import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions, brnComboboxEqualityOf } from './brn-combobox-options';
 import {
 	type BrnComboboxItemRef,
 	type BrnComboboxProgramCommand,
@@ -136,7 +136,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	public context(): BrnComboboxContext<Item, unknown> {
 		const options: BrnComboboxOptions = this._options;
-		const equal = options.isItemEqualToValue() as ((item: unknown, value: unknown) => boolean) | undefined;
+		const equal = brnComboboxEqualityOf(options.isItemEqualToValue());
 		const matching = options.matching();
 		return {
 			disabled: this.control.disabled(),
@@ -152,9 +152,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			normalizeQuery: (text) => text.trim(),
 			textEquals: brnComboboxTextEquals,
 			match: (entries, query) => brnComboboxMatch(entries, query, matching),
-			isItemEqualToValue: equal ?? Object.is,
+			isItemEqualToValue: equal,
 			itemToStringLabel: (value) =>
-				brnComboboxCollectionLabel(options.items(), value, equal ?? Object.is, () =>
+				brnComboboxCollectionLabel(options.items(), value, equal, () =>
 					brnSelectStringLabel(value, options.itemToStringLabel()),
 				),
 			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),

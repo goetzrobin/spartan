@@ -16,7 +16,7 @@ import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnComboboxGroup } from './brn-combobox-group';
-import { BRN_COMBOBOX_OPTIONS } from './brn-combobox-options';
+import { BRN_COMBOBOX_OPTIONS, brnComboboxEqualityOf } from './brn-combobox-options';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
@@ -89,7 +89,7 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	}
 
 	public label(): string {
-		const equal = this._options.isItemEqualToValue() ?? Object.is;
+		const equal = brnComboboxEqualityOf(this._options.isItemEqualToValue());
 		return brnComboboxCollectionLabel(this._options.items(), this.itemValue(), equal, () => this._ownLabel());
 	}
 

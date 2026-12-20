@@ -30,7 +30,11 @@ import {
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
-import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
+import {
+	type BrnComboboxInputValueChangeDetails,
+	type BrnComboboxOptions,
+	brnComboboxEqualityOf,
+} from './brn-combobox-options';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
 import { BrnComboboxTrigger } from './brn-combobox-trigger';
 import {
@@ -119,7 +123,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 				combobox.filter(),
 				combobox.itemToStringLabel(),
 				brnComboboxItemsOf(combobox.items()),
-				combobox.isItemEqualToValue() ?? Object.is,
+				brnComboboxEqualityOf(combobox.isItemEqualToValue()),
 			),
 		isItemEqualToValue: combobox.isItemEqualToValue,
 		itemToStringLabel: combobox.itemToStringLabel,
