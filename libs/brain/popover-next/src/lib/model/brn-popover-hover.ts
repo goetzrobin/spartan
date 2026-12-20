@@ -17,6 +17,7 @@ import type {
 } from './brn-popover-model';
 import { brnHandsOverOnHover } from './brn-popover-owner';
 import { brnPatienceElapsed, BRN_PATIENT_TIMER as patientTimer } from './brn-popover-patience';
+import { brnBackToPin } from './brn-popover-sibling';
 import {
 	type PinnedMode,
 	brnAsked,
@@ -92,12 +93,11 @@ function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPo
 
 function comeBackWhileLeaving(state: OpenState, returnsTo: BrnLeavingReturn): BrnPopoverStep {
 	switch (returnsTo) {
-		case 'pinned-by-program': {
-			return step(
-				{ ...state, mode: pinned('program') },
-				cancelClose,
-				...pinCommands(state.modality, state.owner, null),
-			);
+		case 'pinned-by-program':
+		case 'pinned-by-trigger-press':
+		case 'pinned-by-early-click':
+		case 'pinned-by-popup-press': {
+			return brnBackToPin(state, returnsTo);
 		}
 		case 'following': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);

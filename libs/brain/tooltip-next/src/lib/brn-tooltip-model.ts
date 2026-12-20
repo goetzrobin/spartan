@@ -52,6 +52,7 @@ function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | nul
 		case 'imperative-action':
 		case 'disabled':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
 		case 'list-navigation': {

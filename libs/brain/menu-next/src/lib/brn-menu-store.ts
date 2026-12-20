@@ -12,6 +12,7 @@ import {
 import {
 	type BrnTextDirection,
 	BrnTimeExecutor,
+	type BrnUnhighlightCause,
 	brnMs,
 	brnProgram,
 	brnPx,
@@ -54,7 +55,7 @@ export interface BrnMenuItemRef {
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnMenuStore | null;
-	unhighlighted(): void;
+	unhighlighted(cause: BrnUnhighlightCause): void;
 	rested(): void;
 	abandoned(): void;
 }
