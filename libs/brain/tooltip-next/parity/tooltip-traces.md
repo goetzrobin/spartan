@@ -349,7 +349,7 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
 14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:509, React Activity mode hidden keeps state and tears down effects. Angular has no Activity, and destroying a view drops its state)
     New upstream in v1.10.0. React `<Activity>`. Closed as react-only, by the owner's decision.
-15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; gap)
+15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; covered)
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 
 ## TooltipTrigger.test.tsx
@@ -653,9 +653,9 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 
 ### container resolution
 
-1. `tt-244` **mounts inside an ancestor ref before the next paint** (browser; gap)
+1. `tt-244` **mounts inside an ancestor ref before the next paint** (browser; covered)
    New for the tooltip in v1.10.0.
-2. `tt-245` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
+2. `tt-245` **mounts the popup once in a connected container when later updates replace its ref** (browser; covered)
    New for the tooltip in v1.10.0.
 3. `tt-246` **$name a container that replaces a ref before it attaches** (browser; gap)
    New for the tooltip in v1.10.0.

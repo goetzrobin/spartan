@@ -64,7 +64,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 13. `dlg-13` **$outcome the dialog when clicking outside if disablePointerDismissal=$disablePointerDismissal** (browser; covered)
     brn-dialog-options.spec.ts: "with modal $modal and disablePointerDismissal $disabled a press outside leaves it open: $stays". Base UI's name, `disablePointerDismissal`, on `BrnDialog` and as a `BrnDialogService` option. A refused press is not reported through `openChangeDetails`.
-1. `dlg-211` **$outcome a non-modal dialog when Tab moves focus out of it if disablePointerDismissal=$disablePointerDismissal** (browser; gap)
+1. `dlg-211` **$outcome a non-modal dialog when Tab moves focus out of it if disablePointerDismissal=$disablePointerDismissal** (browser; covered)
    New upstream in v1.10.0.
 
 ### outside press event with backdrops
@@ -746,7 +746,7 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 4. `dlg-275` **moves the popup when the container changes** (browser; gap)
    New for the dialog in v1.10.0.
-5. `dlg-276` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+5. `dlg-276` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### event propagation
@@ -760,9 +760,9 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 
 ### container resolution
 
-1. `dlg-280` **mounts inside an ancestor ref before the next paint** (browser; gap)
+1. `dlg-280` **mounts inside an ancestor ref before the next paint** (browser; covered)
    New for the dialog in v1.10.0.
-2. `dlg-281` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
+2. `dlg-281` **mounts the popup once in a connected container when later updates replace its ref** (browser; covered)
    New for the dialog in v1.10.0.
 3. `dlg-282` **$name a container that replaces a ref before it attaches** (browser; gap)
    New for the dialog in v1.10.0.

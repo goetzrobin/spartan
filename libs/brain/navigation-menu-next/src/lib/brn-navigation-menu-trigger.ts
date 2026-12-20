@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnPointerType, brnPointerTypeOf, type BrnPressInput } from '@spartan-ng/brain/core';
+import { type BrnPointerType, type BrnPressInput, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import {
 	BrnPopoverIds,
 	type BrnTriggerId,
