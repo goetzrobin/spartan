@@ -144,4 +144,25 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 			expect(send(left.state, closeTimer).commands).toContainEqual({ type: 'stop-hover-exit-tracking' });
 		},
 	);
+
+	it.each([
+		{
+			name: 'a touch press on another trigger',
+			switched: { type: 'trigger-press', trigger: T2, input: 'touch', action: 'activate' } as const,
+		},
+		{ name: 'code opening it on another trigger', switched: { type: 'program-open', trigger: T2 } as const },
+	])('keeps the scroll lock source of a mouse pin through $name, and brings it back from a sibling', ({ switched }) => {
+		const covering: BrnPopoverContext = { ...plain, modal: true, modalScrollLock: 'cover-on-touch' };
+		const mouse: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+		const steps = [mouse, switched, hovered(200, T2), { ...enter, trigger: T2 }];
+		const last = steps.reduce<BrnPopoverStep>((step, event) => nextBrnPopoverState(step.state, event, covering), {
+			state: initialBrnPopoverState(false, covering),
+			commands: [],
+			request: null,
+		});
+		expect(last.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
+		expect(last.commands.filter((command) => command.type === 'lock-scroll')).toEqual([
+			{ type: 'lock-scroll', when: 'immediate' },
+		]);
+	});
 });

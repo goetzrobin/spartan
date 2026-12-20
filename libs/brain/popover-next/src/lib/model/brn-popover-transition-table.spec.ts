@@ -26684,6 +26684,34 @@ describe('a popover that tracks the pointer on its way out', () => {
 		);
 	});
 
+	const trackedLeaving = {
+		'leaving/pinned-by-trigger-press/tracked': after(free, press, cross, siblingDelayed),
+		'leaving/pinned-by-early-click/tracked': after(free, enter, hoverOpen, press, cross, siblingDelayed),
+		'leaving/pinned-by-popup-press/tracked': after(free, enter, hoverOpen, popupPress, cross, siblingDelayed),
+		'leaving/pinned-by-program/sibling-open/tracked': after(free, programOpen, cross, siblingDelayed),
+		'leaving/pinned-by-program/tracked': after(free, programOpen, cross, columns['hover-leave/focus-elsewhere'].event),
+	} as const satisfies Record<string, Start>;
+
+	it.each(Object.keys(trackedLeaving) as (keyof typeof trackedLeaving)[])(
+		'starts %s leaving a pin and still tracking',
+		(row) => {
+			const state = trackedLeaving[row].state;
+			expect(state).toMatchObject({ kind: 'open', mode: { phase: 'leaving', exit: 'tracked' } });
+			expect(tracksExit(state)).toBe(true);
+		},
+	);
+
+	describe.each(Object.keys(trackedLeaving) as (keyof typeof trackedLeaving)[])('from %s', (row) => {
+		it.each(Object.keys(columns) as Column[])(
+			'%s stops the tracking exactly when it leaves a tracking state [root-13]',
+			(column) => {
+				const step = stepFrom(trackedLeaving[row], column);
+				const stops = step.commands.filter((command) => command.type === 'stop-hover-exit-tracking');
+				expect(stops).toHaveLength(tracksExit(step.state) ? 0 : 1);
+			},
+		);
+	});
+
 	describe.each(aimedRows)('from %s', (row) => {
 		it.each(Object.keys(columns) as Column[])(
 			'%s cancels the 40 ms intent wait exactly when it leaves the triangle, or starts it again',
