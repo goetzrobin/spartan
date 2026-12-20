@@ -26,7 +26,7 @@ export class BrnQuestionnairePrevious {
 		transform: (value: unknown) => value !== undefined && value !== null && booleanAttribute(value),
 	});
 
-	public readonly visible = computed(() => this._views.position().total > 1 && !this._views.position().first);
+	public readonly visible = computed(() => this._views.visible().previous);
 	public readonly status = this._views.status;
 
 	protected _clicked(event: Event): void {

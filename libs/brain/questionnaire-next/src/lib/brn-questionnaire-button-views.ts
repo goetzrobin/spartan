@@ -1,16 +1,10 @@
 import { computed } from '@angular/core';
 import type { BrnQuestionnaireProgram } from './brn-questionnaire-program';
-import {
-	brnQuestionnaireActiveRequired,
-	brnQuestionnaireActiveStatus,
-	brnQuestionnairePosition,
-} from './model/brn-questionnaire-views';
+import { brnQuestionnaireActiveStatus, brnQuestionnaireButtons } from './model/brn-questionnaire-views';
 
 export function brnQuestionnaireButtonViews(program: BrnQuestionnaireProgram) {
-	const position = computed(() => brnQuestionnairePosition(program.data(), program.context()));
 	return {
-		position,
+		visible: computed(() => brnQuestionnaireButtons(program.data(), program.context())),
 		status: computed(() => brnQuestionnaireActiveStatus(program.data(), program.context())),
-		required: computed(() => brnQuestionnaireActiveRequired(program.data(), program.context())),
 	};
 }

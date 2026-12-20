@@ -10,9 +10,9 @@ import { brnConfirm, brnGoNext, brnGoPrevious } from './brn-questionnaire-naviga
 import {
 	brnQuestionnaireActiveEntry,
 	brnQuestionnaireAnswerFilled,
+	brnQuestionnaireCanAdvance,
 	brnQuestionnaireItemAnswers,
 	brnQuestionnaireShortcut,
-	brnQuestionnaireStatus,
 } from './brn-questionnaire-views';
 
 type Draft<I, A, C, T> = BrnQuestionnaireDraft<I, A, C, T>;
@@ -94,7 +94,7 @@ export function brnHorizontalArrow<I, A, C, T>(
 	const prevented = brnDraftPrevent(draft);
 	if (repeat) return prevented;
 	if (step === 'previous') return brnGoPrevious(prevented, context);
-	return brnQuestionnaireStatus(draft.data, active) === 'unanswered' ? prevented : brnGoNext(prevented, context);
+	return brnQuestionnaireCanAdvance(draft.data, context, active) ? brnGoNext(prevented, context) : prevented;
 }
 
 export function brnEnter<I, A, C, T>(

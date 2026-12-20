@@ -33,7 +33,8 @@ export function brnItemAdded<I, A, C, T>(
 	facts: BrnQuestionnaireItemFacts,
 ): Draft<I, A, C, T> {
 	if (brnDraftEntry(draft, item) !== null) return draft;
-	const others = draft.data.items.filter((entry) => entry.facts.name !== facts.name);
+	const others =
+		facts.name === '' ? draft.data.items : draft.data.items.filter((entry) => entry.facts.name !== facts.name);
 	const entry = {
 		item,
 		facts,
@@ -241,7 +242,7 @@ export function brnAnswerFactsChanged<I, A, C, T>(
 					...current,
 					defaults: now ? [...current.defaults, answer] : current.defaults.filter((candidate) => candidate !== answer),
 				}));
-	const controlledChanged = JSON.stringify(entry.facts.controlled) !== JSON.stringify(facts.controlled);
+	const controlledChanged = entry.facts.controlled !== facts.controlled;
 	const next = controlledChanged
 		? brnControlled(defaults, { ...entry, facts })
 		: brnDraftSyncChoices(defaults, entry.item);

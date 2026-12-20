@@ -88,13 +88,17 @@ export interface BrnQuestionnaireAnswerEntry<Item, Answer> {
 	readonly control: Answer | null;
 }
 
+export type BrnQuestionnaireInputs = { readonly kind: 'pending' } | { readonly kind: 'seen' };
+export type BrnQuestionnaireItemInput =
+	{ readonly kind: 'unchanged' } | { readonly kind: 'set'; readonly name: string | null };
+
 export interface BrnQuestionnairePendingFocus {
 	readonly name: string;
 	readonly target: BrnQuestionnaireFocusTarget;
 }
 
 export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
-	readonly started: boolean;
+	readonly inputs: BrnQuestionnaireInputs;
 	readonly active: string | null;
 	readonly focus: BrnQuestionnairePendingFocus | null;
 	readonly items: readonly BrnQuestionnaireItemEntry<Item, Answer, Change, Touch>[];
@@ -114,7 +118,7 @@ export type BrnQuestionnaireKeyTarget<Item, Answer> =
 
 export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 	| { readonly type: 'rendered' }
-	| { readonly type: 'inputs-changed'; readonly item: string | null }
+	| { readonly type: 'inputs-changed'; readonly item: BrnQuestionnaireItemInput }
 	| {
 			readonly type: 'item-added';
 			readonly item: Item;
@@ -183,7 +187,7 @@ export type BrnQuestionnaireCommand<Item, Answer, Change, Touch> =
 	| { readonly type: 'report-validity'; readonly answer: Answer }
 	| { readonly type: 'write-input'; readonly answer: Answer; readonly text: string }
 	| { readonly type: 'sync-answers'; readonly answers: readonly Answer[] }
-	| { readonly type: 'submit-form'; readonly deferred: boolean }
+	| { readonly type: 'submit-form' }
 	| { readonly type: 'emit-value'; readonly change: Change; readonly value: BrnQuestionnaireValue }
 	| { readonly type: 'emit-touched'; readonly touch: Touch }
 	| { readonly type: 'emit-status'; readonly item: Item; readonly status: BrnQuestionnaireItemStatus }
@@ -203,5 +207,5 @@ export interface BrnQuestionnaireUpdate<Item, Answer, Change, Touch> {
 export function brnInitialQuestionnaireState<Item, Answer, Change, Touch>(
 	active: string | null,
 ): BrnQuestionnaireState<Item, Answer, Change, Touch> {
-	return { kind: 'mounting', started: false, active, focus: null, items: [], answers: [], warned: [] };
+	return { kind: 'mounting', inputs: { kind: 'pending' }, active, focus: null, items: [], answers: [], warned: [] };
 }

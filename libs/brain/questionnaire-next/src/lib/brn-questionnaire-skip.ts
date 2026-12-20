@@ -26,7 +26,7 @@ export class BrnQuestionnaireSkip {
 		transform: (value: unknown) => value !== undefined && value !== null && booleanAttribute(value),
 	});
 
-	public readonly visible = computed(() => this._views.required() === false);
+	public readonly visible = computed(() => this._views.visible().skip);
 	public readonly status = this._views.status;
 
 	protected _clicked(event: Event): void {

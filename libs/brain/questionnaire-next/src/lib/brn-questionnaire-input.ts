@@ -16,10 +16,10 @@ import { type BrnQuestionnaireAnswerRef, brnQuestionnaireItemParent } from './br
 import { brnQuestionnaireAnswerKeyShortcuts } from './model/brn-questionnaire-keys';
 import type { BrnQuestionnaireAnswerFacts, BrnQuestionnaireInputType } from './model/brn-questionnaire-model';
 import {
+	brnQuestionnaireAnswerDisabled,
 	brnQuestionnaireChecked,
 	brnQuestionnaireInputFilled,
 	brnQuestionnaireInvalid,
-	brnQuestionnaireItemDisabled,
 } from './model/brn-questionnaire-views';
 
 const NAVIGABLE: readonly BrnQuestionnaireInputType[] = ['email', 'password', 'search', 'tel', 'text', 'url'];
@@ -66,8 +66,8 @@ export class BrnQuestionnaireInput implements OnChanges, OnInit {
 	private readonly _entry = computed(() => this._program.answerOf(this.ref));
 
 	public readonly disabled = computed(() => {
-		const owner = this._owner();
-		return this.disabledInput() || (owner !== null && brnQuestionnaireItemDisabled(owner));
+		const entry = this._entry();
+		return entry === null ? this.disabledInput() : brnQuestionnaireAnswerDisabled(this._data(), entry);
 	});
 	public readonly invalid = computed(() => {
 		const owner = this._owner();

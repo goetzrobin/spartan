@@ -19,6 +19,7 @@ import type {
 	BrnQuestionnaireContext,
 	BrnQuestionnaireData,
 	BrnQuestionnaireEvent,
+	BrnQuestionnaireItemInput,
 	BrnQuestionnaireState,
 	BrnQuestionnaireUpdate,
 } from './brn-questionnaire-model';
@@ -43,23 +44,19 @@ type Draft<I, A, C, T> = BrnQuestionnaireDraft<I, A, C, T>;
 
 function inputsChanged<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
-	item: string | null,
+	item: BrnQuestionnaireItemInput,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
-	if (!draft.data.started) {
-		const started = brnDraftData(draft, { ...draft.data, started: true });
-		if (item !== null)
-			return brnDraftData(started, { ...started.data, active: item, focus: { name: item, target: 'item' } });
-		const initial = brnQuestionnaireInitialItem(context.definitions, context.defaultItem);
-		return initial === null ? started : brnSetItem(started, initial, 'item');
+	const seen =
+		draft.data.inputs.kind === 'seen' ? draft : brnDraftData(draft, { ...draft.data, inputs: { kind: 'seen' } });
+	const name = item.kind === 'set' ? item.name : null;
+	if (name !== null) {
+		if (name === seen.data.active) return seen;
+		return brnDraftData(seen, { ...seen.data, active: name, focus: { name, target: 'item' } });
 	}
-	if (item !== null) {
-		if (item === draft.data.active) return draft;
-		return brnDraftData(draft, { ...draft.data, active: item, focus: { name: item, target: 'item' } });
-	}
-	if (draft.data.active !== null) return draft;
+	if (seen.data.active !== null) return seen;
 	const initial = brnQuestionnaireInitialItem(context.definitions, context.defaultItem);
-	return initial === null ? draft : brnSetItem(draft, initial, 'item');
+	return initial === null ? seen : brnSetItem(seen, initial, 'item');
 }
 
 function patchEntry<I, A, C, T>(

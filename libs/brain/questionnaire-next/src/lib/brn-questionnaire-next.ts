@@ -27,7 +27,7 @@ export class BrnQuestionnaireNext {
 		transform: (value: unknown) => value !== undefined && value !== null && booleanAttribute(value),
 	});
 
-	public readonly visible = computed(() => this._views.position().total > 1 && !this._views.position().last);
+	public readonly visible = computed(() => this._views.visible().next);
 	public readonly status = this._views.status;
 	public readonly shortcut = computed(() => (this.visible() && !this.disabled() ? 'Enter' : null));
 

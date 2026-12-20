@@ -109,7 +109,7 @@ export function brnConfirm<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQue
 	const checked = validatedActive(draft, context);
 	if (!checked?.valid) return checked?.draft ?? draft;
 	if (brnQuestionnairePosition(checked.draft.data, context).last) {
-		return brnDraftCommand(checked.draft, { type: 'submit-form', deferred: false });
+		return brnDraftCommand(checked.draft, { type: 'submit-form' });
 	}
 	const next = neighbour(checked.draft, context, 1);
 	return next === null ? checked.draft : brnSetItem(checked.draft, next, 'item');
@@ -123,7 +123,7 @@ export function brnSkip<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuesti
 		const next = neighbour(skipped, context, 1);
 		return next === null ? skipped : brnSetItem(skipped, next, 'item');
 	}
-	return brnDraftCommand(skipped, { type: 'submit-form', deferred: true });
+	return brnDraftCommand(skipped, { type: 'submit-form' });
 }
 
 function ordered<I, A, C, T>(

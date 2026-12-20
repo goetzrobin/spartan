@@ -58,7 +58,7 @@ const typed: AnswerEntry = {
 };
 
 const data: BrnQuestionnaireData<string, string, string, string> = {
-	started: true,
+	inputs: { kind: 'seen' },
 	active: 'a',
 	focus: null,
 	items: [item('a', true), item('b', false)],
@@ -72,7 +72,8 @@ const answered = {
 };
 
 export const starts = {
-	mounting: { kind: 'mounting', ...data, started: false, active: null, items: [], answers: [] },
+	mounting: { kind: 'mounting', ...data, inputs: { kind: 'pending' }, active: null, items: [], answers: [] },
+	'mounting/seen': { kind: 'mounting', ...data, active: null },
 	ready: { kind: 'ready', ...data },
 	'ready/answered': { kind: 'ready', ...answered },
 	'ready/last': { kind: 'ready', ...answered, active: 'b' },
@@ -84,8 +85,8 @@ const onItem = { kind: 'item', item: 'item-a' } as const;
 
 export const columns = {
 	rendered: { type: 'rendered' },
-	'inputs-changed': { type: 'inputs-changed', item: 'b' },
-	'inputs-changed/unset': { type: 'inputs-changed', item: null },
+	'inputs-changed': { type: 'inputs-changed', item: { kind: 'set', name: 'b' } },
+	'inputs-changed/unchanged': { type: 'inputs-changed', item: { kind: 'unchanged' } },
 	'item-added': {
 		type: 'item-added',
 		item: 'item-c',
@@ -152,7 +153,7 @@ function labelOf(state: State): string {
 				)
 				.join(' ');
 			const focus = state.focus === null ? 'none' : `${state.focus.name}:${state.focus.target}`;
-			return `${state.kind} | active ${state.active ?? 'none'} | focus ${focus} | ${items}`;
+			return `${state.kind}/${state.inputs.kind} | active ${state.active ?? 'none'} | focus ${focus} | ${items}`;
 		}
 	}
 }

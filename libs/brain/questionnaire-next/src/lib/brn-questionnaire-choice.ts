@@ -22,10 +22,11 @@ import {
 import { brnQuestionnaireAnswerKeyShortcuts } from './model/brn-questionnaire-keys';
 import type { BrnQuestionnaireAnswerFacts } from './model/brn-questionnaire-model';
 import {
+	brnQuestionnaireAnswerDisabled,
 	brnQuestionnaireChecked,
+	brnQuestionnaireChoiceName,
+	brnQuestionnaireChoiceRequired,
 	brnQuestionnaireInvalid,
-	brnQuestionnaireItemAnswers,
-	brnQuestionnaireItemDisabled,
 	brnQuestionnaireShortcut,
 } from './model/brn-questionnaire-views';
 
@@ -81,8 +82,8 @@ export class BrnQuestionnaireChoice implements OnChanges, OnInit {
 		return entry !== null && brnQuestionnaireChecked(this._data(), entry);
 	});
 	public readonly disabled = computed(() => {
-		const owner = this._owner();
-		return this.disabledInput() || (owner !== null && brnQuestionnaireItemDisabled(owner));
+		const entry = this._entry();
+		return entry === null ? this.disabledInput() : brnQuestionnaireAnswerDisabled(this._data(), entry);
 	});
 	public readonly invalid = computed(() => {
 		const owner = this._owner();
@@ -95,12 +96,11 @@ export class BrnQuestionnaireChoice implements OnChanges, OnInit {
 	});
 	public readonly inputName = computed(() => {
 		const owner = this._owner();
-		return owner === null || owner.skipped ? null : owner.facts.name;
+		return owner === null ? null : brnQuestionnaireChoiceName(owner);
 	});
 	public readonly inputRequired = computed(() => {
 		const owner = this._owner();
-		if (owner === null || !owner.facts.required || owner.facts.multiple) return false;
-		return !brnQuestionnaireItemAnswers(this._data(), owner).some((answer) => answer.facts.kind === 'input');
+		return owner !== null && brnQuestionnaireChoiceRequired(this._data(), owner);
 	});
 	public readonly inputKeyShortcuts = computed(() =>
 		brnQuestionnaireAnswerKeyShortcuts(this.shortcut(), !this.disabled() && this.checked()),

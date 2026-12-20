@@ -102,19 +102,19 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 	}
 
 	public ngOnInit(): void {
-		this._program.send({ type: 'inputs-changed', item: this.item() ?? null });
+		this._program.send({ type: 'inputs-changed', item: { kind: 'set', name: this.item() ?? null } });
 	}
 
 	public ngOnChanges(changes: SimpleChanges): void {
-		const relevant = [changes['item'], changes['items'], changes['defaultItem']].filter(
-			(change) => change !== undefined,
-		);
-		if (relevant.some((change) => !change.firstChange)) {
-			this._program.send({
-				type: 'inputs-changed',
-				item: changes['item'] === undefined ? null : (this.item() ?? null),
-			});
+		const item = changes['item'];
+		if (item !== undefined && !item.firstChange) {
+			this._program.send({ type: 'inputs-changed', item: { kind: 'set', name: this.item() ?? null } });
+			return;
 		}
+		const collection = [changes['items'], changes['defaultItem']].some(
+			(change) => change !== undefined && !change.firstChange,
+		);
+		if (collection) this._program.send({ type: 'inputs-changed', item: { kind: 'unchanged' } });
 	}
 
 	public itemReported(name: string): void {

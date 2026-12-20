@@ -15,7 +15,7 @@ type ItemEntry<I, A, C, T> = BrnQuestionnaireItemEntry<I, A, C, T>;
 type AnswerEntry<I, A> = BrnQuestionnaireAnswerEntry<I, A>;
 
 const EMPTY: Data<never, never, never, never> = {
-	started: false,
+	inputs: { kind: 'pending' },
 	active: null,
 	focus: null,
 	items: [],
@@ -210,4 +210,48 @@ export function brnQuestionnaireActiveStatus<I, A, C, T>(
 	const entry = brnQuestionnaireActiveEntry(data, context);
 	if (entry !== null) return brnQuestionnaireStatus(data, entry);
 	return data.active === null ? null : 'unanswered';
+}
+
+export function brnQuestionnaireItemActive<I, A, C, T>(data: Data<I, A, C, T>, entry: ItemEntry<I, A, C, T>): boolean {
+	return !entry.facts.disabled && data.active === entry.facts.name;
+}
+
+export function brnQuestionnaireCanAdvance<I, A, C, T>(
+	data: Data<I, A, C, T>,
+	context: BrnQuestionnaireContext,
+	entry: ItemEntry<I, A, C, T>,
+): boolean {
+	return !brnQuestionnairePosition(data, context).last && brnQuestionnaireStatus(data, entry) !== 'unanswered';
+}
+
+export function brnQuestionnaireChoiceName<I, A, C, T>(entry: ItemEntry<I, A, C, T>): string | null {
+	return entry.skipped ? null : entry.facts.name;
+}
+
+export function brnQuestionnaireChoiceRequired<I, A, C, T>(
+	data: Data<I, A, C, T>,
+	entry: ItemEntry<I, A, C, T>,
+): boolean {
+	if (!entry.facts.required || entry.facts.multiple) return false;
+	return !brnQuestionnaireItemAnswers(data, entry).some((answer) => answer.facts.kind === 'input');
+}
+
+export interface BrnQuestionnaireButtons {
+	readonly previous: boolean;
+	readonly next: boolean;
+	readonly skip: boolean;
+	readonly submit: boolean;
+}
+
+export function brnQuestionnaireButtons<I, A, C, T>(
+	data: Data<I, A, C, T>,
+	context: BrnQuestionnaireContext,
+): BrnQuestionnaireButtons {
+	const position = brnQuestionnairePosition(data, context);
+	return {
+		previous: position.total > 1 && !position.first,
+		next: position.total > 1 && !position.last,
+		skip: brnQuestionnaireActiveRequired(data, context) === false,
+		submit: position.total > 0 && position.last,
+	};
 }

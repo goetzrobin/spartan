@@ -28,7 +28,9 @@ import {
 } from './brn-questionnaire-token';
 import type { BrnQuestionnaireItemFacts, BrnQuestionnaireItemStatus } from './model/brn-questionnaire-model';
 import {
+	brnQuestionnaireCanAdvance,
 	brnQuestionnaireInvalid,
+	brnQuestionnaireItemActive,
 	brnQuestionnaireItemAnswers,
 	brnQuestionnaireItemDisabled,
 	brnQuestionnairePosition,
@@ -102,7 +104,10 @@ export class BrnQuestionnaireItem implements BrnQuestionnaireItemHost, ControlVa
 	private readonly _entry = computed(() => this._program.entryOf(this.ref));
 	private readonly _data = this._program.data;
 
-	public readonly active = computed(() => !this._facts().disabled && this._data().active === this.name());
+	public readonly active = computed(() => {
+		const entry = this._entry();
+		return entry !== null && brnQuestionnaireItemActive(this._data(), entry);
+	});
 	public readonly disabled = computed(() => {
 		const entry = this._entry();
 		return entry === null ? this._facts().disabled : brnQuestionnaireItemDisabled(entry);
@@ -139,7 +144,9 @@ export class BrnQuestionnaireItem implements BrnQuestionnaireItemHost, ControlVa
 				active ? 'Meta+Enter Control+Enter' : undefined,
 				active && answers > 0 ? 'ArrowUp ArrowDown' : undefined,
 				active && !position.first ? 'ArrowLeft' : undefined,
-				active && !position.last && this.status() !== 'unanswered' ? 'ArrowRight' : undefined,
+				active && entry !== null && brnQuestionnaireCanAdvance(this._data(), this._program.context(), entry)
+					? 'ArrowRight'
+					: undefined,
 			]
 				.filter((part) => part !== undefined)
 				.join(' ') || null
