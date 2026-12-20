@@ -66,11 +66,7 @@ export class BrnComboboxInputs {
 	});
 
 	public onFocus(): void {
-		const trigger = this._store.popover.parts
-			.triggerElements()
-			.find((element) => !(element instanceof HTMLInputElement));
-		const target = this._store.inputInsidePopup() ? trigger : (this._store.input() ?? trigger);
-		target?.focus();
+		this._store.send({ type: 'hidden-input-focused' });
 	}
 
 	public onInput(event: Event): void {

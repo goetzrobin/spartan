@@ -202,6 +202,9 @@ export function describeCommand(command: Command): string {
 		case 'focus-input': {
 			return 'focus input';
 		}
+		case 'forward-focus': {
+			return `forward focus ${command.to}`;
+		}
 	}
 }
 

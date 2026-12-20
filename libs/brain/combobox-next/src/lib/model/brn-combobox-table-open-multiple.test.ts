@@ -74,6 +74,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-pressed/read-only': 'same | - | -',
 		'list-enter-pressed': 'same | consumed | click b',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
@@ -174,6 +175,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-pressed/read-only': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',

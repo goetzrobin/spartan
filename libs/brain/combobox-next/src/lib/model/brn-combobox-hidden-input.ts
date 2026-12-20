@@ -1,5 +1,5 @@
 import type { BrnComboboxContext, BrnComboboxEntry, BrnComboboxLive, BrnComboboxStep } from './brn-combobox-model';
-import { brnComboboxUnchanged } from './brn-combobox-model';
+import { brnComboboxStepped, brnComboboxUnchanged } from './brn-combobox-model';
 import { brnComboboxProposed } from './brn-combobox-selection';
 
 function matchedEntry<Key, Value>(
@@ -26,4 +26,11 @@ export function brnComboboxHiddenInputAutofilled<Key, Value, Cause>(
 	const matched = matchedEntry(state.entries, value, context);
 	if (matched === null) return brnComboboxUnchanged(state);
 	return brnComboboxProposed(state, { kind: 'single', value: matched.value }, { reason: 'none' }, cause);
+}
+
+export function brnComboboxHiddenInputFocused<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	const to = state.inputPlacement === 'in-popup' ? 'trigger' : 'input-or-trigger';
+	return brnComboboxStepped(state, [{ type: 'forward-focus', to }]);
 }

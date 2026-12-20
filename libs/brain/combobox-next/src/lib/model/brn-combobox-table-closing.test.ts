@@ -69,6 +69,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Cherry none',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',
@@ -164,6 +165,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Cherry none',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',
@@ -240,6 +242,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'item-pressed/read-only': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-focused': 'same | - | -',
 		'clear-pressed': 'same | - | -',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',

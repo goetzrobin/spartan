@@ -65,6 +65,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'item-pressed/read-only': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',

@@ -112,6 +112,7 @@ export const columns = {
 	'item-pressed/read-only': sent({ type: 'item-pressed', key: 'c', cause: 'click' }, { readOnly: true }),
 	'list-enter-pressed': sent({ type: 'list-enter-pressed' }),
 	'hidden-input-autofilled': sent({ type: 'hidden-input-autofilled', value: 'cherry', cause: 'input' }),
+	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	'clear-pressed': sent({ type: 'clear-pressed', cause: 'click' }),
 	'clear-pressed/disabled': sent({ type: 'clear-pressed', cause: 'click' }, { disabled: true }),
 	'chip-remove-pressed': sent({

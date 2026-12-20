@@ -71,6 +71,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			this._options.itemHighlighted(key?.value(), index, reason);
 		},
 		input: () => this.input(),
+		trigger: () => this.trigger(),
 		send: (event) => {
 			this.send(event);
 		},
@@ -150,6 +151,11 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public input(): HTMLInputElement | null {
 		const input = this.popover.parts.triggerElements().find((element) => element instanceof HTMLInputElement);
 		return input instanceof HTMLInputElement ? input : null;
+	}
+
+	public trigger(): HTMLElement | null {
+		const trigger = this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement));
+		return trigger ?? null;
 	}
 
 	public items(): readonly Item[] {

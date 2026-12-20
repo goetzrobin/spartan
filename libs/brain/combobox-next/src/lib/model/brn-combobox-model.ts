@@ -28,6 +28,7 @@ export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
 export type BrnComboboxQueryMode = 'label' | 'typed';
 export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
+export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
@@ -161,6 +162,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'list-enter-pressed' }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
+	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| {
 			readonly type: 'chip-remove-pressed';
@@ -199,7 +201,8 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
-	| { readonly type: 'focus-input' };
+	| { readonly type: 'focus-input' }
+	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
 export type BrnComboboxRequest =
 	| { readonly kind: 'none' }
