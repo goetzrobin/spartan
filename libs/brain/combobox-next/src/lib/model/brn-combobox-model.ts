@@ -1,5 +1,6 @@
 import type {
 	BrnHighlightReason,
+	BrnListAutoHighlight,
 	BrnListHighlight,
 	BrnModifierKey,
 	BrnOpenHighlight,
@@ -31,7 +32,7 @@ export type BrnComboboxValueReason = Extract<
 export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
 export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
 export type BrnComboboxCaretTarget = 'start' | 'end';
-export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
+export type BrnComboboxAutoHighlight = BrnListAutoHighlight;
 export type BrnComboboxInputMode = 'mirrors-label' | 'seeded' | 'user-query' | 'hidden-in-popup';
 export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';

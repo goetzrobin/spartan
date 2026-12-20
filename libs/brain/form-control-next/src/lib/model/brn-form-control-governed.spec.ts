@@ -63,7 +63,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'configuring | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'configuring | ignored | {} | []',
-			'readonly-input-changed': 'configuring | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'configuring | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'configuring | ignored | {} | []',
 			'id-input-changed': 'configuring | ignored | {} | []',
 			initialised:
@@ -125,7 +126,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready | ignored | {} | []',
 			'id-input-changed': 'ready | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready | ignored | {} | []',
@@ -193,7 +195,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/form/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/form | ignored | {} | []',
-			'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/form/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/form | ignored | {} | []',
 			'id-input-changed': 'ready/form | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/form | ignored | {} | []',
@@ -260,7 +263,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/announcing | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/announcing | ignored | {} | []',
 			'id-input-changed': 'ready/announcing | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/announcing | ignored | {} | []',
@@ -330,7 +334,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/queued | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/queued | ignored | {} | []',
 			'id-input-changed': 'ready/queued | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/queued | ignored | {} | []',
@@ -401,7 +406,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/governing | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/governing | ignored | {} | []',
 			'id-input-changed': 'ready/governing | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/governing | ignored | {} | []',
@@ -470,7 +476,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/governing/queued | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/governing/queued | ignored | {} | []',
 			'id-input-changed': 'ready/governing/queued | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/governing/queued | ignored | {} | []',
@@ -541,7 +548,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/form/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/form/governing | ignored | {} | []',
-			'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/form/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/form/governing | ignored | {} | []',
 			'id-input-changed': 'ready/form/governing | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/form/governing | ignored | {} | []',
@@ -611,7 +619,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/announcing/asked | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/announcing/asked | ignored | {} | []',
 			'id-input-changed': 'ready/announcing/asked | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/announcing/asked | ignored | {} | []',
@@ -684,7 +693,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/governing/asked | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/governing/asked | ignored | {} | []',
 			'id-input-changed': 'ready/governing/asked | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/governing/asked | ignored | {} | []',
@@ -757,7 +767,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'configuring/awaiting-render | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'configuring/awaiting-render | ignored | {} | []',
-			'readonly-input-changed': 'configuring/awaiting-render | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'configuring/awaiting-render | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'configuring/awaiting-render | ignored | {} | []',
 			'id-input-changed': 'configuring/awaiting-render | ignored | {} | []',
 			initialised:
@@ -821,7 +832,8 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'field-disabled-changed':
 				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
 			'field-disabled-changed/off': 'ready/awaiting-render | ignored | {} | []',
-			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed':
+				'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
 			'readonly-input-changed/off': 'ready/awaiting-render | ignored | {} | []',
 			'id-input-changed': 'ready/awaiting-render | accepted | {} | [{"type":"await-render"}]',
 			initialised: 'ready/awaiting-render | ignored | {} | []',

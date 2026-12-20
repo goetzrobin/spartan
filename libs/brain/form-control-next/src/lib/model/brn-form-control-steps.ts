@@ -259,13 +259,19 @@ function stepped<Value, Cause, Change, Touch>(
 interface Relayed<Value> {
 	readonly value: Value;
 	readonly disabled: boolean;
+	readonly readonly: boolean;
 	readonly own: boolean;
 }
 
 function relayedOf<Value, Cause, Change, Touch>(
 	state: BrnFormControlConfiguring<Value, Change, Touch> | Ready<Value, Cause, Change, Touch>,
 ): Relayed<Value> {
-	return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
+	return {
+		value: state.value,
+		disabled: brnSettingsDisabled(state),
+		readonly: state.readonly,
+		own: brnSettingsOwnDisabled(state),
+	};
 }
 
 export function nextBrnFormControlState<Value, Cause, Change, Touch>(
@@ -280,6 +286,7 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	const valued = context.equal(before.value, after.value) ? step : brnValueRelayed(step, step.state, context);
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),
 		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
 	];
 	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };

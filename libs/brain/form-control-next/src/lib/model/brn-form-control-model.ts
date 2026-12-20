@@ -188,6 +188,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
 	| { readonly type: 'relay-value'; readonly value: Value }
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
+	| { readonly type: 'relay-readonly'; readonly readonly: boolean }
 	| { readonly type: 'await-field-render' }
 	| { readonly type: 'report-field-value'; readonly value: Value }
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
