@@ -1,3 +1,4 @@
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsidePlace, BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
@@ -82,12 +83,12 @@ export function brnClickedOutside(
 	});
 }
 
-export function brnTouchStart(event: TouchEvent): { fingers: number; x: number; y: number; path: Element[] } {
+export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y: BrnPx; path: Element[] } {
 	const [touch] = Array.from(event.touches);
 	return {
 		fingers: event.touches.length,
-		x: touch?.clientX ?? 0,
-		y: touch?.clientY ?? 0,
+		x: brnPx(touch?.clientX ?? 0),
+		y: brnPx(touch?.clientY ?? 0),
 		path: brnPathElements(event),
 	};
 }
