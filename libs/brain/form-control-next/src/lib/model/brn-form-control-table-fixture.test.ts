@@ -49,6 +49,7 @@ export const ready: TestReady = {
 	kind: 'ready',
 	touched: false,
 	focus: { kind: 'blurred' },
+	popup: 'closed',
 	pending: { kind: 'none' },
 	proposals: 0,
 	label: { kind: 'none' },
@@ -81,6 +82,14 @@ export const starts = {
 		...ready,
 		owner: { ...form, touchListener: TOUCH_LISTENER },
 		focus: { kind: 'focused', visible: true },
+	},
+	'ready/popup-open': { ...ready, popup: 'open' },
+	'ready/focused/popup-open': { ...ready, focus: { kind: 'focused', visible: true }, popup: 'open' },
+	'ready/form/focused/popup-open': {
+		...ready,
+		owner: { ...form, touchListener: TOUCH_LISTENER },
+		focus: { kind: 'focused', visible: true },
+		popup: 'open',
 	},
 	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
 	'ready/disabled/governor': { ...ready, disabledByGovernor: true },
@@ -215,6 +224,11 @@ export const columns = {
 	'focused/pointer': { type: 'focused', visible: false },
 	blurred: { type: 'blurred' },
 	'focus-lost': { type: 'focus-lost' },
+	'popup-opened': { type: 'popup-opened' },
+	'popup-closed': { type: 'popup-closed', reason: 'item-press' },
+	'popup-closed/escape-key': { type: 'popup-closed', reason: 'escape-key' },
+	'popup-closed/outside-press': { type: 'popup-closed', reason: 'outside-press' },
+	'popup-closed/focus-out': { type: 'popup-closed', reason: 'focus-out' },
 	'field-render-passed': { type: 'field-render-passed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
@@ -261,6 +275,7 @@ export function rowOf(state: TestState): string {
 				state.kind,
 				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
 				...(feature === null ? [] : [feature]),
+				...(state.popup === 'open' ? ['popup-open'] : []),
 			].join('/');
 		}
 	}

@@ -1,0 +1,144 @@
+import {
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	type OnInit,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
+import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
+import {
+	BrnPopover,
+	BrnPopoverTriggerCell,
+	type BrnPressAction,
+	type BrnPressInput,
+	type BrnTriggerPress,
+	brnPressInput,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
+import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
+import { BrnSelectStore } from './brn-select-store';
+
+@Directive({
+	selector: 'button[brnSelectTrigger]',
+	exportAs: 'brnSelectTrigger',
+	host: {
+		role: 'combobox',
+		type: 'button',
+		'aria-haspopup': 'listbox',
+		'[id]': 'triggerId()',
+		'[attr.aria-expanded]': '_popover.isOpen()',
+		'[attr.aria-controls]': '_popover.isOpen() ? _select.controlsId() : null',
+		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
+		'[attr.aria-required]': '_select.control.required() ? "true" : null',
+		'[attr.aria-invalid]': 'invalid() ? "true" : null',
+		'[attr.aria-label]': 'ariaLabel()',
+		'[attr.aria-labelledby]': 'labelledBy()',
+		'[attr.aria-describedby]': 'describedBy()',
+		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
+		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
+		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
+		'[attr.data-required]': '_select.control.required() ? "" : null',
+		'[attr.data-disabled]': '_disabled() ? "" : null',
+		'[attr.disabled]': '_disabled() ? "" : null',
+		'[attr.tabindex]': '_disabled() ? "-1" : "0"',
+		'(pointerdown)': 'onPointerDown($event)',
+		'(mousedown)': 'onMouseDown($event)',
+		'(click)': 'onClick($event)',
+		'(keydown)': 'onKeyDown($event)',
+		'(focus)': 'onFocus($event)',
+		'(blur)': 'onBlur($event)',
+	},
+})
+export class BrnSelectTrigger implements OnInit, OnDestroy {
+	public readonly id = input<string | undefined>(undefined);
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
+
+	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _popover = inject(BrnPopover);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _cell = new BrnPopoverTriggerCell({
+		element: this._element,
+		disabled: () => this._disabled(),
+		payload: () => undefined,
+		closeDelay: () => 0,
+		press: (): BrnTriggerPress => 'toggles',
+	});
+
+	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
+	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
+	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());
+	public readonly labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._select.control.labelId()),
+	);
+	public readonly describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),
+	);
+
+	ngOnInit(): void {
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+	}
+
+	ngOnDestroy(): void {
+		this._cell.unregister();
+	}
+
+	protected onPointerDown(event: PointerEvent): void {
+		this._cell.pressedWith(brnPressInput(event));
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (event.button !== 0) return;
+		this._press(this._cell.lastInput(), 'activate', event);
+	}
+
+	protected onClick(event: MouseEvent): void {
+		if (event.detail !== 0) return;
+		this._press('keyboard', 'activate', event);
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		const press = brnSelectKeyPress(event, { kind: 'trigger' });
+		const result = this._select.send({ type: 'key-pressed', press, cause: event });
+		brnSelectKeyHandled(result, event);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
+	}
+
+	protected onFocus(event: FocusEvent): void {
+		this._select.send({ type: 'trigger-focused' });
+		this._popover.send({ type: 'trigger-focus' }, event);
+	}
+
+	protected onBlur(event: FocusEvent): void {
+		const popup = this._popover.parts.content();
+		if (popup !== null && brnFocusStaysInside(popup, event)) return;
+		this._select.send({ type: 'focus-left' });
+	}
+
+	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
+		const trigger = this._cell.id();
+		if (trigger === null || this._disabled()) return;
+		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
+	}
+}

@@ -1,3 +1,4 @@
+import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
 import {
 	brnFilterClearShown,
@@ -37,7 +38,7 @@ function registered(entries: readonly BrnFilterEntry<Key>[]): Event[] {
 	return entries.map((item) => ({ type: 'item-registered', entry: item }));
 }
 
-function opened(anchor: 'none' | 'first' | 'last' = 'none', modality: 'keyboard' | 'pointer' = 'pointer'): Event {
+function opened(anchor: BrnOpenHighlight = 'none', modality: 'keyboard' | 'pointer' = 'pointer'): Event {
 	return { type: 'popup-opened', modality, anchor: { kind: anchor } };
 }
 

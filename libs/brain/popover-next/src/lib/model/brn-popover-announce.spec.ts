@@ -27,7 +27,7 @@ const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
 function announcementOf(command: BrnPopoverCommand): string[] {
 	if (command.type === 'announce-opened') return [`opened ${command.by}`];
-	if (command.type === 'announce-closed') return ['closed'];
+	if (command.type === 'announce-closed') return [`closed ${command.reason}`];
 	if (command.type === 'announce-hidden') return ['hidden'];
 	return [];
 }
@@ -60,7 +60,12 @@ describe('popover announcements', () => {
 	});
 
 	it('announces how it opened, that it closed, and that it is hidden, after the step commands', () => {
-		expect(announced([enter(), openTimer, escape, exit])).toEqual([[], ['opened hover'], ['closed'], ['hidden']]);
+		expect(announced([enter(), openTimer, escape, exit])).toEqual([
+			[],
+			['opened hover'],
+			['closed escape-key'],
+			['hidden'],
+		]);
 		const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
 		expect(step.commands.slice(-2)).toEqual([
 			{ type: 'announce-opened', by: 'press' },
@@ -86,16 +91,78 @@ describe('popover announcements', () => {
 		expect(announced([enter(), openTimer, { type: 'destroyed' }])).toEqual([
 			[],
 			['opened hover'],
-			['closed', 'hidden'],
+			['closed none', 'hidden'],
 		]);
+	});
+
+	it('announces the reason of each close', () => {
+		const closedBy = (event: BrnPopoverEvent) => announced([press, event])[1];
+		expect(closedBy({ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' })).toEqual([
+			'closed outside-press',
+		]);
+		expect(closedBy({ type: 'focus-out' })).toEqual(['closed focus-out']);
+		expect(closedBy({ type: 'item-press' })).toEqual(['closed item-press']);
+		expect(closedBy({ type: 'program-close' })).toEqual(['closed imperative-action']);
+		expect(closedBy(press)).toEqual(['closed trigger-press']);
 	});
 
 	it('announces a reopen while closing as opened, without hidden', () => {
 		expect(announced([enter(), openTimer, escape, press])).toEqual([
 			[],
 			['opened hover'],
-			['closed'],
+			['closed escape-key'],
 			['opened press'],
 		]);
+	});
+
+	describe('the mount of the popup', () => {
+		const keeping: BrnPopoverContext = { ...announcing, behaviorKeepsMounted: true };
+		const keeps: BrnPopoverEvent = { type: 'behavior-keep-changed', keep: true };
+
+		function types(step: BrnPopoverStep): string[] {
+			return step.commands.map((command) => command.type);
+		}
+
+		it('is announced after the view is mounted and before the open is announced', () => {
+			const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
+			const order = types(step);
+			expect(order.indexOf('mount-view')).toBeGreaterThan(-1);
+			expect(order.indexOf('announce-mounted')).toBeGreaterThan(order.indexOf('mount-view'));
+			expect(order.indexOf('announce-opened')).toBe(order.indexOf('announce-mounted') + 1);
+		});
+
+		it('is announced when a closed popup starts to be kept mounted, and not again when that popup opens', () => {
+			const kept = nextBrnPopoverState(initialBrnPopoverState(false, keeping), keeps, keeping);
+			expect(types(kept)).toEqual(['mount-view', 'hide-view', 'announce-mounted']);
+			const opened = nextBrnPopoverState(kept.state, press, keeping);
+			expect(types(opened)).toContain('announce-opened');
+			expect(types(opened)).not.toContain('announce-mounted');
+		});
+
+		it('is not announced when the popover ignores the request to keep it mounted', () => {
+			const pending = nextBrnPopoverState(initialBrnPopoverState(false, keeping), { type: 'created-open' }, keeping);
+			const ignored = nextBrnPopoverState(pending.state, keeps, keeping);
+			expect(ignored.state).toBe(pending.state);
+			expect(types(ignored)).toEqual([]);
+		});
+
+		it('is not announced for a popup that reopens while it closes, or that is kept after it closed', () => {
+			let state: BrnPopoverState = initialBrnPopoverState(false, keeping);
+			const seen: string[][] = [];
+			for (const event of [press, escape, press, escape, exit, press]) {
+				const step = nextBrnPopoverState(state, event, keeping);
+				seen.push(types(step).filter((type) => type === 'announce-mounted'));
+				state = step.state;
+			}
+			expect(seen).toEqual([['announce-mounted'], [], [], [], [], []]);
+		});
+
+		it('is not announced unless the context asks for announcements', () => {
+			const silent = { ...brnDefaultContext(false), behaviorKeepsMounted: true };
+			expect(types(nextBrnPopoverState(initialBrnPopoverState(false, silent), keeps, silent))).toEqual([
+				'mount-view',
+				'hide-view',
+			]);
+		});
 	});
 });

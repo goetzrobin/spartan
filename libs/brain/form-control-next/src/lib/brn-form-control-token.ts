@@ -5,6 +5,7 @@ import type {
 	BrnFormControlCommand,
 	BrnFormControlEvent,
 	BrnFormControlGovernance,
+	BrnFormControlPopupEvent,
 	BrnFormControlSettle,
 	BrnFormControlState,
 } from './model/brn-form-control-model';
@@ -78,6 +79,7 @@ export interface BrnFormControlRef<Value> {
 	propose(value: Value, cause: Event | null, settle?: BrnFormControlSettle | null): void;
 	setValue(value: Value): void;
 	focusLost(): void;
+	popupChanged(event: BrnFormControlPopupEvent): void;
 	governorDisabledChanged(disabled: boolean): void;
 	forceInvalidChanged(invalid: boolean): void;
 }

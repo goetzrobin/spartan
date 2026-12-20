@@ -61,6 +61,24 @@ describe('BrnTimeExecutor', () => {
 		element.remove();
 	});
 
+	it('waits for the animations of descendants only when the wait asks for the subtree', async () => {
+		const finished: Finished[] = [];
+		const element = document.createElement('div');
+		const descendant = document.createElement('span');
+		element.append(descendant);
+		document.body.append(element);
+		descendant.animate([{ opacity: 0 }, { opacity: 1 }], LONGER);
+		const time = executorIn(child(), finished);
+		time.run({ type: 'after-animations', element, token: done(1) });
+		time.run({ type: 'after-animations', element, subtree: true, token: done(2) });
+		await wait(DELAY);
+		expect(ids(finished)).toEqual([1]);
+		await vi.waitFor(() => {
+			expect(ids(finished)).toEqual([1, 2]);
+		});
+		element.remove();
+	});
+
 	it('waits for the animations the element runs when the wait starts', async () => {
 		const finished: Finished[] = [];
 		const element = document.createElement('div');

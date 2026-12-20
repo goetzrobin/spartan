@@ -3,6 +3,6 @@ export function brnIsFiniteAnimation(animation: Animation): boolean {
 	return timing?.duration !== Infinity && timing?.iterations !== Infinity;
 }
 
-export function brnFiniteAnimations(element: Element): Animation[] {
-	return element.getAnimations().filter(brnIsFiniteAnimation);
+export function brnFiniteAnimations(element: Element, options: GetAnimationsOptions = {}): Animation[] {
+	return element.getAnimations(options).filter(brnIsFiniteAnimation);
 }
