@@ -44,7 +44,15 @@ export interface BrnAutocompleteContext<Key, Value> {
 	) => readonly BrnAutocompleteEntry<Key, Value>[];
 }
 
-export type BrnAutocompleteSubmit = 'idle' | 'awaiting-value';
+export type BrnAutocompleteSubmit =
+	{ readonly kind: 'idle' } | { readonly kind: 'awaiting-value'; readonly value: string };
+
+export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' };
+
+export type BrnAutocompletePick<Key> = { readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key };
+
+export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
+
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
 
 export interface BrnAutocompleteBase<Key, Value> {
@@ -53,6 +61,7 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly completion: string;
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
+	readonly pick: BrnAutocompletePick<Key>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 }
 
@@ -114,7 +123,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
-	| { readonly type: 'list-enter-pressed' }
+	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }

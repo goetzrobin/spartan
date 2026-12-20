@@ -14,6 +14,7 @@ import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_HANDLED,
 	BRN_AUTOCOMPLETE_NO_REQUEST,
+	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	BRN_AUTOCOMPLETE_PASSED,
 	BRN_AUTOCOMPLETE_STOPPED,
 	type BrnAutocompleteClosed,
@@ -27,14 +28,11 @@ import {
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
+import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 
 type Live<Key, Value> = BrnAutocompleteLive<Key, Value>;
 type Open<Key, Value> = BrnAutocompleteOpen<Key, Value>;
 type Step<Key, Value, Cause> = BrnAutocompleteStep<Key, Value, Cause>;
-
-export function brnAutocompleteEditable<Key, Value>(context: BrnAutocompleteContext<Key, Value>): boolean {
-	return !context.disabled && !context.readOnly;
-}
 
 function clearCloses<Key, Value>(
 	state: Live<Key, Value>,
@@ -107,8 +105,8 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	const typed = state.typing === 'typed';
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		state.submit === 'awaiting-value' ? [{ type: 'request-submit', value }] : [];
-	const changed: Live<Key, Value> = { ...state, value, completion: '', typing, submit: 'idle' };
+		state.submit.kind === 'awaiting-value' && state.submit.value === value ? [{ type: 'request-submit', value }] : [];
+	const changed: Live<Key, Value> = { ...state, value, completion: '', typing, submit: BRN_AUTOCOMPLETE_NO_SUBMIT };
 	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];
@@ -140,12 +138,12 @@ function moved<Key, Value>(
 	return brnListHighlightAt(rendered, index, 'keyboard');
 }
 
-function picks<Key, Value>(state: Open<Key, Value>, key: Key): BrnAutocompleteRequest {
-	const entry = state.entries.find((candidate) => candidate.key === key);
-	return entry === undefined || entry.disabled ? BRN_AUTOCOMPLETE_NO_REQUEST : { kind: 'close', reason: 'item-press' };
-}
-
-function openKey<Key, Value, Cause>(state: Open<Key, Value>, key: string): Step<Key, Value, Cause> {
+function openKey<Key, Value, Cause>(
+	state: Open<Key, Value>,
+	key: string,
+	cause: Cause,
+	context: BrnAutocompleteContext<Key, Value>,
+): Step<Key, Value, Cause> {
 	const highlighted = state.highlight.kind === 'item' ? state.highlight.key : null;
 	switch (key) {
 		case 'Enter': {
@@ -155,18 +153,12 @@ function openKey<Key, Value, Cause>(state: Open<Key, Value>, key: string): Step<
 					reason: 'none',
 				});
 			}
-			return brnAutocompleteStepped(state, [{ type: 'click-item', key: highlighted }], {
-				...BRN_AUTOCOMPLETE_CONSUMED,
-				request: picks(state, highlighted),
-			});
+			return brnAutocompletePicked(state, highlighted, cause, 'key', context);
 		}
 		case ' ': {
 			if (state.value !== '' || state.completion !== '') return brnAutocompleteStepped(state);
 			if (highlighted === null) return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
-			return brnAutocompleteStepped(state, [{ type: 'click-item', key: highlighted }], {
-				...BRN_AUTOCOMPLETE_CONSUMED,
-				request: picks(state, highlighted),
-			});
+			return brnAutocompletePicked(state, highlighted, cause, 'key', context);
 		}
 	}
 	return brnAutocompleteStepped(state);
@@ -254,7 +246,7 @@ export function brnAutocompleteKeyPressed<Key, Value, Cause>(
 	if (press.key === 'ArrowDown' || press.key === 'ArrowUp') return navigated(state, press.key, context);
 	switch (state.kind) {
 		case 'open': {
-			return openKey<Key, Value, Cause>(state, press.key);
+			return openKey(state, press.key, cause, context);
 		}
 		case 'closed': {
 			return closedKey(state, press.key, cause);

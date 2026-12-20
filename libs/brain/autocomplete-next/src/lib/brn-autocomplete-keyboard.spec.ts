@@ -1,7 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { AutocompleteHost, input, listbox, option, settle, until } from './brn-autocomplete-testing.test';
+import { AutocompleteHost, get, input, listbox, option, settle, until } from './brn-autocomplete-testing.test';
 
 describe('BrnAutocomplete keyboard interactions', () => {
 	let fixture: ComponentFixture<AutocompleteHost>;
@@ -85,5 +85,42 @@ describe('BrnAutocomplete keyboard interactions', () => {
 
 		expect(input().value).toBe('alpha');
 		expect(host.values.at(-1)).toBe('alpha');
+	});
+
+	it('does not click a disabled highlighted item on Enter', async () => {
+		const host = await create((component) => {
+			component.items.set(['alpha', 'beta']);
+			component.disabledItems.set(['alpha']);
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('alpha').hasAttribute('data-highlighted')).toBe(true);
+		});
+
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+
+		expect(host.clicks).toEqual([]);
+		expect(host.values).toEqual([]);
+		expect(listbox()).not.toBeNull();
+	});
+
+	it('fills the input and closes the popup on Enter pressed on the list', async () => {
+		const host = await create();
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('alpha').hasAttribute('data-highlighted')).toBe(true);
+		});
+
+		get('list').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await settle(fixture);
+
+		expect(host.values).toEqual(['alpha']);
+		expect(host.clicks).toEqual(['alpha']);
+		await until(fixture, () => {
+			expect(listbox()).toBeNull();
+		});
 	});
 });

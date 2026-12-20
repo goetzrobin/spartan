@@ -39,7 +39,14 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 			<div brnAutocompletePopup *brnAutocompletePortal data-testid="popup">
 				<div brnAutocompleteList data-testid="list" [style.max-height.px]="listHeight()" style="overflow-y: auto">
 					@for (item of items(); track item) {
-						<div brnAutocompleteItem [value]="item" (click)="clicks.push(item)">{{ label(item) }}</div>
+						<div
+							brnAutocompleteItem
+							[value]="item"
+							[disabled]="disabledItems().includes(item)"
+							(click)="clicks.push(item)"
+						>
+							{{ label(item) }}
+						</div>
 					}
 				</div>
 			</div>
@@ -62,6 +69,7 @@ export class AutocompleteHost {
 	public readonly defaultOpen = signal(false);
 	public readonly keepMounted = signal(false);
 	public readonly itemToStringValue = signal<((item: never) => string) | undefined>(undefined);
+	public readonly disabledItems = signal<readonly unknown[]>([]);
 	public readonly name = signal<string | undefined>(undefined);
 	public readonly locale = signal<string | undefined>(undefined);
 	public readonly text = signal<(item: unknown) => string>(String);

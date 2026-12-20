@@ -68,7 +68,9 @@ export class BrnAutocompleteList {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter') return;
-		brnComboboxKeyHandled(this._store.send({ type: 'list-enter-pressed' }), event);
+		const result = this._store.send({ type: 'list-enter-pressed', cause: event });
+		brnComboboxKeyHandled(result, event);
+		if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 }
 

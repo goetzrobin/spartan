@@ -16,6 +16,7 @@ function base<Key, Value>(state: BrnAutocompleteLive<Key, Value>) {
 		completion: state.completion,
 		typing: state.typing,
 		submit: state.submit,
+		pick: state.pick,
 		inputPlacement: state.inputPlacement,
 	};
 }

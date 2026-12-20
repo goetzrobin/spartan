@@ -3,7 +3,6 @@ import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands, brnListHighlightOf } f
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import {
 	brnAutocompleteComposing,
-	brnAutocompleteEditable,
 	brnAutocompleteInputEdited,
 	brnAutocompleteKeyPressed,
 	brnAutocompleteValueChanged,
@@ -18,6 +17,8 @@ import {
 } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
+	BRN_AUTOCOMPLETE_NOT_CLICKING,
+	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
@@ -29,6 +30,7 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteOpeningAnswered } from './brn-autocomplete-opening';
+import { brnAutocompleteDisarmed, brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import {
 	brnAutocompletePopupClosed,
 	brnAutocompletePopupHidden,
@@ -48,7 +50,8 @@ export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutoc
 		value,
 		completion: '',
 		typing: 'idle',
-		submit: 'idle',
+		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
+		pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 		inputPlacement: 'beside-trigger',
 		opening: 'none',
 	};
@@ -124,24 +127,18 @@ function itemPressed<Key, Value, Cause>(
 	event: Of<Key, Value, Cause, 'item-pressed'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const entry = state.entries.find((candidate) => candidate.key === event.key);
-	if (entry === undefined || entry.disabled || !brnAutocompleteEditable(context)) {
-		return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
+	if (state.pick.kind === 'clicking' && state.pick.key === event.key) {
+		return brnAutocompleteStepped({ ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING });
 	}
-	return whenOpen(state, (open) => {
-		const shown = open.value === entry.label && open.completion === '';
-		const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = shown
-			? []
-			: [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause: event.cause }];
-		const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-			context.submitOnItemClick && shown ? [{ type: 'request-submit', value: entry.label }] : [];
-		const awaiting: Open<Key, Value> =
-			context.submitOnItemClick && !shown ? { ...open, submit: 'awaiting-value' } : open;
-		return brnAutocompleteRequesting(brnAutocompleteStepped<Key, Value, Cause>(awaiting, [...fill, ...submit]), {
-			kind: 'close',
-			reason: 'item-press',
-		});
-	});
+	switch (state.kind) {
+		case 'open': {
+			return brnAutocompletePicked(state, event.key, event.cause, 'press', context);
+		}
+		case 'closed':
+		case 'closing': {
+			return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
+		}
+	}
 }
 
 function clearPressed<Key, Value, Cause>(
@@ -187,7 +184,7 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteStepped({
 				...state,
 				typing: state.typing === 'typed' ? 'idle' : state.typing,
-				submit: 'idle',
+				submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 			});
 		}
 		case 'input-edited': {
@@ -227,14 +224,8 @@ function live<Key, Value, Cause>(
 			});
 		}
 		case 'list-enter-pressed': {
-			if (!brnAutocompleteEditable(context) || state.kind !== 'open' || state.highlight.kind !== 'item') {
-				return brnAutocompleteStepped(state);
-			}
-			return brnAutocompleteStepped(
-				state,
-				[{ type: 'click-item', key: state.highlight.key }],
-				BRN_AUTOCOMPLETE_CONSUMED,
-			);
+			if (state.kind !== 'open' || state.highlight.kind !== 'item') return brnAutocompleteStepped(state);
+			return brnAutocompletePicked(state, state.highlight.key, event.cause, 'key', context);
 		}
 		case 'clear-pressed': {
 			return clearPressed(state, event, context);
@@ -266,7 +257,7 @@ export function nextBrnAutocompleteState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(brnAutocompleteOpeningAnswered(state, event), event, context);
+			return live(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event, context);
 		}
 	}
 }

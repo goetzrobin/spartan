@@ -25,6 +25,8 @@ export type Row =
 	| 'open/highlighted'
 	| 'open/hovered'
 	| 'open/typing'
+	| 'open/picking'
+	| 'open/awaiting-submit'
 	| 'open/queried'
 	| 'open/awaiting-items'
 	| 'open/completing';
@@ -101,6 +103,10 @@ export const starts: Record<Row, State> = {
 	'open/highlighted': after(open, [press('ArrowDown')]),
 	'open/hovered': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
 	'open/typing': after(open, [{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' }]),
+	'open/picking': after(open, [press('ArrowDown'), press('Enter')]),
+	'open/awaiting-submit': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
+		submitOnItemClick: true,
+	}),
 	'open/queried': after(
 		open,
 		[
@@ -131,7 +137,8 @@ export function describeState(state: State, context: Partial<Context>): string {
 	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
 	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
 	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
-	if (state.submit === 'awaiting-value') parts.push('submits');
+	if (state.submit.kind === 'awaiting-value') parts.push(`submits="${state.submit.value}"`);
+	if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
@@ -203,6 +210,8 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
 	if (state.kind !== 'open') return state.kind;
 	if (state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
+	if (state.pick.kind === 'clicking') return 'open/picking';
+	if (state.submit.kind === 'awaiting-value') return 'open/awaiting-submit';
 	if (state.typing === 'typed') return 'open/typing';
 	if (state.typing === 'queried') return 'open/queried';
 	if (state.completion !== '') return 'open/completing';
