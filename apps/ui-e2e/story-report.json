@@ -741,6 +741,12 @@
 			"pages": ["questionnaire--default", "questionnaire--multiple", "questionnaire--freeform"],
 			"skipped": []
 		},
+		"questionnaire-next": {
+			"source": "apps/ui-stories/stories/questionnaire-next.stories.ts",
+			"title": "questionnaire-next",
+			"pages": ["questionnaire-next--default", "questionnaire-next--multiple", "questionnaire-next--freeform"],
+			"skipped": []
+		},
 		"radio-group": {
 			"source": "apps/ui-stories/stories/radio-group.stories.ts",
 			"title": "radio-group",
@@ -1081,5 +1087,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 105, "pages": 499, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 106, "pages": 502, "skippedStories": 0, "skippedFiles": 0 }
 }

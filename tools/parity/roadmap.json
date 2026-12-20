@@ -286,5 +286,13 @@
 		"state": "rewritten (separator-next), unmerged",
 		"inventory": "separator-next",
 		"notes": "Rewritten as separator-next; the 1.x separator is untouched. It has no state, so it has no model: role and orientation attributes are functions of its inputs."
+	},
+	{
+		"primitive": "Questionnaire",
+		"state": "rewriting (questionnaire-next), unmerged",
+		"inventory": "questionnaire",
+		"thirdParty": "@shadcn/react",
+		"notApplicable": ["Base UI", "ng-primitives"],
+		"notes": "Being rewritten as questionnaire-next on the explicit-state model; the 1.x questionnaire is untouched. Scored against the headless @shadcn/react questionnaire (shadcn-ui/ui packages/react/src/questionnaire, commit b37b8de), which the 1.x port follows."
 	}
 ]
