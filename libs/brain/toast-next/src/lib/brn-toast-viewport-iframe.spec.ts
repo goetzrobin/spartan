@@ -70,7 +70,7 @@ describe('BrnToastViewport in another document', () => {
 		expect(added(addWindowListener, 'focus')).toHaveLength(1);
 		expect(added(addDocumentListener, 'pointerdown')).toHaveLength(1);
 
-		iframeWindow.dispatchEvent(new iframeWindow.KeyboardEvent('keydown', { key: 'F6' }));
+		iframeWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'F6' }));
 		await settle();
 
 		expect(iframeDocument.activeElement).toBe(viewport());

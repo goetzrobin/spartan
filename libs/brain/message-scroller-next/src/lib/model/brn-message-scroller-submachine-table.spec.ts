@@ -4,6 +4,7 @@ import { brnMessageScrollerWithMode } from './brn-message-scroller-draft';
 import {
 	observerColumns,
 	observerRows,
+	requesterRows,
 	subOutcome,
 	waitColumns,
 	waitRows,
@@ -48,15 +49,6 @@ const observerTable: Record<keyof typeof observerRows, Record<keyof typeof obser
 		'viewport-attached': 'creating | frame pending | autoscrolling off | disconnect-observer,create-observer',
 		'viewport-detached': 'none | frame pending | autoscrolling off | disconnect-observer',
 	},
-	'live/two-requesters': {
-		'visibility-requested': 'live | frame pending | autoscrolling off | observe,observe,observe',
-		'visibility-released': 'live | frame pending | autoscrolling off | ',
-		'observer-created': 'live | frame pending | autoscrolling off | disconnect-observer',
-		'observer-unavailable': 'live | frame pending | autoscrolling off | ',
-		'intersections-observed': 'live | frame pending | autoscrolling off | ',
-		'viewport-attached': 'creating | frame pending | autoscrolling off | disconnect-observer,create-observer',
-		'viewport-detached': 'none | frame pending | autoscrolling off | disconnect-observer',
-	},
 	layout: {
 		'visibility-requested': 'layout | frame pending | autoscrolling off | ',
 		'visibility-released': 'off | frame pending | autoscrolling off | ',
@@ -65,6 +57,18 @@ const observerTable: Record<keyof typeof observerRows, Record<keyof typeof obser
 		'intersections-observed': 'layout | frame pending | autoscrolling off | ',
 		'viewport-attached': 'layout | frame pending | autoscrolling off | ',
 		'viewport-detached': 'layout | frame pending | autoscrolling off | ',
+	},
+};
+
+const requesterTable: Record<keyof typeof requesterRows, Record<keyof typeof observerColumns, string>> = {
+	'live/two-requesters': {
+		'visibility-requested': 'live | frame pending | autoscrolling off | observe,observe,observe',
+		'visibility-released': 'live | frame pending | autoscrolling off | ',
+		'observer-created': 'live | frame pending | autoscrolling off | disconnect-observer',
+		'observer-unavailable': 'live | frame pending | autoscrolling off | ',
+		'intersections-observed': 'live | frame pending | autoscrolling off | ',
+		'viewport-attached': 'creating | frame pending | autoscrolling off | disconnect-observer,create-observer',
+		'viewport-detached': 'none | frame pending | autoscrolling off | disconnect-observer',
 	},
 };
 
@@ -90,6 +94,13 @@ const waitTable: Record<keyof typeof waitRows, Record<keyof typeof waitColumns, 
 };
 
 describe('message scroller sub-machine tables', () => {
+	for (const row of Object.keys(requesterTable) as (keyof typeof requesterRows)[]) {
+		for (const column of Object.keys(requesterTable[row]) as (keyof typeof observerColumns)[]) {
+			test(`requesters ${row} / ${column}`, () => {
+				expect(subOutcome(requesterRows[row], observerColumns[column])).toBe(requesterTable[row][column]);
+			});
+		}
+	}
 	for (const row of Object.keys(observerTable) as (keyof typeof observerRows)[]) {
 		for (const column of Object.keys(observerTable[row]) as (keyof typeof observerColumns)[]) {
 			test(`observer ${row} / ${column}`, () => {
@@ -122,7 +133,7 @@ describe('message scroller sub-machine tables', () => {
 
 	it('stops observing only when the last requester releases visibility [ng-msc-1]', () => {
 		const released = brnMessageScrollerUpdate(
-			observerRows['live/two-requesters'],
+			requesterRows['live/two-requesters'],
 			observerColumns['visibility-released'],
 			context,
 		);

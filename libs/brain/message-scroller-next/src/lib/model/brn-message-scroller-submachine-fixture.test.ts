@@ -23,8 +23,11 @@ export const observerRows = {
 	none: tracking({ kind: 'none' }),
 	creating: tracking({ kind: 'creating', inset: brnPx(64) }),
 	live: tracking({ kind: 'live', watch: 'w', inset: brnPx(64) }),
-	'live/two-requesters': tracking({ kind: 'live', watch: 'w', inset: brnPx(64) }, 2),
 	layout: tracking({ kind: 'layout' }),
+} satisfies Record<string, TestState>;
+
+export const requesterRows = {
+	'live/two-requesters': tracking({ kind: 'live', watch: 'w', inset: brnPx(64) }, 2),
 } satisfies Record<string, TestState>;
 
 export const observerColumns = {
