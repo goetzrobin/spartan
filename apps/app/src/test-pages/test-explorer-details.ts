@@ -2363,6 +2363,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'toast-next/countdown-bar': {
+		description:
+			"A countdown bar built from the toast's `--toast-duration` and `data-paused`: the bar shrinks over the toast's timeout and stops while the timers pause.",
+		notes: {
+			try: 'Press "Show toast", then hover the toast and move the pointer away again.',
+			expect:
+				'A bar under the text shrinks from full width to nothing over 5 seconds, then the toast closes. While the pointer is over the toasts the bar stops and the toast has data-paused; it continues when the pointer leaves.',
+		},
+		args: [],
+	},
 	'toast-next/default': {
 		description:
 			'A toast added from a button: it stacks, expands on hover or focus, and closes on its own after 5 seconds.',
@@ -2370,6 +2380,25 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press "Show toast" a few times. Hover the stack, press F6, swipe a toast down or right, or press its close button.',
 			expect:
 				'Toasts stack at the bottom right with the newest in front. Hovering or focusing expands the stack and pauses the timers. A swipe past 40px or the close button removes a toast; otherwise each closes after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/not-dismissible-by-swipe': {
+		description:
+			'A toast that a swipe does not close. There is no `dismissible` option: an empty `[swipeDirection]="[]"` on the toast root turns swiping off, as in Base UI. The close button and the timeout still close it.',
+		notes: {
+			try: 'Press "Show toast", then drag the toast down or right.',
+			expect:
+				'The toast does not move and stays open after the drag. It closes with its close button or after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/top-center': {
+		description:
+			'A viewport placed at the top center. There are no placement options: the viewport is an element of the template, so its own classes or CSS place it, and every toast of the provider shows there.',
+		notes: {
+			try: 'Press "Show toast".',
+			expect: 'The toast appears centered at the top of the page instead of the bottom right.',
 		},
 		args: [],
 	},

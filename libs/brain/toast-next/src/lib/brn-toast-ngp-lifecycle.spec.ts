@@ -129,7 +129,7 @@ describe('BrnToast lifecycle, after the ng-primitives toast tests', () => {
 		expect(onRemove).toHaveBeenCalledTimes(1);
 	});
 
-	it('counts each update of the toast in its updateKey, the analogue of ng-primitives restarts()', async () => {
+	it('counts each update of the toast in its updateKey, the counterpart of restarts() [ngtoast-112]', async () => {
 		const { host, settle, roots } = await render();
 		const id = host.manager.add({ title: 'A', timeout: 0 });
 		await settle();

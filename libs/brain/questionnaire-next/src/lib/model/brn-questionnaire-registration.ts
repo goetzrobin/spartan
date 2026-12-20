@@ -47,7 +47,7 @@ export function brnItemAdded<I, A, C, T>(
 		written: { kind: 'none' },
 		change: null,
 		touch: null,
-		reported: null,
+		reported: 'unanswered',
 	} as const;
 	return brnDraftData(draft, { ...draft.data, items: insertAt(others, index, entry) });
 }

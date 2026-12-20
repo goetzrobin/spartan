@@ -102,6 +102,7 @@ export type BrnMessageScrollerVisibility<Watch> =
 	| { readonly kind: 'off' }
 	| {
 			readonly kind: 'tracking';
+			readonly requesters: number;
 			readonly observer: BrnMessageScrollerObserver<Watch>;
 			readonly intersecting: readonly string[];
 			readonly published: BrnMessageScrollerVisibilityState;

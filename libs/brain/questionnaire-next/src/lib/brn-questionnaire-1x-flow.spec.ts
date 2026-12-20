@@ -236,7 +236,7 @@ describe('BrnQuestionnaire', () => {
 
 	it('assigns letter shortcuts from DOM order when items omit choices [old-qst-21]', async () => {
 		const template = `
-			<form brnQuestionnaire [items]="items" defaultItem="color" shortcuts="letters" data-testid="form">
+			<form brnQuestionnaire [items]="items" defaultItem="color" shortcuts="letters" shortcutsWithoutChoices data-testid="form">
 				<fieldset brnQuestionnaireItem name="color" required>
 					<legend brnQuestionnaireTitle>Color</legend>
 					<div brnQuestionnaireChoices>

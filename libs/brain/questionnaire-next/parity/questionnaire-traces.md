@@ -8,6 +8,7 @@ unchanged. It is scored against:
   `packages/react/src/questionnaire`, commit b37b8de86abf8da35698ac8a0249118959330ed6 (b37b8de). Every port is
   taken from this commit.
 - 1.x tests of the questionnaire, commit 02282a79. Ids `old-qst-<n>`, in the last part.
+- Our own traces of the options that restore 1.x behaviour. Ids `ng-qst-<n>`, under Own.
 
 Base UI (v1.10.0, commit 37df60d) and ng-primitives (commit 9c4c57d) have no questionnaire, so no Base UI or
 ng-primitives tests are listed. The 1.x README says the questionnaire is ported from the shadcn Questionnaire, whose
@@ -64,9 +65,9 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:346 (describe "Questionnaire").
 19. `qst-19` **returns to and blocks an externally invalid item** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:416 (describe "Questionnaire").
-20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; gap; 1.x emits statusChange once on registration, upstream does not: kept 1.x, owner question)
+20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; 1.x emits statusChange once on registration, upstream does not: shadcn's behaviour, owner decision 177, migration row `questionnaire-1x.json` `status-on-registration`)
     packages/react/src/questionnaire/questionnaire.test.tsx:510 (describe "Questionnaire").
-21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; gap; 1.x reports itemChange and focuses the first item on initial render, upstream does neither: kept 1.x, owner question)
+21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; shadcn's behaviour by default, owner decision 176; 1.x reported itemChange and focused the first item, which `initialNavigation` restores, `ng-qst-1`)
     packages/react/src/questionnaire/questionnaire.test.tsx:543 (describe "Questionnaire").
 22. `qst-22` **reports item names without navigation details** (browser; gap; upstream drops the fieldset name attribute, 1.x keeps it (old-qst-27 asserts it): 1.x wins)
     packages/react/src/questionnaire/questionnaire.test.tsx:565 (describe "Questionnaire").
@@ -98,7 +99,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:1048 (describe "Questionnaire").
 36. `qst-36` **keeps validation active until an attempted item remains valid** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1072 (describe "Questionnaire").
-37. `qst-37` **keeps live answers when default props change and uses new defaults on reset** (browser)
+37. `qst-37` **keeps live answers when default props change and uses new defaults on reset** (browser; 1.x re-applied a changed default to the live answer: migration row `questionnaire-1x.json` `defaults-keep-live-selection`, owner decision 178)
     packages/react/src/questionnaire/questionnaire.test.tsx:1126 (describe "Questionnaire").
 38. `qst-38` **keeps Enter metadata on only the selected freeform answer** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1149 (describe "Questionnaire").
@@ -202,6 +203,9 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
    packages/react/src/questionnaire/questionnaire-ssr.test.tsx:163 (describe "Questionnaire server rendering").
 9. `qst-85` **pins the current defaultChecked server-rendering limitation** (server)
    packages/react/src/questionnaire/questionnaire-ssr.test.tsx:194 (describe "Questionnaire server rendering").
+   Recorded difference, owner decision 180: upstream pins that a `defaultChecked` choice renders unchecked on the
+   server (`questionnaire-ssr.test.tsx:205-206`, a limitation its own title names). Ours renders it checked, with
+   `data-checked`, so the server markup shows the default answer before hydration; the server test asserts that.
 10. `qst-86` **hydrates without changing collection-derived output** (browser)
     packages/react/src/questionnaire/questionnaire-ssr.test.tsx:211 (describe "Questionnaire hydration").
 11. `qst-87` **warns after falling back from an invalid default item** (browser)
@@ -267,7 +271,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     brn-questionnaire.spec.ts:526 (describe "BrnQuestionnaire").
 20. `old-qst-20` **resets answers and returns to the default item** (browser)
     brn-questionnaire.spec.ts:582 (describe "BrnQuestionnaire").
-21. `old-qst-21` **assigns letter shortcuts from DOM order when items omit choices** (browser)
+21. `old-qst-21` **assigns letter shortcuts from DOM order when items omit choices** (browser; the port sets `shortcutsWithoutChoices`, owner decision 181)
     brn-questionnaire.spec.ts:596 (describe "BrnQuestionnaire").
 22. `old-qst-22` **writes a single-select value onto the matching choice** (browser)
     brn-questionnaire.spec.ts:681 (describe "BrnQuestionnaireItem ControlValueAccessor").
@@ -293,3 +297,24 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     brn-questionnaire.spec.ts:837 (describe "brn-questionnaire.utils").
 33. `old-qst-33` **treats text controls as text-entry targets** (browser)
     brn-questionnaire.spec.ts:844 (describe "brn-questionnaire.utils").
+
+## Own
+
+1. `ng-qst-1` **reports and focuses the initial item on the first render with `initialNavigation`** (browser, model)
+   The 1.x behaviour (`libs/brain/questionnaire/src/lib/brn-questionnaire.ts`: `item` is a model, so setting the
+   initial item emitted itemChange, and the settle effect focused it). Owner decision 176: shadcn's quiet first
+   render is the default, this input restores 1.x.
+2. `ng-qst-2` **takes `initialNavigation` from the input, then the helm config, then the brain config** (browser)
+   `undefined` or `null` on the input falls back; `false` turns it off.
+3. `ng-qst-3` **numbers the choices of an item whose definition lists none, with `shortcutsWithoutChoices`** (browser)
+   The 1.x behaviour (`old-qst-21`; `libs/brain/questionnaire/src/lib/brn-questionnaire-item.ts`: an empty
+   definition map fell through to DOM order). Owner decision 181: shadcn gives those choices no shortcut
+   (`qst-92`); this input and `provideBrnQuestionnaireConfig` / `provideHlmQuestionnaireConfig` restore 1.x,
+   keyed by the existing `shortcuts` mode (`letters` or `numbers`).
+4. `ng-qst-4` **keeps only the newest of two rendered items with the same name** (browser)
+   No difference (owner question 179): shadcn's `registerItem` drops an earlier registration with the same name
+   (`packages/react/src/questionnaire/use-questionnaire-root.ts:245-253` at b37b8de), 1.x does the same
+   (`libs/brain/questionnaire/src/lib/brn-questionnaire.ts:308-314`), and so does questionnaire-next
+   (`model/brn-questionnaire-registration.ts`, `brnItemAdded`). No `duplicateNames` option. shadcn re-registers an
+   item whenever its registration changes; questionnaire-next evicts only when an item registers, so two items whose
+   bound `[name]` becomes the same later both stay.

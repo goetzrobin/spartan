@@ -6,6 +6,7 @@ import {
 	BrnQuestionnaireDuplicatesApp,
 	BrnQuestionnaireDynamicApp,
 	BrnQuestionnaireMetadataApp,
+	BrnQuestionnaireOmittedApp,
 	BrnQuestionnaireOrderApp,
 	BrnQuestionnaireWarningApp,
 } from './__tests__/brn-questionnaire-hydration-apps';
@@ -20,6 +21,7 @@ const PAGES: readonly (readonly [string, Type<unknown>])[] = [
 	['dynamic', BrnQuestionnaireDynamicApp],
 	['aligned', BrnQuestionnaireAlignedApp],
 	['warning', BrnQuestionnaireWarningApp],
+	['omitted', BrnQuestionnaireOmittedApp],
 ];
 
 async function render(app: Type<unknown>): Promise<string> {
