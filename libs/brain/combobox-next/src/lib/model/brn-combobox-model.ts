@@ -30,7 +30,7 @@ export type BrnComboboxValueReason = Extract<
 >;
 
 export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
-export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
+export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason;
 export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = BrnListAutoHighlight;
 export type BrnComboboxInputMode = 'mirrors-label' | 'seeded' | 'user-query' | 'hidden-in-popup';
@@ -243,9 +243,12 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 export type BrnComboboxRequest =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'open'; readonly reason: BrnComboboxOpenReason }
-	| { readonly kind: 'close'; readonly reason: BrnComboboxCloseReason };
+	| { readonly kind: 'close'; readonly reason: BrnComboboxCloseReason }
+	| { readonly kind: 'close-on-item-press' }
+	| { readonly kind: 'press-highlighted' };
 
 export const BRN_COMBOBOX_NO_REQUEST: BrnComboboxRequest = { kind: 'none' };
+export const BRN_COMBOBOX_PRESS_HIGHLIGHTED: BrnComboboxRequest = { kind: 'press-highlighted' };
 
 export interface BrnComboboxResult {
 	readonly preventDefault: boolean;

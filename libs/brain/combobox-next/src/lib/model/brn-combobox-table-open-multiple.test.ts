@@ -47,7 +47,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
 			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | consumed | click b',
+		'key-pressed/enter': 'same | consumed | press highlighted',
 		'key-pressed/space': 'same | consumed | click b',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace':
@@ -90,7 +90,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
-		'list-enter-pressed': 'same | consumed | click b',
+		'list-enter-pressed': 'same | consumed | press highlighted',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':

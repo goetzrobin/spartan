@@ -213,8 +213,7 @@ function live<Key, Value, Cause>(
 		case 'item-link-pressed': {
 			if (event.target === 'page' || state.kind !== 'open') return brnComboboxUnchanged(state);
 			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
-				kind: 'close',
-				reason: 'item-press',
+				kind: 'close-on-item-press',
 			});
 		}
 		case 'list-enter-pressed': {

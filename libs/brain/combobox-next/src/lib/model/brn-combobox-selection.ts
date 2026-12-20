@@ -123,7 +123,7 @@ export function brnComboboxItemBlocked<Key, Value>(
 }
 
 function requestAfter(outcome: BrnComboboxPickOutcome): BrnComboboxRequest {
-	return outcome === 'close' ? { kind: 'close', reason: 'item-press' } : BRN_COMBOBOX_NO_REQUEST;
+	return outcome === 'close' ? { kind: 'close-on-item-press' } : BRN_COMBOBOX_NO_REQUEST;
 }
 
 export function brnComboboxPickRequest<Key, Value>(

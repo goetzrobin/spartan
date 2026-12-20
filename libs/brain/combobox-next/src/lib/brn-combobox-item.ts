@@ -12,7 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnClosestLinkHref, brnPointerTypeOf } from '@spartan-ng/brain/core';
+import { brnClosestLinkHref, brnPointerTypeOf, brnPressCause } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnComboboxGroup } from './brn-combobox-group';
@@ -60,16 +60,17 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 
 	constructor() {
 		const pressed = (event: MouseEvent): void => {
+			const cause = brnPressCause(event);
 			const href = brnClosestLinkHref(event.target);
 			if (href !== null) {
 				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
-				if (link.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+				if (link.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
-			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
+			const result = this._store.send({ type: 'item-pressed', key: this, cause });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
-			if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+			if (result.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
 		};
 		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', pressed, { capture: true }));
 	}

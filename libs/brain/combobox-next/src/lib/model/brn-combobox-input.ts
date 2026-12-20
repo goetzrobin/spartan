@@ -13,6 +13,7 @@ import {
 	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_HANDLED,
 	BRN_COMBOBOX_NO_REQUEST,
+	BRN_COMBOBOX_PRESS_HIGHLIGHTED,
 	type BrnComboboxChangeReason,
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
@@ -29,7 +30,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
-import { brnComboboxPickRequest, brnComboboxProposed } from './brn-combobox-selection';
+import { brnComboboxProposed } from './brn-combobox-selection';
 
 type Live<Key, Value> = BrnComboboxLive<Key, Value>;
 type Open<Key, Value> = BrnComboboxOpen<Key, Value>;
@@ -168,10 +169,7 @@ function openKey<Key, Value, Cause>(
 					reason: 'none',
 				});
 			}
-			return brnComboboxStepped(state, [{ type: 'click-item', key: highlighted }], {
-				...BRN_COMBOBOX_CONSUMED,
-				request: brnComboboxPickRequest(state, highlighted, context),
-			});
+			return brnComboboxStepped(state, [], { ...BRN_COMBOBOX_CONSUMED, request: BRN_COMBOBOX_PRESS_HIGHLIGHTED });
 		}
 		case 'space': {
 			if (state.inputValue !== '') return brnComboboxUnchanged(state);

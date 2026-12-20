@@ -8,6 +8,7 @@ import {
 import {
 	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_OPENING_SETTLED,
+	BRN_COMBOBOX_PRESS_HIGHLIGHTED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
 	type BrnComboboxEntry,
@@ -170,5 +171,5 @@ export function brnComboboxListEnterPressed<Key, Value, Cause>(
 	if (context.disabled || context.readOnly || state.kind !== 'open' || state.highlight.kind !== 'item') {
 		return brnComboboxUnchanged(state);
 	}
-	return brnComboboxStepped(state, [{ type: 'click-item', key: state.highlight.key }], BRN_COMBOBOX_CONSUMED);
+	return brnComboboxStepped(state, [], { ...BRN_COMBOBOX_CONSUMED, request: BRN_COMBOBOX_PRESS_HIGHLIGHTED });
 }

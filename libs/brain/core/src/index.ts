@@ -4,6 +4,7 @@ export * from './helpers/brn-classes';
 export * from './helpers/brn-closest-link-href';
 export * from './helpers/brn-config';
 export * from './helpers/brn-ids';
+export * from './helpers/brn-key-press-click';
 export * from './helpers/brn-pointer-type-of';
 export * from './helpers/brn-program';
 export * from './helpers/brn-typed-input';
