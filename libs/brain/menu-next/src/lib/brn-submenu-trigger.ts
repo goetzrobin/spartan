@@ -97,6 +97,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	private readonly _parent = this._item.menu;
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
+	private readonly _requestedId = computed(() => toBrnTriggerId(this.id() ?? this._generatedId));
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._item.isDisabled(),
@@ -105,16 +106,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'toggles',
 	});
 
-	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
+	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.rename(this._requestedId());
 	}
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.register(this._popover.owner(), this._requestedId());
 	}
 
 	ngOnDestroy(): void {

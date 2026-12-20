@@ -89,6 +89,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
+	private readonly _requestedId = computed(() => toBrnTriggerId(this.id() ?? this._generatedId));
 	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _cell = new BrnPopoverTriggerCell<Payload>({
 		element: this._element,
@@ -100,7 +101,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	protected readonly _disabled = computed(() => this.disabled() || (this._menu()?.disabled() ?? false));
-	public readonly triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
+	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _active = computed(() => {
 		const state = this._popover()?.api.state();
 		return state?.kind === 'open' && state.owner.trigger === this._cell.id();
@@ -110,13 +111,13 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(TRIGGER_HANDLE_CHANGED);
 		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.rename(this._requestedId());
 	}
 
 	ngOnInit(): void {
 		const owner = this.handle()?.popover ?? this._parent?.popover.owner();
 		if (owner === undefined) throw new Error(ORPHAN_TRIGGER);
-		this._cell.register(owner, toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.register(owner, this._requestedId());
 	}
 
 	ngOnDestroy(): void {

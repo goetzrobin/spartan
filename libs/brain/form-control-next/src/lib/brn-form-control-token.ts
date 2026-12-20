@@ -1,5 +1,6 @@
 import { booleanAttribute, InjectionToken, type Provider, type Signal } from '@angular/core';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import type { BrnFormControlRegions } from './brn-form-control-regions';
 import type {
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
@@ -85,6 +86,7 @@ export interface BrnFormControlRef<Value> {
 	setValue(value: Value): void;
 	focusLost(): void;
 	popupChanged(event: BrnFormControlPopupEvent): void;
+	readonly focusRegions: BrnFormControlRegions;
 	governorDisabledChanged(disabled: boolean): void;
 	forceInvalidChanged(invalid: boolean): void;
 }

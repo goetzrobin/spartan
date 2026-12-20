@@ -69,6 +69,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		this._swipeGuard.send(event);
 	}
 
+	public closeWatcher(): boolean {
+		return this._source.closeWatcher?.() ?? false;
+	}
+
 	public ignoresAdded(): boolean {
 		return this._source.ignoresAdded?.() ?? false;
 	}

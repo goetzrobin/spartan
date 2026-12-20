@@ -100,6 +100,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)',
 		expect(query(document, 'content')?.parentElement?.parentElement).toBe(document.body);
 	});
 
+	it('uses BRN_POPOVER_CONTAINER when the container input is undefined, as an empty template reference gives', async () => {
+		TestBed.configureTestingModule({ providers: [{ provide: BRN_POPOVER_CONTAINER, useValue: `#${CONTAINER_ID}` }] });
+		await render({ container: undefined });
+		expect(query(document, 'content')?.parentElement?.parentElement).toBe(box);
+	});
+
 	it('a modal popover in a container leaves the container usable and makes the page beside it inert', async () => {
 		const fixture = await render({ container: box, modal: true });
 		expect(inert(box)).toBe(false);

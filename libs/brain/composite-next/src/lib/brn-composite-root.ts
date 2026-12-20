@@ -223,7 +223,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 			direction: untracked(() => this._direction()),
 			cancelled: event.defaultPrevented,
 		});
-		if (outcome.kind === 'queued') return;
+		if (outcome.kind !== 'stepped') return;
 		if (outcome.result.stopPropagation) event.stopPropagation();
 		if (outcome.result.preventDefault) event.preventDefault();
 	}

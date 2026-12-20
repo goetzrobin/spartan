@@ -76,7 +76,8 @@ export const BRN_CHECKBOX_INDICATOR_PRESENCE = new InjectionToken<BrnCheckboxInd
 
 export function brnCheckboxSubmitted(outcome: BrnProgramOutcome<BrnCheckboxResult>): boolean {
 	switch (outcome.kind) {
-		case 'queued': {
+		case 'queued':
+		case 'disposed': {
 			return false;
 		}
 		case 'stepped': {
