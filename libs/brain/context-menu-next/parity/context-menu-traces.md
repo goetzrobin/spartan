@@ -87,8 +87,9 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### a menu inside it
 
-10. `ctx-36` **opens on ArrowDown on its trigger** (browser; gap)
-    New upstream in v1.10.0 (ContextMenuTrigger.test.tsx). A dropdown menu trigger placed inside the area opens its own menu on ArrowDown, and the context menu stays closed. No test of the rewrite places a menu trigger inside the area.
+10. `ctx-36` **opens on ArrowDown on its trigger** (browser; covered)
+    brn-context-menu-nested-menu.spec.ts: "opens on ArrowDown on its trigger".
+    New upstream in v1.10.0 (ContextMenuTrigger.test.tsx). A dropdown menu trigger placed inside the area opens its own menu on ArrowDown, and the context menu stays closed.
 
 ### prop: disabled
 

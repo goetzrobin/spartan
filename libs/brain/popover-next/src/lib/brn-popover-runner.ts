@@ -49,7 +49,7 @@ export class BrnPopoverRunner {
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.closesOnOutsidePress(),
 		onOutsidePress: (press, cause) => {
-			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) }, cause);
+			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);
 		},
 		onEscape: (cause) => brnEscapeDecision(this._host.emit({ type: 'escape-key' }, cause)),
 		onFocusOut: (cause) => {

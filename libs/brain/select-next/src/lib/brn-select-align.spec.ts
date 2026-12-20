@@ -252,7 +252,7 @@ describe('<Select.Popup /> aligned placement', () => {
 		}
 	});
 
-	it('paints the popup aligned with the trigger from its first frame when nothing is selected [sel-557]', async () => {
+	it('paints the popup aligned with the trigger from its first frame when nothing is selected [sel-555]', async () => {
 		const fixture = await plain();
 		const sides: (string | null)[] = [];
 		const frames = { count: 0 };
@@ -273,7 +273,7 @@ describe('<Select.Popup /> aligned placement', () => {
 		expect(sides.filter((side) => side !== 'none')).toEqual([]);
 	});
 
-	it('aligns the selected item with the trigger while a transform animation runs on the popup [sel-555]', async () => {
+	it('aligns the selected item with the trigger while a transform animation runs on the popup [sel-556]', async () => {
 		const style = document.createElement('style');
 		style.textContent =
 			'@keyframes select-popup-scale { from, to { transform: scale(0.5); } } ' +
@@ -368,7 +368,7 @@ function optionNamed(name: string): HTMLElement {
 }
 
 describe('<Select.Root /> aligned with the trigger', () => {
-	it('keeps the aligned layout when a re-render recreates the item values [sel-556]', async () => {
+	it('keeps the aligned layout when a re-render recreates the item values [sel-557]', async () => {
 		const fixture = TestBed.createComponent(LongHost);
 		await settle(fixture);
 		await userEvent.click(get('trigger'));

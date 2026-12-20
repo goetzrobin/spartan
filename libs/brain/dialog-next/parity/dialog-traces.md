@@ -298,7 +298,8 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 
 ### initial focus
 
-1. `dlg-212` **focuses the popup and keeps focus on it on Tab when it has nothing tabbable** (browser; gap)
+1. `dlg-212` **focuses the popup and keeps focus on it on Tab when it has nothing tabbable** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "focuses the popup and keeps focus on it on Tab when it has nothing tabbable".
    New upstream in v1.10.0 (#6488, from FloatingFocusManager).
 
 ### prop: finalFocus
@@ -467,11 +468,14 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
 
 ### touch
 
-1. `dlg-215` **opens on a tap on the trigger** (browser; gap)
+1. `dlg-215` **opens on a tap on the trigger** (browser; covered)
+   brn-dialog-tap.spec.ts: "opens on a tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `dlg-216` **closes on another tap on the trigger** (browser; gap)
+1. `dlg-216` **closes on another tap on the trigger** (browser; covered)
+   brn-dialog-tap.spec.ts: "closes on another tap on the trigger".
    New upstream in v1.10.0 in popupConformanceTests.
-1. `dlg-217` **covers the page with a backdrop when a tap opens it** (browser; gap)
+1. `dlg-217` **covers the page with a backdrop when a tap opens it** (browser; covered)
+   brn-dialog-tap.spec.ts: "covers the page with a backdrop when a tap opens it". The engine places the backdrop one render after the popup, so the test checks after the popup has settled.
    New upstream in v1.10.0 in popupConformanceTests; runs because the dialog is modal.
 
 ## Shared suite: detachedTriggersConformanceTests
@@ -500,7 +504,8 @@ Called from DialogRoot.detached-triggers.test.tsx with click as the way to open,
 14. `dlg-160` **keeps a detached trigger working $name** (browser; covered)
     brn-dialog-handles.spec.ts: "keeps a trigger working after it moved into another wrapper and back".
 
-15. `dlg-218` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
+15. `dlg-218` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; covered)
+    brn-dialog-tap.spec.ts: "keeps focus in the popup when a controlled `triggerId` moves it to another trigger". A modal dialog makes the triggers inert, so focus could only be lost to the popup or the body.
     New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers.
 
 ## Shared suite: dialogRootSharedTests
@@ -541,13 +546,16 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 1. `dlg-167` **focuses the first focusable element by default** (browser; covered)
    brain: "moves focus into the dialog and keeps Tab inside it".
    Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
-2. `dlg-220` **focuses the checked radio of a named group by default** (browser; gap)
+2. `dlg-220` **focuses the checked radio of a named group by default** (browser; covered)
+   brn-dialog-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the dialog in v1.10.0.
-3. `dlg-221` **focuses an element with autoFocus by default** (browser; gap)
+3. `dlg-221` **focuses an element with autoFocus by default** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "focuses an element with autoFocus by default".
    New for the dialog in v1.10.0.
 4. `dlg-222` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
    New for the dialog in v1.10.0.
-5. `dlg-223` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
+5. `dlg-223` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "focuses the popup instead of its first input when a tap opens it".
    New for the dialog in v1.10.0.
 6. `dlg-168` **focuses the element of a ref** (browser; covered)
    brn-dialog-options.spec.ts: "focuses the element given as initialFocus".
@@ -567,9 +575,11 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 
 ### prop: finalFocus
 
-1. `dlg-224` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+1. `dlg-224` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "uses the latest finalFocus target without moving focus while open".
    New for the dialog in v1.10.0.
-2. `dlg-225` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+2. `dlg-225` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "clears the keyboard close type before a programmatic close in the next keepMounted session". Ours passes the reason (dlg-177): `escape-key` for the Escape close, `none` for the close from code.
    New for the dialog in v1.10.0.
 3. `dlg-173` **focuses the trigger by default** (browser; covered)
    helm: "opens a labelled modal dialog with a styled backdrop and its own close button". e2e: "closes on Escape, on the backdrop, and from its close buttons, and gives focus back". Both close with a real press on a Close part, as Base UI does.
@@ -582,9 +592,11 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
    Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
 6. `dlg-226` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
    New for the dialog in v1.10.0.
-7. `dlg-227` **does not move focus when a function returns $name** (browser; gap)
+7. `dlg-227` **does not move focus when a function returns $name** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "does not move focus when a function returns $name".
    New for the dialog in v1.10.0.
-8. `dlg-228` **calls a function while the refs inside the popup are still set** (browser; gap)
+8. `dlg-228` **calls a function while the refs inside the popup are still set** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the dialog in v1.10.0.
 9. `dlg-229` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
    New for the dialog in v1.10.0.
@@ -621,7 +633,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 
 1. `dlg-240` **$name** (browser; gap)
    New for the dialog in v1.10.0.
-2. `dlg-241` **moves focus to the popup when the focused element inside it is removed** (browser; gap)
+2. `dlg-241` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
+   brn-dialog-focus-props.spec.ts: "moves focus to the popup when the focused element inside it is removed".
    New for the dialog in v1.10.0.
 
 ## Shared suite: popupDismissConformanceTests
@@ -685,9 +698,11 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
    New for the dialog in v1.10.0.
 2. `dlg-260` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; gap)
+3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open when a press starts outside and is released inside".
    New for the dialog in v1.10.0.
-4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; gap)
+4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only the first outside click after a press is dragged out".
    New for the dialog in v1.10.0.
 5. `dlg-263` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the dialog in v1.10.0.
@@ -700,14 +715,16 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press › after a press inside whose default is prevented
 
-1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; gap)
+1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only an outside click right after the press is $name outside".
    New for the dialog in v1.10.0.
 2. `dlg-268` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### outside press
 
-1. `dlg-269` **stays open on an outside click after $name while open** (browser; gap)
+1. `dlg-269` **stays open on an outside click after $name while open** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open on an outside click after $name while open".
    New for the dialog in v1.10.0.
 2. `dlg-270` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
    New for the dialog in v1.10.0.
@@ -748,11 +765,13 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 3. `dlg-282` **$name a container that replaces a ref before it attaches** (browser; gap)
    New for the dialog in v1.10.0.
-4. `dlg-283` **renders the popup in the default container when a ref stays empty** (browser; gap)
+4. `dlg-283` **renders the popup in the default container when a ref stays empty** (browser; covered)
+   brn-dialog-portal-resolution.spec.ts: "renders the popup in the default container when a template reference stays empty". Ours has no portal element: the popup is the node the portal mounts, so its parent is checked.
    New for the dialog in v1.10.0.
 5. `dlg-284` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
    New for the dialog in v1.10.0.
-6. `dlg-285` **mounts deeply nested popups inside the refs of their ancestors** (browser; gap)
+6. `dlg-285` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
+   brn-dialog-portal-resolution.spec.ts: "mounts deeply nested popups inside the template references of their ancestors".
    New for the dialog in v1.10.0.
 7. `dlg-286` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
    New for the dialog in v1.10.0.

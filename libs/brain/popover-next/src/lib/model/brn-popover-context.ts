@@ -27,6 +27,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		finalFocus: BRN_FINAL_FOCUS_TRIGGER,
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		ignoresAdded: false,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
 		popupPress: 'pins',
