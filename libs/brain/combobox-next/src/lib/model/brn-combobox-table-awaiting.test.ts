@@ -47,9 +47,11 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
-		'input-registered': 'open "" value=Banana [] hidden-in-popup in-popup pointer | - | input "" none',
-		'input-registered/given': 'open "Banana" value=Banana [] seeded in-popup pointer awaiting-items=none | - | -',
-		'input-registered/seeded': 'open "Banana" value=Banana [] seeded in-popup pointer awaiting-items=none | - | -',
+		'input-registered': 'open "" value=Banana [] hidden-in-popup in-popup pointer | - | input "" none, rename triggers',
+		'input-registered/given':
+			'open "Banana" value=Banana [] seeded in-popup pointer awaiting-items=none | - | rename triggers',
+		'input-registered/seeded':
+			'open "Banana" value=Banana [] seeded in-popup pointer awaiting-items=none | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'input-pressed/no-click-open': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',

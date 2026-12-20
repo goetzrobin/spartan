@@ -48,9 +48,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
-		'input-registered': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" none',
-		'input-registered/given': 'closed "Banana" value=Banana [a b c d] seeded in-popup | - | -',
-		'input-registered/seeded': 'closed "Banana" value=Banana [a b c d] seeded in-popup | - | -',
+		'input-registered':
+			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" none, rename triggers',
+		'input-registered/given': 'closed "Banana" value=Banana [a b c d] seeded in-popup | - | rename triggers',
+		'input-registered/seeded': 'closed "Banana" value=Banana [a b c d] seeded in-popup | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'same | - | open input-press',
 		'input-pressed/no-click-open': 'same | - | -',
@@ -139,9 +140,12 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
-		'input-registered': 'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | -',
-		'input-registered/given': 'closed "" value=Banana [a b c d] pending=clear-press seeded in-popup | - | -',
-		'input-registered/seeded': 'closed "" value=Banana [a b c d] pending=clear-press seeded in-popup | - | -',
+		'input-registered':
+			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | rename triggers',
+		'input-registered/given':
+			'closed "" value=Banana [a b c d] pending=clear-press seeded in-popup | - | rename triggers',
+		'input-registered/seeded':
+			'closed "" value=Banana [a b c d] pending=clear-press seeded in-popup | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'same | - | open input-press',
 		'input-pressed/no-click-open': 'same | - | -',

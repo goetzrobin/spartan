@@ -11,6 +11,7 @@ import {
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
@@ -31,6 +32,7 @@ import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
 import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
+import { BrnComboboxTrigger } from './brn-combobox-trigger';
 import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
 
 export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
@@ -81,6 +83,9 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
 		chips: combobox.chipElements,
+		renameTriggers: () => {
+			for (const trigger of untracked(combobox.triggers)) trigger.renamed();
+		},
 		inputValueProposed: (details) => {
 			combobox.inputValueChange.emit(details.value);
 			combobox.inputValueChangeDetails.emit(details);
@@ -146,6 +151,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 
 	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
 	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
+	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;

@@ -21,7 +21,7 @@ describe('combobox input placement', () => {
 
 	it('clears the derived label when the input registers inside the popup', () => {
 		const result = step(listed(single('Banana')), IN_POPUP);
-		expect(result.commands.map(describeCommand)).toEqual(['input "" none']);
+		expect(result.commands.map(describeCommand)).toEqual(['input "" none', 'rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('');
 	});
 
@@ -57,7 +57,7 @@ describe('combobox input placement', () => {
 	it('moves beside the trigger and keeps the derived label when an input registers there', () => {
 		const initial = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
 		const result = step(initial, BESIDE);
-		expect(result.commands.map(describeCommand)).toEqual([]);
+		expect(result.commands.map(describeCommand)).toEqual(['rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputPlacement).toBe('beside-trigger');
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('Banana');
 	});
@@ -73,7 +73,7 @@ describe('combobox input placement', () => {
 		const initial = brnInitialComboboxState<string, string>(single(null), null, CONTEXT);
 		const written = after(initial, [{ type: 'value-changed', value: single('Apple') }]);
 		const result = step(written, BESIDE);
-		expect(result.commands.map(describeCommand)).toEqual(['input "Apple" none']);
+		expect(result.commands.map(describeCommand)).toEqual(['input "Apple" none', 'rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('Apple');
 	});
 
@@ -81,7 +81,7 @@ describe('combobox input placement', () => {
 		const initial = brnInitialComboboxState<string, string>(single(null), 'ap', CONTEXT);
 		const written = after(initial, [{ type: 'value-changed', value: single('Apple') }], { inputValueSeeded: true });
 		const result = step(written, BESIDE, { inputValueSeeded: true });
-		expect(result.commands.map(describeCommand)).toEqual([]);
+		expect(result.commands.map(describeCommand)).toEqual(['rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('ap');
 	});
 });

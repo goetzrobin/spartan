@@ -54,11 +54,13 @@ export function brnComboboxInputRegistered<Key, Value, Cause>(
 		return brnComboboxUnchanged(state);
 	}
 	const placed: Live<Key, Value> = { ...state, inputPlacement: placement, inputMode };
-	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
+	const filled: readonly BrnComboboxCommand<Key, Value, Cause>[] =
 		target === state.inputValue
 			? []
 			: [{ type: 'propose-input-value', value: target, reason: 'none', typed: false, cause: null }];
-	return brnComboboxStepped(placed, commands);
+	const renamed: readonly BrnComboboxCommand<Key, Value, Cause>[] =
+		state.inputPlacement === placement ? [] : [{ type: 'rename-triggers' }];
+	return brnComboboxStepped(placed, [...filled, ...renamed]);
 }
 
 function registeredInputValue<Key, Value>(

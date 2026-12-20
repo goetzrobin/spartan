@@ -27,6 +27,7 @@ export interface BrnComboboxRunTarget {
 	input(): HTMLInputElement | null;
 	trigger(): HTMLElement | null;
 	chip(index: number): HTMLElement | null;
+	renameTriggers(): void;
 	send(event: BrnComboboxProgramEvent): void;
 }
 
@@ -64,6 +65,10 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 		}
 		case 'focus-input': {
 			target.input()?.focus();
+			return;
+		}
+		case 'rename-triggers': {
+			target.renameTriggers();
 			return;
 		}
 		case 'focus-chip': {

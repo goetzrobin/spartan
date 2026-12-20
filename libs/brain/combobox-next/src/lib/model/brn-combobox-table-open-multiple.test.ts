@@ -58,9 +58,12 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'key-pressed/toward-chips': 'same | handled | focus chip 1',
-		'input-registered': 'open "" value=[Banana Cherry] [a b*@1/none c d] hidden-in-popup in-popup pointer | - | -',
-		'input-registered/given': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | -',
-		'input-registered/seeded': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | -',
+		'input-registered':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] hidden-in-popup in-popup pointer | - | rename triggers',
+		'input-registered/given':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | rename triggers',
+		'input-registered/seeded':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
 		'input-pressed/no-click-open': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
@@ -162,11 +165,11 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup pointer | - | input "" none, report b@1 none, scroll b',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup pointer | - | input "" none, rename triggers, report b@1 none, scroll b',
 		'input-registered/given':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query in-popup pointer | - | -',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query in-popup pointer | - | rename triggers',
 		'input-registered/seeded':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query in-popup pointer | - | -',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query in-popup pointer | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | -',
 		'input-pressed/no-click-open':

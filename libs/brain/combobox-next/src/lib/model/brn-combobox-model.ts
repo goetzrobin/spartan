@@ -228,6 +228,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
+	| { readonly type: 'rename-triggers' }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
 export type BrnComboboxRequest =

@@ -207,6 +207,9 @@ export function describeCommand(command: Command): string {
 		case 'focus-chip': {
 			return `focus chip ${command.index}`;
 		}
+		case 'rename-triggers': {
+			return 'rename triggers';
+		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;
 		}

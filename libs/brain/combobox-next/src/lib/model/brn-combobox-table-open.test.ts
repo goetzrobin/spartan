@@ -52,9 +52,12 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'key-pressed/toward-chips': 'same | - | -',
-		'input-registered': 'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none',
-		'input-registered/given': 'open "Banana" value=Banana [a b*@1/none c d] seeded in-popup pointer | - | -',
-		'input-registered/seeded': 'open "Banana" value=Banana [a b*@1/none c d] seeded in-popup pointer | - | -',
+		'input-registered':
+			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none, rename triggers',
+		'input-registered/given':
+			'open "Banana" value=Banana [a b*@1/none c d] seeded in-popup pointer | - | rename triggers',
+		'input-registered/seeded':
+			'open "Banana" value=Banana [a b*@1/none c d] seeded in-popup pointer | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-pressed/no-click-open': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
@@ -144,9 +147,9 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
-			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none, report b@1 none, scroll b',
-		'input-registered/given': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
-		'input-registered/seeded': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
+			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none, rename triggers, report b@1 none, scroll b',
+		'input-registered/given': 'open "an" value=Banana [b] user-query in-popup pointer | - | rename triggers',
+		'input-registered/seeded': 'open "an" value=Banana [b] user-query in-popup pointer | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'open "an" value=Banana [b] user-query pointer | - | -',
 		'input-pressed/no-click-open': 'open "an" value=Banana [b] user-query pointer | - | -',

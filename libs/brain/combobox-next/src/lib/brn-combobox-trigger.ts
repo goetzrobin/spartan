@@ -53,11 +53,18 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(
 		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
 	);
-	private readonly _ownId = computed(() => this.id() ?? `${this._store.control.controlId()}-trigger`);
+	private readonly _ownId = computed(() => {
+		const controlId = this._store.control.controlId();
+		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
+	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+	}
+
+	public renamed(): void {
+		this._cell.rename(toBrnTriggerId(this._ownId()));
 	}
 
 	ngOnDestroy(): void {

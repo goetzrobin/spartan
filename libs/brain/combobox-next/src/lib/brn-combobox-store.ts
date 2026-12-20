@@ -73,6 +73,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		input: () => this.input(),
 		trigger: () => this.trigger(),
 		chip: (index) => this.chips()[index] ?? null,
+		renameTriggers: () => {
+			this._options.renameTriggers();
+		},
 		send: (event) => {
 			this.send(event);
 		},

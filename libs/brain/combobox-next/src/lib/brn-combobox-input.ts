@@ -79,7 +79,10 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
-	private readonly _ownId = computed(() => this.id() ?? this._store.control.controlId());
+	private readonly _ownId = computed(() => {
+		const controlId = this._store.control.controlId();
+		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);
+	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
 	protected readonly _activeDescendant = computed(() => {

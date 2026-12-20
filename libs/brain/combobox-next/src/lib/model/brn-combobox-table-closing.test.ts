@@ -51,9 +51,11 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
-			'closing "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup close-query="" | - | input "" none',
-		'input-registered/given': 'closing "Banana" value=Banana [a b*@1/none c d] seeded in-popup close-query="" | - | -',
-		'input-registered/seeded': 'closing "Banana" value=Banana [a b*@1/none c d] seeded in-popup close-query="" | - | -',
+			'closing "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup close-query="" | - | input "" none, rename triggers',
+		'input-registered/given':
+			'closing "Banana" value=Banana [a b*@1/none c d] seeded in-popup close-query="" | - | rename triggers',
+		'input-registered/seeded':
+			'closing "Banana" value=Banana [a b*@1/none c d] seeded in-popup close-query="" | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'same | - | open input-press',
 		'input-pressed/no-click-open': 'same | - | -',
@@ -152,11 +154,11 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
-			'closing "" value=Banana [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup close-query="" | - | input "" none',
+			'closing "" value=Banana [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup close-query="" | - | input "" none, rename triggers',
 		'input-registered/given':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) seeded in-popup close-query="" | - | -',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) seeded in-popup close-query="" | - | rename triggers',
 		'input-registered/seeded':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) seeded in-popup close-query="" | - | -',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) seeded in-popup close-query="" | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
 		'input-pressed': 'same | - | open input-press',
 		'input-pressed/no-click-open': 'same | - | -',
