@@ -1876,8 +1876,8 @@ Called from MenuRoot.detached-triggers.test.tsx.
    brn-menu-handle-triggers.spec.ts: "allows controlling the open state and active trigger programmatically".
 9. `menu-650` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (browser; missing feature)
    The handle exists. A controlled `triggerId` set to null while a held close runs clears the owner (`triggerIdWhileClosing` in popover-next), so the closing popup loses trigger 2 and its payload; Base UI keeps them. Engine decision for the owner.
-10. `menu-651` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    The menu has no Viewport part yet (menu-660 and on); Base UI runs this test only with one.
+10. `menu-651` **does not leave an inline scale style on the popup after switching triggers** (browser; covered)
+    brn-menu-viewport-switch.spec.ts: "does not leave an inline scale style on the popup after switching $mode triggers". For contained and detached triggers, with the `brnMenuViewport` part.
 
 ### detached triggers › imperative actions on the handle
 
@@ -1911,29 +1911,29 @@ Called from MenuRoot.detached-triggers.test.tsx.
 
 Called from MenuViewport.test.tsx.
 
-1. `menu-660` **renders children in the `current` container by default** (browser; missing feature)
-   No Viewport part.
-2. `menu-661` **remounts the `current` container when the active trigger changes** (browser; missing feature)
-   No Viewport part.
+1. `menu-660` **renders children in the `current` container by default** (browser; covered)
+   brn-menu-viewport-anchoring.spec.ts: "renders children in the `current` container by default". `brnMenuViewport` and `brnMenuViewportContent` are the popover viewport parts under the menu names.
+2. `menu-661` **remounts the `current` container when the active trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "remounts the `current` container when the active trigger changes".
 3. `menu-662` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; missing feature)
    No Viewport part.
-4. `menu-663` **anchors the popup for side=$side in $direction mode** (browser; missing feature)
-   No Viewport part.
+4. `menu-663` **anchors the popup for side=$side in $direction mode** (browser; covered)
+   brn-menu-viewport-anchoring.spec.ts: "anchors the popup for side=$side in $dir mode". Every case of the suite: top, bottom, left, right, inline-start and inline-end, in ltr and rtl.
 
 ### morphing containers
 
-5. `menu-664` **creates morphing containers during transitions** (browser; missing feature)
-   No Viewport part.
-6. `menu-665` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
-   No Viewport part.
-7. `menu-666` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
-   No Viewport part.
-8. `menu-667` **shows the latest content after rapid trigger changes** (browser; missing feature)
-   No Viewport part.
-9. `menu-668` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
-   No Viewport part.
-10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-    No Viewport part.
+5. `menu-664` **creates morphing containers during transitions** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "creates morphing containers during transitions".
+6. `menu-665` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "sets `data-activation-direction` from the previous to the new trigger".
+7. `menu-666` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "creates morphing containers after a kept-mounted popup closes and reopens".
+8. `menu-667` **shows the latest content after rapid trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "shows the latest content after rapid trigger changes".
+9. `menu-668` **keeps the latest transition active during rapid trigger changes** (browser; covered)
+   brn-menu-viewport-conformance.spec.ts: "keeps the latest transition active during rapid trigger changes".
+10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
+    brn-menu-viewport-conformance.spec.ts: "cleans up the transition when a lagging payload remounts the current container".
 
 11. `menu-803` **anchors a transitioning fixed positioner with $name** (browser; gap)
     New upstream in v1.10.0 in viewportConformanceTests.
@@ -1965,10 +1965,10 @@ Called from MenuPositioner.test.tsx.
 
 8. `menu-677` **uses transform positioning without Viewport** (browser; covered)
    positioner: "uses transform positioning without Viewport".
-9. `menu-678` **uses top/left positioning with Viewport** (browser; missing feature)
-   As for the hover card: the engine has no such option.
-10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
-    As for the hover card: the engine has no such option.
+9. `menu-678` **uses top/left positioning with Viewport** (browser; covered)
+   brn-menu-viewport-positioning.spec.ts: "uses top/left positioning with Viewport".
+10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    brn-menu-viewport-positioning.spec.ts: "updates positioning when Viewport mounts and unmounts".
 
 11. `menu-804` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
     brn-menu-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it".
