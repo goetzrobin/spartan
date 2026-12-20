@@ -3,9 +3,15 @@ export interface BrnPortalPlace<Container, Root> {
 	readonly root: Root;
 }
 
+export type BrnPortalRequested<Container, Root> =
+	| { readonly kind: 'inherit' }
+	| { readonly kind: 'body' }
+	| ({ readonly kind: 'element'; readonly connected: boolean } & BrnPortalPlace<Container, Root>);
+
 export interface BrnPortalRequest<Container, Root> {
-	readonly requested: (BrnPortalPlace<Container, Root> & { readonly connected: boolean }) | null;
+	readonly requested: BrnPortalRequested<Container, Root>;
 	readonly fallback: BrnPortalPlace<Container, Root>;
+	readonly body: BrnPortalPlace<Container, Root>;
 }
 
 export type BrnPortalMountState<Container, Root, View, Positioner, Owner> =
@@ -15,13 +21,11 @@ export type BrnPortalMountState<Container, Root, View, Positioner, Owner> =
 	| {
 			readonly kind: 'placed';
 			readonly place: BrnPortalPlace<Container, Root>;
-			readonly keptFrom: Container | null;
 			readonly view: View;
 	  }
 	| {
 			readonly kind: 'positioned';
 			readonly place: BrnPortalPlace<Container, Root>;
-			readonly keptFrom: Container | null;
 			readonly view: View;
 			readonly positioner: Positioner;
 			readonly owner: Owner | null;
@@ -51,10 +55,9 @@ export type BrnPortalMountCommand<Container, View, Positioner, Owner> =
 			readonly owner: Owner | null;
 	  }
 	| { readonly type: 'move-placed'; readonly view: View; readonly to: Container }
-	| { readonly type: 'move-positioned'; readonly positioner: Positioner; readonly to: Container }
-	| { readonly type: 'report-other-root'; readonly kept: Container };
+	| { readonly type: 'move-positioned'; readonly positioner: Positioner; readonly to: Container };
 
-export type BrnPortalMountResult = 'started' | 'ignored';
+export type BrnPortalMountResult = 'started' | 'moved' | 'kept' | 'ignored';
 
 export interface BrnPortalMountStep<Container, Root, View, Positioner, Owner> {
 	readonly state: BrnPortalMountState<Container, Root, View, Positioner, Owner>;
@@ -76,19 +79,31 @@ function ignored<C, R, V, P, O>(
 
 export function brnPortalResolved<C, R>(request: BrnPortalRequest<C, R>): BrnPortalPlace<C, R> {
 	const requested = request.requested;
-	return requested?.connected === true ? { container: requested.container, root: requested.root } : request.fallback;
+	switch (requested.kind) {
+		case 'inherit': {
+			return request.fallback;
+		}
+		case 'body': {
+			return request.body;
+		}
+		case 'element': {
+			return requested.connected ? { container: requested.container, root: requested.root } : request.fallback;
+		}
+	}
 }
 
 function moved<C, R, V, P, O>(state: Mounted<C, R, V, P, O>, place: BrnPortalPlace<C, R>): Step<C, R, V, P, O> {
 	switch (state.kind) {
 		case 'placed': {
-			return ignored({ ...state, place, keptFrom: null }, [
-				{ type: 'move-placed', view: state.view, to: place.container },
-			]);
+			return {
+				state: { ...state, place },
+				commands: [{ type: 'move-placed', view: state.view, to: place.container }],
+				result: 'moved',
+			};
 		}
 		case 'positioned': {
 			const move: Command<C, V, P, O> = { type: 'move-positioned', positioner: state.positioner, to: place.container };
-			return ignored({ ...state, place, keptFrom: null }, [move]);
+			return { state: { ...state, place }, commands: [move], result: 'moved' };
 		}
 	}
 }
@@ -98,10 +113,8 @@ function containerChanged<C, R, V, P, O>(
 	request: BrnPortalRequest<C, R>,
 ): Step<C, R, V, P, O> {
 	const place = brnPortalResolved(request);
-	if (place.container === state.place.container) return ignored({ ...state, keptFrom: null });
-	if (place.root !== state.place.root) {
-		return ignored({ ...state, keptFrom: place.container }, [{ type: 'report-other-root', kept: place.container }]);
-	}
+	if (place.container === state.place.container) return ignored(state);
+	if (place.root !== state.place.root) return { state, commands: [], result: 'kept' };
 	return moved(state, place);
 }
 
@@ -152,12 +165,12 @@ export function nextBrnPortalMount<C, R, V, P, O>(
 		}
 		case 'view-placed': {
 			if (state.kind !== 'mounting') return ignored(state);
-			return ignored({ kind: 'placed', place: state.place, keptFrom: null, view: event.view });
+			return ignored({ kind: 'placed', place: state.place, view: event.view });
 		}
 		case 'view-positioned': {
 			if (state.kind !== 'mounting') return ignored(state);
 			const { view, positioner, owner } = event;
-			return ignored({ kind: 'positioned', place: state.place, keptFrom: null, view, positioner, owner });
+			return ignored({ kind: 'positioned', place: state.place, view, positioner, owner });
 		}
 		case 'embed-failed': {
 			return state.kind === 'mounting' ? ignored({ kind: 'unmounted' }) : ignored(state);
