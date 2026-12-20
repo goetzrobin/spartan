@@ -4,7 +4,9 @@ The inventory of `message-scroller-next`, the rewrite of the message scroller
 (`libs/brain/message-scroller-next`, `libs/helm/message-scroller-next`). The 1.x message scroller
 (`libs/brain/message-scroller`, `libs/helm/message-scroller`) stays unchanged. It is scored against:
 
-- shadcn third-party lib @shadcn/react `packages/react/src/message-scroller`, commit b37b8de. Ids `msc-<n>`.
+- shadcn third-party lib @shadcn/react, ids `msc-<n>`: repository `shadcn-ui/ui`, path
+  `packages/react/src/message-scroller`, commit b37b8de86abf8da35698ac8a0249118959330ed6 (b37b8de). Every port is
+  taken from this commit.
 - 1.x tests of the message scroller, commit af317737. Ids `old-msc-<n>`, in the last part.
 
 Base UI (v1.10.0, commit 37df60d) and ng-primitives (commit 9c4c57d) have no message scroller, so no Base UI or
