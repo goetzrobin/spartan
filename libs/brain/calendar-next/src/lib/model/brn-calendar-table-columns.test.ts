@@ -97,7 +97,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'key-pressed/from-the-day-focus-leaves': { event: { ...key('ArrowRight'), date: day('2026-05-13') }, context: {} },
 	'key-pressed/back-to-the-day-focus-leaves': {
 		event: { ...key('ArrowLeft'), date: day('2026-05-13') },
-		context: { isDateDisabled: (date) => iso(date) === '2026-05-14' },
+		context: { dateDisabled: (date) => iso(date) === '2026-05-14' },
 	},
 	'key-pressed/enter-from-the-day-focus-leaves': { event: { ...key('Enter'), date: day('2026-05-13') }, context: {} },
 	'key-pressed/month-held-from-the-day-focus-leaves': {
@@ -121,7 +121,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'key-pressed/alt': { event: key('ArrowLeft', ['Alt']), context: {} },
 	'key-pressed/shift-arrow': { event: key('ArrowLeft', ['Shift']), context: {} },
 	'key-pressed/other': { event: key('a'), context: {} },
-	'key-pressed/skips-disabled': { event: key('ArrowRight'), context: { isDateDisabled: isWeekend } },
+	'key-pressed/skips-disabled': { event: key('ArrowRight'), context: { dateDisabled: isWeekend } },
 	'key-pressed/blocked': { event: key('ArrowRight'), context: { max: day('2026-05-15') } },
 	'key-pressed/disabled': { event: key('ArrowRight'), context: { disabled: true } },
 	'key-pressed/enter': { event: key('Enter'), context: {} },
@@ -189,20 +189,20 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'day-pressed/range-across-disabled': {
 		event: press,
-		context: { selection: range(day('2026-05-15'), null), isDateDisabled: closedOn('2026-05-17') },
+		context: { selection: range(day('2026-05-15'), null), dateDisabled: closedOn('2026-05-17') },
 	},
 	'day-pressed/range-excluding-disabled': {
 		event: press,
 		context: {
 			selection: range(day('2026-05-15'), null, { excludeDisabled: true }),
-			isDateDisabled: closedOn('2026-05-17'),
+			dateDisabled: closedOn('2026-05-17'),
 		},
 	},
 	'day-pressed/range-excluding-none-disabled': {
 		event: press,
 		context: {
 			selection: range(day('2026-05-15'), null, { excludeDisabled: true }),
-			isDateDisabled: closedOn('2026-05-21'),
+			dateDisabled: closedOn('2026-05-21'),
 		},
 	},
 	'previous-month-pressed': { event: { type: 'previous-month-pressed' }, context: {} },
@@ -268,7 +268,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'month-picked/rejected': {
 		event: { type: 'month-picked', month: 7, position: 0 },
-		context: { isDateDisabled: (date) => date.getUTCMonth() === 7 },
+		context: { dateDisabled: (date) => date.getUTCMonth() === 7 },
 	},
 	'month-picked/navigation-disabled': {
 		event: { type: 'month-picked', month: 7, position: 0 },
@@ -285,7 +285,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	'year-picked/rejected': {
 		event: { type: 'year-picked', year: 2027, position: 0 },
-		context: { isDateDisabled: (date) => date.getUTCFullYear() === 2027 },
+		context: { dateDisabled: (date) => date.getUTCFullYear() === 2027 },
 	},
 	'year-picked/navigation-disabled': {
 		event: { type: 'year-picked', year: 2027, position: 0 },

@@ -116,6 +116,19 @@ describe('BrnCalendarRoot (custom modifiers)', () => {
 	});
 });
 
+describe('BrnCalendarRoot (matchers)', () => {
+	it('disables the days a list of matchers names: a date, a day of the week and the days after a date', async () => {
+		await renderCalendar((host) =>
+			host.dateDisabled.set([at(2025, 8, 12), { dayOfWeek: [0, 6] }, { after: at(2025, 8, 27) }]),
+		);
+		expect(dayButton(12)).toBeDisabled();
+		expect(dayButton(16)).toBeDisabled();
+		expect(dayButton(28)).toBeDisabled();
+		expect(dayButton(13)).toBeEnabled();
+		expect(dayButton(27)).toBeEnabled();
+	});
+});
+
 describe('BrnCalendarRoot (ISO weeks)', () => {
 	it('starts every week on Monday, whatever weekStartsOn says', async () => {
 		await renderCalendar((host) => {

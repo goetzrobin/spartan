@@ -1,11 +1,12 @@
 import type { BrnFormControlOptions } from '@spartan-ng/brain/form-control-next';
 import type { BrnCalendarDates } from './model/brn-calendar-dates';
+import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
 import { type BrnCalendarValue, brnCalendarValueFilled, brnCalendarValuesEqual } from './model/brn-calendar-selection';
 
-export type BrnCalendarDateDisabled<D> = (date: D) => boolean;
-export type BrnCalendarDateHidden<D> = (date: D) => boolean;
+export type BrnCalendarDateDisabled<D> = BrnCalendarMatchers<D>;
+export type BrnCalendarDateHidden<D> = BrnCalendarMatchers<D>;
 
-export const BRN_CALENDAR_NEVER = (): boolean => false;
+export const BRN_CALENDAR_NEVER = false;
 
 export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFormControlOptions<BrnCalendarValue<D>> {
 	return {

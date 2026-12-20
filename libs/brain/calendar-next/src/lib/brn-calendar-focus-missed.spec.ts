@@ -67,7 +67,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			month: day('2026-05-01'),
 			from: day('2026-05-13'),
 		};
-		const closed = calendarContext({ isDateDisabled: (date) => date.getUTCDate() === 13 });
+		const closed = calendarContext({ dateDisabled: (date) => date.getUTCDate() === 13 });
 		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20'), closed);
 		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
 		expect(step.commands).toEqual([]);
@@ -150,7 +150,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			month: day('2026-05-01'),
 			from: day('2026-05-13'),
 		};
-		const closed = calendarContext({ isDateDisabled: (date) => date.getUTCDate() === 18 });
+		const closed = calendarContext({ dateDisabled: (date) => date.getUTCDate() === 18 });
 		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20', '2026-05-18'), closed);
 		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
 		expect(step.commands).toEqual([]);
@@ -180,7 +180,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 describe('the calendar model sends no day focus to a day it knows is disabled', () => {
 	const arriving: BrnCalendarState<Date> = { kind: 'arriving', focused: day('2026-05-15'), month: day('2026-05-01') };
 	const moving: BrnCalendarState<Date> = { ...arriving, kind: 'moving', from: day('2026-05-13') };
-	const closed = calendarContext({ isDateDisabled: () => true });
+	const closed = calendarContext({ dateDisabled: () => true });
 
 	it('rests at once instead of sending the focus into a disabled calendar', () => {
 		const step = nextBrnCalendarState<Date, string>(
@@ -205,7 +205,7 @@ describe('the calendar model sends no day focus to a day it knows is disabled', 
 	});
 
 	it('stays on the day it believes the focus is on when it drops a focus it did not attempt', () => {
-		const only = calendarContext({ isDateDisabled: (date) => date.getUTCDate() === 15 });
+		const only = calendarContext({ dateDisabled: (date) => date.getUTCDate() === 15 });
 		const step = brnCalendarReaching<Date, string>(
 			{
 				state: moving,

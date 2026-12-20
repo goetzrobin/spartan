@@ -11,15 +11,15 @@ function limits(overrides: Partial<BrnCalendarLimits<Date>> = {}): BrnCalendarLi
 		max: null,
 		navStart: null,
 		navEnd: null,
-		isDateDisabled: () => false,
-		isDateHidden: () => false,
+		dateDisabled: () => false,
+		dateHidden: () => false,
 		...overrides,
 	};
 }
 
 describe('enabled calendar focus (1.x findEnabledDate) on the native date adapter', () => {
 	it('skips closed weekends in both directions [old-cal-40]', () => {
-		const closed = limits({ isDateDisabled: weekend });
+		const closed = limits({ dateDisabled: weekend });
 		expect(brnCalendarFindEnabled(closed, new Date(2026, 8, 19), 1)).toEqual(new Date(2026, 8, 21));
 		expect(brnCalendarFindEnabled(closed, new Date(2026, 8, 20), -1)).toEqual(new Date(2026, 8, 18));
 	});
@@ -39,33 +39,31 @@ describe('enabled calendar focus (1.x findEnabledDate) on the native date adapte
 	});
 
 	it('does not start keyboard focus on a disabled date [old-cal-43]', () => {
-		expect(brnCalendarSettle(limits({ isDateDisabled: weekend }), new Date(2026, 8, 19))).toEqual(
-			new Date(2026, 8, 21),
-		);
+		expect(brnCalendarSettle(limits({ dateDisabled: weekend }), new Date(2026, 8, 19))).toEqual(new Date(2026, 8, 21));
 	});
 
 	it('moves back when min/max leave no available forward date [old-cal-44]', () => {
 		const max = new Date(2026, 8, 19);
 		const blocked = (date: Date) => weekend(date) || adapter.isAfter(date, max);
-		expect(brnCalendarSettle(limits({ isDateDisabled: blocked }), max)).toEqual(new Date(2026, 8, 18));
+		expect(brnCalendarSettle(limits({ dateDisabled: blocked }), max)).toEqual(new Date(2026, 8, 18));
 	});
 
 	it('searches past a full year of disabled dates inside the allowed range [old-cal-45]', () => {
 		const start = new Date(2026, 8, 19);
 		const firstAvailable = new Date(2028, 0, 1);
 		const blocked = (date: Date) => adapter.isBefore(date, start) || adapter.isBefore(date, firstAvailable);
-		expect(brnCalendarSettle(limits({ min: start, isDateDisabled: blocked }), start)).toEqual(firstAvailable);
+		expect(brnCalendarSettle(limits({ min: start, dateDisabled: blocked }), start)).toEqual(firstAvailable);
 	});
 
 	it('returns no result at the end of a bounded disabled range [old-cal-46]', () => {
 		const min = new Date(2026, 8, 19);
 		const max = new Date(2026, 8, 21);
-		expect(brnCalendarFindEnabled(limits({ min, max, isDateDisabled: () => true }), min, 1)).toBeNull();
+		expect(brnCalendarFindEnabled(limits({ min, max, dateDisabled: () => true }), min, 1)).toBeNull();
 	});
 
 	it('stops searching if every date is disabled [old-cal-47]', () => {
 		const start = new Date(2026, 8, 19);
-		const closed = limits({ isDateDisabled: () => true });
+		const closed = limits({ dateDisabled: () => true });
 		expect(brnCalendarFindEnabled(closed, start, 1)).toBeNull();
 		expect(brnCalendarSettle(closed, start)).toEqual(start);
 	});

@@ -27,8 +27,8 @@ describe('the marks of a day (react-day-picker createGetModifiers)', () => {
 	const date6 = new Date(2022, 10, 14);
 	const date7 = new Date(2022, 11, 1);
 	const props: Partial<BrnCalendarContext<Date>> = {
-		isDateDisabled: (date) => sameDay(date, date2),
-		isDateHidden: (date) => sameDay(date, date3),
+		dateDisabled: (date) => sameDay(date, date2),
+		dateHidden: (date) => sameDay(date, date3),
 		modifiers: {
 			custom: (date) => sameDay(date, date4),
 			selected: (date) => sameDay(date, date6),

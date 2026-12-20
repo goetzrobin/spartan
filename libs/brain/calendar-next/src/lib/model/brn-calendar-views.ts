@@ -24,6 +24,7 @@ import {
 	brnCalendarWeekEnd,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
+import { brnCalendarDateMatches } from './brn-calendar-matchers';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
 import { brnCalendarNearestMonth, type BrnCalendarPlace } from './brn-calendar-place';
 import { type BrnCalendarDaySelection, brnCalendarDaySelection } from './brn-calendar-selection';
@@ -87,7 +88,7 @@ export function brnCalendarDayDisabled<D>(context: BrnCalendarContext<D>, date: 
 
 export function brnCalendarDayHidden<D>(context: BrnCalendarContext<D>, date: D, outside: boolean): boolean {
 	return (
-		context.isDateHidden(date) ||
+		brnCalendarDateMatches(context.dates, date, context.dateHidden) ||
 		brnCalendarBeforeNavStart(context, date) ||
 		brnCalendarAfterNavEnd(context, date) ||
 		(outside && !context.showOutsideDays)
@@ -127,7 +128,9 @@ export function brnCalendarDayMarks<D>(
 	const outside = !brnCalendarSameMonth(dates, date, month);
 	const selection = brnCalendarDaySelection(dates, context.selection, date);
 	const hidden = brnCalendarDayHidden(context, date, outside);
-	const modifiers = Object.keys(context.modifiers).filter((name) => context.modifiers[name]?.(date) === true);
+	const modifiers = Object.keys(context.modifiers).filter((name) =>
+		brnCalendarDateMatches(dates, date, context.modifiers[name] ?? false),
+	);
 	const selected = selection.selected || modifiers.includes(SELECTED_MODIFIER);
 	const tabStop = !outside && !hidden && brnCalendarSameDay(dates, date, place.focused);
 	return {
@@ -135,7 +138,10 @@ export function brnCalendarDayMarks<D>(
 		selected,
 		outside,
 		today: brnCalendarSameDay(dates, date, context.today),
-		disabled: context.disabled || brnCalendarOutsideMinMax(context, date) || context.isDateDisabled(date),
+		disabled:
+			context.disabled ||
+			brnCalendarOutsideMinMax(context, date) ||
+			brnCalendarDateMatches(dates, date, context.dateDisabled),
 		tabStop,
 		focused: tabStop && focusInDays(state),
 		selectedSingle: selected && !selection.rangeStart && !selection.rangeEnd,

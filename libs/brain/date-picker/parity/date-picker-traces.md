@@ -1551,37 +1551,37 @@ Onto components partly: min, max, disabled and dateDisabled (combined in brnCale
 
 ### when matching the same day
 
-332. `rdp-332` **should return true** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+332. `rdp-332` **should return true** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching an array of dates including the day
 
-333. `rdp-333` **should return true** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+333. `rdp-333` **should return true** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching date range
 
-334. `rdp-334` **should return true** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+334. `rdp-334` **should return true** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching the day of week
 
-335. `rdp-335` **should return true** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+335. `rdp-335` **should return true** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching date interval (closed)
 
-336. `rdp-336` **should return true for the included day** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+336. `rdp-336` **should return true for the included day** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true for the included day". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching date interval (open)
 
-337. `rdp-337` **should return false** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
-338. `rdp-338` **should return true for the days before** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
-339. `rdp-339` **should return true for the days after** (unit; missing feature)
-     No Matcher union: disabling is only min, max, disabled and a dateDisabled function; Date, array, range, interval and dayOfWeek matchers do not exist.
+337. `rdp-337` **should return false** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return false". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
+338. `rdp-338` **should return true for the days before** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true for the days before". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
+339. `rdp-339` **should return true for the days after** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "should return true for the days after". brnCalendarDateMatches: dateDisabled, dateHidden and each modifier take the upstream matchers (a date, dates, from/to, before, after, an interval, dayOfWeek, a function, a boolean), one or a list.
 
 ### when matching the date after
 
@@ -1604,13 +1604,13 @@ Onto neither: helper of upstream excludeDisabled; calendar-next has excludeDisab
 
 ### should return false
 
-343. `rdp-343` **'range from ${range.from} to ${range.to} should not contain ${JSON.stringify(dayOfWeek)}'** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+343. `rdp-343` **'range from ${range.from} to ${range.to} should not contain ${JSON.stringify(dayOfWeek)}'** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "range from $0.from to $0.to should not contain %j". brnCalendarRangeContainsDayOfWeek. A `test.each` family, one line.
 
 ### should return true
 
-344. `rdp-344` **'range from ${range.from} to ${range.to} should contain ${JSON.stringify(dayOfWeek)}'** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+344. `rdp-344` **'range from ${range.from} to ${range.to} should contain ${JSON.stringify(dayOfWeek)}'** (unit; covered)
+     brn-calendar-matchers.react-day-picker.spec.ts: "range from $0.from to $0.to should contain %j". brnCalendarRangeContainsDayOfWeek. A `test.each` family, one line.
 
 ## packages/react-day-picker/src/utils/rangeContainsModifiers.test.ts
 
@@ -1618,103 +1618,103 @@ Onto neither: helper of upstream excludeDisabled over the matcher union; calenda
 
 ### when the matcher is a boolean
 
-345. `rdp-345` **should return the boolean** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+345. `rdp-345` **should return the boolean** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return the boolean". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching a single date
 
-346. `rdp-346` **should return true when matching a date in the range** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-347. `rdp-347` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-348. `rdp-348` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-349. `rdp-349` **should return false on the edge of the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-350. `rdp-350` **should return false on the edge of the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+346. `rdp-346` **should return true when matching a date in the range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching a date in the range". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+347. `rdp-347` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+348. `rdp-348` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+349. `rdp-349` **should return false on the edge of the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+350. `rdp-350` **should return false on the edge of the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching an array of dates
 
-351. `rdp-351` **should return true** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-352. `rdp-352` **should return false** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+351. `rdp-351` **should return true** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+352. `rdp-352` **should return false** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching date range
 
-353. `rdp-353` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-354. `rdp-354` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-355. `rdp-355` **should return true when date range contains matcher** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-356. `rdp-356` **should return true when matcher contains date range** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-357. `rdp-357` **should return false on the edge of the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-358. `rdp-358` **should return false on the edge of the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-359. `rdp-359` **should return false if matcher is an incomplete date range** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+353. `rdp-353` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+354. `rdp-354` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+355. `rdp-355` **should return true when date range contains matcher** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when date range contains matcher". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+356. `rdp-356` **should return true when matcher contains date range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matcher contains date range". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+357. `rdp-357` **should return false on the edge of the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+358. `rdp-358` **should return false on the edge of the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+359. `rdp-359` **should return false if matcher is an incomplete date range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false if matcher is an incomplete date range". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching the day of week
 
-360. `rdp-360` **should return true** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-361. `rdp-361` **should return false** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+360. `rdp-360` **should return true** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+361. `rdp-361` **should return false** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching date interval (closed)
 
-362. `rdp-362` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-363. `rdp-363` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-364. `rdp-364` **should return true when date range contains matcher** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-365. `rdp-365` **should return true when matcher contains date range** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-366. `rdp-366` **should return false on the edge of the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-367. `rdp-367` **should return false on the edge of the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+362. `rdp-362` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+363. `rdp-363` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+364. `rdp-364` **should return true when date range contains matcher** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when date range contains matcher". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+365. `rdp-365` **should return true when matcher contains date range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matcher contains date range". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+366. `rdp-366` **should return false on the edge of the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+367. `rdp-367` **should return false on the edge of the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching date interval (open)
 
-368. `rdp-368` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-369. `rdp-369` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-370. `rdp-370` **should return false when date range is not part of the matcher** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+368. `rdp-368` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+369. `rdp-369` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+370. `rdp-370` **should return false when date range is not part of the matcher** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false when date range is not part of the matcher". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching the date after
 
-371. `rdp-371` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-372. `rdp-372` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-373. `rdp-373` **should return false** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+371. `rdp-371` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+372. `rdp-372` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+373. `rdp-373` **should return false** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when matching the date before
 
-374. `rdp-374` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-375. `rdp-375` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-376. `rdp-376` **should return false** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+374. `rdp-374` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+375. `rdp-375` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+376. `rdp-376` **should return false** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ### when the matcher is a function
 
-377. `rdp-377` **should return true when matching the "from" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-378. `rdp-378` **should return true when matching the "to" date** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
-379. `rdp-379` **should return false** (unit; missing feature)
-     calendar-next: excludeDisabled exists for mode range (a span that holds a dateDisabled day is not completed, the press starts a new range at the pressed day), but it walks the span day by day; no Matcher union and no range/matcher containment helpers.
+377. `rdp-377` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+378. `rdp-378` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
+379. `rdp-379` **should return false** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false". brnCalendarRangeContainsMatchers is what excludeDisabled asks (brnCalendarRangeAfterPress) with the matchers of dateDisabled.
 
 ## packages/react-day-picker/src/utils/rangeIncludesDate.test.ts
 
@@ -1749,22 +1749,22 @@ Onto components: brnCalendarRangeMarks in the calendar-next model (selected, ran
 
 Onto neither: no range-overlap utility.
 
-385. `rdp-385` **should return true when matching the "from" date** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-386. `rdp-386` **should return true when matching the "to" date** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-387. `rdp-387` **should return true when left date range contains right date range** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-388. `rdp-388` **should return true when right date range contains left date range** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-389. `rdp-389` **should return true when a date range is inverted** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-390. `rdp-390` **should return false on the edge of the "from" date** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-391. `rdp-391` **should return false on the edge of the "to" date** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
-392. `rdp-392` **should return false when a date range is inverted** (unit; missing feature)
-     No range-overlap utility (upstream uses it for excludeDisabled). calendar-next: excludeDisabled exists for mode range but walks the span day by day against dateDisabled; no range/matcher containment helpers.
+385. `rdp-385` **should return true when matching the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "from" date". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+386. `rdp-386` **should return true when matching the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when matching the "to" date". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+387. `rdp-387` **should return true when left date range contains right date range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when left date range contains right date range". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+388. `rdp-388` **should return true when right date range contains left date range** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when right date range contains left date range". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+389. `rdp-389` **should return true when a date range is inverted** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return true when a date range is inverted". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+390. `rdp-390` **should return false on the edge of the "from" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "from" date". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+391. `rdp-391` **should return false on the edge of the "to" date** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false on the edge of the "to" date". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
+392. `rdp-392` **should return false when a date range is inverted** (unit; covered)
+     brn-calendar-range-matchers.react-day-picker.spec.ts: "should return false when a date range is inverted". brnCalendarRangeOverlaps, used for a from/to matcher and a closed interval.
 
 ## packages/react-day-picker/src/utils/toTimeZone.test.ts
 
@@ -2427,14 +2427,14 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 Maps onto components: the modifiers and modifiersClassNames inputs of hlm-calendar.
 
 557. `rdp-557` **the day %s should have the 'my-booked-class' class** (browser; covered)
-     hlm-calendar-modifiers.react-day-picker.spec.ts: "the day %s should have the 'my-booked-class' class". The `modifiers` and `modifiersClassNames` inputs of hlm-calendar; the class goes on the cell, as upstream. A modifier is a function, not a list of dates.
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "the day %s should have the 'my-booked-class' class". The `modifiers` and `modifiersClassNames` inputs of hlm-calendar; the class goes on the cell, as upstream. The modifier is the list of dates of the example.
 
 ## examples/ModifiersCustom.test.tsx
 
 Maps onto components: custom day modifiers on calendar cells.
 
 558. `rdp-558` **%s should have the booked style** (browser; covered)
-     hlm-calendar-modifiers.react-day-picker.spec.ts: "%s should have the booked style". A modifier is a function, so the dates and the from/to range of the example are one function.
+     hlm-calendar-modifiers.react-day-picker.spec.ts: "%s should have the booked style". The modifier is the list of the example: three dates and a from/to range.
 559. `rdp-559` **%s should have the booked style** (browser; covered)
      hlm-calendar-modifiers.react-day-picker.spec.ts: "%s should have the booked style". The negative case of rdp-558: a day that matches no modifier has no class.
 

@@ -1,10 +1,11 @@
 import {
-	type BrnCalendarDates,
 	brnCalendarCompareDays,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarShiftDays,
+	type BrnCalendarDates,
 } from './brn-calendar-dates';
+import { brnCalendarDateMatches, type BrnCalendarMatchers } from './brn-calendar-matchers';
 
 export interface BrnCalendarLimits<D> {
 	readonly dates: BrnCalendarDates<D>;
@@ -12,8 +13,8 @@ export interface BrnCalendarLimits<D> {
 	readonly max: D | null;
 	readonly navStart: D | null;
 	readonly navEnd: D | null;
-	readonly isDateDisabled: (date: D) => boolean;
-	readonly isDateHidden: (date: D) => boolean;
+	readonly dateDisabled: BrnCalendarMatchers<D>;
+	readonly dateHidden: BrnCalendarMatchers<D>;
 }
 
 export interface BrnCalendarNavMonths<D> {
@@ -75,13 +76,15 @@ export function brnCalendarAfterMax<D>(limits: BrnCalendarLimits<D>, date: D): b
 	return latest !== null && brnCalendarCompareDays(limits.dates, date, latest) > 0;
 }
 
-export function brnCalendarUnavailable<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
+export function brnCalendarClosedDay<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
 	return (
-		brnCalendarBeforeMin(limits, date) ||
-		brnCalendarAfterMax(limits, date) ||
-		limits.isDateDisabled(date) ||
-		limits.isDateHidden(date)
+		brnCalendarDateMatches(limits.dates, date, limits.dateDisabled) ||
+		brnCalendarDateMatches(limits.dates, date, limits.dateHidden)
 	);
+}
+
+export function brnCalendarUnavailable<D>(limits: BrnCalendarLimits<D>, date: D): boolean {
+	return brnCalendarBeforeMin(limits, date) || brnCalendarAfterMax(limits, date) || brnCalendarClosedDay(limits, date);
 }
 
 export function brnCalendarFindEnabled<D>(
@@ -98,7 +101,7 @@ export function brnCalendarFindEnabled<D>(
 		const beforeMin = brnCalendarBeforeMin(limits, date);
 		const afterMax = brnCalendarAfterMax(limits, date);
 		if ((beforeMin && step === -1) || (afterMax && step === 1)) return null;
-		if (!beforeMin && !afterMax && !limits.isDateDisabled(date) && !limits.isDateHidden(date)) return date;
+		if (!beforeMin && !afterMax && !brnCalendarClosedDay(limits, date)) return date;
 	}
 	return null;
 }

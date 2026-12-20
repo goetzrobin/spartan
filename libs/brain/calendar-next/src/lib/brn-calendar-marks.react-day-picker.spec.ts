@@ -17,10 +17,10 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		max: null,
 		navStart: null,
 		navEnd: null,
-		isDateHidden: () => false,
+		dateHidden: () => false,
 		showOutsideDays: true,
 		modifiers: {},
-		isDateDisabled: () => false,
+		dateDisabled: () => false,
 		weekStartsOn: 0,
 		numberOfMonths: 1,
 		pagedNavigation: false,
@@ -90,8 +90,8 @@ describe('the tab stop (react-day-picker calculateFocusTarget)', () => {
 	});
 
 	it('should fall back to the first focusable day if no other priority is met [rdp-86]', () => {
-		const isDateDisabled = (date: Date): boolean => date.getDate() >= 2 && date.getDate() <= 5;
-		expect(target({ isDateDisabled }, BRN_CALENDAR_INITIAL)).toEqual(day6);
+		const dateDisabled = (date: Date): boolean => date.getDate() >= 2 && date.getDate() <= 5;
+		expect(target({ dateDisabled }, BRN_CALENDAR_INITIAL)).toEqual(day6);
 	});
 });
 
@@ -102,7 +102,7 @@ describe('the marks of a day (react-day-picker createGetModifiers)', () => {
 	const date5 = new Date(2022, 10, 13);
 	const date7 = new Date(2022, 11, 1);
 	const props: Partial<BrnCalendarContext<Date>> = {
-		isDateDisabled: (date) => sameDay(date, date2),
+		dateDisabled: (date) => sameDay(date, date2),
 		today: date5,
 	};
 
@@ -172,7 +172,7 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 	};
 
 	it('should return `undefined` if `attempt` exceeds 365 [rdp-162]', () => {
-		expect(moved({ isDateDisabled: (date) => date.getTime() > focusedDay.getTime() })).toEqual(focusedDay);
+		expect(moved({ dateDisabled: (date) => date.getTime() > focusedDay.getTime() })).toEqual(focusedDay);
 	});
 
 	it('should return the focus date if it is not disabled or hidden [rdp-163]', () => {
@@ -180,7 +180,7 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 	});
 
 	it('should return the next focus date if it is disabled [rdp-164]', () => {
-		expect(moved({ isDateDisabled: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
+		expect(moved({ dateDisabled: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
 	});
 });
 
@@ -211,8 +211,8 @@ describe('a disabled day (react-day-picker dateMatchModifiers)', () => {
 
 	describe('when the matcher is a function', () => {
 		it('should return the result of the function [rdp-342]', () => {
-			expect(marks(month, testDay, { isDateDisabled: () => true }).disabled).toBe(true);
-			expect(marks(month, testDay, { isDateDisabled: () => false }).disabled).toBe(false);
+			expect(marks(month, testDay, { dateDisabled: () => true }).disabled).toBe(true);
+			expect(marks(month, testDay, { dateDisabled: () => false }).disabled).toBe(false);
 		});
 	});
 });

@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { BrnCalendarImports } from '../index';
+import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
 import type { BrnCalendarModifiers } from './model/brn-calendar-model';
 import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-selection';
 
@@ -94,7 +95,7 @@ export class BrnTestCalendar {
 	public readonly required = signal(false);
 	public readonly min = signal<Date | undefined>(undefined);
 	public readonly max = signal<Date | undefined>(undefined);
-	public readonly dateDisabled = signal<((date: Date) => boolean) | undefined>(undefined);
+	public readonly dateDisabled = signal<BrnCalendarMatchers<Date> | undefined>(undefined);
 	public readonly startMonth = signal<Date | undefined>(undefined);
 	public readonly endMonth = signal<Date | undefined>(undefined);
 	public readonly dateHidden = signal<((date: Date) => boolean) | undefined>(undefined);

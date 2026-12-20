@@ -1,5 +1,6 @@
 import type { BrnDecision, BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnCalendarLimits, BrnCalendarSearchStep } from './brn-calendar-availability';
+import type { BrnCalendarMatchers } from './brn-calendar-matchers';
 import type { BrnCalendarSelection } from './brn-calendar-selection';
 
 export type BrnCalendarState<D> =
@@ -41,7 +42,7 @@ export type BrnCalendarMovingPickingState<D> = Extract<BrnCalendarState<D>, { ki
 
 export type BrnCalendarPickingState<D> = BrnCalendarSettledPickingState<D> | BrnCalendarMovingPickingState<D>;
 
-export type BrnCalendarModifiers<D> = Readonly<Record<string, (date: D) => boolean>>;
+export type BrnCalendarModifiers<D> = Readonly<Record<string, BrnCalendarMatchers<D>>>;
 
 export type BrnCalendarView = 'days' | 'months' | 'years';
 

@@ -1,8 +1,8 @@
 import { day } from './brn-calendar-table-fixture.test';
 import type { CalendarColumnCase } from './brn-calendar-table-view-columns.test';
 
-const closed = { isDateDisabled: () => true };
-const heldOnAClosedDay = { month: day('2026-05-01'), isDateDisabled: (date: Date) => date.getUTCDate() === 15 };
+const closed = { dateDisabled: () => true };
+const heldOnAClosedDay = { month: day('2026-05-01'), dateDisabled: (date: Date) => date.getUTCDate() === 15 };
 
 export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 	'day-focus-missed/focus-on-another-day': {
@@ -11,7 +11,7 @@ export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 	},
 	'day-focus-missed/focus-on-a-closed-day': {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-18') } },
-		context: { isDateDisabled: (date) => date.getUTCDate() === 18 },
+		context: { dateDisabled: (date) => date.getUTCDate() === 18 },
 	},
 	'day-focus-missed/focus-on-an-outside-day': {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-04-28') } },
@@ -19,7 +19,7 @@ export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 	},
 	'month-input/focused-day-closed': {
 		event: { type: 'month-input' },
-		context: { isDateDisabled: (date) => date.getUTCDate() === 15 },
+		context: { dateDisabled: (date) => date.getUTCDate() === 15 },
 	},
 	'previous-month-pressed/every-day-closed': { event: { type: 'previous-month-pressed' }, context: closed },
 	'next-month-pressed/every-day-closed': { event: { type: 'next-month-pressed' }, context: closed },
@@ -56,7 +56,7 @@ export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 	},
 	'view-closed/focused-day-closed': {
 		event: { type: 'view-closed' },
-		context: { isDateDisabled: (date) => date.getUTCDate() === 15 },
+		context: { dateDisabled: (date) => date.getUTCDate() === 15 },
 	},
 	'month-cell-pressed/month-held-focused-day-closed': {
 		event: { type: 'month-cell-pressed', month: day('2026-08-01') },

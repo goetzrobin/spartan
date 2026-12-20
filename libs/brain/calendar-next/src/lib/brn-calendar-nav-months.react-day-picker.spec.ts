@@ -47,7 +47,7 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 	};
 
 	it('should return the next focus date if it is hidden [rdp-165]', () => {
-		expect(moved({ isDateHidden: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
+		expect(moved({ dateHidden: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
 	});
 });
 

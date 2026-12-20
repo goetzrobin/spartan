@@ -12,16 +12,16 @@ export const BRN_CALENDAR_TABLE_MISSED_COLUMNS = {
 	},
 	'day-focus-missed/from-closed': {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-13') } },
-		context: { isDateDisabled: (date) => date.getUTCDate() === 13 },
+		context: { dateDisabled: (date) => date.getUTCDate() === 13 },
 	},
 	'day-focus-missed/disabled': {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-13') } },
 		context: { disabled: true },
 	},
 	'month-input/disabled': { event: { type: 'month-input' }, context: { disabled: true } },
-	'month-input/every-day-closed': { event: { type: 'month-input' }, context: { isDateDisabled: () => true } },
+	'month-input/every-day-closed': { event: { type: 'month-input' }, context: { dateDisabled: () => true } },
 	'month-input/elsewhere-every-day-closed': {
 		event: { type: 'month-input' },
-		context: { month: day('2026-08-10'), isDateDisabled: () => true },
+		context: { month: day('2026-08-10'), dateDisabled: () => true },
 	},
 } satisfies Record<string, CalendarColumnCase>;

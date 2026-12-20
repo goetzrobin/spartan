@@ -1,5 +1,6 @@
 import type { BrnCalendarLimits } from './brn-calendar-availability';
 import { brnCalendarCompareDays, brnCalendarSameDay, brnCalendarShiftDays } from './brn-calendar-dates';
+import { brnCalendarRangeContainsMatchers } from './brn-calendar-matchers';
 
 export interface BrnCalendarRange<D> {
 	readonly start: D | null;
@@ -26,7 +27,6 @@ export interface BrnCalendarRangeMarks {
 }
 
 const UNMARKED: BrnCalendarRangeMarks = { selected: false, rangeStart: false, rangeEnd: false, rangeMiddle: false };
-const SPAN_LIMIT = 3660;
 
 export const BRN_CALENDAR_EMPTY_RANGE: BrnCalendarRange<never> = { start: null, end: null };
 
@@ -52,24 +52,16 @@ export function brnCalendarRangeOf<D>(range: BrnCalendarRangeSelection<D>): BrnC
 	}
 }
 
-function holdsDisabledDay<D>(limits: BrnCalendarLimits<D>, start: D, end: D): boolean {
-	const { dates } = limits;
-	for (
-		let count = 0, date = dates.startOfDay(start);
-		count < SPAN_LIMIT && brnCalendarCompareDays(dates, date, end) <= 0;
-		count++, date = brnCalendarShiftDays(dates, date, 1)
-	) {
-		if (limits.isDateDisabled(date)) return true;
-	}
-	return false;
-}
-
 function spanAllowed<D>(limits: BrnCalendarLimits<D>, rules: BrnCalendarRangeRules, start: D, end: D): boolean {
 	const { dates } = limits;
 	const tooLong =
 		rules.max !== null && brnCalendarCompareDays(dates, end, brnCalendarShiftDays(dates, start, rules.max)) > 0;
 	const tooShort = brnCalendarCompareDays(dates, end, brnCalendarShiftDays(dates, start, rules.min)) < 0;
-	return !tooLong && !tooShort && !(rules.excludeDisabled && holdsDisabledDay(limits, start, end));
+	return (
+		!tooLong &&
+		!tooShort &&
+		!(rules.excludeDisabled && brnCalendarRangeContainsMatchers(dates, { from: start, to: end }, limits.dateDisabled))
+	);
 }
 
 export function brnCalendarRangeAfterPress<D>(
