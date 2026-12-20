@@ -1,4 +1,4 @@
-import { brnAreaReleaseArmed } from './brn-popover-area-release';
+import type { BrnHoverTimerElapsed } from './brn-popover-area-release';
 import { requestHoverClose } from './brn-popover-close-request';
 import { brnKeepHoverPress, brnLeaveKeepsInteracted } from './brn-popover-interacted';
 import { type BrnHoverEnd, brnLeaveEnd } from './brn-popover-leave';
@@ -35,7 +35,7 @@ import {
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
-type TimerEvent = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
+type TimerEvent = BrnHoverTimerElapsed;
 type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 type LeavingMode = Extract<HoveringMode, { phase: 'leaving' }>;
 
@@ -265,9 +265,6 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 			return mode.kind === 'hovering' && mode.phase === 'crossing' && mode.aim === 'triangle'
 				? leaveHovering(state, mode, mode.closeDelay, 'trigger-hover')
 				: unchanged(state);
-		}
-		case 'area-release': {
-			return brnAreaReleaseArmed(state);
 		}
 	}
 }

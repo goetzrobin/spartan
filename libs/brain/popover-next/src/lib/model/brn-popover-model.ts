@@ -261,6 +261,7 @@ export type BrnPopoverOutsideEvent = Extract<
 	{
 		type:
 			| 'trigger-press'
+			| 'area-press'
 			| 'close-press'
 			| 'item-press'
 			| 'parent-item-press'

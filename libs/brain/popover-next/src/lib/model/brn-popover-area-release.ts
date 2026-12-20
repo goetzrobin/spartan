@@ -1,6 +1,13 @@
 import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestClose } from './brn-popover-close-request';
-import type { BrnPopoverCommand, BrnPopoverContext, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnHoverTimer,
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import { unchanged } from './brn-popover-steps';
 
 /**
@@ -13,6 +20,11 @@ export interface BrnAreaHold {
 	release: BrnAreaRelease;
 	releaseDelay: BrnMs;
 }
+
+/** A timer the hover steps decide: every popover timer but the area release, which this file decides. */
+export type BrnHoverTimerElapsed = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }> & {
+	timer: Exclude<BrnHoverTimer, 'area-release'>;
+};
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type AreaOwner = Extract<OpenState['owner'], { kind: 'area' }>;

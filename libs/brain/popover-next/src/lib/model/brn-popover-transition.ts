@@ -1,4 +1,4 @@
-import { brnAreaPressedAgain } from './brn-popover-area-release';
+import { brnAreaPressedAgain, brnAreaReleaseArmed } from './brn-popover-area-release';
 import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
@@ -181,7 +181,11 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'hover-enter': {
 			return hoverWhileOpen(brnUntracked(state), event, context);
 		}
-		case 'timer-elapsed':
+		case 'timer-elapsed': {
+			const timer = event.timer;
+			if (timer === 'area-release') return brnAreaReleaseArmed(state);
+			return hoverWhileOpen(state, { ...event, timer }, context);
+		}
 		case 'popup-press':
 		case 'popup-opener-press': {
 			return hoverWhileOpen(state, event, context);
