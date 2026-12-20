@@ -31,7 +31,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
-import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
 import {
 	brnComboboxClearPressed,
@@ -55,7 +55,7 @@ export function brnInitialComboboxState<Key, Value>(
 		kind: 'closed',
 		entries: [],
 		value,
-		inputValue: inputValue ?? brnComboboxLabelOf(value, context),
+		inputValue: inputValue ?? '',
 		inputMode: brnComboboxRestingInputMode('in-popup', value, context),
 		pending: { kind: 'none' },
 		inputPlacement: 'in-popup',

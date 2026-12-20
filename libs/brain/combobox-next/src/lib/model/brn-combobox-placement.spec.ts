@@ -41,23 +41,24 @@ describe('combobox input placement', () => {
 		expect(written.commands.map(describeCommand)).toEqual([]);
 	});
 
-	it('starts inside the popup before any input registers, keeping the derived label', () => {
+	it('starts inside the popup with an empty input value before any input registers', () => {
 		const state = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
 		expect(state.kind !== 'destroyed' && state.inputPlacement).toBe('in-popup');
-		expect(state.kind !== 'destroyed' && state.inputValue).toBe('Banana');
+		expect(state.kind !== 'destroyed' && state.inputMode).toBe('hidden-in-popup');
+		expect(state.kind !== 'destroyed' && state.inputValue).toBe('');
 	});
 
-	it('clears the derived label when the popup input registers into the initial placement', () => {
+	it('changes nothing when the popup input registers into the initial placement', () => {
 		const initial = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
 		const result = step(initial, IN_POPUP);
-		expect(result.commands.map(describeCommand)).toEqual(['input "" none']);
+		expect(result.commands.map(describeCommand)).toEqual([]);
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('');
 	});
 
-	it('moves beside the trigger and keeps the derived label when an input registers there', () => {
+	it('moves beside the trigger and fills in the label when an input registers there', () => {
 		const initial = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
 		const result = step(initial, BESIDE);
-		expect(result.commands.map(describeCommand)).toEqual(['rename triggers']);
+		expect(result.commands.map(describeCommand)).toEqual(['input "Banana" none', 'rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputPlacement).toBe('beside-trigger');
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('Banana');
 	});

@@ -130,6 +130,7 @@ export const columns = {
 	'item-pressed/read-only': sent({ type: 'item-pressed', key: 'c', cause: 'click' }, { readOnly: true }),
 	'item-link-pressed': sent({ type: 'item-link-pressed', target: 'hash' }),
 	'item-link-pressed/page': sent({ type: 'item-link-pressed', target: 'page' }),
+	'item-link-pressed/skips-item-pressed': sent({ type: 'item-link-pressed', target: 'hash' }),
 	'list-enter-pressed': sent({ type: 'list-enter-pressed' }),
 	'hidden-input-autofilled': sent({ type: 'hidden-input-autofilled', value: 'cherry', cause: 'input' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),

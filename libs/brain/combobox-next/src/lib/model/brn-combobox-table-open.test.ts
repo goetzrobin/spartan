@@ -78,6 +78,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | consumed | click b',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none pointer | - | propose Cherry none',
@@ -175,6 +176,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'open "an" value=Banana [b] pending=none user-query pointer | - | propose Cherry none',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
