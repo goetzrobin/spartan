@@ -78,7 +78,7 @@ import {
 	brnDrawerDriverMovement,
 	brnDrawerSwipeDriver,
 } from './model/brn-drawer-swipe-driver';
-import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch';
+import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch-model';
 
 @Directive({
 	selector: '[brnDrawer],brn-drawer',

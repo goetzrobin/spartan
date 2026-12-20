@@ -1,13 +1,16 @@
-import { requestClose, requestDismiss, requestHoverClose } from './brn-popover-close-request';
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
+import { requestClose, requestCloseFor, requestDismiss, requestHoverClose, staying } from './brn-popover-close-request';
 import { leaveHovering } from './brn-popover-hover';
 import type {
 	BrnDismissal,
+	BrnParentRelease,
+	BrnPopoverChangeReason,
 	BrnPopoverContext,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnReleaseTiming,
 } from './brn-popover-model';
-import { brnHoverEndReason } from './brn-popover-owner';
+import { BRN_BY_REQUEST, brnHoverEndReason } from './brn-popover-owner';
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -60,6 +63,7 @@ export function releaseWhileOpen(
 	state: OpenState,
 	timing: BrnReleaseTiming,
 	context: BrnPopoverContext,
+	pinned: Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'>,
 ): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
@@ -67,7 +71,25 @@ export function releaseWhileOpen(
 			return releaseHovering(state, mode, timing, context);
 		}
 		case 'pinned': {
-			return requestClose(state, 'none', null, context);
+			const close = { reason: pinned, focus: null, cause: 'dismissed', by: BRN_BY_REQUEST } as const;
+			return requestCloseFor(state, close, context, staying(state));
+		}
+	}
+}
+
+export function brnReleaseTimingOf(closeDelay: BrnMs): BrnReleaseTiming {
+	return closeDelay === 0 ? { kind: 'now' } : { kind: 'after-delay', closeDelay };
+}
+
+export function brnParentReleaseReason(
+	release: BrnParentRelease,
+): Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'> {
+	switch (release) {
+		case 'unasked': {
+			return 'sibling-open';
+		}
+		case 'asked': {
+			return 'none';
 		}
 	}
 }

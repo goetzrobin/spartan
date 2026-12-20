@@ -3,7 +3,7 @@ import type { BrnTimeCommand, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/
 import { brnScrollAreaPositionOf } from './brn-scroll-area-dom';
 import type { BrnScrollAreaEffect, BrnScrollAreaMessage } from './brn-scroll-area-token';
 import type { BrnScrollAreaWait } from './model/brn-scroll-area-model';
-import type { BrnScrollAreaMeasurement } from './model/brn-scroll-area-probe';
+import type { BrnScrollAreaMeasurement, BrnScrollAreaReading } from './model/brn-scroll-area-probe';
 
 export type BrnScrollAreaTimeCommand = BrnTimeCommand<BrnScrollAreaWait<HTMLElement>>;
 
@@ -12,6 +12,7 @@ export interface BrnScrollAreaRunTarget {
 	readonly destroyRef: DestroyRef;
 	readonly time: BrnTimeExecutor<BrnScrollAreaTimeCommand>;
 	measure(): BrnScrollAreaMeasurement;
+	read(): BrnScrollAreaReading;
 	send(event: BrnScrollAreaMessage): void;
 }
 
@@ -22,7 +23,7 @@ function rendered(target: BrnScrollAreaRunTarget, then: () => void): void {
 
 function measured(target: BrnScrollAreaRunTarget): void {
 	if (target.destroyRef.destroyed) return;
-	target.send({ type: 'measured', measurement: target.measure() });
+	target.send({ type: 'measured', reading: target.read() });
 }
 
 export function brnScrollAreaTimeEnded(

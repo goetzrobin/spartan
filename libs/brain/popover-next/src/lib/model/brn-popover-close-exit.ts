@@ -84,3 +84,12 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 		request: null,
 	};
 }
+
+export function brnForgetPendingHover(state: ClosingState): BrnPopoverStep {
+	if (state.pendingOpen === null) return { state, commands: [], request: null };
+	return {
+		state: { ...state, pendingOpen: null },
+		commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
+		request: null,
+	};
+}

@@ -35,6 +35,15 @@ export function brnSetItem<I, A, C, T>(
 	return brnDraftCommand(moved, { type: 'report-item', name });
 }
 
+export function brnActivateInitial<I, A, C, T>(
+	draft: Draft<I, A, C, T>,
+	name: string,
+	context: BrnQuestionnaireContext,
+): Draft<I, A, C, T> {
+	if (draft.data.active !== null || context.initialNavigation) return brnSetItem(draft, name, 'item');
+	return brnDraftData(draft, { ...draft.data, active: name });
+}
+
 export function brnFocusInvalid<I, A, C, T>(draft: Draft<I, A, C, T>, entry: ItemEntry<I, A, C, T>): Draft<I, A, C, T> {
 	const answers = brnQuestionnaireItemAnswers(draft.data, entry);
 	const typed = answers.find(

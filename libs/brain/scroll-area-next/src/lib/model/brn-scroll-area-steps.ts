@@ -35,7 +35,7 @@ import {
 	brnScrollAreaThumbDetached,
 	brnScrollAreaViewportMounted,
 } from './brn-scroll-area-parts';
-import type { BrnScrollAreaMeasurement } from './brn-scroll-area-probe';
+import type { BrnScrollAreaMeasurement, BrnScrollAreaReading } from './brn-scroll-area-probe';
 import {
 	brnScrollAreaSourceInteracted,
 	brnScrollAreaSourcePointed,
@@ -50,6 +50,21 @@ function laidOut<Part, Source>(
 	const next = brnScrollAreaMeasured(state, measurement, context);
 	if (brnScrollAreaSameHidden(next.hidden, state.hidden)) return { state: next, commands: [] };
 	return { state: next, commands: [{ type: 'measure', timing: 'after-render' }] };
+}
+
+function read<Part, Source>(
+	state: BrnScrollAreaLive<Part>,
+	reading: BrnScrollAreaReading,
+	apply: (measurement: BrnScrollAreaMeasurement) => BrnScrollAreaLiveStep<Part, Source>,
+): BrnScrollAreaLiveStep<Part, Source> {
+	switch (reading.kind) {
+		case 'unrendered': {
+			return brnScrollAreaUnchanged(state);
+		}
+		case 'rendered': {
+			return apply(reading);
+		}
+	}
 }
 
 function scrolled<Part, Source>(
@@ -106,10 +121,10 @@ function live<Part, Source>(
 			return brnScrollAreaThumbDetached(state, event.part);
 		}
 		case 'measured': {
-			return laidOut(state, event.measurement, context);
+			return read(state, event.reading, (measurement) => laidOut(state, measurement, context));
 		}
 		case 'scrolled': {
-			return scrolled(state, event.measurement, context);
+			return read(state, event.reading, (measurement) => scrolled(state, measurement, context));
 		}
 		case 'gesture-scrolled': {
 			return brnScrollAreaPositionReached(

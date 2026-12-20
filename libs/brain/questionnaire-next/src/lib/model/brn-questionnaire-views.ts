@@ -175,6 +175,7 @@ export function brnQuestionnaireShortcut<I, A, C, T>(
 		const value = answer.facts.value;
 		return defined.find(([choice]) => choice === value)?.[1] ?? null;
 	}
+	if (context.definitions !== null && !context.shortcutsWithoutChoices) return null;
 	const keys = brnQuestionnaireShortcutKeys(context.shortcuts);
 	const choices = brnQuestionnaireItemAnswers(data, owner).filter((entry) => entry.facts.kind === 'choice');
 	const index = choices.findIndex((entry) => entry.answer === answer.answer);

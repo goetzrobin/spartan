@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { render } from '@testing-library/angular';
 import { BrnQuestionnaireImports } from '../index';
 
@@ -54,9 +55,11 @@ export interface QuestionnaireHost {
 export async function renderQuestionnaire(
 	template = questionnaireTemplate,
 	properties: Partial<QuestionnaireHost> = {},
+	providers: Provider[] = [],
 ) {
 	const view = await render(template, {
 		imports: [...BrnQuestionnaireImports],
+		providers,
 		componentProperties: {
 			submitted: (event: Event) => event.preventDefault(),
 			itemChanged: () => undefined,

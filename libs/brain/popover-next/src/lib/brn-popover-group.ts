@@ -31,7 +31,7 @@ function groupEvent(
 	member: BrnPopoverGroupMember,
 	announcement: BrnPopoverAnnouncement,
 	cooldown: BrnMs,
-): BrnPopoverGroupEvent<BrnPopoverGroupMember> {
+): BrnPopoverGroupEvent<BrnPopoverGroupMember> | null {
 	switch (announcement.type) {
 		case 'announce-opened': {
 			return { type: 'member-opened', member, cooldown };
@@ -41,6 +41,9 @@ function groupEvent(
 		}
 		case 'announce-hidden': {
 			return { type: 'member-hidden', member };
+		}
+		case 'announce-positioned': {
+			return null;
 		}
 	}
 }
@@ -68,7 +71,8 @@ export class BrnPopoverGroup {
 	public join(member: BrnPopoverGroupMember): BrnPopoverGroupMembership {
 		return {
 			announced: (announcement, cooldown) => {
-				this._program.send(groupEvent(member, announcement, cooldown));
+				const event = groupEvent(member, announcement, cooldown);
+				if (event !== null) this._program.send(event);
 			},
 			leave: () => {
 				this._program.send({ type: 'member-left', member });

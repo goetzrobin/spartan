@@ -14,6 +14,8 @@ import { BRN_CALENDAR, BRN_CALENDAR_GRID, type BrnCalendarGridRef, type BrnCalen
 		'[attr.data-disabled]': 'marks().disabled ? "" : null',
 		'[attr.data-outside]': 'marks().outside ? "" : null',
 		'[attr.data-today]': 'marks().today ? "" : null',
+		'[attr.data-hidden]': 'marks().hidden ? "" : null',
+		'[attr.data-modifiers]': 'marks().modifiers.length > 0 ? marks().modifiers.join(" ") : null',
 		'[attr.data-range-start]': 'marks().rangeStart ? "" : null',
 		'[attr.data-range-end]': 'marks().rangeEnd ? "" : null',
 		'[attr.data-range-middle]': 'marks().rangeMiddle ? "" : null',

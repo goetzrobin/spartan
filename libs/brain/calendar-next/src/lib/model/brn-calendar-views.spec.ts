@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
+import { brnCalendarPlace } from './brn-calendar-place';
 import {
 	type BrnCalendarMode,
 	type BrnCalendarSelection,
@@ -7,7 +8,7 @@ import {
 	type BrnCalendarValue,
 } from './brn-calendar-selection';
 import { BRN_CALENDAR_TABLE_STARTS, calendarContext, day } from './brn-calendar-table-fixture.test';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarPlace } from './brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarShownDay } from './brn-calendar-views';
 
 const MAY = day('2026-05-01');
 
@@ -22,7 +23,7 @@ function marks(
 }
 
 const selection = (mode: BrnCalendarMode, value: BrnCalendarValue<Date>): BrnCalendarSelection<Date> =>
-	brnCalendarSelectionOf({ mode, required: false, min: 0, max: null }, value);
+	brnCalendarSelectionOf({ mode, required: false, min: 0, max: null, excludeDisabled: false }, value);
 
 describe('calendar day marks', () => {
 	describe('focused', () => {
@@ -50,6 +51,32 @@ describe('calendar day marks', () => {
 				outside: true,
 				tabStop: false,
 				focused: false,
+			});
+		});
+	});
+
+	describe('closed', () => {
+		const fifteenth = (date: Date): boolean => date.getDate() === 15;
+
+		it('closes and marks disabled a shown day that min or dateDisabled rejects', () => {
+			const start = BRN_CALENDAR_TABLE_STARTS.pristine;
+			expect(marks(start, '2026-05-15', { dateDisabled: fifteenth })).toMatchObject({ closed: true, disabled: true });
+			expect(marks(start, '2026-05-09', { min: day('2026-05-10') })).toMatchObject({ closed: true, disabled: true });
+			expect(marks(start, '2026-05-16', { dateDisabled: fifteenth })).toMatchObject({ closed: false, disabled: false });
+		});
+
+		it('closes a hidden day without marking it disabled, as the days refuse it', () => {
+			const start = BRN_CALENDAR_TABLE_STARTS.pristine;
+			const hiddenAndDisabled = { dateHidden: fifteenth, dateDisabled: fifteenth };
+			expect(marks(start, '2026-05-15', hiddenAndDisabled)).toMatchObject({
+				hidden: true,
+				closed: true,
+				disabled: false,
+			});
+			expect(marks(start, '2026-04-30', { showOutsideDays: false })).toMatchObject({
+				hidden: true,
+				closed: true,
+				disabled: false,
 			});
 		});
 	});
@@ -87,5 +114,19 @@ describe('calendar day marks', () => {
 				selectedSingle: false,
 			});
 		});
+	});
+});
+
+describe('the day a rendered day button stands for', () => {
+	it('finds a day of the shown month', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-4-15')).toEqual(day('2026-05-15'));
+	});
+
+	it('finds an outside day of the grid, so that the model decides what a focus on it means', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-3-28')).toEqual(day('2026-04-28'));
+	});
+
+	it('finds no day for a key no grid of the shown months renders', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-7-13')).toBeNull();
 	});
 });

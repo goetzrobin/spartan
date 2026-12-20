@@ -244,10 +244,21 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'calendar-next/disabled-dates': {
-		description: 'Weekends and days outside of the allowed span cannot be selected.',
+		description:
+			'Weekends, a closing day and days outside of the allowed span cannot be selected. dateDisabled takes data matchers next to functions.',
 		notes: {
-			try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
-			expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+			try: 'Press a Saturday, a Sunday or 25 June, and move across a weekend with the arrow keys. Go to the next month.',
+			expect:
+				'Weekends and 25 June are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+		},
+		args: [],
+	},
+	'calendar-next/modifiers': {
+		description: 'Hidden days, days with a class of their own, and a calendar that ends at a first and a last month.',
+		notes: {
+			try: 'Look for 10 and 11 June, and move across them with the arrow keys. Read 8 and 9 June. Use the month buttons.',
+			expect:
+				'10 and 11 June are not there and the arrow keys step over them. 8 and 9 June are struck out. No day of May is shown, and the calendar never leaves June and July.',
 		},
 		args: [],
 	},
@@ -267,6 +278,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'calendar-next/nav-layout': {
+		description: 'The month buttons around the caption, and both after it.',
+		notes: {
+			try: 'Look at where the two month buttons sit in each calendar, then press them.',
+			expect:
+				'In the first calendar the previous button is left of the month name and the next button right of it. In the second both buttons follow the month name. Neither covers the month name.',
+		},
+		args: [],
+	},
 	'calendar-next/range': {
 		description: 'A range over two months.',
 		notes: {
@@ -281,6 +301,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Use the left and right arrow keys in the grid, and the two month buttons.',
 			expect:
 				'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
+		},
+		args: [],
+	},
+	'calendar-next/week-numbers': {
+		description:
+			'The number of each week before its days, a calendar printed in another numbering system, and a range beside week numbers.',
+		notes: {
+			try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar. Pick a range over two weeks in the third.',
+			expect:
+				'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits. In the third, a range over two weeks is rounded at the first day of each row.',
 		},
 		args: [],
 	},
@@ -1537,6 +1567,69 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'visibility', value: "'native'" },
 		],
 	},
+	'select-next/anchored': {
+		description: 'A list that opens below the trigger instead of over it.',
+		notes: {
+			try: 'Press the trigger, choose Banana, then press the trigger again.',
+			expect:
+				'The list opens below the trigger both times and never covers it. Banana is highlighted when the list opens again.',
+		},
+		args: [],
+	},
+	'select-next/default': {
+		description:
+			'A trigger that shows the chosen value and opens a list of options over it, with the chosen option on the value.',
+		notes: {
+			try: 'Press the trigger, move with the arrow keys, Home, End and typing, then press Enter. Open it again and press Escape.',
+			expect:
+				'The list opens over the trigger, as wide as the trigger, with the chosen option (the first one while nothing is chosen) on the value. Enter or a click picks the option, shows its label in the trigger and closes the list. Escape closes it and returns focus to the trigger.',
+		},
+		args: [],
+	},
+	'select-next/disabled-item': {
+		description: 'An option that cannot be chosen.',
+		notes: {
+			try: 'Open the list, click Banana, then move over it with the arrow keys and press Enter on it.',
+			expect: 'Banana is dimmed. A click or Enter on it changes nothing and the list stays open.',
+		},
+		args: [],
+	},
+	'select-next/groups': {
+		description: 'Two groups, each named by its label, with a separator between them.',
+		notes: {
+			try: 'Open the list and move through it with the arrow keys.',
+			expect:
+				'The labels and the separator are skipped: only options are highlighted. A screen reader announces each group by its label.',
+		},
+		args: [],
+	},
+	'select-next/in-form': {
+		description: 'A required select in a reactive form.',
+		notes: {
+			try: 'Press Submit, choose a fruit, press Submit again, then Reset.',
+			expect:
+				'The form is invalid until a fruit is chosen. The value below follows the choice, Submit reports it and Reset clears it back to the placeholder.',
+		},
+		args: [],
+	},
+	'select-next/multiple': {
+		description: 'Several options can be chosen; the list stays open.',
+		notes: {
+			try: 'Open the list, click Apple and Grapes, click Apple again, then press Escape.',
+			expect:
+				'Each click toggles the option and its tick; the list stays open. The trigger lists the chosen labels, or the placeholder when none is chosen.',
+		},
+		args: [],
+	},
+	'select-next/scrollable': {
+		description: 'A list longer than its popup, with an arrow at each end that scrolls while the pointer rests on it.',
+		notes: {
+			try: 'Open the list, rest the pointer on the arrow at the bottom, then on the one at the top. Press End and Home.',
+			expect:
+				'The bottom arrow shows while there is more below and scrolls the list while hovered; the top arrow appears once the list has scrolled. End and Home jump to the last and first option.',
+		},
+		args: [],
+	},
 	'select/custom-placeholder': {
 		description: null,
 		notes: null,
@@ -2287,6 +2380,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'toast-next/countdown-bar': {
+		description:
+			"A countdown bar built from the toast's `--toast-duration` and `data-paused`: the bar shrinks over the toast's timeout and stops while the timers pause.",
+		notes: {
+			try: 'Press "Show toast", then hover the toast and move the pointer away again.',
+			expect:
+				'A bar under the text shrinks from full width to nothing over 5 seconds, then the toast closes. While the pointer is over the toasts the bar stops and the toast has data-paused; it continues when the pointer leaves.',
+		},
+		args: [],
+	},
 	'toast-next/default': {
 		description:
 			'A toast added from a button: it stacks, expands on hover or focus, and closes on its own after 5 seconds.',
@@ -2294,6 +2397,25 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Press "Show toast" a few times. Hover the stack, press F6, swipe a toast down or right, or press its close button.',
 			expect:
 				'Toasts stack at the bottom right with the newest in front. Hovering or focusing expands the stack and pauses the timers. A swipe past 40px or the close button removes a toast; otherwise each closes after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/not-dismissible-by-swipe': {
+		description:
+			'A toast that a swipe does not close. There is no `dismissible` option: an empty `[swipeDirection]="[]"` on the toast root turns swiping off, as in Base UI. The close button and the timeout still close it.',
+		notes: {
+			try: 'Press "Show toast", then drag the toast down or right.',
+			expect:
+				'The toast does not move and stays open after the drag. It closes with its close button or after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/top-center': {
+		description:
+			'A viewport placed at the top center. There are no placement options: the viewport is an element of the template, so its own classes or CSS place it, and every toast of the provider shows there.',
+		notes: {
+			try: 'Press "Show toast".',
+			expect: 'The toast appears centered at the top of the page instead of the bottom right.',
 		},
 		args: [],
 	},

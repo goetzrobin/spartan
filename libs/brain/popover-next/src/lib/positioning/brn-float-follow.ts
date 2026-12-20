@@ -24,7 +24,11 @@ export interface BrnFloatTarget {
 	readonly reference: ((anchor: BrnAnchor, side: BrnSide) => BrnAnchor) | null;
 }
 
-export type BrnFloatPlaced = (placement: BrnPlacement, revealing: boolean) => void;
+export type BrnFloatPlaced = (
+	placement: BrnPlacement,
+	revealing: boolean,
+	placeAs: (method: BrnFloatMethod) => BrnPlacement,
+) => void;
 
 export type BrnFloatFollows = AutoUpdateOptions;
 
@@ -47,7 +51,9 @@ export function brnFloatUpdater(target: BrnFloatTarget, active: () => boolean, p
 				return;
 			}
 			const revealing = positioner.hasAttribute('data-anchor-hidden');
-			placed(brnApplyFloat(positioner, result, options.naming, arrow, popup, method), revealing);
+			const placeAs = (as: BrnFloatMethod): BrnPlacement =>
+				brnApplyFloat(positioner, result, options.naming, arrow, popup, as);
+			placed(placeAs(method), revealing, placeAs);
 		});
 	};
 }

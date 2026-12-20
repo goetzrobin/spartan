@@ -1,7 +1,8 @@
 import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { BRN_CALENDAR_INITIAL, type BrnCalendarContext, type BrnCalendarState } from './model/brn-calendar-model';
+import { brnCalendarPlace } from './model/brn-calendar-place';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarPlace } from './model/brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks } from './model/brn-calendar-views';
 
 const adapter = new BrnNativeDateAdapter();
 const sameDay = (a: Date, b: Date): boolean => adapter.isSameDay(a, b);
@@ -11,11 +12,23 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		dates: adapter,
 		today: new Date(2023, 0, 1),
 		defaultFocused: null,
+		month: null,
 		min: null,
 		max: null,
-		isDateDisabled: () => false,
+		navStart: null,
+		navEnd: null,
+		dateHidden: () => false,
+		showOutsideDays: true,
+		modifiers: {},
+		dateDisabled: () => false,
+		timeZone: null,
 		weekStartsOn: 0,
+		homeEndScope: 'week',
+		tabStop: 'first-day',
 		numberOfMonths: 1,
+		pagedNavigation: false,
+		fixedWeeks: false,
+		disableNavigation: false,
 		disabled: false,
 		preserveTime: false,
 		readOnly: false,
@@ -77,11 +90,13 @@ describe('the tab stop (react-day-picker calculateFocusTarget)', () => {
 
 	it('should prioritize today if no day is focused, last focused, or selected [rdp-85]', () => {
 		expect(target({}, BRN_CALENDAR_INITIAL)).toEqual(dayToday);
+		const dateHidden = (date: Date): boolean => date.getTime() === daySelected.getTime();
+		expect(target({ selection, dateHidden }, BRN_CALENDAR_INITIAL)).toEqual(dayToday);
 	});
 
 	it('should fall back to the first focusable day if no other priority is met [rdp-86]', () => {
-		const isDateDisabled = (date: Date): boolean => date.getDate() >= 2 && date.getDate() <= 5;
-		expect(target({ isDateDisabled }, BRN_CALENDAR_INITIAL)).toEqual(day6);
+		const dateDisabled = (date: Date): boolean => date.getDate() <= 5;
+		expect(target({ dateDisabled }, BRN_CALENDAR_INITIAL)).toEqual(day6);
 	});
 });
 
@@ -92,7 +107,7 @@ describe('the marks of a day (react-day-picker createGetModifiers)', () => {
 	const date5 = new Date(2022, 10, 13);
 	const date7 = new Date(2022, 11, 1);
 	const props: Partial<BrnCalendarContext<Date>> = {
-		isDateDisabled: (date) => sameDay(date, date2),
+		dateDisabled: (date) => sameDay(date, date2),
 		today: date5,
 	};
 
@@ -162,7 +177,7 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 	};
 
 	it('should return `undefined` if `attempt` exceeds 365 [rdp-162]', () => {
-		expect(moved({ isDateDisabled: (date) => date.getTime() > focusedDay.getTime() })).toEqual(focusedDay);
+		expect(moved({ dateDisabled: (date) => date.getTime() > focusedDay.getTime() })).toEqual(focusedDay);
 	});
 
 	it('should return the focus date if it is not disabled or hidden [rdp-163]', () => {
@@ -170,7 +185,7 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 	});
 
 	it('should return the next focus date if it is disabled [rdp-164]', () => {
-		expect(moved({ isDateDisabled: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
+		expect(moved({ dateDisabled: (date) => sameDay(date, new Date(2020, 0, 2)) })).toEqual(new Date(2020, 0, 3));
 	});
 });
 
@@ -201,8 +216,8 @@ describe('a disabled day (react-day-picker dateMatchModifiers)', () => {
 
 	describe('when the matcher is a function', () => {
 		it('should return the result of the function [rdp-342]', () => {
-			expect(marks(month, testDay, { isDateDisabled: () => true }).disabled).toBe(true);
-			expect(marks(month, testDay, { isDateDisabled: () => false }).disabled).toBe(false);
+			expect(marks(month, testDay, { dateDisabled: () => true }).disabled).toBe(true);
+			expect(marks(month, testDay, { dateDisabled: () => false }).disabled).toBe(false);
 		});
 	});
 });

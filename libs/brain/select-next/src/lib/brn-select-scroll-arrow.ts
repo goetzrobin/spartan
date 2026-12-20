@@ -1,4 +1,14 @@
-import { Directive, ElementRef, InjectionToken, booleanAttribute, computed, inject, input } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	InjectionToken,
+	type OnDestroy,
+	type OnInit,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnSelectStore } from './brn-select-store';
@@ -18,7 +28,7 @@ export const BRN_SELECT_SCROLL_DIRECTION = new InjectionToken<BrnSelectScrollDir
 		'(mouseleave)': 'onMouseLeave()',
 	},
 })
-export class BrnSelectScrollArrow {
+export class BrnSelectScrollArrow implements OnInit, OnDestroy {
 	public readonly direction = inject(BRN_SELECT_SCROLL_DIRECTION);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -27,7 +37,17 @@ export class BrnSelectScrollArrow {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly visible = computed(() => this._select.arrowVisible(this.direction));
-	protected readonly _side = computed(() => this._popover.api.placement()?.physicalSide ?? null);
+	protected readonly _side = computed(() =>
+		this._select.aligned() ? 'none' : (this._popover.api.placement()?.physicalSide ?? null),
+	);
+
+	ngOnInit(): void {
+		this._select.send({ type: 'scroll-arrow-added' });
+	}
+
+	ngOnDestroy(): void {
+		this._select.send({ type: 'scroll-arrow-removed' });
+	}
 
 	protected onMouseMove(event: MouseEvent): void {
 		this._select.send({

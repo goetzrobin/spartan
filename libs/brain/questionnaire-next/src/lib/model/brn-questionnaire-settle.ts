@@ -5,7 +5,7 @@ import {
 	type BrnQuestionnaireDraft,
 } from './brn-questionnaire-draft';
 import type { BrnQuestionnaireContext, BrnQuestionnaireState } from './brn-questionnaire-model';
-import { brnFocusInvalid, brnSetItem } from './brn-questionnaire-navigation';
+import { brnActivateInitial, brnFocusInvalid, brnSetItem } from './brn-questionnaire-navigation';
 import { brnQuestionnaireIndex, brnQuestionnaireLogicalNames, brnQuestionnaireStatus } from './brn-questionnaire-views';
 
 type Draft<I, A, C, T> = BrnQuestionnaireDraft<I, A, C, T>;
@@ -28,7 +28,7 @@ function settleActive<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestion
 	const first = names[0];
 	if (first === undefined) return draft;
 	const index = brnQuestionnaireIndex(draft.data, context);
-	if (index < 0) return brnSetItem(draft, first, 'item');
+	if (index < 0) return brnActivateInitial(draft, first, context);
 	const rendered = draft.data.items.some((entry) => !entry.facts.disabled && entry.facts.name === draft.data.active);
 	if (rendered) return draft;
 	const name = recovery(draft, context, index);

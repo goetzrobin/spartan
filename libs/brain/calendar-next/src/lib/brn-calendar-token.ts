@@ -6,8 +6,9 @@ import type {
 	BrnCalendarState,
 	BrnCalendarView,
 } from './model/brn-calendar-model';
+import { type BrnCalendarPlace } from './model/brn-calendar-place';
 import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
-import type { BrnCalendarDayMarks, BrnCalendarPlace } from './model/brn-calendar-views';
+import type { BrnCalendarDayMarks } from './model/brn-calendar-views';
 
 export interface BrnCalendarRef<D> {
 	readonly state: Signal<BrnCalendarState<D>>;
@@ -20,6 +21,7 @@ export interface BrnCalendarRef<D> {
 	readonly submission: Signal<readonly string[]>;
 	readonly previousDisabled: Signal<boolean>;
 	readonly nextDisabled: Signal<boolean>;
+	readonly navigationDisabled: Signal<boolean>;
 	readonly view: Signal<BrnCalendarView>;
 	readonly viewCells: Signal<readonly BrnCalendarViewCell<D>[]>;
 	readonly viewYears: Signal<BrnCalendarYearPage>;
@@ -29,6 +31,7 @@ export interface BrnCalendarRef<D> {
 	direction(): BrnTextDirection;
 	labelId(month: D): string;
 	marks(month: D, date: D): BrnCalendarDayMarks;
+	weekNumber(date: D): number;
 	holdsDay(target: EventTarget | null): boolean;
 }
 
@@ -44,3 +47,19 @@ export const BRN_CALENDAR_MONTH_MARK = 'data-brn-calendar-month';
 export const BRN_CALENDAR_ROOT_MARK = 'data-brn-calendar-root';
 export const BRN_CALENDAR_CELL_MARK = 'data-brn-calendar-cell';
 export const BRN_CALENDAR_VIEW_MARK = 'data-brn-calendar-view';
+
+function isElement(target: EventTarget | null): target is Element {
+	return target !== null && 'nodeType' in target && target.nodeType === 1;
+}
+
+export function brnCalendarHeldDay(target: EventTarget | null, daysMark: string): Element | null {
+	return isElement(target) &&
+		target.hasAttribute(BRN_CALENDAR_DAY_MARK) &&
+		target.getAttribute(BRN_CALENDAR_ROOT_MARK) === daysMark
+		? target
+		: null;
+}
+
+export function brnCalendarHoldsDay(target: EventTarget | null, daysMark: string): boolean {
+	return brnCalendarHeldDay(target, daysMark) !== null;
+}

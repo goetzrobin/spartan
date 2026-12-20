@@ -8,6 +8,7 @@ The inventory of `message-scroller-next`, the rewrite of the message scroller
   `packages/react/src/message-scroller`, commit b37b8de86abf8da35698ac8a0249118959330ed6 (b37b8de). Every port is
   taken from this commit.
 - 1.x tests of the message scroller, commit af317737. Ids `old-msc-<n>`, in the last part.
+- Our own traces of behaviour shadcn has without a test. Ids `ng-msc-<n>`, under Own.
 
 Base UI (v1.10.0, commit 37df60d) and ng-primitives (commit 9c4c57d) have no message scroller, so no Base UI or
 ng-primitives tests are listed. The 1.x message scroller is a port of the shadcn React package; its geometry spec is
@@ -316,3 +317,11 @@ there instead, an owner question);
     brn-message-scroller.geometry.spec.ts:635 (describe "getMessageScrollerVisibilityState").
 29. `old-msc-40` **uses the observer set for non-anchor visibility when IO is available** (model)
     brn-message-scroller.geometry.spec.ts:670 (describe "getMessageScrollerVisibilityState").
+
+## Own
+
+1. `ng-msc-1` **keeps tracking visibility until every requester has released it** (browser, model)
+   shadcn counts the subscribers of its visibility store and stops observing on the last unsubscribe
+   (`packages/react/src/message-scroller/stores.ts:30-48` at b37b8de); no shadcn test covers the count. Owner
+   decision 174: each `observeVisibility()` needs its `unobserveVisibility()`; 1.x stopped tracking on the first
+   `unobserveVisibility()` (migration row `message-scroller-1x.json` `visibility-requesters`).

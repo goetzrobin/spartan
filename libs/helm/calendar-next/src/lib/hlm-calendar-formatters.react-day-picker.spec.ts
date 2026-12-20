@@ -1,3 +1,4 @@
+import { BrnNativeDateAdapter } from '@spartan-ng/brain/date-time';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmCalendarImports, provideHlmCalendarConfig } from '../index';
 
@@ -33,7 +34,7 @@ describe('HlmCalendar (react-day-picker formatters)', () => {
 			imports,
 			componentProperties: { year: new Date(2022, 0) },
 		});
-		const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+		const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 		expect(select.selectedOptions[0]?.textContent?.trim()).toEqual('2022');
 		expect(select.value).toEqual('2022');
 	});
@@ -48,9 +49,9 @@ describe('HlmCalendar (react-day-picker getFormatters)', () => {
 		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
 		expect(weekday('Monday').textContent?.trim()).toEqual('Mo');
 		expect(day('Monday, November 21, 2022').textContent?.trim()).toEqual('21');
-		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 		expect(month.selectedOptions[0]?.textContent?.trim()).toEqual('Nov');
-		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 		expect(year.selectedOptions[0]?.textContent?.trim()).toEqual('2022');
 	});
 
@@ -80,6 +81,19 @@ describe('HlmCalendar (react-day-picker labels)', () => {
 		expect(document.querySelector('[brnCalendarNextMonth]')).toHaveAccessibleName('Go to the next month');
 	});
 
+	it('names the landmark of the previous and next buttons', async () => {
+		await shown();
+		expect(screen.getByRole('navigation')).toHaveAccessibleName('Navigation bar');
+	});
+
+	it('names that landmark with the label of the labels input', async () => {
+		await render(`<hlm-calendar [labels]="labels" />`, {
+			imports,
+			componentProperties: { labels: { navLabel: 'Months' } },
+		});
+		expect(screen.getByRole('navigation', { name: 'Months' })).toBeInTheDocument();
+	});
+
 	it('should return the label [rdp-205]', async () => {
 		await shown();
 		expect(document.querySelector('[brnCalendarPreviousMonth]')).toHaveAccessibleName('Go to the previous month');
@@ -104,6 +118,18 @@ describe('HlmCalendar (react-day-picker DayPicker props)', () => {
 	});
 });
 
+describe('HlmCalendar (react-day-picker labelMonthDropdown and labelYearDropdown)', () => {
+	it('should return the label [rdp-200]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
+		expect(document.querySelector('select[brnCalendarMonthSelect]')).toHaveAttribute('aria-label', 'Choose the Month');
+	});
+
+	it('should return the label [rdp-210]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
+		expect(document.querySelector('select[brnCalendarYearSelect]')).toHaveAttribute('aria-label', 'Choose the Year');
+	});
+});
+
 describe('HlmCalendar (react-day-picker getLabels)', () => {
 	const japanese = provideHlmCalendarConfig({ locale: 'ja-JP', nextMonthLabel: '来月を表示' });
 
@@ -123,7 +149,7 @@ describe('HlmCalendar (react-day-picker getLabels)', () => {
 		expect(screen.getByRole('button', { name: 'Go to the previous month' })).toHaveAttribute(
 			'brnCalendarPreviousMonth',
 		);
-		expect(screen.getByRole('combobox', { name: 'Choose the year' })).toBeInTheDocument();
+		expect(screen.getByRole('combobox', { name: 'Choose the Year' })).toBeInTheDocument();
 	});
 });
 
@@ -137,7 +163,7 @@ describe('HlmCalendar (react-day-picker getNavMonths)', () => {
 				imports,
 				componentProperties: { captionLayout, today },
 			});
-			const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+			const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 			expect(select.options[0]?.value).toEqual(String(today.getFullYear() - 100));
 		},
 	);
@@ -156,4 +182,91 @@ describe('HlmCalendar (react-day-picker useSingle)', () => {
 		);
 		expect(day('Sunday, October 1, 2023').closest('td')).not.toHaveAttribute('aria-selected', 'true');
 	});
+});
+
+describe('HlmCalendar (react-day-picker DayPicker formatters and labels)', () => {
+	it('passes Date values and DateLib options to custom formatters and labels [rdp-25]', async () => {
+		const formatterDates: unknown[] = [];
+		const formatterOptions: unknown[] = [];
+		const formatterDateLibs: unknown[] = [];
+		const labelDates: unknown[] = [];
+		const labelOptions: unknown[] = [];
+		const labelDateLibs: unknown[] = [];
+		const formatters = {
+			formatCaption: (month: Date, options: unknown, dates: BrnNativeDateAdapter) => {
+				formatterDates.push(month);
+				formatterOptions.push(options);
+				formatterDateLibs.push(dates);
+				return `caption ${dates.getYear(month)}/${dates.getMonth(month) + 1}`;
+			},
+			formatDay: (day: Date, options: unknown, dates: BrnNativeDateAdapter) => {
+				formatterDates.push(day);
+				formatterOptions.push(options);
+				formatterDateLibs.push(dates);
+				return `d${dates.getDate(day)}`;
+			},
+		};
+		const labels = {
+			labelGrid: (month: Date, options: unknown, dates: BrnNativeDateAdapter) => {
+				labelDates.push(month);
+				labelOptions.push(options);
+				labelDateLibs.push(dates);
+				return `grid ${dates.getYear(month)}/${dates.getMonth(month) + 1}`;
+			},
+			labelDayButton: (day: Date, _modifiers: unknown, options: unknown, dates: BrnNativeDateAdapter) => {
+				labelDates.push(day);
+				labelOptions.push(options);
+				labelDateLibs.push(dates);
+				return `day ${dates.getYear(day)}/${dates.getMonth(day) + 1}/${dates.getDate(day)}`;
+			},
+		};
+		await render(`<hlm-calendar mode="single" [month]="month" [formatters]="formatters" [labels]="labels" />`, {
+			imports,
+			componentProperties: { month: new Date(2024, 0, 1), formatters, labels },
+		});
+
+		expect(formatterDates.length).toBeGreaterThan(0);
+		expect(formatterDates.every((value) => value instanceof Date)).toBe(true);
+		expect(
+			formatterOptions.every((options) => typeof options === 'object' && options !== null && 'locale' in options),
+		).toBe(true);
+		expect(formatterDateLibs.every((dates) => dates instanceof BrnNativeDateAdapter)).toBe(true);
+		expect(labelDates.length).toBeGreaterThan(0);
+		expect(labelDates.every((value) => value instanceof Date)).toBe(true);
+		expect(
+			labelOptions.every((options) => typeof options === 'object' && options !== null && 'locale' in options),
+		).toBe(true);
+		expect(labelDateLibs.every((dates) => dates instanceof BrnNativeDateAdapter)).toBe(true);
+
+		expect(screen.getByRole('grid')).toHaveAccessibleName('grid 2024/1');
+		expect(screen.getByText('caption 2024/1')).toBeInTheDocument();
+		expect(day('day 2024/1/15').textContent?.trim()).toEqual('d15');
+	});
+
+	it('hands the marks of the day to the day label', async () => {
+		const labels = {
+			labelDayButton: (value: Date, modifiers: { today: boolean; selected: boolean; outside: boolean }) =>
+				`${value.getDate()}${modifiers.today ? ' today' : ''}${modifiers.selected ? ' selected' : ''}${modifiers.outside ? ' outside' : ''}`,
+		};
+		await render(`<hlm-calendar [today]="today" [defaultValue]="value" [labels]="labels" />`, {
+			imports,
+			componentProperties: { today: new Date(2024, 0, 10), value: new Date(2024, 0, 12), labels },
+		});
+		expect(day('10 today')).toBeInTheDocument();
+		expect(day('12 selected')).toBeInTheDocument();
+		expect(day('31 outside')).toBeInTheDocument();
+		expect(screen.getByRole('grid')).toHaveAccessibleName('January 2024');
+	});
+
+	for (const layout of ['label', 'views', 'dropdown']) {
+		it(`names the grid with labelGrid and keeps the caption text: ${layout}`, async () => {
+			const labels = { labelGrid: (month: Date) => `Days of ${month.getMonth() + 1}/${month.getFullYear()}` };
+			await render(`<hlm-calendar [captionLayout]="layout" [month]="month" [labels]="labels" />`, {
+				imports,
+				componentProperties: { layout, month: new Date(2024, 0, 1), labels },
+			});
+			expect(screen.getByRole('grid')).toHaveAccessibleName('Days of 1/2024');
+			expect(screen.queryByText('Days of 1/2024')).toHaveClass('sr-only');
+		});
+	}
 });

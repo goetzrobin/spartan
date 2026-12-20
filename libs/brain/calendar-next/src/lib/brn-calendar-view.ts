@@ -32,7 +32,12 @@ export class BrnCalendarViewTrigger<D> {
 
 	public readonly view = input.required<BrnCalendarView>({ alias: 'brnCalendarViewTrigger' });
 
-	public readonly disabled = computed(() => this._calendar.disabled() || this._calendar.view() === this.view());
+	public readonly disabled = computed(
+		() =>
+			this._calendar.disabled() ||
+			this._calendar.view() === this.view() ||
+			(this.view() !== 'days' && this._calendar.navigationDisabled()),
+	);
 
 	protected _pressed(): void {
 		const view = this.view();

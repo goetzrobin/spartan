@@ -12,7 +12,12 @@ import {
 	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
-import { brnInstallScrollAreaStyles, brnMeasureScrollArea, brnScrollAreaPointerTypeOf } from './brn-scroll-area-dom';
+import {
+	brnInstallScrollAreaStyles,
+	brnMeasureScrollArea,
+	brnScrollAreaPointerTypeOf,
+	brnScrollAreaViewportRendered,
+} from './brn-scroll-area-dom';
 import {
 	brnRunScrollAreaCommand,
 	type BrnScrollAreaRunTarget,
@@ -44,7 +49,7 @@ import {
 	brnScrollAreaScrolling,
 } from './model/brn-scroll-area-derived';
 import { brnInitialScrollAreaState, type BrnScrollAreaContext } from './model/brn-scroll-area-model';
-import type { BrnScrollAreaMeasurement } from './model/brn-scroll-area-probe';
+import type { BrnScrollAreaMeasurement, BrnScrollAreaReading } from './model/brn-scroll-area-probe';
 import { nextBrnScrollAreaState } from './model/brn-scroll-area-steps';
 
 @Directive({
@@ -114,6 +119,7 @@ export class BrnScrollArea {
 		destroyRef: this._destroyRef,
 		time: this._time,
 		measure: () => this.measure(),
+		read: () => this.read(),
 		send: (event) => {
 			this._program.send(event);
 		},
@@ -130,6 +136,11 @@ export class BrnScrollArea {
 
 	constructor() {
 		brnInstallScrollAreaStyles(inject(DOCUMENT), inject(CSP_NONCE, { optional: true }));
+	}
+
+	public read(): BrnScrollAreaReading {
+		const rendered = brnScrollAreaViewportRendered(untracked(() => this.machine()));
+		return rendered ? { kind: 'rendered', ...this.measure() } : { kind: 'unrendered' };
 	}
 
 	public measure(): BrnScrollAreaMeasurement {

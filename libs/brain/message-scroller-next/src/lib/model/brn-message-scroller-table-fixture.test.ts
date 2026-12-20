@@ -73,6 +73,7 @@ export function live(
 		timers: 1,
 		visibility: {
 			kind: 'tracking',
+			requesters: 1,
 			observer: { kind: 'live', watch: 'w', inset: brnPx(64) },
 			intersecting: ['b'],
 			published: { currentAnchorId: 'a', visibleMessageIds: ['b'] },
