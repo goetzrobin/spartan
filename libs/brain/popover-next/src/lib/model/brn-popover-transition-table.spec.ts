@@ -9,9 +9,9 @@ import {
 	type BrnExitTracking,
 	type BrnFocusDestination,
 	type BrnFocusScope,
-	type BrnHoverLeavingReturn,
 	type BrnHoverPatience,
 	type BrnHoverPhase,
+	type BrnInputSource,
 	type BrnLeavingReturn,
 	type BrnPinnedSince,
 	type BrnPopoverCommand,
@@ -21,7 +21,9 @@ import {
 	type BrnPopoverMode,
 	type BrnPopoverOwner,
 	type BrnPopoverState,
+	type BrnPopoverStep,
 	type BrnPressInput,
+	type BrnPressPinReturn,
 	type BrnScrollLock,
 	type BrnTriggerTarget,
 	toBrnTriggerId,
@@ -37,7 +39,7 @@ type Row =
 	| `open/${Extract<BrnPopoverMode, { kind: 'hovering' }>['kind']}/${Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>}`
 	| `open/hovering/crossing/${BrnHoverPatience}/${BrnCrossingAim}`
 	| `open/hovering/interacted/${BrnHoverPatience}`
-	| `open/hovering/leaving/${BrnHoverLeavingReturn}`
+	| `open/hovering/leaving/${Exclude<BrnLeavingReturn, BrnPressPinReturn>}`
 	| `open/hovering/leaving/${BrnLeavingReturn}/sibling-open`
 	| `open/${Extract<BrnPopoverMode, { kind: 'pinned' }>['kind']}/${BrnPinnedSince}/${BrnFocusScope}/${BrnScrollLock}/${BrnExitTracking}`;
 type EventType = BrnPopoverEvent['type'];
@@ -103,6 +105,10 @@ interface Sent {
 
 const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
+const MOUSE_PRESS_SOURCE: BrnInputSource = {
+	kind: 'trigger',
+	gesture: { kind: 'press', input: 'mouse', action: 'activate' },
+};
 const free: BrnPopoverContext = { ...brnDefaultContext(false), hasChildren: true };
 const trapping: BrnPopoverContext = { ...free, modal: 'trap-focus' };
 const blocking: BrnPopoverContext = { ...free, scrollBehavior: 'block' };
@@ -14790,7 +14796,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'open/hovering/leaving/pinned-by-trigger-press/sibling-open',
 			'cancel-timer',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -15139,7 +15144,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -15517,7 +15521,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -15911,7 +15914,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -16328,7 +16330,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -16758,7 +16759,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -17117,7 +17117,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'open/hovering/leaving/pinned-by-early-click/sibling-open',
 			'cancel-timer',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -17469,7 +17468,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -17847,7 +17845,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -18246,7 +18243,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -18672,7 +18668,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -19109,7 +19104,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -19468,7 +19462,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'open/hovering/leaving/pinned-by-popup-press/sibling-open',
 			'cancel-timer',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -19820,7 +19813,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -20198,7 +20190,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -20597,7 +20588,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -21023,7 +21013,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -21460,7 +21449,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -21709,24 +21697,9 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/pinned/program/free/none/tracked'],
 		'hover-cross': ['open/pinned/program/free/none/tracked', 'track-hover-exit'],
 		'hover-leave': ['open/pinned/program/free/none/untracked', 'cancel-timer', 'stop-hover-exit-tracking'],
-		'hover-leave/focus-trigger': [
-			'open/hovering/leaving/pinned-by-program',
-			'cancel-timer',
-			'start-timer',
-			'stop-hover-exit-tracking',
-		],
-		'hover-leave/focus-elsewhere': [
-			'open/hovering/leaving/pinned-by-program',
-			'cancel-timer',
-			'start-timer',
-			'stop-hover-exit-tracking',
-		],
-		'hover-leave/focus-trigger/dismisses': [
-			'open/hovering/leaving/pinned-by-program',
-			'cancel-timer',
-			'start-timer',
-			'stop-hover-exit-tracking',
-		],
+		'hover-leave/focus-trigger': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'start-timer'],
+		'hover-leave/focus-elsewhere': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'start-timer'],
+		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
@@ -21827,7 +21800,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'open/hovering/leaving/pinned-by-program/sibling-open',
 			'cancel-timer',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -22066,21 +22038,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-elsewhere': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-trigger/dismisses': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
@@ -22194,7 +22163,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -22455,21 +22423,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-elsewhere': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-trigger/dismisses': [
 			'open/hovering/leaving/pinned-by-program',
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
@@ -22583,7 +22548,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'unlock-scroll',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -22845,7 +22809,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-elsewhere': [
 			'open/hovering/leaving/pinned-by-program',
@@ -22853,7 +22816,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-trigger/dismisses': [
 			'open/hovering/leaving/pinned-by-program',
@@ -22861,7 +22823,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
@@ -22987,7 +22948,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -23273,7 +23233,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-elsewhere': [
 			'open/hovering/leaving/pinned-by-program',
@@ -23281,7 +23240,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-trigger/dismisses': [
 			'open/hovering/leaving/pinned-by-program',
@@ -23289,7 +23247,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
@@ -23420,7 +23377,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unlock-scroll',
 			'hide-backdrop',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -23709,7 +23665,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-elsewhere': [
 			'open/hovering/leaving/pinned-by-program',
@@ -23718,7 +23673,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-trigger/dismisses': [
 			'open/hovering/leaving/pinned-by-program',
@@ -23727,7 +23681,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
@@ -23870,7 +23823,6 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'hide-backdrop',
 			'restore-outside',
 			'start-timer',
-			'stop-hover-exit-tracking',
 		],
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
@@ -24540,6 +24492,7 @@ function tracksExit(state: BrnPopoverState): boolean {
 	if (state.kind !== 'open') return false;
 	switch (state.mode.kind) {
 		case 'hovering': {
+			if (state.mode.phase === 'leaving') return state.mode.returnsTo !== 'following' && state.mode.exit === 'tracked';
 			return state.mode.phase === 'crossing';
 		}
 		case 'pinned': {
@@ -24665,7 +24618,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -24828,7 +24781,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -24989,7 +24942,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -25051,7 +25004,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null, exit: 'tracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'trigger-press',
+					pendingOpen: null,
+					exit: 'tracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [
@@ -25077,7 +25036,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null, exit: 'untracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'trigger-press',
+					pendingOpen: null,
+					exit: 'untracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [{ type: 'stop-hover-exit-tracking' }],
@@ -25096,7 +25061,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null, exit: 'untracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'trigger-press',
+					pendingOpen: null,
+					exit: 'untracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [{ type: 'cancel-timer', timer: 'hover-open' }, { type: 'stop-hover-exit-tracking' }],
@@ -25115,7 +25086,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null, exit: 'tracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'trigger-press',
+					pendingOpen: null,
+					exit: 'tracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [],
@@ -25134,7 +25111,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null, exit: 'tracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'trigger-press',
+					pendingOpen: null,
+					exit: 'tracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [],
@@ -25188,7 +25171,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked', source: MOUSE_PRESS_SOURCE },
 				closes: 0,
 			},
 			commands: [
@@ -25214,7 +25197,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'untracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'early-click',
+					pendingOpen: null,
+					exit: 'untracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [{ type: 'stop-hover-exit-tracking' }],
@@ -25233,7 +25222,13 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'untracked' },
+				mode: {
+					kind: 'pinned',
+					since: 'early-click',
+					pendingOpen: null,
+					exit: 'untracked',
+					source: MOUSE_PRESS_SOURCE,
+				},
 				closes: 0,
 			},
 			commands: [{ type: 'cancel-timer', timer: 'hover-open' }, { type: 'stop-hover-exit-tracking' }],
@@ -25252,7 +25247,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked', source: MOUSE_PRESS_SOURCE },
 				closes: 0,
 			},
 			commands: [],
@@ -25271,7 +25266,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'early-click', pendingOpen: null, exit: 'tracked', source: MOUSE_PRESS_SOURCE },
 				closes: 0,
 			},
 			commands: [],
@@ -25325,7 +25320,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -25351,7 +25346,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'stop-hover-exit-tracking' }],
@@ -25370,7 +25365,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'cancel-timer', timer: 'hover-open' }, { type: 'stop-hover-exit-tracking' }],
@@ -25389,7 +25384,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -25408,7 +25403,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'popup-press', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -25457,7 +25452,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -25478,7 +25473,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'stop-hover-exit-tracking' }],
@@ -25492,7 +25487,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'cancel-timer', timer: 'hover-open' }, { type: 'stop-hover-exit-tracking' }],
@@ -25506,7 +25501,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -25520,7 +25515,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				switchedFrom: null,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'tracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -25690,7 +25685,7 @@ const pendingTriggerStates: { readonly [Key in PendingTriggerRow]: BrnPopoverSta
 		switchedFrom: null,
 		pendingTrigger: T2,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-		mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+		mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 		closes: 0,
 	},
 };
@@ -25910,7 +25905,7 @@ const pendingTriggerTable: {
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -25927,7 +25922,7 @@ const pendingTriggerTable: {
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -25941,7 +25936,7 @@ const pendingTriggerTable: {
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
@@ -25955,7 +25950,7 @@ const pendingTriggerTable: {
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
@@ -25969,7 +25964,7 @@ const pendingTriggerTable: {
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -25986,7 +25981,7 @@ const pendingTriggerTable: {
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -26003,7 +25998,7 @@ const pendingTriggerTable: {
 				switchedFrom: null,
 				pendingTrigger: T2,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -26017,7 +26012,7 @@ const pendingTriggerTable: {
 				switchedFrom: null,
 				pendingTrigger: T3,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [],
@@ -26031,7 +26026,7 @@ const pendingTriggerTable: {
 				switchedFrom: T1,
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
-				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' },
+				mode: { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked', source: null },
 				closes: 0,
 			},
 			commands: [
@@ -27093,7 +27088,13 @@ const HOVER_OWNER: BrnPopoverOwner = {
 };
 const NO_OWNER: BrnPopoverOwner = { kind: 'program', trigger: null, fallback: null, removed: null };
 const FREE: BrnPopoverModality = { focus: 'free', blocksPage: false, scrollLock: 'none' };
-const PROGRAM_PIN: BrnPopoverMode = { kind: 'pinned', since: 'program', pendingOpen: null, exit: 'untracked' };
+const PROGRAM_PIN: BrnPopoverMode = {
+	kind: 'pinned',
+	since: 'program',
+	pendingOpen: null,
+	exit: 'untracked',
+	source: null,
+};
 const BY_REQUEST: BrnCloseRequest['by'] = { kind: 'request', press: null };
 const ESCAPE_REQUEST: BrnCloseRequest = {
 	reason: 'escape-key',
@@ -27690,3 +27691,405 @@ function outcomeOf(start: Start, column: Column): Outcome {
 	const step = stepFrom(start, column);
 	return [rowOf(step.state), ...step.commands.map(label)];
 }
+
+type PinLeaveRow =
+	| `${Extract<BrnPinnedSince, 'trigger-press' | 'early-click'>}/${'mouse' | 'touch'}/${BrnExitTracking}`
+	| `${Extract<BrnPinnedSince, 'popup-press' | 'program'>}/${BrnExitTracking}`;
+type PinLeaveColumn = 'sibling-delayed' | 'sibling-delayed/hover-enter' | 'sibling-delayed/hover-close';
+
+const touchPress: EventOf<'trigger-press'> = { ...press, input: 'touch' };
+const pinOpens: { readonly [Key in PinLeaveRow]: readonly BrnPopoverEvent[] } = {
+	'trigger-press/mouse/untracked': [press],
+	'trigger-press/mouse/tracked': [press, cross],
+	'trigger-press/touch/untracked': [touchPress],
+	'trigger-press/touch/tracked': [touchPress, cross],
+	'early-click/mouse/untracked': [enter, hoverOpen, press],
+	'early-click/mouse/tracked': [enter, hoverOpen, press, cross],
+	'early-click/touch/untracked': [enter, hoverOpen, touchPress],
+	'early-click/touch/tracked': [enter, hoverOpen, touchPress, cross],
+	'popup-press/untracked': [enter, hoverOpen, popupPress],
+	'popup-press/tracked': [enter, hoverOpen, popupPress, cross],
+	'program/untracked': [programOpen],
+	'program/tracked': [programOpen, cross],
+};
+const pinLeaveSteps: { readonly [Key in PinLeaveColumn]: readonly BrnPopoverEvent[] } = {
+	'sibling-delayed': [siblingDelayed],
+	'sibling-delayed/hover-enter': [siblingDelayed, enter],
+	'sibling-delayed/hover-close': [siblingDelayed, { type: 'timer-elapsed', timer: 'hover-close', trigger: null }],
+};
+
+function sourceLabel(source: BrnInputSource | null): string {
+	if (source === null) return 'none';
+	switch (source.kind) {
+		case 'trigger': {
+			return source.gesture.kind === 'press' ? `press-${source.gesture.input}` : `hover-${source.gesture.via}`;
+		}
+		case 'area': {
+			return `area-${source.input}`;
+		}
+		case 'tab': {
+			return 'tab';
+		}
+	}
+}
+
+function pinMemoryOf(state: BrnPopoverState): string {
+	if (state.kind !== 'open') return rowOf(state);
+	const mode = state.mode;
+	if (mode.kind === 'pinned') return `${rowOf(state)} source=${sourceLabel(mode.source)}`;
+	if (mode.phase !== 'leaving' || mode.returnsTo === 'following') return rowOf(state);
+	return `${rowOf(state)} exit=${mode.exit} source=${sourceLabel(mode.source)}`;
+}
+
+function lockLabel(command: BrnPopoverCommand): string {
+	return command.type === 'lock-scroll' ? `lock-scroll/${command.when}` : label(command);
+}
+
+function pinLeaveOutcome(row: PinLeaveRow, column: PinLeaveColumn): readonly string[] {
+	const opened: BrnPopoverStep = { state: after(modal, ...pinOpens[row]).state, commands: [], request: null };
+	const step = pinLeaveSteps[column].reduce((last, event) => nextBrnPopoverState(last.state, event, modal), opened);
+	return [pinMemoryOf(step.state), ...step.commands.map(lockLabel)];
+}
+
+const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeaveColumn]: readonly string[] } } = {
+	'trigger-press/mouse/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-trigger-press/sibling-open exit=untracked source=press-mouse',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/trigger-press/free/cover-on-touch/untracked source=press-mouse',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'trigger-press/mouse/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-trigger-press/sibling-open exit=tracked source=press-mouse',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/trigger-press/free/cover-on-touch/untracked source=press-mouse',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+	'trigger-press/touch/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-trigger-press/sibling-open exit=untracked source=press-touch',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/trigger-press/free/cover-on-touch/untracked source=press-touch',
+			'cancel-timer',
+			'lock-scroll/when-covering',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'trigger-press/touch/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-trigger-press/sibling-open exit=tracked source=press-touch',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/trigger-press/free/cover-on-touch/untracked source=press-touch',
+			'cancel-timer',
+			'lock-scroll/when-covering',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+	'early-click/mouse/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-early-click/sibling-open exit=untracked source=press-mouse',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/early-click/free/cover-on-touch/untracked source=press-mouse',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'early-click/mouse/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-early-click/sibling-open exit=tracked source=press-mouse',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/early-click/free/cover-on-touch/untracked source=press-mouse',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+	'early-click/touch/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-early-click/sibling-open exit=untracked source=press-touch',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/early-click/free/cover-on-touch/untracked source=press-touch',
+			'cancel-timer',
+			'lock-scroll/when-covering',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'early-click/touch/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-early-click/sibling-open exit=tracked source=press-touch',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/early-click/free/cover-on-touch/untracked source=press-touch',
+			'cancel-timer',
+			'lock-scroll/when-covering',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+	'popup-press/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-popup-press/sibling-open exit=untracked source=none',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/popup-press/free/cover-on-touch/untracked source=none',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'popup-press/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-popup-press/sibling-open exit=tracked source=none',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/popup-press/free/cover-on-touch/untracked source=none',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+	'program/untracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-program/sibling-open exit=untracked source=none',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/program/free/cover-on-touch/untracked source=none',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'program/tracked': {
+		'sibling-delayed': [
+			'open/hovering/leaving/pinned-by-program/sibling-open exit=tracked source=none',
+			'cancel-timer',
+			'unlock-scroll',
+			'hide-backdrop',
+			'start-timer',
+		],
+		'sibling-delayed/hover-enter': [
+			'open/pinned/program/free/cover-on-touch/untracked source=none',
+			'cancel-timer',
+			'lock-scroll/immediate',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+		],
+		'sibling-delayed/hover-close': [
+			'closing/hover-ended',
+			'leave-tree',
+			'release-children',
+			'cancel-timer',
+			'cancel-timer',
+			'stop-hover-exit-tracking',
+			'owner-changed/closing',
+		],
+	},
+};
+
+describe('a pin that leaves for a sibling remembers how it was made', () => {
+	it.each(Object.keys(pinOpens) as PinLeaveRow[])(
+		'%s starts pinned with the tracking and source of its name',
+		(row) => {
+			const memory = pinMemoryOf(after(modal, ...pinOpens[row]).state);
+			const parts = row.split('/');
+			const [since, exit] = [parts[0], parts.at(-1)];
+			const input = parts.length === 3 ? parts[1] : null;
+			expect(memory).toContain(`open/pinned/${since}/`);
+			expect(memory).toContain(`/${exit} `);
+			expect(memory).toContain(input === null ? 'source=none' : `source=press-${input}`);
+		},
+	);
+
+	describe.each(Object.keys(pinLeaveTable) as PinLeaveRow[])('from %s', (row) => {
+		it.each(Object.keys(pinLeaveSteps) as PinLeaveColumn[])(
+			'%s gives the listed state, memory and commands',
+			(column) => {
+				expect(pinLeaveOutcome(row, column)).toEqual(pinLeaveTable[row][column]);
+			},
+		);
+	});
+
+	it('decides every row', () => {
+		expect(Object.keys(pinLeaveTable).sort()).toEqual(Object.keys(pinOpens).sort());
+	});
+});

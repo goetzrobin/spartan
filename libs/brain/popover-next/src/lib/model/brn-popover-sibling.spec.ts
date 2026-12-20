@@ -16,6 +16,12 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
+const cross: BrnPopoverEvent = {
+	type: 'hover-cross',
+	closeDelay: brnMs(0),
+	from: { kind: 'trigger', trigger: T1 },
+	exit: { x: 0, y: 0 },
+};
 const hovered = (closeDelay: number, trigger = T1): BrnPopoverEvent => ({
 	type: 'trigger-unhighlighted',
 	trigger,
@@ -97,6 +103,45 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 			expect(back.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since } });
 			expect(back.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
 			expect(back.request).toBeNull();
+		},
+	);
+
+	it('brings a touch-opened press pin back with the scroll lock it was opened with', () => {
+		const covering: BrnPopoverContext = { ...plain, modal: true, modalScrollLock: 'cover-on-touch' };
+		const touch: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'touch', action: 'activate' };
+		const opened = nextBrnPopoverState(initialBrnPopoverState(false, covering), touch, covering);
+		expect(opened.commands).toContainEqual({ type: 'lock-scroll', when: 'when-covering' });
+
+		const left = nextBrnPopoverState(opened.state, hovered(200), covering);
+		expect(left.commands).toContainEqual({ type: 'unlock-scroll' });
+
+		const back = nextBrnPopoverState(left.state, enter, covering);
+		expect(back.commands.filter((command) => command.type === 'lock-scroll')).toEqual([
+			{ type: 'lock-scroll', when: 'when-covering' },
+		]);
+		expect(back.state).toMatchObject({ mode: opened.state.kind === 'open' ? opened.state.mode : null });
+	});
+
+	it.each([
+		{ name: 'a trigger press', opened: [press] },
+		{ name: 'an early click', opened: [enter, hoverOpen, press] },
+		{ name: 'a press in the popup', opened: [enter, hoverOpen, { type: 'popup-press' } as const] },
+		{ name: 'code', opened: [{ type: 'program-open', trigger: T1 } as const] },
+	])(
+		'keeps tracking the exit of a pin that $name made while it leaves for a sibling, until it comes back or closes',
+		({ opened }) => {
+			const tracked = after(plain, ...opened, cross);
+			expect(tracked).toMatchObject({ mode: { kind: 'pinned', exit: 'tracked' } });
+
+			const left = send(tracked, hovered(200));
+			expect(left.state).toMatchObject({ mode: { phase: 'leaving', exit: 'tracked' } });
+			expect(left.commands).not.toContainEqual({ type: 'stop-hover-exit-tracking' });
+
+			const back = send(left.state, enter);
+			expect(back.state).toMatchObject({ mode: { kind: 'pinned', exit: 'untracked' } });
+			expect(back.commands).toContainEqual({ type: 'stop-hover-exit-tracking' });
+
+			expect(send(left.state, closeTimer).commands).toContainEqual({ type: 'stop-hover-exit-tracking' });
 		},
 	);
 });

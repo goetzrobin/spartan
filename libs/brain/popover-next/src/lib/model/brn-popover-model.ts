@@ -66,9 +66,9 @@ export type BrnFocusScope = 'free' | 'trapped';
 export type BrnLeavingReturn =
 	'following' | 'pinned-by-program' | 'pinned-by-trigger-press' | 'pinned-by-early-click' | 'pinned-by-popup-press';
 
-export type BrnPressPinReturn = Exclude<BrnLeavingReturn, 'following' | 'pinned-by-program'>;
+export type BrnPinReturn = Exclude<BrnLeavingReturn, 'following'>;
 
-export type BrnHoverLeavingReturn = Exclude<BrnLeavingReturn, BrnPressPinReturn>;
+export type BrnPressPinReturn = Exclude<BrnPinReturn, 'pinned-by-program'>;
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -148,14 +148,30 @@ export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'following'; endReason: BrnHoverEndReason }
 	| {
 			kind: 'hovering';
 			phase: 'leaving';
-			returnsTo: BrnHoverLeavingReturn;
+			returnsTo: 'pinned-by-program';
 			endReason: BrnHoverEndReason;
+			exit: BrnExitTracking;
+			source: BrnInputSource | null;
 	  }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnPressPinReturn; endReason: 'sibling-open' }
-	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
+	| {
+			kind: 'hovering';
+			phase: 'leaving';
+			returnsTo: BrnPressPinReturn;
+			endReason: 'sibling-open';
+			exit: BrnExitTracking;
+			source: BrnInputSource | null;
+	  }
+	| {
+			kind: 'pinned';
+			since: BrnPinnedSince;
+			pendingOpen: BrnPendingOpen | null;
+			exit: BrnExitTracking;
+			source: BrnInputSource | null;
+	  };
 
 export type BrnPopoverState =
 	| {

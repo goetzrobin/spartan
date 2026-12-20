@@ -36,14 +36,14 @@ export function brnProgramMove(state: OpenState, trigger: BrnTriggerId, context:
 	switch (state.mode.kind) {
 		case 'hovering': {
 			return {
-				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
+				state: { ...state, owner, switchedFrom: current, mode: pinned('program', null) },
 				commands: [reposition, ...pinCommands(state.modality, owner, null)],
 				...brnAsked(request),
 			};
 		}
 		case 'pinned': {
 			return {
-				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
+				state: { ...state, owner, switchedFrom: current, mode: pinned('program', state.mode.source) },
 				commands: [reposition],
 				...brnAsked(request),
 			};

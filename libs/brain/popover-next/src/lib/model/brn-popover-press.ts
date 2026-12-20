@@ -58,7 +58,7 @@ function pressWhileLeaving(
 			if (trigger === null) return close;
 			const owner = brnPressOwner(trigger, press.input, press.action);
 			return {
-				state: { ...state, owner, mode: pinned('trigger-press') },
+				state: { ...state, owner, mode: pinned('trigger-press', brnPressSource(press.input, press.action)) },
 				commands: [
 					{ type: 'cancel-timer', timer: 'hover-close' },
 					{ type: 'cancel-timer', timer: 'patient-click' },
@@ -126,19 +126,21 @@ function pressWhileOpen(state: OpenState, press: TriggerPress, context: BrnPopov
 	}
 	const owner = brnPressOwner(trigger, input, action);
 	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
-	const next: OpenState = { ...state, owner, switchedFrom: current, mode: pinned('trigger-press') };
+	const source = brnPressSource(input, action);
+	const next: OpenState = { ...state, owner, switchedFrom: current, mode: pinned('trigger-press', source) };
 	switch (state.mode.kind) {
 		case 'hovering': {
 			return {
 				state: next,
-				commands: [reposition, ...pinCommands(state.modality, owner, brnPressSource(input, action))],
+				commands: [reposition, ...pinCommands(state.modality, owner, source)],
 				...brnAsked(request),
 			};
 		}
 		case 'pinned': {
 			const pending: BrnPopoverCommand[] =
 				state.mode.pendingOpen === null ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
-			return { state: next, commands: [reposition, ...pending], ...brnAsked(request) };
+			const kept: OpenState = { ...next, mode: pinned('trigger-press', state.mode.source) };
+			return { state: kept, commands: [reposition, ...pending], ...brnAsked(request) };
 		}
 	}
 }
