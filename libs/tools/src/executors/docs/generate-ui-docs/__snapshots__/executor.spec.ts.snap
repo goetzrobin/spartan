@@ -18370,6 +18370,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnFinalFocus",
           },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -18774,6 +18779,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "finalFocus",
             "required": false,
             "type": "BrnFinalFocus",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
         ],
         "models": [],

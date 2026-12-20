@@ -33,8 +33,15 @@ const RTL_FIXTURE_OPTIONS = [
 	imports: [BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div dir="rtl" class="rtlFixtureRoot" style="min-height: 600px">
-			<div brnSelect defaultValue="selected" [open]="open()" (openChange)="open.set($event)" [sideOffset]="8">
+		<div #root dir="rtl" class="rtlFixtureRoot" style="min-height: 600px" [style.width]="anchored() ? '240px' : null">
+			<div
+				brnSelect
+				defaultValue="selected"
+				[open]="open()"
+				(openChange)="open.set($event)"
+				[sideOffset]="8"
+				[anchor]="anchored() ? root : undefined"
+			>
 				<button brnSelectTrigger class="rtlFixtureTrigger">
 					<brn-select-value data-testid="value" [placeholder]="'اختر'" />
 				</button>
@@ -67,6 +74,7 @@ const RTL_FIXTURE_OPTIONS = [
 })
 class RtlAlignmentHost {
 	public readonly open = signal(false);
+	public readonly anchored = signal(false);
 	public readonly options = RTL_FIXTURE_OPTIONS;
 }
 
@@ -97,6 +105,25 @@ describe('<Select.Popup /> aligned with the trigger in the docs-style rtl layout
 		await until(fixture, () => {
 			const [value, text] = [get('value'), get('item-text')].map((element) => element.getBoundingClientRect());
 			expect(Math.abs((value?.right ?? 0) - (text?.right ?? 0))).toBeLessThan(1);
+		});
+	});
+
+	it('seeds anchor width from the custom anchor on first open [sel-137]', async () => {
+		const fixture = TestBed.createComponent(RtlAlignmentHost);
+		fixture.componentInstance.anchored.set(true);
+		await settle(fixture);
+
+		const combobox = document.querySelector<HTMLElement>('[role="combobox"]');
+		if (combobox === null) throw new Error('Select rtl align spec: no combobox was rendered.');
+		expect(combobox.getBoundingClientRect().width).toBe(160);
+		await userEvent.click(combobox);
+
+		const positioner = (): HTMLElement | null => get('popup').closest<HTMLElement>('[data-brn-popover-positioner]');
+		await until(fixture, () => {
+			expect(positioner()?.getAttribute('data-side')).toBe('none');
+		});
+		await until(fixture, () => {
+			expect(positioner()?.style.getPropertyValue('--anchor-width')).toBe('240px');
 		});
 	});
 });

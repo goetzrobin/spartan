@@ -388,8 +388,8 @@ Added upstream in v1.10.0.
 
 1. `sel-136` **aligns the selected item with the trigger inline end on first open in the docs-style rtl layout** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-rtl.spec.ts`: "aligns the selected item with the trigger inline end on first open in the docs-style rtl layout".
-2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+2. `sel-137` **seeds anchor width from the custom anchor on first open** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-rtl.spec.ts`: "seeds anchor width from the custom anchor on first open". The anchor is the `anchor` input of `BrnSelect`, where Base UI has it on the positioner.
 
 3. `sel-138` **keeps scrolling the aligned list at browser zoom after the popup fills the available height** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-scroll.spec.ts`: "keeps scrolling the aligned list at browser zoom after the popup fills the available height".

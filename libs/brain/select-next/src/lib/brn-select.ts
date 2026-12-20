@@ -94,6 +94,7 @@ function brnSelectOptions(): BrnSelectOptions {
 				'modal',
 				'keepMounted',
 				'finalFocus',
+				'anchor',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
