@@ -63,6 +63,16 @@ export function brnToastLabelId(
 	return rendered.at(-1)?.id ?? null;
 }
 
+export function brnToastLabelPartRendered(
+	state: BrnToastLabelsState,
+	part: BrnToastLabelPart,
+	id: string,
+	text: string | null,
+): boolean {
+	const entry = state[part].filter((candidate) => candidate.id === id).at(-1);
+	return entry !== undefined && brnToastLabelRendered(entry.source, text);
+}
+
 export function brnToastActionRendered(source: BrnToastLabelSource, children: string | null): boolean {
 	return children === null ? source === 'projected' : children !== '';
 }

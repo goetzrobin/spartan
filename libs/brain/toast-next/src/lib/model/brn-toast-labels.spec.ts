@@ -3,6 +3,7 @@ import {
 	BRN_TOAST_NO_LABELS,
 	brnToastActionRendered,
 	brnToastLabelId,
+	brnToastLabelPartRendered,
 	brnToastLabelRendered,
 	brnToastLabelsUpdate,
 	type BrnToastLabelEntry,
@@ -10,11 +11,26 @@ import {
 	type BrnToastLabelsState,
 } from './brn-toast-labels';
 
-const columns: Record<string, BrnToastLabelsEvent> = {
-	'part-mounted/a/projected': { type: 'part-mounted', part: 'title', id: 'a', source: 'projected' },
-	'part-mounted/b/fallback': { type: 'part-mounted', part: 'title', id: 'b', source: 'fallback' },
-	'part-unmounted/a': { type: 'part-unmounted', part: 'title', id: 'a' },
-	'part-unmounted/b': { type: 'part-unmounted', part: 'title', id: 'b' },
+type BrnToastLabelsColumns = {
+	readonly [Type in BrnToastLabelsEvent['type']]: Readonly<
+		Record<string, Extract<BrnToastLabelsEvent, { type: Type }>>
+	>;
+};
+
+const columnsByType: BrnToastLabelsColumns = {
+	'part-mounted': {
+		'part-mounted/a/projected': { type: 'part-mounted', part: 'title', id: 'a', source: 'projected' },
+		'part-mounted/b/fallback': { type: 'part-mounted', part: 'title', id: 'b', source: 'fallback' },
+	},
+	'part-unmounted': {
+		'part-unmounted/a': { type: 'part-unmounted', part: 'title', id: 'a' },
+		'part-unmounted/b': { type: 'part-unmounted', part: 'title', id: 'b' },
+	},
+};
+
+const columns: Readonly<Record<string, BrnToastLabelsEvent>> = {
+	...columnsByType['part-mounted'],
+	...columnsByType['part-unmounted'],
 };
 
 function projected(id: string): BrnToastLabelEntry {
@@ -52,6 +68,19 @@ describe('BrnToast label parts transition table', () => {
 			['t[bf,ap] d[]', 't[bf,bf] d[]', 't[bf] d[]', 't[] d[]'],
 			['t[ap,bf,ap,ap] d[dp]', 't[ap,bf,ap,bf] d[dp]', 't[ap,bf] d[dp]', 't[ap,ap] d[dp]'],
 			['t[ap] d[df]', 't[bf] d[df]', 't[] d[df]', 't[] d[df]'],
+		]);
+	});
+
+	it('reports whether a mounted part renders from its own entry: projected always, fallback with text', () => {
+		const state: BrnToastLabelsState = { title: [projected('a'), fallback('b')], description: [] };
+		expect(
+			['a', 'b', 'z'].map((id) =>
+				['Text', '', null].map((text) => brnToastLabelPartRendered(state, 'title', id, text)),
+			),
+		).toEqual([
+			[true, true, true],
+			[true, false, false],
+			[false, false, false],
 		]);
 	});
 

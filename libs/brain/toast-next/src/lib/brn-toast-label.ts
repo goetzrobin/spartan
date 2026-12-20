@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { type BrnToastRoot, injectBrnToastRoot } from './brn-toast-root';
-import { type BrnToastLabelPart, brnToastLabelRendered, type BrnToastLabelSource } from './model/brn-toast-labels';
+import type { BrnToastLabelPart, BrnToastLabelSource } from './model/brn-toast-labels';
 
 function labelPartId(part: BrnToastLabelPart): string {
 	return inject(new HostAttributeToken('id'), { optional: true }) ?? inject(BrnIds).next(`brn-toast-${part}-`);
@@ -84,7 +84,7 @@ function labelElement(
 	const ownId = labelPartId(part);
 	const source = computed<BrnToastLabelSource>(() => (fallback() === undefined ? 'projected' : 'fallback'));
 	const text = computed(() => root.labelText(part));
-	const rendered = computed(() => brnToastLabelRendered(source(), text()));
+	const rendered = computed(() => root.labelPartRendered(part, ownId));
 	return {
 		rendered,
 		text,

@@ -12,6 +12,7 @@ import {
 	BRN_TOAST_NO_LABELS,
 	brnToastLabelId,
 	type BrnToastLabelPart,
+	brnToastLabelPartRendered,
 	type BrnToastLabelsEvent,
 	type BrnToastLabelsState,
 	brnToastLabelsUpdate,
@@ -110,6 +111,10 @@ export class BrnToastRoot<Data = unknown> {
 
 	private _labelId(part: BrnToastLabelPart): string | null {
 		return brnToastLabelId(this._labels.state(), part, this.labelText(part));
+	}
+
+	public labelPartRendered(part: BrnToastLabelPart, id: string): boolean {
+		return brnToastLabelPartRendered(this._labels.state(), part, id, this.labelText(part));
 	}
 
 	public labelText(part: BrnToastLabelPart): string | null {
