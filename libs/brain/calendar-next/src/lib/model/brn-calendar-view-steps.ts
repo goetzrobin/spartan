@@ -19,7 +19,13 @@ import {
 	brnCalendarPickingView,
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
-import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
+import {
+	brnCalendarAdopted,
+	brnCalendarHolds,
+	type BrnCalendarPlace,
+	brnCalendarPlace,
+	brnCalendarWindow,
+} from './brn-calendar-place';
 import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
 import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
@@ -166,9 +172,12 @@ function monthCellPressed<D, Cause>(
 			const start = brnCalendarMonthStart(dates, context.disableNavigation ? state.focused : month);
 			const focused = brnCalendarNearestEnabledInMonth(context, start, dates.getDate(state.focused));
 			if (context.disabled || focused === null) return brnCalendarIgnored(state);
+			const place = brnCalendarPlace(state, context);
+			const first = brnCalendarWindow(context, state.month, focused);
+			const target = brnCalendarHolds(context, place, first) ? place.focused : focused;
 			return {
-				state: { kind: 'arriving', focused, month: brnCalendarWindow(context, state.month, focused) },
-				commands: [{ type: 'focus-day', date: focused, month: start }],
+				state: { kind: 'arriving', focused, month: first },
+				commands: [{ type: 'focus-day', date: target, month: brnCalendarMonthStart(dates, target) }],
 				result: 'accepted',
 			};
 		}

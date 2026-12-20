@@ -184,9 +184,9 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'month-input/to-the-asked-month':
 		'resting 2026-06-15 in 2026-06-01 | accepted | [{"type":"emit-focused-change","date":"2026-06-15"}]',
 	'key-pressed/month-held-leaving':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-06-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'key-pressed/month-held-leaving-back':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-04-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'key-pressed/month-held-leaving-from-the-day-focus-leaves':
 		'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-13 from 2026-05-13 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"emit-month-change","month":"2026-06-01"}]',
 	'key-pressed/month-held-staying':
@@ -209,7 +209,7 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'previous-month-pressed/month-held-paged':
 		'resting-asking 2026-05-15 in 2026-05-01 asked 2026-02-15 | accepted | [{"type":"emit-month-change","month":"2026-02-01"}]',
 	'key-pressed/month-held-paged-leaving':
-		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-04-01"}]',
+		'active-asking 2026-05-15 in 2026-05-01 asked 2026-04-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"emit-month-change","month":"2026-04-01"}]',
 	'next-month-pressed/month-held-navigation-disabled': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'key-pressed/month-held-navigation-disabled-leaving':
 		'active 2026-05-15 in 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"}]',

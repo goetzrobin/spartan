@@ -37,9 +37,9 @@ describe('what the calendar model announces for a request under a held month', (
 	} as const;
 	const active: BrnCalendarState<Date> = { kind: 'active', focused: day('2026-05-31'), month: day('2026-05-01') };
 
-	it('announces only the month while the request is pending, and keeps the focus on the shown day', () => {
+	it('announces only the month while the request is pending, and leaves the focus on the day the key came from', () => {
 		const asked = nextBrnCalendarState<Date, string>(active, key, may);
-		expect(told(asked.commands)).toEqual(['focus 2026-05-31', 'month 2026-06-01']);
+		expect(told(asked.commands)).toEqual(['month 2026-06-01']);
 	});
 
 	it('announces the focused day and focuses it from the month-input that lands on the asked day', () => {
@@ -214,7 +214,7 @@ describe('a held month that shows two months', () => {
 			april,
 		);
 		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-15 in 2026-04-01 asked 2026-06-15');
-		expect(told(asked.commands)).toEqual(['focus 2026-05-15', 'month 2026-05-01']);
+		expect(told(asked.commands)).toEqual(['month 2026-05-01']);
 	});
 
 	it('moves inside the shown months without asking', () => {
@@ -235,6 +235,23 @@ describe('a held month that shows two months', () => {
 		const landed = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, may2);
 		expect(calendarRowOf(landed.state)).toBe('resting 2026-05-15 in 2026-05-01');
 		expect(told(landed.commands)).toEqual([]);
+	});
+
+	it('focuses the tab stop again for a press on a day outside the held month', () => {
+		const pressed = nextBrnCalendarState<Date, string>(
+			{ kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
+			{ type: 'day-pressed', date: day('2026-06-02'), cause: 'c' },
+			calendarContext({ month: day('2026-05-01') }),
+		);
+		expect(calendarRowOf(pressed.state)).toBe('active-asking 2026-05-15 in 2026-05-01 asked 2026-06-02');
+		expect(told(pressed.commands)).toEqual(['focus 2026-05-15', 'month 2026-06-01']);
+	});
+
+	it('asks for no month for a blur while the state still names a month the parent has left', () => {
+		const stale: BrnCalendarState<Date> = { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') };
+		const blurred = nextBrnCalendarState<Date, string>(stale, { type: 'days-blurred' }, august);
+		expect(calendarRowOf(blurred.state)).toBe('resting 2026-08-15 in 2026-08-01');
+		expect(told(blurred.commands)).toEqual([]);
 	});
 
 	it('asks for no month the parent already shows', () => {
