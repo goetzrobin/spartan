@@ -108,7 +108,7 @@ export type BrnPopoverChangeReason =
 
 export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
-export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none'>;
+export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'>;
 
 export type BrnClosePressReason = Extract<BrnPopoverChangeReason, 'close-press' | 'list-navigation'>;
 

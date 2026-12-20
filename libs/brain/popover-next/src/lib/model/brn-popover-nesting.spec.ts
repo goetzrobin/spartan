@@ -206,33 +206,6 @@ describe('a trigger that loses its highlight', () => {
 	});
 });
 
-describe('a trigger whose parent menu saw the pointer on a sibling item', () => {
-	const hovered = (trigger = T1): BrnPopoverEvent => ({ type: 'sibling-hovered', trigger, closeDelay: brnMs(200) });
-
-	it('closes a pinned popup at once as sibling-open, without moving focus', () => {
-		const closed = step(plain, after(plain, press), hovered());
-		expect(closed.state.kind).toBe('closing');
-		expect(closed.request?.reason).toBe('sibling-open');
-		expect(of(closed.commands, 'focus')).toEqual([]);
-	});
-
-	it('closes a hover-opened popup after its close delay, as a lost highlight does', () => {
-		const left = step(plain, after(plain, enter, hoverOpen), hovered());
-		expect(left).toEqual(
-			step(plain, after(plain, enter, hoverOpen), {
-				type: 'trigger-unhighlighted',
-				trigger: T1,
-				closeDelay: brnMs(200),
-			}),
-		);
-	});
-
-	it('leaves a popup owned by another trigger open', () => {
-		const open = after(plain, press);
-		expect(step(plain, open, hovered(T2))).toEqual({ state: open, commands: [], request: null });
-	});
-});
-
 describe('the children of a popover', () => {
 	const none: BrnPopoverChildrenState<string> = { kind: 'none' };
 

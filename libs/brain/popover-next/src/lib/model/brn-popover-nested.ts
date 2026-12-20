@@ -9,6 +9,7 @@ import type {
 } from './brn-popover-model';
 import { BRN_BY_REQUEST, anchorTrigger, ownerTrigger } from './brn-popover-owner';
 import { releaseWhileOpen } from './brn-popover-release';
+import { brnSiblingHoveredWhileOpen } from './brn-popover-sibling';
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -62,9 +63,7 @@ function unhighlightedWhileOpen(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
-	if (event.type === 'sibling-hovered' && state.mode.kind === 'pinned') {
-		return requestClose(state, 'sibling-open', null, context);
-	}
+	if (event.type === 'sibling-hovered') return brnSiblingHoveredWhileOpen(state, event.closeDelay, context);
 	return releaseWhileOpen(state, { kind: 'after-delay', closeDelay: event.closeDelay }, context, 'none');
 }
 
