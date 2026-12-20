@@ -9,12 +9,14 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { BrnComboboxChips } from './brn-combobox-chips';
 import { brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxResult } from './model/brn-combobox-model';
@@ -64,6 +66,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
+	private readonly _chips = inject(BrnComboboxChips, { optional: true });
 	private readonly _placement: BrnComboboxInputPlacement =
 		inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
@@ -111,7 +114,13 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnComboboxKeyPress(event, this._element);
-		const result = this._store.send({ type: 'key-pressed', press, cause: event });
+		const result = this._store.send({
+			type: 'key-pressed',
+			press,
+			direction: brnTextDirectionOf(this._element),
+			chips: this._chips === null ? { kind: 'outside' } : { kind: 'inside', count: this._store.chips().length },
+			cause: event,
+		});
 		brnComboboxKeyHandled(result, event);
 		this._requested(result, event);
 	}

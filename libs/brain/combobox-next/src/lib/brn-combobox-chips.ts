@@ -1,6 +1,10 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
+import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
+import type { BrnComboboxResult } from './model/brn-combobox-model';
 
 @Directive({
 	selector: '[brnComboboxChips]',
@@ -12,10 +16,6 @@ import { BrnComboboxStore } from './brn-combobox-store';
 export class BrnComboboxChips {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
-
-	public indexOf(chip: HTMLElement): number {
-		return Array.from(this.element.querySelectorAll('[brnComboboxChip]')).indexOf(chip);
-	}
 }
 
 @Directive({
@@ -26,15 +26,51 @@ export class BrnComboboxChips {
 		'[attr.aria-disabled]': '_store.control.disabled() ? "true" : null',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxChip {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
-	private readonly _chips = inject(BrnComboboxChips);
+	private readonly _popover = inject(BrnPopover);
 
 	public index(): number {
-		return this._chips.indexOf(this.element);
+		return this._store.chips().indexOf(this.element);
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.target !== this.element) return;
+		const result = this._store.send({
+			type: 'chip-key-pressed',
+			press: {
+				index: this.index(),
+				count: this._store.chips().length,
+				key: event.key,
+				modifiers: brnComboboxModifiers(event),
+				direction: brnTextDirectionOf(this.element),
+				cause: event,
+			},
+		});
+		brnComboboxKeyHandled(result, event);
+		this._requested(result, event);
+	}
+
+	private _requested(result: BrnComboboxResult, cause: Event): void {
+		const request = result.request;
+		switch (request.kind) {
+			case 'none': {
+				return;
+			}
+			case 'open': {
+				this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+				return;
+			}
+			case 'close': {
+				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
+				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				return;
+			}
+		}
 	}
 }
 

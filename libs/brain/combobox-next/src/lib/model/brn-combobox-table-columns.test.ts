@@ -24,10 +24,19 @@ function sent<Sending extends Event>(event: Sending, context: Partial<Context> =
 	return { event, context };
 }
 
+function chipPressed(key: string, index = 1, count = 2): Event {
+	return {
+		type: 'chip-key-pressed',
+		press: { index, count, key, modifiers: [], direction: 'ltr', cause: 'key' },
+	};
+}
+
 function pressed(key: string, modifiers: readonly BrnModifierKey[] = [], composing = false): Event {
 	return {
 		type: 'key-pressed',
 		press: { key, modifiers, composing, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+		direction: 'ltr',
+		chips: { kind: 'outside' },
 		cause: 'key',
 	};
 }
@@ -87,6 +96,13 @@ export const columns = {
 	'key-pressed/shift-arrow': sent(pressed('ArrowDown', ['Shift'])),
 	'key-pressed/composing': sent(pressed('ArrowDown', [], true)),
 	'key-pressed/read-only-enter': sent(pressed('Enter'), { readOnly: true }),
+	'key-pressed/toward-chips': sent({
+		type: 'key-pressed',
+		press: { key: 'ArrowLeft', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+		direction: 'ltr',
+		chips: { kind: 'inside', count: 2 },
+		cause: 'key',
+	}),
 	'input-registered': sent({ type: 'input-registered', placement: 'in-popup' }),
 	'input-registered/given': sent(
 		{ type: 'input-registered', placement: 'in-popup' },
@@ -147,6 +163,12 @@ export const columns = {
 		disabled: false,
 		cause: 'key',
 	}),
+	'chip-key-pressed': sent(chipPressed('ArrowLeft')),
+	'chip-key-pressed/past-last': sent(chipPressed('ArrowRight')),
+	'chip-key-pressed/remove': sent(chipPressed('Backspace', 0)),
+	'chip-key-pressed/open': sent(chipPressed('ArrowDown')),
+	'chip-key-pressed/character': sent(chipPressed('a')),
+	'chip-key-pressed/read-only': sent(chipPressed('ArrowLeft'), { readOnly: true }),
 	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
 	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-closed': sent({ type: 'popup-closed' }),

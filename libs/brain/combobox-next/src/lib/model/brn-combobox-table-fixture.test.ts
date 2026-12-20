@@ -128,6 +128,8 @@ export const starts: Record<Row, State> = {
 				composing: false,
 				caret: { kind: 'field', start: 0, end: 0, length: 0 },
 			},
+			direction: 'ltr',
+			chips: { kind: 'outside' },
 			cause: 'key',
 		},
 	]),
@@ -201,6 +203,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'focus-input': {
 			return 'focus input';
+		}
+		case 'focus-chip': {
+			return `focus chip ${command.index}`;
 		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;

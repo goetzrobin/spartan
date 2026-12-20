@@ -5,7 +5,7 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
+import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
 import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -17,6 +17,7 @@ import {
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
+	type BrnComboboxEvent,
 	type BrnComboboxKey,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
@@ -214,10 +215,10 @@ function closedKey<Key, Value, Cause>(
 
 export function brnComboboxKeyPressed<Key, Value, Cause>(
 	state: Live<Key, Value>,
-	press: BrnFilterKeyPress,
-	cause: Cause,
+	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
+	const { press, cause } = event;
 	if (press.modifiers.length > 0 || press.composing) return brnComboboxUnchanged(state);
 	if (!editable(context)) {
 		const blocks =
@@ -226,6 +227,8 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 	}
 	const key = brnComboboxKeyOf(press.key);
 	if (key === 'backspace') return brnComboboxBackspaced(state, cause) ?? brnComboboxUnchanged(state);
+	const toward = brnComboboxTowardChips<Key, Value, Cause>(state, press, event.direction, event.chips);
+	if (toward !== null) return toward;
 	if (key === 'home' || key === 'end') {
 		return brnComboboxStepped(
 			state,

@@ -4,6 +4,8 @@ import { after, describeCommand, listed, multiple, single, step } from './brn-co
 const escape = {
 	type: 'key-pressed',
 	press: { key: 'Escape', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+	direction: 'ltr',
+	chips: { kind: 'outside' },
 	cause: 'key',
 } as const;
 

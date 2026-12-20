@@ -2,6 +2,7 @@ import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import { brnComboboxChipKeyPressed } from './brn-combobox-chip-keys';
 import { brnComboboxHiddenInputAutofilled, brnComboboxHiddenInputFocused } from './brn-combobox-hidden-input';
 import {
 	brnComboboxComposing,
@@ -178,7 +179,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputEdited(state, event.value, true, event.cause, context);
 		}
 		case 'key-pressed': {
-			return brnComboboxKeyPressed(state, event.press, event.cause, context);
+			return brnComboboxKeyPressed(state, event, context);
 		}
 		case 'input-registered': {
 			return brnComboboxInputRegistered(state, event.placement, context);
@@ -215,6 +216,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'chip-remove-pressed': {
 			return brnComboboxChipRemovePressed(state, event, context);
+		}
+		case 'chip-key-pressed': {
+			return brnComboboxChipKeyPressed(state, event.press, context);
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, event.modality, context);

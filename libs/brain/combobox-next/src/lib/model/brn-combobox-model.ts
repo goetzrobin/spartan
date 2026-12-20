@@ -1,4 +1,11 @@
-import type { BrnHighlightReason, BrnListHighlight, BrnOpenHighlight, BrnPointerType } from '@spartan-ng/brain/core';
+import type {
+	BrnHighlightReason,
+	BrnListHighlight,
+	BrnModifierKey,
+	BrnOpenHighlight,
+	BrnPointerType,
+	BrnTextDirection,
+} from '@spartan-ng/brain/core';
 import type {
 	BrnFilterGroupKey,
 	BrnFilterKeyPress,
@@ -31,6 +38,17 @@ export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
+
+export type BrnComboboxChipsAround = { readonly kind: 'outside' } | { readonly kind: 'inside'; readonly count: number };
+
+export interface BrnComboboxChipKeyPress<Cause> {
+	readonly index: number;
+	readonly count: number;
+	readonly key: string;
+	readonly modifiers: readonly BrnModifierKey[];
+	readonly direction: BrnTextDirection;
+	readonly cause: Cause;
+}
 
 export interface BrnComboboxEntry<Key, Value> {
 	readonly key: Key;
@@ -148,7 +166,14 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'composition-ended'; readonly value: string; readonly cause: Cause }
-	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
+	| {
+			readonly type: 'key-pressed';
+			readonly press: BrnFilterKeyPress;
+			readonly direction: BrnTextDirection;
+			readonly chips: BrnComboboxChipsAround;
+			readonly cause: Cause;
+	  }
+	| { readonly type: 'chip-key-pressed'; readonly press: BrnComboboxChipKeyPress<Cause> }
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'input-pressed'; readonly cause: Cause }
 	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
@@ -202,6 +227,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
+	| { readonly type: 'focus-chip'; readonly index: number }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
 export type BrnComboboxRequest =

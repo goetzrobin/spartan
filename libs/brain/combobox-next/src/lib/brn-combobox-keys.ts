@@ -13,10 +13,14 @@ function caretOf(input: HTMLInputElement): BrnTextCaret {
 	return { kind: 'field', start: input.selectionStart, end: input.selectionEnd, length: input.value.length };
 }
 
+export function brnComboboxModifiers(event: KeyboardEvent): readonly BrnModifierKey[] {
+	return MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier);
+}
+
 export function brnComboboxKeyPress(event: KeyboardEvent, input: HTMLInputElement): BrnFilterKeyPress {
 	return {
 		key: event.key,
-		modifiers: MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier),
+		modifiers: brnComboboxModifiers(event),
 		composing: event.isComposing || event.keyCode === 229,
 		caret: caretOf(input),
 	};

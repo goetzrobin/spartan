@@ -25,6 +25,7 @@ export interface BrnComboboxOptions {
 	itemToStringLabel(): BrnSelectItemToString | undefined;
 	itemToStringValue(): BrnSelectItemToString | undefined;
 	autoComplete(): string | undefined;
+	chips(): readonly HTMLElement[];
 	inputValueProposed(details: BrnComboboxInputValueChangeDetails): void;
 	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
 }

@@ -72,6 +72,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		},
 		input: () => this.input(),
 		trigger: () => this.trigger(),
+		chip: (index) => this.chips()[index] ?? null,
 		send: (event) => {
 			this.send(event);
 		},
@@ -156,6 +157,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public trigger(): HTMLElement | null {
 		const trigger = this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement));
 		return trigger ?? null;
+	}
+
+	public chips(): readonly HTMLElement[] {
+		return untracked(() => this._options.chips());
 	}
 
 	public items(): readonly Item[] {

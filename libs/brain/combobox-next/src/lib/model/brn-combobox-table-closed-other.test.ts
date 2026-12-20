@@ -44,6 +44,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'key-pressed/shift-arrow': 'closed "" value=null [a b c d] | - | -',
 		'key-pressed/composing': 'closed "" value=null [a b c d] | - | -',
 		'key-pressed/read-only-enter': 'closed "" value=null [a b c d] | - | -',
+		'key-pressed/toward-chips': 'closed "" value=null [a b c d] | - | -',
 		'input-registered': 'closed "" value=null [a b c d] hidden-in-popup in-popup opening=first | - | -',
 		'input-registered/given': 'closed "" value=null [a b c d] seeded in-popup opening=first | - | -',
 		'input-registered/seeded': 'closed "" value=null [a b c d] seeded in-popup opening=first | - | -',
@@ -72,6 +73,12 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-remove-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed/keyboard': 'closed "" value=null [a b c d] | - | -',
+		'chip-key-pressed': 'closed "" value=null [a b c d] | handled | focus chip 0',
+		'chip-key-pressed/past-last': 'closed "" value=null [a b c d] | handled | focus input',
+		'chip-key-pressed/remove': 'closed "" value=null [a b c d] | consumed | focus chip 1',
+		'chip-key-pressed/open': 'closed "" value=null [a b c d] | consumed | focus input, open list-navigation',
+		'chip-key-pressed/character': 'closed "" value=null [a b c d] | - | focus input',
+		'chip-key-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
 		'popup-opened': 'open "" value=null [a*@0/keyboard b c d] pointer | - | report a@0 keyboard, scroll a',
 		'popup-opened/keyboard': 'open "" value=null [a*@0/keyboard b c d] keyboard | - | report a@0 keyboard, scroll a',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
@@ -127,6 +134,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered': 'closed "" value=[Banana Cherry] [a b c d] hidden-in-popup in-popup | - | -',
 		'input-registered/given': 'closed "" value=[Banana Cherry] [a b c d] user-query in-popup | - | -',
 		'input-registered/seeded': 'closed "" value=[Banana Cherry] [a b c d] user-query in-popup | - | -',
@@ -157,6 +165,13 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
 			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query | consumed | propose [Cherry] chip-remove-press, focus input',
+		'chip-key-pressed': 'same | handled | focus chip 0',
+		'chip-key-pressed/past-last': 'same | handled | focus input',
+		'chip-key-pressed/remove':
+			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | consumed | propose [Cherry] none, focus chip 1',
+		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
+		'chip-key-pressed/character': 'same | - | focus input',
+		'chip-key-pressed/read-only': 'same | - | -',
 		'popup-opened':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

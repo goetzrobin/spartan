@@ -57,6 +57,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | consumed | -',
+		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered': 'open "" value=[Banana Cherry] [a b*@1/none c d] hidden-in-popup in-popup pointer | - | -',
 		'input-registered/given': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | -',
 		'input-registered/seeded': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query in-popup pointer | - | -',
@@ -88,6 +89,13 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
 			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] chip-remove-press, focus input',
+		'chip-key-pressed': 'same | handled | focus chip 0',
+		'chip-key-pressed/past-last': 'same | handled | focus input',
+		'chip-key-pressed/remove':
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] none, focus chip 1',
+		'chip-key-pressed/open': 'same | consumed | focus input',
+		'chip-key-pressed/character': 'same | - | focus input',
+		'chip-key-pressed/read-only': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "" value=[Banana Cherry] [a b*@1/none c d] user-query close-query="" | - | -',
@@ -152,6 +160,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup pointer | - | input "" none, report b@1 none, scroll b',
 		'input-registered/given':
@@ -187,6 +196,13 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
 			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press user-query pointer | consumed | propose [Cherry] chip-remove-press, focus input',
+		'chip-key-pressed': 'same | handled | focus chip 0',
+		'chip-key-pressed/past-last': 'same | handled | focus input',
+		'chip-key-pressed/remove':
+			'open "a" value=[Banana Cherry] [a b d] pending=none user-query pointer | consumed | propose [Cherry] none, focus chip 1',
+		'chip-key-pressed/open': 'same | consumed | focus input',
+		'chip-key-pressed/character': 'same | - | focus input',
+		'chip-key-pressed/read-only': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':

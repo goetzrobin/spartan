@@ -26,6 +26,7 @@ export interface BrnComboboxRunTarget {
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	input(): HTMLInputElement | null;
 	trigger(): HTMLElement | null;
+	chip(index: number): HTMLElement | null;
 	send(event: BrnComboboxProgramEvent): void;
 }
 
@@ -63,6 +64,10 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 		}
 		case 'focus-input': {
 			target.input()?.focus();
+			return;
+		}
+		case 'focus-chip': {
+			target.chip(command.index)?.focus();
 			return;
 		}
 		case 'forward-focus': {

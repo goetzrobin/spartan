@@ -6,6 +6,8 @@ import { added, after, CONTEXT, ENTRIES, entry, listed, single } from './brn-com
 const arrowDown = {
 	type: 'key-pressed',
 	press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+	direction: 'ltr',
+	chips: { kind: 'outside' },
 	cause: 'key',
 } as const;
 

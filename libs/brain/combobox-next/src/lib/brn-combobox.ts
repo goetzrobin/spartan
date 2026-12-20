@@ -6,6 +6,8 @@ import {
 	type SimpleChanges,
 	ViewContainerRef,
 	booleanAttribute,
+	computed,
+	contentChildren,
 	inject,
 	input,
 	output,
@@ -24,6 +26,7 @@ import {
 	brnSelectSameValue,
 	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
+import { BrnComboboxChip } from './brn-combobox-chips';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
 import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
@@ -77,6 +80,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		itemToStringLabel: combobox.itemToStringLabel,
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
+		chips: combobox.chipElements,
 		inputValueProposed: (details) => {
 			combobox.inputValueChange.emit(details.value);
 			combobox.inputValueChangeDetails.emit(details);
@@ -140,6 +144,8 @@ export class BrnCombobox implements OnChanges, OnInit {
 	public readonly inputValueChangeDetails = output<BrnComboboxInputValueChangeDetails>();
 	public readonly itemHighlighted = output<BrnComboboxHighlightDetails>();
 
+	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
+	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
