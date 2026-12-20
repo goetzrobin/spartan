@@ -2,8 +2,8 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/radio`, commit c89b313. Ids `rdo-<n>`.
-- Base UI `packages/react/src/radio-group`, commit c89b313. Ids `rg-<n>`.
+- Base UI `packages/react/src/radio`, commit 37df60d (v1.10.0). Ids `rdo-<n>`.
+- Base UI `packages/react/src/radio-group`, commit 37df60d (v1.10.0). Ids `rg-<n>`.
 - ng-primitives `packages/ng-primitives/radio`, commit 9c4c57d. Ids `ngrg-<n>`. Its radio items and radio group are one package with one set of tests.
 - Our own Angular traces: ids `ng-rg-<n>`.
 - 1.x tests of the radio group, commit 1018df53. Ids `old-rad-<n>`, in the last part.

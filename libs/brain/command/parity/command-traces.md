@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI, commit c89b313, has no command component. Its combobox and autocomplete are other primitives.
+- Base UI, commit 37df60d (v1.10.0), has no command component. Its combobox and autocomplete are other primitives.
 - ng-primitives, commit 9c4c57d, has no command component. Its `listbox` and `combobox` are other primitives with their own selection model; they are not inventoried here.
 - shadcn third-party lib cmdk 1.1.1, commit dd2250e (github.com/pacocoursey/cmdk). Ids `cmdk-<n>`: its 41 Playwright tests in `test/*.test.ts`, run against the pages in `test/pages`. It is the scored reference of the Command row.
 - 1.x tests of the command, commit 1018df53. Ids `old-cmd-<n>`, in the last part.

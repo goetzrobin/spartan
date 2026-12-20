@@ -154,7 +154,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 40. `tt-40` **reopens on hover after the trigger is clicked closed** (browser; covered)
     brain (`brn-tooltip-close.spec.ts`): "reports trigger-press for a click, stays closed under the resting pointer and opens on the next enter".
 
-41. `tt-199` **closes on a pointerdown on the trigger, before its click** (browser; gap)
+41. `tt-199` **closes on a pointerdown on the trigger, before its click** (browser; covered)
+    brain (`brn-tooltip-group-timeout.spec.ts`): "closes on a pointerdown on the trigger, before its click".
     New upstream in v1.10.0 (dismissal, run for every trigger form).
 
 ### preventUnmountOnClose() with a handle
@@ -304,7 +305,8 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 1. `tt-200` **does not re-render an unrelated trigger when another tooltip takes over the group** (browser; gap)
    New upstream in v1.10.0 (#6488, from FloatingDelayGroup). React re-render counting: a react-only candidate for the owner, in the total until then.
-1. `tt-201` **keeps the new group independent when a shared tooltip $name** (browser; gap)
+1. `tt-201` **keeps the new group independent when a shared tooltip $name** (browser; covered)
+   brain (`brn-tooltip-group-handle.spec.ts`): "keeps the new group independent when a shared tooltip $name". Ours puts the group on the tooltip, not on the trigger, so the shared tooltip outside both groups is in neither.
    New upstream in v1.10.0.
 
 ### prop: delay
@@ -331,15 +333,18 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
    brain (`brn-tooltip-group.spec.ts`): "waits for the delay of the trigger first, opens a neighbour at once, and waits again after the timeout".
 8. `tt-99` **requires the full delay again once the timeout elapses** (browser; covered)
    brain: "opens the next tooltip at once after one has just closed, and waits again later".
-9. `tt-202` **$name $elapsed ms after the last closed tooltip unmounts** (browser; gap)
+9. `tt-202` **$name $elapsed ms after the last closed tooltip unmounts** (browser; covered)
+   brain (`brn-tooltip-group-timeout.spec.ts`): "$name $elapsed ms after the last closed tooltip unmounts". Real timers, so the two rows wait 250 ms and 550 ms around the 400 ms timeout instead of 399 and 400.
    New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 10. `tt-203` **applies the updated timeout when it changes to $name after closing** (browser; gap)
     New upstream in v1.10.0. Our timeout comes from `provideBrnTooltipConfig`, read once; a changing timeout is a missing-feature candidate.
 11. `tt-204` **keeps the group active for the updated timeout after it increases** (browser; gap)
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). A changing timeout, as above.
-12. `tt-205` **keeps the group active when a closed tooltip unmounts** (browser; gap)
+12. `tt-205` **keeps the group active when a closed tooltip unmounts** (browser; covered)
+    brain (`brn-tooltip-group-timeout.spec.ts`): "keeps the group active when a closed tooltip unmounts".
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
-13. `tt-206` **marks a tooltip opened from an adjacent one as instant until the group resets in Strict Mode** (browser; gap)
+13. `tt-206` **marks a tooltip opened from an adjacent one as instant until the group resets in Strict Mode** (browser; covered)
+    brain (`brn-tooltip-group-timeout.spec.ts`): "marks a tooltip opened from an adjacent one as instant until the group resets". Strict Mode has no counterpart; the instant mark is the same.
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
 14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; gap)
     New upstream in v1.10.0. React `<Activity>`: a react-only candidate for the owner, in the total until then.
@@ -542,7 +547,8 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
 10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; covered)
     viewport (`brn-tooltip-viewport.spec.ts`): "places by a transform without a viewport and by top and left with one, again on each change".
 
-11. `tt-211` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+11. `tt-211` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+    brain (`brn-tooltip-anchor-hidden.spec.ts`): "marks the anchor hidden while a scrolling ancestor clips it".
     New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: popupDismissConformanceTests
@@ -584,7 +590,8 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
 5. `tt-222` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the tooltip in v1.10.0.
-6. `tt-223` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+6. `tt-223` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   brain (`brn-tooltip-shadow-dismiss.spec.ts`): "closes on a press on $name when rendered in a shadow root".
    New for the tooltip in v1.10.0.
 7. `tt-224` **registers its document touch listeners as passive** (browser; gap)
    New for the tooltip in v1.10.0.
@@ -651,11 +658,13 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
    New for the tooltip in v1.10.0.
 3. `tt-246` **$name a container that replaces a ref before it attaches** (browser; gap)
    New for the tooltip in v1.10.0.
-4. `tt-247` **renders the popup in the default container when a ref stays empty** (browser; gap)
+4. `tt-247` **renders the popup in the default container when a ref stays empty** (browser; covered)
+   brain (`brn-tooltip-portal-resolution.spec.ts`): "renders the popup in the default container when a template reference stays empty". The node the portal mounts is the positioner around the popup.
    New for the tooltip in v1.10.0.
 5. `tt-248` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
    New for the tooltip in v1.10.0.
-6. `tt-249` **mounts deeply nested popups inside the refs of their ancestors** (browser; gap)
+6. `tt-249` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
+   brain (`brn-tooltip-portal-resolution.spec.ts`): "mounts deeply nested popups inside the template references of their ancestors".
    New for the tooltip in v1.10.0.
 7. `tt-250` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
    New for the tooltip in v1.10.0.

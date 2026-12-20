@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/accordion`, commit c89b313. Ids `acc-<n>`.
+- Base UI `packages/react/src/accordion`, commit 37df60d (v1.10.0). Ids `acc-<n>`.
 - ng-primitives `packages/ng-primitives/accordion`, commit 9c4c57d. Ids `ngacc-<n>`.
 - Our own Angular traces. Ids `ng-acc-<n>`.
 - 1.x tests of the accordion, commit 1018df53. Ids `old-acc-<n>`, in the last part.
@@ -303,7 +303,7 @@ Spec files: `brain` is `libs/brain/accordion/src/lib/brn-accordion.spec.ts`, `co
 4. `ng-acc-4` **a closed content is inert, so Tab skips what is inside it** (browser; covered)
    e2e: "button should not be focusable when panel is closed (inert)".
 5. `ng-acc-5` **ArrowDown and ArrowUp move focus between the triggers and wrap** (browser; covered)
-   e2e: "ArrowDown/ArrowUp move focus between headers (vertical)". Base UI has no test for this at commit c89b313.
+   e2e: "ArrowDown/ArrowUp move focus between headers (vertical)". Base UI has no test for this at commit 37df60d (v1.10.0).
 6. `ng-acc-6` **Home and End move focus to the first and the last trigger** (browser; covered)
    e2e: "Home to first; End to last".
 7. `ng-acc-7` **Tab and Shift+Tab follow the page order through an open content** (browser; covered)

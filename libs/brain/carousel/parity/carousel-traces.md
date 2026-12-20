@@ -2,7 +2,7 @@
 
 Neither upstream library has a carousel:
 
-- Base UI, commit c89b313, has no carousel.
+- Base UI, commit 37df60d (v1.10.0), has no carousel.
 - ng-primitives, commit 9c4c57d, has no carousel.
 - Not inventoried: `embla-carousel`, which shadcn uses and ours wraps through `embla-carousel-angular`. It is not checked out here.
 - 1.x tests of the carousel, commit 1018df53. Ids `old-car-<n>`, in the last part.
