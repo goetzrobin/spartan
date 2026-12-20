@@ -141,15 +141,6 @@ export class BrnQuestionnaireProgram {
 				if (control !== null && control.value !== command.text) control.value = command.text;
 				return;
 			}
-			case 'restore-input': {
-				this._afterRender(() => {
-					const entry = this.answerOf(command.answer);
-					if (entry?.facts.kind === 'input' && entry.facts.controlled !== null) {
-						this._run({ type: 'write-input', answer: command.answer, text: entry.facts.controlled });
-					}
-				});
-				return;
-			}
 			case 'sync-answers': {
 				for (const answer of command.answers) answer.sync();
 				return;

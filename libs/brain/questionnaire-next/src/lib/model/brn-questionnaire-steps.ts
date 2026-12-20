@@ -37,6 +37,12 @@ import {
 	brnItemRemoved,
 	brnValueWritten,
 } from './brn-questionnaire-registration';
+import {
+	brnQuestionnaireAwaitsRender,
+	brnRendered,
+	brnWarningsDue,
+	brnWarningsDueAfterChange,
+} from './brn-questionnaire-render-wait';
 import { brnQuestionnaireSettle } from './brn-questionnaire-settle';
 import { brnQuestionnaireData } from './brn-questionnaire-views';
 
@@ -47,8 +53,9 @@ function inputsChanged<I, A, C, T>(
 	item: BrnQuestionnaireItemInput,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
+	const marked = brnWarningsDue(draft, context);
 	const seen =
-		draft.data.inputs.kind === 'seen' ? draft : brnDraftData(draft, { ...draft.data, inputs: { kind: 'seen' } });
+		marked.data.inputs.kind === 'seen' ? marked : brnDraftData(marked, { ...marked.data, inputs: { kind: 'seen' } });
 	const name = item.kind === 'set' ? item.name : null;
 	if (name !== null) {
 		if (name === seen.data.active) return seen;
@@ -75,7 +82,9 @@ function apply<I, A, C, T>(
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
 	switch (event.type) {
-		case 'rendered':
+		case 'rendered': {
+			return brnRendered(draft);
+		}
 		case 'destroyed': {
 			return draft;
 		}
@@ -191,12 +200,15 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 				return { state: { kind: 'destroyed' }, commands: [], result: { decision: 'accepted', prevent: false } };
 			}
 			const kind = event.type === 'rendered' ? 'ready' : state.kind;
-			const draft = brnQuestionnaireSettle(
+			const before = brnQuestionnaireData(state);
+			const settled = brnQuestionnaireSettle(
 				kind,
-				apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context),
+				brnWarningsDueAfterChange(apply(brnQuestionnaireDraft(before), event, context), context),
 				context,
-				event.type,
 			);
+			const waits =
+				kind === 'ready' && !brnQuestionnaireAwaitsRender(before) && brnQuestionnaireAwaitsRender(settled.data);
+			const draft = waits ? brnDraftCommand(settled, { type: 'await-render' }) : settled;
 			const changed = draft.handled || kind !== state.kind;
 			return {
 				state: changed ? { ...draft.data, kind } : state,

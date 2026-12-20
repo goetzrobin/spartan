@@ -64,6 +64,8 @@ const data: BrnQuestionnaireData<string, string, string, string> = {
 	items: [item('a', true), item('b', false)],
 	answers: [choice('a', 'red'), choice('a', 'blue'), choice('b', 's'), typed],
 	warned: [],
+	warnings: { kind: 'checked' },
+	restore: [],
 };
 
 const answered = {
@@ -72,8 +74,16 @@ const answered = {
 };
 
 export const starts = {
-	mounting: { kind: 'mounting', ...data, inputs: { kind: 'pending' }, active: null, items: [], answers: [] },
-	'mounting/seen': { kind: 'mounting', ...data, active: null },
+	mounting: {
+		kind: 'mounting',
+		...data,
+		inputs: { kind: 'pending' },
+		active: null,
+		items: [],
+		answers: [],
+		warnings: { kind: 'due' },
+	},
+	'mounting/seen': { kind: 'mounting', ...data, active: null, warnings: { kind: 'due' } },
 	ready: { kind: 'ready', ...data },
 	'ready/answered': { kind: 'ready', ...answered },
 	'ready/last': { kind: 'ready', ...answered, active: 'b' },

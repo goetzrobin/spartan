@@ -8,7 +8,7 @@ import {
 	brnDraftPatchItem,
 	type BrnQuestionnaireDraft,
 } from './brn-questionnaire-draft';
-import type { BrnQuestionnaireContext, BrnQuestionnaireEvent, BrnQuestionnaireState } from './brn-questionnaire-model';
+import type { BrnQuestionnaireContext, BrnQuestionnaireState } from './brn-questionnaire-model';
 import { brnFocusInvalid, brnSetItem } from './brn-questionnaire-navigation';
 import { brnQuestionnaireIndex, brnQuestionnaireLogicalNames, brnQuestionnaireStatus } from './brn-questionnaire-views';
 
@@ -93,21 +93,16 @@ function settleInputs<I, A, C, T>(
 	}
 }
 
-function awaitRender<I, A, C, T>(
-	draft: Draft<I, A, C, T>,
-	context: BrnQuestionnaireContext,
-	event: BrnQuestionnaireEvent<I, A, C, T>['type'],
-): Draft<I, A, C, T> {
-	const due = context.definitions !== null || draft.data.warned.length > 0;
-	const changed = draft.handled || event === 'inputs-changed';
-	return due && changed ? brnDraftCommand(draft, { type: 'await-render' }) : draft;
+function settleRendered<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestionnaireContext): Draft<I, A, C, T> {
+	if (draft.data.warnings.kind !== 'rendered') return draft;
+	const checked = settleWarnings(draft, context);
+	return brnDraftData(checked, { ...checked.data, warnings: { kind: 'checked' } });
 }
 
 export function brnQuestionnaireSettle<I, A, C, T>(
 	kind: Live<I, A, C, T>['kind'],
 	draft: Draft<I, A, C, T>,
 	context: BrnQuestionnaireContext,
-	event: BrnQuestionnaireEvent<I, A, C, T>['type'],
 ): Draft<I, A, C, T> {
 	const settled = settleInputs(draft, context, kind);
 	switch (kind) {
@@ -115,7 +110,7 @@ export function brnQuestionnaireSettle<I, A, C, T>(
 			return settled;
 		}
 		case 'ready': {
-			return event === 'rendered' ? settleWarnings(settled, context) : awaitRender(settled, context, event);
+			return settleRendered(settled, context);
 		}
 	}
 }

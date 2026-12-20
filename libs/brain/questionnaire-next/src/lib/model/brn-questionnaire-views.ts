@@ -21,6 +21,8 @@ const EMPTY: Data<never, never, never, never> = {
 	items: [],
 	answers: [],
 	warned: [],
+	warnings: { kind: 'checked' },
+	restore: [],
 };
 
 export function brnQuestionnaireData<I, A, C, T>(state: BrnQuestionnaireState<I, A, C, T>): Data<I, A, C, T> {
