@@ -26,6 +26,7 @@ export const memoryRows = {
 		prependAnchor: { kind: 'captured', part: 'b', viewportTop: brnPx(0) },
 	}),
 	'opening/pending': live(free, { frame: idle, opening: { kind: 'pending', then: 'follow' } }),
+	'opening/waiting': live(free, { frame: idle, opening: { kind: 'waiting', then: 'follow' } }),
 	'opening/applied': live(free, { frame: idle, opening: { kind: 'applied', then: 'follow' } }),
 } satisfies Record<string, TestState>;
 
@@ -37,6 +38,12 @@ export const memoryColumns = {
 	'message-registered': { type: 'message-registered', messageId: 'x', part: 'x', anchor: false },
 	'content-changed/prepended': { type: 'content-changed', measurement: prepended },
 	scrolled: { type: 'scrolled', measurement: resting },
+	'spacer-mounted/empty': {
+		type: 'spacer-mounted',
+		content: 'c',
+		spacer: 's2',
+		measurement: measurement(0, [], { scrollHeight: brnPx(200) }),
+	},
 	'content-attached': { type: 'content-attached', content: 'c2' },
 	'scroll-to-message-requested/missing': {
 		type: 'scroll-to-message-requested',

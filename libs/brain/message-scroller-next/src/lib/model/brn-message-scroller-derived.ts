@@ -43,3 +43,9 @@ export function brnMessageScrollerDefaultLabel(edge: BrnMessageScrollerEdge): st
 export function brnMessageScrollerPainted<Part, Watch>(state: BrnMessageScrollerState<Part, Watch>): boolean {
 	return state.kind === 'destroyed' || state.painted;
 }
+
+export function brnMessageScrollerPendingScroll<Part, Watch>(state: BrnMessageScrollerState<Part, Watch>): boolean {
+	return (
+		state.kind !== 'destroyed' && state.opening.kind === 'pending' && state.settings.defaultScrollPosition !== 'start'
+	);
+}

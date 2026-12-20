@@ -122,6 +122,7 @@ export type BrnMessageScrollerAfter = 'follow' | 'rest';
 
 export type BrnMessageScrollerOpening =
 	| { readonly kind: 'pending'; readonly then: BrnMessageScrollerAfter }
+	| { readonly kind: 'waiting'; readonly then: BrnMessageScrollerAfter }
 	| { readonly kind: 'applied'; readonly then: BrnMessageScrollerAfter };
 
 export interface BrnMessageScrollerItems<Part> {

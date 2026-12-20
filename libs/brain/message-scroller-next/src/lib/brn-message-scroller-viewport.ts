@@ -15,6 +15,7 @@ import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
 import { brnMessageScrollerFlag } from './brn-message-scroller-token';
 import {
 	brnMessageScrollerAutoscrolling,
+	brnMessageScrollerPendingScroll,
 	brnMessageScrollerScrollable,
 	brnMessageScrollerScrollableAttribute,
 } from './model/brn-message-scroller-derived';
@@ -32,6 +33,7 @@ function optionalTabIndex(value: unknown): number | undefined {
 		'[attr.tabindex]': 'tabIndex() ?? 0',
 		'[attr.data-scrollable]': '_scrollable()',
 		'[attr.data-autoscrolling]': '_autoscrolling() ? "" : null',
+		'[attr.data-pending-scroll]': '_pendingScroll() ? "" : null',
 		'(scroll)': '_scrolled()',
 		'(wheel)': '_intent()',
 		'(touchmove)': '_intent()',
@@ -55,6 +57,7 @@ export class BrnMessageScrollerViewport implements OnInit, OnChanges {
 	protected readonly _scrollable = computed(() =>
 		brnMessageScrollerScrollableAttribute(brnMessageScrollerScrollable(this._scroller.machine())),
 	);
+	protected readonly _pendingScroll = computed(() => brnMessageScrollerPendingScroll(this._scroller.machine()));
 	protected readonly _autoscrolling = computed(() => brnMessageScrollerAutoscrolling(this._scroller.machine()));
 
 	constructor() {

@@ -21,9 +21,11 @@ measurement in the model, so they are model traces. The five 1.x geometry cases 
 (the spacer is left out, client rects become content offsets, gap and padding come from computed style) are browser
 traces of the measurement, and so is the shadcn case `msc-8`, which is the same test as `old-msc-19`.
 
-Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had: `data-pending-scroll` (on the server, and its
-absence once the opening position applies, which `msc-20`, `msc-60` and `msc-61` also assert), and
-draining a stranded tail spacer when the reader scrolls inside it (`msc-34`, `msc-35`, `msc-74`; 1.x re-arms following
+`data-pending-scroll` is built as shadcn has it, although 1.x never had it: Root and Viewport carry it while the opening
+position of an `end` or `last-anchor` transcript is pending, also in the server HTML, and lose it once the position
+applies, on `scrollToMessage`, or when the transcript mounts empty (`msc-20` to `msc-26`, `msc-60`, `msc-61`).
+
+Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had: draining a stranded tail spacer when the reader scrolls inside it (`msc-34`, `msc-35`, `msc-74`; 1.x re-arms following
 there instead, an owner question);
 `gap` is a test with no port yet (the performance benchmarks); `react-only` is about React's StrictMode or memo.
 
@@ -72,19 +74,19 @@ there instead, an owner question);
    packages/react/src/message-scroller/message-scroller.test.tsx:282 (describe "MessageScroller").
 2. `msc-19` **allows content live-region semantics to be overridden** (browser)
    packages/react/src/message-scroller/message-scroller.test.tsx:308 (describe "MessageScroller").
-3. `msc-20` **opens at the end by default** (browser; missing feature)
+3. `msc-20` **opens at the end by default** (browser)
    packages/react/src/message-scroller/message-scroller.test.tsx:323 (describe "MessageScroller").
-4. `msc-21` **emits data-pending-scroll on the server when opening at the end** (server; missing feature)
+4. `msc-21` **emits data-pending-scroll on the server when opening at the end** (server)
    packages/react/src/message-scroller/message-scroller.test.tsx:343 (describe "MessageScroller").
-5. `msc-22` **emits data-pending-scroll on the server when opening at last-anchor** (server; missing feature)
+5. `msc-22` **emits data-pending-scroll on the server when opening at last-anchor** (server)
    packages/react/src/message-scroller/message-scroller.test.tsx:349 (describe "MessageScroller").
-6. `msc-23` **does not emit data-pending-scroll on the server when opening at the start** (server; missing feature)
+6. `msc-23` **does not emit data-pending-scroll on the server when opening at the start** (server)
    packages/react/src/message-scroller/message-scroller.test.tsx:357 (describe "MessageScroller").
-7. `msc-24` **drops data-pending-scroll when the transcript is empty** (browser; missing feature)
+7. `msc-24` **drops data-pending-scroll when the transcript is empty** (browser)
    packages/react/src/message-scroller/message-scroller.test.tsx:365 (describe "MessageScroller").
-8. `msc-25` **clears data-pending-scroll on hydration without errors** (browser; missing feature)
+8. `msc-25` **clears data-pending-scroll on hydration without errors** (browser)
    packages/react/src/message-scroller/message-scroller.test.tsx:374 (describe "MessageScroller").
-9. `msc-26` **converges after a pre-hydration script removes data-pending-scroll** (browser; missing feature)
+9. `msc-26` **converges after a pre-hydration script removes data-pending-scroll** (browser)
    packages/react/src/message-scroller/message-scroller.test.tsx:389 (describe "MessageScroller").
 10. `msc-27` **opens at the end when autoScroll starts engaged** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:413 (describe "MessageScroller").
@@ -152,9 +154,9 @@ there instead, an owner question);
     packages/react/src/message-scroller/message-scroller.test.tsx:1355 (describe "MessageScroller").
 42. `msc-59` **keeps scrollToMessage targets inside content padding** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:1375 (describe "MessageScroller").
-43. `msc-60` **lets an explicit mount restore win over defaultScrollPosition** (browser; missing feature)
+43. `msc-60` **lets an explicit mount restore win over defaultScrollPosition** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:1393 (describe "MessageScroller").
-44. `msc-61` **restores to a queued message target after async messages mount** (browser; missing feature)
+44. `msc-61` **restores to a queued message target after async messages mount** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:1410 (describe "MessageScroller").
 45. `msc-62` **returns false when scrollToMessage cannot find a mounted message** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:1430 (describe "MessageScroller").
