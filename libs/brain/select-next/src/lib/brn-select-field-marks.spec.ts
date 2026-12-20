@@ -11,7 +11,7 @@ import { get, settle, until } from './brn-select-testing.test';
 	template: `
 		<div brnField>
 			<div brnSelect [multiple]="multiple()" [defaultValue]="defaultValue()">
-				<button brnSelectTrigger data-testid="trigger"></button>
+				<button brnSelectTrigger data-testid="trigger" aria-label="Option"></button>
 				<div brnSelectPopup *brnSelectPortal data-testid="popup">
 					<div brnSelectItem value="">Select</div>
 					<div brnSelectItem value="1">Option 1</div>
