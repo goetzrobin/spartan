@@ -987,6 +987,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'logical-sides', name: 'Logical Sides', args: [] },
 				{ id: 'detached-triggers-near-edge', name: 'Detached Triggers Near Edge', args: [] },
+				{ id: 'provider', name: 'Provider', args: [] },
 			],
 		},
 		{

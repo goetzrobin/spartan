@@ -55,6 +55,9 @@ describe('BrnZonedDateAdapter', () => {
 			expect(iso(adapter.add(secondPass, { hours: 1 }))).toBe('2024-11-03T07:30:00.000Z');
 			expect(iso(adapter.set(secondPass, { minute: 45 }))).toBe('2024-11-03T06:45:00.000Z');
 			expect(iso(adapter.add(secondPass, { days: 1 }))).toBe('2024-11-04T06:30:00.000Z');
+			const afterTheChange = new Date('2024-11-03T08:00:00Z');
+			expect(adapter.getHours(afterTheChange)).toBe(3);
+			expect(iso(adapter.set(afterTheChange, { hour: 1 }))).toBe('2024-11-03T06:00:00.000Z');
 		});
 
 		it('starts and ends the days of a change at their own midnights', () => {
