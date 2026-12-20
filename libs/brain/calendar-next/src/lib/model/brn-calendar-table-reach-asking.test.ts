@@ -7,7 +7,7 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 	'resting-asking': {
 		'day-focus-missed/focus-on-another-day': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 		'month-input/focused-day-closed':
 			'resting 2026-05-16 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-16"}]',
@@ -36,7 +36,7 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 	'active-asking': {
 		'day-focus-missed/focus-on-another-day': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 		'month-input/focused-day-closed':
 			'arriving 2026-05-16 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
@@ -66,7 +66,7 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 			'active-asking 2026-05-18 in 2026-05-01 asked 2026-06-20 | accepted | [{"type":"emit-focused-change","date":"2026-05-18"}]',
 		'day-focus-missed/focus-on-a-closed-day':
 			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
 		'month-input/focused-day-closed':
 			'arriving 2026-05-16 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
@@ -97,7 +97,7 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 			'active-asking 2026-05-18 in 2026-05-01 asked 2026-06-20 | accepted | [{"type":"emit-focused-change","date":"2026-05-18"}]',
 		'day-focus-missed/focus-on-a-closed-day':
 			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
 		'month-input/focused-day-closed':
 			'arriving 2026-05-16 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',

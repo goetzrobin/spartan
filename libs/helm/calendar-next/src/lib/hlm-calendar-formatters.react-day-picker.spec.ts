@@ -81,6 +81,19 @@ describe('HlmCalendar (react-day-picker labels)', () => {
 		expect(document.querySelector('[brnCalendarNextMonth]')).toHaveAccessibleName('Go to the next month');
 	});
 
+	it('names the landmark of the previous and next buttons', async () => {
+		await shown();
+		expect(screen.getByRole('navigation')).toHaveAccessibleName('Navigation bar');
+	});
+
+	it('names that landmark with the label of the labels input', async () => {
+		await render(`<hlm-calendar [labels]="labels" />`, {
+			imports,
+			componentProperties: { labels: { navLabel: 'Months' } },
+		});
+		expect(screen.getByRole('navigation', { name: 'Months' })).toBeInTheDocument();
+	});
+
 	it('should return the label [rdp-205]', async () => {
 		await shown();
 		expect(document.querySelector('[brnCalendarPreviousMonth]')).toHaveAccessibleName('Go to the previous month');

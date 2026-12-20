@@ -2,10 +2,11 @@ import { computed, type Signal } from '@angular/core';
 import type { BrnCalendarDayMarks } from '@spartan-ng/brain/calendar-next';
 import type { BrnDateAdapter } from '@spartan-ng/brain/date-time';
 import {
-	hlmCalendarFormatNumber,
+	hlmCalendarDigits,
 	hlmCalendarFormatWeekNumber,
 	hlmCalendarLabelWeekNumber,
 	hlmCalendarLabelWeekNumberHeader,
+	hlmCalendarWithDigits,
 	type HlmCalendarNumerals,
 } from './hlm-calendar.numerals';
 import type { HlmCalendarLabels, HlmCalendarTextSettings } from './hlm-calendar.token';
@@ -107,8 +108,9 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 		locale: settings.locale(),
 		numerals: settings.numerals(),
 	}));
+	const digits = computed(() => hlmCalendarDigits(settings.numerals()));
 	const number = (value: number): string | number =>
-		settings.numerals() === undefined ? value : hlmCalendarFormatNumber(value, settings.numerals());
+		settings.numerals() === undefined ? value : hlmCalendarWithDigits(value, digits());
 	return {
 		caption: (month) =>
 			sources.formatters()?.formatCaption?.(month, options(), dates) ??
@@ -134,7 +136,7 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 			if (weekNumber === null) return '';
 			return (
 				sources.formatters()?.formatWeekNumber?.(weekNumber, options()) ??
-				hlmCalendarFormatWeekNumber(weekNumber, options())
+				hlmCalendarFormatWeekNumber(weekNumber, options(), digits())
 			);
 		},
 		weekNumberLabel: (weekNumber) => {

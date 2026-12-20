@@ -173,6 +173,10 @@ test.describe('calendar-next', () => {
 		expect(sameRow(number, first), 'the week number is on the row of its days').toBe(true);
 		expect(number.right, 'the week number is before the first day').toBeLessThanOrEqual(first.left + 1);
 		expect(Math.abs(header.left - first.left), 'the weekday header is above its days').toBeLessThanOrEqual(1);
+		const sunday = calendar.getByRole('button', { name: 'Sunday, June 14, 2026' });
+		await sunday.click();
+		const radius = await sunday.evaluate((button) => getComputedStyle(button).borderStartStartRadius);
+		expect(Number.parseFloat(radius), 'the first selected day after the week number is rounded').toBeGreaterThan(0);
 		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
 		await expect(calendar.getByRole('rowheader')).toHaveText(['27', '28', '29', '30', '31']);
 		const numerals = page.locator('#numerals');

@@ -5,13 +5,12 @@ import type { HlmCalendarCaptionLayout, HlmCalendarNavLayout } from './hlm-calen
 export const HLM_CALENDAR_ROOT_CLASS =
 	'spartan-calendar group/calendar bg-background in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent';
 
-export const HLM_CALENDAR_CELL_CLASS =
-	'group/day data-outside:text-muted-foreground data-outside:aria-selected:text-muted-foreground data-disabled:text-muted-foreground data-range-end:bg-muted data-range-end:after:bg-muted data-range-start:bg-muted data-range-start:after:bg-muted data-today:bg-muted data-today:text-foreground relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none data-disabled:opacity-50 data-range-end:relative data-range-end:isolate data-range-end:z-0 data-range-end:rounded-e-(--cell-radius) data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:start-0 data-range-end:after:w-4 data-range-middle:rounded-none data-range-start:relative data-range-start:isolate data-range-start:z-0 data-range-start:rounded-s-(--cell-radius) data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:end-0 data-range-start:after:w-4 data-today:rounded-(--cell-radius) data-today:data-[selected]:rounded-none [&:first-child[aria-selected=true]_button]:rounded-s-(--cell-radius) [&:last-child[aria-selected=true]_button]:rounded-e-(--cell-radius)';
+const CELL_CLASS =
+	'group/day data-outside:text-muted-foreground data-outside:aria-selected:text-muted-foreground data-disabled:text-muted-foreground data-range-end:bg-muted data-range-end:after:bg-muted data-range-start:bg-muted data-range-start:after:bg-muted data-today:bg-muted data-today:text-foreground relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none data-disabled:opacity-50 data-range-end:relative data-range-end:isolate data-range-end:z-0 data-range-end:rounded-e-(--cell-radius) data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:start-0 data-range-end:after:w-4 data-range-middle:rounded-none data-range-start:relative data-range-start:isolate data-range-start:z-0 data-range-start:rounded-s-(--cell-radius) data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:end-0 data-range-start:after:w-4 data-today:rounded-(--cell-radius) data-today:data-[selected]:rounded-none';
 
-export const HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS = HLM_CALENDAR_CELL_CLASS.replace(
-	'[&:first-child[aria-selected=true]_button]',
-	'[&:nth-child(2)[aria-selected=true]_button]',
-);
+export const HLM_CALENDAR_CELL_CLASS = `${CELL_CLASS} [&:first-child[aria-selected=true]_button]:rounded-s-(--cell-radius) [&:last-child[aria-selected=true]_button]:rounded-e-(--cell-radius)`;
+
+export const HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS = `${CELL_CLASS} [&:nth-child(2)[aria-selected=true]_button]:rounded-s-(--cell-radius) [&:last-child[aria-selected=true]_button]:rounded-e-(--cell-radius)`;
 
 export const HLM_CALENDAR_WEEK_NUMBER_HEADER_CLASS = 'w-(--cell-size) select-none';
 export const HLM_CALENDAR_WEEK_NUMBER_CLASS = 'text-muted-foreground text-[0.8rem] select-none';

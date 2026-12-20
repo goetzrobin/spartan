@@ -78,7 +78,7 @@ import {
 			</button>
 		</ng-template>
 		<ng-template #nav>
-			<nav [class]="_class().nav">
+			<nav [class]="_class().nav" [attr.aria-label]="settings.navLabel()">
 				<ng-container [ngTemplateOutlet]="previous" />
 				<ng-container [ngTemplateOutlet]="next" />
 			</nav>

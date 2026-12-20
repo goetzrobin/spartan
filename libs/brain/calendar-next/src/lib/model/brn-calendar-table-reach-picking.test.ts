@@ -7,7 +7,7 @@ export const BRN_CALENDAR_TABLE_REACH_PICKING: Record<
 	months: {
 		'day-focus-missed/focus-on-another-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-focus-missed/focus-on-an-outside-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'month-input/focused-day-closed':
 			'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-16"}]',
 		'previous-month-pressed/every-day-closed': 'months 2026-05-15 in 2026-05-01 at 2025-05-01 | accepted | []',
@@ -30,7 +30,7 @@ export const BRN_CALENDAR_TABLE_REACH_PICKING: Record<
 	years: {
 		'day-focus-missed/focus-on-another-day': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-focus-missed/focus-on-an-outside-day': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'month-input/focused-day-closed':
 			'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-16"}]',
 		'previous-month-pressed/every-day-closed': 'years 2026-05-15 in 2026-05-01 at 2014-05-01 | accepted | []',
@@ -55,7 +55,7 @@ export const BRN_CALENDAR_TABLE_REACH_PICKING: Record<
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'month-input/focused-day-closed':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-16"}]',
@@ -87,7 +87,7 @@ export const BRN_CALENDAR_TABLE_REACH_PICKING: Record<
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'day-focus-missed/focus-on-a-closed-day':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
-		'day-focus-missed/focus-on-a-day-not-shown':
+		'day-focus-missed/focus-on-an-outside-day':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'month-input/focused-day-closed':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-16"}]',

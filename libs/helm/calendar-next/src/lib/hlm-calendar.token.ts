@@ -22,6 +22,8 @@ export interface HlmCalendarText {
 	readonly weekdayFormat: HlmCalendarWeekdayFormat;
 	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
 	readonly numerals: HlmCalendarNumerals | undefined;
+	/** The name of the landmark around the previous and next buttons. */
+	readonly navLabel: string;
 	readonly previousMonthLabel: string;
 	readonly nextMonthLabel: string;
 	/** The previous and next button in the month view, where they step a year. */
@@ -36,6 +38,7 @@ export interface HlmCalendarText {
 
 export type HlmCalendarLabels = Pick<
 	HlmCalendarText,
+	| 'navLabel'
 	| 'previousMonthLabel'
 	| 'nextMonthLabel'
 	| 'previousYearLabel'
@@ -55,6 +58,7 @@ const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	locale: 'en-US',
 	weekdayFormat: 'two-letters',
 	numerals: undefined,
+	navLabel: 'Navigation bar',
 	previousMonthLabel: 'Go to the previous month',
 	nextMonthLabel: 'Go to the next month',
 	previousYearLabel: 'Go to the previous year',
@@ -94,6 +98,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		locale: config.locale ?? HLM_CALENDAR_TEXT_DEFAULTS.locale,
 		weekdayFormat: config.weekdayFormat ?? HLM_CALENDAR_TEXT_DEFAULTS.weekdayFormat,
 		numerals: config.numerals ?? HLM_CALENDAR_TEXT_DEFAULTS.numerals,
+		navLabel: config.navLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.navLabel,
 		previousMonthLabel: config.previousMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousMonthLabel,
 		nextMonthLabel: config.nextMonthLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextMonthLabel,
 		previousYearLabel: config.previousYearLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.previousYearLabel,
@@ -108,6 +113,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		locale: computed(() => inputs.locale() ?? text.locale),
 		weekdayFormat: computed(() => inputs.weekdayFormat() ?? text.weekdayFormat),
 		numerals: computed(() => inputs.numerals() ?? text.numerals),
+		navLabel: computed(() => inputs.labels()?.navLabel ?? text.navLabel),
 		previousMonthLabel: computed(() => inputs.labels()?.previousMonthLabel ?? text.previousMonthLabel),
 		nextMonthLabel: computed(() => inputs.labels()?.nextMonthLabel ?? text.nextMonthLabel),
 		previousYearLabel: computed(() => inputs.labels()?.previousYearLabel ?? text.previousYearLabel),

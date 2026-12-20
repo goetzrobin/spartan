@@ -13,7 +13,7 @@ export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-18') } },
 		context: { isDateDisabled: (date) => date.getUTCDate() === 18 },
 	},
-	'day-focus-missed/focus-on-a-day-not-shown': {
+	'day-focus-missed/focus-on-an-outside-day': {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-04-28') } },
 		context: {},
 	},
