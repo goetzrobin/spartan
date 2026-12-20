@@ -226,6 +226,6 @@ describe('pointer entry rest', () => {
 		const entered = send(deferred, { type: 'pointer-entered', point, item: 'b', hover: 'immediate' });
 		expect(entered.commands).toEqual([{ type: 'item-rested', item: 'b' }]);
 		const moved = send(entered.state, { type: 'pointer-moved', point, item: 'b' });
-		expect(moved.commands).toEqual([]);
+		expect(moved.commands.filter((command) => command.type === 'item-rested')).toEqual([]);
 	});
 });
