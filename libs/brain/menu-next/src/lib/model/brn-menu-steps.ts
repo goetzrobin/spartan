@@ -47,7 +47,7 @@ function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null
 
 function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): readonly BrnMenuCommand<Item>[] {
 	const entry = entries[index];
-	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'browser' }];
+	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'reveal' }];
 }
 
 function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {

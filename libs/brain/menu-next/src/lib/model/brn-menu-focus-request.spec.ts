@@ -82,7 +82,7 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 
 	it('asks for nothing when the target already has the highlight', () => {
 		const atLast = send(after(...browsing), keyNext, false);
-		expect(atLast.commands).toEqual([{ type: 'focus-item', item: 'c', scroll: 'browser' }]);
+		expect(atLast.commands).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 		expect(focusingOf(atLast.state)).toBeNull();
 		const onHighlighted = send(after(...browsing), pointTo('c'));
 		expect(onHighlighted.result.pointer).toBe('free');

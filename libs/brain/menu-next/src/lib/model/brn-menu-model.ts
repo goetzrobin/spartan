@@ -120,7 +120,7 @@ export type BrnMenuEvent<Item> =
 
 export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'opening' | 'key-moved' }>;
 
-export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
+export type BrnMenuFocusScroll = 'reveal' | 'none';
 
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }

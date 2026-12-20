@@ -1813,7 +1813,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 30. `menu-624` **moves to disabled ends with End and Home** (browser; covered)
     list: "moves to disabled ends with End and Home".
 31. `menu-625` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
-    list: "scrolls the highlighted item into view in both directions, only as far as needed".
+    list: "scrolls the highlighted item into view in both directions, only as far as needed". Arrow moves and typeahead matches focus with preventScroll and scroll the popup list to the nearest edge (focus-item `reveal`), as Base UI does (useListNavigation.ts:316-351: focus with preventScroll, then scrollIntoView block and inline nearest outside pointer modality); a plain focus() scrolled 60px in Firefox. A recorded difference: Base UI's scrollIntoView also scrolls the ancestors of the popup, while brnRevealInList scrolls only the popup list, which is the scroll container.
 32. `menu-626` **reveals an item reached by typing its label** (browser; covered)
     list: "reveals an item reached by typing its label".
 33. `menu-627` **starts a new typeahead search after a pause** (unit; covered)
