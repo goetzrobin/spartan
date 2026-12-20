@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type Type, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -87,7 +87,7 @@ describe('BrnComboboxChips press', () => {
 		fixture.destroy();
 	});
 
-	async function mount<T>(host: new (...args: never[]) => T, setup: (host: T) => void = () => undefined) {
+	async function mount<T>(host: Type<T>, setup: (host: T) => void = () => undefined) {
 		const created = TestBed.createComponent(host);
 		fixture = created;
 		setup(created.componentInstance);

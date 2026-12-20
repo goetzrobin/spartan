@@ -16,6 +16,7 @@ import {
 	brnSelectStringValue,
 	brnSelectValues,
 } from '@spartan-ng/brain/select-next';
+import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
 import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
 import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions, brnComboboxEqualityOf } from './brn-combobox-options';
 import {
@@ -162,9 +163,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		};
 	}
 
-	public input(): HTMLInputElement | null {
-		const input = this.popover.parts.triggerElements().find((element) => element instanceof HTMLInputElement);
-		return input instanceof HTMLInputElement ? input : null;
+	public input(): BrnComboboxTextField | null {
+		return this.popover.parts.triggerElements().find(brnComboboxIsTextField) ?? null;
 	}
 
 	public trigger(): HTMLElement | null {

@@ -17,7 +17,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnComboboxChips } from './brn-combobox-chips';
-import { brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
+import { type BrnComboboxTextField, brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxResult } from './model/brn-combobox-model';
 
@@ -33,17 +33,19 @@ function typedInput(event: Event): boolean {
 }
 
 @Directive({
-	selector: 'input[brnComboboxInput]',
+	selector: 'input[brnComboboxInput],textarea[brnComboboxInput]',
 	exportAs: 'brnComboboxInput',
 	host: {
 		role: 'combobox',
-		type: 'text',
 		autocomplete: 'off',
 		'aria-haspopup': 'listbox',
-		'[attr.aria-autocomplete]': '_store.control.readonly() ? "none" : "list"',
+		'[attr.role]': '_aria() ? "combobox" : null',
+		'[attr.autocomplete]': '_plain ? "off" : null',
+		'[attr.aria-haspopup]': '_aria() ? "listbox" : null',
+		'[attr.aria-autocomplete]': '_aria() ? (_store.control.readonly() ? "none" : "list") : null',
 		'[id]': 'inputId()',
 		'[value]': '_store.inputValue()',
-		'[attr.aria-expanded]': '_popover.isOpen()',
+		'[attr.aria-expanded]': '_aria() ? _popover.isOpen() : null',
 		'[attr.aria-controls]': '_popover.isOpen() ? _listId() : null',
 		'[attr.aria-activedescendant]': '_activeDescendant()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
@@ -70,7 +72,9 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	private readonly _chips = inject(BrnComboboxChips, { optional: true });
 	private readonly _placement: BrnComboboxInputPlacement =
 		inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
-	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+	private readonly _element: BrnComboboxTextField = inject<ElementRef<BrnComboboxTextField>>(ElementRef).nativeElement;
+	protected readonly _plain = this._element.tagName === 'INPUT';
+	protected readonly _aria = computed(() => this._plain || this._popover.isOpen());
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),

@@ -68,6 +68,16 @@ export class BrnComboboxChip {
 	}
 }
 
+export const BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP =
+	'BrnComboboxChipRemove: it is not inside a brnComboboxChip. ' +
+	'It removes the value of the chip around it. ' +
+	'Fix: place the button[brnComboboxChipRemove] inside an element with brnComboboxChip.';
+
+function brnComboboxChipAround(chip: BrnComboboxChip | null): BrnComboboxChip {
+	if (chip === null) throw new Error(BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP);
+	return chip;
+}
+
 @Directive({
 	selector: 'button[brnComboboxChipRemove]',
 	exportAs: 'brnComboboxChipRemove',
@@ -85,7 +95,7 @@ export class BrnComboboxChipRemove {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnComboboxStore);
-	private readonly _chip = inject(BrnComboboxChip);
+	private readonly _chip = brnComboboxChipAround(inject(BrnComboboxChip, { optional: true }));
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 
 	protected onMouseDown(event: MouseEvent): void {

@@ -271,7 +271,7 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 	if (context.disabled) return brnComboboxUnchanged(state);
 	const key = brnComboboxKeyOf(press.key);
 	if (context.readOnly) return readOnlyKey(state, key, cause, context);
-	if (key === 'backspace') return brnComboboxBackspaced(state, cause) ?? brnComboboxUnchanged(state);
+	if (key === 'backspace') return brnComboboxBackspaced(state, event.chips, cause) ?? brnComboboxUnchanged(state);
 	const toward = brnComboboxTowardChips<Key, Value, Cause>(state, press, event.direction, event.chips);
 	if (toward !== null) return toward;
 	if (key === 'home' || key === 'end') {
