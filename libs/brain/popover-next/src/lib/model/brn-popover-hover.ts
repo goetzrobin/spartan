@@ -99,6 +99,13 @@ function comeBackWhileLeaving(state: OpenState, returnsTo: BrnLeavingReturn): Br
 				...pinCommands(state.modality, state.owner, null),
 			);
 		}
+		case 'pinned-by-press': {
+			return step(
+				{ ...state, mode: pinned('trigger-press') },
+				cancelClose,
+				...pinCommands(state.modality, state.owner, null),
+			);
+		}
 		case 'following': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
 		}

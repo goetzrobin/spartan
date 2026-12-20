@@ -176,7 +176,7 @@ describe('a trigger that loses its highlight', () => {
 	const unhighlighted = (trigger = T1): BrnPopoverEvent => ({
 		type: 'trigger-unhighlighted',
 		trigger,
-		closeDelay: brnMs(200),
+		timing: { kind: 'after-delay', closeDelay: brnMs(200) },
 		cause: 'moved-away',
 	});
 

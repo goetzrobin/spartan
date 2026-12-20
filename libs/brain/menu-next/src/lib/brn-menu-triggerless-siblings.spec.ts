@@ -74,37 +74,8 @@ describe('BrnMenu without a trigger, with sibling submenus', () => {
 			await until(fixture, () => {
 				expect(shown(find('first-item'))).toBe(false);
 			});
-			expect(host.firstChanges).toHaveLength(1);
-			expect(host.firstChanges[0]).toMatch(
-				method === 'hover' ? /^false:(trigger-hover|sibling-open)$/ : /^false:sibling-open$/,
-			);
-			expect(host.changes).toEqual([]);
-			fixture.destroy();
-		},
-	);
-
-	it.each(['click', 'hover'] as const)(
-		'closes the first submenu exactly as sibling-open on %s, whatever reaches it first [menu-515]',
-		async (method) => {
-			const fixture = TestBed.createComponent(SiblingSubmenusHost);
-			const host = fixture.componentInstance;
-			host.hover.set(method === 'hover');
-			await settle(fixture);
-			const act = (element: HTMLElement) => (method === 'hover' ? userEvent.hover(element) : userEvent.click(element));
-
-			get('first').focus();
-			await settle(fixture);
-			await act(get('first'));
-			await until(fixture, () => {
-				expect(shown(find('first-item'))).toBe(true);
-			});
-			host.firstChanges.length = 0;
-
-			await act(get('second'));
-			await until(fixture, () => {
-				expect(shown(find('first-item'))).toBe(false);
-			});
 			expect(host.firstChanges).toEqual(['false:sibling-open']);
+			expect(host.changes).toEqual([]);
 			fixture.destroy();
 		},
 	);

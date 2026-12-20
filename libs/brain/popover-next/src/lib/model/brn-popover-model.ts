@@ -63,7 +63,7 @@ export type BrnExitTracking = 'tracked' | 'untracked';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
-export type BrnLeavingReturn = 'following' | 'pinned-by-program';
+export type BrnLeavingReturn = 'following' | 'pinned-by-program' | 'pinned-by-press';
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -239,7 +239,7 @@ export type BrnPopoverEvent =
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming; release: BrnParentRelease }
-	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs; cause: BrnUnhighlightCause }
+	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; timing: BrnReleaseTiming; cause: BrnUnhighlightCause }
 	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }

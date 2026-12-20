@@ -16,6 +16,7 @@ import {
 	BrnPopoverIds,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
+	type BrnReleaseTiming,
 	type BrnTriggerPress,
 	brnDecisionOpens,
 	brnMsInput,
@@ -123,7 +124,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public highlightLost(cause: BrnUnhighlightCause): void {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
-		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay(), cause });
+		const closeDelay = this.closeDelay();
+		const timing: BrnReleaseTiming = closeDelay === 0 ? { kind: 'now' } : { kind: 'after-delay', closeDelay };
+		this._popover.send({ type: 'trigger-unhighlighted', trigger, timing, cause });
 	}
 
 	public pointerGone(): void {

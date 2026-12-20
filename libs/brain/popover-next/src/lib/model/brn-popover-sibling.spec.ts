@@ -19,7 +19,7 @@ const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close
 const hovered = (closeDelay: number, trigger = T1): BrnPopoverEvent => ({
 	type: 'trigger-unhighlighted',
 	trigger,
-	closeDelay: brnMs(closeDelay),
+	timing: closeDelay === 0 ? { kind: 'now' } : { kind: 'after-delay', closeDelay: brnMs(closeDelay) },
 	cause: 'pointer-on-sibling',
 });
 
@@ -66,4 +66,25 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 		const open = after(plain, press);
 		expect(send(open, hovered(200, T2))).toEqual({ state: open, commands: [], request: null });
 	});
+
+	it.each([
+		{ name: 'a press', opened: [press], since: 'trigger-press', returnsTo: 'pinned-by-press' },
+		{
+			name: 'code',
+			opened: [{ type: 'program-open', trigger: T1 } as const],
+			since: 'program',
+			returnsTo: 'pinned-by-program',
+		},
+	])(
+		'keeps a popup that $name pinned pinned when the pointer comes back before the delay ends',
+		({ opened, since, returnsTo }) => {
+			const left = send(after(plain, ...opened), hovered(200));
+			expect(left.state).toMatchObject({ mode: { phase: 'leaving', returnsTo, endReason: 'sibling-open' } });
+
+			const back = send(left.state, enter);
+			expect(back.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since } });
+			expect(back.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
+			expect(back.request).toBeNull();
+		},
+	);
 });

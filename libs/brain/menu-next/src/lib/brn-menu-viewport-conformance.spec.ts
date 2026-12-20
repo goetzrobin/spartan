@@ -257,7 +257,9 @@ describe('BrnMenuViewport conformance', () => {
 			await frame();
 
 			const before = current();
-			fixture.componentInstance.triggers.update(([first, second]) => [first, { ...second, payload: 'ready' }] as never);
+			fixture.componentInstance.triggers.update((triggers) =>
+				triggers.map((trigger) => (trigger.id === 'trigger2' ? { ...trigger, payload: 'ready' } : trigger)),
+			);
 			await until(fixture, () => current() !== before);
 			expect(current()?.textContent?.trim()).toBe('Content ready');
 			await until(fixture, () => (current()?.getAnimations().length ?? 0) >= 1);

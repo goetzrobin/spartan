@@ -62,7 +62,7 @@ export function releaseWhileOpen(
 	state: OpenState,
 	timing: BrnReleaseTiming,
 	context: BrnPopoverContext,
-	pinned: BrnPopoverChangeReason,
+	pinned: Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'>,
 ): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
@@ -76,7 +76,9 @@ export function releaseWhileOpen(
 	}
 }
 
-export function brnParentReleaseReason(release: BrnParentRelease): BrnPopoverChangeReason {
+export function brnParentReleaseReason(
+	release: BrnParentRelease,
+): Extract<BrnPopoverChangeReason, 'none' | 'sibling-open'> {
 	switch (release) {
 		case 'unasked': {
 			return 'sibling-open';

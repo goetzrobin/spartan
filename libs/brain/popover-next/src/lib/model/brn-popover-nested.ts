@@ -65,10 +65,10 @@ function unhighlightedWhileOpen(
 	if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
 	switch (event.cause) {
 		case 'pointer-on-sibling': {
-			return brnSiblingHoveredWhileOpen(state, event.closeDelay, context);
+			return brnSiblingHoveredWhileOpen(state, event.timing, context);
 		}
 		case 'moved-away': {
-			return releaseWhileOpen(state, { kind: 'after-delay', closeDelay: event.closeDelay }, context, 'none');
+			return releaseWhileOpen(state, event.timing, context, 'none');
 		}
 	}
 }

@@ -228,7 +228,12 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 		await wait(20);
 		await settle(fixture);
 		expect(expanded('inner-trigger')).toBe('true');
-		inner(fixture).send({ type: 'trigger-unhighlighted', trigger: INNER, closeDelay: brnMs(150), cause: 'moved-away' });
+		inner(fixture).send({
+			type: 'trigger-unhighlighted',
+			trigger: INNER,
+			timing: { kind: 'after-delay', closeDelay: brnMs(150) },
+			cause: 'moved-away',
+		});
 		await wait(30);
 		await settle(fixture);
 		expect(expanded('inner-trigger')).toBe('true');
@@ -256,7 +261,12 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 
 	it('closes a pinned child at once when its trigger loses the highlight', async () => {
 		const { fixture, child } = await bothOpen();
-		child.send({ type: 'trigger-unhighlighted', trigger: INNER, closeDelay: brnMs(150), cause: 'moved-away' });
+		child.send({
+			type: 'trigger-unhighlighted',
+			trigger: INNER,
+			timing: { kind: 'after-delay', closeDelay: brnMs(150) },
+			cause: 'moved-away',
+		});
 		await settle(fixture);
 		expect(expanded('inner-trigger')).toBe('false');
 		expect(expanded('outer-trigger')).toBe('true');
@@ -268,7 +278,7 @@ describe.each(brnChangeDetectionModes)('nested BrnPopovers (%s)', (_mode, provid
 		child.send({
 			type: 'trigger-unhighlighted',
 			trigger: toBrnTriggerId('other'),
-			closeDelay: brnMs(0),
+			timing: { kind: 'after-delay', closeDelay: brnMs(0) },
 			cause: 'moved-away',
 		});
 		await settle(fixture);
