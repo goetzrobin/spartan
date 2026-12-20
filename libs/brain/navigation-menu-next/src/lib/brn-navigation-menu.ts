@@ -221,7 +221,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	public linkPressed(cause: Event): void {
-		this.popover.send({ type: 'close-press' }, cause);
+		this.popover.send({ type: 'close-press', reason: 'close-press' }, cause);
 		this.parent?.linkPressed(cause);
 	}
 

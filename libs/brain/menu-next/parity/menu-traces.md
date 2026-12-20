@@ -375,7 +375,7 @@ A family (`describe.for`, `it.each`) is one line.
 120. `menu-120` **reports the committed active trigger for a close that carries no trigger** (browser; covered)
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
 121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
-     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has no such flag (`brnPointerMoved` runs on each pointer event). What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
+     Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has the same fact as model state: the pointer motion of a browsing menu (`BrnMenuPointerMotion`: unmoved, entry-deferred, moved), which starts unmoved each time the menu starts browsing, so it is reset by the next open rather than read after unmount. What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
      Missing: no menu test for this yet.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
@@ -1264,9 +1264,10 @@ A family (`describe.for`, `it.each`) is one line.
     popup: 'is "click" when the menu is opened with an arrow key'.
 14. `menu-443` **is "click" when a submenu is opened with an arrow key** (browser; covered)
     popup: 'is "click" when a submenu is opened with an arrow key'.
-15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; missing feature)
-    The menu content has `data-instant` now, but ArrowLeft closes a submenu with `close-press`, which the
-    engine's press-popup rule maps to no instant. Needs an engine reason for an arrow-key close.
+15. `menu-444` **is "dismiss" when a submenu is closed with an arrow key** (browser; covered)
+    brn-menu-instant-close.spec.ts: "is "dismiss" when a submenu is closed with an arrow key".
+    ArrowLeft closes a submenu with a close-press of reason `list-navigation`, which the press-popup rule
+    maps to `dismiss`, as Base UI's getPressPopupInstantType does.
 
 ## MenuPopupEnterTransition.test.tsx
 
@@ -1591,8 +1592,11 @@ A family (`describe.for`, `it.each`) is one line.
 
 5. `menu-546` **removes the hover mouseup listener when unmounted before mouseup** (browser; gap)
    Missing: no menu test for this yet.
-6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; covered)
+   brn-menu-trigger-shadow-release.spec.ts: "a hover-opened menu in a shadow root $name".
+   The trigger that opened the menu by hover sends press-released-outside for a document mouseup outside
+   it and outside the menu tree (composedPath), which closes with cancel-open as Base UI does
+   (MenuTrigger.tsx:120-150 and 152-164 at v1.10.0: armed by the hover open, no press origin).
 
 ### keyboard navigation
 
@@ -2090,7 +2094,8 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
    New for the menu in v1.10.0.
-10. `menu-820` **stays open on a click on an element added to the page while open** (browser; gap)
+10. `menu-820` **stays open on a click on an element added to the page while open** (browser; covered)
+    brn-menu-dismiss-conformance.spec.ts: "stays open on a click on an element added to the page while open".
     New for the menu in v1.10.0.
 11. `menu-821` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     brn-menu-dismiss-conformance.spec.ts: "$name on a press inside the $pressed of the two".

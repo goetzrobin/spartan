@@ -131,7 +131,7 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 
 	protected close(event: MouseEvent): void {
 		if (this.disabled()) return;
-		this._popover.send({ type: 'close-press' }, event);
+		this._popover.send({ type: 'close-press', reason: 'close-press' }, event);
 	}
 }
 

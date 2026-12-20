@@ -29,6 +29,7 @@ const context: BrnPopoverContext = {
 	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	ignoresAdded: false,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
 	popupPress: 'pins',

@@ -59,7 +59,8 @@ function pressPopupRequestInstant(
 		case 'focus-out': {
 			return 'focus';
 		}
-		case 'escape-key': {
+		case 'escape-key':
+		case 'list-navigation': {
 			return 'dismiss';
 		}
 		case 'trigger-press': {
@@ -100,7 +101,8 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 		case 'none':
 		case 'scroll':
 		case 'cancel-open':
-		case 'item-press': {
+		case 'item-press':
+		case 'list-navigation': {
 			return pressPopupRequestInstant(reason, press);
 		}
 	}

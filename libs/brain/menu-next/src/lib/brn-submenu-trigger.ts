@@ -30,6 +30,7 @@ import {
 	type BrnMenuItemKind,
 } from './brn-menu-item';
 import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { brnMenuHoverTiming } from './model/brn-menu-model';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
@@ -147,13 +148,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		const moved = this._parent.send({
+		this._parent.send({
 			type: 'pointer-entered',
 			point: { x: event.clientX, y: event.clientY },
 			item: this._item.ref,
-			delay: this.delay(),
+			hover: brnMenuHoverTiming(this.delay()),
 		});
-		if (!moved.blocked) this.pointerRested();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
