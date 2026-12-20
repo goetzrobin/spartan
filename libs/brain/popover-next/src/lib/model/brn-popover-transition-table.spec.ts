@@ -24938,3 +24938,104 @@ describe('what a refused request leaves behind', () => {
 		);
 	});
 });
+
+type ReleaseRow =
+	| 'open/pinned/trigger-press/pending'
+	| 'open/pinned/trigger-press/consumed'
+	| 'open/hovering/impatient/pending'
+	| 'open/hovering/impatient/consumed';
+type ReleaseColumn = Extract<Column, 'press-released-inside' | 'press-released-outside'>;
+
+function consumedRelease(start: Start): Start {
+	return { ...start, state: nextBrnPopoverState(start.state, { type: 'press-released-inside' }, start.context).state };
+}
+
+const releaseStarts: { readonly [Key in ReleaseRow]: Start } = {
+	'open/pinned/trigger-press/pending': starts['open/pinned/trigger-press/free/none/untracked'],
+	'open/pinned/trigger-press/consumed': consumedRelease(starts['open/pinned/trigger-press/free/none/untracked']),
+	'open/hovering/impatient/pending': starts['open/hovering/impatient'],
+	'open/hovering/impatient/consumed': consumedRelease(starts['open/hovering/impatient']),
+};
+
+function releaseOf(state: BrnPopoverState): string {
+	return state.kind === 'open' && state.owner.kind === 'trigger' ? state.owner.release : '-';
+}
+
+function releaseOutcome(start: Start, column: Column): readonly string[] {
+	const step = stepFrom(start, column);
+	return [`${rowOf(step.state)} release=${releaseOf(step.state)}`, ...step.commands.map(label)];
+}
+
+const releaseTable: { readonly [Key in ReleaseRow]: { readonly [Key in ReleaseColumn]: readonly string[] } } = {
+	'open/pinned/trigger-press/pending': {
+		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
+		'press-released-outside': [
+			'closing/dismissed release=-',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+	},
+	'open/pinned/trigger-press/consumed': {
+		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
+		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
+	},
+	'open/hovering/impatient/pending': {
+		'press-released-inside': ['open/hovering/impatient release=consumed'],
+		'press-released-outside': [
+			'closing/dismissed release=-',
+			'leave-tree',
+			'release-children',
+			'focus',
+			'cancel-timer',
+			'cancel-timer',
+			'owner-changed/closing',
+		],
+	},
+	'open/hovering/impatient/consumed': {
+		'press-released-inside': ['open/hovering/impatient release=consumed'],
+		'press-released-outside': ['open/hovering/impatient release=consumed'],
+	},
+};
+
+describe('the release of the gesture that opened the popover', () => {
+	it('has a pending and a consumed row for every BrnGestureRelease', async () => {
+		const releases = literals(
+			await commands.readFile('popover-next/src/lib/model/brn-popover-model.ts'),
+			'BrnGestureRelease',
+		);
+		expect(releases).toEqual(['consumed', 'pending']);
+		const named = [...new Set(Object.keys(releaseStarts).map((row) => row.split('/').at(-1)))].sort();
+		expect(named).toEqual(releases);
+	});
+
+	it.each(Object.keys(releaseStarts) as ReleaseRow[])('%s starts with the release of its name', (row) => {
+		expect(releaseOf(releaseStarts[row].state)).toBe(row.split('/').at(-1));
+	});
+
+	describe.each(Object.keys(releaseTable) as ReleaseRow[])('from %s', (row) => {
+		it.each(Object.keys(releaseTable[row]) as ReleaseColumn[])(
+			'%s gives the listed state, release and commands',
+			(column) => {
+				expect(releaseOutcome(releaseStarts[row], column)).toEqual(releaseTable[row][column]);
+			},
+		);
+	});
+
+	it.each([
+		['open/pinned/trigger-press/consumed', 'open/pinned/trigger-press/pending'],
+		['open/hovering/impatient/consumed', 'open/hovering/impatient/pending'],
+	] as const)('%s gives what %s gives in every column but press-released-outside', (consumed, pending) => {
+		const differing = (Object.keys(columns) as Column[]).filter(
+			(column) =>
+				canonical(outcomeOf(releaseStarts[consumed], column)) !== canonical(outcomeOf(releaseStarts[pending], column)),
+		);
+		expect(differing).toEqual(['press-released-outside']);
+	});
+});
+
+function outcomeOf(start: Start, column: Column): Outcome {
+	const step = stepFrom(start, column);
+	return [rowOf(step.state), ...step.commands.map(label)];
+}
