@@ -744,7 +744,7 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 3. `dlg-274` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the dialog in v1.10.0.
-4. `dlg-275` **moves the popup when the container changes** (browser; gap)
+4. `dlg-275` **moves the popup when the container changes** (browser; covered)
    New for the dialog in v1.10.0.
 5. `dlg-276` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the dialog in v1.10.0.
@@ -769,14 +769,14 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 4. `dlg-283` **renders the popup in the default container when a ref stays empty** (browser; covered)
    brn-dialog-portal-resolution.spec.ts: "renders the popup in the default container when a template reference stays empty". Ours has no portal element: the popup is the node the portal mounts, so its parent is checked.
    New for the dialog in v1.10.0.
-5. `dlg-284` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+5. `dlg-284` **mounts a popup $name inside the portal it is rendered in** (browser; covered)
    New for the dialog in v1.10.0.
 6. `dlg-285` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
    brn-dialog-portal-resolution.spec.ts: "mounts deeply nested popups inside the template references of their ancestors".
    New for the dialog in v1.10.0.
 7. `dlg-286` **mounts sibling popups in their ancestor refs without a commit for each** (browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits with React.Profiler. Angular has no commit to count)
    New for the dialog in v1.10.0.
-8. `dlg-287` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+8. `dlg-287` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### container resolution › during a view transition

@@ -637,7 +637,7 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
    New for the tooltip in v1.10.0.
 3. `tt-238` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the tooltip in v1.10.0.
-4. `tt-239` **moves the popup when the container changes** (browser; gap)
+4. `tt-239` **moves the popup when the container changes** (browser; covered)
    New for the tooltip in v1.10.0.
 5. `tt-240` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the tooltip in v1.10.0.
@@ -662,14 +662,14 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 4. `tt-247` **renders the popup in the default container when a ref stays empty** (browser; covered)
    brain (`brn-tooltip-portal-resolution.spec.ts`): "renders the popup in the default container when a template reference stays empty". The node the portal mounts is the positioner around the popup.
    New for the tooltip in v1.10.0.
-5. `tt-248` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+5. `tt-248` **mounts a popup $name inside the portal it is rendered in** (browser; covered)
    New for the tooltip in v1.10.0.
 6. `tt-249` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
    brain (`brn-tooltip-portal-resolution.spec.ts`): "mounts deeply nested popups inside the template references of their ancestors".
    New for the tooltip in v1.10.0.
 7. `tt-250` **mounts sibling popups in their ancestor refs without a commit for each** (browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits with React.Profiler. Angular has no commit to count)
    New for the tooltip in v1.10.0.
-8. `tt-251` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+8. `tt-251` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; covered)
    New for the tooltip in v1.10.0.
 
 ### container resolution › during a view transition
