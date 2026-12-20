@@ -3208,6 +3208,729 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "calendar-next": {
+    "brain": {
+      "BrnCalendarCell": {
+        "exportAs": "brnCalendarCell",
+        "inputs": [
+          {
+            "name": "brnCalendarCell",
+            "required": true,
+            "type": "D",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarCell]",
+      },
+      "BrnCalendarDay": {
+        "exportAs": "brnCalendarDay",
+        "inputs": [
+          {
+            "name": "brnCalendarDay",
+            "required": true,
+            "type": "D",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarDay]",
+      },
+      "BrnCalendarGrid": {
+        "exportAs": "brnCalendarGrid",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarGrid]",
+      },
+      "BrnCalendarInputs": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-calendar-inputs",
+      },
+      "BrnCalendarLabel": {
+        "exportAs": "brnCalendarLabel",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarLabel]",
+      },
+      "BrnCalendarMonthCell": {
+        "exportAs": "brnCalendarMonthCell",
+        "inputs": [
+          {
+            "name": "brnCalendarMonthCell",
+            "required": true,
+            "type": "BrnCalendarViewCell<D>",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarMonthCell]",
+      },
+      "BrnCalendarMonthSelect": {
+        "exportAs": "brnCalendarMonthSelect",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarMonthSelect]",
+      },
+      "BrnCalendarNextMonth": {
+        "exportAs": "brnCalendarNextMonth",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarNextMonth]",
+      },
+      "BrnCalendarPreviousMonth": {
+        "exportAs": "brnCalendarPreviousMonth",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarPreviousMonth]",
+      },
+      "BrnCalendarRoot": {
+        "exportAs": "brnCalendarRoot",
+        "inputs": [
+          {
+            "name": "mode",
+            "required": false,
+            "type": "BrnCalendarMode | undefined",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "dateDisabled",
+            "required": false,
+            "type": "BrnCalendarDateDisabled<D> | undefined",
+          },
+          {
+            "name": "startMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "endMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "dateHidden",
+            "required": false,
+            "type": "BrnCalendarDateHidden<D> | undefined",
+          },
+          {
+            "name": "modifiers",
+            "required": false,
+            "type": "BrnCalendarModifiers<D> | undefined",
+          },
+          {
+            "name": "showOutsideDays",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "today",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "defaultFocusedDate",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "timeZone",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "weekStartsOn",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "firstWeekContainsDate",
+            "required": false,
+            "type": "BrnCalendarFirstWeekContainsDate | undefined",
+          },
+          {
+            "name": "ISOWeek",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "pagedNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disableNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "fixedWeeks",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "preserveTime",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "homeEndScope",
+            "required": false,
+            "type": "BrnCalendarHomeEndScope | undefined",
+          },
+          {
+            "name": "tabStop",
+            "required": false,
+            "type": "BrnCalendarTabStop | undefined",
+          },
+          {
+            "name": "minSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "maxSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "excludeDisabled",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "focusedDateChange",
+            "type": "D",
+          },
+          {
+            "name": "monthChange",
+            "type": "D",
+          },
+          {
+            "name": "nextClick",
+            "type": "D",
+          },
+          {
+            "name": "prevClick",
+            "type": "D",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "[brnCalendarRoot]",
+      },
+      "BrnCalendarViewTrigger": {
+        "exportAs": "brnCalendarViewTrigger",
+        "inputs": [
+          {
+            "name": "brnCalendarViewTrigger",
+            "required": true,
+            "type": "BrnCalendarView",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarViewTrigger]",
+      },
+      "BrnCalendarWeekNumber": {
+        "exportAs": "brnCalendarWeekNumber",
+        "inputs": [
+          {
+            "name": "brnCalendarWeekNumber",
+            "required": true,
+            "type": "readonly D[]",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarWeekNumber]",
+      },
+      "BrnCalendarWeekNumberHeader": {
+        "exportAs": "brnCalendarWeekNumberHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "th[brnCalendarWeekNumberHeader]",
+      },
+      "BrnCalendarWeekday": {
+        "exportAs": "brnCalendarWeekday",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "th[brnCalendarWeekday]",
+      },
+      "BrnCalendarYearCell": {
+        "exportAs": "brnCalendarYearCell",
+        "inputs": [
+          {
+            "name": "brnCalendarYearCell",
+            "required": true,
+            "type": "BrnCalendarViewCell<D>",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnCalendarYearCell]",
+      },
+      "BrnCalendarYearSelect": {
+        "exportAs": "brnCalendarYearSelect",
+        "inputs": [
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "yearsBefore",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "yearsAfter",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarYearSelect]",
+      },
+    },
+    "helm": {
+      "HlmCalendar": {
+        "exportAs": "hlmCalendar",
+        "inputs": [
+          {
+            "name": "captionLayout",
+            "required": false,
+            "type": "HlmCalendarCaptionLayout | undefined",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "weekdayFormat",
+            "required": false,
+            "type": "HlmCalendarWeekdayFormat | undefined",
+          },
+          {
+            "name": "numerals",
+            "required": false,
+            "type": "HlmCalendarNumerals | undefined",
+          },
+          {
+            "name": "showWeekNumber",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "modifiersClassNames",
+            "required": false,
+            "type": "HlmCalendarModifiersClassNames | undefined",
+          },
+          {
+            "name": "labels",
+            "required": false,
+            "type": "HlmCalendarLabelsInput<D> | undefined",
+          },
+          {
+            "name": "formatters",
+            "required": false,
+            "type": "Partial<HlmCalendarFormatters<D>> | undefined",
+          },
+          {
+            "name": "navLayout",
+            "required": false,
+            "type": "HlmCalendarNavLayout | undefined",
+          },
+          {
+            "name": "reverseMonths",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "reverseYears",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "type": "BrnCalendarMode | undefined",
+          },
+          {
+            "name": "min",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "max",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "dateDisabled",
+            "required": false,
+            "type": "BrnCalendarDateDisabled<D> | undefined",
+          },
+          {
+            "name": "startMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "endMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "dateHidden",
+            "required": false,
+            "type": "BrnCalendarDateHidden<D> | undefined",
+          },
+          {
+            "name": "showOutsideDays",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "modifiers",
+            "required": false,
+            "type": "BrnCalendarModifiers<D> | undefined",
+          },
+          {
+            "name": "today",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "defaultFocusedDate",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "timeZone",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "weekStartsOn",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "firstWeekContainsDate",
+            "required": false,
+            "type": "BrnCalendarFirstWeekContainsDate | undefined",
+          },
+          {
+            "name": "ISOWeek",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "pagedNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disableNavigation",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "fixedWeeks",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "preserveTime",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "homeEndScope",
+            "required": false,
+            "type": "BrnCalendarHomeEndScope | undefined",
+          },
+          {
+            "name": "tabStop",
+            "required": false,
+            "type": "BrnCalendarTabStop | undefined",
+          },
+          {
+            "name": "minSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "maxSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "excludeDisabled",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "dir",
+            "required": false,
+            "type": "BrnTextDirection | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "focusedDateChange",
+            "type": "D",
+          },
+          {
+            "name": "monthChange",
+            "type": "D",
+          },
+          {
+            "name": "nextClick",
+            "type": "D",
+          },
+          {
+            "name": "prevClick",
+            "type": "D",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+        ],
+        "selector": "hlm-calendar",
+      },
+      "HlmCalendarCaptionSelects": {
+        "inputs": [
+          {
+            "name": "month",
+            "required": true,
+            "type": "D",
+          },
+          {
+            "name": "text",
+            "required": true,
+            "type": "HlmCalendarTexts<D>",
+          },
+          {
+            "name": "settings",
+            "required": true,
+            "type": "HlmCalendarTextSettings",
+          },
+          {
+            "name": "config",
+            "required": true,
+            "type": "BrnCalendarConfig",
+          },
+          {
+            "name": "reverseYears",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-calendar-caption-selects",
+      },
+      "HlmCalendarGrid": {
+        "inputs": [
+          {
+            "name": "text",
+            "required": true,
+            "type": "HlmCalendarTexts<D>",
+          },
+          {
+            "name": "showWeekNumber",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "modifiersClassNames",
+            "required": false,
+            "type": "HlmCalendarModifiersClassNames | undefined",
+          },
+          {
+            "name": "month",
+            "required": false,
+            "type": "D | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "table[hlm-calendar-grid]",
+      },
+    },
+  },
   "card": {
     "helm": {
       "HlmCard": {
@@ -3351,6 +4074,176 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlm-carousel-previous], button[hlmCarouselPrevious]",
+      },
+      "HlmCarouselSlideDisplay": {
+        "exportAs": "hlmCarouselSlideDisplay",
+        "inputs": [
+          {
+            "name": "slideClass",
+            "required": false,
+            "type": "ClassValue",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-carousel-slide-display",
+      },
+    },
+  },
+  "carousel-next": {
+    "helm": {
+      "HlmCarousel": {
+        "exportAs": "hlmCarousel",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+          {
+            "name": "opts",
+            "required": false,
+            "type": "HlmCarouselOptions | undefined",
+          },
+          {
+            "name": "plugins",
+            "required": false,
+            "type": "HlmCarouselPlugin[] | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "setApi",
+            "type": "HlmCarouselApi",
+          },
+        ],
+        "selector": "hlm-carousel",
+      },
+      "HlmCarouselContent": {
+        "exportAs": "hlmCarouselContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCarouselContent],hlm-carousel-content",
+      },
+      "HlmCarouselItem": {
+        "exportAs": "hlmCarouselItem",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCarouselItem],hlm-carousel-item",
+      },
+      "HlmCarouselNext": {
+        "exportAs": "hlmCarouselNext",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmCarouselNext],button[hlm-carousel-next]",
+      },
+      "HlmCarouselPrevious": {
+        "exportAs": "hlmCarouselPrevious",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "nativeButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "pending",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "BrnButtonType",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmCarouselPrevious],button[hlm-carousel-previous]",
       },
       "HlmCarouselSlideDisplay": {
         "exportAs": "hlmCarouselSlideDisplay",
@@ -5577,6 +6470,544 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmCommandSeparator": {
         "exportAs": "hlmCommandSeparator",
         "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandSeparator],hlm-command-separator",
+      },
+      "HlmCommandShortcut": {
+        "exportAs": "hlmCommandShortcut",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandShortcut],hlm-command-shortcut",
+      },
+    },
+  },
+  "command-next": {
+    "brain": {
+      "BrnCommand": {
+        "exportAs": "brnCommand",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "search",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnCommandFilter | false | undefined",
+          },
+          {
+            "name": "score",
+            "required": false,
+            "type": "BrnCommandScore | undefined",
+          },
+          {
+            "name": "normalizeQuery",
+            "required": false,
+            "type": "BrnFilterNormalizeQuery | undefined",
+          },
+          {
+            "name": "loop",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "vimBindings",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "searchChange",
+            "type": "string",
+          },
+          {
+            "name": "searchChangeDetails",
+            "type": "BrnCommandSearchChangeDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "string | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnCommandValueChangeDetails",
+          },
+        ],
+        "selector": "[brnCommand]",
+      },
+      "BrnCommandEmpty": {
+        "exportAs": "brnCommandEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandEmpty]",
+      },
+      "BrnCommandGroup": {
+        "exportAs": "brnCommandGroup",
+        "inputs": [
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandGroup]",
+      },
+      "BrnCommandGroupLabel": {
+        "exportAs": "brnCommandGroupLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandGroupLabel]",
+      },
+      "BrnCommandInput": {
+        "exportAs": "brnCommandInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnCommandInput]",
+      },
+      "BrnCommandItem": {
+        "exportAs": "brnCommandItem",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keywords",
+            "required": false,
+            "type": "readonly string[]",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selected",
+            "type": "void",
+          },
+          {
+            "name": "selectedDetails",
+            "type": "BrnCommandSelectDetails",
+          },
+        ],
+        "selector": "[brnCommandItem]",
+      },
+      "BrnCommandList": {
+        "exportAs": "brnCommandList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandList]",
+      },
+      "BrnCommandLoading": {
+        "exportAs": "brnCommandLoading",
+        "inputs": [
+          {
+            "name": "progress",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandLoading]",
+      },
+      "BrnCommandSeparator": {
+        "exportAs": "brnCommandSeparator",
+        "inputs": [
+          {
+            "name": "alwaysRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCommandSeparator]",
+      },
+    },
+    "helm": {
+      "HlmCommand": {
+        "exportAs": "hlmCommand",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "search",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnCommandFilter | false | undefined",
+          },
+          {
+            "name": "score",
+            "required": false,
+            "type": "BrnCommandScore | undefined",
+          },
+          {
+            "name": "normalizeQuery",
+            "required": false,
+            "type": "BrnFilterNormalizeQuery | undefined",
+          },
+          {
+            "name": "loop",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "vimBindings",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "searchChange",
+            "type": "string",
+          },
+          {
+            "name": "searchChangeDetails",
+            "type": "BrnCommandSearchChangeDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "string | null",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnCommandValueChangeDetails",
+          },
+        ],
+        "selector": "[hlmCommand],hlm-command",
+      },
+      "HlmCommandDialog": {
+        "exportAs": "hlmCommandDialog",
+        "inputs": [
+          {
+            "name": "title",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "description",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "showCloseButton",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "BrnDialogRole | undefined",
+          },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnDialogTriggerRemoved | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus' | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "hlm-command-dialog",
+      },
+      "HlmCommandEmpty": {
+        "exportAs": "hlmCommandEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandEmpty],hlm-command-empty",
+      },
+      "HlmCommandGroup": {
+        "exportAs": "hlmCommandGroup",
+        "inputs": [
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandGroup],hlm-command-group",
+      },
+      "HlmCommandGroupLabel": {
+        "exportAs": "hlmCommandGroupLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandGroupLabel],hlm-command-group-label",
+      },
+      "HlmCommandInput": {
+        "exportAs": "hlmCommandInput",
+        "inputs": [
+          {
+            "name": "inputId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-command-input",
+      },
+      "HlmCommandItem": {
+        "exportAs": "hlmCommandItem",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keywords",
+            "required": false,
+            "type": "readonly string[]",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "forceMount",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "selected",
+            "type": "void",
+          },
+          {
+            "name": "selectedDetails",
+            "type": "BrnCommandSelectDetails",
+          },
+        ],
+        "selector": "[hlmCommandItem],hlm-command-item",
+      },
+      "HlmCommandList": {
+        "exportAs": "hlmCommandList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandList],hlm-command-list",
+      },
+      "HlmCommandLoading": {
+        "exportAs": "hlmCommandLoading",
+        "inputs": [
+          {
+            "name": "progress",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmCommandLoading],hlm-command-loading",
+      },
+      "HlmCommandSeparator": {
+        "exportAs": "hlmCommandSeparator",
+        "inputs": [
+          {
+            "name": "alwaysRender",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmCommandSeparator],hlm-command-separator",

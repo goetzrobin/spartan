@@ -167,7 +167,10 @@ function live<Key>(
 		}
 		case 'value-changed': {
 			const changed = brnFilterListAfter(state, event);
-			const cause = brnFilterQuery(changed) === brnFilterQuery(state) ? 'list' : 'query';
+			const cause =
+				brnFilterQuery(changed, context.normalizeQuery) === brnFilterQuery(state, context.normalizeQuery)
+					? 'list'
+					: 'query';
 			return brnFilterSettled(state, changed, context, cause, []);
 		}
 		case 'change-accepted': {

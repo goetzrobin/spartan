@@ -457,6 +457,69 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--default",
+			"route": "/test/calendar-next/default",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "calendar-next--disabled-dates",
+			"route": "/test/calendar-next/disabled-dates",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "DisabledDates",
+			"args": []
+		},
+		{
+			"id": "calendar-next--modifiers",
+			"route": "/test/calendar-next/modifiers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Modifiers",
+			"args": []
+		},
+		{
+			"id": "calendar-next--month-and-year-selection",
+			"route": "/test/calendar-next/month-and-year-selection",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "MonthAndYearSelection",
+			"args": []
+		},
+		{
+			"id": "calendar-next--multiple",
+			"route": "/test/calendar-next/multiple",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "calendar-next--nav-layout",
+			"route": "/test/calendar-next/nav-layout",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "NavLayout",
+			"args": []
+		},
+		{
+			"id": "calendar-next--range",
+			"route": "/test/calendar-next/range",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Range",
+			"args": []
+		},
+		{
+			"id": "calendar-next--right-to-left",
+			"route": "/test/calendar-next/right-to-left",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "calendar-next--week-numbers",
+			"route": "/test/calendar-next/week-numbers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "WeekNumbers",
+			"args": []
+		},
+		{
 			"id": "card--default",
 			"route": "/test/card/default",
 			"source": "apps/ui-stories/stories/card.stories.ts",
@@ -503,6 +566,34 @@
 			"route": "/test/carousel/spacing",
 			"source": "apps/ui-stories/stories/carousel.stories.ts",
 			"story": "Spacing",
+			"args": []
+		},
+		{
+			"id": "carousel-next--default",
+			"route": "/test/carousel-next/default",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "carousel-next--loop",
+			"route": "/test/carousel-next/loop",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Loop",
+			"args": []
+		},
+		{
+			"id": "carousel-next--orientation",
+			"route": "/test/carousel-next/orientation",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Orientation",
+			"args": []
+		},
+		{
+			"id": "carousel-next--rtl",
+			"route": "/test/carousel-next/rtl",
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"story": "Rtl",
 			"args": []
 		},
 		{
@@ -812,6 +903,20 @@
 			"source": "apps/ui-stories/stories/command.stories.ts",
 			"story": "ReactiveForm",
 			"args": []
+		},
+		{
+			"id": "command-next--bound-search",
+			"route": "/test/command-next/bound-search",
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"story": "BoundSearch",
+			"args": ["search"]
+		},
+		{
+			"id": "command-next--default",
+			"route": "/test/command-next/default",
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"story": "Default",
+			"args": ["search"]
 		},
 		{
 			"id": "composite-next--default",

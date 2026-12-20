@@ -260,6 +260,10 @@
 		@apply p-2 [--cell-size:--spacing(7)];
 	}
 
+	.spartan-calendar-dropdown-root {
+		@apply has-focus:border-ring border-input has-focus:ring-ring/50 rounded-none border has-focus:ring-1;
+	}
+
 	.spartan-calendar-caption-label {
 		@apply h-6 rounded-none ps-1.5 pe-1;
 	}
@@ -371,6 +375,10 @@
 	/* MARK: Command */
 	.spartan-command {
 		@apply bg-popover text-popover-foreground rounded-none;
+	}
+
+	.spartan-command-dialog {
+		@apply rounded-none;
 	}
 
 	.spartan-command-input-wrapper {

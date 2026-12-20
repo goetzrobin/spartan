@@ -7,11 +7,13 @@ import {
 	type BrnFilterEntry,
 	type BrnFilterEvent,
 	type BrnFilterGroup,
+	type BrnFilterGroupKey,
 	type BrnFilterKeyResult,
 	type BrnFilterMatching,
 	type BrnFilterModality,
 	type BrnFilterPointerExit,
 	type BrnFilterState,
+	type BrnFilterValueChangeReason,
 } from './model/brn-filter-model';
 import { nextBrnFilterState } from './model/brn-filter-steps';
 
@@ -34,6 +36,50 @@ export class BrnFilterProgram<Key> {
 			},
 		});
 		this.state = this._program.state;
+	}
+
+	public itemRegistered(entry: BrnFilterEntry<Key>): void {
+		this._program.send({ type: 'item-registered', entry });
+	}
+
+	public itemChanged(entry: BrnFilterEntry<Key>): void {
+		this._program.send({ type: 'item-changed', entry });
+	}
+
+	public itemRemoved(key: Key): void {
+		this._program.send({ type: 'item-removed', key });
+	}
+
+	public itemsOrdered(keys: readonly Key[]): void {
+		this._program.send({ type: 'items-ordered', keys });
+	}
+
+	public groupRegistered(group: BrnFilterGroup): void {
+		this._program.send({ type: 'group-registered', group });
+	}
+
+	public groupRemoved(key: BrnFilterGroupKey): void {
+		this._program.send({ type: 'group-removed', key });
+	}
+
+	public matchingChanged(matching: BrnFilterMatching): void {
+		this._program.send({ type: 'matching-input-changed', matching });
+	}
+
+	public inputEdited(value: string, composing: boolean): void {
+		this._program.send({ type: 'input-edited', value, composing });
+	}
+
+	public compositionEnded(value: string): void {
+		this._program.send({ type: 'composition-ended', value });
+	}
+
+	public valueChanged(value: string): void {
+		this._program.send({ type: 'value-changed', value });
+	}
+
+	public accepted(value: string, reason: BrnFilterValueChangeReason): void {
+		this._program.send({ type: 'change-accepted', value, reason });
 	}
 
 	public listed(entries: readonly BrnFilterEntry<Key>[], groups: readonly BrnFilterGroup[]): void {
