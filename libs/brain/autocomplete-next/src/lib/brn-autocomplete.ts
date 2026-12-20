@@ -128,7 +128,6 @@ export class BrnAutocomplete implements OnChanges {
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
 	public readonly locale = input<Intl.LocalesArgument | undefined>(undefined);
-	public readonly readOnly = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
 
@@ -140,9 +139,8 @@ export class BrnAutocomplete implements OnChanges {
 	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
 		const store = this._injector.get(BrnAutocompleteStore);
 		if (changes.itemToStringValue?.firstChange === false) store.labelsChanged();
-		const matching = changes.filter ?? changes.limit ?? changes.mode ?? changes.locale;
+		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
-		if (changes.mode?.firstChange === false) store.completionDisabled();
-		if (changes.readOnly?.firstChange === false && this.readOnly()) store.completionDisabled();
+		if (changes.mode?.firstChange === false) store.modeChanged();
 	}
 }

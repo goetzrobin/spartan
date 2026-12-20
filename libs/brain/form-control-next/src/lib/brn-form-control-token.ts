@@ -92,6 +92,7 @@ export interface BrnFormControlGovernor<Value> {
 	propose(value: Value, reason: BrnFormControlChangeReason, cause: Event, settle: BrnFormControlSettle): void;
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
+	readonlyChanged?(readonly: boolean): void;
 }
 
 export interface BrnFormControlMemberInput {

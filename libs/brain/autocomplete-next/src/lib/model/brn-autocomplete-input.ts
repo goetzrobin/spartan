@@ -17,6 +17,7 @@ import {
 	BRN_AUTOCOMPLETE_PASSED,
 	BRN_AUTOCOMPLETE_STOPPED,
 	type BrnAutocompleteClosed,
+	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteLive,
@@ -105,15 +106,18 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const typed = state.typing === 'typed';
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
-	const changed: Live<Key, Value> = { ...state, value, completion: '', typing };
-	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed);
-	const scroll = typed && state.kind === 'open' ? [{ type: 'reset-scroll' as const }] : [];
+	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
+		state.submit === 'awaiting-value' ? [{ type: 'request-submit', value }] : [];
+	const changed: Live<Key, Value> = { ...state, value, completion: '', typing, submit: 'idle' };
+	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
+	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
+		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];
 	return brnAutocompleteSettled<Key, Value, Cause>(
 		state,
 		changed,
 		context,
 		{ cause: typed ? 'typed' : 'list', opening: 'none', clearedBy: 'none' },
-		scroll,
+		[...scroll, ...submit],
 	);
 }
 

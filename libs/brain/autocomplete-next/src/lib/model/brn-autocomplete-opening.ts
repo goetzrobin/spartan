@@ -11,10 +11,11 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
-		case 'matching-changed': {
+		case 'matching-changed':
+		case 'mode-changed': {
 			return state;
 		}
-		case 'completion-disabled':
+		case 'read-only-changed':
 		case 'value-changed':
 		case 'value-refused':
 		case 'input-edited':

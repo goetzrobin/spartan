@@ -44,6 +44,7 @@ export interface BrnAutocompleteContext<Key, Value> {
 	) => readonly BrnAutocompleteEntry<Key, Value>[];
 }
 
+export type BrnAutocompleteSubmit = 'idle' | 'awaiting-value';
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
 
 export interface BrnAutocompleteBase<Key, Value> {
@@ -51,6 +52,7 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly value: string;
 	readonly completion: string;
 	readonly typing: BrnAutocompleteTyping;
+	readonly submit: BrnAutocompleteSubmit;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 }
 
@@ -87,7 +89,8 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'matching-changed' }
-	| { readonly type: 'completion-disabled' }
+	| { readonly type: 'mode-changed' }
+	| { readonly type: 'read-only-changed' }
 	| { readonly type: 'value-changed'; readonly value: string }
 	| { readonly type: 'value-refused' }
 	| {
@@ -132,7 +135,7 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'reset-scroll' }
-	| { readonly type: 'request-submit' };
+	| { readonly type: 'request-submit'; readonly value: string };
 
 export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none' };
 

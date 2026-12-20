@@ -78,6 +78,10 @@ export function brnRunFormControlCommand<Value>(
 			target.governor()?.disabledChanged(command.disabled);
 			return;
 		}
+		case 'relay-readonly': {
+			target.governor()?.readonlyChanged?.(command.readonly);
+			return;
+		}
 		case 'await-field-render': {
 			target.afterRender(() => {
 				target.send({ type: 'field-render-passed' });

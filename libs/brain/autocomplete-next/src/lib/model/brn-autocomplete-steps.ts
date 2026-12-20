@@ -10,6 +10,7 @@ import {
 } from './brn-autocomplete-input';
 import {
 	BRN_AUTOCOMPLETE_LIST_SETTLE,
+	brnAutocompleteCompletes,
 	brnAutocompleteHighlightOf,
 	brnAutocompleteListed,
 	brnAutocompleteRenderedOf,
@@ -47,6 +48,7 @@ export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutoc
 		value,
 		completion: '',
 		typing: 'idle',
+		submit: 'idle',
 		inputPlacement: 'beside-trigger',
 		opening: 'none',
 	};
@@ -89,11 +91,7 @@ function left<Key, Value, Cause>(
 	event: Of<Key, Value, Cause, 'items-left'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const hoverOwns =
-		state.modality === 'pointer' &&
-		state.highlight.kind === 'item' &&
-		context.highlightItemOnHover &&
-		!context.keepHighlight;
+	const hoverOwns = state.highlight.kind === 'item' && state.highlight.reason === 'pointer' && !context.keepHighlight;
 	if (!pointerLeftList(event.pointerType, event.to) || !hoverOwns) return brnAutocompleteStepped(state);
 	return brnAutocompleteStepped(
 		{ ...state, highlight: BRN_LIST_NO_HIGHLIGHT },
@@ -131,14 +129,15 @@ function itemPressed<Key, Value, Cause>(
 		return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
 	}
 	return whenOpen(state, (open) => {
-		const fill: readonly BrnAutocompleteCommand<Key, Cause>[] =
-			open.value === entry.label && open.completion === ''
-				? []
-				: [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause: event.cause }];
-		const submit: readonly BrnAutocompleteCommand<Key, Cause>[] = context.submitOnItemClick
-			? [{ type: 'request-submit' }]
-			: [];
-		return brnAutocompleteRequesting(brnAutocompleteStepped<Key, Value, Cause>(open, [...fill, ...submit]), {
+		const shown = open.value === entry.label && open.completion === '';
+		const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = shown
+			? []
+			: [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause: event.cause }];
+		const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
+			context.submitOnItemClick && shown ? [{ type: 'request-submit', value: entry.label }] : [];
+		const awaiting: Open<Key, Value> =
+			context.submitOnItemClick && !shown ? { ...open, submit: 'awaiting-value' } : open;
+		return brnAutocompleteRequesting(brnAutocompleteStepped<Key, Value, Cause>(awaiting, [...fill, ...submit]), {
 			kind: 'close',
 			reason: 'item-press',
 		});
@@ -174,14 +173,22 @@ function live<Key, Value, Cause>(
 		case 'matching-changed': {
 			return brnAutocompleteListed(state, event, context);
 		}
-		case 'completion-disabled': {
-			return brnAutocompleteStepped({ ...state, completion: '' });
+		case 'mode-changed': {
+			const kept = brnAutocompleteCompletes(context) ? state : { ...state, completion: '' };
+			return brnAutocompleteListed(kept, { type: 'matching-changed' }, context);
+		}
+		case 'read-only-changed': {
+			return brnAutocompleteStepped(brnAutocompleteCompletes(context) ? state : { ...state, completion: '' });
 		}
 		case 'value-changed': {
 			return brnAutocompleteValueChanged(state, event.value, context);
 		}
 		case 'value-refused': {
-			return brnAutocompleteStepped(state.typing === 'typed' ? { ...state, typing: 'idle' } : state);
+			return brnAutocompleteStepped({
+				...state,
+				typing: state.typing === 'typed' ? 'idle' : state.typing,
+				submit: 'idle',
+			});
 		}
 		case 'input-edited': {
 			if (event.composing) return brnAutocompleteComposing<Key, Value, Cause>(state, event.value, context);

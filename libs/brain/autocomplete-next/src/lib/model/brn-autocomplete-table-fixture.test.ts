@@ -131,6 +131,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
 	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
 	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
+	if (state.submit === 'awaiting-value') parts.push('submits');
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
@@ -173,7 +174,7 @@ export function describeCommand(command: Command): string {
 			return 'reset scroll';
 		}
 		case 'request-submit': {
-			return 'submit';
+			return `submit "${command.value}"`;
 		}
 	}
 }
