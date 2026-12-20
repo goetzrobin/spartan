@@ -173,6 +173,9 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 	if (state.pending.kind !== 'none' && brnComboboxSameValue(proposedOf(state.pending), value, context)) {
 		return committed(state, value, state.pending.proposal, context);
 	}
+	if (state.pending.kind === 'none' && brnComboboxSameValue(state.value, value, context)) {
+		return brnComboboxUnchanged(state);
+	}
 	const pending = answeredBy(state.pending, value);
 	const changed: Live<Key, Value> =
 		state.kind === 'open'

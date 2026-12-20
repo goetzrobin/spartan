@@ -12,6 +12,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'matching-changed': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
 		'labels-changed': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
 		'value-changed': 'same | - | -',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode': 'open "" value=[Cherry] [a b c d] user-query pointer | - | report none@-1 none',
 		'value-changed/answer-to-clear': 'same | - | -',
@@ -35,9 +36,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-edited/autofill':
 			'open "ch" value=[Banana Cherry] [c] user-query pointer | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
-			'open "" value=[Banana Cherry] [a b c d] user-query pointer | - | input "" input-change, report none@-1 none',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | input "" input-change',
 		'input-edited/empty-no-click-open':
-			'open "" value=[Banana Cherry] [a b c d] user-query pointer | - | input "" input-change, report none@-1 none, close input-clear',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | input "" input-change, close input-clear',
 		'input-edited/composing': 'open "" value=[Banana Cherry] [a b c d] user-query pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
@@ -57,6 +58,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | consumed | -',
+		'key-pressed/read-only-arrow':
+			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] hidden-in-popup in-popup pointer | - | rename triggers',
@@ -81,6 +84,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | consumed | click b',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
@@ -117,6 +121,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'matching-changed': 'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | -',
 		'labels-changed': 'open "a" value=[Banana Cherry] [a d] pending=item-press(close) user-query pointer | - | -',
 		'value-changed': 'same | - | -',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'same | - | -',
 		'value-changed/other-mode':
 			'open "a" value=[Cherry] [a b d] pending=item-press(close)/answered user-query pointer | - | -',
@@ -143,9 +148,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-edited/autofill':
 			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=[Banana Cherry] [a b c d] pending=item-press(close) user-query pointer | - | input "" input-change',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer | - | input "" input-change, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
-			'open "" value=[Banana Cherry] [a b c d] pending=item-press(close) user-query pointer | - | input "" input-change, close input-clear',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer | - | input "" input-change, report b@1 none, scroll b, close input-clear',
 		'input-edited/composing':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
@@ -165,6 +170,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/read-only-arrow':
+			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/toward-chips': 'same | handled | focus chip 1',
 		'input-registered':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) hidden-in-popup in-popup pointer | - | input "" none, rename triggers, report b@1 none, scroll b',
@@ -190,6 +197,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',

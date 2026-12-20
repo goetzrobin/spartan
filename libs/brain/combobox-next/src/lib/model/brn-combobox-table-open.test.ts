@@ -11,6 +11,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [b*@0/none] pointer | - | input "Blueberry" none',
 		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none, report none@-1 none',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'open "Banana" value=Cherry [b] pointer | - | report none@-1 none',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'open "" value=null [a b c d] pointer | - | input "" none, report none@-1 none',
@@ -30,9 +31,9 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-edited': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change, report none@-1 none',
 		'input-edited/autofill': 'open "ch" value=Banana [c] pointer | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
-			'open "" value=Banana [a b c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, report none@-1 none',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [a b c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, report none@-1 none, close input-clear',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear, close input-clear',
 		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
@@ -51,6 +52,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | consumed | -',
+		'key-pressed/read-only-arrow':
+			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none, rename triggers',
@@ -75,6 +78,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | consumed | click b',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced pointer | - | keep mounted true, propose Cherry none',
@@ -109,6 +113,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'matching-changed': 'open "an" value=Banana [b] user-query pointer | - | -',
 		'labels-changed': 'open "an" value=Banana [] user-query pointer | - | -',
 		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'open "an" value=Cherry [b] user-query pointer | - | -',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'open "" value=null [a b c d] pointer | - | input "" none',
@@ -127,9 +132,9 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-edited': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
 		'input-edited/autofill': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=Banana [a b c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [a b c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear, close input-clear',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear, report b@1 none, scroll b, close input-clear',
 		'input-edited/composing': 'open "an" value=Banana [b] user-query pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
@@ -147,6 +152,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/read-only-arrow':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" none, rename triggers, report b@1 none, scroll b',
@@ -169,6 +176,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
+		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'open "an" value=Banana [b] pending=none user-query forced pointer | - | keep mounted true, propose Cherry none',

@@ -23,6 +23,7 @@ const EXTRA_ROWS = [
 	'open/awaiting-items',
 	'closed/proposing',
 	'closed/arrow-opening',
+	'closed/in-popup',
 	'closed/multiple',
 	'open/multiple',
 	'open/multiple-picking',

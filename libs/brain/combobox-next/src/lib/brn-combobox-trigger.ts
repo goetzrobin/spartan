@@ -27,8 +27,10 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
+		'[attr.aria-controls]': '_store.inputInsidePopup() && _popover.isOpen() ? _popover.contentId() : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
+		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
@@ -50,9 +52,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'toggles',
 	});
 
-	protected readonly _disabled = computed(
-		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
-	);
+	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);

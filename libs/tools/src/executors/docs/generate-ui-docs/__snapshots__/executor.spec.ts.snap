@@ -6910,7 +6910,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnComboboxItemIndicator": {
         "exportAs": "brnComboboxItemIndicator",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnComboboxItemIndicator]",
