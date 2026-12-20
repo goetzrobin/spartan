@@ -164,3 +164,10 @@ export {
 } from './lib/model/brn-popover-swipe-guard';
 export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';
 export { BrnOverlayTree } from './lib/overlay-tree/brn-overlay-tree';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './lib/positioning/brn-float';
+export {
+	brnFollowFloat,
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+} from './lib/positioning/brn-float-follow';

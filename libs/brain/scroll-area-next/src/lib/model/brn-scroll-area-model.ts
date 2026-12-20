@@ -1,6 +1,6 @@
 import type { BrnMs, BrnOrientation, BrnPointerType, BrnPx } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core/pure';
-import type { BrnScrollAreaMeasurement, BrnScrollAreaPointer } from './brn-scroll-area-probe';
+import type { BrnScrollAreaMeasurement, BrnScrollAreaPointer, BrnScrollAreaReading } from './brn-scroll-area-probe';
 
 export interface BrnScrollAreaPair<Value> {
 	readonly horizontal: Value;
@@ -166,8 +166,8 @@ export type BrnScrollAreaEvent<Part, Source> =
 			readonly scrollbar: Part;
 	  }
 	| { readonly type: 'thumb-detached'; readonly part: Part }
-	| { readonly type: 'measured'; readonly measurement: BrnScrollAreaMeasurement }
-	| { readonly type: 'scrolled'; readonly measurement: BrnScrollAreaMeasurement }
+	| { readonly type: 'measured'; readonly reading: BrnScrollAreaReading }
+	| { readonly type: 'scrolled'; readonly reading: BrnScrollAreaReading }
 	| { readonly type: 'gesture-scrolled'; readonly position: BrnScrollAreaPosition }
 	| { readonly type: 'viewport-mounted'; readonly viewport: Part }
 	| { readonly type: 'hover-probed'; readonly viewport: Part; readonly hovering: boolean }

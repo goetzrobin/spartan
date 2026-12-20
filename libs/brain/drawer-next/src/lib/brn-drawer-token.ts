@@ -9,7 +9,7 @@ import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
 import type { BrnDrawerSwipeAreaEvent, BrnDrawerSwipeAreaState } from './model/brn-drawer-swipe-area';
 import type { BrnDrawerSwipeDriver } from './model/brn-drawer-swipe-driver';
-import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch';
+import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch-model';
 
 export type BrnDrawerSnapPointChangeReason = BrnPopoverChangeDetails['reason'];
 

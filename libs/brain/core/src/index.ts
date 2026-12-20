@@ -24,6 +24,7 @@ export * from './helpers/resolve-value-label';
 export * from './helpers/skip-delay';
 export * from './helpers/table-classes-settable';
 export * from './helpers/text-direction';
+export * from './helpers/visually-hidden';
 export * from './helpers/wait-for-element-animations';
 export * from './helpers/zone-free';
 export * from './time/brn-finite-animations';

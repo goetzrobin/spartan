@@ -87,6 +87,13 @@ export class BrnDrawerBackdrop {
 	public readonly forceRender = input<boolean, unknown>(false, { transform: booleanAttribute });
 	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
 	protected readonly _rendered = computed(() => this.forceRender() || !this._drawer.nested);
+
+	constructor() {
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		inject(DestroyRef).onDestroy(() => {
+			element.removeAttribute('data-swiping');
+		});
+	}
 }
 
 @Directive({

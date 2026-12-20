@@ -20,10 +20,9 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Ten traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, `sa-114` is new in
-v1.10.0 and has no test yet, and `ng-sa-1` and `ng-sa-2` are intended changes recorded in
-`scroll-area-1x.json`.
+layout effect that never runs on the server. Nine traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
+`ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
 
 ## Differences
 
@@ -260,8 +259,8 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ### viewport hidden at mount
 
-1. `sa-114` **reads no viewport layout inside a content-visibility: hidden parent and measures once it is revealed** (browser; gap)
-   Open, new in v1.10.0 (Base UI #6485). Upstream (`viewport/ScrollAreaViewport.test.tsx:516-553`) mounts the scroll area inside a `content-visibility: hidden` parent, asserts no `scrollHeight` / `clientHeight` read of the viewport and no scrollbar, then reveals the parent and asserts the overflow attribute and a visible scrollbar. No test of the rewrite covers it yet.
+1. `sa-114` **reads no viewport layout inside a content-visibility: hidden parent and measures once it is revealed** (browser)
+   New in v1.10.0 (Base UI #6485). While the viewport's `checkVisibility()` is false the root reads no layout and sends an `unrendered` reading, which the model ignores; the viewport's resize observer measures once the parent is revealed. Base UI skips only before the first measurement (`computeThumbPosition`); after it, a hidden viewport here keeps its last geometry where Base UI reads zero sizes and returns early, so neither changes the layout. The hidden scrollbar keeps its `hidden` attribute where upstream asserts no element (difference 1).
 
 ### overscroll feedback
 
