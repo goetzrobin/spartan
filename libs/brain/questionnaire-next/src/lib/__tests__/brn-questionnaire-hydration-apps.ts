@@ -152,18 +152,20 @@ export class BrnQuestionnaireWarningApp {
 	]);
 }
 
-@Component({
-	selector: 'brn-questionnaire-omitted-app',
-	imports: [BrnQuestionnaireImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
+const OMITTED_TEMPLATE = `
 		<form brnQuestionnaire [items]="items" shortcuts="letters">
 			<fieldset brnQuestionnaireItem name="answer">
 				${choice('fixed')}
 				<input brnQuestionnaireInput aria-label="Another answer" />
 			</fieldset>
 		</form>
-	`,
+	`;
+
+@Component({
+	selector: 'brn-questionnaire-omitted-app',
+	imports: [BrnQuestionnaireImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: OMITTED_TEMPLATE,
 })
 export class BrnQuestionnaireOmittedApp {
 	public readonly items: readonly BrnQuestionnaireItemDefinition[] = [{ name: 'answer' }];
