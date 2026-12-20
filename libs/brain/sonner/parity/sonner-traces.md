@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/toast`, commit 37df60d (v1.10.0). Ids `toast-<n>`. Each `describeConformance` call is one line.
+- Base UI `packages/react/src/toast`, commit c89b313. Ids `toast-<n>`. Each `describeConformance` call is one line.
 - ng-primitives `packages/ng-primitives/toast`, commit 9c4c57d. Ids `ngtoast-<n>`.
 - Our own Angular-specific traces: ids `ng-toast-<n>`, in the last part.
 - shadcn third-party lib sonner 2.0.8, commit 8e4662b (github.com/emilkowalski/sonner). Ids `sonner-<n>`: its 49 Playwright tests in `test/tests/basic.spec.ts`, run against the page in `test/src/app`. It is the scored reference of the Sonner row.
@@ -622,21 +622,6 @@ A family (`it.each`) is one line. On a third-party trace, **covered** names the 
    As `toast-234`.
 7. `toast-237` **moves focus to the next toast when the closed toast adds one in onClose** (browser; missing feature)
    As `toast-234`.
-
-### closing with the pointer
-
-1. `toast-238` **returns focus to the previously focused element** (browser; gap)
-   New upstream since c89b313.
-2. `toast-239` **returns focus to the previously focused element after every close** (browser; gap)
-   New upstream since c89b313.
-3. `toast-240` **returns focus to the element focused before the toast was first pressed** (browser; gap)
-   New upstream since c89b313.
-4. `toast-241` **keeps focus in a pressed toast while another toast closes** (browser; gap)
-   New upstream since c89b313.
-5. `toast-242` **returns focus to the previously focused element when all toasts close** (browser; gap)
-   New upstream since c89b313.
-6. `toast-243` **returns focus to the F6 origin when a toast reached with F6 is closed with the pointer** (browser; gap)
-   New upstream since c89b313.
 
 # ng-primitives toast tests
 
