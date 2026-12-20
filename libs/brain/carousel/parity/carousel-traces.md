@@ -2,7 +2,7 @@
 
 Neither upstream library has a carousel:
 
-- Base UI, commit c89b313, has no carousel.
+- Base UI, commit 37df60d (v1.10.0), has no carousel.
 - ng-primitives, commit 9c4c57d, has no carousel.
 - Not inventoried: `embla-carousel`, which shadcn builds on. It is not checked out here.
 - shadcn's carousel (shadcn-ui/ui, commit b37b8de, `apps/v4/registry/bases/radix/ui/carousel.tsx`, the
