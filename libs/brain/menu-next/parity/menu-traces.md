@@ -1358,8 +1358,8 @@ A family (`describe.for`, `it.each`) is one line.
 11. `menu-471` **uses the visual viewport for a context menu submenu** (browser; gap)
     Missing: no menu test for this yet.
 
-12. `menu-472` **closes an open submenu with a sibling reason when its controlled parent closes** (browser; gap)
-    Missing: no menu test for this yet.
+12. `menu-472` **closes an open submenu with a sibling reason when its controlled parent closes** (browser; covered)
+    brn-menu-parent-close.spec.ts: "closes an open submenu with a sibling reason when its controlled parent closes". A parent hands its close reason to the children it releases (`parent-released.reason`, null for a close its open input made unasked); a pinned child closes with it, `sibling-open` when it is null, as Base UI `MenuPositioner` `onParentClose` does (`details.reason ?? REASONS.siblingOpen`). A hover-opened child still closes as `trigger-hover`.
 
 ### prop: anchor
 

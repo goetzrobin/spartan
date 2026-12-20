@@ -233,7 +233,7 @@ export type BrnPopoverEvent =
 	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
-	| { type: 'parent-released'; timing: BrnReleaseTiming }
+	| { type: 'parent-released'; timing: BrnReleaseTiming; reason: BrnPopoverChangeReason | null }
 	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'sibling-hovered'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }

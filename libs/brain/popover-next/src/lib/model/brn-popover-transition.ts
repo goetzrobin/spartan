@@ -32,7 +32,7 @@ import { brnNestedWhileOpen } from './brn-popover-nested';
 import { anchorTrigger } from './brn-popover-owner';
 import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPressWhileOpen } from './brn-popover-press';
-import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
+import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
 import { closeFrom, ownerTrigger, unchanged, type BrnStateEvent } from './brn-popover-steps';
@@ -261,7 +261,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return dismissWhileOpen(state, event.reason, context);
 		}
 		case 'parent-released': {
-			return releaseWhileOpen(state, event.timing, context);
+			return releaseWhileOpen(state, event.timing, context, brnParentReleaseReason(event.reason));
 		}
 		case 'close-parts-changed': {
 			return brnClosePartsChanged(state, context);

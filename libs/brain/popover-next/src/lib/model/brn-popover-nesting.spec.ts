@@ -39,13 +39,24 @@ function of<Type extends BrnPopoverCommand['type']>(
 describe('a popover with children', () => {
 	it('releases its children as closed when it closes for any reason but an item press', () => {
 		const closed = step(parent, after(parent, press), { type: 'escape-key' });
-		expect(of(closed.commands, 'release-children')).toEqual([{ type: 'release-children', as: 'parent-closed' }]);
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
+		]);
 		expect(closed.commands.map((command) => command.type).slice(0, 2)).toEqual(['leave-tree', 'release-children']);
 	});
 
 	it('releases its children as an item press when an item press closes it', () => {
 		const closed = step(parent, after(parent, press), { type: 'item-press' });
-		expect(of(closed.commands, 'release-children')).toEqual([{ type: 'release-children', as: 'parent-item-press' }]);
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-item-press', reason: 'item-press' },
+		]);
+	});
+
+	it('releases its children without a reason when its open input closes it unasked', () => {
+		const closed = step(parent, after(parent, press), { type: 'open-input', open: false });
+		expect(of(closed.commands, 'release-children')).toEqual([
+			{ type: 'release-children', as: 'parent-closed', reason: null },
+		]);
 	});
 
 	it('releases nothing when it has no children', () => {

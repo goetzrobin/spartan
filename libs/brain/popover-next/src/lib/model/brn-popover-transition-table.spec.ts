@@ -381,10 +381,10 @@ const columns: { readonly [Key in Column]: Sent } = {
 	dismiss: { event: { type: 'dismiss', reason: 'disabled' }, context: {} },
 	'dismiss/sibling-open': { event: { type: 'dismiss', reason: 'sibling-open' }, context: {} },
 	'parent-released': {
-		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: brnMs(0) } },
+		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: brnMs(0) }, reason: 'none' },
 		context: {},
 	},
-	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } }, context: {} },
+	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' }, reason: 'none' }, context: {} },
 	'trigger-unhighlighted': {
 		event: { type: 'trigger-unhighlighted', trigger: T1, closeDelay: brnMs(0) },
 		context: {},
@@ -22053,7 +22053,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22317,7 +22317,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22426,7 +22426,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22533,7 +22533,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22640,7 +22640,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -22747,7 +22747,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'stop-hover-exit-tracking' },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
@@ -23072,7 +23072,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{
 					type: 'focus',
 					target: 'trigger',
@@ -23241,7 +23241,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'release-children', as: 'parent-closed' },
+				{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
 			],
@@ -24358,7 +24358,7 @@ const REOPEN: readonly BrnPopoverCommand[] = [
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },
-	{ type: 'release-children', as: 'parent-closed' },
+	{ type: 'release-children', as: 'parent-closed', reason: 'escape-key' },
 	{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
 ];
 

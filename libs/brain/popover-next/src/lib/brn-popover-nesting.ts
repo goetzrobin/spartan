@@ -6,7 +6,7 @@ import {
 	brnPopoverChildren,
 	nextBrnPopoverChildren,
 } from './model/brn-popover-children';
-import type { BrnChildRelease, BrnPopoverCommand } from './model/brn-popover-command';
+import type { BrnPopoverCommand } from './model/brn-popover-command';
 import type { BrnPopoverEvent } from './model/brn-popover-model';
 
 export interface BrnNestedPopover {
@@ -42,7 +42,7 @@ export class BrnPopoverNesting {
 	public run(command: BrnNestingCommand): void {
 		switch (command.type) {
 			case 'release-children': {
-				for (const child of brnPopoverChildren(this._children.state())) release(child, command.as);
+				for (const child of brnPopoverChildren(this._children.state())) release(child, command);
 				return;
 			}
 			case 'bubble': {
@@ -53,10 +53,10 @@ export class BrnPopoverNesting {
 	}
 }
 
-function release(child: BrnNestedPopover, as: BrnChildRelease): void {
-	switch (as) {
+function release(child: BrnNestedPopover, command: Extract<BrnNestingCommand, { type: 'release-children' }>): void {
+	switch (command.as) {
 		case 'parent-closed': {
-			child.send({ type: 'parent-released', timing: { kind: 'now' } }, null);
+			child.send({ type: 'parent-released', timing: { kind: 'now' }, reason: command.reason }, null);
 			return;
 		}
 		case 'parent-item-press': {

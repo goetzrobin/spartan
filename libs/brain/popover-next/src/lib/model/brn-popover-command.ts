@@ -37,7 +37,7 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
-	| { type: 'release-children'; as: BrnChildRelease }
+	| { type: 'release-children'; as: BrnChildRelease; reason: BrnPopoverChangeReason | null }
 	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }

@@ -243,9 +243,10 @@ function focusCommand(
 	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source: ownerSource(owner) }];
 }
 
-function releaseChildren(reason: BrnPopoverChangeReason, context: BrnPopoverContext): BrnPopoverCommand[] {
+function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
 	if (!context.hasChildren) return [];
-	return [{ type: 'release-children', as: reason === 'item-press' ? 'parent-item-press' : 'parent-closed' }];
+	const as = close.reason === 'item-press' ? 'parent-item-press' : 'parent-closed';
+	return [{ type: 'release-children', as, reason: close.by.kind === 'prop' ? null : close.reason }];
 }
 
 export function closeFrom(
@@ -256,7 +257,7 @@ export function closeFrom(
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
-		...releaseChildren(close.reason, context),
+		...releaseChildren(close, context),
 		...leaveModeCommands(state),
 	];
 	commands.push(...focusCommand(state.owner, close.focus, close.reason, context));
