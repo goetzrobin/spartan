@@ -127,7 +127,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
 		alias: 'brnPopoverPortalHandle',
 	});
-	public readonly container = input<BrnPopoverContainer>(null, { alias: 'brnPopoverPortalContainer' });
+	public readonly container = input<BrnPopoverContainer | undefined>(undefined, { alias: 'brnPopoverPortalContainer' });
 	private readonly _parentPortal = inject(BrnPopoverPortal, { optional: true, skipSelf: true });
 	private readonly _defaultContainer = inject(BRN_POPOVER_CONTAINER);
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
@@ -252,7 +252,8 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	private _request(): BrnPortalRequest<BrnPortalContainer, Node> {
-		const requested = this._resolved(this.container());
+		const given = this.container();
+		const requested = given === null ? this._document.body : this._resolved(given);
 		const fallback = this._parentPortal?.mountedIn() ?? this._resolved(this._defaultContainer) ?? this._document.body;
 		return {
 			requested:

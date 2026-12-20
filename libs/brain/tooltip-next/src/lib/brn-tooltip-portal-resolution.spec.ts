@@ -96,7 +96,7 @@ class LeavingContainerHost {
 			<div brnTooltipPopup *brnTooltipPortal="let ctx; container: box" data-testid="outer">
 				@if (emptyRef()) {
 					<div brnTooltip [open]="true">
-						<div brnTooltipPopup *brnTooltipPortal="let ctx; container: null" data-testid="inner">Inner</div>
+						<div brnTooltipPopup *brnTooltipPortal="let ctx; container: undefined" data-testid="inner">Inner</div>
 					</div>
 				} @else {
 					<div brnTooltip [open]="true">
