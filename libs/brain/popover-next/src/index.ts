@@ -64,6 +64,13 @@ export type {
 } from './lib/model/brn-popover-model';
 export type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './lib/positioning/brn-float';
+export {
+	brnFollowFloat,
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+} from './lib/positioning/brn-float-follow';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
