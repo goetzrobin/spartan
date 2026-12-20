@@ -242,6 +242,7 @@ describe('BrnContextMenu release of the right click', () => {
 			await settle(30);
 			expect(find('menu')).toBeNull();
 			expect(host.changes).toEqual([true, false]);
+			expect(host.reasons.at(-1)).toBe('cancel-open');
 		});
 
 		it('stays open when the held right click is released inside the menu [ctx-19]', async () => {
