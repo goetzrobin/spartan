@@ -14,9 +14,10 @@ test.describe('select-next', () => {
 		await gotoStory(page, 'select-next--default');
 	});
 
-	test('opens on click below the trigger, as wide as the trigger, with the listbox roles', async ({ page }) => {
+	test('opens on click over the trigger, with the listbox inside the popup', async ({ page }) => {
 		const trigger = page.locator('#fruit');
-		const list = page.locator('#fruit-list');
+		const popup = page.locator('#fruit-list');
+		const listbox = popup.getByRole('listbox');
 		await expect(trigger).toHaveRole('combobox');
 		await expect(trigger).toHaveAccessibleName('Fruit');
 		await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
@@ -25,23 +26,32 @@ test.describe('select-next', () => {
 		await checkA11y(page, undefined, a11yRules);
 
 		await trigger.click();
-		await expect(list).toBeVisible();
-		await expect(list).not.toHaveAttribute('data-starting-style');
-		await expect(list).toHaveRole('listbox');
-		await expect(list).toHaveAttribute('data-side', 'bottom');
+		await expect(popup).toBeVisible();
+		await expect(popup).not.toHaveAttribute('data-starting-style');
+		await expect(popup).toHaveAttribute('role', 'presentation');
+		await expect(popup).toHaveAttribute('data-side', 'none');
+		await expect(popup).toHaveAttribute('data-align-trigger', 'true');
+		await expect(listbox).toHaveCount(1);
+		await expect(page.getByRole('listbox')).toHaveCount(1);
 		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		await expect(trigger).toHaveAttribute('aria-controls', 'fruit-list');
+		const listboxId = await listbox.getAttribute('id');
+		expect(listboxId).toBeTruthy();
+		await expect(trigger).toHaveAttribute('aria-controls', listboxId ?? '');
 		await expect(page.locator('#apple')).toHaveRole('option');
+		await expect(listbox.getByRole('option')).toHaveCount(5);
 		await expect(page.getByRole('option')).toHaveCount(5);
 		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 		await checkA11y(page, undefined, a11yRules);
 
 		const triggerBox = await trigger.boundingBox();
-		const box = await list.boundingBox();
-		if (!triggerBox || !box) throw new Error('No box');
-		expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1);
-		expect(Math.abs(box.width - triggerBox.width)).toBeLessThanOrEqual(1);
-		expect(Math.abs(box.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1);
+		const box = await popup.boundingBox();
+		const listBox = await listbox.boundingBox();
+		if (!triggerBox || !box || !listBox) throw new Error('No box');
+		expect(box.y).toBeLessThanOrEqual(triggerBox.y + 1);
+		expect(box.y + box.height).toBeGreaterThanOrEqual(triggerBox.y + triggerBox.height - 1);
+		expect(box.width).toBeGreaterThanOrEqual(triggerBox.width - 1);
+		expect(listBox.y).toBeGreaterThanOrEqual(box.y - 1);
+		expect(listBox.y + listBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
 	});
 
 	test('opens with the keyboard, moves with the arrow keys and selects with Enter', async ({ page }) => {
@@ -219,20 +229,22 @@ test.describe('select-next scroll arrows', () => {
 	test('the arrow at the bottom shows while there is more below and scrolls the list while hovered', async ({
 		page,
 	}) => {
-		const list = page.locator('#zone-list');
-		const up = list.locator('[data-slot="select-scroll-up-button"]');
-		const down = list.locator('[data-slot="select-scroll-down-button"]');
+		const popup = page.locator('#zone-list');
+		const listbox = popup.getByRole('listbox');
+		const up = popup.locator('[data-slot="select-scroll-up-button"]');
+		const down = popup.locator('[data-slot="select-scroll-down-button"]');
 		await expect(down).toBeVisible();
 		await expect(down).toHaveAttribute('data-visible', '');
 		await expect(up).toBeHidden();
-		const listBox = await list.boundingBox();
+		const listBox = await popup.boundingBox();
 		const downBox = await down.boundingBox();
 		if (!listBox || !downBox) throw new Error('No box');
 		expect(Math.abs(downBox.y + downBox.height - (listBox.y + listBox.height))).toBeLessThanOrEqual(1);
 		expect(Math.abs(downBox.width - listBox.width)).toBeLessThanOrEqual(1);
 
 		await hoverScrollDown(page);
-		expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		expect(await popup.evaluate((element) => element.scrollTop)).toBe(0);
+		expect(await listbox.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 		await expect(up).toHaveAttribute('data-visible', '');
 		await expect(up).not.toHaveAttribute('hidden');
 	});
