@@ -838,8 +838,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-selection-single.spec.ts`: "should show all items when query matches current selection [cbx-316]".
 8. `cbx-317` **should reset input value to selected value when popup closes without selection** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-selection-single.spec.ts`: "should reset input value to selected value when popup closes without selection [cbx-317]".
-9. `cbx-318` **should not auto-close during browser autofill** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+9. `cbx-318` **should not auto-close during browser autofill** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "should not auto-close during browser autofill [cbx-318]".
 10. `cbx-319` **highlights and scrolls the selected item into view on first open (no items prop)** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-selection-restore.spec.ts`: "highlights and scrolls the selected item into view on first open (no items prop) [cbx-319]".
 11. `cbx-320` **highlights and scrolls the selected item into view on mount when inline (items prop)** (browser; missing feature)
@@ -994,22 +994,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input.spec.ts`: "should handle browser autofill [cbx-389]".
 11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-12. `cbx-391` **shows all items when opening after browser autofill** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+12. `cbx-391` **shows all items when opening after browser autofill** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
 13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 14. `cbx-851` **shows all options on open when the selected label has $name** (browser; gap)
 15. `cbx-852` **shows all options on reopen after selecting an object item whose label has surrounding spaces** (browser; gap)
-16. `cbx-393` **should handle browser autofill with object values** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-17. `cbx-394` **should handle browser autofill with object values when autofill uses the label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-18. `cbx-395` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-19. `cbx-396` **matches browser autofill by serialized value before an earlier rendered label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-20. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+16. `cbx-393` **should handle browser autofill with object values** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "should handle browser autofill with object values [cbx-393]".
+17. `cbx-394` **should handle browser autofill with object values when autofill uses the label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "should handle browser autofill with object values when autofill uses the label [cbx-394]".
+18. `cbx-395` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill against an item rendered label for primitive values regardless of case [cbx-395]".
+19. `cbx-396` **matches browser autofill by serialized value before an earlier rendered label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label [cbx-396]".
+20. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label [cbx-397]".
 21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
