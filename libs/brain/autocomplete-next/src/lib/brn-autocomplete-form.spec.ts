@@ -60,14 +60,40 @@ class FormHost {
 	}
 }
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete submitOnItemClick>
+			<form (submit)="submitted($event)">
+				<input brnAutocompleteInput data-testid="input" />
+			</form>
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteList>
+					<div brnAutocompleteItem value="alpha">alpha</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class InputOnlyInFormHost {
+	public readonly submissions: SubmitEvent[] = [];
+
+	public submitted(event: SubmitEvent): void {
+		event.preventDefault();
+		this.submissions.push(event);
+	}
+}
+
 describe('BrnAutocomplete in a form', () => {
-	let fixture: ComponentFixture<FormHost>;
+	let fixture: ComponentFixture<FormHost> | ComponentFixture<InputOnlyInFormHost>;
 
 	async function create(options: FormOptions): Promise<FormHost> {
-		fixture = TestBed.createComponent(FormHost);
-		fixture.componentInstance.options.set(options);
-		await settle(fixture);
-		return fixture.componentInstance;
+		const created = TestBed.createComponent(FormHost);
+		fixture = created;
+		created.componentInstance.options.set(options);
+		await settle(created);
+		return created.componentInstance;
 	}
 
 	async function typed(text: string): Promise<void> {
@@ -106,6 +132,18 @@ describe('BrnAutocomplete in a form', () => {
 
 			expect(host.submissions.length).toBe(1);
 			expect(host.submissions.at(-1)?.get('q')).toBe('alpha');
+		});
+
+		it('submits the form of the input when only the input is inside the form [ac-67]', async () => {
+			fixture = TestBed.createComponent(InputOnlyInFormHost);
+			await settle(fixture);
+			const host = fixture.componentInstance;
+			await typed('a');
+
+			await userEvent.click(option('alpha'));
+			await settle(fixture);
+
+			expect(host.submissions.length).toBe(1);
 		});
 
 		it('submits its own form when an unscoped control in another form owns the validation ref [ac-68]', async () => {

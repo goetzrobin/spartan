@@ -16,6 +16,7 @@ import {
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { brnFilterContains } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -44,8 +45,15 @@ export function brnAutocompleteModeOf(value: unknown): BrnAutocompleteMode {
 function matchingOf(
 	filter: BrnComboboxFilter | null | undefined,
 	itemToStringValue: BrnAutocompleteItemToString | undefined,
+	locale: Intl.LocalesArgument | undefined,
 ): BrnComboboxMatching {
-	if (filter === undefined) return BRN_COMBOBOX_CONTAINS;
+	if (filter === undefined && locale === undefined) return BRN_COMBOBOX_CONTAINS;
+	if (filter === undefined) {
+		return {
+			kind: 'test',
+			test: brnFilterContains(new Intl.Collator(locale, { usage: 'search', sensitivity: 'base' })),
+		};
+	}
 	if (filter === null) return { kind: 'off' };
 	const test = filter as (value: unknown, query: string, toString: (value: unknown) => string) => boolean;
 	return {
@@ -68,7 +76,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 			const limit = autocomplete.limit();
 			return limit === null || limit === undefined || limit < 0 ? null : limit;
 		},
-		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue()),
+		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue(), autocomplete.locale()),
 		itemToStringValue: autocomplete.itemToStringValue,
 		itemHighlighted: (value, index, reason) => {
 			autocomplete.itemHighlighted.emit({ value, index, reason });
@@ -119,6 +127,8 @@ export class BrnAutocomplete implements OnChanges {
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
+	public readonly locale = input<Intl.LocalesArgument | undefined>(undefined);
+	public readonly readOnly = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
 
@@ -130,8 +140,9 @@ export class BrnAutocomplete implements OnChanges {
 	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
 		const store = this._injector.get(BrnAutocompleteStore);
 		if (changes.itemToStringValue?.firstChange === false) store.labelsChanged();
-		const matching = changes.filter ?? changes.limit ?? changes.mode;
+		const matching = changes.filter ?? changes.limit ?? changes.mode ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.completionDisabled();
+		if (changes.readOnly?.firstChange === false && this.readOnly()) store.completionDisabled();
 	}
 }

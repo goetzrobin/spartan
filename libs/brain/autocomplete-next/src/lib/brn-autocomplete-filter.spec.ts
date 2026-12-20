@@ -78,6 +78,7 @@ describe('BrnAutocomplete prop: filter and prop: value', () => {
 			await create((component) => {
 				component.mode.set(mode);
 				component.items.set(['Isparta', 'İzmir']);
+				component.locale.set('tr');
 				component.filter.set((item: string, query: string) => item[0] === query.toUpperCase());
 			});
 

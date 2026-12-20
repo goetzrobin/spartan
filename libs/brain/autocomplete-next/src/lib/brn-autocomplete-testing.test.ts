@@ -25,6 +25,7 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 			[keepMounted]="keepMounted()"
 			[itemToStringValue]="itemToStringValue()"
 			[name]="name()"
+			[locale]="locale()"
 			(valueChange)="changed($event)"
 			(valueChangeDetails)="details.push($event)"
 			(itemHighlighted)="highlights.push($event)"
@@ -62,6 +63,7 @@ export class AutocompleteHost {
 	public readonly keepMounted = signal(false);
 	public readonly itemToStringValue = signal<((item: never) => string) | undefined>(undefined);
 	public readonly name = signal<string | undefined>(undefined);
+	public readonly locale = signal<string | undefined>(undefined);
 	public readonly text = signal<(item: unknown) => string>(String);
 	public readonly autocomplete = signal('off');
 	public readonly listHeight = signal<number | null>(null);

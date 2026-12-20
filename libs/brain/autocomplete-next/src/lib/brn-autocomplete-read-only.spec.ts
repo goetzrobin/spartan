@@ -51,6 +51,29 @@ describe('BrnAutocomplete read-only and attributes', () => {
 		expect(input().value).toBe('');
 	});
 
+	it('drops a pending inline completion when readOnly is turned on [ac-25]', async () => {
+		const host = await create((component) => {
+			component.defaultValue.set('');
+			component.mode.set('both');
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('a');
+		await until(fixture, () => {
+			expect(listbox()).not.toBeNull();
+		});
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(input().value).toBe('alpha');
+
+		host.readOnly.set(true);
+		await settle(fixture);
+		expect(input().value).toBe('a');
+
+		host.readOnly.set(false);
+		await settle(fixture);
+		expect(input().value).toBe('a');
+	});
+
 	it('exposes aria-autocomplete="none" when readOnly [ac-26]', async () => {
 		await create((component) => {
 			component.defaultValue.set('');

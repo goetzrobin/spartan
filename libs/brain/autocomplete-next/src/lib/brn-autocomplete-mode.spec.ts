@@ -26,6 +26,24 @@ describe('BrnAutocomplete prop: mode', () => {
 		fixture.destroy();
 	});
 
+	it.each(['list', 'both'] as const)(
+		'mode="%s": uses the locale when applying the default filter [ac-49]',
+		async (mode) => {
+			await create((component) => {
+				component.mode.set(mode);
+				component.items.set(['Isparta', 'İzmir']);
+				component.locale.set('tr');
+			});
+
+			await userEvent.type(input(), 'i');
+			await until(fixture, () => {
+				expect(listbox()).not.toBeNull();
+			});
+
+			expect(visibleOptions().map((item) => item.textContent.trim())).toEqual(['İzmir']);
+		},
+	);
+
 	it('mode="list" (default): no inline overlay, consumer handles filtering [ac-50]', async () => {
 		await create((component) => {
 			component.mode.set('list');

@@ -68,7 +68,6 @@ function typedInput(event: Event): boolean {
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(click)': 'onClick($event)',
-		'(blur)': 'onBlur()',
 	},
 })
 export class BrnAutocompleteInput implements OnInit, OnDestroy {
@@ -154,9 +153,5 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 				return;
 			}
 		}
-	}
-
-	protected onBlur(): void {
-		this._store.control.focusLost();
 	}
 }
