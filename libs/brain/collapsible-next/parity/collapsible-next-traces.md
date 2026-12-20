@@ -3,7 +3,7 @@
 The inventory of `collapsible-next`, the rewrite of the collapsible on the explicit-state architecture
 (`libs/brain/collapsible-next`, `libs/helm/collapsible-next`). It is scored against:
 
-- Base UI `packages/react/src/collapsible`, commit c89b313. Ids `col-<n>`.
+- Base UI `packages/react/src/collapsible`, commit 37df60d (v1.10.0). Ids `col-<n>`.
 - ng-primitives `packages/ng-primitives/collapsible`, commit 9c4c57d. Ids `ngcol-<n>`.
 - Our own Angular traces. Ids `ng-col-<n>`.
 - 1.x tests of the collapsible, commit 1018df53. Ids `old-col-<n>`, in the last part.

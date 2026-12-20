@@ -64,7 +64,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	if (state.exit === 'hold' && !force) {
 		return { state, commands: [], request: null };
 	}
-	const keep = context.keepMounted && !force;
+	const keep = (context.keepMounted || context.behaviorKeepsMounted) && !force;
 	return {
 		state: {
 			kind: 'closed',
@@ -81,6 +81,15 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			{ type: keep ? 'hide-view' : 'unmount-view' },
 			{ type: 'emit-change-complete', open: false },
 		],
+		request: null,
+	};
+}
+
+export function brnForgetPendingHover(state: ClosingState): BrnPopoverStep {
+	if (state.pendingOpen === null) return { state, commands: [], request: null };
+	return {
+		state: { ...state, pendingOpen: null },
+		commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
 		request: null,
 	};
 }

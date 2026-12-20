@@ -21,6 +21,7 @@ export interface BrnFormControlRunTarget<Value> {
 	fieldValueReported(value: Value): void;
 	fieldDisabledReported(disabled: boolean): void;
 	fieldUnfocused(): void;
+	fieldBlurred(): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -93,6 +94,10 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'report-field-unfocused': {
 			target.fieldUnfocused();
+			return;
+		}
+		case 'report-field-blurred': {
+			target.fieldBlurred();
 			return;
 		}
 		case 'report-change': {

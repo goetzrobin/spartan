@@ -1,5 +1,6 @@
 import type { BrnPopupPress } from './brn-popover-interacted';
 import type {
+	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
 	BrnFocusWhen,
 	BrnModalScrollLock,
@@ -9,6 +10,7 @@ import type {
 	BrnPopoverState,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
+	BrnTriggerFocused,
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
@@ -38,11 +40,14 @@ export interface BrnPopoverContext {
 	modalScrollLock: BrnModalScrollLock;
 	closePart: boolean;
 	keepMounted: boolean;
+	behaviorKeepsMounted: boolean;
+	behaviorOwnsPlacement: BrnBehaviorPlacement;
 	scrollBehavior: BrnScrollBehavior;
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
 	unlistedTriggerPress: BrnTriggerPress;
 	focusLeaveElsewhere: BrnFocusLeaveElsewhere;
+	triggerFocus: BrnTriggerFocused;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
 	finalFocus: BrnPopoverFinalFocus;

@@ -1,4 +1,4 @@
-import { brnHeldClosing, finishClose } from './brn-popover-close-exit';
+import { brnForgetPendingHover, brnHeldClosing, finishClose } from './brn-popover-close-exit';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnDismissReason,
@@ -59,15 +59,6 @@ function reopenRequested(state: ClosingState, owner: BrnPopoverOwner, context: B
 	return { ...step, commands: [...step.commands, { type: 'remember-pressed', pressed: state.pressed }] };
 }
 
-function forgetPendingHover(state: ClosingState): BrnPopoverStep {
-	if (state.pendingOpen === null) return unchanged(state);
-	return {
-		state: { ...state, pendingOpen: null },
-		commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
-		request: null,
-	};
-}
-
 function enterAfterDismiss(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.via) {
 		case 'focus': {
@@ -126,7 +117,7 @@ function hoverWhileClosing(
 			return { state, commands: [timer(event.trigger, event.delay)], request: null };
 		}
 		case 'hover-leave': {
-			return brnLeavesPending(state.pendingOpen, event.from) ? forgetPendingHover(state) : unchanged(state);
+			return brnLeavesPending(state.pendingOpen, event.from) ? brnForgetPendingHover(state) : unchanged(state);
 		}
 		case 'timer-elapsed': {
 			const pending = state.pendingOpen;
@@ -145,12 +136,12 @@ function dismissWhileClosing(
 ): BrnPopoverStep {
 	switch (reason) {
 		case 'sibling-open': {
-			const forgotten = forgetPendingHover(state);
+			const forgotten = brnForgetPendingHover(state);
 			const finished = finishClose({ ...state, pendingOpen: null }, context, true);
 			return { ...finished, commands: [...forgotten.commands, ...finished.commands] };
 		}
 		case 'disabled': {
-			return forgetPendingHover(state);
+			return brnForgetPendingHover(state);
 		}
 	}
 }
@@ -165,7 +156,7 @@ function pressWhileClosing(
 			return unchanged(state);
 		}
 		case 'closes': {
-			return forgetPendingHover(state);
+			return brnForgetPendingHover(state);
 		}
 		case 'toggles': {
 			const owner = brnPressOwner(press.trigger, press.input, press.action);
@@ -225,20 +216,20 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			return hoverWhileClosing(state, event, context);
 		}
 		case 'program-close': {
-			return forgetPendingHover(brnWithoutRequest(state));
+			return brnForgetPendingHover(brnWithoutRequest(state));
 		}
 		case 'parent-released':
 		case 'parent-item-press': {
-			return forgetPendingHover(state);
+			return brnForgetPendingHover(state);
 		}
 		case 'trigger-unhighlighted':
 		case 'trigger-abandoned': {
-			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetPendingHover(state) : unchanged(state);
+			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? brnForgetPendingHover(state) : unchanged(state);
 		}
 		case 'trigger-removed':
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
-			return state.pendingOpen?.trigger === event.trigger ? forgetPendingHover(forgotten) : unchanged(forgotten);
+			return state.pendingOpen?.trigger === event.trigger ? brnForgetPendingHover(forgotten) : unchanged(forgotten);
 		}
 		case 'dismiss': {
 			return dismissWhileClosing(state, event.reason, context);
@@ -276,6 +267,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
+		case 'window-resize':
+		case 'trigger-focus':
 		case 'owner-gone':
 		case 'origin-removed':
 		case 'enter-started':
@@ -292,7 +285,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'created-open':
 		case 'parts-settled':
 		case 'parts-settled-entering':
-		case 'keep-mounted-input': {
+		case 'keep-mounted-input':
+		case 'behavior-keep-changed': {
 			return unchanged(state);
 		}
 	}

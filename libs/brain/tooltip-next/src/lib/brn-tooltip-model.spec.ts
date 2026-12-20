@@ -12,6 +12,7 @@ const closing = (cause: ClosingState['cause'], reason: BrnPopoverChangeReason): 
 	cause,
 	by: { kind: 'request', press: null },
 	exit: 'unmount',
+	placedBy: 'engine',
 	closes: 1,
 	allowed: [1],
 	pendingOpen: null,
