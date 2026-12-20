@@ -16,7 +16,9 @@ import {
 	inject,
 	input,
 	isDevMode,
+	untracked,
 } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
 import { provideBrnPopoverFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
@@ -25,6 +27,14 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BRN_POPOVER_PORTAL_OWNER, brnPlacePortalOwner } from './brn-popover-portal-owner';
 import { BrnPopoverPositioner } from './brn-popover-positioner';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
+import {
+	type BrnPortalMountCommand,
+	type BrnPortalMountEvent,
+	type BrnPortalMountResult,
+	type BrnPortalMountState,
+	brnPortalMountContainer,
+	nextBrnPortalMount,
+} from './model/brn-popover-portal-mount';
 
 export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('BrnPopoverContainer', {
 	factory: () => null,
@@ -44,52 +54,27 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 	);
 }
 
-type BrnPortalMount<TContext> =
-	| { readonly kind: 'unmounted' }
-	| { readonly kind: 'server' }
-	| { readonly kind: 'mounting'; readonly container: HTMLElement | ShadowRoot }
-	| {
-			readonly kind: 'placed';
-			readonly container: HTMLElement | ShadowRoot;
-			readonly view: EmbeddedViewRef<TContext>;
-	  }
-	| {
-			readonly kind: 'positioned';
-			readonly container: HTMLElement | ShadowRoot;
-			readonly view: EmbeddedViewRef<TContext>;
-			readonly positioner: ComponentRef<BrnPopoverPositioner>;
-			readonly owner: HTMLElement | null;
-	  };
+type BrnPortalContainer = HTMLElement | ShadowRoot;
 
-function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLElement | ShadowRoot | null {
-	switch (mount.kind) {
-		case 'unmounted':
-		case 'server': {
-			return null;
-		}
-		case 'mounting':
-		case 'placed':
-		case 'positioned': {
-			return mount.container;
-		}
-	}
-}
+type BrnPortalMountOf<TContext> = BrnPortalMountState<
+	BrnPortalContainer,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
 
-function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
-	switch (mount.kind) {
-		case 'unmounted':
-		case 'server':
-		case 'mounting': {
+function brnDestroyMount<TContext>(
+	command: BrnPortalMountCommand<EmbeddedViewRef<TContext>, ComponentRef<BrnPopoverPositioner>, HTMLElement>,
+): void {
+	switch (command.type) {
+		case 'destroy-placed': {
+			command.view.destroy();
 			return;
 		}
-		case 'placed': {
-			mount.view.destroy();
-			return;
-		}
-		case 'positioned': {
-			mount.owner?.remove();
-			mount.view.destroy();
-			mount.positioner.destroy();
+		case 'destroy-positioned': {
+			command.owner?.remove();
+			command.view.destroy();
+			command.positioner.destroy();
 			return;
 		}
 	}
@@ -119,12 +104,25 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
 	private readonly _ids = inject(BrnPopoverIds);
-	private readonly _idle: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = isPlatformServer(
-		inject(PLATFORM_ID),
-	)
-		? { kind: 'server' }
-		: { kind: 'unmounted' };
-	private _mount = this._idle;
+	private readonly _mount = brnProgram<
+		BrnPortalMountOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalMountEvent<
+			BrnPortalContainer,
+			EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>,
+			ComponentRef<BrnPopoverPositioner>,
+			HTMLElement
+		>,
+		BrnPortalMountCommand<
+			EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>,
+			ComponentRef<BrnPopoverPositioner>,
+			HTMLElement
+		>,
+		BrnPortalMountResult
+	>({
+		initial: isPlatformServer(inject(PLATFORM_ID)) ? { kind: 'server' } : { kind: 'unmounted' },
+		update: nextBrnPortalMount,
+		run: brnDestroyMount,
+	});
 	private _unregister: (() => void) | null = null;
 
 	static ngTemplateContextGuard<TContext extends object, TPayload>(
@@ -145,7 +143,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	mount(close: () => void): void {
-		if (this._mount.kind !== 'unmounted') return;
+		if (untracked(this._mount.state).kind !== 'unmounted') return;
 		const handle = this.handle();
 		const payload = {
 			get payload() {
@@ -153,10 +151,10 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			},
 		};
 		const container = this._containerElement();
-		this._mount = { kind: 'mounting', container };
+		this._mount.send({ type: 'mount-started', container });
 		if (this._popover.surface !== null) {
 			const view = this._embed(Object.assign(payload, this.context(), { close }), null);
-			this._mount = { kind: 'placed', container, view };
+			this._mount.send({ type: 'view-placed', view });
 			this._place(view, container);
 			return;
 		}
@@ -174,19 +172,17 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			host,
 			() => this._ids.next('portal'),
 		);
-		this._mount = { kind: 'positioned', container, view, positioner, owner };
+		this._mount.send({ type: 'view-positioned', view, positioner, owner });
 		this._place(view, host);
 		positioner.changeDetectorRef.detectChanges();
 	}
 
 	unmount(): void {
-		const mount = this._mount;
-		this._mount = this._idle;
-		brnDestroyMount(mount);
+		this._mount.send({ type: 'unmount-requested' });
 	}
 
 	mountedIn(): HTMLElement | ShadowRoot | null {
-		return brnMountContainer(this._mount);
+		return brnPortalMountContainer(untracked(this._mount.state));
 	}
 
 	private _place(view: EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>, parent: Node): void {
@@ -217,7 +213,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		try {
 			return this._viewContainer.createEmbeddedView(this._template, { $implicit: context });
 		} catch (error) {
-			this._mount = this._idle;
+			this._mount.send({ type: 'embed-failed' });
 			positioner?.destroy();
 			throw error;
 		}
