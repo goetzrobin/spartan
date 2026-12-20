@@ -730,6 +730,12 @@
 			"pages": ["scroll-area--default", "scroll-area--vertical"],
 			"skipped": []
 		},
+		"scroll-area-next": {
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"title": "scroll-area-next",
+			"pages": ["scroll-area-next--default", "scroll-area-next--horizontal"],
+			"skipped": []
+		},
 		"select": {
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"title": "select",
@@ -1016,5 +1022,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 97, "pages": 471, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 98, "pages": 473, "skippedStories": 0, "skippedFiles": 0 }
 }
