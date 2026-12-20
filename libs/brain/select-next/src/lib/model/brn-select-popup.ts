@@ -14,8 +14,8 @@ import {
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
-import { BRN_SELECT_GUARDED } from './brn-select-press';
-import { BRN_SELECT_NO_ARROWS, BRN_SELECT_NO_PX } from './brn-select-scroll';
+import { BRN_SELECT_GESTURE_AT_OPEN } from './brn-select-press';
+import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
 import { brnSelectFirstSelected } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
@@ -49,10 +49,7 @@ export function brnSelectOpened<Key, Value, List, Cause>(
 				anchored: true,
 				highlight: BRN_LIST_NO_HIGHLIGHT,
 				activation: BRN_SELECT_NOT_ACTIVATING,
-				guard: BRN_SELECT_GUARDED,
-				dragPx: BRN_SELECT_NO_PX,
-				pressed: null,
-				itemPointer: 'mouse',
+				gesture: BRN_SELECT_GESTURE_AT_OPEN,
 				alignment: brnSelectAlignmentOfNextOpen(context),
 				arrows: BRN_SELECT_NO_ARROWS,
 				openedBy: context.openInput,

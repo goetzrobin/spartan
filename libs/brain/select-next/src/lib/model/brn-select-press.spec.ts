@@ -75,7 +75,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 
 	it('onMouseUp: a release resets the drag distance', () => {
 		const released = after(open, [{ type: 'item-dragged', dy: px(5) }, release('a')]);
-		expect(released).toMatchObject({ dragPx: 0 });
+		expect(released).toMatchObject({ gesture: { guard: { kind: 'guarded', dragPx: 0 } } });
 	});
 
 	it('onMouseUp: leaves a press that started on the item to its click', () => {
@@ -228,5 +228,63 @@ describe('whether an item is disabled', () => {
 		expect(commandsOf(ready, mouseClick('a'), { disabled: true })).toBe('-');
 		expect(commandsOf(after(open, [{ type: 'selection-guard-elapsed' }]), release('a'), { disabled: true })).toBe('-');
 		expect(step(ready, enterOn('a'), { disabled: true }).result.decision).toBe('ignored');
+	});
+});
+
+describe('the gesture over the list, one state', () => {
+	const gestureOf = (state: State) => (state.kind === 'open' ? state.gesture : null);
+	const down = (key: string, pointerType: 'mouse' | 'touch'): Event => ({
+		type: 'item-pointer-down',
+		key,
+		pointerType,
+	});
+
+	it('starts idle with a mouse, guarded, and no drag distance', () => {
+		expect(gestureOf(open)).toEqual({ kind: 'idle', pointerType: 'mouse', guard: { kind: 'guarded', dragPx: 0 } });
+	});
+
+	it('has a drag distance only while the guard is up', () => {
+		const short = after(open, [{ type: 'item-dragged', dy: px(5) }]);
+		expect(gestureOf(short)).toEqual({ kind: 'idle', pointerType: 'mouse', guard: { kind: 'guarded', dragPx: 5 } });
+		const long = after(short, [{ type: 'item-dragged', dy: px(5) }]);
+		expect(gestureOf(long)).toEqual({ kind: 'idle', pointerType: 'mouse', guard: { kind: 'dragged' } });
+		expect(gestureOf(after(long, [{ type: 'item-dragged', dy: px(50) }]))).toEqual(gestureOf(long));
+		const elapsed = after(short, [{ type: 'selection-guard-elapsed' }]);
+		expect(gestureOf(elapsed)).toEqual({ kind: 'idle', pointerType: 'mouse', guard: { kind: 'unguarded' } });
+		expect(gestureOf(after(elapsed, [{ type: 'item-dragged', dy: px(50) }]))).toEqual(gestureOf(elapsed));
+	});
+
+	it('names the pressed item with the pointer that pressed it, until its click', () => {
+		const pressing = after(open, [down('a', 'touch')]);
+		expect(gestureOf(pressing)).toEqual({
+			kind: 'pressing',
+			key: 'a',
+			pointerType: 'touch',
+			guard: { kind: 'guarded', dragPx: 0 },
+		});
+		const clicked = after(pressing, [
+			{ type: 'item-clicked', key: 'c', click: { kind: 'pointer', pointerType: 'touch' }, cause: 'click' },
+		]);
+		expect(gestureOf(clicked)).toMatchObject({ kind: 'idle', pointerType: 'touch' });
+	});
+
+	it('keeps the pressed item when the pointer type changes or the guard elapses', () => {
+		const pressing = after(open, [
+			down('a', 'mouse'),
+			{ type: 'item-entered', key: 'a', pointerType: 'pen' },
+			{ type: 'selection-guard-elapsed' },
+		]);
+		expect(gestureOf(pressing)).toEqual({
+			kind: 'pressing',
+			key: 'a',
+			pointerType: 'pen',
+			guard: { kind: 'unguarded' },
+		});
+	});
+
+	it('starts the drag distance again at a press on an item and at a release', () => {
+		const dragged = after(open, [{ type: 'item-dragged', dy: px(5) }]);
+		expect(gestureOf(after(dragged, [down('a', 'mouse')]))).toMatchObject({ guard: { kind: 'guarded', dragPx: 0 } });
+		expect(gestureOf(after(dragged, [release('a')]))).toMatchObject({ guard: { kind: 'guarded', dragPx: 0 } });
 	});
 });

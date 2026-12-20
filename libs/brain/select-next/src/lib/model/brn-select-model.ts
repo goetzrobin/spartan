@@ -64,7 +64,17 @@ export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
 	| { readonly kind: 'virtual'; readonly pointerData: boolean };
 
-export type BrnSelectGuard = 'guarded' | 'dragged' | 'unguarded';
+export type BrnSelectReleaseGuard =
+	{ readonly kind: 'guarded'; readonly dragPx: BrnPx } | { readonly kind: 'dragged' } | { readonly kind: 'unguarded' };
+
+export type BrnSelectGesture<Key> =
+	| { readonly kind: 'idle'; readonly pointerType: BrnPointerType; readonly guard: BrnSelectReleaseGuard }
+	| {
+			readonly kind: 'pressing';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly guard: BrnSelectReleaseGuard;
+	  };
 
 export interface BrnSelectIndicatorRef {
 	readonly displayChanged: (shown: boolean) => void;
@@ -125,10 +135,7 @@ export interface BrnSelectOpenFields<Key, Value, List> extends BrnSelectBase<Key
 	readonly anchored: boolean;
 	readonly highlight: BrnListHighlight<Key>;
 	readonly activation: BrnSelectActivation<Key>;
-	readonly guard: BrnSelectGuard;
-	readonly dragPx: BrnPx;
-	readonly pressed: Key | null;
-	readonly itemPointer: BrnPointerType;
+	readonly gesture: BrnSelectGesture<Key>;
 	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
 	readonly openedBy: BrnPressInput | null;

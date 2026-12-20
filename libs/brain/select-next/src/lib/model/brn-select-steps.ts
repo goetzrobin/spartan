@@ -144,7 +144,9 @@ function live<Key, Value, List, Cause>(
 			return brnSelectHidden(state, context);
 		}
 		case 'selection-guard-elapsed': {
-			return whenOpen(state, (open) => brnSelectStepped({ ...open, guard: BRN_SELECT_UNGUARDED }));
+			return whenOpen(state, (open) =>
+				brnSelectStepped({ ...open, gesture: { ...open.gesture, guard: BRN_SELECT_UNGUARDED } }),
+			);
 		}
 		case 'trigger-focused': {
 			return brnSelectTriggerFocused(state, context);
@@ -179,7 +181,9 @@ function live<Key, Value, List, Cause>(
 			return whenOpen(state, (open) => brnSelectItemFocused(open, event.key));
 		}
 		case 'item-entered': {
-			return whenOpen(state, (open) => brnSelectStepped({ ...open, itemPointer: event.pointerType }));
+			return whenOpen(state, (open) =>
+				brnSelectStepped({ ...open, gesture: { ...open.gesture, pointerType: event.pointerType } }),
+			);
 		}
 		case 'item-pointer-down': {
 			return whenOpen(state, (open) => brnSelectItemPointerDown(open, event, context));

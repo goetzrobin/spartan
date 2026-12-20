@@ -19,6 +19,7 @@ import {
 	type BrnSelectIndicatorRef,
 	type BrnSelectKeyTarget,
 	type BrnSelectMeasuredPart,
+	type BrnSelectReleaseGuard,
 	type BrnSelectScrollMeasure,
 	type BrnSelectScrollMetrics,
 	type BrnSelectState,
@@ -26,7 +27,7 @@ import {
 	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './brn-select-model';
-import { brnSelectGuardAllows } from './brn-select-press';
+import { brnSelectGuardAllows, brnSelectPressedKey } from './brn-select-press';
 import { nextBrnSelectState } from './brn-select-steps';
 
 export type Key = string;
@@ -596,6 +597,10 @@ function pinName(pin: BrnSelectAlignmentPin): string {
 	}
 }
 
+function dragOf(guard: BrnSelectReleaseGuard): number {
+	return guard.kind === 'guarded' ? guard.dragPx : 0;
+}
+
 export function describeState(state: State, context: Context = CONTEXT): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const base = [
@@ -626,11 +631,11 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
-		[brnSelectGuardAllows(state.guard, true), 'selected-ok'],
-		[brnSelectGuardAllows(state.guard, false), 'unselected-ok'],
-		[state.pressed !== null, `pressed=${state.pressed ?? ''}`],
-		[state.itemPointer !== 'mouse', `pointer=${state.itemPointer}`],
-		[state.dragPx !== 0, `drag=${state.dragPx}`],
+		[brnSelectGuardAllows(state.gesture.guard, true), 'selected-ok'],
+		[brnSelectGuardAllows(state.gesture.guard, false), 'unselected-ok'],
+		[state.gesture.kind === 'pressing', `pressed=${brnSelectPressedKey(state.gesture) ?? ''}`],
+		[state.gesture.pointerType !== 'mouse', `pointer=${state.gesture.pointerType}`],
+		[dragOf(state.gesture.guard) !== 0, `drag=${dragOf(state.gesture.guard)}`],
 		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
 		[state.anchored, 'anchored'],
@@ -734,15 +739,15 @@ export function rowOf(state: State): Row {
 	if (state.activation.kind === 'held') return 'open/activating';
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
-	if (state.itemPointer === 'touch') return 'open/touched';
+	if (state.gesture.pointerType === 'touch') return 'open/touched';
 	if (state.list.kind === 'present') return 'open/listed';
 	if (state.alignment.kind === 'sizing') return 'open/sizing';
 	if (state.alignment.kind === 'placed')
 		return state.alignment.growth.kind === 'fixed' ? 'open/placed-fixed' : 'open/placed';
 	if (state.alignment.kind === 'refused') return 'open/refused';
 	if (state.alignment.kind === 'anchored') return 'open/anchored';
-	if (state.guard === 'dragged') return 'open/dragged';
-	return state.guard === 'unguarded' ? 'open/ready' : 'open';
+	if (state.gesture.guard.kind === 'dragged') return 'open/dragged';
+	return state.gesture.guard.kind === 'unguarded' ? 'open/ready' : 'open';
 }
 
 function describeRequest(request: Step['result']['request']): string | null {
