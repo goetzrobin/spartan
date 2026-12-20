@@ -870,6 +870,20 @@
 			"args": []
 		},
 		{
+			"id": "combobox-next--default",
+			"route": "/test/combobox-next/default",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "combobox-next--multiple",
+			"route": "/test/combobox-next/multiple",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
 			"id": "command--bound-value",
 			"route": "/test/command/bound-value",
 			"source": "apps/ui-stories/stories/command.stories.ts",

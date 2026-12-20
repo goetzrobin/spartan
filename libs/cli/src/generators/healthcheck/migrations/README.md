@@ -76,6 +76,10 @@ same. No health check reads it yet.
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
 
+`combobox-1x.json` holds the intended changes that a 1.x combobox test points at (`enter-does-not-open`,
+`tab-not-prevented`, `close-on-trigger-click-removed`) and the config the combobox lost. It is not a full
+map of the 1.x API yet, and no health check reads it.
+
 `separator-1x.json` lists every intended change from 1.x to separator-next. No 1.x test points at a
 row; no health check reads it yet.
 
