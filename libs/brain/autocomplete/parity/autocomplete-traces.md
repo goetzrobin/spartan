@@ -336,7 +336,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-ng-forms.spec.ts`: "reports a selection to the form control".
 3. `acng-3` **ignores option clicks once disabled while open, from its input or from the form control** (browser; covered)
    brain: "ignores option clicks after disabling through its %s".
-4. `acng-4` **reflects the state of the form control in data attributes and aria-invalid** (browser; gap)
+4. `acng-4` **reflects the state of the form control in data attributes and aria-invalid** (browser; covered)
+   brain next `brn-autocomplete-ng-forms.spec.ts`: "reflects the state of the form control in data attributes and aria-invalid". data-invalid is the shown state (`field-1x:data-invalid-shown`).
 5. `acng-5` **announces aria-invalid once the error state matcher reports the error** (browser; covered)
    helm aria-invalid: "is not announced while the error state matcher does not report the error". helm aria-invalid: "is announced once the error state matcher reports the error".
 6. `acng-6` **lets the consumer set aria-invalid, and an explicit false wins over the error state matcher** (browser; covered)
@@ -361,8 +362,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     brain next `brn-autocomplete-ng-forms.spec.ts`: "clears the value on Escape while closed, and leaves Escape alone when there is nothing to clear".
 16. `acng-16` **selects an option on click and shows its label in the input** (browser; covered)
     e2e: "should select an option". e2e: "should work within a form".
-17. `acng-17` **renders on the server without touching the DOM** (server; gap)
-    Reading: the item scrolls itself into view only in a browser.
+17. `acng-17` **renders on the server without touching the DOM** (server; covered)
+    brain next `brn-autocomplete.server.spec.ts`: "renders on the server without touching the DOM".
 
 ## 1.x
 

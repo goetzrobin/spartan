@@ -66,6 +66,7 @@ describe('HlmAutocomplete aria-invalid', () => {
 
 		expect(fixture.componentInstance.control.invalid).toBe(true);
 		expect(input(container)).not.toHaveAttribute('aria-invalid');
+		expect(input(container)).not.toHaveAttribute('data-invalid');
 	});
 
 	it('is announced once the error state matcher reports the error [old-ac-8]', async () => {
@@ -92,6 +93,7 @@ describe('HlmAutocomplete aria-invalid', () => {
 		await fixture.whenStable();
 
 		expect(input(container)).not.toHaveAttribute('aria-invalid');
+		expect(input(container)).toHaveAttribute('data-invalid', '');
 
 		fixture.componentInstance.override.set(undefined);
 		fixture.detectChanges();
