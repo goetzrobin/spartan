@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import { brnWithinBranch } from './brn-overlay-branch';
-import { type BrnCloseWatch, brnStopWatching, brnWatchCloseRequests } from './brn-overlay-close-watch';
+import { brnStopWatching, brnWatchCloseRequests, brnWatchesCloseRequests } from './brn-overlay-close-watch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import {
 	type BrnLeftOverlay,
@@ -110,7 +110,7 @@ export class BrnOverlayTree {
 		if (!top) {
 			return;
 		}
-		if (top.watchesCloseRequests()) event.preventDefault();
+		if (this._open().some((member) => brnWatchesCloseRequests(member.watch))) event.preventDefault();
 		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
 		if (claimed) return;
@@ -146,7 +146,13 @@ export class BrnOverlayTree {
 				this._listenOn(root);
 			});
 		}
-		this._stack.push({ kind: 'open', overlay, roots, held: null, watch: this._watch(overlay) });
+		this._stack.push({
+			kind: 'open',
+			overlay,
+			roots,
+			held: null,
+			watch: brnWatchCloseRequests(this._document.defaultView, overlay),
+		});
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
@@ -158,14 +164,6 @@ export class BrnOverlayTree {
 
 	within(popup: Element, node: Node): boolean {
 		return brnWithinBranch(this._overlays(), popup, node);
-	}
-
-	private _watch(overlay: BrnOverlayRegistration): BrnCloseWatch {
-		return brnWatchCloseRequests(this._document.defaultView, overlay, () => {
-			const index = this._stack.findIndex((member) => member.kind === 'open' && member.overlay === overlay);
-			const member = this._stack[index];
-			if (member?.kind === 'open') this._stack.splice(index, 1, { ...member, watch: this._watch(overlay) });
-		});
 	}
 
 	public originOf(opener: HTMLElement | null): BrnOverlayOrigin {

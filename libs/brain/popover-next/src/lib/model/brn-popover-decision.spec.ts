@@ -111,6 +111,13 @@ describe('a close request from a close watcher', () => {
 		expect(brnRequestKept(decision)).toBe(true);
 	});
 
+	it('counts a request that asked nothing as kept, so its cancel is prevented and the watcher stays', () => {
+		const closed = initialBrnPopoverState(false, context);
+		const nothing = nextBrnPopoverState(closed, { type: 'close-requested', cancelable: true }, context);
+		expect(nothing.request).toBeNull();
+		expect(brnRequestKept(brnPopoverDecision(nothing, refuse))).toBe(true);
+	});
+
 	it('does nothing while closed', () => {
 		const closed = initialBrnPopoverState(false, context);
 		const step = nextBrnPopoverState(closed, { type: 'close-requested', cancelable: false }, context);

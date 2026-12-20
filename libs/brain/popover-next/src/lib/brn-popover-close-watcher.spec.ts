@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild, viewChildren } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import { BrnPopover } from './brn-popover';
@@ -43,13 +43,20 @@ class CloseWatcherStub {
 		@if (shown()) {
 			<div brnPopover [open]="controlled() ? open() : undefined" (openChangeDetails)="changed($event)">
 				<button brnPopoverTrigger data-testid="trigger">Open</button>
-				<div brnPopoverPopup *brnPopoverPortal data-testid="popup">step {{ step() }}</div>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+					step {{ step() }}
+					<div brnPopover [modal]="false">
+						<button brnPopoverTrigger data-testid="child-trigger">More</button>
+						<div brnPopoverPopup *brnPopoverPortal data-testid="child">Child</div>
+					</div>
+				</div>
 			</div>
 		}
 	`,
 })
 class WatcherHost {
 	public readonly popover = viewChild(BrnPopover);
+	public readonly popovers = viewChildren(BrnPopover);
 	public readonly shown = signal(true);
 	public readonly controlled = signal(false);
 	public readonly open = signal(false);
@@ -194,7 +201,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		expect(watcher.active).toBe(false);
 	});
 
-	it('arms a new watcher when the browser spent one on a request that left the popover open', async () => {
+	it('leaves a watcher spent when a controlled parent keeps the popover open after an uncancelable request, as Base UI does', async () => {
 		await openWith(true, (host) => {
 			host.controlled.set(true);
 			host.ignores.set(true);
@@ -203,12 +210,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		await requestClose(false);
 		expect(popup()).not.toBeNull();
 		expect(spent.active).toBe(false);
-		expect(CloseWatcherStub.instances).toHaveLength(2);
-		expect(current().active).toBe(true);
-		host.ignores.set(false);
-		await requestClose(false);
-		expect(popup()).toBeNull();
-		expect(current().active).toBe(false);
+		expect(CloseWatcherStub.instances).toEqual([spent]);
 	});
 
 	it('claims Escape for the popover, so the browser does not turn the key into a close request it would not take', async () => {
@@ -218,6 +220,25 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		document.body.dispatchEvent(key);
 		await settle(fixture);
 		expect(key.defaultPrevented).toBe(true);
+		expect(popup()).not.toBeNull();
+	});
+
+	it('claims Escape while a lower popover watches close requests, so the key reaches only the escape model', async () => {
+		await openWith(true);
+		const child = document.querySelector<HTMLElement>('[data-testid="child-trigger"]');
+		child?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 0 }));
+		child?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+		await settle(fixture);
+		expect(document.querySelector('[data-testid="child"]')).not.toBeNull();
+		host
+			.popovers()
+			.at(-1)
+			?.behavior.use({ closeOnEscape: () => false });
+		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		document.body.dispatchEvent(key);
+		await settle(fixture);
+		expect(key.defaultPrevented).toBe(true);
+		expect(document.querySelector('[data-testid="child"]')).not.toBeNull();
 		expect(popup()).not.toBeNull();
 	});
 

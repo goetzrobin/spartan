@@ -123,7 +123,7 @@ export function brnDecisionBubbles(decision: BrnPopoverDecision): readonly BrnBu
 }
 
 export function brnRequestKept(decision: BrnPopoverDecision): boolean {
-	return decision.kind === 'refused';
+	return !brnDecisionCloses(decision);
 }
 
 export function brnEscapeDecision(decision: BrnPopoverDecision): BrnEscapeDecision {
