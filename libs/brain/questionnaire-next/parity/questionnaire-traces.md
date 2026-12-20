@@ -99,7 +99,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:1048 (describe "Questionnaire").
 36. `qst-36` **keeps validation active until an attempted item remains valid** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1072 (describe "Questionnaire").
-37. `qst-37` **keeps live answers when default props change and uses new defaults on reset** (browser)
+37. `qst-37` **keeps live answers when default props change and uses new defaults on reset** (browser; 1.x re-applied a changed default to the live answer: migration row `questionnaire-1x.json` `defaults-keep-live-selection`, owner decision 178)
     packages/react/src/questionnaire/questionnaire.test.tsx:1126 (describe "Questionnaire").
 38. `qst-38` **keeps Enter metadata on only the selected freeform answer** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1149 (describe "Questionnaire").

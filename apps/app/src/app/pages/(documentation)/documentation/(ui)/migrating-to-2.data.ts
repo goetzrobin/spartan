@@ -4721,6 +4721,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'notice',
 				note: 'As in the shadcn questionnaire, whose statusChange starts from the status of the first render. Code that waited for the first statusChange to learn an item exists reads the item\'s data-status attribute instead, or starts from "unanswered".',
 			},
+			{
+				id: 'defaults-keep-live-selection',
+				kind: 'behaviour',
+				lib: 'both',
+				from: "changing defaultChecked of a choice or defaultValue of an input after the first render changes the live answer: a choice that stops being a default is deselected, a new default is selected when nothing else is, and an input's filled state is read again from the new defaultValue",
+				to: 'a changed defaultChecked or defaultValue keeps the live answer; the new defaults apply on the next form reset',
+				by: 'notice',
+				note: "As in the shadcn questionnaire (qst-37: keeps live answers when default props change and uses new defaults on reset). To change the live answer, bind checked on the choice or value on the input, or write the item's value through its form control.",
+			},
 		],
 	},
 	{
