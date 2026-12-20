@@ -36,6 +36,7 @@ function openInstant(state: OpenState): BrnTooltipInstant | null {
 function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | null {
 	switch (reason) {
 		case 'escape-key':
+		case 'close-watcher':
 		case 'trigger-press': {
 			return 'dismiss';
 		}

@@ -1,5 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import type { BrnAimPoint } from './brn-popover-aim';
+import type { BrnCloseType } from './brn-popover-close-type';
 import type { BrnPressedControl, BrnPressedControlFocus, BrnTargetFocus } from './brn-popover-focus-model';
 import type {
 	BrnHoverSource,
@@ -12,6 +13,8 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+
+export type BrnClosedCause = 'owner-removed' | 'other';
 
 export type BrnChildRelease = 'parent-closed' | 'parent-item-press';
 
@@ -27,7 +30,7 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
-	| { type: 'focus-final'; reason: BrnPopoverChangeReason; trigger: BrnTriggerId | null }
+	| { type: 'focus-final'; reason: BrnPopoverChangeReason; closeType: BrnCloseType; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
@@ -48,7 +51,7 @@ export type BrnPopoverCommand =
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed'; reason: BrnPopoverChangeReason }
+	| { type: 'announce-closed'; reason: BrnPopoverChangeReason; cause: BrnClosedCause }
 	| { type: 'announce-hidden' }
 	| { type: 'announce-positioned' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }

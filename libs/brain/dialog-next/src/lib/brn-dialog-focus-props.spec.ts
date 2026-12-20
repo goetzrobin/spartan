@@ -149,7 +149,7 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog focus props (%s)', (_mod
 		});
 
 		it('clears the keyboard close type before a programmatic close in the next keepMounted session [dlg-225]', async () => {
-			const finalFocus = vi.fn((_reason: string) => true);
+			const finalFocus = vi.fn((_reason: string, _closeType: string) => true);
 			host.finalFocus.set(finalFocus);
 			host.keepMounted.set(true);
 			await open();
@@ -158,7 +158,7 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog focus props (%s)', (_mod
 
 			await userEvent.keyboard('{Escape}');
 			await until(fixture, () => document.activeElement === get('trigger'));
-			expect(finalFocus).toHaveBeenLastCalledWith('escape-key');
+			expect(finalFocus).toHaveBeenLastCalledWith('escape-key', 'keyboard');
 			expect(get('popup')).toBe(popup);
 			expect(hiddenFromAssistiveTechnology(popup)).toBe(true);
 			finalFocus.mockClear();
@@ -170,8 +170,9 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog focus props (%s)', (_mod
 			host.open.set(false);
 
 			await until(fixture, () => document.activeElement === get('trigger'));
-			expect(finalFocus).toHaveBeenLastCalledWith('none');
-			expect(finalFocus).not.toHaveBeenCalledWith('escape-key');
+			expect(finalFocus).toHaveBeenLastCalledWith('none', '');
+			expect(finalFocus).not.toHaveBeenCalledWith('escape-key', expect.anything());
+			expect(finalFocus).not.toHaveBeenCalledWith(expect.anything(), 'keyboard');
 			expect(get('popup')).toBe(popup);
 			expect(hiddenFromAssistiveTechnology(popup)).toBe(true);
 		});

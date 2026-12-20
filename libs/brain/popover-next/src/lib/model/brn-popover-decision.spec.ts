@@ -6,6 +6,7 @@ import {
 	brnDecisionOpens,
 	brnEscapeDecision,
 	brnPopoverDecision,
+	brnRequestKept,
 } from './brn-popover-decision';
 import { type BrnPopoverEvent, type BrnPopoverStep, toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
@@ -79,5 +80,47 @@ describe('brnDecisionOpens', () => {
 		const switched = brnPopoverDecision(nextBrnPopoverState(open, press('t2'), context), allow);
 		expect(switched.kind === 'granted' && switched.change.open).toBe(true);
 		expect(brnDecisionOpens(open, switched)).toBe(false);
+	});
+});
+
+describe('a close request from a close watcher', () => {
+	const open = initialBrnPopoverState(true, context);
+	const nested = { ...context, bubbles: { escapeKey: true, itemPress: true, popupTab: true } };
+	const request = (cancelable: boolean, from = context) =>
+		nextBrnPopoverState(open, { type: 'close-requested', cancelable }, from);
+	const refuse = (): BrnRequestAnswer => ({ kind: 'refused', propagation: 'allowed' });
+
+	it('asks to close with the reason close-watcher and never bubbles, even where Escape would', () => {
+		expect(request(true).request).toEqual(expect.objectContaining({ open: false, reason: 'close-watcher' }));
+		expect(request(true, nested).commands.map((command) => command.type)).not.toContain('bubble');
+		expect(request(true).state).toMatchObject({ kind: 'closing', reason: 'close-watcher' });
+	});
+
+	it('closes even when the parent refuses a request that cannot be prevented, and keeps nothing', () => {
+		const step = request(false);
+		expect(step.request === null ? null : step.refused).toEqual({ kind: 'not-cancelable' });
+		const decision = brnPopoverDecision(step, refuse);
+		expect(decision).toMatchObject({ kind: 'granted', change: { open: false, reason: 'close-watcher' } });
+		expect(brnDecisionCloses(decision)).toBe(true);
+		expect(brnRequestKept(decision)).toBe(false);
+	});
+
+	it('stays open when the parent refuses a request that can be prevented, and keeps the watcher', () => {
+		const decision = brnPopoverDecision(request(true), refuse);
+		expect(decision.kind).toBe('refused');
+		expect(brnRequestKept(decision)).toBe(true);
+	});
+
+	it('counts a request that asked nothing as kept, so its cancel is prevented and the watcher stays', () => {
+		const closed = initialBrnPopoverState(false, context);
+		const nothing = nextBrnPopoverState(closed, { type: 'close-requested', cancelable: true }, context);
+		expect(nothing.request).toBeNull();
+		expect(brnRequestKept(brnPopoverDecision(nothing, refuse))).toBe(true);
+	});
+
+	it('does nothing while closed', () => {
+		const closed = initialBrnPopoverState(false, context);
+		const step = nextBrnPopoverState(closed, { type: 'close-requested', cancelable: false }, context);
+		expect(step).toMatchObject({ state: closed, commands: [], request: null });
 	});
 });

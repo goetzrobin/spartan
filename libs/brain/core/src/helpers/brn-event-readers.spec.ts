@@ -1,19 +1,5 @@
 import { brnClosestLinkHref } from './brn-closest-link-href';
-import { brnPointerTypeOf } from './brn-pointer-type-of';
 import { brnTypedInput } from './brn-typed-input';
-
-describe('brnPointerTypeOf', () => {
-	it('reads touch and pen from a pointer event', () => {
-		expect(brnPointerTypeOf(new PointerEvent('pointermove', { pointerType: 'touch' }))).toBe('touch');
-		expect(brnPointerTypeOf(new PointerEvent('pointermove', { pointerType: 'pen' }))).toBe('pen');
-	});
-
-	it('reads mouse from a mouse pointer, an unknown pointer type and a plain mouse event', () => {
-		expect(brnPointerTypeOf(new PointerEvent('pointermove', { pointerType: 'mouse' }))).toBe('mouse');
-		expect(brnPointerTypeOf(new PointerEvent('pointermove', { pointerType: '' }))).toBe('mouse');
-		expect(brnPointerTypeOf(new MouseEvent('click'))).toBe('mouse');
-	});
-});
 
 describe('brnClosestLinkHref', () => {
 	it('returns the href of the closest link around the target', () => {

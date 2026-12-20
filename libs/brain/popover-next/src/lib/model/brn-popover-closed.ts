@@ -236,6 +236,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		}
 		case 'outside-press':
 		case 'escape-key':
+		case 'close-requested':
 		case 'close-press':
 		case 'swipe-dismiss':
 		case 'focus-out':

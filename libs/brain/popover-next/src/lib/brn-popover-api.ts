@@ -1,4 +1,5 @@
 import type { Signal } from '@angular/core';
+import type { BrnPressInput } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeReason, BrnPopoverInput, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import type { BrnPlacement } from './positioning/brn-placement';
 import type { BrnPopoverConfig } from './settings/brn-popover-settings';
@@ -19,7 +20,10 @@ export interface BrnPopoverApi {
 }
 
 export type BrnFinalFocus =
-	boolean | HTMLElement | null | ((reason: BrnPopoverChangeReason) => HTMLElement | boolean | null | undefined);
+	| boolean
+	| HTMLElement
+	| null
+	| ((reason: BrnPopoverChangeReason, closeType: BrnPressInput | '') => HTMLElement | boolean | null | undefined);
 
 export type BrnInitialFocus =
 	boolean | HTMLElement | null | ((input: BrnPopoverInput | null) => HTMLElement | boolean | null | undefined | void);
