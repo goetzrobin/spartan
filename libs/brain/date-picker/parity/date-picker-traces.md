@@ -359,8 +359,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
     hlm-calendar.react-day-picker.spec.ts: "calls onPrevClick with the first day of the previous month". Ours is the `prevClick` output of brnCalendarRoot (see rdp-21).
 24. `rdp-24` **calls onMonthChange with the first day of the previous month** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the previous month". Ours is the `monthChange` output.
-25. `rdp-25` **passes Date values and DateLib options to custom formatters and labels** (browser; missing feature)
-    calendar-next: no formatter or label functions at all. hlm-calendar formats caption, month, weekday and the day aria-label with Intl from the locale setting and takes label strings; no callback receives a date and a date library.
+25. `rdp-25` **passes Date values and DateLib options to custom formatters and labels** (browser; covered)
+    hlm-calendar-formatters.react-day-picker.spec.ts: "passes Date values and DateLib options to custom formatters and labels". Ours are the `formatters` input of hlm-calendar (formatCaption, formatDay) and the functions of its `labels` input (labelGrid, labelDayButton). Each gets the date of the adapter, an options object with the locale, and the date adapter (BrnDateAdapter is our DateLib); labelDayButton also gets the marks of the day. Difference: the functions return their own text, the adapter has no format().
 
 ### when the date picker is focused
 
@@ -429,8 +429,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
     brn-calendar-composed.react-day-picker.spec.ts: "extends the default locale". Difference: the brain calendar has no locale object; the caption is the text the consumer renders inside brnCalendarLabel, and it names the grid. hlm-calendar takes a locale for Intl and has no month name override.
 41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "places the month dropdown before the year dropdown by default". Our labels are "Choose the month" and "Choose the year".
-42. `rdp-42` **places the year dropdown before the month dropdown for year-first locales** (browser; missing feature)
-    No locale-driven year-first dropdown order.
+42. `rdp-42` **places the year dropdown before the month dropdown for year-first locales** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "places the year dropdown before the month dropdown for year-first locales". The order follows the year and month parts of the Intl caption of the locale. Difference: no locale packs, so the names are our default labels, "Choose the year" and "Choose the month".
 
 ### when using dropdowns with numberOfMonths > 1 (issue #2741) › when choosing June from the second month dropdown
 
@@ -448,10 +448,10 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when using reversed dropdowns with numberOfMonths > 1 (issue #2741) › when choosing June from the second month dropdown
 
-47. `rdp-47` **updates the first calendar to July 2024** (browser; missing feature)
-    No reverseMonths option.
-48. `rdp-48` **updates the second calendar to June 2024** (browser; missing feature)
-    No reverseMonths option.
+47. `rdp-47` **updates the first calendar to July 2024** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "updates the first calendar to July 2024". Ours is the `reverseMonths` input of hlm-calendar, which shows the months of brnCalendarRoot from the last to the first.
+48. `rdp-48` **updates the second calendar to June 2024** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "updates the second calendar to June 2024". The select keeps the position of its month in time, not on screen.
 49. `rdp-49` **should render the custom components** (browser; not applicable)
     React override components for nav and dropdowns; brain directives are applied to the consumer's own elements instead.
 50. `rdp-50` **should render custom previous and next month buttons** (browser; not applicable)
@@ -881,8 +881,8 @@ Onto components: brnCalendarWeeks builds the weeks of a month and root.months() 
      brn-calendar-months.react-day-picker.spec.ts: "should return the correct months without ISO weeks and reverse months".
 149. `rdp-149` **should handle ISO weeks** (unit; missing feature)
      No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
-150. `rdp-150` **should handle reverse months** (unit; missing feature)
-     No reverseMonths option: months are always rendered in ascending order.
+150. `rdp-150` **should handle reverse months** (unit; covered)
+     hlm-calendar.react-day-picker.spec.ts: "should handle reverse months". reverseMonths on hlm-calendar with two months: the grids are June 2023, then May 2023.
 151. `rdp-151` **should handle fixed weeks** (unit; covered)
      brn-calendar-months.react-day-picker.spec.ts: "should handle fixed weeks".
 152. `rdp-152` **should handle months with no dates** (unit; not applicable)
@@ -1045,8 +1045,8 @@ Onto components: brnCalendarYearOptions (today's year minus yearsBefore to plus 
      Ours always offers a year list (default years(): 100 years back, 10 ahead); it never depends on nav bounds.
 187. `rdp-187` **return correct dropdown options** (unit; covered)
      brn-calendar-months.react-day-picker.spec.ts: "return correct dropdown options". Difference: the span is yearsBefore and yearsAfter around today, in ascending order; min and max only disable options.
-188. `rdp-188` **return reversed dropdown options when reverse is true** (unit; missing feature)
-     No reversed year list option.
+188. `rdp-188` **return reversed dropdown options when reverse is true** (unit; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "return reversed dropdown options when reverse is true". Ours is the `reverseYears` input of hlm-calendar; the span 2022 to 2024 comes from yearsBefore and yearsAfter around today.
 
 ## packages/react-day-picker/src/helpers/startOfBroadcastWeek.test.ts
 

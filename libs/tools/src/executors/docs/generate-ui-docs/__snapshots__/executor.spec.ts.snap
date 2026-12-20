@@ -3554,12 +3554,27 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "labels",
             "required": false,
-            "type": "Partial<HlmCalendarLabels> | undefined",
+            "type": "HlmCalendarLabelsInput<D> | undefined",
+          },
+          {
+            "name": "formatters",
+            "required": false,
+            "type": "Partial<HlmCalendarFormatters<D>> | undefined",
           },
           {
             "name": "navLayout",
             "required": false,
             "type": "HlmCalendarNavLayout | undefined",
+          },
+          {
+            "name": "reverseMonths",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "reverseYears",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "mode",
@@ -3719,6 +3734,38 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
         ],
         "selector": "hlm-calendar",
+      },
+      "HlmCalendarCaptionSelects": {
+        "inputs": [
+          {
+            "name": "month",
+            "required": true,
+            "type": "D",
+          },
+          {
+            "name": "text",
+            "required": true,
+            "type": "HlmCalendarTexts<D>",
+          },
+          {
+            "name": "settings",
+            "required": true,
+            "type": "HlmCalendarTextSettings",
+          },
+          {
+            "name": "config",
+            "required": true,
+            "type": "BrnCalendarConfig",
+          },
+          {
+            "name": "reverseYears",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-calendar-caption-selects",
       },
     },
   },

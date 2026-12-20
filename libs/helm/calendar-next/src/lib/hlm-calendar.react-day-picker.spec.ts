@@ -127,6 +127,13 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 		expect(combos[1]).toHaveAttribute('aria-label', 'Choose the year');
 	});
 
+	it('places the year dropdown before the month dropdown for year-first locales [rdp-42]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" locale="ja" />`, { imports });
+		const combos = screen.getAllByRole('combobox');
+		expect(combos[0]).toHaveAccessibleName('Choose the year');
+		expect(combos[1]).toHaveAccessibleName('Choose the month');
+	});
+
 	describe('when using dropdowns with numberOfMonths > 1 (issue #2741)', () => {
 		const dropdowns = async (): Promise<void> => {
 			await render(`<hlm-calendar captionLayout="dropdown" numberOfMonths="2" [defaultFocusedDate]="start" />`, {
@@ -163,6 +170,40 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 
 		it('updates the second calendar to February 2025 [rdp-46]', async () => {
 			expect((await choose2025())[1]).toHaveAccessibleName('February 2025');
+		});
+	});
+
+	describe('when using reversed dropdowns with numberOfMonths > 1 (issue #2741)', () => {
+		const chooseJune = async (): Promise<HTMLElement[]> => {
+			await render(
+				`<hlm-calendar captionLayout="dropdown" numberOfMonths="2" reverseMonths [defaultFocusedDate]="start" />`,
+				{ imports, componentProperties: { start: new Date(2024, 0, 1) } },
+			);
+			const second = screen.getAllByRole('combobox', { name: 'Choose the month' })[1];
+			if (second === undefined) throw new Error('no second month dropdown');
+			fireEvent.change(second, { target: { value: '5' } });
+			return screen.findAllByRole('grid', { name: /2024/ });
+		};
+
+		it('updates the first calendar to July 2024 [rdp-47]', async () => {
+			expect((await chooseJune())[0]).toHaveAccessibleName('July 2024');
+		});
+
+		it('updates the second calendar to June 2024 [rdp-48]', async () => {
+			expect((await chooseJune())[1]).toHaveAccessibleName('June 2024');
+		});
+	});
+
+	describe('getMonths', () => {
+		it('should handle reverse months [rdp-150]', async () => {
+			await render(`<hlm-calendar numberOfMonths="2" reverseMonths [defaultFocusedDate]="start" />`, {
+				imports,
+				componentProperties: { start: new Date(2023, 4, 1) },
+			});
+			const grids = screen.getAllByRole('grid');
+			expect(grids).toHaveLength(2);
+			expect(grids[0]).toHaveAccessibleName('June 2023');
+			expect(grids[1]).toHaveAccessibleName('May 2023');
 		});
 	});
 

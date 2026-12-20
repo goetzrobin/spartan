@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/angular';
-import { HlmCalendarImports } from '../index';
+import { HlmCalendarImports, provideHlmCalendarConfig } from '../index';
 
 const imports = [...HlmCalendarImports];
 
@@ -184,5 +184,41 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 				expect(screen.getAllByRole('grid')[2]).toHaveAccessibleName('October 2024');
 			});
 		});
+	});
+});
+
+describe('HlmCalendar (react-day-picker getYearOptions)', () => {
+	const years = (): { value: number; label: string | undefined; disabled: boolean }[] =>
+		within(yearDropdown())
+			.getAllByRole<HTMLOptionElement>('option')
+			.map((option) => ({
+				value: Number(option.value),
+				label: option.textContent?.trim(),
+				disabled: option.disabled,
+			}));
+	const threeYears = [provideHlmCalendarConfig({ yearsBefore: 1, yearsAfter: 1 })];
+	const today = new Date(2023, 5, 15);
+
+	it('return reversed dropdown options when reverse is true [rdp-188]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" reverseYears [today]="today" />`, {
+			imports,
+			providers: threeYears,
+			componentProperties: { today },
+		});
+		expect(years()).toEqual([
+			{ value: 2024, label: '2024', disabled: false },
+			{ value: 2023, label: '2023', disabled: false },
+			{ value: 2022, label: '2022', disabled: false },
+		]);
+		expect(yearDropdown().value).toBe('2023');
+	});
+
+	it('lists the years from the first to the last when reverseYears is not set', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			providers: threeYears,
+			componentProperties: { today },
+		});
+		expect(years().map((year) => year.value)).toEqual([2022, 2023, 2024]);
 	});
 });
