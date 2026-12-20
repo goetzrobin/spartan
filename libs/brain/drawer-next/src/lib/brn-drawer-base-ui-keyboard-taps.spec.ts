@@ -38,6 +38,34 @@ async function renderField(html: string) {
 }
 
 describe('BrnDrawerVirtualKeyboardProvider taps on fields, from Base UI DrawerVirtualKeyboardProvider.test.tsx', () => {
+	it('focuses an unfocused keyboard input on touchend without page scroll [drw-206]', async () => {
+		await renderField(
+			'<input data-testid="input" type="text" style="opacity: 0.5; transform: scale(1); transition: opacity 1s" />',
+		);
+		const backdrop = need('backdrop');
+		const input = need('input');
+		const focusSpy = vi.spyOn(input, 'focus');
+		const clickEvents = clicksOn(input);
+		hits(input);
+
+		touchAt(input, 'touchstart', 12, 34);
+		await vi.waitFor(() => expect(backdrop).toHaveAttribute('data-swiping', ''));
+
+		const touchEnd = touchAt(input, 'touchend', 12, 34);
+		await Promise.resolve();
+
+		expect(touchEnd.defaultPrevented).toBe(true);
+		expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+		expect(clickEvents).toHaveLength(1);
+		expect(clickEvents[0].clientX).toBe(12);
+		expect(clickEvents[0].clientY).toBe(34);
+		expect(clickEvents[0].detail).toBe(1);
+		expect(input.style.opacity).toBe('0.5');
+		expect(input.style.transform).toBe('scale(1)');
+		expect(input.style.transition).toBe('opacity 1s');
+		await vi.waitFor(() => expect(backdrop).not.toHaveAttribute('data-swiping'));
+	});
+
 	it('preserves native taps on picker inputs [drw-207]', async () => {
 		await renderField('<input data-testid="input" type="date" />');
 		const input = need('input');

@@ -255,6 +255,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser)
    Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
+   Not ported: the test needs a Combobox with a portaled, scrolling listbox, and there is no combobox-next yet (only the 1.x combobox, which a -next test does not build on). `drw-124` covers the same DOM-portal rule with a popover-next popup.
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser)
    Like Base UI, a touch that starts outside the popup re-tests the start guard on each move and starts at the first point inside it. Its scroll containers come from the touchstart target outside the popup, so the swipe starts with no scroller, as Base UI's touch gesture has no scroll target there; a text selection keeps it from starting.
@@ -367,7 +368,7 @@ The virtual keyboard provider keeps a focused field in a drawer visible above th
 
 ### taps on fields
 
-1. `drw-206` **focuses an unfocused keyboard input on touchend without page scroll** (browser; missing feature)
+1. `drw-206` **focuses an unfocused keyboard input on touchend without page scroll** (browser)
 2. `drw-207` **preserves native taps on picker inputs** (browser)
 3. `drw-208` **preserves native taps that lift over a neighboring interactive element** (browser)
 4. `drw-209` **resolves the lift point through the shadow root when the drawer renders in one** (browser)
