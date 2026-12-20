@@ -176,3 +176,22 @@ export class BrnQuestionnaireMiddleApp {
 		{ name: 'last' },
 	];
 }
+
+@Component({
+	selector: 'brn-questionnaire-default-checked-app',
+	imports: [BrnQuestionnaireImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnQuestionnaire [items]="items">
+			<fieldset brnQuestionnaireItem name="answer">
+				<legend brnQuestionnaireTitle>Answer</legend>
+				${choice('default', 'defaultChecked')}
+			</fieldset>
+		</form>
+	`,
+})
+export class BrnQuestionnaireDefaultCheckedApp {
+	public readonly items: readonly BrnQuestionnaireItemDefinition[] = [
+		{ choices: [{ value: 'default' }], name: 'answer' },
+	];
+}

@@ -203,6 +203,9 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
    packages/react/src/questionnaire/questionnaire-ssr.test.tsx:163 (describe "Questionnaire server rendering").
 9. `qst-85` **pins the current defaultChecked server-rendering limitation** (server)
    packages/react/src/questionnaire/questionnaire-ssr.test.tsx:194 (describe "Questionnaire server rendering").
+   Recorded difference, owner decision 180: upstream pins that a `defaultChecked` choice renders unchecked on the
+   server (`questionnaire-ssr.test.tsx:205-206`, a limitation its own title names). Ours renders it checked, with
+   `data-checked`, so the server markup shows the default answer before hydration; the server test asserts that.
 10. `qst-86` **hydrates without changing collection-derived output** (browser)
     packages/react/src/questionnaire/questionnaire-ssr.test.tsx:211 (describe "Questionnaire hydration").
 11. `qst-87` **warns after falling back from an invalid default item** (browser)

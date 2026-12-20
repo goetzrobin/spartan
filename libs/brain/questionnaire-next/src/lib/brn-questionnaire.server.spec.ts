@@ -4,6 +4,7 @@ import { provideServerRendering, renderApplication } from '@angular/platform-ser
 import {
 	BrnQuestionnaireControlledApp,
 	BrnQuestionnaireDefaultApp,
+	BrnQuestionnaireDefaultCheckedApp,
 	BrnQuestionnaireDetailApp,
 	BrnQuestionnaireDisabledDefaultApp,
 	BrnQuestionnaireInputApp,
@@ -127,5 +128,12 @@ describe('BrnQuestionnaire on the server', () => {
 		expect(hidden('previous')).toBe(false);
 		expect(hidden('next')).toBe(false);
 		expect(hidden('submit')).toBe(true);
+	});
+
+	it('renders a defaultChecked choice checked on the server, where shadcn renders it unchecked [qst-85]', async () => {
+		const { has } = page(await render(BrnQuestionnaireDefaultCheckedApp));
+
+		expect(has('input-default', 'checked')).toBe(true);
+		expect(has('choice-default', 'data-checked')).toBe(true);
 	});
 });
