@@ -4,7 +4,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { BrnCalendarImports, BrnCalendarRoot, injectBrnCalendarConfig } from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmCalendarCaptionSelects } from './hlm-calendar-caption-selects';
 import { HlmCalendarGrid, type HlmCalendarModifiersClassNames } from './hlm-calendar-grid';
@@ -48,6 +47,7 @@ import {
 				'today',
 				'defaultFocusedDate',
 				'month',
+				'timeZone',
 				'weekStartsOn',
 				'firstWeekContainsDate',
 				'ISOWeek',
@@ -169,7 +169,6 @@ import {
 })
 export class HlmCalendar<D> {
 	protected readonly _root = inject<BrnCalendarRoot<D>>(BrnCalendarRoot, { self: true });
-	protected readonly _dates = injectDateAdapter<D>();
 	protected readonly _config = injectBrnCalendarConfig();
 
 	/** A label, or native selects for the month, the year or both. */
@@ -254,7 +253,7 @@ export class HlmCalendar<D> {
 
 	protected readonly _text = hlmCalendarTexts<D>({
 		settings: this.settings,
-		dates: this._dates,
+		dates: () => this._root.dates(),
 		formatters: this.formatters,
 		labels: this.labels,
 		marks: (month, date) => this._root.marks(month, date),

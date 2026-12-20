@@ -24,6 +24,7 @@ import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalenda
 import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
 import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
+import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
 export function brnCalendarIgnored<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
 	return { state, commands: [], result: 'ignored' };
@@ -235,6 +236,9 @@ export function brnCalendarPickingStep<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
+		case 'time-zone-input': {
+			return brnCalendarZoneChanged(state, context);
+		}
 		case 'month-input': {
 			return {
 				state: brnCalendarAdopted(state, context),

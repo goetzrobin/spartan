@@ -30,6 +30,26 @@ export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
 	startOfDay: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
 };
 
+const HOUR = 60 * 60 * 1000;
+
+export function offsetDates(hours: number): BrnCalendarDates<Date> {
+	const wall = (date: Date): Date => new Date(date.getTime() + hours * HOUR);
+	const back = (date: Date): Date => new Date(date.getTime() - hours * HOUR);
+	return {
+		add: (date, duration) => back(BRN_CALENDAR_UTC_DATES.add(wall(date), duration)),
+		subtract: (date, duration) => back(BRN_CALENDAR_UTC_DATES.subtract(wall(date), duration)),
+		set: (date, values) => back(BRN_CALENDAR_UTC_DATES.set(wall(date), values)),
+		compare: (a, b) => a.getTime() - b.getTime(),
+		getYear: (date) => wall(date).getUTCFullYear(),
+		getMonth: (date) => wall(date).getUTCMonth(),
+		getDate: (date) => wall(date).getUTCDate(),
+		getDay: (date) => wall(date).getUTCDay(),
+		startOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.startOfMonth(wall(date))),
+		endOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.endOfMonth(wall(date))),
+		startOfDay: (date) => back(BRN_CALENDAR_UTC_DATES.startOfDay(wall(date))),
+	};
+}
+
 export function isWeekend(date: Date): boolean {
 	return date.getUTCDay() === 0 || date.getUTCDay() === 6;
 }
@@ -47,6 +67,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	showOutsideDays: true,
 	modifiers: {},
 	dateDisabled: () => false,
+	timeZone: null,
 	weekStartsOn: 0,
 	homeEndScope: 'week',
 	tabStop: 'first-day',

@@ -9,6 +9,7 @@ export interface BrnCalendarContextSource<D> {
 	readonly settings: BrnCalendarSettings;
 	readonly defaultFocusedDate: () => D | undefined;
 	readonly month: () => D | undefined;
+	readonly timeZone: () => string | undefined;
 	readonly min: () => D | undefined;
 	readonly max: () => D | undefined;
 	readonly startMonth: () => D | undefined;
@@ -48,6 +49,7 @@ export function brnCalendarContextOf<D>(
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
+		timeZone: source.timeZone() ?? null,
 		weekStartsOn: source.settings.weekStartsOn(),
 		homeEndScope: source.settings.homeEndScope(),
 		tabStop: source.settings.tabStop(),

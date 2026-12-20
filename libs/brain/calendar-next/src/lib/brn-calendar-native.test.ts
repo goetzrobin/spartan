@@ -17,6 +17,7 @@ export function nativeContext(overrides: Partial<BrnCalendarContext<Date>> = {})
 		dateHidden: () => false,
 		showOutsideDays: true,
 		modifiers: {},
+		timeZone: null,
 		weekStartsOn: 0,
 		homeEndScope: 'week',
 		tabStop: 'first-day',

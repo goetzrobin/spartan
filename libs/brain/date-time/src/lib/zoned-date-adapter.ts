@@ -1,4 +1,4 @@
-import type { ValueProvider } from '@angular/core';
+import { InjectionToken, type ValueProvider, inject } from '@angular/core';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
 
 interface BrnWallTime {
@@ -214,4 +214,22 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 
 export function provideZonedDateAdapter(timeZone: string): ValueProvider {
 	return { provide: BrnDateAdapterToken, useValue: new BrnZonedDateAdapter(timeZone) };
+}
+
+export type BrnDateAdapterInZone<T> = (timeZone: string) => BrnDateAdapter<T>;
+
+export const BrnDateAdapterInZoneToken = new InjectionToken<BrnDateAdapterInZone<unknown>>(
+	'BrnDateAdapterInZoneToken',
+	{
+		providedIn: 'root',
+		factory: () => (timeZone: string) => new BrnZonedDateAdapter(timeZone),
+	},
+);
+
+export function injectDateAdapterInZone<T>(): BrnDateAdapterInZone<T> {
+	return inject(BrnDateAdapterInZoneToken) as BrnDateAdapterInZone<T>;
+}
+
+export function provideDateAdapterInZone<T>(inZone: BrnDateAdapterInZone<T>): ValueProvider {
+	return { provide: BrnDateAdapterInZoneToken, useValue: inZone };
 }

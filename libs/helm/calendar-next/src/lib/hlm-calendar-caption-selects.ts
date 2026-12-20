@@ -1,9 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
-import { BrnCalendarMonthSelect, BrnCalendarYearSelect, type BrnCalendarConfig } from '@spartan-ng/brain/calendar-next';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
+import {
+	BrnCalendarMonthSelect,
+	BrnCalendarRoot,
+	BrnCalendarYearSelect,
+	type BrnCalendarConfig,
+} from '@spartan-ng/brain/calendar-next';
 import { hlmCalendarCaptionClass } from './hlm-calendar.classes';
 import type { HlmCalendarTexts } from './hlm-calendar.formats';
 import type { HlmCalendarTextSettings } from './hlm-calendar.token';
@@ -37,7 +41,7 @@ import type { HlmCalendarTextSettings } from './hlm-calendar.token';
 					</span>
 				</span>
 			} @else {
-				<span class="font-medium select-none">{{ text().monthName(_dates.getMonth(month())) }}</span>
+				<span class="font-medium select-none">{{ text().monthName(_dates().getMonth(month())) }}</span>
 			}
 		</ng-template>
 		<ng-template #yearPart>
@@ -64,7 +68,7 @@ import type { HlmCalendarTextSettings } from './hlm-calendar.token';
 					</span>
 				</span>
 			} @else {
-				<span class="font-medium select-none">{{ text().number(_dates.getYear(month())) }}</span>
+				<span class="font-medium select-none">{{ text().number(_dates().getYear(month())) }}</span>
 			}
 		</ng-template>
 		<ng-container [ngTemplateOutlet]="text().yearFirst() ? yearPart : monthPart" />
@@ -72,7 +76,8 @@ import type { HlmCalendarTextSettings } from './hlm-calendar.token';
 	`,
 })
 export class HlmCalendarCaptionSelects<D> {
-	protected readonly _dates = injectDateAdapter<D>();
+	private readonly _root = inject<BrnCalendarRoot<D>>(BrnCalendarRoot);
+	protected readonly _dates = computed(() => this._root.dates());
 
 	/** The shown month the selects belong to. */
 	public readonly month = input.required<D>();

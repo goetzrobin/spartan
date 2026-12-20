@@ -63,7 +63,7 @@ export type HlmCalendarLabelsInput<D> = Partial<HlmCalendarLabels> & Partial<Hlm
 
 export interface HlmCalendarTextSources<D> {
 	readonly settings: HlmCalendarTextSettings;
-	readonly dates: BrnDateAdapter<D>;
+	readonly dates: () => BrnDateAdapter<D>;
 	readonly formatters: () => Partial<HlmCalendarFormatters<D>> | undefined;
 	readonly labels: () => Partial<HlmCalendarLabelFunctions<D>> | undefined;
 	readonly marks: (month: D, date: D) => BrnCalendarDayMarks;
@@ -102,7 +102,8 @@ export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<Hl
 }
 
 export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCalendarTexts<D> {
-	const { settings, dates } = sources;
+	const { settings } = sources;
+	const dates = (): BrnDateAdapter<D> => sources.dates();
 	const formats = hlmCalendarFormats(settings);
 	const options = computed<HlmCalendarFormatOptions>(() => ({
 		locale: settings.locale(),
@@ -113,9 +114,9 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 		settings.numerals() === undefined ? value : hlmCalendarWithDigits(value, digits());
 	return {
 		caption: (month) =>
-			sources.formatters()?.formatCaption?.(month, options(), dates) ??
-			formats().caption.format(Date.UTC(dates.getYear(month), dates.getMonth(month), 1)),
-		gridLabel: (month) => sources.labels()?.labelGrid?.(month, options(), dates) ?? null,
+			sources.formatters()?.formatCaption?.(month, options(), dates()) ??
+			formats().caption.format(Date.UTC(dates().getYear(month), dates().getMonth(month), 1)),
+		gridLabel: (month) => sources.labels()?.labelGrid?.(month, options(), dates()) ?? null,
 		yearFirst: computed(() => {
 			const parts = formats()
 				.caption.formatToParts(Date.UTC(REFERENCE_YEAR, 0, 1))
@@ -124,13 +125,13 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 		}),
 		monthName: (month) => formats().month.format(Date.UTC(REFERENCE_YEAR, month, 1)),
 		weekdayName: (weekday, width) => {
-			const name = formats()[width].format(Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + dates.getDay(weekday)));
+			const name = formats()[width].format(Date.UTC(REFERENCE_YEAR, 0, REFERENCE_SUNDAY + dates().getDay(weekday)));
 			return width === 'header' && settings.weekdayFormat() === 'two-letters' ? name.slice(0, TWO_LETTERS) : name;
 		},
-		day: (date) => sources.formatters()?.formatDay?.(date, options(), dates) ?? number(dates.getDate(date)),
+		day: (date) => sources.formatters()?.formatDay?.(date, options(), dates()) ?? number(dates().getDate(date)),
 		dayLabel: (month, date) =>
-			sources.labels()?.labelDayButton?.(date, sources.marks(month, date), options(), dates) ??
-			formats().day.format(Date.UTC(dates.getYear(date), dates.getMonth(date), dates.getDate(date))),
+			sources.labels()?.labelDayButton?.(date, sources.marks(month, date), options(), dates()) ??
+			formats().day.format(Date.UTC(dates().getYear(date), dates().getMonth(date), dates().getDate(date))),
 		number,
 		weekNumber: (weekNumber) => {
 			if (weekNumber === null) return '';

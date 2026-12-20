@@ -10,6 +10,7 @@ import type {
 } from './brn-calendar-model';
 import { brnCalendarNearestMonth, brnCalendarShows } from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
+import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
 function waiting<D>(state: BrnCalendarAskingState<D>): BrnCalendarPlacedDaysState<D> {
 	switch (state.kind) {
@@ -115,6 +116,9 @@ export function brnCalendarAskingStep<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
+		case 'time-zone-input': {
+			return brnCalendarZoneChanged(state, context);
+		}
 		case 'month-input': {
 			return brnCalendarMonthReplaced(waiting(state), context, answered(state, context) ? state.asked : state.focused);
 		}

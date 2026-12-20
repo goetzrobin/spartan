@@ -21,6 +21,7 @@ export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarRowColumn, string> = {
 	'month-input/elsewhere': 'pristine | ignored | []',
 	'month-input/to-the-selected-day': 'pristine | ignored | []',
 	'month-input/before-min': 'pristine | ignored | []',
+	'time-zone-input': 'pristine | ignored | []',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/from-the-day-focus-leaves':

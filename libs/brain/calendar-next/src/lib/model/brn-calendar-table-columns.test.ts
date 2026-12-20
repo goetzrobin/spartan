@@ -9,6 +9,7 @@ import {
 	day,
 	iso,
 	isWeekend,
+	offsetDates,
 } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_HELD_COLUMNS } from './brn-calendar-table-held-columns.test';
 import { BRN_CALENDAR_TABLE_MISSED_COLUMNS } from './brn-calendar-table-missed-columns.test';
@@ -92,6 +93,10 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	'month-input/before-min': {
 		event: { type: 'month-input' },
 		context: { month: day('2026-03-10'), min: day('2026-04-20') },
+	},
+	'time-zone-input': {
+		event: { type: 'time-zone-input' },
+		context: { timeZone: 'Etc/GMT+9', dates: offsetDates(-9) },
 	},
 	'key-pressed': { event: key('ArrowRight'), context: {} },
 	'key-pressed/from-the-day-focus-leaves': { event: { ...key('ArrowRight'), date: day('2026-05-13') }, context: {} },

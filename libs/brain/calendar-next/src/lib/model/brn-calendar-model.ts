@@ -66,6 +66,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'days-blurred' }
 	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focus: BrnCalendarFocusSeen<D> }
 	| { readonly type: 'month-input' }
+	| { readonly type: 'time-zone-input' }
 	| {
 			readonly type: 'key-pressed';
 			readonly key: string;
@@ -116,6 +117,7 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly today: D;
 	readonly defaultFocused: D | null;
 	readonly month: D | null;
+	readonly timeZone: string | null;
 	readonly weekStartsOn: number;
 	readonly homeEndScope: BrnCalendarHomeEndScope;
 	readonly tabStop: BrnCalendarTabStop;

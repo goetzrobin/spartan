@@ -23,6 +23,7 @@ import { type BrnCalendarPlace, brnCalendarPlace, brnCalendarReach, brnCalendarW
 import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import { brnCalendarDayDisabled } from './brn-calendar-views';
+import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
 function dayFocused<D, Cause>(
 	state: BrnCalendarDaysState<D>,
@@ -243,6 +244,9 @@ export function brnCalendarDaysStep<D, Cause>(
 		}
 		case 'day-focus-missed': {
 			return missed(state, context, event.date, event.focus);
+		}
+		case 'time-zone-input': {
+			return brnCalendarZoneChanged(state, context);
 		}
 		case 'month-input': {
 			return monthInput(state, context);

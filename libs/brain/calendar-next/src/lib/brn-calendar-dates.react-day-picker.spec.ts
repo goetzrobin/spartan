@@ -22,6 +22,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		showOutsideDays: true,
 		modifiers: {},
 		dateDisabled: () => false,
+		timeZone: null,
 		weekStartsOn: 0,
 		homeEndScope: 'week',
 		tabStop: 'first-day',

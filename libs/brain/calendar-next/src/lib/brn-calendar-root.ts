@@ -23,7 +23,7 @@ import {
 	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
+import { injectDateAdapter, injectDateAdapterInZone } from '@spartan-ng/brain/date-time';
 import { BRN_FORM_CONTROL_OPTIONS, BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import {
 	brnCalendarOptionalFirstWeek,
@@ -89,6 +89,7 @@ import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './
 export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnCalendarValue<D>>>(BrnFormControl, { self: true });
 	private readonly _adapter = injectDateAdapter<D>();
+	private readonly _inZone = injectDateAdapterInZone<D>();
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _injector = inject(Injector);
 	private readonly _ids = inject(BrnIds);
@@ -120,6 +121,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly today = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly defaultFocusedDate = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly month = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly timeZone = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly weekStartsOnInput = input<number | undefined, unknown>(undefined, {
 		alias: 'weekStartsOn',
 		transform: brnCalendarOptionalNumber,
@@ -210,10 +212,14 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly name = this._control.name;
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
+	public readonly dates = computed(() => {
+		const zone = this.timeZone();
+		return zone === undefined ? this._adapter : this._inZone(zone);
+	});
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
-		brnCalendarContextOf(this._adapter, this.today() ?? this._now, this._control.required(), this),
+		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this),
 	);
-	public readonly submission = computed(() => brnCalendarSubmission(this._adapter, this.context().selection));
+	public readonly submission = computed(() => brnCalendarSubmission(this.dates(), this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));
 	public readonly months = computed(() => brnCalendarMonths(this.context(), this.place().month));
 	public readonly focusedDate = computed(() => this.place().focused);
@@ -230,6 +236,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
 		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
+		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) this.send({ type: 'time-zone-input' });
 	}
 
 	public direction(): BrnTextDirection {
@@ -237,11 +244,11 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	}
 
 	public key(date: D): string {
-		return brnCalendarDayKey(this._adapter, date);
+		return brnCalendarDayKey(this.dates(), date);
 	}
 
 	public monthKey(month: D): string {
-		return this.key(this._adapter.startOfMonth(month));
+		return this.key(this.dates().startOfMonth(month));
 	}
 
 	public labelId(month: D): string {
@@ -253,7 +260,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	}
 
 	public weekNumber(date: D): number {
-		return brnCalendarWeekNumber(this._adapter, date, {
+		return brnCalendarWeekNumber(this.dates(), date, {
 			weekStartsOn: this.settings.weekStartsOn(),
 			firstWeekContainsDate: this.settings.firstWeekContainsDate(),
 		});

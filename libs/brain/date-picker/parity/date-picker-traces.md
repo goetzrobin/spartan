@@ -418,13 +418,13 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when the timeZone changes after mount
 
-38. `rdp-38` **displays the month in the initial time zone** (browser; missing feature)
-    No timeZone input; the native adapter uses the browser zone and the UTC adapter UTC only.
+38. `rdp-38` **displays the month in the initial time zone** (browser; covered)
+    hlm-calendar-time-zone.react-day-picker.spec.ts: "displays the month in the initial time zone". The timeZone input of brnCalendarRoot resolves a BrnZonedDateAdapter for the calendar; a change after mount is the time-zone-input event, which keeps the instants and reads them in the new zone.
 
 ### when the timeZone changes after mount › when the instant falls in the following month in the new time zone
 
-39. `rdp-39` **displays the month in the new time zone** (browser; missing feature)
-    No timeZone input to change after mount.
+39. `rdp-39` **displays the month in the new time zone** (browser; covered)
+    hlm-calendar-time-zone.react-day-picker.spec.ts: "displays the month in the new time zone". The timeZone input of brnCalendarRoot resolves a BrnZonedDateAdapter for the calendar; a change after mount is the time-zone-input event, which keeps the instants and reads them in the new zone.
 40. `rdp-40` **extends the default locale** (browser; covered)
     brn-calendar-composed.react-day-picker.spec.ts: "extends the default locale". Difference: the brain calendar has no locale object; the caption is the text the consumer renders inside brnCalendarLabel, and it names the grid. hlm-calendar takes a locale for Intl and has no month name override.
 41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; covered)
@@ -1480,65 +1480,65 @@ Onto components: brnCalendarRangeAfterPress in the calendar-next model (a pure f
 
 ## packages/react-day-picker/src/utils/convertMatchersToTimeZone.test.ts
 
-Onto neither: no time zone option or TZDate, and no matcher types.
+Onto components: the timeZone input of brnCalendarRoot and BrnZonedDateAdapter; ours has no TZDate.
 
 ### convertMatchersToTimeZone › when argument is a date
 
-317. `rdp-317` **returns a TZDate instance** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-318. `rdp-318` **uses the provided time zone offset** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+317. `rdp-317` **returns a TZDate instance** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "returns a TZDate instance". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
+318. `rdp-318` **uses the provided time zone offset** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "uses the provided time zone offset". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a date array matcher
 
-319. `rdp-319` **converts each date entry to a TZDate instance** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+319. `rdp-319` **converts each date entry to a TZDate instance** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts each date entry to a TZDate instance". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a date range
 
-320. `rdp-320` **converts the from date** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-321. `rdp-321` **converts the to date** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+320. `rdp-320` **converts the from date** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the from date". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
+321. `rdp-321` **converts the to date** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the to date". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a date interval
 
-322. `rdp-322` **converts the before date** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-323. `rdp-323` **converts the after date** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+322. `rdp-322` **converts the before date** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the before date". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
+323. `rdp-323` **converts the after date** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the after date". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a before matcher
 
-324. `rdp-324` **converts the before value** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+324. `rdp-324` **converts the before value** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the before value". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is an after matcher
 
-325. `rdp-325` **converts the after value** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+325. `rdp-325` **converts the after value** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts the after value". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is an array of matchers
 
-326. `rdp-326` **converts each range entry** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-327. `rdp-327` **converts each after entry** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+326. `rdp-326` **converts each range entry** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts each range entry". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
+327. `rdp-327` **converts each after entry** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "converts each after entry". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is undefined
 
-328. `rdp-328` **returns undefined** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+328. `rdp-328` **returns undefined** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "returns undefined". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a boolean
 
-329. `rdp-329` **returns the same boolean value** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+329. `rdp-329` **returns the same boolean value** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "returns the same boolean value". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ### convertMatchersToTimeZone › when argument is a matcher function
 
-330. `rdp-330` **returns the same function reference** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+330. `rdp-330` **returns the same function reference** (unit; covered)
+     brn-calendar-time-zone.react-day-picker.spec.ts: "returns the same function reference". Ours has no TZDate: matchers keep their native dates and brnCalendarDateMatches reads them through the BrnZonedDateAdapter of the timeZone input, so a matcher date counts on its day in the zone (Pacific/Honolulu here).
 
 ## packages/react-day-picker/src/utils/dateMatchModifiers.test.ts
 
@@ -1768,32 +1768,32 @@ Onto neither: no range-overlap utility.
 
 ## packages/react-day-picker/src/utils/toTimeZone.test.ts
 
-Onto neither: no time zone conversion; the nearest thing is choosing BrnUtcDateAdapter.
+Onto the date adapter: BrnZonedDateAdapter and the timeZone input; ours has no TZDate.
 
 ### toTimeZone › when argument is a TZDate already in the target zone
 
-393. `rdp-393` **returns the original instance** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-394. `rdp-394` **preserves Date behavior** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+393. `rdp-393` **returns the original instance** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "returns the original instance". Ours has no TZDate: values stay native Date instants; with the timeZone input a picked day is the midnight of that day in the zone.
+394. `rdp-394` **preserves Date behavior** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "preserves Date behavior". Ours has no TZDate: values stay native Date instants; with the timeZone input a picked day is the midnight of that day in the zone.
 
 ### toTimeZone › when argument is a TZDate in a different zone
 
-395. `rdp-395` **returns a new instance** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-396. `rdp-396` **adopts the requested time zone** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-397. `rdp-397` **preserves Date behavior** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+395. `rdp-395` **returns a new instance** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "returns a new instance". Ours has no TZDate: values stay native Date instants; with the timeZone input a picked day is the midnight of that day in the zone.
+396. `rdp-396` **adopts the requested time zone** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "adopts the requested time zone". Ours has no TZDate: values stay native Date instants; with the timeZone input a picked day is the midnight of that day in the zone.
+397. `rdp-397` **preserves Date behavior** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "preserves Date behavior". Ours has no TZDate: values stay native Date instants; with the timeZone input a picked day is the midnight of that day in the zone.
 
 ### toTimeZone › when argument is a native Date
 
-398. `rdp-398` **wraps the value as TZDate** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-399. `rdp-399` **preserves Date behavior** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
-400. `rdp-400` **matches the TZDate ISO output** (unit; missing feature)
-     No timeZone option or TZDate: dates live in the adapter's zone (native local, BrnUtcDateAdapter for UTC, luxon), and nothing converts them to a zone.
+398. `rdp-398` **wraps the value as TZDate** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "wraps the value as TZDate". Ours has no TZDate: BrnZonedDateAdapter (provideZonedDateAdapter) reads a native Date in the zone instead of wrapping it.
+399. `rdp-399` **preserves Date behavior** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "preserves Date behavior". Ours has no TZDate: BrnZonedDateAdapter (provideZonedDateAdapter) reads a native Date in the zone instead of wrapping it.
+400. `rdp-400` **matches the TZDate ISO output** (unit; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "matches the TZDate ISO output". Ours has no TZDate: BrnZonedDateAdapter (provideZonedDateAdapter) reads a native Date in the zone instead of wrapping it.
 
 ## packages/react-day-picker/src/utils/typeguards.test.ts
 
@@ -1830,10 +1830,10 @@ Onto neither: type guards of the matcher union, which we do not have.
 
 ## examples/AsiaSaigonTimezone.test.tsx
 
-Maps onto the date adapter: time zone handling of a historic offset, which our native and UTC adapters do not offer.
+Maps onto the date adapter: BrnZonedDateAdapter through the timeZone input, with a historic offset.
 
-413. `rdp-413` **the first row should display 7 days** (browser; missing feature)
-     No timeZone/noonSafe support for historic offsets; only native and UTC adapters.
+413. `rdp-413` **the first row should display 7 days** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the first row should display 7 days". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
 
 ## examples/Buddhist.test.tsx
 
@@ -2949,49 +2949,49 @@ Maps onto components: tab order out of a two-month range calendar.
 
 ## examples/TimeZoneNoonSafe.test.tsx
 
-Maps onto the date adapter: time-zone aware grids and week numbers, which ours lacks.
+Maps onto the date adapter: BrnZonedDateAdapter through the timeZone input, for grids and week numbers.
 
-658. `rdp-658` **the first row should display 7 days** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-659. `rdp-659` **week numbers remain valid when using noonSafe** (browser; missing feature)
-     No week numbers (showWeekNumber, labelWeekNumber, WeekNumber slot).
-660. `rdp-660` **the last row should display 7 days** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+658. `rdp-658` **the first row should display 7 days** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the first row should display 7 days". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+659. `rdp-659` **week numbers remain valid when using noonSafe** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "week numbers remain valid when using noonSafe". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+660. `rdp-660` **the last row should display 7 days** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the last row should display 7 days". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
 
 ### TimeZoneNoonSafe navigation
 
-661. `rdp-661` **the current month renders a full first week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-662. `rdp-662` **the current month renders a full last week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+661. `rdp-661` **the current month renders a full first week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the current month renders a full first week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+662. `rdp-662` **the current month renders a full last week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the current month renders a full last week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
 
 ### TimeZoneNoonSafe navigation › when navigating to the previous month
 
-663. `rdp-663` **renders a full first week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-664. `rdp-664` **renders a full last week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+663. `rdp-663` **renders a full first week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "renders a full first week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+664. `rdp-664` **renders a full last week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "renders a full last week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
 
 ### TimeZoneNoonSafe navigation › when navigating to the next month
 
-665. `rdp-665` **renders a full first week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-666. `rdp-666` **renders a full last week** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-667. `rdp-667` **year dropdown starts at the startMonth year** (browser; missing feature)
-     calendar-next: the year select lists today minus yearsBefore to today plus yearsAfter (config, 100 and 10), widened to the shown year; years outside min/max are disabled, not left out, so the list does not start at the min year.
+665. `rdp-665` **renders a full first week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "renders a full first week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+666. `rdp-666` **renders a full last week** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "renders a full last week". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
+667. `rdp-667` **year dropdown starts at the startMonth year** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "year dropdown starts at the startMonth year". The year select starts at the startMonth year.
 
 ### when props are midnight UTC dates with noonSafe and a time zone
 
-668. `rdp-668` **the month prop is interpreted in the target zone** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
-669. `rdp-669` **selected/disabled dates are interpreted in the target zone** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+668. `rdp-668` **the month prop is interpreted in the target zone** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "the month prop is interpreted in the target zone". No noonSafe option; the timeZone input reads the month, value and dateDisabled instants in Europe/Berlin.
+669. `rdp-669` **selected/disabled dates are interpreted in the target zone** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "selected/disabled dates are interpreted in the target zone". No noonSafe option; the timeZone input reads the month, value and dateDisabled instants in Europe/Berlin.
 
 ### when the system zone is Honolulu and the target zone is historical Auckland
 
-670. `rdp-670` **noonSafe keeps the full month grid** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+670. `rdp-670` **noonSafe keeps the full month grid** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "noonSafe keeps the full month grid". No noonSafe option: BrnZonedDateAdapter reads every field in the zone through Intl, historic offsets included, so no noon workaround is needed; the port also checks the shown month and the first or last day of the row.
 
 ## examples/Weeknumber.test.tsx
 
@@ -3017,8 +3017,8 @@ Maps onto the date adapter: today in a target time zone, plus test-environment c
      Checks the test runner time zone setup only.
 674. `rdp-674` **current date should be different than the date in Pacific/Honolulu timezone** (browser; not applicable)
      Sanity check of Intl time zones in the test environment.
-675. `rdp-675` **today's date should not be disabled** (browser; missing feature)
-     No timeZone / noonSafe option: the calendar works in the date adapter's zone (native or UTC adapter) only.
+675. `rdp-675` **today's date should not be disabled** (browser; covered)
+     hlm-calendar-time-zone.react-day-picker.spec.ts: "today's date should not be disabled". today and a { before: now } matcher are both read in the zone of the timeZone input.
 
 # react-day-picker Buddhist calendar
 
