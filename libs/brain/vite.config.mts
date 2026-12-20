@@ -5,6 +5,13 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vite';
 
+const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+const requestedBrowser = process.env['BRN_TEST_BROWSER'] ?? 'chromium';
+const testBrowser = BROWSERS.find((browser) => browser === requestedBrowser);
+if (!testBrowser) {
+	throw new Error(`BRN_TEST_BROWSER must be one of ${BROWSERS.join(', ')}, not "${requestedBrowser}".`);
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
 	// Pin the Vite root to this project so the @nx/vitest executor (which runs from the workspace
@@ -40,9 +47,13 @@ export default defineConfig(({ mode }) => ({
 					browser: {
 						enabled: true,
 						headless: true,
-						provider: playwright(),
+						provider: playwright(
+							testBrowser === 'firefox'
+								? { launchOptions: { firefoxUserPrefs: { 'dom.w3c_touch_events.enabled': 1 } } }
+								: {},
+						),
 						isolate: true,
-						instances: [{ browser: 'chromium' }],
+						instances: [{ browser: testBrowser }],
 					},
 				},
 			},

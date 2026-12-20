@@ -1,4 +1,4 @@
-import { chromium, type FullConfig } from '@playwright/test';
+import { chromium, firefox, webkit, type FullConfig } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,8 @@ function routesToWarm(): string[] {
 export default async function globalSetup(config: FullConfig): Promise<void> {
 	const project = config.projects[0];
 	const baseURL = project.use.baseURL ?? 'http://localhost:4200';
-	const browser = await chromium.launch({ channel: project.use.channel });
+	const browserType = { chromium, firefox, webkit }[project.use.defaultBrowserType ?? 'chromium'];
+	const browser = await browserType.launch({ channel: project.use.channel });
 	try {
 		const page = await browser.newPage();
 		await page.goto(`${baseURL}/test`, { timeout: 240_000 });
