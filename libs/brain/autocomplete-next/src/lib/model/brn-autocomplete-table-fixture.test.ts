@@ -27,6 +27,9 @@ export type Row =
 	| 'open/typing'
 	| 'open/picking'
 	| 'open/awaiting-submit'
+	| 'open/picking-awaiting-submit'
+	| 'closing/awaiting-submit'
+	| 'closed/awaiting-submit'
 	| 'open/queried'
 	| 'open/awaiting-items'
 	| 'open/completing';
@@ -107,6 +110,19 @@ export const starts: Record<Row, State> = {
 	'open/awaiting-submit': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
 		submitOnItemClick: true,
 	}),
+	'open/picking-awaiting-submit': after(open, [press('ArrowDown'), press('Enter')], { submitOnItemClick: true }),
+	'closing/awaiting-submit': after(
+		open,
+		[{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }],
+		{
+			submitOnItemClick: true,
+		},
+	),
+	'closed/awaiting-submit': after(
+		open,
+		[{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }, { type: 'popup-hidden' }],
+		{ submitOnItemClick: true },
+	),
 	'open/queried': after(
 		open,
 		[
@@ -138,7 +154,6 @@ export function describeState(state: State, context: Partial<Context>): string {
 	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
 	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
 	if (state.submit.kind === 'awaiting-value') parts.push(`submits="${state.submit.value}"`);
-	if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
@@ -147,6 +162,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
+			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
 			break;
 		}
@@ -207,13 +223,18 @@ export function describeResult(result: Step['result']): string {
 }
 
 export function rowOf(state: State): Row {
-	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
-	if (state.kind !== 'open') return state.kind;
-	if (state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
-	if (state.pick.kind === 'clicking') return 'open/picking';
-	if (state.submit.kind === 'awaiting-value') return 'open/awaiting-submit';
+	if (state.kind === 'destroyed') return 'destroyed';
+	const awaiting = state.submit.kind === 'awaiting-value';
+	if (state.kind === 'closed') {
+		if (awaiting) return 'closed/awaiting-submit';
+		return state.opening === 'none' ? 'closed' : 'closed/arrow-opening';
+	}
+	if (state.kind === 'closing') return awaiting ? 'closing/awaiting-submit' : 'closing';
+	if (state.pick.kind === 'clicking') return awaiting ? 'open/picking-awaiting-submit' : 'open/picking';
+	if (awaiting) return 'open/awaiting-submit';
 	if (state.typing === 'typed') return 'open/typing';
 	if (state.typing === 'queried') return 'open/queried';
+	if (state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
 	if (state.completion !== '') return 'open/completing';
 	if (state.highlight.kind !== 'item') return 'open';
 	return state.highlight.reason === 'pointer' ? 'open/hovered' : 'open/highlighted';

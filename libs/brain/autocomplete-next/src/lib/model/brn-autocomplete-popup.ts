@@ -2,6 +2,7 @@ import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/bra
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BRN_AUTOCOMPLETE_LIST_SETTLE, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
+	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteLive,
@@ -16,7 +17,6 @@ function base<Key, Value>(state: BrnAutocompleteLive<Key, Value>) {
 		completion: state.completion,
 		typing: state.typing,
 		submit: state.submit,
-		pick: state.pick,
 		inputPlacement: state.inputPlacement,
 	};
 }
@@ -39,6 +39,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					highlight: BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
+					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 				},
 				context,
 				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
@@ -53,6 +54,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					highlight: state.highlight,
 					modality,
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
+					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 				},
 				context,
 				BRN_AUTOCOMPLETE_LIST_SETTLE,

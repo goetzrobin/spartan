@@ -87,3 +87,40 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		}
 	}
 }
+
+export function brnAutocompletePickEnded<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
+): BrnAutocompleteLive<Key, Value> {
+	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
+	switch (event.type) {
+		case 'item-link-pressed':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'clear-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'list-enter-pressed': {
+			return { ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING };
+		}
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed':
+		case 'mode-changed':
+		case 'read-only-changed':
+		case 'value-changed':
+		case 'value-refused':
+		case 'input-registered':
+		case 'item-hovered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'popup-opened':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return state;
+		}
+	}
+}

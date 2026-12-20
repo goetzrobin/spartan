@@ -6,12 +6,14 @@ import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fi
 import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
 import { OPEN_PICK_ROWS } from './brn-autocomplete-table-open-pick.test';
 import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
+import { SUBMIT_ROWS } from './brn-autocomplete-table-submit.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_ROWS,
 	...OPEN_ROWS,
 	...OPEN_OTHER_ROWS,
 	...OPEN_PICK_ROWS,
+	...SUBMIT_ROWS,
 };
 
 const EXTRA_ROWS = [
@@ -21,6 +23,9 @@ const EXTRA_ROWS = [
 	'open/typing',
 	'open/picking',
 	'open/awaiting-submit',
+	'open/picking-awaiting-submit',
+	'closing/awaiting-submit',
+	'closed/awaiting-submit',
 	'open/queried',
 	'open/awaiting-items',
 	'open/completing',
@@ -65,7 +70,7 @@ describe('autocomplete transition table', () => {
 			expect(source).toContain('export type BrnAutocompleteEvent');
 		});
 
-		it('has a row for every state kind, for an arrow key waiting to open, for a keyboard and a pointer highlight, for a typed edit waiting for its value, for a keyboard pick waiting for its own click, for a submit waiting for the picked value, for a typed query that keeps auto highlight armed, for items still to arrive and for an inline completion', () => {
+		it('has a row for every state kind, for an arrow key waiting to open, for a keyboard and a pointer highlight, for a typed edit waiting for its value, for a keyboard pick waiting for its own click, for a submit waiting for the picked value while open, with its click pending, while closing and once closed, for a typed query that keeps auto highlight armed, for items still to arrive and for an inline completion', () => {
 			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnAutocompleteState', 'kind'));
 			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});

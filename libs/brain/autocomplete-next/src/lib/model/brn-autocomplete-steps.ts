@@ -30,7 +30,12 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteOpeningAnswered } from './brn-autocomplete-opening';
-import { brnAutocompleteDisarmed, brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
+import {
+	brnAutocompleteDisarmed,
+	brnAutocompleteEditable,
+	brnAutocompletePickEnded,
+	brnAutocompletePicked,
+} from './brn-autocomplete-pick';
 import {
 	brnAutocompletePopupClosed,
 	brnAutocompletePopupHidden,
@@ -51,7 +56,6 @@ export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutoc
 		completion: '',
 		typing: 'idle',
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
-		pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 		inputPlacement: 'beside-trigger',
 		opening: 'none',
 	};
@@ -127,7 +131,7 @@ function itemPressed<Key, Value, Cause>(
 	event: Of<Key, Value, Cause, 'item-pressed'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
-	if (state.pick.kind === 'clicking' && state.pick.key === event.key) {
+	if (state.kind === 'open' && state.pick.kind === 'clicking' && state.pick.key === event.key) {
 		return brnAutocompleteStepped({ ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING });
 	}
 	switch (state.kind) {
@@ -257,7 +261,11 @@ export function nextBrnAutocompleteState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event, context);
+			return live(
+				brnAutocompletePickEnded(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event),
+				event,
+				context,
+			);
 		}
 	}
 }

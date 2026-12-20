@@ -107,7 +107,7 @@ export const OPEN_OTHER_ROWS: Record<
 		'key-pressed/up': 'open "an" [b*@0/keyboard] queried keyboard | handled | -',
 		'key-pressed/up-auto': 'open "an" [b*@0/keyboard] queried keyboard | handled | -',
 		'key-pressed/enter':
-			'open "an" [b*@0/none] queried clicking=b pointer | consumed | propose "Banana" item-press, click b, close item-press',
+			'open "an" [b*@0/none] queried pointer clicking=b | consumed | propose "Banana" item-press, click b, close item-press',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
@@ -143,7 +143,7 @@ export const OPEN_OTHER_ROWS: Record<
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'list-enter-pressed':
-			'open "an" [b*@0/none] queried clicking=b pointer | consumed | propose "Banana" item-press, click b, close item-press',
+			'open "an" [b*@0/none] queried pointer clicking=b | consumed | propose "Banana" item-press, click b, close item-press',
 		'list-enter-pressed/read-only': 'same | consumed | -',
 		'clear-pressed': 'open "an" [b] pointer | - | report none@-1 none, propose "" clear-press, focus input',
 		'clear-pressed/read-only': 'same | - | -',

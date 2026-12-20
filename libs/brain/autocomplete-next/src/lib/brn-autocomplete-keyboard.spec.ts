@@ -123,4 +123,56 @@ describe('BrnAutocomplete keyboard interactions', () => {
 			expect(listbox()).toBeNull();
 		});
 	});
+
+	it('takes a real press on an item whose keyboard pick click never arrived', async () => {
+		const host = await create((component) => {
+			component.openOnInputClick.set(true);
+			component.keepMounted.set(true);
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('alpha').hasAttribute('data-highlighted')).toBe(true);
+		});
+		const stop = (event: Event): void => {
+			event.stopPropagation();
+		};
+		get('popup').addEventListener('click', stop, { capture: true });
+
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(input().value).toBe('alpha');
+		expect(host.clicks).toEqual([]);
+		await until(fixture, () => {
+			expect(input().getAttribute('aria-expanded')).toBe('false');
+		});
+		get('popup').removeEventListener('click', stop, { capture: true });
+
+		await userEvent.keyboard('{Backspace}{Backspace}');
+		await until(fixture, () => {
+			expect(input().getAttribute('aria-expanded')).toBe('true');
+		});
+		expect(input().value).toBe('alp');
+		await userEvent.click(option('alpha'));
+		await settle(fixture);
+
+		expect(input().value).toBe('alpha');
+		expect(host.clicks).toEqual(['alpha']);
+	});
+
+	it('answers the click of a keyboard pick without a second pick', async () => {
+		const host = await create();
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('alpha').hasAttribute('data-highlighted')).toBe(true);
+		});
+
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+
+		expect(host.clicks).toEqual(['alpha']);
+		expect(host.values).toEqual(['alpha']);
+		expect(host.details.map((detail) => detail.reason)).toEqual(['item-press']);
+	});
 });

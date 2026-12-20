@@ -61,7 +61,6 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly completion: string;
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
-	readonly pick: BrnAutocompletePick<Key>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 }
 
@@ -77,6 +76,7 @@ export type BrnAutocompleteState<Key, Value> =
 			readonly highlight: BrnListHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
+			readonly pick: BrnAutocompletePick<Key>;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({ readonly kind: 'closing'; readonly highlight: BrnListHighlight<Key> } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
