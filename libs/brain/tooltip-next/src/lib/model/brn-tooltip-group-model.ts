@@ -1,4 +1,4 @@
-import type { BrnMs } from '@spartan-ng/brain/core';
+import { type BrnMs, brnMs } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 
 export interface BrnTooltipGroupOpen<Member> {
@@ -14,6 +14,7 @@ export type BrnTooltipGroupState<Member> =
 export type BrnTooltipGroupEvent<Member> =
 	| { type: 'member-opened'; member: Member; by: BrnPopoverOpenedBy }
 	| { type: 'member-closed'; member: Member }
+	| { type: 'member-orphaned'; member: Member }
 	| { type: 'member-hidden'; member: Member }
 	| { type: 'warm-window-elapsed' };
 
@@ -166,6 +167,9 @@ export function nextBrnTooltipGroupState<Member>(
 		}
 		case 'member-closed': {
 			return memberClosed(state, event.member, context);
+		}
+		case 'member-orphaned': {
+			return memberClosed(state, event.member, { timeout: brnMs(0) });
 		}
 		case 'member-hidden': {
 			return memberHidden(state, event.member);
