@@ -31,7 +31,8 @@ function believed<D>(state: MissedState<D>): D | null {
 
 function known<D>(state: MissedState<D>, focus: BrnCalendarFocusKnown<D>): D | null {
 	switch (focus.kind) {
-		case 'elsewhere': {
+		case 'elsewhere':
+		case 'on-outside-day': {
 			return null;
 		}
 		case 'on-day': {

@@ -22,7 +22,7 @@ const elsewhere = { kind: 'elsewhere' } as const;
 function shownDay(text: string): Date | null {
 	const [year, month, date] = text.split('-').map(Number);
 	if (year === undefined || month === undefined || date === undefined) return null;
-	return month === 4 ? new Date(year, month, date) : null;
+	return month === 4 || (month === 3 && date === 1) ? new Date(year, month, date) : null;
 }
 
 function run(element: HTMLElement, date: Date): Miss[] {
@@ -108,6 +108,16 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 	});
 
+	it('reports the outside copy of a day apart from the day itself, with the month of its grid', () => {
+		const copy = dayButton(new Date(2026, 4, 13), 'days-1');
+		copy.setAttribute(BRN_CALENDAR_MONTH_MARK, key(new Date(2026, 3, 1)));
+		element.append(copy, dayButton(new Date(2026, 3, 1), 'days-1'));
+		copy.focus();
+		expect(run(element, date)).toEqual([
+			{ date, focus: { kind: 'on-outside-day', date: new Date(2026, 4, 13), month: new Date(2026, 3, 1) } },
+		]);
+	});
+
 	it('does not count a day of another calendar as its own', () => {
 		const other = dayButton(new Date(2026, 4, 13), 'days-2');
 		element.append(other);
@@ -165,6 +175,7 @@ describe('the focus-day command of the calendar runner', () => {
 		const host = inner.createElement('div');
 		const other = inner.createElement('button');
 		other.setAttribute(BRN_CALENDAR_DAY_MARK, key(new Date(2026, 4, 13)));
+		other.setAttribute(BRN_CALENDAR_MONTH_MARK, key(new Date(2026, 4, 1)));
 		other.setAttribute(BRN_CALENDAR_ROOT_MARK, 'days-1');
 		host.append(other);
 		inner.body.append(host);

@@ -39,7 +39,11 @@ function holdsFocus(root: Node): root is Document | ShadowRoot {
 function seen<D>(active: Element | null, context: BrnCalendarFocusContext<D>): BrnCalendarFocusSeen<D> {
 	const held = brnCalendarHeldDay(active, context.daysMark);
 	const date = held === null ? null : context.shownDay(held.getAttribute(BRN_CALENDAR_DAY_MARK) ?? '');
-	return date === null ? { kind: 'elsewhere' } : { kind: 'on-day', date };
+	if (held === null || date === null) return { kind: 'elsewhere' };
+	const shownIn = held.getAttribute(BRN_CALENDAR_MONTH_MARK) ?? '';
+	if (shownIn === context.monthKey(date)) return { kind: 'on-day', date };
+	const month = context.shownDay(shownIn);
+	return month === null ? { kind: 'elsewhere' } : { kind: 'on-outside-day', date, month };
 }
 
 export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFocusContext<D>): void {
