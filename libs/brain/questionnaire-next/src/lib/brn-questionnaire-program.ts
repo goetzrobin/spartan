@@ -119,6 +119,10 @@ export class BrnQuestionnaireProgram {
 				});
 				return;
 			}
+			case 'focus-answer-now': {
+				this.control(command.answer)?.focus();
+				return;
+			}
 			case 'click-answer': {
 				this.control(command.answer)?.click();
 				return;
@@ -132,6 +136,15 @@ export class BrnQuestionnaireProgram {
 			case 'write-input': {
 				const control = this.control(command.answer);
 				if (control !== null && control.value !== command.text) control.value = command.text;
+				return;
+			}
+			case 'restore-input': {
+				this._afterRender(() => {
+					const entry = this.answerOf(command.answer);
+					if (entry?.facts.kind === 'input' && entry.facts.controlled !== null) {
+						this._run({ type: 'write-input', answer: command.answer, text: entry.facts.controlled });
+					}
+				});
 				return;
 			}
 			case 'sync-answers': {

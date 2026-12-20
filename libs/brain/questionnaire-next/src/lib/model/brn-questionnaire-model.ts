@@ -183,9 +183,11 @@ export type BrnQuestionnaireCommand<Item, Answer, Change, Touch> =
 	| { readonly type: 'report-item'; readonly name: string }
 	| { readonly type: 'focus-item'; readonly item: Item }
 	| { readonly type: 'focus-answer'; readonly answer: Answer }
+	| { readonly type: 'focus-answer-now'; readonly answer: Answer }
 	| { readonly type: 'click-answer'; readonly answer: Answer }
 	| { readonly type: 'report-validity'; readonly answer: Answer }
 	| { readonly type: 'write-input'; readonly answer: Answer; readonly text: string }
+	| { readonly type: 'restore-input'; readonly answer: Answer }
 	| { readonly type: 'sync-answers'; readonly answers: readonly Answer[] }
 	| { readonly type: 'submit-form' }
 	| { readonly type: 'emit-value'; readonly change: Change; readonly value: BrnQuestionnaireValue }

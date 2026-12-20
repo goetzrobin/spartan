@@ -16,6 +16,7 @@ import { brnQuestionnaireParent } from './brn-questionnaire-program';
 		'[attr.tabindex]': 'visible() ? null : -1',
 		'[attr.disabled]': 'disabled() || null',
 		'[attr.aria-keyshortcuts]': 'shortcut()',
+		'[attr.data-shortcut]': 'shortcut()',
 		'(click)': '_clicked($event)',
 	},
 })
