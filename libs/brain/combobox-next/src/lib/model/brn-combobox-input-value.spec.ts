@@ -13,7 +13,7 @@ describe('combobox input value ownership', () => {
 			typed: true,
 			cause: 'input',
 		});
-		expect(describeState(result.state)).toMatch(/^open "an" value=null \[b\] query-changed pointer/);
+		expect(describeState(result.state)).toMatch(/^open "an" value=null \[b\] user-query pointer/);
 	});
 
 	it('only proposes the typed text when inputValue is given', () => {

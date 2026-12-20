@@ -1,6 +1,7 @@
 import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import { brnComboboxHighlightCommands } from './brn-combobox-highlight';
+import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxHighlightOf, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_NO_REQUEST,
@@ -285,7 +286,8 @@ export function brnComboboxModeChanged<Key, Value, Cause>(
 	value: BrnSelectedValue<Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	const changed: Live<Key, Value> = { ...state, value, pending: { kind: 'none' }, query: 'label' };
+	const inputMode = brnComboboxRestingInputMode(state.inputPlacement, value, context);
+	const changed: Live<Key, Value> = { ...state, value, pending: { kind: 'none' }, inputMode };
 	const input: Commands<Key, Value, Cause> =
 		value.kind === 'multiple' && state.inputValue !== ''
 			? [{ type: 'propose-input-value', value: '', reason: 'none', typed: false, cause: null }]

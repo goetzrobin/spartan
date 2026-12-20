@@ -6,10 +6,10 @@ import { brnComboboxHiddenInputAutofilled, brnComboboxHiddenInputFocused } from 
 import {
 	brnComboboxComposing,
 	brnComboboxInputEdited,
-	brnComboboxInputRegistered,
 	brnComboboxInputValueChanged,
 	brnComboboxKeyPressed,
 } from './brn-combobox-input';
+import { brnComboboxInputRegistered, brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import {
 	BRN_COMBOBOX_LIST_SETTLE,
 	brnComboboxListEnterPressed,
@@ -55,7 +55,7 @@ export function brnInitialComboboxState<Key, Value>(
 		entries: [],
 		value,
 		inputValue: inputValue ?? brnComboboxLabelOf(value, context),
-		query: 'label',
+		inputMode: brnComboboxRestingInputMode('in-popup', value, context),
 		pending: { kind: 'none' },
 		inputPlacement: 'in-popup',
 		opening: 'none',

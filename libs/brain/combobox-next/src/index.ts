@@ -23,6 +23,7 @@ export * from './lib/brn-combobox-trigger';
 export * from './lib/model/brn-combobox-derived';
 export * from './lib/model/brn-combobox-highlight';
 export * from './lib/model/brn-combobox-input';
+export * from './lib/model/brn-combobox-input-mode';
 export * from './lib/model/brn-combobox-list';
 export * from './lib/model/brn-combobox-model';
 export * from './lib/model/brn-combobox-popup';

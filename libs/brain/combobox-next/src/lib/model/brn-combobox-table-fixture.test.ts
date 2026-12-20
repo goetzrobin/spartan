@@ -159,7 +159,7 @@ export function describeState(state: State): string {
 	const parts = [state.kind, `"${state.inputValue}"`, `value=${valueOf(state.value)}`, `[${visible}]`];
 	if (state.pending.kind === 'proposed') parts.push(`pending=${proposalOf(state.pending.proposal)}`);
 	if (state.pending.kind === 'answered') parts.push(`pending=${proposalOf(state.pending.proposal)}/answered`);
-	if (state.query === 'typed') parts.push('query-changed');
+	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	switch (state.kind) {
 		case 'closed': {
@@ -232,7 +232,7 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'open' && state.value.kind === 'multiple') {
 		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
 	}
-	if (state.kind === 'open' && state.query === 'typed') return 'open/typed';
+	if (state.kind === 'open' && state.inputMode === 'user-query') return 'open/typed';
 	if (state.kind === 'open' && state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
 	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';

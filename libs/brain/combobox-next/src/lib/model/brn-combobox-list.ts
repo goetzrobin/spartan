@@ -152,7 +152,7 @@ export function brnComboboxListed<Key, Value, Cause>(
 			const entries = state.entries.map(
 				(entry) => event.entries.find((relabelled) => relabelled.key === entry.key) ?? entry,
 			);
-			const target = brnComboboxSyncedLabel({ ...state, entries }, context);
+			const target = state.inputMode === 'mirrors-label' ? brnComboboxLabelOf(state.value, context) : state.inputValue;
 			const relabelled: BrnComboboxLive<Key, Value> = { ...state, entries, inputValue: target };
 			const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
 				target === state.inputValue
@@ -161,14 +161,6 @@ export function brnComboboxListed<Key, Value, Cause>(
 			return brnComboboxSettled(state, relabelled, context, BRN_COMBOBOX_LISTED_SETTLE, commands);
 		}
 	}
-}
-
-function brnComboboxSyncedLabel<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
-	context: BrnComboboxContext<Key, Value>,
-): string {
-	const mirrors = state.value.kind === 'single' && state.inputPlacement === 'beside-trigger' && state.query === 'label';
-	return mirrors && !context.inputValueSeeded ? brnComboboxLabelOf(state.value, context) : state.inputValue;
 }
 
 export function brnComboboxListEnterPressed<Key, Value, Cause>(

@@ -1,5 +1,6 @@
 import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
+import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_OPENING_SETTLED,
@@ -29,7 +30,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					entries: state.entries,
 					value: state.value,
 					inputValue: state.inputValue,
-					query: state.query,
+					inputMode: state.inputMode,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
@@ -48,7 +49,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					entries: state.entries,
 					value: state.value,
 					inputValue: state.inputValue,
-					query: state.query,
+					inputMode: state.inputMode,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					highlight: state.highlight,
@@ -77,7 +78,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 				entries: state.entries,
 				value: state.value,
 				inputValue: state.inputValue,
-				query: state.query,
+				inputMode: state.inputMode,
 				pending: state.pending,
 				inputPlacement: state.inputPlacement,
 				highlight: state.highlight,
@@ -121,7 +122,7 @@ export function brnComboboxPopupHidden<Key, Value, Cause>(
 					entries: state.entries,
 					value: state.value,
 					inputValue: state.inputValue,
-					query: 'label',
+					inputMode: brnComboboxRestingInputMode(state.inputPlacement, state.value, context),
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					opening: 'none',

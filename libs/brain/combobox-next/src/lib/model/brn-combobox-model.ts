@@ -25,7 +25,7 @@ export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
 export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
 export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = 'off' | 'when-filtered' | 'always';
-export type BrnComboboxQueryMode = 'label' | 'typed';
+export type BrnComboboxInputMode = 'mirrors-label' | 'seeded' | 'user-query' | 'hidden-in-popup';
 export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
@@ -81,7 +81,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
 	readonly value: BrnSelectedValue<Value>;
 	readonly inputValue: string;
-	readonly query: BrnComboboxQueryMode;
+	readonly inputMode: BrnComboboxInputMode;
 	readonly pending: BrnComboboxPending<Value>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 }

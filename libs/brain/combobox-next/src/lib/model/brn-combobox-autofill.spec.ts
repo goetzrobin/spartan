@@ -24,7 +24,7 @@ describe('combobox autofill', () => {
 		const state = after(opened(single(null)), [
 			{ type: 'input-value-changed', value: 'Cherry', reason: 'input-change', typed: false },
 		]);
-		expect(describeState(state)).not.toContain('query-changed');
+		expect(describeState(state)).not.toContain('user-query');
 	});
 
 	it('keeps the highlight through an accepted autofill instead of resetting it like typing', () => {

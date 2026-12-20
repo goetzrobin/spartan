@@ -3,9 +3,9 @@ import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import type {
 	BrnComboboxContext,
 	BrnComboboxEntry,
+	BrnComboboxInputMode,
 	BrnComboboxKey,
 	BrnComboboxLive,
-	BrnComboboxQueryMode,
 	BrnComboboxState,
 } from './brn-combobox-model';
 
@@ -26,15 +26,17 @@ export function brnComboboxLabelOf<Key, Value>(
 export function brnComboboxTypedQuery<Key, Value>(
 	value: BrnSelectedValue<Value>,
 	inputValue: string,
-	mode: BrnComboboxQueryMode,
+	mode: BrnComboboxInputMode,
 	context: BrnComboboxContext<Key, Value>,
 ): string {
 	const query = context.normalizeQuery(inputValue);
 	switch (mode) {
-		case 'typed': {
+		case 'user-query': {
 			return query;
 		}
-		case 'label': {
+		case 'mirrors-label':
+		case 'seeded':
+		case 'hidden-in-popup': {
 			const label = context.normalizeQuery(brnComboboxLabelOf(value, context));
 			return label !== '' && context.textEquals(label, query) ? '' : query;
 		}
@@ -48,7 +50,7 @@ export function brnComboboxFilterQuery<Key, Value>(
 	switch (state.kind) {
 		case 'closed':
 		case 'open': {
-			return brnComboboxTypedQuery(state.value, state.inputValue, state.query, context);
+			return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
 		}
 		case 'closing': {
 			return state.closeQuery;

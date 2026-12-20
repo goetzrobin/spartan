@@ -7,6 +7,7 @@ import {
 } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
+import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
@@ -16,23 +17,16 @@ import {
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
-	type BrnComboboxInputPlacement,
 	type BrnComboboxKey,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
-	type BrnComboboxQueryMode,
 	type BrnComboboxRequest,
 	type BrnComboboxStep,
 	brnComboboxRequesting,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import {
-	brnComboboxClearCloses,
-	brnComboboxKeyOf,
-	brnComboboxLabelOf,
-	brnComboboxRenderedOf,
-} from './brn-combobox-query';
+import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxPickRequest, brnComboboxProposed } from './brn-combobox-selection';
 
@@ -104,17 +98,6 @@ export function brnComboboxComposing<Key, Value, Cause>(
 	}
 }
 
-function queryModeAfter<Key, Value>(
-	mode: BrnComboboxQueryMode,
-	value: string,
-	reason: BrnComboboxChangeReason,
-	typed: boolean,
-	context: BrnComboboxContext<Key, Value>,
-): BrnComboboxQueryMode {
-	if (reason !== 'input-change') return 'label';
-	return typed && context.normalizeQuery(value) !== '' ? 'typed' : mode;
-}
-
 function settleCause(reason: BrnComboboxChangeReason, typed: boolean, query: string): BrnComboboxSettleCause {
 	if (reason === 'input-change') return typed ? 'typed' : 'list';
 	return query === '' ? 'cleared' : 'list';
@@ -127,10 +110,10 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	typed: boolean,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	const query = queryModeAfter(state.query, value, reason, typed, context);
+	const inputMode = brnComboboxInputModeAfter(state, value, reason, typed, context);
 	if (state.kind !== 'open')
-		return brnComboboxSettled(state, { ...state, inputValue: value, query }, context, BRN_COMBOBOX_LIST_SETTLE);
-	return brnComboboxSettled(state, { ...state, inputValue: value, query }, context, {
+		return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, BRN_COMBOBOX_LIST_SETTLE);
+	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, {
 		cause: settleCause(reason, typed, context.normalizeQuery(value)),
 		opening: 'none',
 		clearedBy: 'none',
@@ -259,38 +242,6 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 		}
 		case 'closing': {
 			return brnComboboxUnchanged(state);
-		}
-	}
-}
-
-export function brnComboboxInputRegistered<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	placement: BrnComboboxInputPlacement,
-	context: BrnComboboxContext<Key, Value>,
-): Step<Key, Value, Cause> {
-	const target = registeredInputValue(state, placement, context);
-	if (state.inputPlacement === placement && target === state.inputValue) return brnComboboxUnchanged(state);
-	const placed: Live<Key, Value> = { ...state, inputPlacement: placement };
-	const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
-		target === state.inputValue
-			? []
-			: [{ type: 'propose-input-value', value: target, reason: 'none', typed: false, cause: null }];
-	return brnComboboxStepped(placed, commands);
-}
-
-function registeredInputValue<Key, Value>(
-	state: Live<Key, Value>,
-	placement: BrnComboboxInputPlacement,
-	context: BrnComboboxContext<Key, Value>,
-): string {
-	if (context.inputValueSeeded) return state.inputValue;
-	switch (placement) {
-		case 'in-popup': {
-			return '';
-		}
-		case 'beside-trigger': {
-			const moved = state.inputPlacement !== placement && state.value.kind === 'single';
-			return moved ? brnComboboxLabelOf(state.value, context) : state.inputValue;
 		}
 	}
 }
