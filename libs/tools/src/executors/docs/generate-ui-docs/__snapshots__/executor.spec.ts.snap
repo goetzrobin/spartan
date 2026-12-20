@@ -6276,6 +6276,389 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "button[brnComboboxTrigger]",
       },
     },
+    "helm": {
+      "HlmCombobox": {
+        "exportAs": "hlmCombobox",
+        "inputs": [
+          {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "multiple",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "inputValue",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "defaultInputValue",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "autoHighlight",
+            "required": false,
+            "type": "BrnComboboxAutoHighlightInput",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keepHighlight",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "openOnInputClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "type": "number | null | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnComboboxFilter | null | undefined",
+          },
+          {
+            "name": "isItemEqualToValue",
+            "required": false,
+            "type": "BrnSelectItemEquality | undefined",
+          },
+          {
+            "name": "itemToStringLabel",
+            "required": false,
+            "type": "BrnSelectItemToString | undefined",
+          },
+          {
+            "name": "itemToStringValue",
+            "required": false,
+            "type": "BrnSelectItemToString | undefined",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "inputValueChange",
+            "type": "string",
+          },
+          {
+            "name": "inputValueChangeDetails",
+            "type": "BrnComboboxInputValueChangeDetails",
+          },
+          {
+            "name": "itemHighlighted",
+            "type": "BrnComboboxHighlightDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmCombobox],hlm-combobox",
+      },
+      "HlmComboboxChip": {
+        "exportAs": "hlmComboboxChip",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxChip],hlm-combobox-chip",
+      },
+      "HlmComboboxChipRemove": {
+        "exportAs": "hlmComboboxChipRemove",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmComboboxChipRemove]",
+      },
+      "HlmComboboxChips": {
+        "exportAs": "hlmComboboxChips",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxChips],hlm-combobox-chips",
+      },
+      "HlmComboboxClear": {
+        "exportAs": "hlmComboboxClear",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmComboboxClear]",
+      },
+      "HlmComboboxContent": {
+        "exportAs": "hlmComboboxContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxContent],hlm-combobox-content",
+      },
+      "HlmComboboxEmpty": {
+        "exportAs": "hlmComboboxEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxEmpty],hlm-combobox-empty",
+      },
+      "HlmComboboxGroup": {
+        "exportAs": "hlmComboboxGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxGroup],hlm-combobox-group",
+      },
+      "HlmComboboxInput": {
+        "exportAs": "hlmComboboxInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[hlmComboboxInput]",
+      },
+      "HlmComboboxItem": {
+        "exportAs": "hlmComboboxItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxItem],hlm-combobox-item",
+      },
+      "HlmComboboxItemIndicator": {
+        "exportAs": "hlmComboboxItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxItemIndicator],hlm-combobox-item-indicator",
+      },
+      "HlmComboboxLabel": {
+        "exportAs": "hlmComboboxLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-hidden",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxLabel],hlm-combobox-label",
+      },
+      "HlmComboboxList": {
+        "exportAs": "hlmComboboxList",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxList],hlm-combobox-list",
+      },
+      "HlmComboboxPortal": {
+        "exportAs": "hlmComboboxPortal",
+        "inputs": [
+          {
+            "name": "brnComboboxPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnComboboxPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxPortal]",
+      },
+      "HlmComboboxTrigger": {
+        "exportAs": "hlmComboboxTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmComboboxTrigger]",
+      },
+    },
   },
   "command": {
     "brain": {
