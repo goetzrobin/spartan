@@ -21,6 +21,8 @@ const BREAKING = /^breaking ([a-z0-9-]+):([a-z0-9-]+)$/;
 const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:,]).*?\bids\b(.*)$/i;
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
+const SKIPPED = /^skipped upstream\b/i;
+const SKIP_EVIDENCE = /^skipped upstream: ([\w./@-]+\/[\w.@-]+\.(?:tsx?|jsx?|mjs)):([1-9]\d*)\b/;
 /** The upstream libraries whose traces only a test of the rewrite can cover. */
 const UPSTREAM = new Set(['Base UI', 'ng-primitives']);
 /** The libraries whose traces a `breaking` note with a migration row may close. */
@@ -65,9 +67,23 @@ function extraSpecs(parity) {
 	return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
 }
 
-function statusOf(note, inScope) {
+/**
+ * The status of a trace from its note. `raw` is the note as written: the evidence of a `skipped upstream`
+ * note names an upstream file, whose case matters.
+ */
+function statusOf(note, inScope, raw = note) {
 	const parts = note.split(';').map((part) => part.trim());
 	if (!inScope || note.includes('react-only') || parts.includes('not applicable')) return { status: 'out' };
+	const skipped = raw
+		.split(';')
+		.map((part) => part.trim())
+		.find((part) => SKIPPED.test(part));
+	if (skipped !== undefined) {
+		const evidence = SKIP_EVIDENCE.exec(skipped);
+		return evidence === null
+			? { status: 'skipped', skipped: undefined }
+			: { status: 'skipped', skipped: { file: evidence[1], line: Number(evidence[2]) } };
+	}
 	if (note.includes('waits for')) return { status: 'waits' };
 	for (const part of parts) {
 		const shared = SHARED.exec(part);
@@ -97,15 +113,27 @@ export function parseTraces(markdown) {
 		}
 		const match = ITEM.exec(line);
 		if (match === null) continue;
-		const note = (match[3] ?? '').toLowerCase();
+		const raw = match[3] ?? '';
+		const note = raw.toLowerCase();
 		const layers = LAYERS.filter((layer) => new RegExp(`\\b${layer}\\b`).test(note));
 		traces.push({
 			id: match[1],
 			title: match[2],
 			layers: layers.length > 0 ? layers : [section.includes('(tree)') ? 'tree' : 'model'],
 			area: subsection ? `${section} › ${subsection}` : section,
-			...statusOf(note, inScope),
+			...statusOf(note, inScope, raw),
 		});
+	}
+	const unproven = traces.filter((trace) => trace.status === 'skipped' && trace.skipped === undefined);
+	if (unproven.length > 0) {
+		throw new ParityError(
+			unproven.map(
+				(trace) =>
+					`${trace.id} says skipped upstream without naming where. ` +
+					'A trace leaves the total as skipped upstream only with the file and line of the upstream skip. ' +
+					`Fix: write \`skipped upstream: <upstream file>:<line>\` in the note of \`${trace.id}\`, or drop the status.`,
+			),
+		);
 	}
 	const written = markdown.match(ANY_ITEM)?.length ?? 0;
 	if (written !== traces.length) {
@@ -384,6 +412,21 @@ export function checkLegacy(results, prefixes, migrations, root = ROOT) {
 	return { errors, warnings };
 }
 
+/**
+ * Checks the `skipped upstream` traces of one inventory: only a Base UI or ng-primitives test can be one
+ * that its own library skips.
+ */
+export function checkSkipped(results, prefixes) {
+	return results
+		.filter((result) => result.status === 'skipped' && !UPSTREAM.has(libraryOf(result.id, prefixes)))
+		.map(
+			(result) =>
+				`${result.id} says skipped upstream, but it is neither a Base UI nor an ng-primitives trace. ` +
+				'Only a test that an upstream library itself never runs can leave the total as skipped upstream. ' +
+				`Fix: remove the \`skipped upstream\` note of \`${result.id}\`, or cover the trace with a test.`,
+		);
+}
+
 /** Notes that no longer match the tests: "covered" without a tagged test, "gap" or "missing feature" with one. */
 export function drift(results) {
 	return results.flatMap((result) => {
@@ -412,10 +455,15 @@ export function summarize(results, prefixes = {}) {
 	for (const result of results) {
 		if (result.result === 'out') continue;
 		const area = areas.get(result.area) ?? { done: 0, partial: 0, open: 0, waits: 0 };
-		area[result.result] += 1;
-		areas.set(result.area, area);
 		const name = libraryOf(result.id, prefixes);
 		const library = (libraries[name] ??= { done: 0, total: 0, open: 0, waits: 0, breaking: 0 });
+		areas.set(result.area, area);
+		if (result.result === 'skipped') {
+			area.skipped = (area.skipped ?? 0) + 1;
+			library.skipped = (library.skipped ?? 0) + 1;
+			continue;
+		}
+		area[result.result] += 1;
 		if (result.status === 'breaking') library.breaking += 1;
 		if (result.result === 'waits') {
 			library.waits += 1;
@@ -426,6 +474,8 @@ export function summarize(results, prefixes = {}) {
 	}
 	const total = { done: 0, partial: 0, open: 0, waits: 0 };
 	for (const area of areas.values()) for (const key of Object.keys(total)) total[key] += area[key];
+	const skipped = [...areas.values()].reduce((sum, area) => sum + (area.skipped ?? 0), 0);
+	if (skipped > 0) total.skipped = skipped;
 	return { areas, total, libraries };
 }
 
@@ -434,9 +484,12 @@ function percent(done, total) {
 }
 
 function libraryCell(library) {
-	if (library === undefined || library.total === 0) return 'none listed';
+	const skipped = library?.skipped > 0 ? `${library.skipped} skipped upstream` : undefined;
+	if (library === undefined || library.total === 0)
+		return skipped === undefined ? 'none listed' : `none listed, ${skipped}`;
 	const cell = `${library.done}/${library.total} (${percent(library.done, library.total)}%), ${library.open} open`;
-	return library.breaking > 0 ? `${cell}, ${library.breaking} breaking` : cell;
+	const withBreaking = library.breaking > 0 ? `${cell}, ${library.breaking} breaking` : cell;
+	return skipped === undefined ? withBreaking : `${withBreaking}, ${skipped}`;
 }
 
 function libraryColumn(row, summary, name) {
@@ -456,14 +509,15 @@ function thirdPartyColumn(row, summary) {
 
 function table({ areas, total, libraries }) {
 	const rows = [...areas].map(
-		([area, count]) => `| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} |`,
+		([area, count]) =>
+			`| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} | ${count.skipped ?? 0} |`,
 	);
 	const inScope = total.done + total.partial + total.open;
 	return [
-		'| Area | Done | Partial | Open | Waits for another rewrite |',
-		'| --- | --- | --- | --- | --- |',
+		'| Area | Done | Partial | Open | Waits for another rewrite | Skipped upstream |',
+		'| --- | --- | --- | --- | --- | --- |',
 		...rows,
-		`| **Total** | **${total.done}** | **${total.partial}** | **${total.open}** | **${total.waits}** |`,
+		`| **Total** | **${total.done}** | **${total.partial}** | **${total.open}** | **${total.waits}** | **${total.skipped ?? 0}** |`,
 		'',
 		`${total.done} of ${inScope} traces done (${Math.round((total.done / inScope) * 100)}%), ${total.partial} partly covered.`,
 		...LIBRARIES.filter((name) => libraries[name] !== undefined).map(
@@ -522,6 +576,8 @@ export function renderMap(roadmap, summaries) {
 		'',
 		'A cell reads done/total (percent), then how many are still open: partly covered, untested, or a feature we',
 		'do not have. Tests of React itself and traces that wait for another rewrite are not in the total.',
+		'"N skipped upstream" counts the tests the upstream library itself never runs for that component (an',
+		'always-true skip in its CI, or a shared-suite test not registered for it): out of the total, listed here.',
 		'`unknown` means nobody has listed the upstream tests for that primitive yet.',
 		'',
 		'The 1.x column lists our own 1.x tests of a primitive. Every primitive gets rewritten, so each is done when a',
@@ -570,6 +626,7 @@ export function load(root = ROOT) {
 	for (const [name, component] of Object.entries(components)) {
 		const legacy = checkLegacy(results[name], prefixes[name], migrations, root);
 		problems.push(...legacy.errors.map((error) => `${component.traces}: ${error}`));
+		problems.push(...checkSkipped(results[name], prefixes[name]).map((error) => `${component.traces}: ${error}`));
 		warnings[name] = legacy.warnings;
 	}
 	if (problems.length > 0) throw new ParityError(problems);

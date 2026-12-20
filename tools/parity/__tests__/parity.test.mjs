@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	checkLegacy,
+	checkSkipped,
 	collectTags,
 	discoverComponents,
 	drift,
@@ -653,6 +654,127 @@ describe('credit only from tests of the rewrite', () => {
 		assert.deepEqual(
 			scoreAll(all('', own.join('\n'))).menu.map((result) => result.result),
 			['done', 'done'],
+		);
+	});
+});
+
+describe('skipped upstream', () => {
+	const skipped = [
+		'- Base UI `packages/react/src/menu`, commit 37df60d. Ids `menu-<n>`.',
+		'- ng-primitives: ids `ngmenu-<n>`.',
+		'## popupFocusConformanceTests',
+		'1. `menu-1` **focuses the first element** (browser; skipped upstream: packages/react/test/PopupFocus.test.tsx:119, not registered)',
+		'2. `menu-2` **traps focus** (browser; gap)',
+		'3. `ngmenu-1` **opens** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:12)',
+		'4. `menu-3` **closes** (browser)',
+	].join('\n');
+
+	it('reads the upstream file and line of the skip, in the case it is written', () => {
+		assert.deepEqual(
+			parseTraces(skipped).map((trace) => [trace.id, trace.status, trace.skipped]),
+			[
+				['menu-1', 'skipped', { file: 'packages/react/test/PopupFocus.test.tsx', line: 119 }],
+				['menu-2', 'open', undefined],
+				['ngmenu-1', 'skipped', { file: 'packages/ng-primitives/menu/src/menu.spec.ts', line: 12 }],
+				['menu-3', 'open', undefined],
+			],
+		);
+	});
+
+	it('fails on a skipped upstream note that names no file and line', () => {
+		for (const note of [
+			'skipped upstream',
+			'skipped upstream: it.skip',
+			'skipped upstream: MenuRoot.test.tsx:12',
+			'skipped upstream: packages/react/test/x.test.tsx',
+			'skipped upstream: packages/react/test/x.test.tsx:0',
+			'skipped upstream: packages/react/test/x.md:3',
+		]) {
+			assert.throws(
+				() => parseTraces(`1. \`menu-9\` **x** (browser; ${note})`),
+				(error) => {
+					assert.ok(error instanceof ParityError);
+					assert.deepEqual(whats(error.problems), ['menu-9 says skipped upstream without naming where']);
+					return true;
+				},
+				note,
+			);
+		}
+	});
+
+	it('takes a trace out of the total and the done count, and counts it in its own column', () => {
+		const tags = [{ id: 'menu-1', layer: 'browser', file: 'libs/brain/menu-next/src/a.spec.ts' }];
+		const prefixes = parseIdSources(skipped);
+		const results = score(parseTraces(skipped), tags, () => false, prefixes);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result]),
+			[
+				['menu-1', 'skipped'],
+				['menu-2', 'open'],
+				['ngmenu-1', 'skipped'],
+				['menu-3', 'open'],
+			],
+		);
+		const summary = summarize(results, prefixes);
+		assert.deepEqual(summary.total, { done: 0, partial: 0, open: 2, waits: 0, skipped: 2 });
+		assert.deepEqual(summary.libraries, {
+			'Base UI': { done: 0, total: 2, open: 2, waits: 0, breaking: 0, skipped: 1 },
+			'ng-primitives': { done: 0, total: 0, open: 0, waits: 0, breaking: 0, skipped: 1 },
+		});
+		const map = renderMap([{ primitive: 'Menu', state: 'rewrite', inventory: 'menu' }], { menu: summary });
+		assert.match(map, /\| 0\/2 \(0%\), 2 open, 1 skipped upstream +\| none listed, 1 skipped upstream +\|/);
+		assert.match(map, /skipped upstream" counts the tests the upstream library itself never runs/);
+	});
+
+	it('does not let a shared trace count through a trace that is skipped upstream', () => {
+		const results = scoreAll({
+			menu: { traces: parseTraces(skipped), tags: [], prefixes: parseIdSources(skipped) },
+			popover: { traces: parseTraces('1. `ng-1` **x** (browser; shared menu:menu-1)'), tags: [] },
+		});
+		assert.equal(results.popover[0].result, 'open');
+	});
+
+	it('allows skipped upstream only on a Base UI or ng-primitives trace', () => {
+		const markdown = [
+			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
+			'- ng-primitives: ids `ngmenu-<n>`.',
+			'1. `old-menu-1` **x** (browser; skipped upstream: libs/brain/menu/src/menu.spec.ts:4)',
+			'2. `own-1` **y** (browser; skipped upstream: libs/brain/menu/src/menu.spec.ts:5)',
+			'3. `ngmenu-1` **z** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:6)',
+		].join('\n');
+		const results = score(parseTraces(markdown), []);
+		assert.deepEqual(whats(checkSkipped(results, parseIdSources(markdown))), [
+			'old-menu-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
+			'own-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
+		]);
+	});
+
+	it('fails the whole run on a skipped upstream note without evidence', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			mkdirSync(path.join(root, 'libs/brain/menu-next/parity'), { recursive: true });
+			writeFileSync(
+				path.join(root, 'libs/brain/menu-next/parity/menu-traces.md'),
+				'1. `menu-1` **x** (browser; skipped upstream)\n',
+			);
+			assert.throws(() => load(root), /menu-traces\.md: menu-1 says skipped upstream without naming where/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('keeps react-only and not applicable as they were, even next to a skipped upstream note', () => {
+		const traces = parseTraces(
+			[
+				'1. `menu-1` **x** (browser; react-only: MenuRoot.test.tsx:4, skipped upstream)',
+				'2. `menu-2` **y** (browser; not applicable; skipped upstream)',
+				'## Not applicable',
+				'3. `menu-3` **z** (browser; skipped upstream)',
+			].join('\n'),
+		);
+		assert.deepEqual(
+			traces.map((trace) => trace.status),
+			['out', 'out', 'out'],
 		);
 	});
 });

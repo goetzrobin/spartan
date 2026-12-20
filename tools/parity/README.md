@@ -39,8 +39,27 @@ The note in brackets after a title holds the layers and, after a semicolon, one 
 | `shared root-70`, `shared popover:root-70` | done when that trace is done in its own component, else open  |
 | `waits for the menu rewrite`               | waits; not in the total                                       |
 | `react-only`, `not applicable`             | out; not in the total                                         |
+| `skipped upstream: <file>:<line>`          | skipped; not in the total, counted in its own column          |
 
 A trace under `## Not applicable` is out as well, whatever its note says.
+
+## Tests upstream never runs
+
+`skipped upstream` is for a Base UI or ng-primitives test that its own library never runs for the
+component: an `it.skip`, `describe.skip` or `skipIf` that is always true in the upstream CI, or a test of a
+shared suite that the component's call does not register (an option it leaves out, or a branch of the
+suite it never takes). The note names the line of that skip at the pinned commit, with its path from the
+upstream repository root, and may add why after a comma:
+
+```md
+1. `menu-811` **stays open on an outside click** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:271, registered only when outsidePressEvent is false)
+```
+
+A `skipped upstream` note without a path that has a `/` and a `.ts`, `.tsx`, `.js`, `.jsx` or `.mjs`
+file, then `:` and a line number, fails the run, and so does one on a 1.x trace or one of our own. Such a
+trace is neither done nor in the total, but it is not dropped: the map and the terminal table show it
+as `N skipped upstream` next to the library's count. A `shared` trace that points to it stays open.
+A `react-only` or `not applicable` note, or the `## Not applicable` section, still wins over it.
 
 A `shared` id without a component is looked up in the other inventories; if several have it, the popover
 wins, otherwise write `shared <component>:<id>`. An id that exists nowhere fails the run. `covered`, `gap`
