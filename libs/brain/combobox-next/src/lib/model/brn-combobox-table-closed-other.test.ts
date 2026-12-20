@@ -269,7 +269,7 @@ export const CLOSED_OTHER_ROWS: Record<
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup | - | propose Cherry none',
+			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup forced | - | keep mounted true, propose Cherry none',
 		'hidden-input-focused': 'same | - | forward focus trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | input "" clear-press, propose null clear-press, focus input',
