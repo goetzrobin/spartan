@@ -26,7 +26,7 @@ describe('HlmCalendar (react-day-picker modifier examples)', () => {
 					imports,
 					componentProperties: {
 						month: days[0],
-						modifiers: { booked: oneOf(days) },
+						modifiers: { booked: days },
 						classNames: { booked: 'my-booked-class' },
 					},
 				},
@@ -41,7 +41,7 @@ describe('HlmCalendar (react-day-picker modifier examples)', () => {
 		const from = new Date(2024, 5, 15);
 		const to = new Date(2024, 5, 20);
 		const single = [new Date(2024, 5, 8), new Date(2024, 5, 9), new Date(2024, 5, 10)];
-		const booked = (date: Date): boolean => oneOf(single)(date) || (date >= from && date <= to);
+		const booked = [...single, { from, to }];
 		const setup = async (): Promise<void> => {
 			await render(
 				`<hlm-calendar [defaultFocusedDate]="month" [modifiers]="modifiers" [modifiersClassNames]="classNames" />`,
