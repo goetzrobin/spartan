@@ -58,7 +58,7 @@ describe('BrnCombobox with a single input inside the popup', () => {
 		fixture.destroy();
 	});
 
-	it('keeps the input inside the popup empty after a pick, while the popup is closed and unmounted', async () => {
+	it('keeps the input inside the popup empty after a pick, while the popup is closed and not visible', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => {
 			expect(find('input')).not.toBeNull();
