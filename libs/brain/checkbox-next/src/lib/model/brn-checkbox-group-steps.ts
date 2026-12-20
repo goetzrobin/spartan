@@ -1,13 +1,14 @@
 import { brnCheckboxGroupFocusStep } from './brn-checkbox-group-focus';
 import type {
+	BrnCheckboxGroupChange,
 	BrnCheckboxGroupContext,
-	BrnCheckboxGroupCycle,
 	BrnCheckboxGroupEvent,
+	BrnCheckboxGroupLast,
 	BrnCheckboxGroupState,
 	BrnCheckboxGroupStep,
 	BrnCheckboxGroupToggle,
 } from './brn-checkbox-group-model';
-import { brnCheckboxGroupParentTargets } from './brn-checkbox-group-views';
+import { brnCheckboxGroupDisabledValues, brnCheckboxGroupParentChange } from './brn-checkbox-group-views';
 
 type Live<Member, Cause> = Extract<BrnCheckboxGroupState<Member, Cause>, { readonly kind: 'live' }>;
 
@@ -19,39 +20,15 @@ function stay<Member, Cause>(state: BrnCheckboxGroupState<Member, Cause>): BrnCh
 	return { state, commands: [] };
 }
 
-function snapshotOf<Member, Cause>(
-	state: Live<Member, Cause>,
-	context: BrnCheckboxGroupContext<Member>,
-): readonly string[] {
-	switch (state.snapshot.kind) {
-		case 'unset': {
-			return context.value;
-		}
-		case 'set': {
-			return state.snapshot.value;
-		}
-	}
-}
-
-interface Asked {
-	readonly cycle: BrnCheckboxGroupCycle;
-	readonly snapshot: readonly string[];
-	readonly value: readonly string[];
-}
-
 function proposed<Member, Cause>(
 	state: Live<Member, Cause>,
-	asked: Asked,
+	change: BrnCheckboxGroupChange,
 	toggle: BrnCheckboxGroupToggle<Cause>,
 ): LiveStep<Member, Cause> {
 	const id = state.proposals + 1;
 	return {
-		state: {
-			...state,
-			proposals: id,
-			pending: { kind: 'asked', id, cycle: asked.cycle, snapshot: asked.snapshot, waiting: [] },
-		},
-		commands: [{ type: 'propose-change', id, value: asked.value, cause: toggle.cause, settle: toggle.settle }],
+		state: { ...state, proposals: id, pending: { kind: 'asked', id, change, waiting: [] } },
+		commands: [{ type: 'propose-change', id, value: change.proposed, cause: toggle.cause, settle: toggle.settle }],
 	};
 }
 
@@ -64,26 +41,7 @@ function childToggled<Member, Cause>(
 		return { state, commands: [{ type: 'refuse-member', settle: event.settle }] };
 	}
 	const next = event.checked ? [...context.value, event.value] : context.value.filter((item) => item !== event.value);
-	return proposed(state, { cycle: 'mixed', snapshot: next, value: next }, event);
-}
-
-function nextCycle(
-	cycle: BrnCheckboxGroupCycle,
-	all: readonly string[],
-	none: readonly string[],
-	snapshot: readonly string[],
-): { readonly cycle: BrnCheckboxGroupCycle; readonly value: readonly string[] } {
-	switch (cycle) {
-		case 'mixed': {
-			return { cycle: 'on', value: all };
-		}
-		case 'on': {
-			return { cycle: 'off', value: none };
-		}
-		case 'off': {
-			return { cycle: 'mixed', value: snapshot };
-		}
-	}
+	return proposed(state, { proposed: next, mixed: next, origin: { kind: 'child' } }, event);
 }
 
 function parentToggled<Member, Cause>(
@@ -91,20 +49,38 @@ function parentToggled<Member, Cause>(
 	event: Extract<BrnCheckboxGroupToggle<Cause>, { readonly type: 'parent-toggled' }>,
 	context: BrnCheckboxGroupContext<Member>,
 ): LiveStep<Member, Cause> {
-	const snapshot = snapshotOf(state, context);
-	const targets = brnCheckboxGroupParentTargets(
-		context.allValues,
-		state.members.map((member) => context.facts(member)),
-		snapshot,
-	);
-	switch (targets.mode) {
-		case 'two-state': {
-			const value = context.value.length === targets.all.length ? targets.none : targets.all;
-			return proposed(state, { cycle: state.cycle, snapshot, value }, event);
+	const change = brnCheckboxGroupParentChange({
+		value: context.value,
+		allValues: context.allValues,
+		disabled: brnCheckboxGroupDisabledValues(state.members.map((member) => context.facts(member))),
+		last: state.last,
+		forced: event.forced,
+	});
+	return proposed(state, change, event);
+}
+
+function remembered(change: BrnCheckboxGroupChange, allValues: readonly string[]): BrnCheckboxGroupLast {
+	const mixed = change.mixed.length < allValues.length ? change.mixed : [];
+	return { kind: 'changed', proposed: change.proposed, mixed, origin: change.origin, stored: { kind: 'unset' } };
+}
+
+function rendered<Member, Cause>(
+	state: Live<Member, Cause>,
+	context: BrnCheckboxGroupContext<Member>,
+): BrnCheckboxGroupStep<Member, Cause> {
+	switch (state.last.kind) {
+		case 'none': {
+			return stay(state);
 		}
-		case 'three-state': {
-			const next = nextCycle(state.cycle, targets.all, targets.none, snapshot);
-			return proposed(state, { cycle: next.cycle, snapshot, value: next.value }, event);
+		case 'changed': {
+			switch (state.last.stored.kind) {
+				case 'set': {
+					return stay(state);
+				}
+				case 'unset': {
+					return stay({ ...state, last: { ...state.last, stored: { kind: 'set', value: context.value } } });
+				}
+			}
 		}
 	}
 }
@@ -172,13 +148,11 @@ function settled<Member, Cause>(
 		}
 		case 'asked': {
 			if (state.pending.id !== event.id) return stay(state);
-			const { cycle, snapshot, waiting } = state.pending;
+			const { change, waiting } = state.pending;
 			const idle: Live<Member, Cause> = { ...state, pending: { kind: 'none' } };
-			return answered(
-				event.taken ? { ...idle, cycle, snapshot: { kind: 'set', value: snapshot } } : idle,
-				waiting,
-				context,
-			);
+			if (!event.taken) return answered(idle, waiting, context);
+			const after = answered({ ...idle, last: remembered(change, context.allValues) }, waiting, context);
+			return { state: after.state, commands: [{ type: 'await-render' }, ...after.commands] };
 		}
 	}
 }
@@ -235,6 +209,9 @@ function live<Member, Cause>(
 		case 'change-settled': {
 			return settled(state, event, context);
 		}
+		case 'change-rendered': {
+			return rendered(state, context);
+		}
 		case 'display-changed': {
 			return state.members.length === 0
 				? stay(state)
@@ -266,6 +243,7 @@ function refused<Member, Cause>(
 		case 'member-added':
 		case 'member-removed':
 		case 'change-settled':
+		case 'change-rendered':
 		case 'display-changed':
 		case 'disabled-changed':
 		case 'member-focused':

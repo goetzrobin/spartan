@@ -1,25 +1,40 @@
 import type { BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
 
-export type BrnCheckboxGroupCycle = 'on' | 'off' | 'mixed';
+export type BrnCheckboxGroupOrigin =
+	{ readonly kind: 'child' } | { readonly kind: 'parent'; readonly from: readonly string[] };
 
-export type BrnCheckboxGroupSnapshot =
+export type BrnCheckboxGroupStored =
 	{ readonly kind: 'unset' } | { readonly kind: 'set'; readonly value: readonly string[] };
+
+export interface BrnCheckboxGroupChange {
+	readonly proposed: readonly string[];
+	readonly mixed: readonly string[];
+	readonly origin: BrnCheckboxGroupOrigin;
+}
+
+export type BrnCheckboxGroupLast =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'changed';
+			readonly proposed: readonly string[];
+			readonly mixed: readonly string[];
+			readonly origin: BrnCheckboxGroupOrigin;
+			readonly stored: BrnCheckboxGroupStored;
+	  };
 
 export type BrnCheckboxGroupPending<Cause> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'asked';
 			readonly id: number;
-			readonly cycle: BrnCheckboxGroupCycle;
-			readonly snapshot: readonly string[];
+			readonly change: BrnCheckboxGroupChange;
 			readonly waiting: readonly BrnCheckboxGroupToggle<Cause>[];
 	  };
 
 export type BrnCheckboxGroupState<Member, Cause> =
 	| {
 			readonly kind: 'live';
-			readonly cycle: BrnCheckboxGroupCycle;
-			readonly snapshot: BrnCheckboxGroupSnapshot;
+			readonly last: BrnCheckboxGroupLast;
 			readonly pending: BrnCheckboxGroupPending<Cause>;
 			readonly proposals: number;
 			readonly members: readonly Member[];
@@ -51,8 +66,14 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle;
 	  }
-	| { readonly type: 'parent-toggled'; readonly cause: Cause; readonly settle: BrnFormControlSettle }
+	| {
+			readonly type: 'parent-toggled';
+			readonly forced: boolean;
+			readonly cause: Cause;
+			readonly settle: BrnFormControlSettle;
+	  }
 	| { readonly type: 'change-settled'; readonly id: number; readonly taken: boolean }
+	| { readonly type: 'change-rendered' }
 	| { readonly type: 'display-changed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'member-focused'; readonly member: Member }
@@ -76,6 +97,7 @@ export type BrnCheckboxGroupCommand<Member, Cause> =
 			readonly settle: BrnFormControlSettle;
 	  }
 	| { readonly type: 'refuse-member'; readonly settle: BrnFormControlSettle }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'notify-members'; readonly members: readonly Member[] }
 	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean }
 	| { readonly type: 'report-focus-lost' };
@@ -88,8 +110,7 @@ export interface BrnCheckboxGroupStep<Member, Cause> {
 export function brnInitialCheckboxGroupState<Member, Cause>(): BrnCheckboxGroupState<Member, Cause> {
 	return {
 		kind: 'live',
-		cycle: 'mixed',
-		snapshot: { kind: 'unset' },
+		last: { kind: 'none' },
 		pending: { kind: 'none' },
 		proposals: 0,
 		members: [],

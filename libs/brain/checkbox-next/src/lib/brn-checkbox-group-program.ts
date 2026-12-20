@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
+import { afterNextRender, computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { brnFieldEligible } from '@spartan-ng/brain/field-next';
 import {
@@ -108,6 +108,15 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			}
 			case 'refuse-member': {
 				command.settle(false);
+				return;
+			}
+			case 'await-render': {
+				afterNextRender(
+					() => {
+						this._program.send({ type: 'change-rendered' });
+					},
+					{ injector: this._injector },
+				);
 				return;
 			}
 			case 'notify-members-disabled': {
