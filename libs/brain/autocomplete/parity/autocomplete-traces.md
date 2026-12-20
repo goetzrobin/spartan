@@ -83,10 +83,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### input inside popup composition
 
-1. `ac-19` **commits a keyboard selection, restores trigger focus, and preserves it on reopen** (browser; gap)
-   Ours puts the input inside the content with `brnAutocompleteSearch`.
-2. `ac-20` **preserves the typed value when the popup is dismissed with Escape** (browser; gap)
-   Ours puts the input inside the content with `brnAutocompleteSearch`.
+1. `ac-19` **commits a keyboard selection, restores trigger focus, and preserves it on reopen** (browser; covered)
+   brain next `brn-autocomplete-popup-input.spec.ts`: "commits a keyboard selection, restores trigger focus, and preserves it on reopen".
+2. `ac-20` **preserves the typed value when the popup is dismissed with Escape** (browser; covered)
+   brain next `brn-autocomplete-popup-input.spec.ts`: "preserves the typed value when the popup is dismissed with Escape".
 
 3. `ac-21` **should handle browser autofill** (browser; gap)
    Removed upstream in v1.10.0; its successor is `ac-109`.

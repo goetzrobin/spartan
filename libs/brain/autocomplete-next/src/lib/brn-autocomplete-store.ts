@@ -16,7 +16,7 @@ import {
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
-import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
+import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import {
@@ -99,7 +99,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.popover.behavior.use({
 			announces: () => true,
 			initialFocus: () => false,
-			finalFocus: () => ({ kind: 'none' }),
+			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
