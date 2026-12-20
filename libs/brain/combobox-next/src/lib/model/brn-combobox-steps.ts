@@ -29,6 +29,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxAutofillSettled } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
@@ -59,6 +60,8 @@ export function brnInitialComboboxState<Key, Value>(
 		inputMode: brnComboboxRestingInputMode('in-popup', value, context),
 		pending: { kind: 'none' },
 		inputPlacement: 'in-popup',
+		mount: 'on-demand',
+		autofill: { kind: 'none' },
 		opening: 'none',
 	};
 }
@@ -272,7 +275,8 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return inputApplied(live(brnComboboxOpeningAnswered(state, event), event, context), context);
+			const step = live(brnComboboxOpeningAnswered(state, event), event, context);
+			return inputApplied(brnComboboxAutofillSettled(step, event, context), context);
 		}
 	}
 }

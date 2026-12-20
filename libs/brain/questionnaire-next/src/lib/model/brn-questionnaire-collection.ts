@@ -141,3 +141,10 @@ export function brnQuestionnaireRegistrationWarnings<Item, Answer, Change, Touch
 	}
 	return warnings;
 }
+
+export function brnQuestionnaireWarningsPossible<Item, Answer, Change, Touch>(
+	data: BrnQuestionnaireData<Item, Answer, Change, Touch>,
+	context: BrnQuestionnaireContext,
+): boolean {
+	return context.definitions !== null || data.warned.length > 0;
+}

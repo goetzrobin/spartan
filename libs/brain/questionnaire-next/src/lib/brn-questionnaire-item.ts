@@ -52,6 +52,7 @@ const flag = (value: unknown): boolean => value !== undefined && value !== null 
 		'[attr.aria-invalid]': 'invalid() ? "true" : null',
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
 		'[attr.data-active]': 'active() ? "" : null',
+		'[attr.data-multiple]': 'multiple() ? "" : null',
 		'[attr.data-status]': 'status()',
 		'[attr.disabled]': 'disabled() || null',
 		'[attr.hidden]': '!active() || null',

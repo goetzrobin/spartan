@@ -37,6 +37,8 @@ export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
+export type BrnComboboxMount = 'on-demand' | 'forced';
+export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
 export type BrnComboboxKey =
 	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
@@ -103,6 +105,8 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly inputMode: BrnComboboxInputMode;
 	readonly pending: BrnComboboxPending<Value>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
+	readonly mount: BrnComboboxMount;
+	readonly autofill: BrnComboboxAutofill;
 }
 
 export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key, Value> {
@@ -231,6 +235,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
 	| { readonly type: 'rename-triggers' }
+	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
 export type BrnComboboxRequest =

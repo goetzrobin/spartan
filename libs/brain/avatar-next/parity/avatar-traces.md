@@ -5,7 +5,7 @@ The inventory of `avatar-next`, the rewrite of the avatar on the explicit-state 
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/avatar`, commit c89b313. Ids `av-<n>`.
+- Base UI `packages/react/src/avatar`, commit 37df60d (v1.10.0). Ids `av-<n>`.
 - ng-primitives `packages/ng-primitives/avatar`, commit 9c4c57d. Ids `ngav-<n>`.
 - Our own Angular traces. Ids `ng-av-<n>`.
 - 1.x tests of the avatar, commit 1018df53. Ids `old-av-<n>`, in the last part.

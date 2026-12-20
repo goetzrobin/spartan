@@ -168,6 +168,8 @@ export function describeState(state: State): string {
 	if (state.pending.kind === 'answered') parts.push(`pending=${proposalOf(state.pending.proposal)}/answered`);
 	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
+	if (state.mount === 'forced') parts.push('forced');
+	if (state.autofill.kind === 'awaiting') parts.push(`autofill="${state.autofill.value}"`);
 	switch (state.kind) {
 		case 'closed': {
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
@@ -214,6 +216,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'rename-triggers': {
 			return 'rename triggers';
+		}
+		case 'keep-mounted': {
+			return `keep mounted ${command.keep}`;
 		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;

@@ -42,6 +42,7 @@ import {
 	type BrnComboboxResult,
 	type BrnComboboxState,
 } from './model/brn-combobox-model';
+import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
 import { brnComboboxVisibleEntries } from './model/brn-combobox-query';
 import { brnInitialComboboxState, nextBrnComboboxState } from './model/brn-combobox-steps';
 
@@ -73,6 +74,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		input: () => this.input(),
 		trigger: () => this.trigger(),
 		chip: (index) => this.chips()[index] ?? null,
+		keepMounted: (keep) => {
+			this.popover.behaviorKeepChanged(keep);
+		},
 		renameTriggers: () => {
 			this._options.renameTriggers();
 		},
@@ -112,6 +116,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	constructor() {
 		this.popover.behavior.use({
 			announces: () => true,
+			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () => false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {

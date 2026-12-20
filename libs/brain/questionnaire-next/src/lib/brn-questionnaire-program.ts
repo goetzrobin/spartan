@@ -3,13 +3,14 @@ import {
 	computed,
 	DestroyRef,
 	ElementRef,
+	EnvironmentInjector,
 	inject,
 	Injectable,
 	Injector,
 	untracked,
 } from '@angular/core';
 import { brnDevMode, brnProgram } from '@spartan-ng/brain/core';
-import { brnQuestionnairePlace } from './brn-questionnaire-dom';
+import { brnQuestionnaireNativeValid, brnQuestionnairePlace } from './brn-questionnaire-dom';
 import {
 	BRN_QUESTIONNAIRE_ROOT,
 	brnQuestionnaireMutableValue,
@@ -40,6 +41,7 @@ const NO_ROOT =
 @Injectable()
 export class BrnQuestionnaireProgram {
 	private readonly _injector = inject(Injector);
+	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
 	private readonly _root = computed(() => this._injector.get(BRN_QUESTIONNAIRE_ROOT));
 	public readonly context = computed(() => this._root().context());
@@ -98,6 +100,7 @@ export class BrnQuestionnaireProgram {
 	}
 
 	private _afterRender(callback: () => void): void {
+		if (this._environment.destroyed) return;
 		afterNextRender(callback, { injector: this._injector });
 	}
 
@@ -119,6 +122,10 @@ export class BrnQuestionnaireProgram {
 				});
 				return;
 			}
+			case 'focus-answer-now': {
+				this.control(command.answer)?.focus();
+				return;
+			}
 			case 'click-answer': {
 				this.control(command.answer)?.click();
 				return;
@@ -131,7 +138,13 @@ export class BrnQuestionnaireProgram {
 			}
 			case 'write-input': {
 				const control = this.control(command.answer);
-				if (control !== null && control.value !== command.text) control.value = command.text;
+				if (control === null) return;
+				if (control.value !== command.text) control.value = command.text;
+				this._program.send({
+					type: 'input-validity-read',
+					answer: command.answer,
+					nativeValid: brnQuestionnaireNativeValid(control),
+				});
 				return;
 			}
 			case 'sync-answers': {
@@ -141,6 +154,12 @@ export class BrnQuestionnaireProgram {
 			case 'submit-form': {
 				this._afterRender(() => {
 					this._form.requestSubmit();
+				});
+				return;
+			}
+			case 'await-render': {
+				this._afterRender(() => {
+					this._program.send({ type: 'render-awaited' });
 				});
 				return;
 			}

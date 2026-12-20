@@ -77,7 +77,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Cherry none',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press, focus input',
@@ -186,7 +186,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing' | 'destroyed',
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Cherry none',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press, focus input',

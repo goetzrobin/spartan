@@ -72,7 +72,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'item-link-pressed/page': 'same | - | -',
 		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
 		'list-enter-pressed': 'same | - | -',
-		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled':
+			'open "Banana" value=Banana [] forced autofill="cherry" pointer awaiting-items=none | - | keep mounted true',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input',

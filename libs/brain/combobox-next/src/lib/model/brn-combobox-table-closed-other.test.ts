@@ -71,7 +71,8 @@ export const CLOSED_OTHER_ROWS: Record<
 		'item-link-pressed/page': 'closed "" value=null [a b c d] | - | -',
 		'item-link-pressed/skips-item-pressed': 'closed "" value=null [a b c d] | - | -',
 		'list-enter-pressed': 'closed "" value=null [a b c d] | - | -',
-		'hidden-input-autofilled': 'closed "" value=null [a b c d] pending=none | - | propose Cherry none',
+		'hidden-input-autofilled':
+			'closed "" value=null [a b c d] pending=none forced | - | keep mounted true, propose Cherry none',
 		'hidden-input-focused': 'closed "" value=null [a b c d] | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
