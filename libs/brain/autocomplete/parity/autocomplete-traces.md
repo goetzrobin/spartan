@@ -9,6 +9,8 @@ Sources, each test listed once:
 
 The autocomplete (`libs/brain/autocomplete`) is the older primitive: `BrnAutocomplete` sits on `BrnPopover` from `libs/brain/popover` (the CDK overlay), and the CDK `ActiveDescendantKeyManager` moves the active option. DOM focus stays on the input. The input holds the query (`search`); the consumer filters the items. A selection sets `value` and closes the content. `brnAutocompleteSearch` puts the input inside the content. It is not on the new popover engine, so no trace here is `shared` with `libs/brain/popover-next`.
 
+The rewrite is `libs/brain/autocomplete-next` with `libs/helm/autocomplete-next`: its own explicit-state model (the typed value, the inline completion, the highlight) on `BrnPopover` from `libs/brain/popover-next` and `BrnFormControl` from `libs/brain/form-control-next`, beside `libs/brain/combobox-next`, whose model always has a selection. A note that starts with "Ours", "Reading" or "No" describes the 1.x primitive and stands until a test of the rewrite closes the trace.
+
 Each note holds the layer and one status:
 
 - **covered**: a spartan test proves it. The spec and test title follow; the test carries the id as a tag.
@@ -41,7 +43,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## AutocompleteRoot.test.tsx
 
-1. `ac-4` **exposes the orientation attribute rendered by Separator** (browser; gap)
+1. `ac-4` **exposes the orientation attribute rendered by Separator** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "exposes the orientation attribute rendered by Separator".
 
 ### manual unmount lifecycle
 
@@ -99,8 +102,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-read-only.spec.ts`: "opens the list with the arrow keys but does not commit on item press when readOnly".
 9. `ac-24` **does not fill the input with the highlighted item when readOnly** (browser; covered)
    brain next `brn-autocomplete-read-only.spec.ts`: "does not fill the input with the highlighted item when readOnly".
-10. `ac-25` **drops a pending inline completion when readOnly is turned on** (browser; missing feature)
-    No `readOnly` input.
+10. `ac-25` **drops a pending inline completion when readOnly is turned on** (browser; covered)
+    brain next `brn-autocomplete-read-only.spec.ts`: "drops a pending inline completion when readOnly is turned on".
 11. `ac-26` **exposes aria-autocomplete="none" when readOnly** (browser; covered)
     brain next `brn-autocomplete-read-only.spec.ts`: "exposes aria-autocomplete="none" when readOnly".
 12. `ac-27` **ignores hidden-input autofill when disabled** (browser; missing feature)
@@ -175,8 +178,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: mode
 
-1. `ac-49` **mode="%s": uses the locale when applying the default filter** (browser; missing feature)
-   No `filter` input: the consumer filters the items.
+1. `ac-49` **mode="%s": uses the locale when applying the default filter** (browser; covered)
+   brain next `brn-autocomplete-mode.spec.ts`: "mode="%s": uses the locale when applying the default filter".
 2. `ac-50` **mode="list" (default): no inline overlay, consumer handles filtering** (browser; covered)
    brain next `brn-autocomplete-mode.spec.ts`: "mode="list" (default): no inline overlay, consumer handles filtering".
 3. `ac-51` **mode="both": inline overlay + autocomplete handles filtering** (browser; covered)
@@ -206,7 +209,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `ac-60` **mode="inline": does not call a custom filter** (browser; covered)
    brain next `brn-autocomplete-filter.spec.ts`: "mode="inline": does not call a custom filter".
 3. `ac-61` **mode="%s": uses a custom filter instead of the locale-aware default** (browser; covered)
-   brain next `brn-autocomplete-filter.spec.ts`: "mode="%s": uses a custom filter instead of the locale-aware default". Recorded difference: no `locale` input; the default filter uses the collator of the browser locale.
+   brain next `brn-autocomplete-filter.spec.ts`: "mode="%s": uses a custom filter instead of the locale-aware default".
 4. `ac-62` **mode="%s": does not apply default filtering when filter is null** (browser; covered)
    brain next `brn-autocomplete-filter.spec.ts`: "mode="%s": does not apply default filtering when filter is null".
 
@@ -223,8 +226,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-form.spec.ts`: "prevents submit on Enter when an item is highlighted by default (false)".
 2. `ac-66` **when true, clicking with pointer submits the owning form** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "when true, clicking with pointer submits the owning form".
-3. `ac-67` **submits the form of the input when only the input is inside the form** (browser; missing feature)
-   No `submitOnItemClick` option.
+3. `ac-67` **submits the form of the input when only the input is inside the form** (browser; covered)
+   brain next `brn-autocomplete-form.spec.ts`: "submits the form of the input when only the input is inside the form".
 4. `ac-68` **submits its own form when an unscoped control in another form owns the validation ref** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits its own form when an unscoped control in another form owns the validation ref".
 5. `ac-69` **when true, pressing Enter in the Input submits the owning form when an item is highlighted** (browser; covered)
@@ -275,25 +278,28 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### Field
 
-1. `ac-90` **sets `required` on the visible input** (browser; missing feature)
-   No `required` input.
-2. `ac-91` **[data-touched]** (browser; gap)
-3. `ac-92` **[data-dirty]** (browser; gap)
+1. `ac-90` **sets `required` on the visible input** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "sets `required` on the visible input".
+2. `ac-91` **[data-touched]** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "[data-touched]".
+3. `ac-92` **[data-dirty]** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "[data-dirty]".
 
 ### Field › [data-filled]
 
-1. `ac-93` **adds [data-filled] attribute when input has content** (browser; missing feature)
-   No `data-filled` attribute.
-2. `ac-94` **adds [data-filled] attribute when already filled with defaultValue** (browser; missing feature)
-   No `data-filled` attribute.
+1. `ac-93` **adds [data-filled] attribute when input has content** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "adds [data-filled] attribute when input has content".
+2. `ac-94` **adds [data-filled] attribute when already filled with defaultValue** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "adds [data-filled] attribute when already filled with defaultValue".
 
 ### Field
 
-1. `ac-95` **[data-focused]** (browser; missing feature)
-   No `data-focused` attribute.
-2. `ac-96` **[data-invalid]** (browser; gap)
-3. `ac-97` **[data-valid]** (browser; missing feature)
-   No `data-valid` attribute.
+1. `ac-95` **[data-focused]** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "[data-focused]".
+2. `ac-96` **[data-invalid]** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "[data-invalid]".
+3. `ac-97` **[data-valid]** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "[data-valid]".
 4. `ac-98` **prop: validate** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 5. `ac-99` **prop: validationMode=onSubmit** (browser; not applicable)
@@ -302,9 +308,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 7. `ac-101` **prop: validationMode=onBlur** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-8. `ac-102` **Field.Label** (browser; gap)
-   Reading: `hlm-field` labels the input through `provideBrnLabelable`.
-9. `ac-103` **Field.Description** (browser; gap)
+8. `ac-102` **Field.Label** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "Field.Label".
+9. `ac-103` **Field.Description** (browser; covered)
+   brain next `brn-autocomplete-field.spec.ts`: "Field.Description".
 
 ## AutocompleteValue.test.tsx
 
@@ -323,8 +330,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## Angular forms and the input
 
-1. `acng-1` **writes a value from the form control to the input as its label** (browser; gap)
-2. `acng-2` **reports a selection to the form control** (browser; gap)
+1. `acng-1` **writes a value from the form control to the input as its label** (browser; covered)
+   brain next `brn-autocomplete-ng-forms.spec.ts`: "writes a value from the form control to the input as its label".
+2. `acng-2` **reports a selection to the form control** (browser; covered)
+   brain next `brn-autocomplete-ng-forms.spec.ts`: "reports a selection to the form control".
 3. `acng-3` **ignores option clicks once disabled while open, from its input or from the form control** (browser; covered)
    brain: "ignores option clicks after disabling through its %s".
 4. `acng-4` **reflects the state of the form control in data attributes and aria-invalid** (browser; gap)
@@ -348,7 +357,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     helm accessibility: "does not commit a disabled active option on Enter for the search variant".
 14. `acng-14` **shows the options as the user types** (browser; covered)
     e2e: "should show options when typing".
-15. `acng-15` **clears the value on Escape while closed, and leaves Escape alone when there is nothing to clear** (browser; gap)
+15. `acng-15` **clears the value on Escape while closed, and leaves Escape alone when there is nothing to clear** (browser; covered)
+    brain next `brn-autocomplete-ng-forms.spec.ts`: "clears the value on Escape while closed, and leaves Escape alone when there is nothing to clear".
 16. `acng-16` **selects an option on click and shows its label in the input** (browser; covered)
     e2e: "should select an option". e2e: "should work within a form".
 17. `acng-17` **renders on the server without touching the DOM** (server; gap)
@@ -356,7 +366,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## 1.x
 
-Every 1.x test of the autocomplete, once, under its spec file, with its title word for word. The autocomplete is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+Every 1.x test of the autocomplete, once, under its spec file, with its title word for word. A trace here is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration. The 1.x library is untouched.
 
 ### libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts
 

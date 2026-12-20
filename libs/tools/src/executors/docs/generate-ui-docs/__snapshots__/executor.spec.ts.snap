@@ -2112,6 +2112,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnAutocompleteItemToString | undefined",
           },
           {
+            "name": "locale",
+            "required": false,
+            "type": "Intl.LocalesArgument | undefined",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "value",
             "required": false,
             "type": "Value | undefined",
@@ -2123,11 +2133,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "disabled",
-            "required": false,
-            "type": "boolean",
-          },
-          {
-            "name": "readOnly",
             "required": false,
             "type": "boolean",
           },
@@ -2403,6 +2408,352 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "brn-autocomplete-value",
+      },
+    },
+    "helm": {
+      "HlmAutocomplete": {
+        "exportAs": "hlmAutocomplete",
+        "inputs": [
+          {
+            "name": "mode",
+            "required": false,
+            "type": "BrnAutocompleteMode",
+          },
+          {
+            "name": "autoHighlight",
+            "required": false,
+            "type": "BrnComboboxAutoHighlightInput",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "keepHighlight",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "openOnInputClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "submitOnItemClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "type": "number | null | undefined",
+          },
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnComboboxFilter | null | undefined",
+          },
+          {
+            "name": "itemToStringValue",
+            "required": false,
+            "type": "BrnAutocompleteItemToString | undefined",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "Intl.LocalesArgument | undefined",
+          },
+          {
+            "name": "readOnly",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "required",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "name",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "form",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "Setting<'side'>",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "Setting<'align'>",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "Setting<'sideOffset'>",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "Setting<'alignOffset'>",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "Setting<'collisionPadding'>",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "itemHighlighted",
+            "type": "BrnAutocompleteHighlightDetails",
+          },
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnFormControlChangeDetails<Value>",
+          },
+          {
+            "name": "touched",
+            "type": "void",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmAutocomplete],hlm-autocomplete",
+      },
+      "HlmAutocompleteClear": {
+        "exportAs": "hlmAutocompleteClear",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmAutocompleteClear]",
+      },
+      "HlmAutocompleteContent": {
+        "exportAs": "hlmAutocompleteContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "positionerClass",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteContent],hlm-autocomplete-content",
+      },
+      "HlmAutocompleteEmpty": {
+        "exportAs": "hlmAutocompleteEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteEmpty],hlm-autocomplete-empty",
+      },
+      "HlmAutocompleteGroup": {
+        "exportAs": "hlmAutocompleteGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteGroup],hlm-autocomplete-group",
+      },
+      "HlmAutocompleteInput": {
+        "exportAs": "hlmAutocompleteInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "autocomplete",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[hlmAutocompleteInput]",
+      },
+      "HlmAutocompleteInputGroup": {
+        "exportAs": "hlmAutocompleteInputGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteInputGroup],hlm-autocomplete-input-group",
+      },
+      "HlmAutocompleteItem": {
+        "exportAs": "hlmAutocompleteItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteItem],hlm-autocomplete-item",
+      },
+      "HlmAutocompleteLabel": {
+        "exportAs": "hlmAutocompleteLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-hidden",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteLabel],hlm-autocomplete-label",
+      },
+      "HlmAutocompleteList": {
+        "exportAs": "hlmAutocompleteList",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteList],hlm-autocomplete-list",
+      },
+      "HlmAutocompletePortal": {
+        "exportAs": "hlmAutocompletePortal",
+        "inputs": [
+          {
+            "name": "brnAutocompletePortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnAutocompletePortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompletePortal]",
+      },
+      "HlmAutocompleteSeparator": {
+        "exportAs": "hlmAutocompleteSeparator",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnOrientation",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAutocompleteSeparator],hlm-autocomplete-separator",
+      },
+      "HlmAutocompleteTrigger": {
+        "exportAs": "hlmAutocompleteTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmAutocompleteTrigger]",
       },
     },
   },

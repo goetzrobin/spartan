@@ -80,6 +80,12 @@
 			],
 			"skipped": []
 		},
+		"autocomplete-next": {
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"title": "autocomplete-next",
+			"pages": ["autocomplete-next--default", "autocomplete-next--inline-completion"],
+			"skipped": []
+		},
 		"avatar": {
 			"source": "apps/ui-stories/stories/avatar.stories.ts",
 			"title": "avatar",
@@ -1093,5 +1099,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 107, "pages": 504, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 108, "pages": 506, "skippedStories": 0, "skippedFiles": 0 }
 }

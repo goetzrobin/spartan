@@ -131,6 +131,7 @@
 			"@spartan-ng/helm/aspect-ratio": ["libs/helm/aspect-ratio/src/index.ts"],
 			"@spartan-ng/helm/attachment": ["libs/helm/attachment/src/index.ts"],
 			"@spartan-ng/helm/autocomplete": ["libs/helm/autocomplete/src/index.ts"],
+			"@spartan-ng/helm/autocomplete-next": ["libs/helm/autocomplete-next/src/index.ts"],
 			"@spartan-ng/helm/avatar": ["libs/helm/avatar/src/index.ts"],
 			"@spartan-ng/helm/avatar-next": ["libs/helm/avatar-next/src/index.ts"],
 			"@spartan-ng/helm/badge": ["libs/helm/badge/src/index.ts"],
