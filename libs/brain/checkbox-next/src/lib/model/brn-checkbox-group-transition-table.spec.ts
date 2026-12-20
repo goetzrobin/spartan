@@ -58,6 +58,7 @@ const asking = {
 
 const changed = {
 	kind: 'changed',
+	id: PENDING_ID,
 	proposed: [],
 	mixed: ['a'],
 	origin: { kind: 'parent', from: ['a'] },
@@ -68,6 +69,11 @@ const starts = {
 	live,
 	'live/changed': { ...live, last: changed },
 	'live/stored': { ...live, last: { ...changed, stored: { kind: 'set', value: [] } } },
+	'live/stored/child': {
+		...live,
+		last: { ...changed, proposed: ['a'], origin: { kind: 'child' }, stored: { kind: 'set', value: ['a'] } },
+	},
+	'live/stored/reverted': { ...live, last: { ...changed, stored: { kind: 'set', value: ['a'] } } },
 	'live/pending': { ...live, proposals: PENDING_ID, pending: asking },
 	'live/pending/waiting': {
 		...live,
@@ -141,7 +147,8 @@ const columns = {
 		value: ['c'],
 		disabled: false,
 	},
-	'change-rendered': { event: { type: 'change-rendered' }, value: ['b'], disabled: false },
+	'change-rendered': { event: { type: 'change-rendered', id: PENDING_ID }, value: ['b'], disabled: false },
+	'change-rendered/stale': { event: { type: 'change-rendered', id: STALE_ID }, value: ['b'], disabled: false },
 	'display-changed': { event: { type: 'display-changed' }, value: ['a'], disabled: false },
 	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'], disabled: false },
 	'member-focused': { event: { type: 'member-focused', member: 'A' }, value: ['a'], disabled: false },
@@ -188,6 +195,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'live/focused | {"focused":"A"} | []',
@@ -217,7 +225,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered':
-			'live/stored | {"last":{"kind":"changed","proposed":[],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"set","value":["b"]}}} | []',
+			'live/stored | {"last":{"kind":"changed","id":1,"proposed":[],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"set","value":["b"]}}} | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'live/focused | {"focused":"A"} | []',
@@ -247,6 +256,67 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/stored/child': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/stored/child | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a","b"],"origin":{"kind":"child"}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":[],"mixed":[],"origin":{"kind":"child"}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
+		'parent-toggled/forced':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/stored/reverted': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live/stored/reverted | {"members":["P","B","C"]} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a","b"],"origin":{"kind":"child"}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":[],"mixed":[],"origin":{"kind":"child"}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a"],"mixed":["a"],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a"],"cause":"key"}]',
+		'parent-toggled/forced':
+			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'live/focused | {"focused":"A"} | []',
@@ -274,10 +344,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled/forced':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"parent-toggled","forced":true,"cause":"key"}]}} | []',
 		'change-settled':
-			'live/changed | {"last":{"kind":"changed","proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"none"}} | [{"type":"await-render"}]',
+			'live/changed | {"last":{"kind":"changed","id":1,"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"none"}} | [{"type":"await-render","id":1}]',
 		'change-settled/refused': 'live | {"pending":{"kind":"none"}} | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'live/pending | {"focused":"A"} | []',
@@ -305,11 +376,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled/forced':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","forced":false,"cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"parent-toggled","forced":true,"cause":"key"}]}} | []',
 		'change-settled':
-			'live/pending/waiting | {"last":{"kind":"changed","proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"asked","id":2,"change":{"proposed":[],"mixed":["a","b"],"origin":{"kind":"parent","from":["a","b"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"await-render"},{"type":"refuse-member"},{"type":"propose-change","id":2,"value":[],"cause":"key"}]',
+			'live/pending/waiting | {"last":{"kind":"changed","id":1,"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"asked","id":2,"change":{"proposed":[],"mixed":["a","b"],"origin":{"kind":"parent","from":["a","b"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"await-render","id":1},{"type":"refuse-member"},{"type":"propose-change","id":2,"value":[],"cause":"key"}]',
 		'change-settled/refused':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":2,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":["a","b"],"cause":"key"}]',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'live/pending/waiting | {"focused":"A"} | []',
@@ -341,6 +413,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | []',
 		'disabled-changed': 'same | []',
 		'member-focused': 'same | []',
@@ -370,6 +443,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		'member-focused': 'same | []',
@@ -394,6 +468,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/refused': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
+		'change-rendered/stale': 'same | []',
 		'display-changed': 'same | []',
 		'disabled-changed': 'same | []',
 		'member-focused': 'same | []',
@@ -418,7 +493,10 @@ function rowOf(state: State): string {
 			if (state.members.length === 0) return 'live/bare';
 			if (state.focused !== null) return 'live/focused';
 			if (state.last.kind === 'none') return 'live';
-			return state.last.stored.kind === 'set' ? 'live/stored' : 'live/changed';
+			if (state.last.stored.kind === 'unset') return 'live/changed';
+			if (state.last.origin.kind === 'child') return 'live/stored/child';
+			const reverted = JSON.stringify(state.last.stored.value) === JSON.stringify(state.last.origin.from);
+			return reverted ? 'live/stored/reverted' : 'live/stored';
 		}
 	}
 }
@@ -513,6 +591,7 @@ describe('checkbox group transition table', () => {
 				proposals: 2,
 				last: {
 					kind: 'changed',
+					id: 2,
 					proposed: ['a', 'b'],
 					mixed: ['a', 'b'],
 					origin: { kind: 'child' },
@@ -554,7 +633,7 @@ describe('checkbox group transition table', () => {
 				contextOf(['a']),
 			);
 			expect(answered.commands).toEqual([
-				{ type: 'await-render' },
+				{ type: 'await-render', id: 2 },
 				{ type: 'propose-change', id: 3, value: ['a', 'b'], cause: 'click', settle: asked },
 			]);
 			expect(answered.state).toMatchObject({
@@ -566,9 +645,10 @@ describe('checkbox group transition table', () => {
 		it('stores the value of the first render after a taken change, and only that one', () => {
 			const parent = { type: 'parent-toggled', forced: false, cause: 'click', settle: asked } as const;
 			const taken = after(starts.live, [parent, { type: 'change-settled', id: 1, taken: true }], ['a']);
-			const once = after(taken, [{ type: 'change-rendered' }], ['b']);
+			expect(after(taken, [{ type: 'change-rendered', id: STALE_ID }], ['b'])).toEqual(taken);
+			const once = after(taken, [{ type: 'change-rendered', id: 1 }], ['b']);
 			expect(once).toMatchObject({ last: { stored: { kind: 'set', value: ['b'] } } });
-			expect(after(once, [{ type: 'change-rendered' }], ['c'])).toEqual(once);
+			expect(after(once, [{ type: 'change-rendered', id: 1 }], ['c'])).toEqual(once);
 		});
 
 		it('an answer to another proposal changes nothing', () => {

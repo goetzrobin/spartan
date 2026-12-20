@@ -113,7 +113,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			case 'await-render': {
 				afterNextRender(
 					() => {
-						this._program.send({ type: 'change-rendered' });
+						this._program.send({ type: 'change-rendered', id: command.id });
 					},
 					{ injector: this._injector },
 				);

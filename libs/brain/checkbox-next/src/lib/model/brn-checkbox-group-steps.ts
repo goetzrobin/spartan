@@ -59,13 +59,14 @@ function parentToggled<Member, Cause>(
 	return proposed(state, change, event);
 }
 
-function remembered(change: BrnCheckboxGroupChange, allValues: readonly string[]): BrnCheckboxGroupLast {
+function remembered(id: number, change: BrnCheckboxGroupChange, allValues: readonly string[]): BrnCheckboxGroupLast {
 	const mixed = change.mixed.length < allValues.length ? change.mixed : [];
-	return { kind: 'changed', proposed: change.proposed, mixed, origin: change.origin, stored: { kind: 'unset' } };
+	return { kind: 'changed', id, proposed: change.proposed, mixed, origin: change.origin, stored: { kind: 'unset' } };
 }
 
 function rendered<Member, Cause>(
 	state: Live<Member, Cause>,
+	id: number,
 	context: BrnCheckboxGroupContext<Member>,
 ): BrnCheckboxGroupStep<Member, Cause> {
 	switch (state.last.kind) {
@@ -73,6 +74,7 @@ function rendered<Member, Cause>(
 			return stay(state);
 		}
 		case 'changed': {
+			if (state.last.id !== id) return stay(state);
 			switch (state.last.stored.kind) {
 				case 'set': {
 					return stay(state);
@@ -151,8 +153,9 @@ function settled<Member, Cause>(
 			const { change, waiting } = state.pending;
 			const idle: Live<Member, Cause> = { ...state, pending: { kind: 'none' } };
 			if (!event.taken) return answered(idle, waiting, context);
-			const after = answered({ ...idle, last: remembered(change, context.allValues) }, waiting, context);
-			return { state: after.state, commands: [{ type: 'await-render' }, ...after.commands] };
+			const last = remembered(event.id, change, context.allValues);
+			const after = answered({ ...idle, last }, waiting, context);
+			return { state: after.state, commands: [{ type: 'await-render', id: event.id }, ...after.commands] };
 		}
 	}
 }
@@ -210,7 +213,7 @@ function live<Member, Cause>(
 			return settled(state, event, context);
 		}
 		case 'change-rendered': {
-			return rendered(state, context);
+			return rendered(state, event.id, context);
 		}
 		case 'display-changed': {
 			return state.members.length === 0

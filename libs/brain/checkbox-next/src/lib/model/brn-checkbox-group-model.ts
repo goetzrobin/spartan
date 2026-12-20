@@ -16,6 +16,7 @@ export type BrnCheckboxGroupLast =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'changed';
+			readonly id: number;
 			readonly proposed: readonly string[];
 			readonly mixed: readonly string[];
 			readonly origin: BrnCheckboxGroupOrigin;
@@ -73,7 +74,7 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 			readonly settle: BrnFormControlSettle;
 	  }
 	| { readonly type: 'change-settled'; readonly id: number; readonly taken: boolean }
-	| { readonly type: 'change-rendered' }
+	| { readonly type: 'change-rendered'; readonly id: number }
 	| { readonly type: 'display-changed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'member-focused'; readonly member: Member }
@@ -97,7 +98,7 @@ export type BrnCheckboxGroupCommand<Member, Cause> =
 			readonly settle: BrnFormControlSettle;
 	  }
 	| { readonly type: 'refuse-member'; readonly settle: BrnFormControlSettle }
-	| { readonly type: 'await-render' }
+	| { readonly type: 'await-render'; readonly id: number }
 	| { readonly type: 'notify-members'; readonly members: readonly Member[] }
 	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean }
 	| { readonly type: 'report-focus-lost' };
