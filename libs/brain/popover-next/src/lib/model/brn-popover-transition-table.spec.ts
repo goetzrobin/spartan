@@ -21,10 +21,12 @@ import {
 	type BrnPopoverMode,
 	type BrnPopoverOwner,
 	type BrnPopoverState,
+	type BrnPressInput,
 	type BrnScrollLock,
 	type BrnTriggerTarget,
 	toBrnTriggerId,
 } from './brn-popover-model';
+import { brnPressOwner } from './brn-popover-owner';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
@@ -5549,15 +5551,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/hovering/leaving/pinned-by-trigger-press/sibling-open', 'remember-pressed'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'focus',
-			'cancel-timer',
-			'cancel-timer',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/hovering/leaving/pinned-by-trigger-press/sibling-open'],
 		'press-released-inside': ['open/hovering/leaving/pinned-by-trigger-press/sibling-open'],
 		'outside-press': [
 			'closing/dismissed',
@@ -6914,7 +6908,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
 		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked'],
 		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
 		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
@@ -7070,14 +7064,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/none/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'restore-outside',
-			'focus',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -7386,14 +7373,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/immediate/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'focus',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -7706,15 +7686,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/immediate/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'restore-outside',
-			'focus',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/immediate/untracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -8068,15 +8040,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/cover-on-touch/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'hide-backdrop',
-			'focus',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/cover-on-touch/untracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -8449,16 +8413,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'hide-backdrop',
-			'restore-outside',
-			'focus',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/cover-on-touch/untracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -14593,14 +14548,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/free/none/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -14934,15 +14882,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/none/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'restore-outside',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/none/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -15301,15 +15241,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/immediate/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/free/immediate/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/immediate/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -15691,16 +15623,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/immediate/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'restore-outside',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/immediate/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/immediate/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -16100,16 +16023,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/cover-on-touch/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'hide-backdrop',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/cover-on-touch/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -16530,17 +16444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked', 'remember-pressed', 'focus'],
-		'press-released-outside': [
-			'closing/dismissed',
-			'leave-tree',
-			'release-children',
-			'unlock-scroll',
-			'hide-backdrop',
-			'restore-outside',
-			'focus',
-			'stop-hover-exit-tracking',
-			'owner-changed/closing',
-		],
+		'press-released-outside': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
 		'press-released-inside': ['open/pinned/trigger-press/trapped/cover-on-touch/tracked'],
 		'outside-press': [
 			'closing/dismissed',
@@ -25140,7 +25044,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				closeRequested: null,
 				entering: { kind: 'own' },
@@ -25166,7 +25070,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				closeRequested: null,
 				entering: { kind: 'own' },
@@ -25185,7 +25089,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				closeRequested: null,
 				entering: { kind: 'own' },
@@ -25204,7 +25108,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				closeRequested: null,
 				entering: { kind: 'own' },
@@ -25223,7 +25127,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				closeRequested: null,
 				entering: { kind: 'own' },
@@ -25242,7 +25146,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					kind: 'trigger',
 					trigger: T1,
 					gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-					release: 'pending',
+					release: 'consumed',
 				},
 				openRequested: null,
 				pressed: null,
@@ -27179,7 +27083,7 @@ const PRESS_OWNER: BrnPopoverOwner = {
 	kind: 'trigger',
 	trigger: T1,
 	gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-	release: 'pending',
+	release: 'consumed',
 };
 const HOVER_OWNER: BrnPopoverOwner = {
 	kind: 'trigger',
@@ -27693,10 +27597,7 @@ describe('what a refused request leaves behind', () => {
 });
 
 type ReleaseRow =
-	| 'open/pinned/trigger-press/pending'
-	| 'open/pinned/trigger-press/consumed'
-	| 'open/hovering/impatient/pending'
-	| 'open/hovering/impatient/consumed';
+	'open/pinned/trigger-press/consumed' | 'open/hovering/impatient/pending' | 'open/hovering/impatient/consumed';
 type ReleaseColumn = Extract<Column, 'press-released-inside' | 'press-released-outside'>;
 
 function consumedRelease(start: Start): Start {
@@ -27704,8 +27605,7 @@ function consumedRelease(start: Start): Start {
 }
 
 const releaseStarts: { readonly [Key in ReleaseRow]: Start } = {
-	'open/pinned/trigger-press/pending': starts['open/pinned/trigger-press/free/none/untracked'],
-	'open/pinned/trigger-press/consumed': consumedRelease(starts['open/pinned/trigger-press/free/none/untracked']),
+	'open/pinned/trigger-press/consumed': starts['open/pinned/trigger-press/free/none/untracked'],
 	'open/hovering/impatient/pending': starts['open/hovering/impatient'],
 	'open/hovering/impatient/consumed': consumedRelease(starts['open/hovering/impatient']),
 };
@@ -27720,16 +27620,6 @@ function releaseOutcome(start: Start, column: Column): readonly string[] {
 }
 
 const releaseTable: { readonly [Key in ReleaseRow]: { readonly [Key in ReleaseColumn]: readonly string[] } } = {
-	'open/pinned/trigger-press/pending': {
-		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
-		'press-released-outside': [
-			'closing/dismissed release=-',
-			'leave-tree',
-			'release-children',
-			'focus',
-			'owner-changed/closing',
-		],
-	},
 	'open/pinned/trigger-press/consumed': {
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
 		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked release=consumed'],
@@ -27763,6 +27653,13 @@ describe('the release of the gesture that opened the popover', () => {
 		expect(named).toEqual(releases);
 	});
 
+	it.each(['mouse', 'touch', 'pen', 'keyboard'] as const satisfies readonly BrnPressInput[])(
+		'a trigger press with %s input opens with its release already consumed',
+		(input) => {
+			expect(brnPressOwner(T1, input, 'activate')).toMatchObject({ release: 'consumed' });
+		},
+	);
+
 	it.each(Object.keys(releaseStarts) as ReleaseRow[])('%s starts with the release of its name', (row) => {
 		expect(releaseOf(releaseStarts[row].state)).toBe(row.split('/').at(-1));
 	});
@@ -27776,16 +27673,17 @@ describe('the release of the gesture that opened the popover', () => {
 		);
 	});
 
-	it.each([
-		['open/pinned/trigger-press/consumed', 'open/pinned/trigger-press/pending'],
-		['open/hovering/impatient/consumed', 'open/hovering/impatient/pending'],
-	] as const)('%s gives what %s gives in every column but press-released-outside', (consumed, pending) => {
-		const differing = (Object.keys(columns) as Column[]).filter(
-			(column) =>
-				canonical(outcomeOf(releaseStarts[consumed], column)) !== canonical(outcomeOf(releaseStarts[pending], column)),
-		);
-		expect(differing).toEqual(['press-released-outside']);
-	});
+	it.each([['open/hovering/impatient/consumed', 'open/hovering/impatient/pending']] as const)(
+		'%s gives what %s gives in every column but press-released-outside',
+		(consumed, pending) => {
+			const differing = (Object.keys(columns) as Column[]).filter(
+				(column) =>
+					canonical(outcomeOf(releaseStarts[consumed], column)) !==
+					canonical(outcomeOf(releaseStarts[pending], column)),
+			);
+			expect(differing).toEqual(['press-released-outside']);
+		},
+	);
 });
 
 function outcomeOf(start: Start, column: Column): Outcome {

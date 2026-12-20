@@ -164,7 +164,6 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected onClick(event: MouseEvent): void {
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._press(input, input === 'keyboard' ? 'first' : 'none', 'activate', event);
-		if (input !== 'keyboard' && this._active()) this._popover()?.send({ type: 'press-released-inside' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

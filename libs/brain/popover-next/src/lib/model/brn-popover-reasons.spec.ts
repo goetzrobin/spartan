@@ -69,8 +69,15 @@ describe('program-close', () => {
 });
 
 describe('press-released-outside', () => {
-	it('closes with the reason cancel-open and gives focus back to the trigger', () => {
+	it('keeps open a popover a click opened, as the click already used up its release', () => {
 		const { state, steps } = run(plain, [press, releasedOutside]);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', release: 'consumed' } });
+		expect(steps[1]).toMatchObject({ commands: [], request: null });
+	});
+
+	it('closes with the reason cancel-open and gives focus back to the trigger', () => {
+		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
+		const { state, steps } = run(plain, [enter, releasedOutside]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'cancel-open', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'cancel-open', trigger: T1 });
 		expect(steps[1]?.commands).toContainEqual({
@@ -78,7 +85,7 @@ describe('press-released-outside', () => {
 			target: 'trigger',
 			when: 'always',
 			trigger: T1,
-			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+			source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 		});
 		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
