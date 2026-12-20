@@ -20,6 +20,7 @@ import type {
 	BrnSelectScrollAxis,
 } from './brn-select-alignment';
 import type { BrnSelectCommand } from './brn-select-command';
+import type { BrnSelectGesture } from './brn-select-gesture';
 import type { BrnSelectListPart, BrnSelectListSource } from './brn-select-list-part';
 import type { BrnSelectMeasuredPart, BrnSelectParts } from './brn-select-measured-part';
 import type {
@@ -60,21 +61,11 @@ export interface BrnSelectEntry<Key, Value> {
 	readonly disabled: boolean;
 }
 
+export type { BrnSelectGesture, BrnSelectReleaseGuard } from './brn-select-gesture';
+
 export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
 	| { readonly kind: 'virtual'; readonly pointerData: boolean };
-
-export type BrnSelectReleaseGuard =
-	{ readonly kind: 'guarded'; readonly dragPx: BrnPx } | { readonly kind: 'dragged' } | { readonly kind: 'unguarded' };
-
-export type BrnSelectGesture<Key> =
-	| { readonly kind: 'idle'; readonly pointerType: BrnPointerType; readonly guard: BrnSelectReleaseGuard }
-	| {
-			readonly kind: 'pressing';
-			readonly key: Key;
-			readonly pointerType: BrnPointerType;
-			readonly guard: BrnSelectReleaseGuard;
-	  };
 
 export interface BrnSelectIndicatorRef {
 	readonly displayChanged: (shown: boolean) => void;
@@ -176,6 +167,7 @@ export type BrnSelectEvent<Key, Value, List, Cause> =
 	| { readonly type: 'value-part-removed'; readonly part: BrnSelectMeasuredPart }
 	| { readonly type: 'item-text-added'; readonly key: Key; readonly text: BrnSelectMeasuredPart }
 	| { readonly type: 'item-text-removed'; readonly text: BrnSelectMeasuredPart }
+	| { readonly type: 'scroll-arrow-added' | 'scroll-arrow-removed' }
 	| { readonly type: 'item-equality-input' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
@@ -266,7 +258,7 @@ export function brnInitialSelectState<Key, Value, List>(
 		entries: [],
 		list: { kind: 'none' },
 		indicators: [],
-		parts: { value: null, texts: [] },
+		parts: { value: null, texts: [], scrollArrows: 0 },
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,

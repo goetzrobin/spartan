@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brnSelectArrowVisible } from './brn-select-derived';
+import { brnSelectArrowVisible, brnSelectHidesListScrollbar } from './brn-select-derived';
 import { brnSelectArrowsOf, brnSelectNormalizedScroll, brnSelectScrollTarget } from './brn-select-scroll';
 import {
 	after,
@@ -171,5 +171,36 @@ describe('select/scroll-arrow/SelectScrollArrow.tsx getTargetScrollTop', () => {
 		expect(scrolling).toMatchObject({ autoScroll: { direction: 'down', arrowHeight: 25 } });
 		expect(describeCommands(step(scrolling, tick).commands)).toContain('scroll 25');
 		expect(describeCommands(step(step(open, hover).state, tick).commands)).toContain('scroll 10');
+	});
+});
+
+describe('select/scroll-arrow/SelectScrollArrow.tsx hasScrollArrows', () => {
+	const added: Event = { type: 'scroll-arrow-added' };
+	const removed: Event = { type: 'scroll-arrow-removed' };
+	const closed = listed(single('banana'));
+
+	it('counts the scroll arrows that are mounted, in every state of the popup', () => {
+		expect(after(closed, [added, added])).toMatchObject({ parts: { scrollArrows: 2 } });
+		expect(after(open, [added, added, removed])).toMatchObject({ parts: { scrollArrows: 1 } });
+		expect(after(open, [added, { type: 'popup-closed' }, removed])).toMatchObject({ parts: { scrollArrows: 0 } });
+	});
+
+	it('ignores the removal of an arrow that was never counted', () => {
+		expect(step(closed, removed).result.decision).toBe('ignored');
+		expect(after(closed, [removed])).toMatchObject({ parts: { scrollArrows: 0 } });
+	});
+
+	it('hides the scrollbar of the list while an arrow is mounted', () => {
+		expect(brnSelectHidesListScrollbar(open)).toBe(false);
+		expect(brnSelectHidesListScrollbar(after(open, [added]))).toBe(true);
+		expect(brnSelectHidesListScrollbar(after(open, [added, removed]))).toBe(false);
+		expect(brnSelectHidesListScrollbar(after(closed, [added]))).toBe(true);
+	});
+
+	it('keeps the scrollbar of a popup opened by touch, where the arrows never show, also while it closes', () => {
+		const touch = after(closed, [added, { type: 'popup-opened' }], { openInput: 'touch' });
+		expect(brnSelectHidesListScrollbar(touch)).toBe(false);
+		const closing = after(touch, [{ type: 'popup-closed' }], { openInput: null });
+		expect(brnSelectHidesListScrollbar(closing)).toBe(false);
 	});
 });

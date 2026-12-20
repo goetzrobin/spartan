@@ -12,4 +12,5 @@ export interface BrnSelectTextSlot<Key> {
 export interface BrnSelectParts<Key> {
 	readonly value: BrnSelectMeasuredPart | null;
 	readonly texts: readonly BrnSelectTextSlot<Key>[];
+	readonly scrollArrows: number;
 }

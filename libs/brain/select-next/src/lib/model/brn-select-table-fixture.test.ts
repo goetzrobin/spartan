@@ -318,6 +318,8 @@ export const columns = {
 	'item-text-added/known': sent({ type: 'item-text-added', key: 'b', text: TEXTS['b'] ?? UNKNOWN_PART }),
 	'item-text-removed': sent({ type: 'item-text-removed', text: TEXTS['b'] ?? UNKNOWN_PART }),
 	'item-text-removed/unknown': sent({ type: 'item-text-removed', text: UNKNOWN_PART }),
+	'scroll-arrow-added': sent({ type: 'scroll-arrow-added' }),
+	'scroll-arrow-removed': sent({ type: 'scroll-arrow-removed' }),
 	'item-equality-input': sent({ type: 'item-equality-input' }),
 	'item-equality-input/by-length': sent(
 		{ type: 'item-equality-input' },
@@ -442,6 +444,8 @@ export const columnsByType = {
 	'value-part-removed': ['value-part-removed', 'value-part-removed/unknown'],
 	'item-text-added': ['item-text-added', 'item-text-added/known'],
 	'item-text-removed': ['item-text-removed', 'item-text-removed/unknown'],
+	'scroll-arrow-added': ['scroll-arrow-added'],
+	'scroll-arrow-removed': ['scroll-arrow-removed'],
 	'item-equality-input': ['item-equality-input', 'item-equality-input/by-length'],
 	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
@@ -552,7 +556,8 @@ function parts(state: Exclude<State, { readonly kind: 'destroyed' }>): string {
 	const actual = state.parts.texts.map((slot) => slot.key).sort();
 	const texts = actual.join(' ') === expected.join(' ') ? '' : `texts=${actual.join(',')}`;
 	const value = state.parts.value === VALUE_PART ? '' : `value-part=${state.parts.value === null ? 'none' : 'other'}`;
-	return [texts, value].filter((name) => name !== '').join(' ');
+	const arrows = state.parts.scrollArrows === 0 ? '' : `scroll-arrows=${state.parts.scrollArrows}`;
+	return [texts, value, arrows].filter((name) => name !== '').join(' ');
 }
 
 function activationKey(activation: BrnSelectActivation<Key>): string {

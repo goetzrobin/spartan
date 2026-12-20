@@ -20,6 +20,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'[id]': 'listId()',
 		'[style.position]': '"relative"',
 		'[style.max-height]': '_select.aligned() ? "100%" : null',
+		'[style.scrollbar-width]': '_select.hidesListScrollbar() ? "none" : null',
 		'[attr.aria-multiselectable]': '_select.multiple() ? "true" : null',
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'(scroll)': 'onScroll()',

@@ -26,6 +26,7 @@ import {
 	brnSelectArrowVisible,
 	brnSelectAsksForPlacement,
 	brnSelectEntries,
+	brnSelectHidesListScrollbar,
 	brnSelectHighlightedKey,
 	brnSelectItemDisabled,
 	brnSelectItemSelected,
@@ -112,6 +113,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	public readonly controlsId = computed(() => brnSelectListId(this._list()) ?? this.popover.contentId());
 	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state(), this.context()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
+	public readonly hidesListScrollbar = computed(() => brnSelectHidesListScrollbar(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.value.kind === 'multiple';

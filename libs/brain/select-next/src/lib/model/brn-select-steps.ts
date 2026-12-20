@@ -117,6 +117,8 @@ function live<Key, Value, List, Cause>(
 		case 'indicator-removed': {
 			return brnSelectIndicatorRemoved(state, event.indicator);
 		}
+		case 'scroll-arrow-added':
+		case 'scroll-arrow-removed':
 		case 'value-part-added':
 		case 'value-part-removed':
 		case 'item-text-added':

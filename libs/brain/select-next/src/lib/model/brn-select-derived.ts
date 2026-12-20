@@ -184,6 +184,21 @@ export function brnSelectArrowVisible<Key, Value, List>(
 	}
 }
 
+export function brnSelectHidesListScrollbar<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'closed': {
+			return state.parts.scrollArrows > 0;
+		}
+		case 'open':
+		case 'closing': {
+			return state.parts.scrollArrows > 0 && state.openedBy !== 'touch';
+		}
+	}
+}
+
 export function brnSelectAsksForPlacement<Value>(context: BrnSelectContext<Value>): boolean {
 	return context.alignItemWithTrigger && !context.filterable;
 }
