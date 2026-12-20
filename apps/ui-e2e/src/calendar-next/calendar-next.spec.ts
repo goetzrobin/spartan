@@ -112,6 +112,8 @@ test.describe('calendar-next', () => {
 		await gotoStory(page, 'calendar-next--disabled-dates');
 		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
 		await expect(day('Saturday, June 20, 2026')).toBeDisabled();
+		await expect(day('Thursday, June 25, 2026')).toBeDisabled();
+		await expect(day('Wednesday, June 24, 2026')).toBeEnabled();
 		await day('Friday, June 19, 2026').click();
 		await page.keyboard.press('ArrowRight');
 		await expect(day('Monday, June 22, 2026')).toBeFocused();

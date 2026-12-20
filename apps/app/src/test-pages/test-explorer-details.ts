@@ -244,10 +244,12 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'calendar-next/disabled-dates': {
-		description: 'Weekends and days outside of the allowed span cannot be selected.',
+		description:
+			'Weekends, a closing day and days outside of the allowed span cannot be selected. dateDisabled takes data matchers next to functions.',
 		notes: {
-			try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
-			expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+			try: 'Press a Saturday, a Sunday or 25 June, and move across a weekend with the arrow keys. Go to the next month.',
+			expect:
+				'Weekends and 25 June are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
 		},
 		args: [],
 	},

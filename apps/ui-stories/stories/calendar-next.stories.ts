@@ -68,21 +68,22 @@ export const MonthAndYearSelection: Story<BrnCalendarRoot<Date>> = {
 	}),
 };
 
-/** Weekends and days outside of the allowed span cannot be selected. */
+/** Weekends, a closing day and days outside of the allowed span cannot be selected. dateDisabled takes data matchers next to functions. */
 export const DisabledDates: Story<BrnCalendarRoot<Date>> = {
 	notes: {
-		try: 'Press a Saturday or a Sunday, and move across a weekend with the arrow keys. Go to the next month.',
-		expect: 'Weekends are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
+		try: 'Press a Saturday, a Sunday or 25 June, and move across a weekend with the arrow keys. Go to the next month.',
+		expect:
+			'Weekends and 25 June are skipped by the keyboard and cannot be selected. Nothing after 10 July can be reached.',
 	},
 	render: () => ({
 		props: {
 			today: new Date(2026, 5, 15),
 			min: new Date(2026, 4, 20),
 			max: new Date(2026, 6, 10),
-			weekend: (date: Date) => date.getDay() === 0 || date.getDay() === 6,
+			closed: [{ dayOfWeek: [0, 6] }, (date: Date) => date.getMonth() === 5 && date.getDate() === 25],
 		},
 		template: `
-    <hlm-calendar id='disabled-dates' class='rounded-lg border' [today]='today' [min]='min' [max]='max' [dateDisabled]='weekend' />
+    <hlm-calendar id='disabled-dates' class='rounded-lg border' [today]='today' [min]='min' [max]='max' [dateDisabled]='closed' />
     `,
 	}),
 };
