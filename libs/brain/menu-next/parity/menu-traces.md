@@ -16,6 +16,7 @@ Each note holds the layer and one status:
 - **shared**: the same engine code runs, and the popover trace named after the word already has a test (`libs/brain/popover-next/parity/popover-traces.md`), or a menu trace when the id starts with `menu-`.
 - **gap**: we have the behaviour, or should, and no test proves it.
 - **missing feature**: upstream has an API or behaviour we do not have.
+- **skipped upstream**: Base UI itself never runs the test for this component: a skip that is always true in its own CI, or a shared-suite test it does not register for the component. The note names the file and line of that skip at the pinned commit. Out of the total, and counted in its own column of `PARITY.md` (`tools/parity/README.md`).
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **unit** (pure functions), **browser** (real DOM).
 
@@ -302,8 +303,8 @@ A family (`describe.for`, `it.each`) is one line.
     parts: "does not close or activate items when controlled open".
 97. `menu-97` **disables submenu triggers when controlled open** (browser; covered)
     parts: "disables submenu triggers when controlled open".
-98. `menu-791` **enables the trigger before a parent $name runs** (browser; gap)
-    New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order: a react-only candidate for the owner, in the total until then.
+98. `menu-791` **enables the trigger before a parent $name runs** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:3816, the order of a child commit against a parent useEffect or useIsoLayoutEffect in one React commit. Angular has no such effect order to assert)
+    New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order. Closed as react-only, by the owner's decision.
 
 ### dynamic items
 
@@ -1145,10 +1146,10 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 9. `menu-405` **when `closeOnClick=false` does not close the menu when the item is clicked** (browser; covered)
    brain: "stays open when the item has closeOnClick off".
-10. `menu-788` **returns focus to the item when a dialog opened in Strict Mode closes** (browser; gap)
-    New upstream in v1.10.0 (#6435). The focus return to the item after a dialog opened from it closes is ours to test; the Strict Mode replay is React's. A react-only candidate for the owner, in the total until then.
-11. `menu-789` **returns focus to the item when a Strict Mode replay focuses a different dialog element** (browser; gap)
-    New upstream in v1.10.0 (#6435). A React Strict Mode replay: a react-only candidate for the owner, in the total until then.
+10. `menu-788` **returns focus to the item when a dialog opened in Strict Mode closes** (browser; react-only: packages/react/src/menu/item/MenuItem.test.tsx:290, renders in React Strict Mode, whose replay mounts, cleans up and remounts the dialog effect. Angular runs no Strict Mode replay. Focus returning to the item from a dialog opened by it is a separate behaviour)
+    New upstream in v1.10.0 (#6435). The focus return to the item after a dialog opened from it closes is ours to test; the Strict Mode replay is React's. Closed as react-only, by the owner's decision.
+11. `menu-789` **returns focus to the item when a Strict Mode replay focuses a different dialog element** (browser; react-only: packages/react/src/menu/item/MenuItem.test.tsx:331, a React Strict Mode replay of a focus trap effect focuses a different dialog element. Angular runs no Strict Mode replay)
+    New upstream in v1.10.0 (#6435). A React Strict Mode replay. Closed as react-only, by the owner's decision.
 
 ### disabled state
 
@@ -1904,8 +1905,8 @@ Called from MenuRoot.detached-triggers.test.tsx.
 18. `menu-659` **keeps a detached trigger working $name** (browser; missing feature)
     The handle exists; reparenting a detached trigger has no test yet.
 
-1. `menu-802` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
-   New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the menu (`skipIf(!Close)`: Base UI's menu has no Close part): a not-applicable candidate for the owner, in the total until then.
+1. `menu-802` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; skipped upstream: packages/react/test/detachedTriggersConformanceTests.tsx:354, skipIf !Close, and the menu passes no Close at packages/react/src/menu/root/MenuRoot.detached-triggers.test.tsx:19)
+   New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the menu (`skipIf(!Close)`: Base UI's menu has no Close part). Out of the total as skipped upstream, by the owner's decision.
 
 ## Shared suite: viewportConformanceTests
 
@@ -2071,8 +2072,8 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 ### outside press
 
-1. `menu-811` **stays open on an outside click** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`outsidePressEvent === false`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-811` **stays open on an outside click** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:271, registered only when outsidePressEvent is false, and the menu passes an object at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`outsidePressEvent === false`). Out of the total as skipped upstream, by the owner's decision.
 2. `menu-812` **closes on an outside click** (browser; covered)
    brn-menu-dismiss-conformance.spec.ts: "closes on an outside click".
    New for the menu in v1.10.0.
@@ -2082,8 +2083,8 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 4. `menu-814` **closes on an outside press that a listener on its target stops** (browser; covered)
    brn-menu-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops".
    New for the menu in v1.10.0.
-5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
+5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, skipIf mouse is not intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`). Out of the total as skipped upstream, by the owner's decision.
 6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the menu in v1.10.0.
 7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; covered)
@@ -2110,38 +2111,38 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 
 1. `menu-823` **closes on the outside $pointerType press, before its click** (browser; gap)
    New for the menu in v1.10.0.
-2. `menu-824` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-825` **stays open when a press starts inside and is released outside** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-4. `menu-826` **stays open when a press starts outside and is released inside** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-5. `menu-827` **ignores only the first outside click after a press is dragged out** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-6. `menu-828` **closes on an outside click after a right-click inside the popup** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-7. `menu-829` **stays open on the rest of the press that opened it** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-8. `menu-830` **closes on $name outside click without a press** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-9. `menu-831` **closes on an outside click whose press had only a pointerdown** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+2. `menu-824` **closes on the click of an outside $pointerType press, not on the press** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-825` **stays open when a press starts inside and is released outside** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+4. `menu-826` **stays open when a press starts outside and is released inside** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+5. `menu-827` **ignores only the first outside click after a press is dragged out** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+6. `menu-828` **closes on an outside click after a right-click inside the popup** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+7. `menu-829` **stays open on the rest of the press that opened it** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+8. `menu-830` **closes on $name outside click without a press** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+9. `menu-831` **closes on an outside click whose press had only a pointerdown** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press › after a press inside whose default is prevented
 
-1. `menu-832` **ignores only an outside click right after the press is $name outside** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-833` **closes on the next outside click when no click follows the release** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-832` **ignores only an outside click right after the press is $name outside** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-833` **closes on the next outside click when no click follows the release** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press
 
-1. `menu-834` **stays open on an outside click after $name while open** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-835` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-836` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-834` **stays open on an outside click after $name while open** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-835` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:837, registered only when touch is intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-836` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:837, registered only when touch is intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`). Out of the total as skipped upstream, by the owner's decision.
 4. `menu-837` **closes as soon as an outside touch moves more than 10px** (browser; gap)
    New for the menu in v1.10.0.
 5. `menu-838` **$name when an outside touch that moved $distance px ends** (browser; gap)
@@ -2164,26 +2165,26 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 
 ### prop: initialFocus
 
-1. `menu-844` **focuses the first focusable element by default** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-845` **focuses the checked radio of a named group by default** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-846` **focuses an element with autoFocus by default** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-4. `menu-847` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-5. `menu-848` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-6. `menu-849` **focuses the element of a ref** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-7. `menu-850` **focuses the right element when a function returns $name** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-8. `menu-851` **does not move focus when `false`** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-9. `menu-852` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
-10. `menu-853` **is not called again when the popup closes** (browser; gap)
-    New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-844` **focuses the first focusable element by default** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-845` **focuses the checked radio of a named group by default** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-846` **focuses an element with autoFocus by default** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+4. `menu-847` **moves focus into the popup one frame after a mouse press opens it** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+5. `menu-848` **focuses the popup instead of its first input when a tap opens it** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+6. `menu-849` **focuses the element of a ref** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+7. `menu-850` **focuses the right element when a function returns $name** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+8. `menu-851` **does not move focus when `false`** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+9. `menu-852` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
+10. `menu-853` **is not called again when the popup closes** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:119, registered only when initialFocus is true, and the menu passes false at packages/react/src/menu/popup/MenuPopup.test.tsx:284)
+    New for the menu in v1.10.0. Upstream skips it for the menu (`testInitialFocus`). Out of the total as skipped upstream, by the owner's decision.
 
 ### prop: finalFocus
 
@@ -2223,22 +2224,22 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 
 ### Tab order
 
-1. `menu-867` **wraps focus within the popup on Tab and Shift+Tab** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-868` **hides the content outside the popup from assistive technology while open** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-869` **keeps live regions outside the popup exposed to assistive technology while open** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`): a not-applicable candidate for the owner, in the total until then.
-4. `menu-870` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
-5. `menu-871` **keeps the popup content exposed to assistive technology while open** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
-6. `menu-872` **moves focus from the trigger into the popup on Tab** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
-7. `menu-873` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
-8. `menu-874` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-867` **wraps focus within the popup on Tab and Shift+Tab** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-868` **hides the content outside the popup from assistive technology while open** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-869` **keeps live regions outside the popup exposed to assistive technology while open** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && focusTrap`). Out of the total as skipped upstream, by the owner's decision.
+4. `menu-870` **keeps the content outside the popup exposed to assistive technology while open** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`). Out of the total as skipped upstream, by the owner's decision.
+5. `menu-871` **keeps the popup content exposed to assistive technology while open** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`). Out of the total as skipped upstream, by the owner's decision.
+6. `menu-872` **moves focus from the trigger into the popup on Tab** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`). Out of the total as skipped upstream, by the owner's decision.
+7. `menu-873` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`). Out of the total as skipped upstream, by the owner's decision.
+8. `menu-874` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:690, registered only when focusTrap is set, and the menu leaves it out at packages/react/src/menu/popup/MenuPopup.test.tsx:282)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`focusTrap !== undefined && !(focusTrap)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### focus recovery to a tabbable element
 
@@ -2249,10 +2250,10 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 
 ### focus recovery
 
-1. `menu-877` **$name** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-878` **moves focus to the popup when the focused element inside it is removed** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-877` **$name** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:849, registered only when restoreFocus is popup, and the menu passes tabbable at packages/react/src/menu/popup/MenuPopup.test.tsx:285)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-878` **moves focus to the popup when the focused element inside it is removed** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:849, registered only when restoreFocus is popup, and the menu passes tabbable at packages/react/src/menu/popup/MenuPopup.test.tsx:285)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`restoreFocus === 'popup' && skipIf(isJSDOM)`). Out of the total as skipped upstream, by the owner's decision.
 
 ## Shared suite: portalConformanceTests
 
@@ -2286,40 +2287,40 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### container resolution
 
-1. `menu-887` **mounts inside an ancestor ref before the next paint** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-888` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-889` **$name a container that replaces a ref before it attaches** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-4. `menu-890` **renders the popup in the default container when a ref stays empty** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-5. `menu-891` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-6. `menu-892` **mounts deeply nested popups inside the refs of their ancestors** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-7. `menu-893` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-8. `menu-894` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM)`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-887` **mounts inside an ancestor ref before the next paint** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-888` **mounts the popup once in a connected container when later updates replace its ref** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-889` **$name a container that replaces a ref before it attaches** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+4. `menu-890` **renders the popup in the default container when a ref stays empty** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+5. `menu-891` **mounts a popup $name inside the portal it is rendered in** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+6. `menu-892` **mounts deeply nested popups inside the refs of their ancestors** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+7. `menu-893` **mounts sibling popups in their ancestor refs without a commit for each** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+8. `menu-894` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### container resolution › during a view transition
 
-1. `menu-895` **$name without canceling the transition** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-896` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-895` **$name without canceling the transition** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-896` **does not cancel a transition that reveals a hidden pending popup** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### prop: render › $name
 
-1. `menu-897` **renders the popup after the own children of the portal element** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-2. `menu-898` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(!nested)`): a not-applicable candidate for the owner, in the total until then.
-3. `menu-899` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
-4. `menu-900` **mounts the popup content in the document when the portal element is replaced** (browser; gap)
-   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`): a not-applicable candidate for the owner, in the total until then.
+1. `menu-897` **renders the popup after the own children of the portal element** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+2. `menu-898` **dispatches a bubbling event from the popup to React ancestors once** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive && skipIf(!nested)`). Out of the total as skipped upstream, by the owner's decision.
+3. `menu-899` **dispatches a bubbling event from the popup to the portal element once** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
+4. `menu-900` **mounts the popup content in the document when the portal element is replaced** (browser; skipped upstream: packages/react/test/portalConformanceTests.tsx:297, registered only when exhaustive, and the menu leaves it out at packages/react/src/menu/portal/MenuPortal.test.tsx:17)
+   New for the menu in v1.10.0. Upstream skips it for the menu (`exhaustive`). Out of the total as skipped upstream, by the owner's decision.
 
 # ng-primitives menu tests
 
