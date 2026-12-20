@@ -541,10 +541,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-193` **uses itemToStringValue for form submission** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "uses itemToStringValue for form submission".
-2. `sel-194` **uses itemToStringValue for multiple selection form submission** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `sel-195` **does not invoke itemToStringValue with the value array in multiple mode** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `sel-194` **uses itemToStringValue for multiple selection form submission** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "uses itemToStringValue for multiple selection form submission". Fails when the per-value inputs ignore itemToStringValue.
+3. `sel-195` **does not invoke itemToStringValue with the value array in multiple mode** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not invoke itemToStringValue with the value array in multiple mode". Fails when the shared input serializes the value array.
 
 ### prop: itemToStringLabel
 
@@ -699,8 +699,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-label.spec.ts: "applies the root id to the trigger". The select now registers as the field's label target (`labelTarget: true`), so a field label's `for` names the trigger; fails with `labelTarget: false`.
 2. `sel-254` **should receive disabled prop from Field.Root** (browser; covered)
    rewrite brn-select-label.spec.ts: "should receive disabled prop from Field.Root". Fails when the trigger ignores the control's disabled state.
-3. `sel-255` **should receive name prop from Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `sel-255` **should receive name prop from Field.Root** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "should receive name prop from Field.Root". Fails when the hidden input ignores the control's name.
 
 4. `sel-256` **resets selected index when value is set to null without a null item** (browser; covered)
    rewrite brn-select-root-value.spec.ts: "resets selected index when value is set to null without a null item". The outside buttons are clicked with `element.click()`: the modal select blocks real pointer input outside it. Fails when the model ignores a null value-changed.
@@ -710,13 +710,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Form
 
 1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+   The hidden input exists, but the select provides no form members, so a `brnForm` submit reports the raw value object instead of the itemToStringValue string. Open.
 2. `sel-259` **submits to an external form when `form` is provided** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "submits to an external form when `form` is provided".
-3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "submits multiple values to an external form when `form` is provided". Fails without the per-value inputs' `form` attribute.
 4. `sel-261` **triggers native HTML validation on submit** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+   The hidden input is required, but a `brnForm` submit does not show the field's valueMissing error for the select. Open.
 5. `sel-262` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 6. `sel-263` **revalidates immediately after form submission errors** (browser; not applicable)
@@ -735,10 +735,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when filled". Fails with the trigger's data-filled binding removed.
 2. `sel-267` **adds [data-filled] attribute when already filled** (browser; covered)
    rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when already filled". Fails with the trigger's data-filled binding removed.
-3. `sel-268` **does not add [data-filled] attribute when single value serializes to empty string** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `sel-269` **does not add [data-filled] attribute when a non-string value serializes to empty string** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `sel-268` **does not add [data-filled] attribute when single value serializes to empty string** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not add [data-filled] attribute when single value serializes to empty string". The select is filled when its value serializes to a non-empty string, or a multiple value is not empty, as Base UI; fails when every non-null value counts as filled.
+4. `sel-269` **does not add [data-filled] attribute when a non-string value serializes to empty string** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not add [data-filled] attribute when a non-string value serializes to empty string". Fails when every non-null value counts as filled.
 5. `sel-270` **does not add [data-filled] attribute when multiple value is empty** (browser; covered)
    rewrite brn-select-field-marks.spec.ts: "does not add [data-filled] attribute when multiple value is empty". Fails with the trigger's data-filled binding removed.
 6. `sel-271` **does not add [data-filled] attribute when multiple defaultValue is empty array** (browser; covered)
@@ -1083,8 +1083,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: itemToStringLabel
 
 1. `sel-400` **uses custom itemToStringLabel function** (browser)
-2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
+2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "falls back to label/value properties when functions are not provided". Fails without the `{ label, value }` fallback of the serialization.
 
 ### prop: children (takes precedence over items)
 

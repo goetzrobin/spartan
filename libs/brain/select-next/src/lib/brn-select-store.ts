@@ -8,7 +8,7 @@ import {
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
-import { brnSelectFilled, brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import { brnSelectSerializedFilled, brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,
@@ -122,7 +122,9 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
 	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
-	public readonly filled = computed(() => brnSelectFilled(this.control.value()));
+	public readonly filled = computed(() =>
+		brnSelectSerializedFilled(this.control.value(), this._options.itemToStringValue()),
+	);
 	public readonly labelled = computed(() => brnSelectLabelled(this._program.state()));
 	public readonly labelId = computed(() => `${this.control.controlId()}-label`);
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
