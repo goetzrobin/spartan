@@ -138,7 +138,7 @@ describe('the calendar model under a held month', () => {
 		expect(calendarRowOf(answered.state)).toBe('active 2026-06-01 in 2026-06-01');
 	});
 
-	it('clears the request on a blur and on a press inside the held month', () => {
+	it('keeps the request through a blur, and clears it on a press inside the held month', () => {
 		const asking = {
 			kind: 'active-asking',
 			focused: day('2026-05-31'),
@@ -146,7 +146,10 @@ describe('the calendar model under a held month', () => {
 			asked: day('2026-06-01'),
 		} as const;
 		const blurred = nextBrnCalendarState<Date, string>(asking, { type: 'days-blurred' }, may);
-		expect(calendarRowOf(blurred.state)).toBe('resting 2026-05-31 in 2026-05-01');
+		expect(calendarRowOf(blurred.state)).toBe('resting-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
+		const answered = nextBrnCalendarState<Date, string>(blurred.state, { type: 'month-input' }, june);
+		expect(calendarRowOf(answered.state)).toBe('resting 2026-06-01 in 2026-06-01');
+		expect(answered.commands).toEqual([{ type: 'emit-focused-change', date: day('2026-06-01') }]);
 		const pressed = nextBrnCalendarState<Date, string>(
 			asking,
 			{ type: 'day-pressed', date: day('2026-05-10'), cause: 'c' },

@@ -58,6 +58,22 @@ function arriving<D, Cause>(
 	}
 }
 
+function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D, Cause> {
+	switch (state.kind) {
+		case 'resting-asking': {
+			return brnCalendarIgnored(state);
+		}
+		case 'active-asking':
+		case 'moving-asking': {
+			return {
+				state: { kind: 'resting-asking', focused: state.focused, month: state.month, asked: state.asked },
+				commands: [],
+				result: 'accepted',
+			};
+		}
+	}
+}
+
 function answered<D>(state: BrnCalendarAskingState<D>, context: BrnCalendarContext<D>): boolean {
 	return (
 		context.month !== null && brnCalendarShows(context, brnCalendarNearestMonth(context, context.month), state.asked)
@@ -96,7 +112,9 @@ export function brnCalendarAskingStep<D, Cause>(
 		case 'day-focused': {
 			return arriving(state, event.date, context) ?? pending(state, event, context);
 		}
-		case 'days-blurred':
+		case 'days-blurred': {
+			return blurring(state);
+		}
 		case 'key-pressed':
 		case 'day-pressed':
 		case 'previous-month-pressed':

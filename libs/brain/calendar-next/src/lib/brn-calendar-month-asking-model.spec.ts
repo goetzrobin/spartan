@@ -67,10 +67,29 @@ describe('what the calendar model announces for a request under a held month', (
 		expect(told(kept.commands)).toEqual(['focus 2026-05-31']);
 	});
 
-	it('announces nothing for a request cleared by a blur', () => {
+	it('announces nothing for a blur while the request is pending, and the answer still lands on the asked day', () => {
 		const asked = nextBrnCalendarState<Date, string>(active, key, may);
 		const blurred = nextBrnCalendarState<Date, string>(asked.state, { type: 'days-blurred' }, may);
+		expect(calendarRowOf(blurred.state)).toBe('resting-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
 		expect(told(blurred.commands)).toEqual([]);
+		const landed = nextBrnCalendarState<Date, string>(blurred.state, { type: 'month-input' }, june);
+		expect(calendarRowOf(landed.state)).toBe('resting 2026-06-01 in 2026-06-01');
+		expect(told(landed.commands)).toEqual(['focused 2026-06-01']);
+	});
+
+	it('keeps the request when the focus leaves before it has arrived', () => {
+		const travelling: BrnCalendarState<Date> = {
+			kind: 'moving-asking',
+			focused: day('2026-05-31'),
+			month: day('2026-05-01'),
+			asked: day('2026-06-01'),
+			from: day('2026-05-30'),
+		};
+		const blurred = nextBrnCalendarState<Date, string>(travelling, { type: 'days-blurred' }, may);
+		expect(blurred.result).toBe('accepted');
+		expect(calendarRowOf(blurred.state)).toBe('resting-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
+		const again = nextBrnCalendarState<Date, string>(blurred.state, { type: 'days-blurred' }, may);
+		expect(again.result).toBe('ignored');
 	});
 });
 
@@ -138,7 +157,7 @@ describe('a month cell pressed in the months view under a held month', () => {
 		expect(told(dropped.commands)).toEqual(['focus 2026-06-15', 'focused 2026-06-15']);
 	});
 
-	it('keeps the request when the focus arrives on the shown day, and drops it on a blur', () => {
+	it('keeps the request when the focus arrives on the shown day, and through a blur', () => {
 		const asked = nextBrnCalendarState<Date, string>(months, pressed, may);
 		const arrived = nextBrnCalendarState<Date, string>(
 			asked.state,
@@ -147,7 +166,7 @@ describe('a month cell pressed in the months view under a held month', () => {
 		);
 		expect(arrived.result).toBe('ignored');
 		const blurred = nextBrnCalendarState<Date, string>(asked.state, { type: 'days-blurred' }, may);
-		expect(calendarRowOf(blurred.state)).toBe('resting 2026-05-15 in 2026-05-01');
+		expect(calendarRowOf(blurred.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
 		expect(told(blurred.commands)).toEqual([]);
 	});
 
