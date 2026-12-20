@@ -53,6 +53,37 @@ function pinReturn(mode: PinnedMode): BrnLeavingReturn {
 	}
 }
 
+function siblingHoveredWhileHovering(
+	state: OpenState,
+	timing: BrnReleaseTiming,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (timing.kind) {
+		case 'now': {
+			return closeNow(state, 'hover-ended', context);
+		}
+		case 'after-delay': {
+			return leaveFor(state, 'following', timing.closeDelay, []);
+		}
+	}
+}
+
+function siblingHoveredWhilePinned(
+	state: OpenState,
+	mode: PinnedMode,
+	timing: BrnReleaseTiming,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (timing.kind) {
+		case 'now': {
+			return closeNow(state, 'dismissed', context);
+		}
+		case 'after-delay': {
+			return leaveFor(state, pinReturn(mode), timing.closeDelay, unpinCommands(state.modality));
+		}
+	}
+}
+
 export function brnSiblingHoveredWhileOpen(
 	state: OpenState,
 	timing: BrnReleaseTiming,
@@ -61,25 +92,10 @@ export function brnSiblingHoveredWhileOpen(
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			if (mode.phase === 'leaving') return unchanged(state);
-			switch (timing.kind) {
-				case 'now': {
-					return closeNow(state, 'hover-ended', context);
-				}
-				case 'after-delay': {
-					return leaveFor(state, 'following', timing.closeDelay, []);
-				}
-			}
+			return mode.phase === 'leaving' ? unchanged(state) : siblingHoveredWhileHovering(state, timing, context);
 		}
 		case 'pinned': {
-			switch (timing.kind) {
-				case 'now': {
-					return closeNow(state, 'dismissed', context);
-				}
-				case 'after-delay': {
-					return leaveFor(state, pinReturn(mode), timing.closeDelay, unpinCommands(state.modality));
-				}
-			}
+			return siblingHoveredWhilePinned(state, mode, timing, context);
 		}
 	}
 }
