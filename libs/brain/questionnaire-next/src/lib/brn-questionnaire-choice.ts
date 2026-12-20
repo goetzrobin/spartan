@@ -12,7 +12,7 @@ import {
 	output,
 	untracked,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnQuestionnaireParent } from './brn-questionnaire-program';
 import {
 	BRN_QUESTIONNAIRE_CHOICE,
@@ -29,10 +29,6 @@ import {
 	brnQuestionnaireInvalid,
 	brnQuestionnaireShortcut,
 } from './model/brn-questionnaire-views';
-
-const flag = (value: unknown): boolean => value !== undefined && value !== null && booleanAttribute(value);
-const optionalFlag = (value: unknown): boolean | undefined =>
-	value === undefined || value === null ? undefined : booleanAttribute(value);
 
 @Directive({
 	selector: 'label[brnQuestionnaireChoice]',
@@ -53,11 +49,11 @@ export class BrnQuestionnaireChoice implements OnChanges, OnInit {
 	private readonly _element = inject<ElementRef<HTMLLabelElement>>(ElementRef).nativeElement;
 
 	public readonly value = input.required<string>();
-	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: flag });
-	public readonly defaultChecked = input<boolean, unknown>(false, { transform: flag });
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+	public readonly defaultChecked = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly checkedInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'checked',
-		transform: optionalFlag,
+		transform: brnOptionalBoolean,
 	});
 
 	public readonly checkedChange = output<Event>();

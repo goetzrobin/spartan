@@ -1,5 +1,5 @@
 import { computed, Directive, input, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, brnPx } from '@spartan-ng/brain/core';
 import {
 	BRN_MESSAGE_SCROLLER_ENGINE,
 	brnCreateMessageScrollerEngine,
@@ -8,7 +8,6 @@ import {
 import {
 	BRN_MESSAGE_SCROLLER,
 	type BrnMessageScroller,
-	brnMessageScrollerFlag,
 	type BrnMessageScrollerOutcome,
 	brnMessageScrollerPixels,
 	brnMessageScrollerPosition,
@@ -41,7 +40,7 @@ export class BrnMessageScrollerProvider implements BrnMessageScroller, OnInit, O
 	private readonly _engine = injectBrnMessageScrollerEngine('Provider');
 	private readonly _config = injectBrnMessageScrollerConfig();
 
-	public readonly autoScroll = input<boolean | undefined, unknown>(undefined, { transform: brnMessageScrollerFlag });
+	public readonly autoScroll = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly defaultScrollPosition = input<BrnMessageScrollerDefaultScrollPosition | undefined, unknown>(
 		undefined,
 		{ transform: brnMessageScrollerPosition },

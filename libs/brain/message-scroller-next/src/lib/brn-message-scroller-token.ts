@@ -1,4 +1,4 @@
-import { booleanAttribute, inject, InjectionToken, type Provider, type Signal } from '@angular/core';
+import { inject, InjectionToken, type Provider, type Signal } from '@angular/core';
 import { brnConfig, brnMs, type BrnProgramOutcome, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnMessageScrollerBehavior,
@@ -63,10 +63,6 @@ export function brnMessageScrollerSettings(config: BrnMessageScrollerConfig): Br
 		scrollPreviousItemPeek: brnPx(config.scrollPreviousItemPeek),
 		scrollMargin: brnPx(config.scrollMargin),
 	};
-}
-
-export function brnMessageScrollerFlag(value: unknown): boolean | undefined {
-	return value === undefined || value === null ? undefined : booleanAttribute(value);
 }
 
 export function brnMessageScrollerPixels(value: unknown): number | undefined {

@@ -10,9 +10,9 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BRN_MESSAGE_SCROLLER_SCROLL_KEYS, brnObserveMessageScrollerResize } from './brn-message-scroller-dom';
 import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
-import { brnMessageScrollerFlag } from './brn-message-scroller-token';
 import {
 	brnMessageScrollerAutoscrolling,
 	brnMessageScrollerPendingScroll,
@@ -46,7 +46,7 @@ export class BrnMessageScrollerViewport implements OnInit, OnChanges {
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly preserveScrollOnPrepend = input<boolean | undefined, unknown>(undefined, {
-		transform: brnMessageScrollerFlag,
+		transform: brnOptionalBoolean,
 	});
 	public readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 	public readonly tabIndex = input<number | undefined, unknown>(undefined, {

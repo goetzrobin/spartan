@@ -1,6 +1,5 @@
 import {
 	afterNextRender,
-	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
@@ -12,7 +11,7 @@ import {
 	type OnChanges,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { brnProgram, brnPx } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import {
 	type BrnAlign,
 	type BrnAlignCollision,
@@ -56,10 +55,6 @@ function optionalPx(value: unknown): number | undefined {
 	return value === undefined || value === null ? undefined : numberAttribute(value);
 }
 
-function optionalBoolean(value: unknown): boolean | undefined {
-	return value === undefined || value === null ? undefined : booleanAttribute(value);
-}
-
 @Directive({
 	selector: '[brnToastPositioner],brn-toast-positioner',
 	exportAs: 'brnToastPositioner',
@@ -89,7 +84,7 @@ export class BrnToastPositioner<Data = unknown> implements OnChanges {
 	public readonly alignCollision = input<BrnAlignCollision | undefined>(undefined);
 	public readonly fallbackAxisSide = input<BrnFallbackAxisSide | undefined>(undefined);
 	public readonly disableAnchorTracking = input<boolean | undefined, unknown>(undefined, {
-		transform: optionalBoolean,
+		transform: brnOptionalBoolean,
 	});
 
 	private readonly _program = brnProgram<

@@ -37,8 +37,6 @@ import {
 	brnQuestionnaireStatus,
 } from './model/brn-questionnaire-views';
 
-const flag = (value: unknown): boolean => value !== undefined && value !== null && booleanAttribute(value);
-
 @Directive({
 	selector: 'fieldset[brnQuestionnaireItem]',
 	exportAs: 'brnQuestionnaireItem',
@@ -68,10 +66,10 @@ export class BrnQuestionnaireItem implements BrnQuestionnaireItemHost, ControlVa
 	private readonly _hostDisabled = inject(new HostAttributeToken('disabled'), { optional: true }) !== null;
 
 	public readonly nameInput = input.required<string>({ alias: 'name' });
-	public readonly multiple = input<boolean, unknown>(false, { transform: flag });
-	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: flag });
-	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: flag });
-	public readonly itemInvalid = input<boolean, unknown>(false, { transform: flag });
+	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+	public readonly itemInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaDescribedBy = input<string | undefined, BrnUnset<string>>(undefined, {
 		alias: 'aria-describedby',
 		transform: brnOptional,

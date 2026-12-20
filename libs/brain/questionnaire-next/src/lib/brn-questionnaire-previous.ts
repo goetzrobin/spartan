@@ -23,7 +23,7 @@ export class BrnQuestionnairePrevious {
 	private readonly _views = brnQuestionnaireButtonViews(this._program);
 
 	public readonly disabled = input<boolean, unknown>(false, {
-		transform: (value: unknown) => value !== undefined && value !== null && booleanAttribute(value),
+		transform: booleanAttribute,
 	});
 
 	public readonly visible = computed(() => this._views.visible().previous);

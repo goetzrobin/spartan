@@ -1,6 +1,5 @@
 import {
 	afterNextRender,
-	booleanAttribute,
 	computed,
 	Directive,
 	forwardRef,
@@ -11,7 +10,7 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectBrnQuestionnaireConfig } from './brn-questionnaire-config';
 import { brnQuestionnaireRadio, brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
 import { BrnQuestionnaireProgram } from './brn-questionnaire-program';
@@ -74,7 +73,7 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 		{ transform: brnOptional },
 	);
 	public readonly noValidate = input<boolean, unknown>(true, {
-		transform: (value: unknown) => value === undefined || value === null || booleanAttribute(value),
+		transform: brnBooleanOrTrue,
 	});
 
 	public readonly initialNavigation = input<boolean | undefined, unknown>(undefined, {

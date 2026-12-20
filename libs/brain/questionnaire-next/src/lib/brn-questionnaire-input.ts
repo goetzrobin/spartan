@@ -23,7 +23,6 @@ import {
 } from './model/brn-questionnaire-views';
 
 const NAVIGABLE: readonly BrnQuestionnaireInputType[] = ['email', 'password', 'search', 'tel', 'text', 'url'];
-const flag = (value: unknown): boolean => value !== undefined && value !== null && booleanAttribute(value);
 
 @Directive({
 	selector: 'input[brnQuestionnaireInput]',
@@ -52,7 +51,7 @@ export class BrnQuestionnaireInput implements OnChanges, OnInit {
 	public readonly type = input<BrnQuestionnaireInputType, BrnUnset<BrnQuestionnaireInputType>>('text', {
 		transform: (value: BrnUnset<BrnQuestionnaireInputType>) => value ?? 'text',
 	});
-	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: flag });
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly value = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly defaultValue = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
