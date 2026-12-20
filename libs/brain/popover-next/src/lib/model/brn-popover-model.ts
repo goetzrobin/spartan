@@ -122,6 +122,8 @@ export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
 
+export type BrnTriggerFocused = 'ignored' | 'closes';
+
 export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';

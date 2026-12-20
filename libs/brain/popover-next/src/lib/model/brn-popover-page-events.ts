@@ -17,8 +17,15 @@ export function brnPageEventWhileOpen(state: OpenState, event: PageEvent, contex
 			return requestClose(state, 'window-resize', 'final', context);
 		}
 		case 'trigger-focus': {
-			if (state.placedBy === 'engine' || brnEnterPending(state.entering)) return unchanged(state);
-			return requestClose(state, 'none', 'final', context);
+			switch (context.triggerFocus) {
+				case 'ignored': {
+					return unchanged(state);
+				}
+				case 'closes': {
+					if (brnEnterPending(state.entering)) return unchanged(state);
+					return requestClose(state, 'none', 'final', context);
+				}
+			}
 		}
 	}
 }

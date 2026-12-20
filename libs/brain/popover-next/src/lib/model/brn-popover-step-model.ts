@@ -10,6 +10,7 @@ import type {
 	BrnPopoverState,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
+	BrnTriggerFocused,
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
@@ -46,6 +47,7 @@ export interface BrnPopoverContext {
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
 	unlistedTriggerPress: BrnTriggerPress;
 	focusLeaveElsewhere: BrnFocusLeaveElsewhere;
+	triggerFocus: BrnTriggerFocused;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
 	finalFocus: BrnPopoverFinalFocus;

@@ -21,6 +21,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		triggerPress: new Map(),
 		unlistedTriggerPress: 'toggles',
 		focusLeaveElsewhere: 'ends-hover',
+		triggerFocus: 'ignored',
 		ownerRemoved: 'keep',
 		announces: false,
 		finalFocus: BRN_FINAL_FOCUS_TRIGGER,

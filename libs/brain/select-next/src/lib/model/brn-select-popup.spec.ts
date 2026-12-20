@@ -8,6 +8,7 @@ import {
 	brnSelectOwnsPlacement,
 	brnSelectRequiresHiddenValue,
 	brnSelectSelectedIndex,
+	brnSelectTriggerFocus,
 } from './brn-select-derived';
 import { brnInitialSelectState } from './brn-select-model';
 import {
@@ -133,6 +134,16 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 		expect(brnSelectAlignsItemWithTrigger(open)).toBe(true);
 		expect(brnSelectAlignsItemWithTrigger(openedWith({ openInput: 'touch' }))).toBe(false);
 		expect(brnSelectAlignsItemWithTrigger(closed)).toBe(false);
+	});
+
+	it('tells the popover that a trigger focus closes only while the popup covers the trigger', () => {
+		expect(brnSelectTriggerFocus(open)).toBe('closes');
+		expect(brnSelectTriggerFocus(measuring(open))).toBe('closes');
+		expect(brnSelectTriggerFocus(refusedOpen)).toBe('ignored');
+		expect(brnSelectTriggerFocus(openedWith({ openInput: 'touch' }))).toBe('ignored');
+		expect(brnSelectTriggerFocus(openedWith({ alignItemWithTrigger: false }))).toBe('ignored');
+		expect(brnSelectTriggerFocus(after(open, [{ type: 'popup-closed' }]))).toBe('ignored');
+		expect(brnSelectTriggerFocus(closed)).toBe('ignored');
 	});
 
 	it('leaves closing on trigger focus to the popover, which knows whether the opening press brought the focus', () => {

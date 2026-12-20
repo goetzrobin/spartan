@@ -1,5 +1,5 @@
 import type { BrnOpenHighlight } from '@spartan-ng/brain/core';
-import type { BrnBehaviorPlacement } from '@spartan-ng/brain/popover-next';
+import type { BrnBehaviorPlacement, BrnTriggerFocused } from '@spartan-ng/brain/popover-next';
 import {
 	BRN_SELECT_ALIGNMENT_ANCHORED,
 	BRN_SELECT_ALIGNMENT_PENDING,
@@ -215,6 +215,10 @@ export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Va
 
 export function brnSelectAlignsItemWithTrigger<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
 	return state.kind === 'open' && brnSelectAlignmentOwnsPlacement(state.alignment);
+}
+
+export function brnSelectTriggerFocus<Key, Value, List>(state: BrnSelectState<Key, Value, List>): BrnTriggerFocused {
+	return brnSelectAlignsItemWithTrigger(state) ? 'closes' : 'ignored';
 }
 
 export function brnSelectOwnsPlacement<Key, Value, List>(

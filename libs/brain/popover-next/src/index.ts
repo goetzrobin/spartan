@@ -147,6 +147,7 @@ export {
 	type BrnInstantRule,
 	type BrnPopoverCommand,
 	type BrnPressAction,
+	type BrnTriggerFocused,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
 export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';

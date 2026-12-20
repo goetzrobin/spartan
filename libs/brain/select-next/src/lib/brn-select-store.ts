@@ -34,6 +34,7 @@ import {
 	brnSelectOwnsPlacement,
 	brnSelectPlacementClaim,
 	brnSelectShowsPlaceholder,
+	brnSelectTriggerFocus,
 } from './model/brn-select-derived';
 import {
 	type BrnSelectListSource,
@@ -138,6 +139,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				this.send({ type: 'popup-mounted' });
 			},
 			ownsPlacement: () => brnSelectPlacementClaim(this.context()),
+			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
 		this._destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });

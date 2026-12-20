@@ -17,6 +17,7 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
+	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -40,6 +41,7 @@ export interface BrnPopoverBehavior {
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	mounted(): void;
@@ -123,6 +125,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.focusLeaveElsewhere?.() ?? 'ends-hover';
 	}
 
+	public triggerFocus(): BrnTriggerFocused {
+		return this._source.triggerFocus?.() ?? 'ignored';
+	}
+
 	public announces(): boolean {
 		return this._source.announces?.() ?? false;
 	}
@@ -181,6 +187,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
+		| 'triggerFocus'
 		| 'announces'
 		| 'bubbles'
 		| 'behaviorOwnsPlacement'
@@ -190,6 +197,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			ownerRemoved: this.ownerRemoved(),
 			unlistedTriggerPress: this.unlistedTriggerPress(),
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),
+			triggerFocus: this.triggerFocus(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
