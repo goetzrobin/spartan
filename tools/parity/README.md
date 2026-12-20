@@ -55,8 +55,8 @@ upstream repository root, and may add why after a comma:
 1. `menu-811` **stays open on an outside click** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:271, registered only when outsidePressEvent is false)
 ```
 
-A `skipped upstream` note without a path that has a `/` and a `.ts`, `.tsx`, `.js`, `.jsx` or `.mjs`
-file, then `:` and a line number, fails the run, and so does one on a 1.x trace or one of our own. Such a
+A `skipped upstream` note without a path that starts with `packages/` and names a `.ts`, `.tsx`, `.js`,
+`.jsx` or `.mjs` file, then `:` and a line number, fails the run, and so does one on a 1.x trace or one of our own. Such a
 trace is neither done nor in the total, but it is not dropped: the map and the terminal table show it
 as `N skipped upstream` next to the library's count. A `shared` trace that points to it stays open.
 A `react-only` or `not applicable` note, or the `## Not applicable` section, still wins over it.

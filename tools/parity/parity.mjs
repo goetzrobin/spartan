@@ -22,7 +22,8 @@ const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
 const SKIPPED = /^skipped upstream\b/i;
-const SKIP_EVIDENCE = /^skipped upstream: ([\w./@-]+\/[\w.@-]+\.(?:tsx?|jsx?|mjs)):([1-9]\d*)\b/;
+const SKIP_EVIDENCE =
+	/^skipped upstream: (packages\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.(?:tsx?|jsx?|mjs)):([1-9]\d*)(?=,|$)/;
 /** The upstream libraries whose traces only a test of the rewrite can cover. */
 const UPSTREAM = new Set(['Base UI', 'ng-primitives']);
 /** The libraries whose traces a `breaking` note with a migration row may close. */

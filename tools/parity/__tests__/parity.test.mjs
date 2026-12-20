@@ -689,6 +689,9 @@ describe('skipped upstream', () => {
 			'skipped upstream: packages/react/test/x.test.tsx',
 			'skipped upstream: packages/react/test/x.test.tsx:0',
 			'skipped upstream: packages/react/test/x.md:3',
+			'skipped upstream: libs/brain/menu-next/src/x.spec.ts:3',
+			'skipped upstream: packages/../x.ts:3',
+			'skipped upstream: packages/react/test/x.test.tsx:1.5',
 		]) {
 			assert.throws(
 				() => parseTraces(`1. \`menu-9\` **x** (browser; ${note})`),
@@ -738,8 +741,8 @@ describe('skipped upstream', () => {
 		const markdown = [
 			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
 			'- ng-primitives: ids `ngmenu-<n>`.',
-			'1. `old-menu-1` **x** (browser; skipped upstream: libs/brain/menu/src/menu.spec.ts:4)',
-			'2. `own-1` **y** (browser; skipped upstream: libs/brain/menu/src/menu.spec.ts:5)',
+			'1. `old-menu-1` **x** (browser; skipped upstream: packages/menu/src/menu.spec.ts:4)',
+			'2. `own-1` **y** (browser; skipped upstream: packages/menu/src/menu.spec.ts:5)',
 			'3. `ngmenu-1` **z** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:6)',
 		].join('\n');
 		const results = score(parseTraces(markdown), []);
