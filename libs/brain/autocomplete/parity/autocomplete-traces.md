@@ -56,7 +56,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `actionsRef` and no manual unmount.
 4. `ac-8` **ignores an opt-out on a canceled close** (browser; missing feature)
    No `actionsRef` and no manual unmount.
-5. `ac-9` **keeps the opt-out when a controlled close is applied in a transition** (react-only: React transitions)
+5. `ac-9` **keeps the opt-out when a controlled close is applied in a transition** (react-only: AutocompleteRoot.test.tsx:167, wraps the controlled close in `React.startTransition`)
 6. `ac-10` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
    No `actionsRef` and no manual unmount.
 7. `ac-11` **ignores `unmount` while the popup is open** (browser; missing feature)
@@ -247,17 +247,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `ac-75` **submits the inline input value through native FormData** (browser; missing feature)
    No `mode` input: ours never fills the input inline, and the consumer filters the items.
-5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: React server rendering and hydration)
-6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: React server rendering and hydration)
+5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2698, renders with React's `renderToString`)
+6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2724, renders with React's `renderToString`)
 7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; missing feature)
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: React server rendering and hydration)
+8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: AutocompleteRoot.test.tsx:2795, renders with React's `renderToString`)
 9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".
 10. `ac-81` **triggers native validation when required and empty** (browser; covered)
     brain next `brn-autocomplete-native-form.spec.ts`: "triggers native validation when required and empty". Recorded difference: the field error stays in the DOM with `hidden` while no error shows, where Base UI does not render it.
-11. `ac-82` **clears external errors on change** (browser; not applicable)
-    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
+11. `ac-82` **clears external errors on change** (browser; covered)
+    brain next `brn-autocomplete-field-validation.spec.ts`: "clears external errors on change". Recorded difference: the field error stays in the DOM with `hidden`, where Base UI removes it.
 12. `ac-83` **submits the input value directly (not selection value)** (browser; covered)
     brain next `brn-autocomplete-form.spec.ts`: "submits the input value directly (not selection value)".
 13. `ac-84` **Enter submits when no item is highlighted** (browser; covered)
@@ -300,14 +300,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-field.spec.ts`: "[data-invalid]".
 3. `ac-97` **[data-valid]** (browser; covered)
    brain next `brn-autocomplete-field.spec.ts`: "[data-valid]".
-4. `ac-98` **prop: validate** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-5. `ac-99` **prop: validationMode=onSubmit** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-6. `ac-100` **prop: validationMode=onChange** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-7. `ac-101` **prop: validationMode=onBlur** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+4. `ac-98` **prop: validate** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validate".
+5. `ac-99` **prop: validationMode=onSubmit** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onSubmit".
+6. `ac-100` **prop: validationMode=onChange** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onChange". Upstream runs it in jsdom only (`it.skipIf(!isJSDOM)`, AutocompleteRoot.test.tsx:3454); ours runs in the browser.
+7. `ac-101` **prop: validationMode=onBlur** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onBlur". Upstream runs it in jsdom only (`it.skipIf(!isJSDOM)`, AutocompleteRoot.test.tsx:3487); ours runs in the browser and also checks the error text.
 8. `ac-102` **Field.Label** (browser; covered)
    brain next `brn-autocomplete-field.spec.ts`: "Field.Label".
 9. `ac-103` **Field.Description** (browser; covered)
