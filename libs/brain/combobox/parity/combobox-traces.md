@@ -2235,21 +2235,30 @@ ng-primitives' combobox can work without an input, can hold a list part beside o
 
 ### roles & attributes
 
-1. `ngcbx-94` **should initialize correctly** (browser; gap)
-2. `ngcbx-95` **should have appropriate ARIA attributes on the input** (browser; gap)
-3. `ngcbx-96` **should render the dropdown with role="listbox"** (browser; gap)
+1. `ngcbx-94` **should initialize correctly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should initialize correctly [ngcbx-94]".
+2. `ngcbx-95` **should have appropriate ARIA attributes on the input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should have appropriate ARIA attributes on the input [ngcbx-95]".
+3. `ngcbx-96` **should render the dropdown with role="listbox"** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should render the dropdown with role="listbox" [ngcbx-96]".
 4. `ngcbx-97` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; missing feature)
-   The list sets no `aria-multiselectable`.
-5. `ngcbx-98` **should render options with role="option"** (browser; gap)
-6. `ngcbx-99` **should set aria-selected on the selected option** (browser; gap)
+   Differs from ng-primitives, Base UI wins: the list sets `aria-multiselectable` only when multiple (Base UI `list/ComboboxList.tsx:71`); no test, as the trace asserts `false` in single mode.
+5. `ngcbx-98` **should render options with role="option"** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should render options with role="option" [ngcbx-98]".
+6. `ngcbx-99` **should set aria-selected on the selected option** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should set aria-selected on the selected option [ngcbx-99]".
+   Differs from ng-primitives, Base UI wins: an unselected option says `aria-selected="false"` (Base UI `item/ComboboxItem.tsx:164`) where ng-primitives leaves the attribute off; the test asserts Base UI's value.
 
 ### open / close
 
-1. `ngcbx-100` **should open the dropdown when button is clicked** (browser; gap)
-2. `ngcbx-101` **should emit open/close events** (browser; gap)
+1. `ngcbx-100` **should open the dropdown when button is clicked** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should open the dropdown when button is clicked [ngcbx-100]".
+2. `ngcbx-101` **should emit open/close events** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should emit open/close events [ngcbx-101]".
 3. `ngcbx-102` **should close dropdown when clicking outside** (browser)
    1.x only, no test of the rewrite yet: e2e manual: "clicking outside should close the content".
-4. `ngcbx-103` **should close dropdown when pressing Escape key** (browser; gap)
+4. `ngcbx-103` **should close dropdown when pressing Escape key** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should close dropdown when pressing Escape key [ngcbx-103]".
 
 ### open / close › reopening while the dropdown is closing
 
@@ -2264,26 +2273,37 @@ ng-primitives' combobox can work without an input, can hold a list part beside o
 
 ### selection
 
-1. `ngcbx-108` **should select an option when clicked** (browser; gap)
-2. `ngcbx-109` **should apply active state to the currently selected option** (browser; gap)
+1. `ngcbx-108` **should select an option when clicked** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should select an option when clicked [ngcbx-108]".
+2. `ngcbx-109` **should apply active state to the currently selected option** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should apply active state to the currently selected option [ngcbx-109]".
+   Differs in name, Base UI wins: the attribute is `data-highlighted` (Base UI item state `highlighted`), ng-primitives calls it `data-active`.
 
 ### filtering
 
-1. `ngcbx-110` **should filter options based on input** (browser)
-   1.x only, no test of the rewrite yet: e2e: "should open the framework dropdown, type "Vue", and ensure "Angular" is hidden".
-2. `ngcbx-111` **should allow typing and filtering in the input** (browser; gap)
-3. `ngcbx-112` **should display "No options found" when filter has no matches** (browser; gap)
+1. `ngcbx-110` **should filter options based on input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should filter options based on input [ngcbx-110]".
+2. `ngcbx-111` **should allow typing and filtering in the input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should allow typing and filtering in the input [ngcbx-111]".
+3. `ngcbx-112` **should display "No options found" when filter has no matches** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should display "No options found" when filter has no matches [ngcbx-112]".
 4. `ngcbx-113` **should validate aria-activedescendant when the active option is filtered out while open** (browser; gap)
-5. `ngcbx-114` **should clear aria-activedescendant when filtering to no options while open** (browser; gap)
+   Differs from ng-primitives, Base UI wins: without autoHighlight a query change drops the highlight instead of moving it to the first match (Base UI `root/AriaCombobox.tsx:1140-1160` restores the selected item or clears `activeIndex`).
+5. `ngcbx-114` **should clear aria-activedescendant when filtering to no options while open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should clear aria-activedescendant when filtering to no options while open [ngcbx-114]".
 6. `ngcbx-115` **should not validate changed options while closed** (browser; gap)
+   Not ported: it drives ng-primitives' internal `activeDescendantManager`, which has no counterpart.
 
 ### keyboard navigation
 
-1. `ngcbx-116` **should support keyboard navigation** (browser; gap)
-2. `ngcbx-117` **should navigate options with keyboard up/down and select with Enter** (browser; gap)
+1. `ngcbx-116` **should support keyboard navigation** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should support keyboard navigation [ngcbx-116]".
+2. `ngcbx-117` **should navigate options with keyboard up/down and select with Enter** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should navigate options with keyboard up/down and select with Enter [ngcbx-117]".
 3. `ngcbx-118` **should wrap keyboard navigation when reaching end of options** (browser; gap)
-4. `ngcbx-119` **should allow caret navigation with Home and End keys when dropdown is closed** (browser; gap)
-   Ours moves the active option on Home and End (`withHomeAndEnd()`), so the caret does not move.
+   Differs from ng-primitives, Base UI wins: with `loopFocus` an arrow past the last item first escapes to the input (`allowEscape: loopFocus && !autoHighlightMode`, Base UI `root/AriaCombobox.tsx:1387`), so six presses do not land on the first item.
+4. `ngcbx-119` **should allow caret navigation with Home and End keys when dropdown is closed** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive.spec.ts`: "should allow caret navigation with Home and End keys when dropdown is closed [ngcbx-119]".
 
 ### keyboard focus ring
 
