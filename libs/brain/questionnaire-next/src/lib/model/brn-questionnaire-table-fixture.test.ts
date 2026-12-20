@@ -110,6 +110,12 @@ export const starts = {
 	'ready/defined': { kind: 'ready', ...data },
 	'ready/due': { kind: 'ready', ...data, render: { kind: 'awaiting', check: true, restore: [] } },
 	'ready/restore': { kind: 'ready', ...controlled, render: { kind: 'awaiting', check: false, restore: ['b-other'] } },
+	'ready/controlled': { kind: 'ready', ...controlled },
+	'ready/due+restore': {
+		kind: 'ready',
+		...controlled,
+		render: { kind: 'awaiting', check: true, restore: ['b-other'] },
+	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, State>;
 
@@ -152,6 +158,7 @@ export const columns = {
 	},
 	'choice-toggled': { type: 'choice-toggled', answer: 'a-blue', checked: true },
 	'input-typed': { type: 'input-typed', answer: 'b-other', text: 'teal', nativeValid: true },
+	'input-validity-read': { type: 'input-validity-read', answer: 'b-other', nativeValid: false },
 	'value-written': { type: 'value-written', item: 'item-a', value: 'blue' },
 	'change-registered': { type: 'change-registered', item: 'item-a', change: 'change-new' },
 	'touch-registered': { type: 'touch-registered', item: 'item-a', touch: 'touch-new' },
@@ -194,7 +201,7 @@ function labelOf(state: State): string {
 				}
 				case 'awaiting': {
 					const wait = `awaiting render${render.check ? ' check' : ''} restore [${render.restore.join(',')}]`;
-					return state.kind === 'ready' ? `${label} | ${wait}` : label;
+					return `${label} | ${wait}`;
 				}
 			}
 		}
@@ -203,7 +210,7 @@ function labelOf(state: State): string {
 
 export function outcomeOf(row: Row, column: Column): string {
 	const before = starts[row];
-	const using = row === 'ready/defined' || row === 'ready/due' ? defined : context;
+	const using = row === 'ready/defined' || row === 'ready/due' || row === 'ready/due+restore' ? defined : context;
 	const step = nextBrnQuestionnaireState<string, string, string, string>(before, columns[column], using);
 	const state = step.state === before ? 'same' : labelOf(step.state);
 	const result = `${step.result.decision}${step.result.prevent ? ' prevent' : ''}`;

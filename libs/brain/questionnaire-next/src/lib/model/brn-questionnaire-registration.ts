@@ -274,3 +274,13 @@ export function brnInputTyped<I, A, C, T>(
 	const typed = brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, text, nativeValid }));
 	return brnDraftInteract(typed, entry.item, answer, text.trim().length > 0);
 }
+
+export function brnInputValidityRead<I, A, C, T>(
+	draft: Draft<I, A, C, T>,
+	answer: A,
+	nativeValid: boolean,
+): Draft<I, A, C, T> {
+	const entry = draft.data.answers.find((candidate) => candidate.answer === answer);
+	if (entry?.facts.kind !== 'input' || entry.nativeValid === nativeValid) return draft;
+	return brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, nativeValid }));
+}

@@ -148,6 +148,7 @@ export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 	| { readonly type: 'answer-facts-changed'; readonly answer: Answer; readonly facts: BrnQuestionnaireAnswerFacts }
 	| { readonly type: 'choice-toggled'; readonly answer: Answer; readonly checked: boolean }
 	| { readonly type: 'input-typed'; readonly answer: Answer; readonly text: string; readonly nativeValid: boolean }
+	| { readonly type: 'input-validity-read'; readonly answer: Answer; readonly nativeValid: boolean }
 	| { readonly type: 'value-written'; readonly item: Item; readonly value: BrnQuestionnaireValue | null }
 	| { readonly type: 'change-registered'; readonly item: Item; readonly change: Change }
 	| { readonly type: 'touch-registered'; readonly item: Item; readonly touch: Touch }

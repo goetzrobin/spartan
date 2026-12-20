@@ -10,7 +10,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { brnDevMode, brnProgram } from '@spartan-ng/brain/core';
-import { brnQuestionnairePlace } from './brn-questionnaire-dom';
+import { brnQuestionnaireNativeValid, brnQuestionnairePlace } from './brn-questionnaire-dom';
 import {
 	BRN_QUESTIONNAIRE_ROOT,
 	brnQuestionnaireMutableValue,
@@ -138,7 +138,13 @@ export class BrnQuestionnaireProgram {
 			}
 			case 'write-input': {
 				const control = this.control(command.answer);
-				if (control !== null && control.value !== command.text) control.value = command.text;
+				if (control === null) return;
+				if (control.value !== command.text) control.value = command.text;
+				this._program.send({
+					type: 'input-validity-read',
+					answer: command.answer,
+					nativeValid: brnQuestionnaireNativeValid(control),
+				});
 				return;
 			}
 			case 'sync-answers': {

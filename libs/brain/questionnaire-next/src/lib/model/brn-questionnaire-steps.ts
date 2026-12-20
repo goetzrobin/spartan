@@ -31,6 +31,7 @@ import {
 	brnChoiceToggled,
 	brnControlChanged,
 	brnInputTyped,
+	brnInputValidityRead,
 	brnItemAdded,
 	brnItemFactsChanged,
 	brnItemPlaced,
@@ -119,6 +120,9 @@ function apply<I, A, C, T>(
 		}
 		case 'choice-toggled': {
 			return brnChoiceToggled(draft, event.answer, event.checked);
+		}
+		case 'input-validity-read': {
+			return brnInputValidityRead(draft, event.answer, event.nativeValid);
 		}
 		case 'input-typed': {
 			return brnInputTyped(draft, event.answer, event.text, event.nativeValid);
