@@ -281,15 +281,14 @@ export class BrnContextMenuTrigger implements OnDestroy {
 
 	private _open(highlight: 'first' | null, by: BrnContextMenuOpening, target: EventTarget | null): void {
 		this._contextMenu.send({ type: 'open-gesture', by });
-		const press = { type: 'area-press', input: AREA_INPUT[by], releaseDelay: RELEASE_DELAY } as const;
 		if (this._popover.isOpen()) {
-			this._popover.send(press);
+			this._popover.send({ type: 'area-press', input: AREA_INPUT[by], releaseDelay: RELEASE_DELAY });
 			if (highlight !== null) {
 				this._menu.send({ type: 'key-moved', move: highlight, entries: this._menu.entries() });
 			}
 		} else {
 			const before = this._popover.api.state();
-			const decision = this._popover.send(press);
+			const decision = this._popover.send({ type: 'area-press', input: AREA_INPUT[by], releaseDelay: RELEASE_DELAY });
 			if (brnDecisionOpens(before, decision)) {
 				this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 			}
