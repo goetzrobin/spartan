@@ -247,6 +247,20 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--default",
+			"route": "/test/autocomplete-next/default",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "autocomplete-next--inline-completion",
+			"route": "/test/autocomplete-next/inline-completion",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "InlineCompletion",
+			"args": []
+		},
+		{
 			"id": "avatar--default",
 			"route": "/test/avatar/default",
 			"source": "apps/ui-stories/stories/avatar.stories.ts",

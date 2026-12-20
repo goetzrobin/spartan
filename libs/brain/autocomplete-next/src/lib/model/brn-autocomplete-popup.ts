@@ -1,0 +1,95 @@
+import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
+import { BRN_AUTOCOMPLETE_LIST_SETTLE, brnAutocompleteSettled } from './brn-autocomplete-list';
+import {
+	BRN_AUTOCOMPLETE_NOT_CLICKING,
+	BRN_AUTOCOMPLETE_OPENING_SETTLED,
+	type BrnAutocompleteContext,
+	type BrnAutocompleteLive,
+	type BrnAutocompleteStep,
+	brnAutocompleteStepped,
+} from './brn-autocomplete-model';
+
+function base<Key, Value>(state: BrnAutocompleteLive<Key, Value>) {
+	return {
+		entries: state.entries,
+		value: state.value,
+		completion: state.completion,
+		typing: state.typing,
+		submit: state.submit,
+		inputPlacement: state.inputPlacement,
+	};
+}
+
+export function brnAutocompletePopupOpened<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+	modality: BrnFilterModality,
+	context: BrnAutocompleteContext<Key, Value>,
+): BrnAutocompleteStep<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'open': {
+			return brnAutocompleteStepped(state);
+		}
+		case 'closed': {
+			return brnAutocompleteSettled(
+				state,
+				{
+					kind: 'open',
+					...base(state),
+					highlight: BRN_LIST_NO_HIGHLIGHT,
+					modality,
+					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
+					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
+				},
+				context,
+				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
+			);
+		}
+		case 'closing': {
+			return brnAutocompleteSettled(
+				state,
+				{
+					kind: 'open',
+					...base(state),
+					highlight: state.highlight,
+					modality,
+					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
+					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
+				},
+				context,
+				BRN_AUTOCOMPLETE_LIST_SETTLE,
+			);
+		}
+	}
+}
+
+export function brnAutocompletePopupClosed<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+): BrnAutocompleteStep<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing': {
+			return brnAutocompleteStepped(state);
+		}
+		case 'open': {
+			return brnAutocompleteStepped({ kind: 'closing', ...base(state), typing: 'idle', highlight: state.highlight });
+		}
+	}
+}
+
+export function brnAutocompletePopupHidden<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+): BrnAutocompleteStep<Key, Value, Cause> {
+	switch (state.kind) {
+		case 'closed':
+		case 'open': {
+			return brnAutocompleteStepped(state);
+		}
+		case 'closing': {
+			return brnAutocompleteStepped(
+				{ kind: 'closed', ...base(state), completion: '', opening: 'none' },
+				brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
+			);
+		}
+	}
+}

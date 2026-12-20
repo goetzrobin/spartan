@@ -128,20 +128,6 @@ export function brnComboboxSelectedKeys<Key, Value>(
 		.map((entry) => entry.key);
 }
 
-export function brnComboboxAutoHighlights<Key, Value>(query: string, context: BrnComboboxContext<Key, Value>): boolean {
-	switch (context.autoHighlight) {
-		case 'off': {
-			return false;
-		}
-		case 'when-filtered': {
-			return query !== '';
-		}
-		case 'always': {
-			return true;
-		}
-	}
-}
-
 export function brnComboboxClearCloses<Key, Value>(
 	state: BrnComboboxLive<Key, Value>,
 	value: string,
