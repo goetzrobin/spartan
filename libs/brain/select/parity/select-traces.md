@@ -800,12 +800,12 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; missing feature)
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; missing feature)
-    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning after controlled value reset and option replacement". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
+9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when value reset, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
+10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll. The popup lets go of the item it opened on once that item takes another value, so the stale value aligns with nothing.
 11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; missing feature)
     The value is kept when its item is removed or replaced: the select does not check the value against its items.
 12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; missing feature)

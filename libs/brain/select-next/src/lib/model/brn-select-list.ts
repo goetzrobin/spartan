@@ -7,6 +7,7 @@ import {
 	type BrnSelectEntry,
 	type BrnSelectEvent,
 	type BrnSelectLive,
+	type BrnSelectOpen,
 	type BrnSelectStep,
 	BRN_SELECT_IGNORED,
 	brnSelectIgnored,
@@ -14,7 +15,7 @@ import {
 } from './brn-select-model';
 import { brnSelectPartsWithout } from './brn-select-parts';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectOrphanRepair } from './brn-select-selection';
 
 type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -26,6 +27,18 @@ type Listing<Key, Value, List, Cause> = Extract<
 	BrnSelectEvent<Key, Value, List, Cause>,
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' }
 >;
+
+function heldAfter<Key, Value, List>(
+	state: BrnSelectOpen<Key, Value, List>,
+	entries: Entries<Key, Value>,
+	context: BrnSelectContext<Value>,
+): Key | null {
+	const before = state.entries.find((entry) => entry.key === state.heldAnchor);
+	const after = entries.find((entry) => entry.key === state.heldAnchor);
+	if (before === undefined || after === undefined) return state.heldAnchor;
+	if (context.isItemEqualToValue(after.value, before.value)) return state.heldAnchor;
+	return brnSelectFirstSelected(entries, state.value, context);
+}
 
 function relisted<Key, Value, List, Cause>(
 	state: Live<Key, Value, List>,
@@ -48,7 +61,8 @@ function relisted<Key, Value, List, Cause>(
 				? [{ type: 'reset-aligned-height' }]
 				: [];
 			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
-			return brnSelectStepped({ ...state, entries, highlight, arrows }, [
+			const heldAnchor = heldAfter(state, entries, context);
+			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor }, [
 				...repair,
 				...brnSelectHighlightCommands<Key, Value, List, Cause>(state.highlight, highlight, 'none', context),
 				...reset,
