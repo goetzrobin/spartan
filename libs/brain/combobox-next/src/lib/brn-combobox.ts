@@ -33,7 +33,12 @@ import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-
 import type { BrnComboboxInputValueChangeDetails, BrnComboboxOptions } from './brn-combobox-options';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
 import { BrnComboboxTrigger } from './brn-combobox-trigger';
-import { type BrnComboboxItems, brnComboboxIsItems, brnComboboxPlainItems } from './model/brn-combobox-items';
+import {
+	type BrnComboboxItems,
+	brnComboboxIsItems,
+	brnComboboxPlainItems,
+	brnComboboxSourceOf,
+} from './model/brn-combobox-items';
 import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
 
 export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
@@ -53,9 +58,12 @@ export const BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION =
 	'Fix: pass an array, or build the collection with `brnComboboxItems(data, { getValue, getLabel })`.';
 
 function brnComboboxItemsOf(items: BrnComboboxItemsInput): BrnComboboxItems<unknown, unknown> | null {
-	if (items === null || items === undefined) return null;
 	if (Array.isArray(items)) return brnComboboxPlainItems(items);
-	if (brnComboboxIsItems(items)) return items;
+	return brnComboboxIsItems(items) ? items : null;
+}
+
+function brnComboboxCheckItems(items: BrnComboboxItemsInput): void {
+	if (items === null || items === undefined || Array.isArray(items) || brnComboboxIsItems(items)) return;
 	throw new Error(BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION);
 }
 
@@ -67,13 +75,27 @@ export function brnComboboxAutoHighlightOf(value: BrnComboboxAutoHighlightInput)
 function matchingOf(
 	filter: BrnComboboxFilter | null | undefined,
 	itemToStringLabel: BrnSelectItemToString | undefined,
+	items: BrnComboboxItems<unknown, unknown> | null,
+	equal: (item: unknown, value: unknown) => boolean,
 ): BrnComboboxMatching {
 	if (filter === undefined) return BRN_COMBOBOX_CONTAINS;
 	if (filter === null) return { kind: 'off' };
 	const test = filter as (value: unknown, query: string, toString: (value: unknown) => string) => boolean;
+	const accessors = items?.accessors ?? null;
+	if (items === null || accessors === null) {
+		return {
+			kind: 'value',
+			test: (value, query) => test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel)),
+		};
+	}
 	return {
 		kind: 'value',
-		test: (value, query) => test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel)),
+		test: (value, query) => {
+			const source = brnComboboxSourceOf(items, value, equal);
+			return source.found
+				? test(source.item, query, (item) => accessors.getLabel(item))
+				: test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel));
+		},
 	};
 }
 
@@ -92,7 +114,13 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			const limit = combobox.limit();
 			return limit === null || limit === undefined || limit < 0 ? null : limit;
 		},
-		matching: () => matchingOf(combobox.filter(), combobox.itemToStringLabel()),
+		matching: () =>
+			matchingOf(
+				combobox.filter(),
+				combobox.itemToStringLabel(),
+				brnComboboxItemsOf(combobox.items()),
+				combobox.isItemEqualToValue() ?? Object.is,
+			),
 		isItemEqualToValue: combobox.isItemEqualToValue,
 		itemToStringLabel: combobox.itemToStringLabel,
 		itemToStringValue: combobox.itemToStringValue,
@@ -177,7 +205,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnCombobox>): void {
-		if (changes.items !== undefined) brnComboboxItemsOf(this.items());
+		if (changes.items !== undefined) brnComboboxCheckItems(this.items());
 		if (changes.multiple !== undefined) this._injector.get(BrnComboboxStore).modeChanged();
 		const inputValue = this.inputValue();
 		if (changes.inputValue?.firstChange === false && inputValue !== undefined) {

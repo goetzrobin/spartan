@@ -39,6 +39,20 @@ export function brnComboboxLeafItems(items: BrnComboboxItems<unknown, unknown>):
 	return data.flatMap((entry) => (brnComboboxIsItemsGroup(entry) ? entry.items : [entry]));
 }
 
+export function brnComboboxSourceOf(
+	items: BrnComboboxItems<unknown, unknown>,
+	value: unknown,
+	equal: (item: unknown, value: unknown) => boolean,
+): { readonly found: true; readonly item: unknown } | { readonly found: false } {
+	const accessors = items.accessors;
+	if (accessors === null || value === null || value === undefined) return { found: false };
+	for (const leaf of brnComboboxLeafItems(items)) {
+		if (leaf !== null && leaf !== undefined && equal(accessors.getValue(leaf), value))
+			return { found: true, item: leaf };
+	}
+	return { found: false };
+}
+
 export function brnComboboxCollectionLabel(
 	items: BrnComboboxItems<unknown, unknown> | null,
 	value: unknown,
@@ -46,11 +60,7 @@ export function brnComboboxCollectionLabel(
 	fallback: () => string,
 ): string {
 	const accessors = items?.accessors ?? null;
-	if (items === null || accessors === null || value === null || value === undefined) return fallback();
-	for (const leaf of brnComboboxLeafItems(items)) {
-		if (leaf !== null && leaf !== undefined && equal(accessors.getValue(leaf), value)) {
-			return accessors.getLabel(leaf);
-		}
-	}
-	return fallback();
+	if (items === null || accessors === null) return fallback();
+	const source = brnComboboxSourceOf(items, value, equal);
+	return source.found ? accessors.getLabel(source.item) : fallback();
 }
