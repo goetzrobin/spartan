@@ -56,10 +56,7 @@ describe('BrnDrawerVirtualKeyboardProvider taps on fields, from Base UI DrawerVi
 
 		expect(touchEnd.defaultPrevented).toBe(true);
 		expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
-		expect(clickEvents).toHaveLength(1);
-		expect(clickEvents[0].clientX).toBe(12);
-		expect(clickEvents[0].clientY).toBe(34);
-		expect(clickEvents[0].detail).toBe(1);
+		expect(clickEvents.map((click) => [click.clientX, click.clientY, click.detail])).toEqual([[12, 34, 1]]);
 		expect(input.style.opacity).toBe('0.5');
 		expect(input.style.transform).toBe('scale(1)');
 		expect(input.style.transition).toBe('opacity 1s');
