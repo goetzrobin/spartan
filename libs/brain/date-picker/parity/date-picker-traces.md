@@ -428,9 +428,9 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 40. `rdp-40` **extends the default locale** (browser; covered)
     brn-calendar-composed.react-day-picker.spec.ts: "extends the default locale". Difference: the brain calendar has no locale object; the caption is the text the consumer renders inside brnCalendarLabel, and it names the grid. hlm-calendar takes a locale for Intl and has no month name override.
 41. `rdp-41` **places the month dropdown before the year dropdown by default** (browser; covered)
-    hlm-calendar.react-day-picker.spec.ts: "places the month dropdown before the year dropdown by default". Our labels are "Choose the month" and "Choose the year".
+    hlm-calendar.react-day-picker.spec.ts: "places the month dropdown before the year dropdown by default". Our labels are "Choose the Month" and "Choose the Year", as upstream.
 42. `rdp-42` **places the year dropdown before the month dropdown for year-first locales** (browser; covered)
-    hlm-calendar.react-day-picker.spec.ts: "places the year dropdown before the month dropdown for year-first locales". The order follows the year and month parts of the Intl caption of the locale. Difference: no locale packs, so the names are our default labels, "Choose the year" and "Choose the month".
+    hlm-calendar.react-day-picker.spec.ts: "places the year dropdown before the month dropdown for year-first locales". The order follows the year and month parts of the Intl caption of the locale. Difference: no locale packs, so the names are our default labels, "Choose the Year" and "Choose the Month".
 
 ### when using dropdowns with numberOfMonths > 1 (issue #2741) › when choosing June from the second month dropdown
 
@@ -1115,10 +1115,10 @@ Onto neither: the gridcell has no label; hlm-calendar puts the full-date aria-la
 
 ## packages/react-day-picker/src/labels/labelMonthDropdown.test.ts
 
-Onto components: the hlm-calendar month select has a default aria-label, monthSelectLabel ("Choose the month").
+Onto components: the hlm-calendar month select has a default aria-label, monthSelectLabel ("Choose the Month").
 
-200. `rdp-200` **should return the label** (browser; missing feature)
-     calendar-next: hlm-calendar gives the month select a default aria-label (monthSelectLabel), replaced through config or the labels input. Its default is "Choose the month"; upstream asserts "Choose the Month". The assertion is not ported: 20 tests of the rewrite find the select by the lower-case name. Open until the owner decides on the default text.
+200. `rdp-200` **should return the label** (browser; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "should return the label". hlm-calendar gives the month select the default aria-label monthSelectLabel, "Choose the Month" as upstream, replaced through config or the labels input.
 
 ## packages/react-day-picker/src/labels/labelNav.test.ts
 
@@ -1173,10 +1173,10 @@ Onto components: hlm-calendar weekday th abbr, the long weekday name from Intl i
 
 ## packages/react-day-picker/src/labels/labelYearDropdown.test.ts
 
-Onto components: the hlm-calendar year select has a default aria-label, yearSelectLabel ("Choose the year").
+Onto components: the hlm-calendar year select has a default aria-label, yearSelectLabel ("Choose the Year").
 
-210. `rdp-210` **should return the label** (browser; missing feature)
-     calendar-next: hlm-calendar gives the year select a default aria-label (yearSelectLabel), replaced through config or the labels input. Its default is "Choose the year"; upstream asserts "Choose the Year". The assertion is not ported: the tests of the rewrite find the select by the lower-case name. Open until the owner decides on the default text.
+210. `rdp-210` **should return the label** (browser; covered)
+     hlm-calendar-formatters.react-day-picker.spec.ts: "should return the label". hlm-calendar gives the year select the default aria-label yearSelectLabel, "Choose the Year" as upstream, replaced through config or the labels input.
 
 ## packages/react-day-picker/src/locale.test.ts
 

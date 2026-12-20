@@ -65,8 +65,8 @@ const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	nextYearLabel: 'Go to the next year',
 	previousYearsLabel: 'Go to the previous years',
 	nextYearsLabel: 'Go to the next years',
-	monthSelectLabel: 'Choose the month',
-	yearSelectLabel: 'Choose the year',
+	monthSelectLabel: 'Choose the Month',
+	yearSelectLabel: 'Choose the Year',
 };
 
 const calendarConfig = brnConfig<HlmCalendarConfig>('HlmCalendarNextConfig', HLM_CALENDAR_DEFAULTS);

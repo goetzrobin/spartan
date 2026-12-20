@@ -62,8 +62,8 @@ describe('HlmCalendar (react-day-picker disableNavigation)', () => {
 
 	it('disables the month and year selects', async () => {
 		await held('dropdown');
-		expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' }).disabled).toBe(true);
-		expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' }).disabled).toBe(true);
+		expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' }).disabled).toBe(true);
+		expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' }).disabled).toBe(true);
 	});
 
 	it('does not open the year view from the caption', async () => {

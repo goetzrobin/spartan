@@ -97,11 +97,11 @@ test.describe('calendar-next', () => {
 
 	test('moves to the month and the year chosen in the selects', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--month-and-year-selection');
-		await page.getByRole('combobox', { name: 'Choose the month' }).selectOption({ label: 'Feb' });
+		await page.getByRole('combobox', { name: 'Choose the Month' }).selectOption({ label: 'Feb' });
 		await expect(page.getByRole('grid', { name: 'February 2026' })).toBeVisible();
-		await page.getByRole('combobox', { name: 'Choose the year' }).selectOption('2024');
+		await page.getByRole('combobox', { name: 'Choose the Year' }).selectOption('2024');
 		await expect(page.getByRole('grid', { name: 'February 2024' })).toBeVisible();
-		await expect(page.getByRole('combobox', { name: 'Choose the year' })).toHaveValue('2024');
+		await expect(page.getByRole('combobox', { name: 'Choose the Year' })).toHaveValue('2024');
 		await expect(page.getByRole('button', { name: 'Thursday, February 15, 2024', exact: true })).toHaveAttribute(
 			'tabindex',
 			'0',

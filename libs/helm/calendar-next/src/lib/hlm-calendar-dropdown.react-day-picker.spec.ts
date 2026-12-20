@@ -4,11 +4,11 @@ import { HlmCalendarImports, provideHlmCalendarConfig } from '../index';
 const imports = [...HlmCalendarImports];
 
 const monthDropdowns = (): HTMLSelectElement[] =>
-	screen.getAllByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+	screen.getAllByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 const monthDropdown = (): HTMLSelectElement =>
-	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 const yearDropdown = (): HTMLSelectElement =>
-	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+	screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 const grid = (): HTMLElement => screen.getByRole('grid');
 const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the next month' });
 
@@ -142,7 +142,7 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 
 		it('should display the month dropdown [rdp-471]', () => {
 			expect(monthDropdown()).toBeInTheDocument();
-			expect(screen.queryByRole('combobox', { name: 'Choose the year' })).toBeNull();
+			expect(screen.queryByRole('combobox', { name: 'Choose the Year' })).toBeNull();
 		});
 
 		it('should allow all months [rdp-472]', async () => {

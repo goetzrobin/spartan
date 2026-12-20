@@ -123,15 +123,15 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 	it('places the month dropdown before the year dropdown by default [rdp-41]', async () => {
 		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
 		const combos = screen.getAllByRole('combobox');
-		expect(combos[0]).toHaveAttribute('aria-label', 'Choose the month');
-		expect(combos[1]).toHaveAttribute('aria-label', 'Choose the year');
+		expect(combos[0]).toHaveAttribute('aria-label', 'Choose the Month');
+		expect(combos[1]).toHaveAttribute('aria-label', 'Choose the Year');
 	});
 
 	it('places the year dropdown before the month dropdown for year-first locales [rdp-42]', async () => {
 		await render(`<hlm-calendar captionLayout="dropdown" locale="ja" />`, { imports });
 		const combos = screen.getAllByRole('combobox');
-		expect(combos[0]).toHaveAccessibleName('Choose the year');
-		expect(combos[1]).toHaveAccessibleName('Choose the month');
+		expect(combos[0]).toHaveAccessibleName('Choose the Year');
+		expect(combos[1]).toHaveAccessibleName('Choose the Month');
 	});
 
 	describe('when using dropdowns with numberOfMonths > 1 (issue #2741)', () => {
@@ -143,14 +143,14 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 		};
 		const chooseJune = async (): Promise<HTMLElement[]> => {
 			await dropdowns();
-			const second = screen.getAllByRole('combobox', { name: 'Choose the month' })[1];
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Month' })[1];
 			if (second === undefined) throw new Error('no second month dropdown');
 			fireEvent.change(second, { target: { value: '5' } });
 			return screen.findAllByRole('grid', { name: /2024/ });
 		};
 		const choose2025 = async (): Promise<HTMLElement[]> => {
 			await dropdowns();
-			const second = screen.getAllByRole('combobox', { name: 'Choose the year' })[1];
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Year' })[1];
 			if (second === undefined) throw new Error('no second year dropdown');
 			fireEvent.change(second, { target: { value: '2025' } });
 			return screen.findAllByRole('grid', { name: /2025/ });
@@ -179,7 +179,7 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 				`<hlm-calendar captionLayout="dropdown" numberOfMonths="2" reverseMonths [defaultFocusedDate]="start" />`,
 				{ imports, componentProperties: { start: new Date(2024, 0, 1) } },
 			);
-			const second = screen.getAllByRole('combobox', { name: 'Choose the month' })[1];
+			const second = screen.getAllByRole('combobox', { name: 'Choose the Month' })[1];
 			if (second === undefined) throw new Error('no second month dropdown');
 			fireEvent.change(second, { target: { value: '5' } });
 			return screen.findAllByRole('grid', { name: /2024/ });

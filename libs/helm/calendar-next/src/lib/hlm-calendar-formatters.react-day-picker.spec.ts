@@ -34,7 +34,7 @@ describe('HlmCalendar (react-day-picker formatters)', () => {
 			imports,
 			componentProperties: { year: new Date(2022, 0) },
 		});
-		const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+		const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 		expect(select.selectedOptions[0]?.textContent?.trim()).toEqual('2022');
 		expect(select.value).toEqual('2022');
 	});
@@ -49,9 +49,9 @@ describe('HlmCalendar (react-day-picker getFormatters)', () => {
 		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
 		expect(weekday('Monday').textContent?.trim()).toEqual('Mo');
 		expect(day('Monday, November 21, 2022').textContent?.trim()).toEqual('21');
-		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the month' });
+		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 		expect(month.selectedOptions[0]?.textContent?.trim()).toEqual('Nov');
-		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 		expect(year.selectedOptions[0]?.textContent?.trim()).toEqual('2022');
 	});
 
@@ -118,6 +118,18 @@ describe('HlmCalendar (react-day-picker DayPicker props)', () => {
 	});
 });
 
+describe('HlmCalendar (react-day-picker labelMonthDropdown and labelYearDropdown)', () => {
+	it('should return the label [rdp-200]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
+		expect(document.querySelector('select[brnCalendarMonthSelect]')).toHaveAttribute('aria-label', 'Choose the Month');
+	});
+
+	it('should return the label [rdp-210]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" />`, { imports });
+		expect(document.querySelector('select[brnCalendarYearSelect]')).toHaveAttribute('aria-label', 'Choose the Year');
+	});
+});
+
 describe('HlmCalendar (react-day-picker getLabels)', () => {
 	const japanese = provideHlmCalendarConfig({ locale: 'ja-JP', nextMonthLabel: '来月を表示' });
 
@@ -137,7 +149,7 @@ describe('HlmCalendar (react-day-picker getLabels)', () => {
 		expect(screen.getByRole('button', { name: 'Go to the previous month' })).toHaveAttribute(
 			'brnCalendarPreviousMonth',
 		);
-		expect(screen.getByRole('combobox', { name: 'Choose the year' })).toBeInTheDocument();
+		expect(screen.getByRole('combobox', { name: 'Choose the Year' })).toBeInTheDocument();
 	});
 });
 
@@ -151,7 +163,7 @@ describe('HlmCalendar (react-day-picker getNavMonths)', () => {
 				imports,
 				componentProperties: { captionLayout, today },
 			});
-			const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the year' });
+			const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
 			expect(select.options[0]?.value).toEqual(String(today.getFullYear() - 100));
 		},
 	);
