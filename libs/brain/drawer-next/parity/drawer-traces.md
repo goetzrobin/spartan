@@ -123,9 +123,6 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 2. `drw-55` **defaults initial focus to the popup element** (browser; missing feature)
    The drawer focuses its popup, not the first tabbable element as the dialog does.
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
-4. `drw-57` **stops composite navigation keys from escaping the popup** (browser; missing feature)
-   An arrow key pressed in a field inside the popup does not reach a listener outside it; other keys do.
-   Removed upstream in v1.10.0 (64e6cdf, #6426). Its successor is dialogPopupKeyTests "lets document listeners receive navigation keys when $name", which asserts the opposite: the arrow keys now reach document listeners. That is `drw-287`.
 
 ### composite key propagation (dialogPopupKeyTests), added in v1.10.0
 
