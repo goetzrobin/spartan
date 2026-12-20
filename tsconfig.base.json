@@ -150,6 +150,7 @@
 			"@spartan-ng/helm/collapsible": ["libs/helm/collapsible/src/index.ts"],
 			"@spartan-ng/helm/collapsible-next": ["libs/helm/collapsible-next/src/index.ts"],
 			"@spartan-ng/helm/combobox": ["libs/helm/combobox/src/index.ts"],
+			"@spartan-ng/helm/combobox-next": ["libs/helm/combobox-next/src/index.ts"],
 			"@spartan-ng/helm/command": ["libs/helm/command/src/index.ts"],
 			"@spartan-ng/helm/command-next": ["libs/helm/command-next/src/index.ts"],
 			"@spartan-ng/helm/context-menu": ["libs/helm/context-menu/src/index.ts"],
