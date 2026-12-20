@@ -981,6 +981,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-action', name: 'With Action', args: [] },
 				{ id: 'countdown-bar', name: 'Countdown Bar', args: [] },
+				{ id: 'not-dismissible-by-swipe', name: 'Not Dismissible By Swipe', args: [] },
+				{ id: 'top-center', name: 'Top Center', args: [] },
 			],
 		},
 		{

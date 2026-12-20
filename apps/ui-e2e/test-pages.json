@@ -3505,6 +3505,20 @@
 			"args": []
 		},
 		{
+			"id": "toast-next--not-dismissible-by-swipe",
+			"route": "/test/toast-next/not-dismissible-by-swipe",
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"story": "NotDismissibleBySwipe",
+			"args": []
+		},
+		{
+			"id": "toast-next--top-center",
+			"route": "/test/toast-next/top-center",
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"story": "TopCenter",
+			"args": []
+		},
+		{
 			"id": "toast-next--with-action",
 			"route": "/test/toast-next/with-action",
 			"source": "apps/ui-stories/stories/toast-next.stories.ts",

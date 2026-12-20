@@ -2290,6 +2290,25 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'toast-next/not-dismissible-by-swipe': {
+		description:
+			'A toast that a swipe does not close. There is no `dismissible` option: an empty `[swipeDirection]="[]"` on the toast root turns swiping off, as in Base UI. The close button and the timeout still close it.',
+		notes: {
+			try: 'Press "Show toast", then drag the toast down or right.',
+			expect:
+				'The toast does not move and stays open after the drag. It closes with its close button or after 5 seconds.',
+		},
+		args: [],
+	},
+	'toast-next/top-center': {
+		description:
+			'A viewport placed at the top center. There are no placement options: the viewport is an element of the template, so its own classes or CSS place it, and every toast of the provider shows there.',
+		notes: {
+			try: 'Press "Show toast".',
+			expect: 'The toast appears centered at the top of the page instead of the bottom right.',
+		},
+		args: [],
+	},
 	'toast-next/with-action': {
 		description: 'A toast that stays until it is closed, with an action button.',
 		notes: {

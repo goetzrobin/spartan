@@ -466,6 +466,8 @@
 	"textarea-next--with-hint-and-error": 0,
 	"toast-next--countdown-bar": 0,
 	"toast-next--default": 0,
+	"toast-next--not-dismissible-by-swipe": 0,
+	"toast-next--top-center": 0,
 	"toast-next--with-action": 0,
 	"toggle--default": 0,
 	"toggle--with-text": 0,

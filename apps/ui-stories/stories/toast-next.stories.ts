@@ -84,3 +84,65 @@ export const CountdownBar: Story<HlmToaster> = {
     `,
 	}),
 };
+
+/**
+ * A toast that a swipe does not close. There is no `dismissible` option: an empty `[swipeDirection]="[]"` on the
+ * toast root turns swiping off, as in Base UI. The close button and the timeout still close it.
+ */
+export const NotDismissibleBySwipe: Story<HlmToaster> = {
+	imports: [BrnToastProvider, BrnToastPortal],
+	notes: {
+		try: 'Press "Show toast", then drag the toast down or right.',
+		expect:
+			'The toast does not move and stays open after the drag. It closes with its close button or after 5 seconds.',
+	},
+	render: () => ({
+		template: `
+    <div brnToastProvider #provider="brnToastProvider">
+      <ng-container *brnToastPortal>
+        <div hlmToastViewport>
+          @for (toast of provider.toasts(); track toast.id) {
+            <div hlmToastRoot [toast]="toast" [swipeDirection]="[]" data-testid="toast">
+              <div hlmToastContent>
+                <h2 hlmToastTitle>{{ toast.content.title }}</h2>
+              </div>
+              <button hlmToastClose aria-label="Close" data-testid="close">x</button>
+            </div>
+          }
+        </div>
+      </ng-container>
+    </div>
+    <button hlmBtn data-testid="show" (click)="provider.add({ title: 'Upload in progress' })">Show toast</button>
+    `,
+	}),
+};
+
+/**
+ * A viewport placed at the top center. There are no placement options: the viewport is an element of the template,
+ * so its own classes or CSS place it, and every toast of the provider shows there.
+ */
+export const TopCenter: Story<HlmToaster> = {
+	imports: [BrnToastProvider, BrnToastPortal],
+	notes: {
+		try: 'Press "Show toast".',
+		expect: 'The toast appears centered at the top of the page instead of the bottom right.',
+	},
+	render: () => ({
+		template: `
+    <div brnToastProvider #provider="brnToastProvider">
+      <ng-container *brnToastPortal>
+        <div hlmToastViewport class="top-6 right-auto bottom-auto left-1/2 -translate-x-1/2" data-testid="viewport">
+          @for (toast of provider.toasts(); track toast.id) {
+            <div hlmToastRoot [toast]="toast" data-testid="toast">
+              <div hlmToastContent>
+                <h2 hlmToastTitle>{{ toast.content.title }}</h2>
+              </div>
+            </div>
+          }
+        </div>
+      </ng-container>
+    </div>
+    <button hlmBtn data-testid="show" (click)="provider.add({ title: 'Event has been created' })">Show toast</button>
+    `,
+	}),
+};
