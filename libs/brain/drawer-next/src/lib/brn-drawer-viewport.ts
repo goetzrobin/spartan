@@ -122,7 +122,11 @@ export class BrnDrawerSwipeEvents {
 		this._keyboard?.[BRN_DRAWER_KEYBOARD_OBSERVED]({ type: 'touch-cancelled' });
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
-		this._drawer.sendTouch({ type: 'touch-cancelled', source: brnDrawerTouchSource(touch) });
+		this._drawer.sendTouch({
+			type: 'touch-cancelled',
+			source: brnDrawerTouchSource(touch),
+			sample: brnDrawerTouchSample(touch, event),
+		});
 	}
 }
 

@@ -197,8 +197,19 @@ function ended(
 	return { state: IDLE, commands: pressed(state) ? [releasedBy(state, event)] : [], result: NONE };
 }
 
-function cancelled(state: BrnDrawerTouchState): BrnDrawerTouchStep {
-	return { state: IDLE, commands: abandoned(state), result: NONE };
+function cancelled(
+	state: BrnDrawerTouchState,
+	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-cancelled' }>,
+): BrnDrawerTouchStep {
+	if (!pressed(state)) return { state: IDLE, commands: [], result: NONE };
+	const pointer = { clientX: state.last.x, clientY: state.last.y, time: event.sample.time };
+	const released: BrnDrawerTouchCommand = {
+		type: 'release-swipe',
+		cause: 'touch-cancelled',
+		source: state.source,
+		pointer,
+	};
+	return { state: IDLE, commands: [released], result: NONE };
 }
 
 function pointerPressed(state: BrnDrawerTouchState, pointerType: BrnPointerType): BrnDrawerTouchStep {
@@ -236,7 +247,7 @@ export function nextBrnDrawerTouchState(
 			return ended(state, event);
 		}
 		case 'touch-cancelled': {
-			return cancelled(state);
+			return cancelled(state, event);
 		}
 		case 'pointer-pressed': {
 			return pointerPressed(state, event.pointerType);

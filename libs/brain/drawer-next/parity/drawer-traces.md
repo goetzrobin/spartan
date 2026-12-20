@@ -330,7 +330,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser; missing feature)
    Ours publishes 0.40 where upstream expects 0.39: Base UI re-bases a pointer drag on the first move after the press (`isFirstPointerMoveRef`), ours measures from the press. Closing it needs that baseline in the drawer model, which moves the exact offsets other ports assert.
 10. `drw-189` **leaves pinch-zoom touchmove to the browser** (browser)
-    Upstream does not stub the hit test, so its touch at (0, 100) lands outside the unstyled popup and starts no swipe. The port hits `body` there; a touch on the popup would start a swipe and set `data-swiping`, as `drw-109` shows.
+    Upstream does not stub the hit test, so its touch at (0, 100) lands outside the unstyled popup and starts no swipe. The port keeps the real hit test and starts at (0, 250), below its 200px popup, for the same reason; a touch on the popup would start a swipe and set `data-swiping`, as `drw-109` shows.
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser)
 12. `drw-191` **keeps a claimed scroll-edge swipe moving through non-cancelable events** (browser)
 13. `drw-192` **does not claim a stationary touch in overflowing content** (browser)

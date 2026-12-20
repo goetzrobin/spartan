@@ -62,7 +62,7 @@ export type BrnDrawerTouchEvent =
 	  }
 	| ({ readonly type: 'touch-moved' } & BrnDrawerTouchMove)
 	| { readonly type: 'touch-ended'; readonly source: BrnDrawerSwipeSource; readonly sample: BrnDrawerPointerSample }
-	| { readonly type: 'touch-cancelled'; readonly source: BrnDrawerSwipeSource }
+	| { readonly type: 'touch-cancelled'; readonly source: BrnDrawerSwipeSource; readonly sample: BrnDrawerPointerSample }
 	| { readonly type: 'pointer-pressed'; readonly pointerType: BrnPointerType }
 	| { readonly type: 'pointer-ended' };
 
@@ -73,7 +73,7 @@ interface BrnDrawerTouchSwipeSample {
 	readonly pointer: BrnDrawerPointerSample;
 }
 
-export type BrnDrawerTouchReleaseCause = 'tracked-touch-ended' | 'other-touch-ended';
+export type BrnDrawerTouchReleaseCause = 'tracked-touch-ended' | 'other-touch-ended' | 'touch-cancelled';
 
 export type BrnDrawerTouchCommand =
 	| ({ readonly type: 'press-swipe' } & BrnDrawerTouchSwipeSample)
