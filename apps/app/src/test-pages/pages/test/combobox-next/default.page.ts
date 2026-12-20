@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div hlmCombobox class="w-64">
-				<input hlmComboboxInput id="fruit" placeholder="Select a fruit" />
+				<input hlmComboboxInput id="fruit" aria-label="Fruit" placeholder="Select a fruit" />
 				<button hlmComboboxTrigger id="fruit-trigger" aria-label="Open fruits">▾</button>
 				<button hlmComboboxClear id="fruit-clear" aria-label="Clear">×</button>
 				<div hlmComboboxContent *hlmComboboxPortal>
