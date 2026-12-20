@@ -16,6 +16,7 @@ import {
 } from './brn-message-scroller-jumps';
 import {
 	BRN_MESSAGE_SCROLLER_NO_EDGES,
+	brnMessageScrollerAfter,
 	brnMessageScrollerRestingMode,
 	type BrnMessageScrollerCommand,
 	type BrnMessageScrollerContext,
@@ -54,13 +55,25 @@ function settle<Part, Watch>(draft: Draft<Part, Watch>, accepted = true): BrnMes
 }
 
 function autoScrollSwitched<Part, Watch>(draft: Draft<Part, Watch>, was: boolean, now: boolean): Draft<Part, Watch> {
-	if (was && !now && draft.state.kind === 'following-bottom') {
-		return brnMessageScrollerWithMode(draft, { kind: 'pinned-bottom' });
+	if (was === now) return draft;
+	const then = brnMessageScrollerAfter(draft.state.settings);
+	const told = brnMessageScrollerPatch(draft, { opening: { ...draft.state.opening, then } });
+	const state = told.state;
+	switch (state.kind) {
+		case 'following-bottom': {
+			return now ? told : brnMessageScrollerWithMode(told, { kind: 'pinned-bottom' });
+		}
+		case 'pinned-bottom': {
+			return now ? brnMessageScrollerWithMode(told, { kind: 'following-bottom' }) : told;
+		}
+		case 'anchored-to-message': {
+			return brnMessageScrollerWithMode(told, { kind: state.kind, turn: state.turn, room: state.room, after: then });
+		}
+		case 'free-scrolling':
+		case 'settling-jump': {
+			return told;
+		}
 	}
-	if (!was && now && draft.state.kind === 'pinned-bottom') {
-		return brnMessageScrollerWithMode(draft, { kind: 'following-bottom' });
-	}
-	return draft;
 }
 
 function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrollerSettings): Draft<Part, Watch> {
@@ -74,7 +87,9 @@ function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrol
 	const reopened =
 		previous.defaultScrollPosition === next.defaultScrollPosition
 			? bottom
-			: brnMessageScrollerOpen(brnMessageScrollerPatch(bottom, { opening: 'pending' })).draft;
+			: brnMessageScrollerOpen(
+					brnMessageScrollerPatch(bottom, { opening: { kind: 'pending', then: bottom.state.opening.then } }),
+				).draft;
 	const rebuilt =
 		previous.scrollMargin !== next.scrollMargin || previous.scrollPreviousItemPeek !== next.scrollPreviousItemPeek
 			? brnMessageScrollerRebuildObserver(reopened)
@@ -92,7 +107,7 @@ function resetForContent<Part, Watch>(draft: Draft<Part, Watch>, content: Part):
 	const reset = brnMessageScrollerPatch(draft, {
 		content: { content, spacer: null },
 		items: { count: 0, first: null },
-		opening: 'pending',
+		opening: { kind: 'pending', then: brnMessageScrollerAfter(draft.state.settings) },
 		painted: false,
 		spacerHeight: brnPx(0),
 		prependAnchor: { kind: 'none' },

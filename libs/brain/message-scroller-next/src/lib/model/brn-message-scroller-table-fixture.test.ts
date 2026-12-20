@@ -61,7 +61,7 @@ export function live(
 		],
 		items: { count: 2, first: 'a' },
 		handledAnchors: ['a'],
-		opening: 'applied',
+		opening: { kind: 'applied', then: 'follow' },
 		painted: true,
 		lastScrollTop: brnPx(100),
 		scrollable: { start: true, end: true },
@@ -86,11 +86,14 @@ export const starts = {
 	'following-bottom': live({ kind: 'following-bottom' }),
 	'pinned-bottom': live(
 		{ kind: 'pinned-bottom' },
-		{ settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: false } },
+		{
+			settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: false },
+			opening: { kind: 'applied', then: 'rest' },
+		},
 	),
 	'free-scrolling': live({ kind: 'free-scrolling' }),
 	'anchored-to-message': live(
-		{ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer' },
+		{ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer', after: 'follow' },
 		{ spacerHeight: brnPx(40) },
 	),
 	'settling-jump': live({ kind: 'settling-jump' }),

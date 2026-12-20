@@ -52,7 +52,12 @@ export type BrnMessageScrollerMode<Part> =
 	| { readonly kind: 'following-bottom' }
 	| { readonly kind: 'pinned-bottom' }
 	| { readonly kind: 'free-scrolling' }
-	| { readonly kind: 'anchored-to-message'; readonly turn: Part; readonly room: BrnMessageScrollerRoom }
+	| {
+			readonly kind: 'anchored-to-message';
+			readonly turn: Part;
+			readonly room: BrnMessageScrollerRoom;
+			readonly after: BrnMessageScrollerAfter;
+	  }
 	| { readonly kind: 'settling-jump' };
 
 export type BrnMessageScrollerWait =
@@ -110,7 +115,12 @@ export interface BrnMessageScrollerContentParts<Part> {
 	readonly spacer: Part | null;
 }
 
-export type BrnMessageScrollerOpening = 'pending' | 'applied';
+export type BrnMessageScrollerAfter = 'follow' | 'rest';
+
+export interface BrnMessageScrollerOpening {
+	readonly kind: 'pending' | 'applied';
+	readonly then: BrnMessageScrollerAfter;
+}
 
 export interface BrnMessageScrollerItems<Part> {
 	readonly count: number;
@@ -255,6 +265,10 @@ export const BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS: BrnMessageScrollerSettings =
 	scrollMargin: brnPx(0),
 };
 
+export function brnMessageScrollerAfter(settings: BrnMessageScrollerSettings): BrnMessageScrollerAfter {
+	return settings.autoScroll ? 'follow' : 'rest';
+}
+
 export function brnMessageScrollerRestingMode(
 	settings: BrnMessageScrollerSettings,
 ): { readonly kind: 'following-bottom' } | { readonly kind: 'free-scrolling' } {
@@ -272,7 +286,7 @@ export function brnInitialMessageScrollerState<Part, Watch>(
 		content: null,
 		messages: [],
 		items: { count: 0, first: null },
-		opening: 'pending',
+		opening: { kind: 'pending', then: brnMessageScrollerAfter(settings) },
 		painted: false,
 		pendingTarget: { kind: 'none' },
 		prependAnchor: { kind: 'none' },

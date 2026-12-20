@@ -39,7 +39,7 @@ function anchorTo<Part, Watch>(draft: Draft<Part, Watch>, part: Part): Draft<Par
 function firstContent<Part, Watch>(draft: Draft<Part, Watch>, count: number): Draft<Part, Watch> {
 	const opened = brnMessageScrollerOpen(draft);
 	if (opened.accepted) return opened.draft;
-	if (count > 0 && draft.state.settings.autoScroll) {
+	if (count > 0 && draft.state.opening.then === 'follow') {
 		const end = brnMessageScrollerToEnd(draft, 'auto');
 		if (end.accepted) return end.draft;
 	}
@@ -93,7 +93,7 @@ export function brnMessageScrollerResized<Part, Watch>(draft: Draft<Part, Watch>
 		if (jump.accepted) {
 			const placed = jump.draft.state;
 			const drained = state.room === 'tail-spacer' && placed.kind === 'anchored-to-message' && placed.room === 'none';
-			if (state.settings.autoScroll && drained) return brnMessageScrollerToEnd(jump.draft, 'auto').draft;
+			if (state.after === 'follow' && drained) return brnMessageScrollerToEnd(jump.draft, 'auto').draft;
 			return jump.draft;
 		}
 	}

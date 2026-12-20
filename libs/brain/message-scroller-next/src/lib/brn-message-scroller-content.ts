@@ -8,6 +8,7 @@ import {
 	input,
 	type OnChanges,
 	Renderer2,
+	untracked,
 } from '@angular/core';
 import {
 	BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE,
@@ -45,9 +46,14 @@ export class BrnMessageScrollerContent implements OnChanges {
 			},
 		});
 		this._destroyRef.onDestroy(() => {
-			if (this.spacer.parentNode === this.element) this._renderer.removeChild(this.element, this.spacer);
+			if (this._spacerPlaced()) this._renderer.removeChild(this.element, this.spacer);
 			this._scroller.send({ type: 'content-detached', content: this.element });
 		});
+	}
+
+	private _spacerPlaced(): boolean {
+		const state = untracked(this._scroller.machine);
+		return state.kind !== 'destroyed' && state.content?.spacer === this.spacer;
 	}
 
 	ngOnChanges(): void {

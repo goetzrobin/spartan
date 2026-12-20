@@ -96,7 +96,10 @@ describe('message scroller sub-machine tables', () => {
 	}
 
 	it('drops the room of an anchored turn when it leaves the anchored kind', () => {
-		const anchored = live({ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer' }, { spacerHeight: brnPx(40) });
+		const anchored = live(
+			{ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer', after: 'follow' },
+			{ spacerHeight: brnPx(40) },
+		);
 		const left = brnMessageScrollerWithMode(
 			{ state: anchored, commands: [], view: null, context },
 			{ kind: 'free-scrolling' },

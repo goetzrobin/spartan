@@ -20,8 +20,10 @@ import {
 } from './brn-message-scroller-geometry';
 import {
 	BRN_MESSAGE_SCROLLER_POSITION_EPSILON,
+	brnMessageScrollerAfter,
 	type BrnMessageScrollerBehavior,
 	type BrnMessageScrollerDefaultScrollPosition,
+	type BrnMessageScrollerOpening,
 	brnMessageScrollerRestingMode,
 	type BrnMessageScrollerTarget,
 } from './brn-message-scroller-model';
@@ -31,6 +33,10 @@ type Draft<Part, Watch> = BrnMessageScrollerDraft<Part, Watch>;
 export interface BrnMessageScrollerJump<Part, Watch> {
 	readonly draft: Draft<Part, Watch>;
 	readonly accepted: boolean;
+}
+
+function applied<Part, Watch>(draft: Draft<Part, Watch>): BrnMessageScrollerOpening {
+	return { kind: 'applied', then: draft.state.opening.then };
 }
 
 function refused<Part, Watch>(draft: Draft<Part, Watch>): BrnMessageScrollerJump<Part, Watch> {
@@ -82,7 +88,12 @@ export function brnMessageScrollerToPart<Part, Watch>(
 	const moded = brnMessageScrollerWithMode(
 		anchored,
 		keepPreviousPeek
-			? { kind: 'anchored-to-message', turn: part, room: anchored.state.spacerHeight > 0 ? 'tail-spacer' : 'none' }
+			? {
+					kind: 'anchored-to-message',
+					turn: part,
+					room: anchored.state.spacerHeight > 0 ? 'tail-spacer' : 'none',
+					after: brnMessageScrollerAfter(anchored.state.settings),
+				}
 			: { kind: 'settling-jump' },
 	);
 	return done(brnMessageScrollerScheduleVisibility(brnMessageScrollerScrollTo(moded, top, target.behavior, false)));
@@ -108,9 +119,9 @@ export function brnMessageScrollerToMessage<Part, Watch>(
 	const queued = { kind: 'queued', messageId, target } as const;
 	if (part === null) {
 		if (draft.state.items.count !== 0) return refused(draft);
-		return done(brnMessageScrollerPatch(draft, { pendingTarget: queued, opening: 'applied' }));
+		return done(brnMessageScrollerPatch(draft, { pendingTarget: queued, opening: applied(draft) }));
 	}
-	const opened = brnMessageScrollerPatch(draft, { opening: 'applied' });
+	const opened = brnMessageScrollerPatch(draft, { opening: applied(draft) });
 	const jump = brnMessageScrollerToPart(opened, part, target, false);
 	return done(brnMessageScrollerPatch(jump.draft, { pendingTarget: jump.accepted ? { kind: 'none' } : queued }));
 }
@@ -124,7 +135,7 @@ export function brnMessageScrollerFlushTarget<Part, Watch>(
 	if (part === null) return refused(draft);
 	const jump = brnMessageScrollerToPart(draft, part, pending.target, false);
 	if (!jump.accepted) return refused(draft);
-	return done(brnMessageScrollerPatch(jump.draft, { pendingTarget: { kind: 'none' }, opening: 'applied' }));
+	return done(brnMessageScrollerPatch(jump.draft, { pendingTarget: { kind: 'none' }, opening: applied(jump.draft) }));
 }
 
 export function brnMessageScrollerQueueTargetFlush<Part, Watch>(
@@ -162,10 +173,10 @@ function openAt<Part, Watch>(
 }
 
 export function brnMessageScrollerOpen<Part, Watch>(draft: Draft<Part, Watch>): BrnMessageScrollerJump<Part, Watch> {
-	if (draft.state.opening === 'applied' || draft.state.items.count === 0) return refused(draft);
+	if (draft.state.opening.kind === 'applied' || draft.state.items.count === 0) return refused(draft);
 	const jump = openAt(draft, draft.state.settings.defaultScrollPosition);
 	if (!jump.accepted) return refused(draft);
-	return done(brnMessageScrollerPatch(jump.draft, { opening: 'applied' }));
+	return done(brnMessageScrollerPatch(jump.draft, { opening: applied(jump.draft) }));
 }
 
 export function brnMessageScrollerRestorePrepended<Part, Watch>(

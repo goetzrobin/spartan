@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brnMessageScrollerScrollable, brnMessageScrollerVisibility } from './brn-message-scroller-derived';
 import { BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, brnInitialMessageScrollerState } from './brn-message-scroller-model';
-import { context, type TestState } from './brn-message-scroller-table-fixture.test';
+import { context, live, resting, type TestState } from './brn-message-scroller-table-fixture.test';
 import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
 function unmounted(): TestState {
@@ -26,5 +26,36 @@ describe('message scroller model', () => {
 		);
 
 		expect(brnMessageScrollerVisibility(ended.state)).toMatchObject({ currentAnchorId: null, visibleMessageIds: [] });
+	});
+});
+
+describe('message scroller follow intent', () => {
+	const auto = (autoScroll: boolean) => ({ ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll });
+
+	it('keeps the anchored hand-over and the first-content follow in step with autoScroll', () => {
+		const anchored = live({ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer', after: 'follow' });
+		const off = brnMessageScrollerUpdate(
+			anchored,
+			{ type: 'settings-changed', settings: auto(false), measurement: resting },
+			context,
+		);
+		const on = brnMessageScrollerUpdate(
+			off.state,
+			{ type: 'settings-changed', settings: auto(true), measurement: resting },
+			context,
+		);
+
+		expect(off.state).toMatchObject({ kind: 'anchored-to-message', after: 'rest', opening: { then: 'rest' } });
+		expect(on.state).toMatchObject({ kind: 'anchored-to-message', after: 'follow', opening: { then: 'follow' } });
+	});
+
+	it('leaves the first-content follow alone on a scroll intent, as 1.x does', () => {
+		const empty = live(
+			{ kind: 'following-bottom' },
+			{ items: { count: 0, first: null }, opening: { kind: 'applied', then: 'follow' } },
+		);
+		const step = brnMessageScrollerUpdate(empty, { type: 'scroll-intent' }, context);
+
+		expect(step.state).toMatchObject({ kind: 'free-scrolling', opening: { then: 'follow' } });
 	});
 });
