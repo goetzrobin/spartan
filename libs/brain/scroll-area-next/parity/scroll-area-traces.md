@@ -260,7 +260,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### viewport hidden at mount
 
 1. `sa-114` **reads no viewport layout inside a content-visibility: hidden parent and measures once it is revealed** (browser)
-   New in v1.10.0 (Base UI #6485). Until the first measurement, the probe reads nothing while the viewport's `checkVisibility()` is false, as Base UI's `computeThumbPosition` does; the viewport's resize observer measures once the parent is revealed. The hidden scrollbar keeps its `hidden` attribute where upstream asserts no element (difference 1).
+   New in v1.10.0 (Base UI #6485). While the viewport's `checkVisibility()` is false the root reads no layout and sends an `unrendered` reading, which the model ignores; the viewport's resize observer measures once the parent is revealed. Base UI skips only before the first measurement (`computeThumbPosition`); after it, a hidden viewport here keeps its last geometry where Base UI reads zero sizes and returns early, so neither changes the layout. The hidden scrollbar keeps its `hidden` attribute where upstream asserts no element (difference 1).
 
 ### overscroll feedback
 

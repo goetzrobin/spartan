@@ -159,7 +159,12 @@ function moved(
 			return stay(state, LEAVE);
 		}
 		case 'outside-popup': {
-			if (move.fingers === 2 || !brnDrawerSameSource(move.source, state.source) || !context.swipeEnabled) {
+			if (
+				move.fingers === 2 ||
+				move.selectsText ||
+				!brnDrawerSameSource(move.source, state.source) ||
+				!context.swipeEnabled
+			) {
 				return stay(state, LEAVE);
 			}
 			return entered(state, move);

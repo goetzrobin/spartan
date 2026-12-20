@@ -260,7 +260,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser)
-   Like Base UI, a touch that starts outside the popup re-tests the start guard on each move and starts at the first point inside it. Its scroll containers come from the touchstart target outside the popup, so the swipe starts with no scroller, as Base UI's touch gesture has no scroll target there; a text selection fails the guard (`pressesPopup`).
+   Like Base UI, a touch that starts outside the popup re-tests the start guard on each move and starts at the first point inside it. Its scroll containers come from the touchstart target outside the popup, so the swipe starts with no scroller, as Base UI's touch gesture has no scroll target there; a text selection keeps it from starting.
 5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser)
 6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser)
    As in Base UI, the touchstart that follows a pen press in the viewport is ignored.

@@ -15,6 +15,7 @@ import type {
 	BrnScrollAreaAxisProbe,
 	BrnScrollAreaMeasurement,
 	BrnScrollAreaPointer,
+	BrnScrollAreaReading,
 	BrnScrollAreaViewportProbe,
 } from './brn-scroll-area-probe';
 import { nextBrnScrollAreaState } from './brn-scroll-area-steps';
@@ -62,7 +63,11 @@ export function measurement(
 	probe: BrnScrollAreaViewportProbe | null = viewport(),
 	axis: BrnScrollAreaAxisProbe | null = AXIS,
 ): BrnScrollAreaMeasurement {
-	return { rendering: 'rendered', viewport: probe, direction: 'ltr', axes: { horizontal: axis, vertical: axis } };
+	return { viewport: probe, direction: 'ltr', axes: { horizontal: axis, vertical: axis } };
+}
+
+export function rendered(measured: BrnScrollAreaMeasurement): BrnScrollAreaReading {
+	return { kind: 'rendered', ...measured };
 }
 
 export function pointer(overrides: Partial<BrnScrollAreaPointer> = {}): BrnScrollAreaPointer {
@@ -82,7 +87,7 @@ const attached = run(brnInitialScrollAreaState<Part>(), [
 	{ type: 'thumb-attached', orientation: 'horizontal', part: 'tx', scrollbar: 'sx' },
 ]);
 
-const measured = run(attached, [{ type: 'measured', measurement: measurement() }]);
+const measured = run(attached, [{ type: 'measured', reading: rendered(measurement()) }]);
 
 function live(state: TestState): TestLive {
 	if (state.kind === 'destroyed') throw new Error('the fixture needs a live state');
@@ -93,7 +98,7 @@ export const starts = {
 	'idle-overflow-placed': attached,
 	'idle/measured': measured,
 	'idle/measured#corner%overscroll': run(measured, [
-		{ type: 'measured', measurement: measurement(viewport({ scrollTop: -50 })) },
+		{ type: 'measured', reading: rendered(measurement(viewport({ scrollTop: -50 }))) },
 	]),
 	'idle/measured+user@pending': {
 		...live(measured),
@@ -184,21 +189,17 @@ export const columns = {
 	'thumb-attached': { type: 'thumb-attached', orientation: 'vertical', part: 'tz', scrollbar: 'sy' },
 	'thumb-detached': { type: 'thumb-detached', part: 'ty' },
 	'thumb-detached/unknown': { type: 'thumb-detached', part: 'zz' },
-	measured: { type: 'measured', measurement: measurement(viewport({ scrollTop: 400, scrollLeft: 400 })) },
-	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
-	'measured/fits': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 100, scrollWidth: 100 })) },
-	'measured/no-viewport': { type: 'measured', measurement: measurement(null) },
-	'measured/unrendered': {
+	measured: { type: 'measured', reading: rendered(measurement(viewport({ scrollTop: 400, scrollLeft: 400 }))) },
+	'measured/empty': { type: 'measured', reading: rendered(measurement(viewport({ scrollHeight: 0 }))) },
+	'measured/fits': {
 		type: 'measured',
-		measurement: {
-			rendering: 'unrendered',
-			viewport: null,
-			direction: 'ltr',
-			axes: { horizontal: null, vertical: null },
-		},
+		reading: rendered(measurement(viewport({ scrollHeight: 100, scrollWidth: 100 }))),
 	},
-	scrolled: { type: 'scrolled', measurement: measurement(viewport({ scrollTop: 10 })) },
-	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
+	'measured/no-viewport': { type: 'measured', reading: rendered(measurement(null)) },
+	'measured/unrendered': { type: 'measured', reading: { kind: 'unrendered' } },
+	scrolled: { type: 'scrolled', reading: rendered(measurement(viewport({ scrollTop: 10 }))) },
+	'scrolled/no-viewport': { type: 'scrolled', reading: rendered(measurement(null)) },
+	'scrolled/unrendered': { type: 'scrolled', reading: { kind: 'unrendered' } },
 	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },
 	'gesture-scrolled/same': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(0) } },
 	'viewport-mounted': { type: 'viewport-mounted', viewport: 'v' },

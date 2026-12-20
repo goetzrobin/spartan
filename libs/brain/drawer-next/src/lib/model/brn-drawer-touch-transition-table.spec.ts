@@ -347,7 +347,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-moved/stationary': 'on-drawer-axis/no-scroller | press-swipe drive-swipe | drive+prevent',
 		'touch-moved/non-cancelable': 'on-drawer-axis/no-scroller | press-swipe drive-swipe | drive',
 		'touch-moved/two-fingers': 'outside-popup |  | leave',
-		'touch-moved/selects-text': 'on-drawer-axis/no-scroller | press-swipe drive-swipe | drive+prevent',
+		'touch-moved/selects-text': 'outside-popup |  | leave',
 		'touch-moved/not-overflowing': 'on-drawer-axis/no-scroller | press-swipe drive-swipe | drive+prevent',
 		'touch-moved/outside-popup': 'outside-popup |  | leave',
 		'touch-ended': 'idle |  | none',
