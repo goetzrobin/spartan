@@ -21,6 +21,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'key-pressed':
 		case 'input-pressed':
 		case 'trigger-pressed':
+		case 'trigger-approached':
 		case 'item-hovered':
 		case 'items-left':
 		case 'item-pressed':

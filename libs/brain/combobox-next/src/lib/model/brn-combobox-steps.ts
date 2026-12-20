@@ -29,7 +29,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxAutofillSettled } from './brn-combobox-mount';
+import { brnComboboxAutofillSettled, brnComboboxForced } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
@@ -193,6 +193,11 @@ function live<Key, Value, Cause>(
 		case 'trigger-pressed': {
 			if (context.disabled || context.readOnly) return brnComboboxUnchanged(state);
 			return brnComboboxStepped(state, [{ type: 'focus-input' }]);
+		}
+		case 'trigger-approached': {
+			if (context.disabled) return brnComboboxUnchanged(state);
+			const forced = brnComboboxForced(state);
+			return forced.state === state ? brnComboboxUnchanged(state) : brnComboboxStepped(forced.state, forced.commands);
 		}
 		case 'item-hovered': {
 			return whenOpen(state, (open) => hovered(open, event, context));

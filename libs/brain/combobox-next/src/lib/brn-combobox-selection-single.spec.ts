@@ -4,7 +4,7 @@ import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports, type BrnComboboxInputValueChangeDetails } from '../index';
-import { get, input, settle, until } from './brn-combobox-testing.test';
+import { get, input, settle, shownOnPage, until } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -90,7 +90,7 @@ describe('BrnCombobox single selection', () => {
 
 	async function closed(): Promise<void> {
 		await until(fixture, () => {
-			expect(listbox()).toBeNull();
+			expect(shownOnPage(listbox())).toBe(false);
 		});
 	}
 

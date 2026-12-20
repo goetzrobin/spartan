@@ -34,6 +34,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
+		'(focus)': 'onFocus()',
 		'(click)': 'onClick($event)',
 	},
 })
@@ -77,6 +78,11 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		event.preventDefault();
+		this._store.send({ type: 'trigger-approached', by: 'mousedown' });
+	}
+
+	protected onFocus(): void {
+		this._store.send({ type: 'trigger-approached', by: 'focus' });
 	}
 
 	protected onClick(event: MouseEvent): void {
