@@ -29,6 +29,7 @@ export class BrnComboboxInputGroup {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (!brnComboboxInputAreaTarget(event, this.element, this._chips()?.element ?? null)) return;
-		brnComboboxInputAreaPressed(this._store, this._popover, event);
+		const request = brnComboboxInputAreaPressed(this._store, event).request;
+		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
 	}
 }

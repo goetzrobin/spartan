@@ -1,5 +1,5 @@
-import type { BrnPopover } from '@spartan-ng/brain/popover-next';
 import type { BrnComboboxStore } from './brn-combobox-store';
+import type { BrnComboboxResult } from './model/brn-combobox-model';
 
 const BRN_COMBOBOX_INTERACTIVE =
 	'button,a[href],[role="button"],select,[tabindex]:not([tabindex="-1"]),' +
@@ -9,13 +9,13 @@ export function brnComboboxInputAreaTarget(event: MouseEvent, area: HTMLElement,
 	const target = event.target instanceof Element ? event.target : null;
 	if (target === null || !area.contains(target)) return false;
 	if (target === area) return true;
-	if (ignored !== null && ignored.contains(target)) return false;
+	if (ignored?.contains(target)) return false;
 	const interactive = target.closest(BRN_COMBOBOX_INTERACTIVE);
 	return interactive === null || interactive === area || !area.contains(interactive);
 }
 
-export function brnComboboxInputAreaPressed(store: BrnComboboxStore, popover: BrnPopover, event: MouseEvent): void {
+export function brnComboboxInputAreaPressed(store: BrnComboboxStore, event: MouseEvent): BrnComboboxResult {
 	const result = store.send({ type: 'input-area-pressed', cause: event });
 	if (result.preventDefault) event.preventDefault();
-	if (result.request.kind === 'open') popover.send({ type: 'owner-open', reason: result.request.reason }, event);
+	return result;
 }
