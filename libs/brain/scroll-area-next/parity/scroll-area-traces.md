@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/scroll-area`, commit 37df60d (v1.10.0). Ids `sa-<n>`. Each `describeConformance` call is one line, under Not applicable.
+- Base UI `packages/react/src/scroll-area`, commit c89b313. Ids `sa-<n>`. Each `describeConformance` call is one line, under Not applicable.
 - ng-primitives has no scroll area, so no ng-primitives tests are listed.
 - Our own traces of the 1.x helm scroll area. Ids `ng-sa-<n>`.
 - 1.x tests of the scroll area: there are none. `libs/helm/scroll-area` has no spec, and there is no e2e test, so this file has no 1.x part.
@@ -269,8 +269,6 @@ No test covers any trace yet.
    No separate viewport part.
 4. `sa-112` **throws a descriptive error when rendered outside `ScrollArea.Root`** (browser; missing feature)
    No viewport part.
-5. `sa-113` **registers its CSS properties before layout effects in the same commit run** (browser; gap)
-   New upstream since c89b313.
 
 ### without the Web Animations API
 
@@ -322,11 +320,6 @@ No test covers any trace yet.
    No overscroll feedback.
 7. `sa-111` **shrinks and pins the horizontal thumb to the inline end while overscrolling (RTL)** (browser; missing feature)
    No overscroll feedback.
-
-### viewport hidden at mount
-
-1. `sa-114` **reads no viewport layout inside a content-visibility: hidden parent and measures once it is revealed** (browser; gap)
-   New upstream since c89b313.
 
 # Our own traces
 
