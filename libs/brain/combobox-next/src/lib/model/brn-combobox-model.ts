@@ -182,6 +182,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'input-pressed'; readonly cause: Cause }
 	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
+	| { readonly type: 'trigger-approached'; readonly by: 'focus' | 'mousedown' }
 	| {
 			readonly type: 'item-hovered';
 			readonly key: Key;

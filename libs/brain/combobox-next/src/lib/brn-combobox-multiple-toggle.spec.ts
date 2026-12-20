@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
 import { type MultiplePopupHost, brnMultiplePopup, brnOpenedFromTrigger } from './brn-combobox-multiple-testing.test';
-import { find, get, input, settle, until } from './brn-combobox-testing.test';
+import { find, get, input, settle, shownOnPage, until } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -179,7 +179,7 @@ describe('BrnCombobox multiple toggling and clearing, ported from ComboboxRoot.t
 		await filtered(created, 'cherry', 'banana');
 		await userEvent.keyboard('{Escape}');
 		await until(created, () => {
-			expect(find('list')).toBeNull();
+			expect(shownOnPage(find('list'))).toBe(false);
 		});
 		const highlights = created.componentInstance.highlights;
 		highlights.length = 0;

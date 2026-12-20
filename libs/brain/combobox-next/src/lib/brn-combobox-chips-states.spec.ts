@@ -84,7 +84,7 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		expect(get('remove-apple')).not.toBeNull();
 	});
 
-	it('removes a chip with Space but ignores unrelated keys [cbx-13]', async () => {
+	it('removes a chip with Space, while ArrowDown removes nothing and the chip handles it [cbx-13]', async () => {
 		await mount(['apple', 'banana']);
 		const remove = get('remove-apple');
 		remove.focus();
@@ -92,7 +92,7 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		remove.dispatchEvent(arrow);
 		await settle(fixture);
 		expect(fixture.componentInstance.values).toEqual([]);
-		expect(arrow.defaultPrevented).toBe(false);
+		expect(arrow.defaultPrevented).toBe(true);
 		const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
 		remove.dispatchEvent(space);
 		expect(space.defaultPrevented).toBe(true);
@@ -133,9 +133,19 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		expect(get('chip-apple').getAttribute('aria-disabled')).toBe('true');
 	});
 
-	it('should render aria-readonly attribute when readOnly [cbx-24]', async () => {
+	it('does not set aria-readonly on the chip when readOnly [cbx-847]', async () => {
 		await mount(['apple'], { readOnly: true });
-		expect(get('chip-apple').getAttribute('aria-readonly')).toBe('true');
+		expect(get('chip-apple').hasAttribute('aria-readonly')).toBe(false);
+		expect(get('input').getAttribute('aria-readonly')).toBe('true');
+	});
+
+	it('has data-readonly only while the combobox is readOnly [cbx-846]', async () => {
+		await mount(['apple'], { readOnly: true });
+		const chip = get('chip-apple');
+		expect(chip.getAttribute('data-readonly')).toBe('');
+		fixture.componentInstance.readOnly.set(false);
+		await settle(fixture);
+		expect(chip.hasAttribute('data-readonly')).toBe(false);
 	});
 
 	it('does not set role="toolbar" when there are no chips [cbx-40]', async () => {

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
-import { find, get, input, settle, until } from './brn-combobox-testing.test';
+import { find, get, input, settle, shownOnPage, until } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -58,7 +58,7 @@ describe('BrnCombobox with a single input inside the popup', () => {
 		fixture.destroy();
 	});
 
-	it('keeps the input inside the popup empty after a pick, while the popup is closed and unmounted', async () => {
+	it('keeps the input inside the popup empty after a pick, while the popup is closed and not visible', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => {
 			expect(find('input')).not.toBeNull();
@@ -66,7 +66,7 @@ describe('BrnCombobox with a single input inside the popup', () => {
 		get('Banana').click();
 		await until(fixture, () => {
 			expect(fixture.componentInstance.values).toEqual(['Banana']);
-			expect(find('popup')).toBeNull();
+			expect(shownOnPage(find('popup'))).toBe(false);
 		});
 		await settle(fixture);
 		expect(fixture.componentInstance.inputValues).not.toContain('Banana');

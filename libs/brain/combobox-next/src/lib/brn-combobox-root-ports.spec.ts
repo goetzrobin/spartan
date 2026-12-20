@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
-import { find, get, input, settle, until } from './brn-combobox-testing.test';
+import { find, get, input, settle, shownOnPage, until } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -66,7 +66,7 @@ describe('BrnCombobox, ported from ComboboxRoot.test.tsx', () => {
 		await userEvent.type(input(), 'ban');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 		await until(created, () => {
-			expect(find('popup')).toBeNull();
+			expect(shownOnPage(find('popup'))).toBe(false);
 		});
 		expect(document.activeElement).toBe(get('trigger'));
 		expect(created.componentInstance.values).toEqual(['Banana']);
@@ -91,7 +91,7 @@ describe('BrnCombobox, ported from ComboboxRoot.test.tsx', () => {
 		await userEvent.type(input(), 'ban');
 		await userEvent.keyboard('{Escape}');
 		await until(created, () => {
-			expect(find('popup')).toBeNull();
+			expect(shownOnPage(find('popup'))).toBe(false);
 		});
 		expect(document.activeElement).toBe(get('trigger'));
 		expect(created.componentInstance.values).toEqual([]);

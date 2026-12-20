@@ -47,6 +47,7 @@ export {
 	type BrnPopoverPositionKey,
 	type InjectBrnPopoverConfig,
 } from './lib/inject-brn-popover';
+export { BRN_FINAL_FOCUS_TRIGGER } from './lib/model/brn-popover-context';
 export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
 	BrnDismissReason,

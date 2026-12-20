@@ -130,7 +130,7 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts', ()
 		expect(shown('Apple')).toBe(true);
 		await userEvent.keyboard('{Escape}');
 		await until(fixture, () => {
-			expect(find('Apple')).toBeNull();
+			expect(shown('Apple')).toBe(false);
 		});
 	});
 
@@ -143,7 +143,7 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts', ()
 			expect(input().value).toBe('Banana');
 		});
 		await until(fixture, () => {
-			expect(find('Apple')).toBeNull();
+			expect(shown('Apple')).toBe(false);
 		});
 	});
 

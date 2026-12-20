@@ -60,6 +60,10 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'trigger-approached': 'open "Banana" value=Banana [] forced pointer awaiting-items=none | - | keep mounted true',
+		'trigger-approached/mousedown':
+			'open "Banana" value=Banana [] forced pointer awaiting-items=none | - | keep mounted true',
+		'trigger-approached/disabled': 'same | - | -',
 		'item-hovered': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'item-hovered/still': 'same | - | -',
 		'item-hovered/off': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',

@@ -42,6 +42,7 @@ function brnRequiredComboboxGroup(): BrnComboboxGroup {
 })
 export class BrnComboboxGroup {
 	protected readonly _store = inject(BrnComboboxStore);
+	public readonly items = input<readonly unknown[] | undefined>(undefined);
 	public readonly key = inject(BrnPopoverIds).next('combobox-group');
 	private readonly _labels = contentChildren(BrnComboboxGroupLabel, { descendants: true });
 	public readonly labelId = computed(

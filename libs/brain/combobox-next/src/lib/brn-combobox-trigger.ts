@@ -34,6 +34,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
+		'(focus)': 'onFocus()',
 		'(click)': 'onClick($event)',
 	},
 })
@@ -43,9 +44,9 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
-	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: this._element,
+		element: this.element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -77,6 +78,11 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		event.preventDefault();
+		this._store.send({ type: 'trigger-approached', by: 'mousedown' });
+	}
+
+	protected onFocus(): void {
+		this._store.send({ type: 'trigger-approached', by: 'focus' });
 	}
 
 	protected onClick(event: MouseEvent): void {
