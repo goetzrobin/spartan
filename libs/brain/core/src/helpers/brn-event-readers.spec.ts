@@ -45,9 +45,10 @@ describe('brnClickFromKey and brnPressCause', () => {
 		brnClickFromKey(item, key);
 		item.remove();
 
+		const [click] = seen;
 		expect(seen).toHaveLength(1);
-		expect(seen[0]).toBeInstanceOf(MouseEvent);
-		expect(brnPressCause(seen[0])).toBe(key);
+		expect(click).toBeInstanceOf(MouseEvent);
+		expect(click === undefined ? null : brnPressCause(click)).toBe(key);
 	});
 
 	it('takes any other event as its own press cause', () => {
