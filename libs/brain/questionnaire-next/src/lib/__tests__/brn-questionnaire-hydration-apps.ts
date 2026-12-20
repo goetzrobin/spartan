@@ -151,3 +151,20 @@ export class BrnQuestionnaireWarningApp {
 		this.includeChoice() ? { choices: [{ value: 'fixed' }], name: 'answer' } : { name: 'answer' },
 	]);
 }
+
+@Component({
+	selector: 'brn-questionnaire-omitted-app',
+	imports: [BrnQuestionnaireImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnQuestionnaire [items]="items" shortcuts="letters">
+			<fieldset brnQuestionnaireItem name="answer">
+				${choice('fixed')}
+				<input brnQuestionnaireInput aria-label="Another answer" />
+			</fieldset>
+		</form>
+	`,
+})
+export class BrnQuestionnaireOmittedApp {
+	public readonly items: readonly BrnQuestionnaireItemDefinition[] = [{ name: 'answer' }];
+}

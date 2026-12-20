@@ -10,7 +10,15 @@ import { provideHlmQuestionnaireConfigLayer } from './hlm-questionnaire.token';
 	hostDirectives: [
 		{
 			directive: BrnQuestionnaire,
-			inputs: ['items', 'defaultItem', 'item', 'shortcuts', 'noValidate', 'initialNavigation'],
+			inputs: [
+				'items',
+				'defaultItem',
+				'item',
+				'shortcuts',
+				'noValidate',
+				'initialNavigation',
+				'shortcutsWithoutChoices',
+			],
 			outputs: ['itemChange'],
 		},
 	],

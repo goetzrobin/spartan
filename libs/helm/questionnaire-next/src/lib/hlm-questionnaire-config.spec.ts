@@ -56,4 +56,32 @@ describe('HlmQuestionnaire config', () => {
 			]),
 		).toEqual(['first']);
 	});
+
+	describe('shortcutsWithoutChoices', () => {
+		const shortcutOf = async (root: string, providers: Provider[]) => {
+			const view = await render(
+				`<form hlmQuestionnaire [items]="items" shortcuts="letters" ${root}>
+					<fieldset hlmQuestionnaireItem name="answer">
+						<label hlmQuestionnaireChoice data-testid="red" value="red">Red</label>
+					</fieldset>
+				</form>`,
+				{ imports: [...HlmQuestionnaireImports], providers, componentProperties: { items: [{ name: 'answer' }] } },
+			);
+			view.detectChanges();
+			await view.fixture.whenStable();
+			return view.getByTestId('red').getAttribute('data-shortcut');
+		};
+
+		it('gives no shortcut by default [qst-92]', async () => {
+			expect(await shortcutOf('', [])).toBeNull();
+		});
+
+		it('forwards the shortcutsWithoutChoices input [ng-qst-3]', async () => {
+			expect(await shortcutOf('shortcutsWithoutChoices', [])).toBe('A');
+		});
+
+		it('takes shortcutsWithoutChoices from the helm config [ng-qst-3]', async () => {
+			expect(await shortcutOf('', [provideHlmQuestionnaireConfig({ shortcutsWithoutChoices: true })])).toBe('A');
+		});
+	});
 });

@@ -81,6 +81,10 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 		transform: brnOptionalBoolean,
 	});
 
+	public readonly shortcutsWithoutChoices = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
+
 	public readonly itemChange = output<string>();
 
 	public readonly context = computed<BrnQuestionnaireContext>(() => ({
@@ -89,6 +93,7 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 		shortcuts: this.shortcuts() ?? null,
 		nativeValidation: !this.noValidate(),
 		initialNavigation: this.initialNavigation() ?? this._config.initialNavigation,
+		shortcutsWithoutChoices: this.shortcutsWithoutChoices() ?? this._config.shortcutsWithoutChoices,
 	}));
 
 	private readonly _position = computed(() => brnQuestionnairePosition(this._program.data(), this.context()));

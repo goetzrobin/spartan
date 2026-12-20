@@ -271,7 +271,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     brn-questionnaire.spec.ts:526 (describe "BrnQuestionnaire").
 20. `old-qst-20` **resets answers and returns to the default item** (browser)
     brn-questionnaire.spec.ts:582 (describe "BrnQuestionnaire").
-21. `old-qst-21` **assigns letter shortcuts from DOM order when items omit choices** (browser)
+21. `old-qst-21` **assigns letter shortcuts from DOM order when items omit choices** (browser; the port sets `shortcutsWithoutChoices`, owner decision 181)
     brn-questionnaire.spec.ts:596 (describe "BrnQuestionnaire").
 22. `old-qst-22` **writes a single-select value onto the matching choice** (browser)
     brn-questionnaire.spec.ts:681 (describe "BrnQuestionnaireItem ControlValueAccessor").
@@ -306,3 +306,8 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
    render is the default, this input restores 1.x.
 2. `ng-qst-2` **takes `initialNavigation` from the input, then the helm config, then the brain config** (browser)
    `undefined` or `null` on the input falls back; `false` turns it off.
+3. `ng-qst-3` **numbers the choices of an item whose definition lists none, with `shortcutsWithoutChoices`** (browser)
+   The 1.x behaviour (`old-qst-21`; `libs/brain/questionnaire/src/lib/brn-questionnaire-item.ts`: an empty
+   definition map fell through to DOM order). Owner decision 181: shadcn gives those choices no shortcut
+   (`qst-92`); this input and `provideBrnQuestionnaireConfig` / `provideHlmQuestionnaireConfig` restore 1.x,
+   keyed by the existing `shortcuts` mode (`letters` or `numbers`).

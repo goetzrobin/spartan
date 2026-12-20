@@ -37,6 +37,7 @@ export interface BrnQuestionnaireContext {
 	readonly shortcuts: BrnQuestionnaireShortcutMode | null;
 	readonly nativeValidation: boolean;
 	readonly initialNavigation: boolean;
+	readonly shortcutsWithoutChoices: boolean;
 }
 
 export interface BrnQuestionnaireItemFacts {

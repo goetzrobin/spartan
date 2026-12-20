@@ -19,6 +19,7 @@ export const context: BrnQuestionnaireContext = {
 	shortcuts: 'letters',
 	nativeValidation: true,
 	initialNavigation: false,
+	shortcutsWithoutChoices: false,
 };
 
 function item(name: string, required: boolean, overrides: Partial<ItemEntry> = {}): ItemEntry {

@@ -5,6 +5,7 @@ import {
 	BrnQuestionnaireDuplicatesApp,
 	BrnQuestionnaireDynamicApp,
 	BrnQuestionnaireMetadataApp,
+	BrnQuestionnaireOmittedApp,
 	BrnQuestionnaireOrderApp,
 	BrnQuestionnaireWarningApp,
 } from './__tests__/brn-questionnaire-hydration-apps';
@@ -138,6 +139,19 @@ describe('BrnQuestionnaire hydrating server-rendered markup', () => {
 		expect(warnings).toContainEqual(
 			expect.stringContaining('Choice value "fixed" is defined more than once in item "answer"'),
 		);
+	});
+
+	it('does not assign post-hydration shortcuts to omitted definitions [qst-92]', async () => {
+		await serve('omitted');
+
+		expect(byTestId('shortcut-fixed').hidden).toBe(true);
+
+		await hydrate(BrnQuestionnaireOmittedApp);
+
+		expect(byTestId('shortcut-fixed').hidden).toBe(true);
+		expect(byTestId('input-fixed').hasAttribute('aria-keyshortcuts')).toBe(false);
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]).toContain('Rendered choice "fixed" in item "answer" is missing from Root.items');
 	});
 
 	it('updates authoritative order and falls back when the active item is disabled [qst-93]', async () => {
