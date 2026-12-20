@@ -166,7 +166,11 @@ describe('area-press', () => {
 describe('trigger removal, by the triggerRemoved option', () => {
 	it('keeps the popover open when the owning trigger goes, and gives focus back on close [ng-11]', () => {
 		const keep: BrnPopoverContext = { ...plain, ownerRemoved: 'keep' };
-		const { state, steps } = run(keep, [press, { type: 'trigger-removed', trigger: T1 }, { type: 'close-press' }]);
+		const { state, steps } = run(keep, [
+			press,
+			{ type: 'trigger-removed', trigger: T1 },
+			{ type: 'close-press', reason: 'close-press' },
+		]);
 		expect(steps[1]).toMatchObject({
 			state: { kind: 'open' },
 			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
