@@ -6,9 +6,11 @@ import {
 	itemTemplate,
 	keydown,
 	renderQuestionnaire,
+	settle,
 } from './brn-questionnaire-testing.test';
 
 const item = (name: string) => byTestId<HTMLFieldSetElement>(name);
+const progress = () => byTestId('progress');
 const button = (name: string) => byTestId<HTMLButtonElement>(name);
 
 describe('BrnQuestionnaire (shadcn first render)', () => {
@@ -43,6 +45,28 @@ describe('BrnQuestionnaire (shadcn first render)', () => {
 		await keydown(item('optional'), 'ArrowRight');
 
 		expect(item('next').hasAttribute('data-active')).toBe(true);
+	});
+
+	it('activates the first enabled item without reporting initialization as navigation [qst-21]', async () => {
+		const changes: string[] = [];
+		await renderQuestionnaire(
+			`
+			<form brnQuestionnaire data-testid="root" (itemChange)="itemChanged($event)">
+				<div brnQuestionnaireProgress #progress="brnQuestionnaireProgress" data-testid="progress">{{ progress.label() }}</div>
+				${itemTemplate('disabled', 'disabled')}
+				${itemTemplate('first', 'required')}
+				${itemTemplate('second', 'required')}
+			</form>
+		`,
+			{ itemChanged: (name: string) => changes.push(name) },
+		);
+
+		expect(item('first').hasAttribute('data-active')).toBe(true);
+		expect(item('disabled').hidden).toBe(true);
+		expect(progress().textContent?.trim()).toBe('Question 1 of 2');
+		expect(progress().getAttribute('aria-label')).toBe('Questionnaire progress');
+		expect(changes).toEqual([]);
+		expect(document.activeElement).toBe(document.body);
 	});
 
 	it('records an intentional skip separately from an unanswered item [qst-32]', async () => {
@@ -91,5 +115,48 @@ describe('BrnQuestionnaire (shadcn first render)', () => {
 
 		expect(item('timing').dataset['status']).toBe('answered');
 		expect(statuses.at(-1)).toBe('answered');
+	});
+
+	it('reconciles inserted and removed items in DOM order [qst-42]', async () => {
+		const changes: string[] = [];
+		const view = await renderQuestionnaire(
+			`
+			<form brnQuestionnaire data-testid="root" defaultItem="first" (itemChange)="itemChanged($event)">
+				<div brnQuestionnaireProgress #progress="brnQuestionnaireProgress" data-testid="progress">{{ progress.label() }}</div>
+				${itemTemplate('first', 'required')}
+				@if (includeMiddle) {
+					${itemTemplate('middle', 'required')}
+				}
+				${itemTemplate('last', 'required')}
+				<button brnQuestionnaireNext data-testid="next">Next</button>
+			</form>
+		`,
+			{ includeMiddle: false, itemChanged: (name: string) => changes.push(name) },
+		);
+		const rerender = async (includeMiddle: boolean) => {
+			Object.assign(view.fixture.componentInstance, { includeMiddle });
+			view.fixture.changeDetectorRef.markForCheck();
+			view.detectChanges();
+			await view.fixture.whenStable();
+			await settle();
+			view.detectChanges();
+		};
+
+		expect(progress().textContent?.trim()).toBe('Question 1 of 2');
+
+		await rerender(true);
+
+		expect(progress().textContent?.trim()).toBe('Question 1 of 3');
+
+		await choose('first-choice');
+		await click(button('next'));
+
+		expect(item('middle').hasAttribute('data-active')).toBe(true);
+
+		await rerender(false);
+
+		expect(item('first').hasAttribute('data-active')).toBe(true);
+		expect(progress().textContent?.trim()).toBe('Question 1 of 2');
+		expect(changes).toEqual(['middle', 'first']);
 	});
 });

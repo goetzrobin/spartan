@@ -21,6 +21,7 @@ export * from './lib/brn-questionnaire-choice-input';
 export * from './lib/brn-questionnaire-choice-label';
 export * from './lib/brn-questionnaire-choice-shortcut';
 export * from './lib/brn-questionnaire-choices';
+export * from './lib/brn-questionnaire-config';
 export * from './lib/brn-questionnaire-description';
 export * from './lib/brn-questionnaire-error';
 export * from './lib/brn-questionnaire-input';

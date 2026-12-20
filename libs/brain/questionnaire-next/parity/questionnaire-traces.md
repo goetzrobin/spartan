@@ -8,6 +8,7 @@ unchanged. It is scored against:
   `packages/react/src/questionnaire`, commit b37b8de86abf8da35698ac8a0249118959330ed6 (b37b8de). Every port is
   taken from this commit.
 - 1.x tests of the questionnaire, commit 02282a79. Ids `old-qst-<n>`, in the last part.
+- Our own traces of the options that restore 1.x behaviour. Ids `ng-qst-<n>`, under Own.
 
 Base UI (v1.10.0, commit 37df60d) and ng-primitives (commit 9c4c57d) have no questionnaire, so no Base UI or
 ng-primitives tests are listed. The 1.x README says the questionnaire is ported from the shadcn Questionnaire, whose
@@ -66,7 +67,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:416 (describe "Questionnaire").
 20. `qst-20` **does not treat ArrowRight as an implicit skip** (browser; 1.x emits statusChange once on registration, upstream does not: shadcn's behaviour, owner decision 177, migration row `questionnaire-1x.json` `status-on-registration`)
     packages/react/src/questionnaire/questionnaire.test.tsx:510 (describe "Questionnaire").
-21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; gap; 1.x reports itemChange and focuses the first item on initial render, upstream does neither: kept 1.x, owner question)
+21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; shadcn's behaviour by default, owner decision 176; 1.x reported itemChange and focused the first item, which `initialNavigation` restores, `ng-qst-1`)
     packages/react/src/questionnaire/questionnaire.test.tsx:543 (describe "Questionnaire").
 22. `qst-22` **reports item names without navigation details** (browser; gap; upstream drops the fieldset name attribute, 1.x keeps it (old-qst-27 asserts it): 1.x wins)
     packages/react/src/questionnaire/questionnaire.test.tsx:565 (describe "Questionnaire").
@@ -293,3 +294,12 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     brn-questionnaire.spec.ts:837 (describe "brn-questionnaire.utils").
 33. `old-qst-33` **treats text controls as text-entry targets** (browser)
     brn-questionnaire.spec.ts:844 (describe "brn-questionnaire.utils").
+
+## Own
+
+1. `ng-qst-1` **reports and focuses the initial item on the first render with `initialNavigation`** (browser, model)
+   The 1.x behaviour (`libs/brain/questionnaire/src/lib/brn-questionnaire.ts`: `item` is a model, so setting the
+   initial item emitted itemChange, and the settle effect focused it). Owner decision 176: shadcn's quiet first
+   render is the default, this input restores 1.x.
+2. `ng-qst-2` **takes `initialNavigation` from the input, then the helm config, then the brain config** (browser)
+   `undefined` or `null` on the input falls back; `false` turns it off.

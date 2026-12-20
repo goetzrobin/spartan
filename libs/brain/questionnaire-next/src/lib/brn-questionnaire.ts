@@ -11,7 +11,8 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { injectBrnQuestionnaireConfig } from './brn-questionnaire-config';
 import { brnQuestionnaireRadio, brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
 import { BrnQuestionnaireProgram } from './brn-questionnaire-program';
 import {
@@ -60,6 +61,7 @@ type Target = BrnQuestionnaireKeyTarget<BrnQuestionnaireItemRef, BrnQuestionnair
 })
 export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnInit {
 	private readonly _program = inject(BrnQuestionnaireProgram);
+	private readonly _config = injectBrnQuestionnaireConfig();
 
 	public readonly items = input<
 		readonly BrnQuestionnaireItemDefinition[] | undefined,
@@ -75,6 +77,10 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 		transform: (value: unknown) => value === undefined || value === null || booleanAttribute(value),
 	});
 
+	public readonly initialNavigation = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
+
 	public readonly itemChange = output<string>();
 
 	public readonly context = computed<BrnQuestionnaireContext>(() => ({
@@ -82,6 +88,7 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 		defaultItem: this.defaultItem() ?? null,
 		shortcuts: this.shortcuts() ?? null,
 		nativeValidation: !this.noValidate(),
+		initialNavigation: this.initialNavigation() ?? this._config.initialNavigation,
 	}));
 
 	private readonly _position = computed(() => brnQuestionnairePosition(this._program.data(), this.context()));

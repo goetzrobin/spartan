@@ -59,7 +59,10 @@ function inputsChanged<I, A, C, T>(
 	}
 	if (seen.data.active !== null) return seen;
 	const initial = brnQuestionnaireInitialItem(context.definitions, context.defaultItem);
-	return initial === null ? seen : brnSetItem(seen, initial, 'item');
+	if (initial === null) return seen;
+	return context.initialNavigation
+		? brnSetItem(seen, initial, 'item')
+		: brnDraftData(seen, { ...seen.data, active: initial });
 }
 
 function patchEntry<I, A, C, T>(

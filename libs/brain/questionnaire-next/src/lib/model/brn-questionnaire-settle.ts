@@ -28,7 +28,10 @@ function settleActive<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestion
 	const first = names[0];
 	if (first === undefined) return draft;
 	const index = brnQuestionnaireIndex(draft.data, context);
-	if (index < 0) return brnSetItem(draft, first, 'item');
+	if (index < 0) {
+		const quiet = draft.data.active === null && !context.initialNavigation;
+		return quiet ? brnDraftData(draft, { ...draft.data, active: first }) : brnSetItem(draft, first, 'item');
+	}
 	const rendered = draft.data.items.some((entry) => !entry.facts.disabled && entry.facts.name === draft.data.active);
 	if (rendered) return draft;
 	const name = recovery(draft, context, index);

@@ -40,8 +40,7 @@ const table: Record<Row, Record<Column, string>> = {
 		destroyed: 'destroyed | accepted | []',
 	},
 	'mounting/seen': {
-		rendered:
-			'ready/seen | active a | focus none | a[] b[] | accepted | [{"type":"report-item","name":"a"},{"type":"focus-item","item":"item-a"}]',
+		rendered: 'ready/seen | active a | focus none | a[] b[] | accepted | []',
 		'render-awaited': 'same | ignored | []',
 		'inputs-changed':
 			'mounting/seen | active b | focus none | a[] b[] | awaiting render check restore [] | accepted | [{"type":"focus-item","item":"item-b"}]',
