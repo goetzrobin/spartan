@@ -1,0 +1,31 @@
+import { Directive } from '@angular/core';
+import { BrnCombobox } from '@spartan-ng/brain/combobox-next';
+
+@Directive({
+	selector: '[hlmCombobox],hlm-combobox',
+	exportAs: 'hlmCombobox',
+	hostDirectives: [
+		{
+			directive: BrnCombobox,
+			inputs: [
+				'autoComplete',
+				'multiple',
+				'inputValue',
+				'defaultInputValue',
+				'autoHighlight',
+				'highlightItemOnHover',
+				'keepHighlight',
+				'loopFocus',
+				'openOnInputClick',
+				'limit',
+				'filter',
+				'isItemEqualToValue',
+				'itemToStringLabel',
+				'itemToStringValue',
+			],
+			outputs: ['inputValueChange', 'inputValueChangeDetails', 'itemHighlighted'],
+		},
+	],
+	host: { 'data-slot': 'combobox' },
+})
+export class HlmCombobox {}

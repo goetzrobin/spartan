@@ -263,6 +263,12 @@
 			],
 			"skipped": []
 		},
+		"combobox-next": {
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"title": "combobox-next",
+			"pages": ["combobox-next--default", "combobox-next--multiple"],
+			"skipped": []
+		},
 		"command": {
 			"source": "apps/ui-stories/stories/command.stories.ts",
 			"title": "command",
@@ -1069,5 +1075,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 104, "pages": 494, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 105, "pages": 496, "skippedStories": 0, "skippedFiles": 0 }
 }
