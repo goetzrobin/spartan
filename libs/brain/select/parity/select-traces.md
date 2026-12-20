@@ -635,15 +635,16 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
 
 ### prop: actionsRef
 
-1. `sel-229` **unmounts the select when the `unmount` method is called** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-229` **unmounts the select when the `unmount` method is called** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "unmounts the select when the `unmount` method is called". Ours has no `actionsRef`: the method is `api.unmount()` of the exported `brnSelect`, and `preventUnmountOnClose()` comes with `openChangeDetails`.
 2. `sel-230` **clears scroll arrow visibility when manually unmounted (strict: %s)** (react-only: Strict Mode)
-3. `sel-231` **does not leave a tabbable option while closed and kept mounted after tabbing out** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+3. `sel-231` **does not leave a tabbable option while closed and kept mounted after tabbing out** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "does not leave a tabbable option while closed and kept mounted after tabbing out".
 
 ### scroll arrows
 
-1. `sel-232` **normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility** (browser; gap)
+1. `sel-232` **normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "normalizes overlapping fractional scroll ranges when toggling scroll arrow visibility". The list's scroll metrics are stubbed before the controlled open, where upstream stubs them in a ref callback.
 2. `sel-233` **keeps a scroll arrow mounted while its exit animation runs** (browser; missing feature)
    The scroll arrows have no exit animation; `hlm-select-content` removes them with `@if`.
 
@@ -673,10 +674,10 @@ Added upstream in v1.10.0. Browser only upstream (#6491, fe3d38b).
    No `readOnly` input.
 2. `sel-243` **opens the popup when clicked** (browser)
    No `readOnly` input.
-3. `sel-244` **marks the listbox as readonly when rendered with Select.List** (browser; missing feature)
-   No `readOnly` input.
-4. `sel-245` **opens the popup with $name** (browser; missing feature)
-   No `readOnly` input.
+3. `sel-244` **marks the listbox as readonly when rendered with Select.List** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "marks the listbox as readonly when rendered with Select.List".
+4. `sel-245` **opens the popup with $name** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-root-more.spec.ts`: "opens the popup with $name", for ArrowDown, Enter and Space.
 5. `sel-246` **does not commit a value when an item is clicked in a popup the user opened** (browser)
    No `readOnly` input.
 6. `sel-247` **does not commit a value with Enter on a highlighted item** (browser)
