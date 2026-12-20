@@ -175,4 +175,40 @@ describe('BrnAutocomplete keyboard interactions', () => {
 		expect(host.values).toEqual(['alpha']);
 		expect(host.details.map((detail) => detail.reason)).toEqual(['item-press']);
 	});
+
+	it('takes a pointer press on an item after its keyboard pick click was stopped and the popup stayed open', async () => {
+		const host = await create((component) => {
+			component.items.set(['alpha', 'alpine']);
+			component.open.set(true);
+			component.value.set('');
+			component.controlled.set(true);
+		});
+		await until(fixture, () => {
+			expect(listbox()).not.toBeNull();
+		});
+		input().focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('alpha').hasAttribute('data-highlighted')).toBe(true);
+		});
+		const stop = (event: Event): void => {
+			event.stopPropagation();
+		};
+		get('popup').addEventListener('click', stop, { capture: true });
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		get('popup').removeEventListener('click', stop, { capture: true });
+		expect(input().value).toBe('alpha');
+		expect(listbox()).not.toBeNull();
+
+		host.value.set('al');
+		await settle(fixture);
+		expect(input().value).toBe('al');
+		await userEvent.hover(option('alpine'));
+		await userEvent.click(option('alpha'));
+		await settle(fixture);
+
+		expect(host.values.at(-1)).toBe('alpha');
+		expect(input().value).toBe('alpha');
+	});
 });

@@ -95,6 +95,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
 	switch (event.type) {
 		case 'item-link-pressed':
+		case 'item-hovered':
 		case 'input-edited':
 		case 'composition-ended':
 		case 'key-pressed':
@@ -113,7 +114,6 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'value-changed':
 		case 'value-refused':
 		case 'input-registered':
-		case 'item-hovered':
 		case 'items-left':
 		case 'item-pressed':
 		case 'popup-opened':
