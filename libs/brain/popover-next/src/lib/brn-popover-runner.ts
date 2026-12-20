@@ -35,7 +35,7 @@ export class BrnPopoverRunner {
 	private readonly _registration: BrnOverlayRegistration = {
 		elements: () => {
 			const placed = this._host.placed();
-			return placed === null ? this._host.triggerElements() : [placed, ...this._host.triggerElements()];
+			return placed === null ? this._host.insideElements() : [placed, ...this._host.insideElements()];
 		},
 		backdrop: () => this._page.backdrop,
 		popup: () => this._host.content(),

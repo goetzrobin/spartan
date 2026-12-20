@@ -158,7 +158,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		size: this.parts.size,
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
-		triggerElements: () => brnWithAnchorElement(this.parts.triggerElements(), this.anchor()),
+		insideElements: () => this.parts.insides.with(brnWithAnchorElement(this.parts.triggerElements(), this.anchor())),
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
