@@ -229,8 +229,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
    Like Base UI, `data-swiping` is set when the swipe starts (the touchstart or press), before any move; a touch on a cross-axis target starts at the move that claims the drawer axis.
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser)
 7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser)
-8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
-   Open, for the owner. Since `data-swiping` is set when a swipe starts, a drawer removed mid-swipe leaves the attribute on its detached backdrop: Angular does not run host bindings on a destroyed view, so no model value can clear it. Closing it needs an imperative removal in the backdrop's `DestroyRef`, which the explicit-state review rejected as DOM written outside the bindings.
+8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser)
+   Angular does not run host bindings on a destroyed view, so no model value can clear the attribute. The backdrop removes `data-swiping` in its `DestroyRef`, as Base UI's unmount cleanup does; the owner allowed this one cleanup over the earlier explicit-state review. The port removes the drawer with an `@if`.
 9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
