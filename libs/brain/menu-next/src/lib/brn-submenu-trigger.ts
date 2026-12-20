@@ -150,12 +150,15 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._parent.send({
-			type: 'pointer-entered',
-			point: { x: event.clientX, y: event.clientY },
-			item: this._item.ref,
-			hover: brnMenuHoverTiming(this.delay()),
-		});
+		this._parent.send(
+			{
+				type: 'pointer-entered',
+				point: { x: event.clientX, y: event.clientY },
+				item: this._item.ref,
+				hover: brnMenuHoverTiming(this.delay()),
+			},
+			event,
+		);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -172,14 +175,17 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			}
 			return;
 		}
-		this._parent.send({
-			type: 'trigger-pointer-left',
-			item: this._item.ref,
-			toSubmenu: this._inSubmenu(event.relatedTarget),
-			exit: { x: event.clientX, y: event.clientY },
-			from: this._element.getBoundingClientRect(),
-			to: this._submenu.content()?.getBoundingClientRect() ?? null,
-		});
+		this._parent.send(
+			{
+				type: 'trigger-pointer-left',
+				item: this._item.ref,
+				toSubmenu: this._inSubmenu(event.relatedTarget),
+				exit: { x: event.clientX, y: event.clientY },
+				from: this._element.getBoundingClientRect(),
+				to: this._submenu.content()?.getBoundingClientRect() ?? null,
+			},
+			event,
+		);
 	}
 
 	protected onClick(event: MouseEvent): void {

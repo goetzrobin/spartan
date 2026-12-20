@@ -177,7 +177,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		});
 		if (edge !== null) {
 			event.preventDefault();
-			if (menu.popover.isOpen()) menu.send({ type: 'key-moved', move: edge, entries: menu.entries() });
+			if (menu.popover.isOpen()) menu.send({ type: 'key-moved', move: edge, entries: menu.entries() }, event);
 			else this._press('keyboard', edge, 'list-navigation', event);
 			return;
 		}

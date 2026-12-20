@@ -40,6 +40,7 @@ export {
 	BRN_MENU_KEY_RELAY,
 	BrnMenuStore,
 	provideBrnMenuStore,
+	type BrnMenuHighlightDetails,
 	type BrnMenuItemRef,
 	type BrnMenuKeyRelay,
 	type BrnMenuOptions,
@@ -48,6 +49,7 @@ export {
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
 export { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
+export type { BrnMenuHighlightReason } from './lib/model/brn-menu-highlight';
 export { brnMenuNextIndex, type BrnMenuMove, type BrnMenuOrientation } from './lib/model/brn-menu-navigation';
 export { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnTypeahead } from './lib/model/brn-menu-typeahead';
 

@@ -318,23 +318,23 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: onItemHighlighted
 
-100. `menu-100` **passes the keydown event for keyboard highlights** (browser; missing feature)
-     No `itemHighlighted` output.
-101. `menu-101` **passes the keydown event for typeahead highlights** (browser; missing feature)
-     No `itemHighlighted` output.
-102. `menu-102` **passes native mouse and pointer events for pointer highlights** (browser; missing feature)
-     No `itemHighlighted` output.
-103. `menu-103` **passes the mouse event when a submenu trigger is hovered** (browser; missing feature)
-     No `itemHighlighted` output.
+100. `menu-100` **passes the keydown event for keyboard highlights** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "passes the keydown event for keyboard highlights". `brnMenu` emits `itemHighlighted` with the item, the reason, the DOM event and the label whenever the menu model's highlighted item changes; the store compares the highlight before and after each send and takes the reason from the event (`brnMenuHighlightReason`).
+101. `menu-101` **passes the keydown event for typeahead highlights** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "passes the keydown event for typeahead highlights".
+102. `menu-102` **passes native mouse and pointer events for pointer highlights** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "passes the pointer events for pointer highlights". Difference recorded: the menu model decides that a pointer move focuses the item, and the highlight changes when the item reports that focus (`item-focused` by pointer), so the event reported for a pointer highlight is the item's FocusEvent, where Base UI reports the mousemove; clearing the highlight on leave reports the pointerleave, as Base UI reports the pointerout.
+103. `menu-103` **passes the mouse event when a submenu trigger is hovered** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "passes the pointer event when a submenu trigger is hovered". The reason is pointer; the event is the submenu trigger's FocusEvent, the same difference as `menu-102`.
 
 ### prop: onItemHighlighted › reporting after the callback or the list changes
 
 104. `menu-104` **does not report a stale highlight reason for a later list change** (browser; missing feature)
-     No `itemHighlighted` output.
+     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
 105. `menu-105` **reports highlights correctly after onItemHighlighted is removed and added back** (browser; missing feature)
-     No `itemHighlighted` output.
+     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
 106. `menu-106` **reports clearing a highlight made before onItemHighlighted was added** (browser; missing feature)
-     No `itemHighlighted` output.
+     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
 
 ### submenu parent store subscription
 
