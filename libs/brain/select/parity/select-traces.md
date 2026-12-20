@@ -1151,31 +1151,30 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 1. `sel-426` **opens the popup with the `open` prop** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "opens the popup with the `open` prop".
-2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "reports every close request while `open={true}` keeps the popup open". Through `openChangeDetails`. Proof (temporary engine mutations, reverted): fails with every reason reported as `none`, and with the popover treated as uncontrolled.
 
 ### prop: defaultOpen
 
 1. `sel-428` **opens initially and remains uncontrolled** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "opens initially and remains uncontrolled".
-2. `sel-429` **is ignored when `open={false}` is passed** (browser; missing feature)
-   No separate `defaultOpen`: `state` is one input.
-3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; missing feature)
-   No separate `defaultOpen`: `state` is one input.
+2. `sel-429` **is ignored when `open={false}` is passed** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is ignored when `open={false}` is passed". Fails when only `open={true}` makes the popover controlled.
+3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is ignored when `open={true}` is passed, so Escape cannot close". Fails with the popover treated as uncontrolled.
 
 ### prop: onOpenChange
 
-1. `sel-431` **is called with the new open state and the change details** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-   Changed upstream in v1.10.0: the change details carry the trigger only when the suite's `reportsTrigger` option is set.
-2. `sel-432` **keeps the popup closed when the open change is canceled** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-3. `sel-433` **is not called when the `close` action is called while closed** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-4. `sel-434` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-5. `sel-435` **is called when the `close` action is called while open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-431` **is called with the new open state and the change details** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is called with the new open state and the change details". Fails with every reason reported as `none`.
+2. `sel-432` **keeps the popup closed when the open change is canceled** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "keeps the popup closed when the open change is canceled". Fails with `cancel()` made a no-op, and with every reason reported as `none`.
+3. `sel-433` **is not called when the `close` action is called while closed** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is not called when the `close` action is called while closed". The `close` action is `api.close()`. Fails when `api.close()` always reports a close.
+4. `sel-434` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is not called when the `close` action is called after the `open` prop opened and closed the popup". Fails when `api.close()` always reports a close.
+5. `sel-435` **is called when the `close` action is called while open** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is called when the `close` action is called while open". Fails with every reason reported as `none`.
 6. `sel-436` **cancels a pending hover open when the `close` action is called** (browser; not applicable)
    Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 7. `sel-437` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; not applicable)
@@ -1186,8 +1185,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
    Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 10. `sel-440` **opens once the hover delay ends without a `close` action** (browser; not applicable)
     Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
-11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    rewrite brn-select-open-change.spec.ts: "closes normally after a canceled close that asked to keep the popup mounted". Fails with `cancel()` made a no-op.
 12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
     `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 

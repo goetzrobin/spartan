@@ -8,7 +8,12 @@ import {
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
-import { brnSelectSerializedFilled, brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import {
+	brnSelectSerializedFilled,
+	brnSelectStringLabel,
+	brnSelectStringValue,
+	brnSelectValues,
+} from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,

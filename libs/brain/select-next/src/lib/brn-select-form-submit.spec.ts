@@ -94,7 +94,12 @@ class FieldNameHost {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnField>
-			<div brnSelect [value]="value()" [itemToStringLabel]="itemToStringLabel()" [itemToStringValue]="itemToStringValue()">
+			<div
+				brnSelect
+				[value]="value()"
+				[itemToStringLabel]="itemToStringLabel()"
+				[itemToStringValue]="itemToStringValue()"
+			>
 				<button brnSelectTrigger data-testid="trigger" aria-label="Value"></button>
 				<div brnSelectPopup *brnSelectPortal>
 					<div brnSelectItem [value]="empty()">Select</div>
