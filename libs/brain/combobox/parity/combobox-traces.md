@@ -155,16 +155,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxClear.test.tsx
 
-1. `cbx-52` **renders in single mode when a value is selected** (browser; gap)
-2. `cbx-53` **does not render without a value by default** (browser; gap)
+1. `cbx-52` **renders in single mode when a value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "renders in single mode when a value is selected [cbx-52]".
+2. `cbx-53` **does not render without a value by default** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render without a value by default [cbx-53]".
+   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
 3. `cbx-54` **renders and clears the typed value in no-selection mode** (browser; gap)
    Ours clears the search in popup mode.
 4. `cbx-55` **renders and clears chips in multiple mode** (browser; gap)
-5. `cbx-56` **click clears selected value and focuses input** (browser; gap)
+5. `cbx-56` **click clears selected value and focuses input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "click clears selected value and focuses input [cbx-56]".
+   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
 6. `cbx-57` **clears after pointer interaction marks keyboard navigation inactive** (browser; gap)
 7. `cbx-58` **does not dismiss the popup on click (outsidePress is blocked)** (browser; gap)
 8. `cbx-59` **does not dismiss a popup input when the clear button is rendered outside it** (browser; gap)
-9. `cbx-60` **is disabled when root disabled and does nothing on click** (browser; gap)
+9. `cbx-60` **is disabled when root disabled and does nothing on click** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "is disabled when root disabled and does nothing on click [cbx-60]".
 10. `cbx-61` **when root is readOnly it does nothing on click** (browser; missing feature)
     No `readOnly` input.
 11. `cbx-62` **clears selection without closing and restores popup input focus** (browser; gap)
@@ -185,10 +191,16 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxEmpty.test.tsx
 
-1. `cbx-67` **renders when there are no filtered items** (browser; gap)
-2. `cbx-68` **does not render when there are items** (browser; gap)
-3. `cbx-69` **renders when the search query matches no items** (browser; gap)
-4. `cbx-70` **does not render when the search query matches an item** (browser; gap)
+1. `cbx-67` **renders when there are no filtered items** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "renders when there are no filtered items [cbx-67]".
+2. `cbx-68` **does not render when there are items** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render when there are items [cbx-68]".
+   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
+3. `cbx-69` **renders when the search query matches no items** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "renders when the search query matches no items [cbx-69]".
+4. `cbx-70` **does not render when the search query matches an item** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render when the search query matches an item [cbx-70]".
+   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
 
 ### a11y
 

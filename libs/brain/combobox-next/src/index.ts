@@ -1,9 +1,51 @@
+import { BrnCombobox } from './lib/brn-combobox';
+import { BrnComboboxChip, BrnComboboxChipRemove, BrnComboboxChips } from './lib/brn-combobox-chips';
+import { BrnComboboxGroup, BrnComboboxGroupLabel } from './lib/brn-combobox-group';
+import { BrnComboboxInput } from './lib/brn-combobox-input';
+import { BrnComboboxItem, BrnComboboxItemIndicator } from './lib/brn-combobox-item';
+import { BrnComboboxClear, BrnComboboxEmpty } from './lib/brn-combobox-parts';
+import { BrnComboboxList, BrnComboboxPopup, BrnComboboxPortal } from './lib/brn-combobox-popup';
+import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
+
+export * from './lib/brn-combobox';
+export * from './lib/brn-combobox-chips';
+export * from './lib/brn-combobox-group';
+export * from './lib/brn-combobox-input';
+export * from './lib/brn-combobox-inputs';
+export * from './lib/brn-combobox-item';
+export * from './lib/brn-combobox-keys';
+export * from './lib/brn-combobox-matching';
+export * from './lib/brn-combobox-options';
+export * from './lib/brn-combobox-parts';
+export * from './lib/brn-combobox-popup';
+export * from './lib/brn-combobox-runner';
+export * from './lib/brn-combobox-trigger';
 export * from './lib/model/brn-combobox-derived';
 export * from './lib/model/brn-combobox-highlight';
 export * from './lib/model/brn-combobox-input';
+export * from './lib/model/brn-combobox-input-mode';
 export * from './lib/model/brn-combobox-list';
 export * from './lib/model/brn-combobox-model';
 export * from './lib/model/brn-combobox-popup';
 export * from './lib/model/brn-combobox-query';
+export * from './lib/model/brn-combobox-removal';
 export * from './lib/model/brn-combobox-selection';
 export * from './lib/model/brn-combobox-steps';
+
+export const BrnComboboxImports = [
+	BrnCombobox,
+	BrnComboboxInput,
+	BrnComboboxTrigger,
+	BrnComboboxPortal,
+	BrnComboboxPopup,
+	BrnComboboxList,
+	BrnComboboxItem,
+	BrnComboboxItemIndicator,
+	BrnComboboxEmpty,
+	BrnComboboxClear,
+	BrnComboboxGroup,
+	BrnComboboxGroupLabel,
+	BrnComboboxChips,
+	BrnComboboxChip,
+	BrnComboboxChipRemove,
+] as const;

@@ -103,7 +103,17 @@ export type BrnPopoverChangeReason =
 	| 'scroll'
 	| 'cancel-open'
 	| 'item-press'
+	| 'input-change'
+	| 'input-press'
+	| 'input-clear'
 	| 'list-navigation';
+
+export type BrnPopoverOwnerOpenReason = Extract<
+	BrnPopoverChangeReason,
+	'input-change' | 'input-press' | 'list-navigation'
+>;
+
+export type BrnPopoverOwnerCloseReason = Extract<BrnPopoverChangeReason, 'input-clear' | 'none'>;
 
 export type BrnHoverReason = Extract<BrnPopoverChangeReason, 'trigger-hover' | 'trigger-focus'>;
 
@@ -217,6 +227,8 @@ export type BrnPopoverEvent =
 	| { type: 'payload-changed'; trigger: BrnTriggerId }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
+	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason }
+	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'trigger-id-input'; target: BrnTriggerTarget }
 	| { type: 'trigger-mounted'; trigger: BrnTriggerId }
@@ -269,6 +281,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'hover-leave'
 			| 'program-open'
 			| 'program-close'
+			| 'owner-open'
+			| 'owner-close'
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'

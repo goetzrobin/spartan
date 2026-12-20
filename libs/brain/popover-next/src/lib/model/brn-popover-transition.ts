@@ -129,6 +129,12 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);
 		}
+		case 'owner-close': {
+			return requestClose(state, event.reason, 'final', context);
+		}
+		case 'owner-open': {
+			return unchanged(state);
+		}
 		case 'program-open': {
 			return event.trigger === null ? unchanged(state) : brnProgramMove(state, event.trigger, context);
 		}

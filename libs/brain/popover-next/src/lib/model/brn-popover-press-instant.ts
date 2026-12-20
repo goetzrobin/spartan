@@ -77,7 +77,10 @@ function pressPopupRequestInstant(
 		case 'none':
 		case 'scroll':
 		case 'cancel-open':
-		case 'item-press': {
+		case 'item-press':
+		case 'input-change':
+		case 'input-press':
+		case 'input-clear': {
 			return null;
 		}
 	}
@@ -102,6 +105,9 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 		case 'scroll':
 		case 'cancel-open':
 		case 'item-press':
+		case 'input-change':
+		case 'input-press':
+		case 'input-clear':
 		case 'list-navigation': {
 			return pressPopupRequestInstant(reason, press);
 		}

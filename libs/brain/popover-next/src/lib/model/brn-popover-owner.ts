@@ -5,6 +5,8 @@ import type {
 	BrnHoverVia,
 	BrnInputSource,
 	BrnPendingOpen,
+	BrnPopoverChangeReason,
+	BrnPopoverEvent,
 	BrnPopoverOwner,
 	BrnPressAction,
 	BrnPressInput,
@@ -255,6 +257,24 @@ export function brnPropReopen(by: BrnCloseBy): BrnPopoverOwner | null {
 		}
 		case 'prop': {
 			return keptHover(by.keeps);
+		}
+	}
+}
+
+export interface BrnProgramRequest {
+	readonly trigger: BrnTriggerId | null;
+	readonly reason: BrnPopoverChangeReason;
+}
+
+export function brnProgramRequest(
+	event: Extract<BrnPopoverEvent, { type: 'program-open' | 'owner-open' }>,
+): BrnProgramRequest {
+	switch (event.type) {
+		case 'program-open': {
+			return { trigger: event.trigger, reason: 'imperative-action' };
+		}
+		case 'owner-open': {
+			return { trigger: null, reason: event.reason };
 		}
 	}
 }
