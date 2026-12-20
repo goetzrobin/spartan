@@ -1,0 +1,17 @@
+export type BrnPopoverChangeReason =
+	| 'trigger-press'
+	| 'trigger-hover'
+	| 'trigger-focus'
+	| 'outside-press'
+	| 'escape-key'
+	| 'close-press'
+	| 'focus-out'
+	| 'imperative-action'
+	| 'disabled'
+	| 'sibling-open'
+	| 'none'
+	| 'scroll'
+	| 'window-resize'
+	| 'cancel-open'
+	| 'item-press'
+	| 'list-navigation';

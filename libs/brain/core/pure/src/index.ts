@@ -14,3 +14,4 @@ export * from './text-caret';
 export * from './text-direction';
 export * from './transition-vocabulary';
 export * from './typeahead';
+export * from './unhighlight-cause';
