@@ -73,24 +73,38 @@ export function brnMenuMoved<Item>(
 	step: BrnMenuStep<Item>,
 	item: Item | null,
 ): BrnMenuStep<Item> {
-	if (before.kind !== 'browsing' || before.motion.kind === 'moved' || step.state.kind !== 'browsing') return step;
+	if (before.kind !== 'browsing' || step.state.kind !== 'browsing') return step;
+	const over = step.result.pointer === 'free' ? item : null;
 	const deferred = before.motion.kind === 'entry-deferred' ? before.motion.item : null;
 	const rests = item !== null && item === deferred && step.result.pointer === 'free';
+	if (before.motion.kind === 'moved' && before.motion.over === over) return step;
 	return {
-		state: { ...step.state, motion: { kind: 'moved' } },
+		state: { ...step.state, motion: { kind: 'moved', over } },
 		commands: rests ? [...step.commands, { type: 'item-rested', item }] : step.commands,
 		result: step.result,
 	};
 }
 
-export function brnMenuHovered<Item>(
-	before: BrnMenuLive<Item>,
-	step: BrnMenuStep<Item>,
-	item: Item | null,
-): BrnMenuStep<Item> {
-	if (before.kind !== 'browsing' || item === null || before.highlighted === item) return step;
-	if (step.result.pointer !== 'free') return step;
-	const siblings = before.items.filter((other) => other !== item);
-	if (siblings.length === 0) return step;
-	return { ...step, commands: [...step.commands, { type: 'siblings-hovered', items: siblings }] };
+export function brnMenuMotionWithout<Item>(motion: BrnMenuPointerMotion<Item>, item: Item): BrnMenuPointerMotion<Item> {
+	switch (motion.kind) {
+		case 'entry-deferred': {
+			return motion.item === item ? { kind: 'unmoved' } : motion;
+		}
+		case 'moved': {
+			return motion.over === item ? { kind: 'moved', over: null } : motion;
+		}
+		case 'unmoved': {
+			return motion;
+		}
+	}
+}
+
+export function brnMenuUnregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
+	const next = {
+		...state,
+		items: state.items.filter((other) => other !== item),
+		highlighted: state.highlighted === item ? null : state.highlighted,
+		entry: state.entry === item ? null : state.entry,
+	};
+	return next.kind === 'browsing' ? { ...next, motion: brnMenuMotionWithout(next.motion, item) } : next;
 }

@@ -26,9 +26,9 @@ import {
 } from './brn-menu-model';
 import {
 	brnMenuEntered,
-	brnMenuHovered,
 	brnMenuMoved,
 	brnMenuPointed,
+	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
 import { type BrnMenuMove, brnMenuEntryIndex, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
@@ -47,19 +47,8 @@ function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): r
 	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'browser' }];
 }
 
-function unregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	const next = {
-		...state,
-		items: state.items.filter((other) => other !== item),
-		highlighted: state.highlighted === item ? null : state.highlighted,
-		entry: state.entry === item ? null : state.entry,
-	};
-	if (next.kind !== 'browsing' || next.motion.kind !== 'entry-deferred' || next.motion.item !== item) return next;
-	return { ...next, motion: { kind: 'unmoved' } };
-}
-
 function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
-	const next = unregistered(state, item);
+	const next = brnMenuUnregistered(state, item);
 	if (next.kind !== 'browsing' || next.grace.kind === 'none' || next.grace.trigger !== item) return stepOf(next);
 	return stepOf({ ...next, grace: { kind: 'none' } }, brnMenuGraceStopped(next.grace));
 }
@@ -70,9 +59,12 @@ function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> 
 	}
 	if (state.highlightedBy === 'move' && state.highlighted === item) return stepOf(state);
 	const others = state.items.filter((other) => other !== item);
+	const cause = state.kind === 'browsing' && state.motion.kind === 'moved' && state.motion.over === item;
 	return stepOf(
 		{ ...state, highlighted: item, highlightedBy: 'move' },
-		others.length === 0 ? [] : [{ type: 'items-unhighlighted', items: others }],
+		others.length === 0
+			? []
+			: [{ type: 'items-unhighlighted', items: others, cause: cause ? 'pointer-on-sibling' : 'moved-away' }],
 	);
 }
 
@@ -256,7 +248,7 @@ function stepped<Item>(
 			return brnMenuEntered(state, event, brnMenuPointed(state, event, context));
 		}
 		case 'pointer-moved': {
-			return brnMenuHovered(state, brnMenuMoved(state, brnMenuPointed(state, event, context), event.item), event.item);
+			return brnMenuMoved(state, brnMenuPointed(state, event, context), event.item);
 		}
 		case 'popup-pointer-moved': {
 			const step = graced(state, (grace) =>

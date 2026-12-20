@@ -10,22 +10,33 @@ const browsing: TestEvent[] = [
 ];
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const moved = (item: string | null): TestEvent => ({ type: 'pointer-moved', point: INSIDE, item });
+const focused = (item: string): TestEvent => ({ type: 'item-focused', item });
 
-describe('a pointer that moves onto an item of an open menu', () => {
-	it('tells every other item that a sibling was hovered, so their submenus close [menu-515]', () => {
-		expect(send(after(...browsing), moved('a')).commands).toEqual([{ type: 'siblings-hovered', items: ['b', 'c'] }]);
+describe('the cause a menu gives the items it unhighlights', () => {
+	it('names the pointer on a sibling when the pointer moved onto the item that takes the highlight [menu-515]', () => {
+		const over = send(after(...browsing), moved('a')).state;
+		expect(send(over, focused('a')).commands).toEqual([
+			{ type: 'items-unhighlighted', items: ['b', 'c'], cause: 'pointer-on-sibling' },
+		]);
 	});
 
-	it('tells nobody when the item is already highlighted', () => {
-		expect(send(after(...browsing), moved('c')).commands).toEqual([]);
+	it('names a move away when the highlight moves without the pointer on the item', () => {
+		expect(send(after(...browsing), focused('a')).commands).toEqual([
+			{ type: 'items-unhighlighted', items: ['b', 'c'], cause: 'moved-away' },
+		]);
 	});
 
-	it('tells nobody when the pointer is over no item', () => {
-		expect(send(after(...browsing), moved(null)).commands).toEqual([]);
+	it('names a move away when the keyboard moves the highlight off the item under the pointer', () => {
+		const over = send(after(...browsing), moved('a')).state;
+		expect(send(over, focused('b')).commands).toEqual([
+			{ type: 'items-unhighlighted', items: ['a', 'c'], cause: 'moved-away' },
+		]);
 	});
 
-	it('tells nobody while the menu is closed', () => {
-		const closed = after(...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })));
-		expect(send(closed, moved('a')).commands).toEqual([]);
+	it('records the item under the pointer once per change, and forgets it on the popup surface', () => {
+		const first = send(after(...browsing), moved('a'));
+		expect(first.state).toMatchObject({ motion: { kind: 'moved', over: 'a' } });
+		expect(send(first.state, moved('a')).state).toEqual(first.state);
+		expect(send(first.state, moved(null)).state).toMatchObject({ motion: { kind: 'moved', over: null } });
 	});
 });

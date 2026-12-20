@@ -174,8 +174,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'escape-key':
 		case 'item-press':
 		case 'popup-tab':
-		case 'trigger-unhighlighted':
-		case 'sibling-hovered': {
+		case 'trigger-unhighlighted': {
 			return brnNestedWhileOpen(state, event, context);
 		}
 		case 'trigger-abandoned': {

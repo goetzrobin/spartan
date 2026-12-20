@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPx, BrnTextDirection, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnMenuEdge, BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
 import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
@@ -27,7 +27,9 @@ export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind:
 export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
 
 export type BrnMenuPointerMotion<Item> =
-	{ readonly kind: 'unmoved' } | { readonly kind: 'entry-deferred'; readonly item: Item } | { readonly kind: 'moved' };
+	| { readonly kind: 'unmoved' }
+	| { readonly kind: 'entry-deferred'; readonly item: Item }
+	| { readonly kind: 'moved'; readonly over: Item | null };
 
 export interface BrnMenuBase<Item> {
 	readonly items: readonly Item[];
@@ -98,8 +100,7 @@ export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
 
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
-	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[] }
-	| { readonly type: 'siblings-hovered'; readonly items: readonly Item[] }
+	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[]; readonly cause: BrnUnhighlightCause }
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'item-rested'; readonly item: Item }

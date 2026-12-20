@@ -1,12 +1,11 @@
 import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
-import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnTimeEnded, BrnTimeExecutor, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
 import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-menu-model';
 
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
-	unhighlighted(): void;
-	siblingHovered(): void;
+	unhighlighted(cause: BrnUnhighlightCause): void;
 	rested(): void;
 	abandoned(): void;
 }
@@ -78,11 +77,7 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			return;
 		}
 		case 'items-unhighlighted': {
-			for (const item of command.items) item.unhighlighted();
-			return;
-		}
-		case 'siblings-hovered': {
-			for (const item of command.items) item.siblingHovered();
+			for (const item of command.items) item.unhighlighted(command.cause);
 			return;
 		}
 		case 'focus-popup': {

@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPointerType, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
@@ -239,8 +239,7 @@ export type BrnPopoverEvent =
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming; release: BrnParentRelease }
-	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs }
-	| { type: 'sibling-hovered'; trigger: BrnTriggerId; closeDelay: BrnMs }
+	| { type: 'trigger-unhighlighted'; trigger: BrnTriggerId; closeDelay: BrnMs; cause: BrnUnhighlightCause }
 	| { type: 'trigger-abandoned'; trigger: BrnTriggerId; closeDelay: BrnMs }
 	| { type: 'popup-tab'; backward: boolean }
 	| { type: 'program-unmount' }
@@ -270,7 +269,6 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'program-open'
 			| 'program-close'
 			| 'trigger-unhighlighted'
-			| 'sibling-hovered'
 			| 'trigger-abandoned'
 			| 'popup-tab'
 			| 'press-released-outside'

@@ -177,6 +177,7 @@ describe('a trigger that loses its highlight', () => {
 		type: 'trigger-unhighlighted',
 		trigger,
 		closeDelay: brnMs(200),
+		cause: 'moved-away',
 	});
 
 	it('closes a hover-opened popup after its close delay', () => {

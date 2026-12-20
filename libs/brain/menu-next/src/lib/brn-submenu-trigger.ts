@@ -10,7 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
+import { type BrnMs, type BrnUnhighlightCause, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -54,11 +54,8 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		rested: () => {
 			injector.get(BrnSubmenuTrigger).pointerRested();
 		},
-		unhighlighted: () => {
-			injector.get(BrnSubmenuTrigger).highlightLost();
-		},
-		siblingHovered: () => {
-			injector.get(BrnSubmenuTrigger).siblingHovered();
+		unhighlighted: (cause) => {
+			injector.get(BrnSubmenuTrigger).highlightLost(cause);
 		},
 		abandoned: () => {
 			injector.get(BrnSubmenuTrigger).pointerGone();
@@ -123,16 +120,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._cell.unregister();
 	}
 
-	public highlightLost(): void {
+	public highlightLost(cause: BrnUnhighlightCause): void {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
-		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay() });
-	}
-
-	public siblingHovered(): void {
-		const trigger = this._cell.id();
-		if (trigger === null) return;
-		this._popover.send({ type: 'sibling-hovered', trigger, closeDelay: this.closeDelay() });
+		this._popover.send({ type: 'trigger-unhighlighted', trigger, closeDelay: this.closeDelay(), cause });
 	}
 
 	public pointerGone(): void {

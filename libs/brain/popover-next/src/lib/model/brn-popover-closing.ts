@@ -232,7 +232,6 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			return forgetPendingHover(state);
 		}
 		case 'trigger-unhighlighted':
-		case 'sibling-hovered':
 		case 'trigger-abandoned': {
 			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetPendingHover(state) : unchanged(state);
 		}

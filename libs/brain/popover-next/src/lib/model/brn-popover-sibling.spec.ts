@@ -17,9 +17,10 @@ const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, v
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const hovered = (closeDelay: number, trigger = T1): BrnPopoverEvent => ({
-	type: 'sibling-hovered',
+	type: 'trigger-unhighlighted',
 	trigger,
 	closeDelay: brnMs(closeDelay),
+	cause: 'pointer-on-sibling',
 });
 
 function after(context: BrnPopoverContext, ...events: BrnPopoverEvent[]): BrnPopoverState {
