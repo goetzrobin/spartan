@@ -55,6 +55,7 @@ class WatcherHost {
 	public readonly open = signal(false);
 	public readonly step = signal(0);
 	public readonly cancels = signal(false);
+	public readonly ignores = signal(false);
 	public readonly changes: BrnPopoverChangeDetails[] = [];
 
 	protected changed(details: BrnPopoverChangeDetails): void {
@@ -65,7 +66,7 @@ class WatcherHost {
 			return;
 		}
 		if (this.cancels() && !details.open) details.cancel();
-		this.open.set(details.open);
+		if (!this.ignores()) this.open.set(details.open);
 	}
 }
 
@@ -191,5 +192,42 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		host.shown.set(false);
 		await settle(fixture);
 		expect(watcher.active).toBe(false);
+	});
+
+	it('arms a new watcher when the browser spent one on a request that left the popover open', async () => {
+		await openWith(true, (host) => {
+			host.controlled.set(true);
+			host.ignores.set(true);
+		});
+		const spent = current();
+		await requestClose(false);
+		expect(popup()).not.toBeNull();
+		expect(spent.active).toBe(false);
+		expect(CloseWatcherStub.instances).toHaveLength(2);
+		expect(current().active).toBe(true);
+		host.ignores.set(false);
+		await requestClose(false);
+		expect(popup()).toBeNull();
+		expect(current().active).toBe(false);
+	});
+
+	it('claims Escape for the popover, so the browser does not turn the key into a close request it would not take', async () => {
+		await openWith(true, (host) => host.cancels.set(true));
+		host.popover()?.behavior.use({ closeOnEscape: () => false });
+		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		document.body.dispatchEvent(key);
+		await settle(fixture);
+		expect(key.defaultPrevented).toBe(true);
+		expect(popup()).not.toBeNull();
+	});
+
+	it('leaves Escape alone for a popover without a watcher that does not take it', async () => {
+		await openWith(false);
+		host.popover()?.behavior.use({ closeOnEscape: () => false });
+		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		document.body.dispatchEvent(key);
+		await settle(fixture);
+		expect(key.defaultPrevented).toBe(false);
+		expect(popup()).not.toBeNull();
 	});
 });

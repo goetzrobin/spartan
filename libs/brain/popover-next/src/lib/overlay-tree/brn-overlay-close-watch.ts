@@ -18,7 +18,11 @@ function closeWatcherIn(view: Window & BrnCloseWatcherWindow): BrnCloseWatcherCo
 	return view.CloseWatcher ?? null;
 }
 
-export function brnWatchCloseRequests(view: Window | null, overlay: BrnOverlayRegistration): BrnCloseWatch {
+export function brnWatchCloseRequests(
+	view: Window | null,
+	overlay: BrnOverlayRegistration,
+	spent: () => void,
+): BrnCloseWatch {
 	const CloseWatcher = view === null || !overlay.watchesCloseRequests() ? null : closeWatcherIn(view);
 	if (CloseWatcher === null) return BRN_NOT_WATCHING;
 	const watcher = new CloseWatcher();
@@ -26,10 +30,12 @@ export function brnWatchCloseRequests(view: Window | null, overlay: BrnOverlayRe
 		if (overlay.onCloseRequest(event) && event.cancelable) event.preventDefault();
 	};
 	watcher.addEventListener('cancel', cancel);
+	watcher.addEventListener('close', spent);
 	return {
 		kind: 'watching',
 		stop: () => {
 			watcher.removeEventListener('cancel', cancel);
+			watcher.removeEventListener('close', spent);
 			watcher.destroy();
 		},
 	};
