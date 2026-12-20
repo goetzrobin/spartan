@@ -270,6 +270,7 @@ export const BRN_CALENDAR_TABLE_RESTING_ASKING: Record<CalendarRowColumn, string
 	'day-focus-missed/month-elsewhere': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'day-focus-missed/focus-elsewhere': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'day-focus-missed/from-closed': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-focus-missed/disabled': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'month-input/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/every-day-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/elsewhere-every-day-closed':

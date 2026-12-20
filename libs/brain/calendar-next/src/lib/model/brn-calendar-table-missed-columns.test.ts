@@ -14,6 +14,10 @@ export const BRN_CALENDAR_TABLE_MISSED_COLUMNS = {
 		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-13') } },
 		context: { isDateDisabled: (date) => date.getUTCDate() === 13 },
 	},
+	'day-focus-missed/disabled': {
+		event: { type: 'day-focus-missed', date: day('2026-05-15'), focusInDays: true },
+		context: { disabled: true },
+	},
 	'month-input/disabled': { event: { type: 'month-input' }, context: { disabled: true } },
 	'month-input/every-day-closed': { event: { type: 'month-input' }, context: { isDateDisabled: () => true } },
 	'month-input/elsewhere-every-day-closed': {

@@ -73,6 +73,27 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 		expect(step.commands).toEqual([]);
 	});
 
+	it('never ends in an active kind in a disabled calendar', () => {
+		const off = calendarContext({ disabled: true });
+		const held = calendarContext({ disabled: true, month: day('2026-05-01') });
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-05-20'),
+			month: day('2026-05-01'),
+			from: day('2026-05-13'),
+		};
+		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20'), off);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
+		expect(step.commands).toEqual([]);
+		const asking = nextBrnCalendarState<Date, string>(
+			{ ...moving, kind: 'moving-asking', focused: day('2026-05-15'), asked: day('2026-06-15') },
+			missed('2026-05-15'),
+			held,
+		);
+		expect(calendarRowOf(asking.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-15');
+		expect(asking.commands).toEqual([]);
+	});
+
 	it('rests when the day it came from is no longer shown', () => {
 		const moving: BrnCalendarState<Date> = {
 			kind: 'moving',

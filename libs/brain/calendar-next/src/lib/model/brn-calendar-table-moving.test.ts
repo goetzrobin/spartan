@@ -266,6 +266,7 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarRowColumn, string> = {
 	'day-focus-missed/month-elsewhere': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'day-focus-missed/focus-elsewhere': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'day-focus-missed/from-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focus-missed/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/every-day-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/elsewhere-every-day-closed':
