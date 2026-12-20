@@ -854,6 +854,37 @@ describe('react-only and not applicable stay visible', () => {
 		assert.match(map, /\| none listed +\| none listed, 1 not applicable +\|/);
 	});
 
+	it('shows own, 1.x and third-party libraries that have only traces out of the total', () => {
+		const markdown = [
+			'- 1.x tests of the menu. Ids `onex-<n>`.',
+			'- shadcn third-party lib vaul: ids `vaul-<n>`.',
+			'1. `own-1` **x** (browser; react-only)',
+			'2. `onex-1` **y** (browser; not applicable)',
+			'3. `vaul-1` **z** (browser; not applicable)',
+		].join('\n');
+		const prefixes = parseIdSources(markdown);
+		const summary = summarize(
+			score(parseTraces(markdown), [], () => false, prefixes),
+			prefixes,
+		);
+		const map = renderMap([{ primitive: 'X', state: 'rewrite', inventory: 'x', thirdParty: 'vaul' }], {
+			x: summary,
+		});
+		const row = map.split('\n').find((line) => line.includes('| X '));
+		assert.deepEqual(
+			row
+				?.split('|')
+				.slice(5, -1)
+				.map((cell) => cell.trim()),
+			[
+				'none listed',
+				'none listed, 1 not applicable',
+				'vaul: none listed, 1 not applicable',
+				'own traces: none listed, 1 react-only',
+			],
+		);
+	});
+
 	it('lists the traces whose note names no file and line', () => {
 		assert.equal(
 			unprovenReport('menu', score(parseTraces(markdown), [])),

@@ -529,7 +529,9 @@ function libraryCell(library, out) {
 
 function libraryColumn(row, summary, name) {
 	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
-	if (name === '1.x' && summary?.libraries[name] === undefined) return 'unknown';
+	if (name === '1.x' && summary?.libraries[name] === undefined && summary?.out?.libraries[name] === undefined) {
+		return 'unknown';
+	}
 	if (summary === undefined) return 'unknown';
 	const library = summary.libraries[name];
 	const out = summary.out?.libraries[name];
@@ -541,7 +543,8 @@ function thirdPartyColumn(row, summary) {
 	if (row.thirdParty === undefined) return '-';
 	const library = summary?.libraries[THIRD_PARTY];
 	const out = summary?.out?.libraries[THIRD_PARTY];
-	return library === undefined ? row.thirdParty : `${row.thirdParty}: ${libraryCell(library, out)}`;
+	if (library === undefined && out === undefined) return row.thirdParty;
+	return `${row.thirdParty}: ${libraryCell(library, out)}`;
 }
 
 function table({ areas, total, libraries, out }) {
@@ -590,8 +593,9 @@ export function renderMap(roadmap, summaries) {
 		if (summary !== undefined) {
 			const own = summary.libraries.own;
 			const ownApplies = !(row.notApplicable ?? []).includes('own');
-			if (own !== undefined && own.total > 0 && ownApplies) {
-				notes.push(`own traces: ${libraryCell(own, summary.out?.libraries.own)}`);
+			const ownOut = summary.out?.libraries.own;
+			if (((own !== undefined && own.total > 0) || ownOut !== undefined) && ownApplies) {
+				notes.push(`own traces: ${libraryCell(own, ownOut)}`);
 			}
 			if (summary.total.waits > 0) notes.push(`${summary.total.waits} wait for another rewrite`);
 		} else if (row.inventory !== undefined) {
