@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
+import { createBrnMenuHandle } from './brn-menu-handle';
 import { get, settle, until } from './brn-menu-testing.test';
 
 @Component({
@@ -33,6 +34,24 @@ class ReleaseHost {}
 	`,
 })
 class ClickHost {}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button brnMenuTrigger [handle]="handle" openOnHover [delay]="0" data-testid="other">Other</button>
+		<button brnMenuTrigger [handle]="handle" openOnHover [delay]="0" data-testid="owner" style="margin-left: 80px">
+			Owner
+		</button>
+		<div brnMenu [handle]="handle" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="popup"><div brnMenuItem>Item</div></div>
+		</div>
+		<div data-testid="outside" style="position: fixed; left: 500px; top: 400px; width: 40px; height: 40px"></div>
+	`,
+})
+class TwoTriggersHost {
+	public readonly handle = createBrnMenuHandle();
+}
 
 function fire(target: Element, type: string, init: PointerEventInit = {}): void {
 	const options = { bubbles: true, cancelable: true, composed: true, clientX: 520, clientY: 420, ...init };
@@ -78,5 +97,23 @@ describe('BrnMenuTrigger, the release of the gesture that opened the menu', () =
 
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
 		clicked.destroy();
+	});
+
+	it('counts a release on the trigger that opened the menu as inside, whatever another trigger sees', async () => {
+		fixture.destroy();
+		const two = TestBed.createComponent(TwoTriggersHost);
+		await settle(two);
+		await userEvent.hover(get('owner'));
+		await until(two, () => {
+			expect(get('owner').getAttribute('aria-expanded')).toBe('true');
+		});
+
+		const box = get('owner').getBoundingClientRect();
+		fire(get('owner'), 'mouseup', { clientX: box.left + 2, clientY: box.top + 2 });
+		fire(get('outside'), 'mouseup');
+		await settle(two);
+
+		expect(get('owner').getAttribute('aria-expanded')).toBe('true');
+		two.destroy();
 	});
 });
