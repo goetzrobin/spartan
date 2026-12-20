@@ -1,4 +1,5 @@
 import { BrnMenu, BrnSubmenu } from './lib/brn-menu';
+import { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
 import {
 	BrnMenuCheckboxItem,
 	BrnMenuCheckboxItemIndicator,
@@ -15,6 +16,7 @@ import { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport
 import { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 
 export { BrnMenu, BrnSubmenu } from './lib/brn-menu';
+export { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
 export {
 	BrnMenuCheckboxItem,
 	BrnMenuCheckboxItemIndicator,
@@ -58,6 +60,7 @@ export const BrnMenuImports = [
 	BrnMenuArrow,
 	BrnMenuViewport,
 	BrnMenuViewportContent,
+	BrnMenuBackdrop,
 	BrnMenuItem,
 	BrnMenuItemShortcut,
 	BrnMenuCheckboxItem,

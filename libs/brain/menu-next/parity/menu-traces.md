@@ -388,12 +388,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuBackdrop.test.tsx
 
-1. `menu-126` **does not start an entry phase when initially open (controlled=%s)** (browser; missing feature)
-   No Backdrop part; the engine draws its own backdrop for a modal menu.
-2. `menu-127` **sets `pointer-events: none` style on backdrop if opened by hover** (browser; missing feature)
-   No Backdrop part; the engine draws its own backdrop for a modal menu.
-3. `menu-128` **does not set `pointer-events: none` style on backdrop if opened by click** (browser; missing feature)
-   No Backdrop part; the engine draws its own backdrop for a modal menu.
+1. `menu-126` **does not start an entry phase when initially open (controlled=%s)** (browser; covered)
+   brn-menu-backdrop.spec.ts: "does not start an entry phase when initially open (controlled=%s)". `brnMenuBackdrop` is the Backdrop part: `role="presentation"`, placed inside the menu beside its trigger, hidden while the menu is not present, and the open, closed, starting and ending attributes of the menu's popover, which opens a menu that is open on the first render without entering.
+2. `menu-127` **sets `pointer-events: none` style on backdrop if opened by hover** (browser; covered)
+   brn-menu-backdrop.spec.ts: "sets pointer-events: none on the backdrop of a menu opened by hover". The backdrop reads `brnPopoverChangedByHover`, the popover form of Base UI's `lastOpenChangeReason === 'trigger-hover'` (MenuBackdrop.tsx): open with a pointer-hover owner, or closing with the reason `trigger-hover`.
+3. `menu-128` **does not set `pointer-events: none` style on backdrop if opened by click** (browser; covered)
+   brn-menu-backdrop.spec.ts: "does not set pointer-events: none on the backdrop of a menu opened by a click".
 
 ## MenuCheckboxItemIndicator.test.tsx
 
