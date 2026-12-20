@@ -1,6 +1,9 @@
 import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnMessageScrollerLayout, BrnMessageScrollerMeasurement } from './brn-message-scroller-measurement';
+import { brnMessageScrollerAfter, brnMessageScrollerRestingMode } from './brn-message-scroller-resting';
+
+export { brnMessageScrollerAfter, brnMessageScrollerRestingMode } from './brn-message-scroller-resting';
 
 export type BrnMessageScrollerDefaultScrollPosition = 'start' | 'end' | 'last-anchor';
 
@@ -264,16 +267,6 @@ export const BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS: BrnMessageScrollerSettings =
 	scrollPreviousItemPeek: brnPx(64),
 	scrollMargin: brnPx(0),
 };
-
-export function brnMessageScrollerAfter(settings: BrnMessageScrollerSettings): BrnMessageScrollerAfter {
-	return settings.autoScroll ? 'follow' : 'rest';
-}
-
-export function brnMessageScrollerRestingMode(
-	settings: BrnMessageScrollerSettings,
-): { readonly kind: 'following-bottom' } | { readonly kind: 'free-scrolling' } {
-	return { kind: settings.autoScroll ? 'following-bottom' : 'free-scrolling' };
-}
 
 export function brnInitialMessageScrollerState<Part, Watch>(
 	settings: BrnMessageScrollerSettings,
