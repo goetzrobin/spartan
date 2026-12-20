@@ -1,5 +1,6 @@
 import type {
 	BrnCloseBy,
+	BrnGestureRelease,
 	BrnHoverEndReason,
 	BrnHoverReason,
 	BrnHoverVia,
@@ -97,8 +98,12 @@ export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
 	return { kind: 'area', trigger: null, input };
 }
 
+function pressRelease(input: BrnPressInput): BrnGestureRelease {
+	return input === 'keyboard' ? 'consumed' : 'pending';
+}
+
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action) };
+	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action), release: pressRelease(input) };
 }
 
 export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {
@@ -106,6 +111,7 @@ export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {
 		kind: 'trigger',
 		trigger: pending.trigger,
 		gesture: { kind: 'hover', via: pending.via, warm: pending.warm },
+		release: pending.via === 'hover' ? 'pending' : 'consumed',
 	};
 }
 

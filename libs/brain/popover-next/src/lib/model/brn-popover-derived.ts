@@ -286,9 +286,3 @@ export function brnPopoverPositionerInstant(choice: BrnPopoverPositionerInstant,
 		}
 	}
 }
-
-export function brnPopoverHoverOpenedBy(state: BrnPopoverState, trigger: BrnTriggerId | null): boolean {
-	if (state.kind !== 'open' || trigger === null || state.owner.kind !== 'trigger') return false;
-	const gesture = state.owner.gesture;
-	return state.owner.trigger === trigger && gesture.kind === 'hover' && gesture.via === 'hover';
-}

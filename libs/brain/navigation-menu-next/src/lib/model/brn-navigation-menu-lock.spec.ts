@@ -155,7 +155,7 @@ const table: readonly [string, State, Event, Step][] = [
 function popover(state: Partial<Extract<BrnPopoverState, { kind: 'open' }>>): BrnPopoverState {
 	return {
 		kind: 'open',
-		owner: { kind: 'trigger', trigger: a, gesture: { kind: 'hover', via: 'hover', warm: false } },
+		owner: { kind: 'trigger', trigger: a, gesture: { kind: 'hover', via: 'hover', warm: false }, release: 'pending' },
 		closeRequested: null,
 		entering: { kind: 'none' },
 		switchedFrom: null,

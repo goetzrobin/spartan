@@ -38,7 +38,7 @@ describe('where the menu highlight came from', () => {
 
 	it('tells every other item that it lost the highlight when the highlight moves', () => {
 		const step = nextBrnMenuState(after(...keyboardOpen), { type: 'item-focused', item: 'c' }, context);
-		expect(step.commands).toEqual([{ type: 'items-unhighlighted', items: ['a', 'b'] }]);
+		expect(step.commands).toEqual([{ type: 'items-unhighlighted', items: ['a', 'b'], cause: 'moved-away' }]);
 	});
 
 	it('forgets the move and the grace once the popover has closed', () => {

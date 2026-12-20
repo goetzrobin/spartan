@@ -11,7 +11,7 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnhighlightCause, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
@@ -28,7 +28,7 @@ export interface BrnMenuItemKind {
 	readonly submenu: BrnMenuStore | null;
 	groupDisabled(): boolean;
 	rested(): void;
-	unhighlighted(): void;
+	unhighlighted(cause: BrnUnhighlightCause): void;
 	abandoned(): void;
 }
 
@@ -121,8 +121,8 @@ export class BrnMenuItem implements OnDestroy {
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this._kind.submenu,
-		unhighlighted: () => {
-			this._kind.unhighlighted();
+		unhighlighted: (cause) => {
+			this._kind.unhighlighted(cause);
 		},
 		rested: () => {
 			this._kind.rested();

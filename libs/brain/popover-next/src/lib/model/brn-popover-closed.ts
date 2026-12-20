@@ -291,6 +291,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'item-press':
 		case 'popup-tab':
 		case 'press-released-outside':
+		case 'press-released-inside':
 		case 'program-unmount': {
 			return unchanged(state);
 		}
