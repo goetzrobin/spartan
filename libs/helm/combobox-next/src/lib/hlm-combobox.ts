@@ -1,5 +1,6 @@
 import { Directive } from '@angular/core';
 import { BrnCombobox } from '@spartan-ng/brain/combobox-next';
+import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
 	selector: '[hlmCombobox],hlm-combobox',
@@ -28,4 +29,8 @@ import { BrnCombobox } from '@spartan-ng/brain/combobox-next';
 	],
 	host: { 'data-slot': 'combobox' },
 })
-export class HlmCombobox {}
+export class HlmCombobox {
+	constructor() {
+		classes(() => 'block');
+	}
+}
