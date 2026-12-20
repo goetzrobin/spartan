@@ -311,3 +311,10 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
    definition map fell through to DOM order). Owner decision 181: shadcn gives those choices no shortcut
    (`qst-92`); this input and `provideBrnQuestionnaireConfig` / `provideHlmQuestionnaireConfig` restore 1.x,
    keyed by the existing `shortcuts` mode (`letters` or `numbers`).
+4. `ng-qst-4` **keeps only the newest of two rendered items with the same name** (browser)
+   No difference (owner question 179): shadcn's `registerItem` drops an earlier registration with the same name
+   (`packages/react/src/questionnaire/use-questionnaire-root.ts:245-253` at b37b8de), 1.x does the same
+   (`libs/brain/questionnaire/src/lib/brn-questionnaire.ts:308-314`), and so does questionnaire-next
+   (`model/brn-questionnaire-registration.ts`, `brnItemAdded`). No `duplicateNames` option. shadcn re-registers an
+   item whenever its registration changes; questionnaire-next evicts only when an item registers, so two items whose
+   bound `[name]` becomes the same later both stay.
