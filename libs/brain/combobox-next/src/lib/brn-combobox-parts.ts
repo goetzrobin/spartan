@@ -18,20 +18,6 @@ import {
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
-	selector: '[brnComboboxEmpty]',
-	exportAs: 'brnComboboxEmpty',
-	host: {
-		role: 'status',
-		'aria-live': 'polite',
-		'aria-atomic': 'true',
-		'[attr.hidden]': '_store.empty() ? null : ""',
-	},
-})
-export class BrnComboboxEmpty {
-	protected readonly _store = inject(BrnComboboxStore);
-}
-
-@Directive({
 	selector: 'button[brnComboboxClear]',
 	exportAs: 'brnComboboxClear',
 	host: {

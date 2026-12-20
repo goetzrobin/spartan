@@ -213,21 +213,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-67` **renders when there are no filtered items** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "renders when there are no filtered items [cbx-67]".
+   The empty part stays mounted as the live region and renders its content only while the list is empty; the test checks the text.
 2. `cbx-68` **does not render when there are items** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render when there are items [cbx-68]".
-   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
+   The empty part stays mounted as the live region and renders its content only while the list is empty; the test checks the text.
 3. `cbx-69` **renders when the search query matches no items** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "renders when the search query matches no items [cbx-69]".
 4. `cbx-70` **does not render when the search query matches an item** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "does not render when the search query matches an item [cbx-70]".
-   Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
+   The empty part stays mounted as the live region and renders its content only while the list is empty; the test checks the text.
 
 ### a11y
 
-1. `cbx-71` **removes the initial text mutation after the reset delay** (browser; missing feature)
-   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
-2. `cbx-72` **updates the live region immediately when the empty content appears after mount** (browser; missing feature)
-   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+1. `cbx-71` **removes the initial text mutation after the reset delay** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-empty-live.spec.ts`: "removes the initial text mutation after the reset delay [cbx-71]".
+2. `cbx-72` **updates the live region immediately when the empty content appears after mount** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-empty-live.spec.ts`: "updates the live region immediately when the empty content appears after mount [cbx-72]".
 3. `cbx-73` **preserves a custom render prop on the visible element** (react-only: the `render` prop)
 
 ## ComboboxGroupLabel.test.tsx

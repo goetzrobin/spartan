@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
-import { find, get, input, settle } from './brn-combobox-testing.test';
+import { get, input, settle } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -100,7 +100,7 @@ describe('BrnComboboxEmpty', () => {
 			host.items.set([]);
 			host.defaultOpen.set(true);
 		});
-		expect(get('empty').textContent?.trim()).toBe('No results');
+		expect(get('empty').textContent).toContain('No results');
 		expect(shown(get('empty'))).toBe(true);
 		expect(get('empty').getAttribute('role')).toBe('status');
 	});
@@ -110,7 +110,7 @@ describe('BrnComboboxEmpty', () => {
 			host.items.set(['a']);
 			host.defaultOpen.set(true);
 		});
-		expect(shown(find('empty'))).toBe(false);
+		expect(get('empty').textContent).not.toContain('No results');
 	});
 
 	it('renders when the search query matches no items [cbx-69]', async () => {
@@ -128,6 +128,6 @@ describe('BrnComboboxEmpty', () => {
 			host.defaultInputValue.set('a');
 			host.defaultOpen.set(true);
 		});
-		expect(shown(find('empty'))).toBe(false);
+		expect(get('empty').textContent).not.toContain('No results');
 	});
 });
