@@ -27,7 +27,8 @@ import {
 	type BrnSelectItemToString,
 	brnSelectSameValue,
 } from './brn-select-labels';
-import { type BrnSelectOptions, BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
+import { type BrnSelectOptions } from './brn-select-options';
+import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectHighlightDetails {

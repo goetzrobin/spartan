@@ -97,6 +97,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'close-press': {
 			return requestClose(state, event.reason, 'final', context);
 		}
+		case 'swipe-dismiss': {
+			return requestClose(state, 'swipe', 'final', context);
+		}
 		case 'escape-key':
 		case 'item-press':
 		case 'popup-tab':
@@ -221,6 +224,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'area-press': {
 			return brnAreaPressedAgain(state, event.releaseDelay);
 		}
+		case 'swipe-open':
 		case 'created-open':
 		case 'parts-settled':
 		case 'keep-mounted-input':

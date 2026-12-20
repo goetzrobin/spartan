@@ -147,6 +147,22 @@
 			"pages": ["calendar--default", "calendar--range-multiple-months"],
 			"skipped": []
 		},
+		"calendar-next": {
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"title": "calendar-next",
+			"pages": [
+				"calendar-next--default",
+				"calendar-next--multiple",
+				"calendar-next--range",
+				"calendar-next--month-and-year-selection",
+				"calendar-next--disabled-dates",
+				"calendar-next--modifiers",
+				"calendar-next--right-to-left",
+				"calendar-next--nav-layout",
+				"calendar-next--week-numbers"
+			],
+			"skipped": []
+		},
 		"card": {
 			"source": "apps/ui-stories/stories/card.stories.ts",
 			"title": "card",
@@ -163,6 +179,12 @@
 				"carousel--orientation",
 				"carousel--plugins"
 			],
+			"skipped": []
+		},
+		"carousel-next": {
+			"source": "apps/ui-stories/stories/carousel-next.stories.ts",
+			"title": "carousel-next",
+			"pages": ["carousel-next--default", "carousel-next--orientation", "carousel-next--loop", "carousel-next--rtl"],
 			"skipped": []
 		},
 		"checkbox": {
@@ -256,6 +278,12 @@
 			],
 			"skipped": []
 		},
+		"command-next": {
+			"source": "apps/ui-stories/stories/command-next.stories.ts",
+			"title": "command-next",
+			"pages": ["command-next--default", "command-next--bound-search"],
+			"skipped": []
+		},
 		"composite-next": {
 			"source": "apps/ui-stories/stories/composite-next.stories.ts",
 			"title": "composite-next",
@@ -337,6 +365,18 @@
 				"dialog-next--nested-dialog",
 				"dialog-next--context-menu",
 				"dialog-next--dynamic-component"
+			],
+			"skipped": []
+		},
+		"drawer-next": {
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"title": "drawer-next",
+			"pages": [
+				"drawer-next--default",
+				"drawer-next--directions",
+				"drawer-next--snap-points",
+				"drawer-next--swipe-area",
+				"drawer-next--virtual-keyboard"
 			],
 			"skipped": []
 		},
@@ -480,6 +520,19 @@
 			"pages": ["input-otp--default", "input-otp--masked"],
 			"skipped": []
 		},
+		"input-otp-next": {
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"title": "input-otp-next",
+			"pages": [
+				"input-otp-next--default",
+				"input-otp-next--separated",
+				"input-otp-next--masked",
+				"input-otp-next--alphanumeric",
+				"input-otp-next--disabled",
+				"input-otp-next--form"
+			],
+			"skipped": []
+		},
 		"item": {
 			"source": "apps/ui-stories/stories/item.stories.ts",
 			"title": "item",
@@ -558,6 +611,17 @@
 				"message-scroller--auto-scroll",
 				"message-scroller--scroll-anchors",
 				"message-scroller--opening-start"
+			],
+			"skipped": []
+		},
+		"message-scroller-next": {
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"title": "message-scroller-next",
+			"pages": [
+				"message-scroller-next--default",
+				"message-scroller-next--auto-scroll",
+				"message-scroller-next--scroll-anchors",
+				"message-scroller-next--opening-start"
 			],
 			"skipped": []
 		},
@@ -844,6 +908,12 @@
 			],
 			"skipped": []
 		},
+		"slider-next": {
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"title": "slider-next",
+			"pages": ["slider-next--default", "slider-next--range", "slider-next--vertical", "slider-next--disabled"],
+			"skipped": []
+		},
 		"sonner": {
 			"source": "apps/ui-stories/stories/sonner.stories.ts",
 			"title": "sonner",
@@ -949,6 +1019,12 @@
 			],
 			"skipped": []
 		},
+		"toast-next": {
+			"source": "apps/ui-stories/stories/toast-next.stories.ts",
+			"title": "toast-next",
+			"pages": ["toast-next--default", "toast-next--with-action"],
+			"skipped": []
+		},
 		"toggle": {
 			"source": "apps/ui-stories/stories/toggle.stories.ts",
 			"title": "toggle",
@@ -1022,5 +1098,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 98, "pages": 473, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 106, "pages": 509, "skippedStories": 0, "skippedFiles": 0 }
 }

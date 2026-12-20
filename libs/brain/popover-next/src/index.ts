@@ -131,7 +131,7 @@ export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
 export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
-export { brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
+export { brnDecisionAwaitsOpenInput, brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export { brnPopoverChangedByHover } from './lib/model/brn-popover-hover-change';
 export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
@@ -154,5 +154,21 @@ export type {
 	BrnPopoverSizeEvent,
 	BrnPopoverSizeOutsideEvent,
 } from './lib/model/brn-popover-size';
+export {
+	brnInitialSwipeGuard,
+	brnSwipeGuardAllowsOutsidePress,
+	nextBrnSwipeGuard,
+	type BrnPopoverSwipeGuardEvent,
+	type BrnPopoverSwipeGuardOutsideEvent,
+	type BrnPopoverSwipeGuardSource,
+	type BrnPopoverSwipeGuardState,
+} from './lib/model/brn-popover-swipe-guard';
 export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';
 export { BrnOverlayTree } from './lib/overlay-tree/brn-overlay-tree';
+export type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './lib/positioning/brn-float';
+export {
+	brnFollowFloat,
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+} from './lib/positioning/brn-float-follow';

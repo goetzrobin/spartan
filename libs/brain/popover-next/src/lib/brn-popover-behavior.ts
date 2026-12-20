@@ -1,6 +1,7 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
-import { brnOwnEvent } from '@spartan-ng/brain/core';
+import { brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import type { BrnInitialEntry, BrnPopoverAnnouncement, BrnPopoverBehavior } from './brn-popover-behavior-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
@@ -13,7 +14,6 @@ import type {
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
-	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
@@ -22,47 +22,26 @@ import type {
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
+import {
+	type BrnPopoverSwipeGuardEvent,
+	type BrnPopoverSwipeGuardOutsideEvent,
+	type BrnPopoverSwipeGuardState,
+	brnInitialSwipeGuard,
+	brnSwipeGuardAllowsOutsidePress,
+	nextBrnSwipeGuard,
+} from './model/brn-popover-swipe-guard';
 
-export type BrnPopoverAnnouncement = Extract<
-	BrnPopoverCommand,
-	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' | 'announce-positioned' }
->;
-
-export interface BrnPopoverBehavior {
-	closeOnEscape(): boolean;
-	closeOnOutsidePress(): boolean;
-	ignoresAdded(): boolean;
-	closeOnFocusOut(): boolean;
-	programPinReleasedBy(): BrnProgramPinRelease;
-	popupPress(): BrnPopupPress;
-	modalScrollLock(): BrnModalScrollLock;
-	opensByDefault(): boolean;
-	initialEntry(): BrnInitialEntry;
-	inheritedInstant(): BrnPopoverInstant | null;
-	ownerRemoved(): BrnOwnerRemoved;
-	unlistedTriggerPress(): BrnTriggerPress;
-	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
-	triggerFocus(): BrnTriggerFocused;
-	announces(): boolean;
-	announced(announcement: BrnPopoverAnnouncement): void;
-	mounted(): void;
-	initialFocus(): BrnInitialFocus;
-	finalFocus(): BrnPopoverFinalFocus;
-	role(): 'dialog' | 'alertdialog';
-	ownerChanged(change: BrnPopoverOwnerChange): void;
-	hoverExit(command: BrnHoverExitCommand): void;
-	positionerInstant(): BrnPopoverPositionerInstant;
-	bubbles(): BrnPopoverBubbles;
-	keepsMounted(): boolean;
-	ownsPlacement(): BrnBehaviorPlacement;
-}
+export type { BrnInitialEntry, BrnPopoverAnnouncement, BrnPopoverBehavior } from './brn-popover-behavior-api';
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
-export type BrnInitialEntry = 'still' | 'with-parent';
-
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
+	private readonly _swipeGuard = brnProgram<BrnPopoverSwipeGuardState, BrnPopoverSwipeGuardEvent, never, null>({
+		initial: brnInitialSwipeGuard(),
+		update: (state, event) => ({ ...nextBrnSwipeGuard(state, event), result: null }),
+		run: () => undefined,
+	});
 
 	public use(source: Partial<BrnPopoverBehavior>): void {
 		const earlier = this._source.announced;
@@ -83,7 +62,11 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	}
 
 	public closeOnOutsidePress(): boolean {
-		return this._source.closeOnOutsidePress?.() ?? true;
+		return (this._source.closeOnOutsidePress?.() ?? true) && brnSwipeGuardAllowsOutsidePress(this._swipeGuard.state());
+	}
+
+	public guardSwipe(event: BrnPopoverSwipeGuardOutsideEvent): void {
+		this._swipeGuard.send(event);
 	}
 
 	public ignoresAdded(): boolean {

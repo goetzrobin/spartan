@@ -72,7 +72,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		initial: BRN_TOGGLE_INITIAL_STATE,
 		update: (state, event) => nextBrnToggleState(state, event),
 		run: (command) => {
-			this._control.propose(command.pressed, command.cause);
+			this._control.propose(command.pressed, 'none', command.cause);
 		},
 	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
@@ -97,7 +97,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 	public readonly groupValue = computed(() => brnToggleGroupValue(this.value(), this.toggleId()));
 	public readonly governor: BrnFormControlGovernor<boolean> = {
 		governance: computed(() => brnToggleGovernance(this._groupFacts())),
-		propose: (pressed, cause, settle) => {
+		propose: (pressed, _reason, cause, settle) => {
 			this._proposeToGroup(pressed, cause, settle);
 		},
 		valueChanged: () => undefined,

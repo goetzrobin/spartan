@@ -70,6 +70,7 @@ function pressPopupRequestInstant(
 		case 'trigger-focus':
 		case 'outside-press':
 		case 'close-press':
+		case 'swipe':
 		case 'imperative-action':
 		case 'disabled':
 		case 'sibling-open':
@@ -95,6 +96,7 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 		case 'trigger-press':
 		case 'outside-press':
 		case 'close-press':
+		case 'swipe':
 		case 'imperative-action':
 		case 'disabled':
 		case 'none':

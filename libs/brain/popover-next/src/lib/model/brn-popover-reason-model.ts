@@ -5,6 +5,7 @@ export type BrnPopoverChangeReason =
 	| 'outside-press'
 	| 'escape-key'
 	| 'close-press'
+	| 'swipe'
 	| 'focus-out'
 	| 'imperative-action'
 	| 'disabled'

@@ -2,7 +2,8 @@ import type { BrnDecision } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 
 export type BrnFormControlDecision = BrnDecision;
-export type BrnFormControlChangeReason = 'none';
+export type BrnFormControlChangeReason =
+	'none' | 'input-change' | 'input-clear' | 'input-paste' | 'keyboard' | 'track-press' | 'drag';
 
 export interface BrnFormControlBinding<Change, Touch> {
 	readonly listener: Change;
@@ -24,6 +25,7 @@ export type BrnFormControlSettle = (taken: boolean) => void;
 
 export interface BrnFormControlProposal<Value, Cause> {
 	readonly value: Value;
+	readonly reason: BrnFormControlChangeReason;
 	readonly cause: Cause;
 	readonly settle: BrnFormControlSettle | null;
 }
@@ -34,6 +36,7 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly kind: 'announcing';
 			readonly id: number;
 			readonly value: Value;
+			readonly reason: BrnFormControlChangeReason;
 			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
@@ -122,6 +125,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| {
 			readonly type: 'change-proposed';
 			readonly value: Value;
+			readonly reason: BrnFormControlChangeReason;
 			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle | null;
 	  }
@@ -156,9 +160,21 @@ export type BrnFormControlPopupEvent = Extract<
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
-	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause }
+	| {
+			readonly type: 'announce-change';
+			readonly id: number;
+			readonly value: Value;
+			readonly reason: BrnFormControlChangeReason;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'emit-change'; readonly value: Value }
-	| { readonly type: 'govern-change'; readonly id: number; readonly value: Value; readonly cause: Cause }
+	| {
+			readonly type: 'govern-change';
+			readonly id: number;
+			readonly value: Value;
+			readonly reason: BrnFormControlChangeReason;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
 	| { readonly type: 'relay-value'; readonly value: Value }
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }

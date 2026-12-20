@@ -97,6 +97,9 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`slider-1x.json` lists every intended change from the 1.x slider to slider-next. Three rows close
+1.x tests alone (`aria-label-thumb`, `positional-labels`, `draggable-range`); the other 1.x tests have
+ports in the rewrite (`libs/brain/slider-next/parity/slider-next-traces.md`). No health check reads it yet.
 `pagination-1x.json` lists every intended change from the 1.x pagination (helm only) to pagination-next.
 One row is pointed at by 1.x tests (`edges-disabled`, by the four numbered pagination tests that asserted
 Previous or Next was removed at an end; their ports assert it is disabled); the others record changes
@@ -106,6 +109,15 @@ whose 1.x tests have a port in the rewrite, or that no 1.x test covers. No healt
 a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute the trace
 names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
 reads it yet.
+
+`carousel-1x.json` lists every intended change from the 1.x carousel (helm only, on embla-carousel-angular)
+to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
+port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
+
+`calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
+accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port
+asserts a changed behaviour the trace names the row (`calendar-nav-aria-disabled`, in
+`libs/brain/date-picker/parity/date-picker-traces.md`). No health check reads it yet.
 
 ## The brain content parts are Popup and Panel
 

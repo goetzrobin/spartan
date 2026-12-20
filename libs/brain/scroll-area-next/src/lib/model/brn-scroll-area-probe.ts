@@ -34,6 +34,9 @@ export interface BrnScrollAreaMeasurement {
 	readonly axes: BrnScrollAreaPair<BrnScrollAreaAxisProbe | null>;
 }
 
+export type BrnScrollAreaReading =
+	{ readonly kind: 'unrendered' } | ({ readonly kind: 'rendered' } & BrnScrollAreaMeasurement);
+
 export interface BrnScrollAreaPointer {
 	readonly pointerId: number;
 	readonly button: number;

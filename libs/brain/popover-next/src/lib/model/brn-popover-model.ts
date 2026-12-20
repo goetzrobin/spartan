@@ -3,6 +3,7 @@ import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from 
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
@@ -44,8 +45,6 @@ export type BrnInstantRule = 'press-popup' | 'menubar-popup' | 'hover-popup' | '
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent' | 'area-release';
 
-export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
-
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
 export type BrnParentRelease = 'asked' | 'unasked';
@@ -81,19 +80,21 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
-export type BrnCloseExit = 'unmount' | 'hold';
-
-export type BrnPopoverPlacedBy = 'engine' | 'behavior';
-
 export type BrnBehaviorPlacement = 'never' | 'always' | 'unless-opened-by-touch';
-
-export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
 
 export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
 
-export type BrnScrollLockTiming = 'immediate' | 'when-covering';
+export type {
+	BrnCloseExit,
+	BrnOwnerRemoved,
+	BrnPopoverPlacedBy,
+	BrnProgramPinRelease,
+	BrnScrollBehavior,
+	BrnScrollLockTiming,
+	BrnTriggerFocused,
+} from './brn-popover-option-model';
 
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
@@ -118,10 +119,6 @@ export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | {
 export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
-
-export type BrnTriggerFocused = 'ignored' | 'closes';
-
-export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
@@ -206,6 +203,8 @@ export type BrnPopoverEvent =
 	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
 	| { type: 'close-press'; reason: BrnClosePressReason }
+	| { type: 'swipe-dismiss' }
+	| { type: 'swipe-open'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
@@ -263,6 +262,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-press'
 			| 'area-press'
 			| 'close-press'
+			| 'swipe-dismiss'
+			| 'swipe-open'
 			| 'item-press'
 			| 'parent-item-press'
 			| 'anchor-pressed'
