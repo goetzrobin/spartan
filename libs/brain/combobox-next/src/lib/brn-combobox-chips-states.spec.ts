@@ -92,7 +92,7 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		remove.dispatchEvent(arrow);
 		await settle(fixture);
 		expect(fixture.componentInstance.values).toEqual([]);
-		expect(arrow.defaultPrevented).toBe(false);
+		expect(arrow.defaultPrevented).toBe(true);
 		const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
 		remove.dispatchEvent(space);
 		expect(space.defaultPrevented).toBe(true);

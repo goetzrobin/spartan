@@ -39,7 +39,6 @@ export class BrnComboboxChip {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.target !== this.element) return;
 		const result = this._store.send({
 			type: 'chip-key-pressed',
 			press: {
