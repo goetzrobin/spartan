@@ -11,25 +11,21 @@ import {
 	signal,
 	untracked,
 } from '@angular/core';
-import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
 import type { BrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnInlineReference } from './brn-popover-inline';
-import { type BrnAnchor, brnAnchorElement, brnAnchorGone } from './brn-popover-virtual-anchor';
+import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnFloatMethod, BrnFloatRootBoundary, BrnFloatSettings } from './positioning/brn-float';
 import {
-	type BrnFloatMethod,
-	type BrnFloatRootBoundary,
-	type BrnFloatSettings,
-	brnApplyFloat,
-	brnFloatIsRtl,
-	brnFloatMiddleware,
-	brnFloatOptions,
-	brnFloatPlacement,
-	brnFloatPlatform,
-} from './positioning/brn-float';
-import type { BrnPlacement } from './positioning/brn-placement';
+	type BrnFloatFollows,
+	type BrnFloatPlaced,
+	type BrnFloatTarget,
+	brnFloatUpdater,
+	brnFollowFloat,
+} from './positioning/brn-float-follow';
+import type { BrnPlacement, BrnSide } from './positioning/brn-placement';
 
 export type { BrnAnchor } from './brn-popover-virtual-anchor';
 
@@ -75,7 +71,7 @@ interface BrnFollowRequest {
 	readonly elements: BrnFloatElements;
 	readonly settings: BrnFloatSettings;
 	readonly trigger: BrnTriggerId | null;
-	readonly follows: AutoUpdateOptions;
+	readonly follows: BrnFloatFollows;
 }
 
 export class BrnPopoverPositioning {
@@ -137,7 +133,7 @@ export class BrnPopoverPositioning {
 		const settings = this._options();
 		const method = this._floating.method();
 		const tracking = !this._trackingDisabled() && method !== 'owned';
-		const follows: AutoUpdateOptions = {
+		const follows: BrnFloatFollows = {
 			ancestorScroll: tracking,
 			elementResize: tracking,
 			layoutShift: tracking,
@@ -165,57 +161,37 @@ export class BrnPopoverPositioning {
 	}
 
 	private _placeOnce(follow: BrnFollowRequest): void {
-		this._updater(follow, () => this._started())();
+		brnFloatUpdater(this._target(follow), () => this._started(), this._placed(follow))();
 	}
 
 	private _follow(follow: BrnFollowRequest): () => void {
-		const { anchor, elements } = follow;
-		const run = { active: true };
-		const update = this._updater(follow, () => run.active);
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, elements.positioner, update, follow.follows));
-		const stopDirection = this._zone.runOutsideAngular(() =>
-			brnOnDirectionChange(elements.positioner.ownerDocument, update),
+		return this._zone.runOutsideAngular(() =>
+			brnFollowFloat(this._target(follow), follow.follows, this._placed(follow)),
 		);
-		return () => {
-			run.active = false;
-			stop();
-			stopDirection();
-		};
 	}
 
-	private _updater({ anchor, elements, settings, trigger }: BrnFollowRequest, active: () => boolean): () => void {
+	private _target({ anchor, elements, settings, trigger }: BrnFollowRequest): BrnFloatTarget {
 		const { positioner, popup, arrow, method, inline } = elements;
-		return () => {
-			const reference = brnAnchorElement(anchor, positioner);
-			const rtl = brnFloatIsRtl(positioner, reference);
-			const options = brnFloatOptions(settings, rtl);
-			const placed = inline === null ? anchor : inline(anchor, trigger, options.side);
-			void computePosition(placed, positioner, {
-				strategy: 'fixed',
-				placement: brnFloatPlacement(options),
-				middleware: brnFloatMiddleware(options, arrow, method, this._rootBoundary),
-				platform: brnFloatPlatform(reference),
-			}).then((result) => {
-				if (!active()) return;
-				if (brnAnchorGone(anchor)) {
-					positioner.toggleAttribute('data-anchor-hidden', true);
-					return;
-				}
-				const revealing = positioner.hasAttribute('data-anchor-hidden');
-				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, method));
-				if (positioner.hasAttribute('data-anchor-hidden')) return;
-				if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) {
-					replayEnterAnimation(popup ?? positioner);
-				}
-				this._shownFor = trigger;
-				if (method !== 'owned') return;
-				this._zone.run(() => {
-					this._floating.positioned();
-				});
-				const next = untracked(this._floating.method);
-				if (next === 'owned') return;
-				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, next));
+		const reference = inline === null ? null : (placed: BrnAnchor, side: BrnSide) => inline(placed, trigger, side);
+		return { anchor, positioner, popup, arrow, method, rootBoundary: this._rootBoundary, settings, reference };
+	}
+
+	private _placed({ elements, trigger }: BrnFollowRequest): BrnFloatPlaced {
+		const { positioner, popup, method } = elements;
+		return (placement, revealing, placeAs) => {
+			this._setPlacement(placement);
+			if (positioner.hasAttribute('data-anchor-hidden')) return;
+			if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) {
+				replayEnterAnimation(popup ?? positioner);
+			}
+			this._shownFor = trigger;
+			if (method !== 'owned') return;
+			this._zone.run(() => {
+				this._floating.positioned();
 			});
+			const next = untracked(this._floating.method);
+			if (next === 'owned') return;
+			this._setPlacement(placeAs(next));
 		};
 	}
 
@@ -232,14 +208,6 @@ export class BrnPopoverPositioning {
 			this._placement.set(placement);
 		});
 	}
-}
-
-function brnOnDirectionChange(document: Document, changed: () => void): () => void {
-	const observer = new MutationObserver(changed);
-	observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'], subtree: true });
-	return () => {
-		observer.disconnect();
-	};
 }
 
 function replayEnterAnimation(content: HTMLElement): void {

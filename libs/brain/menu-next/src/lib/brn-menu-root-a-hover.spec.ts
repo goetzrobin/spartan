@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, pointer, settle, until } from './brn-menu-testing.test';
+import { centre, find, get, pointer, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],
@@ -28,6 +28,20 @@ import { find, get, pointer, settle, until } from './brn-menu-testing.test';
 })
 class TestMenuHost {}
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu>
+			<button brnMenuTrigger data-testid="trigger" openOnHover [delay]="0">Toggle</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="menu">
+				<div brnMenuItem>Item 1</div>
+			</div>
+		</div>
+	`,
+})
+class HoverTriggerHost {}
+
 describe('BrnMenu root submenu hover', () => {
 	it('does not clear body pointer-events styles when closing a scoped submenu [menu-70]', async () => {
 		const fixture = TestBed.createComponent(TestMenuHost);
@@ -45,5 +59,23 @@ describe('BrnMenu root submenu hover', () => {
 			document.body.style.pointerEvents = previousBodyPointerEvents;
 			fixture.destroy();
 		}
+	});
+
+	it('does not focus the trigger when it closes because the pointer left [menu-790]', async () => {
+		const fixture = TestBed.createComponent(HoverTriggerHost);
+		await settle(fixture);
+		const trigger = get('trigger');
+
+		pointer('pointerenter', trigger, centre(trigger), document.body);
+		pointer('pointermove', trigger);
+		await until(fixture, () => expect(find('menu')).not.toBeNull());
+		expect(document.activeElement).not.toBe(trigger);
+
+		pointer('pointerleave', trigger, { x: 0, y: 0 }, document.body);
+		await until(fixture, () => expect(find('menu')).toBeNull());
+		await settle(fixture);
+
+		expect(document.activeElement).not.toBe(trigger);
+		fixture.destroy();
 	});
 });
