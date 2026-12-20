@@ -128,6 +128,26 @@ describe.each(brnChangeDetectionModes)('BrnTooltip portal conformance (%s)', (_m
 			expect(container.contains(get('popup'))).toBe(true);
 		});
 
+		it('moves the popup when the container changes [tt-239]', async () => {
+			const fixture = TestBed.createComponent(ContainerHost);
+			fixtures.push(fixture);
+			fixture.componentRef.setInput('container', undefined);
+			await settle(fixture);
+			const popup = get('popup');
+			expect(container.contains(popup)).toBe(false);
+
+			fixture.componentRef.setInput('container', container);
+			await settle(fixture);
+			expect(container.contains(get('popup'))).toBe(true);
+			expect(get('popup')).toBe(popup);
+
+			fixture.componentRef.setInput('container', undefined);
+			await settle(fixture);
+			expect(get('popup').isConnected).toBe(true);
+			expect(container.contains(get('popup'))).toBe(false);
+			expect(get('popup')).toBe(popup);
+		});
+
 		it('renders the popup inside a container that is set after the first render [tt-238]', async () => {
 			const fixture = TestBed.createComponent(LateContainerHost);
 			fixtures.push(fixture);

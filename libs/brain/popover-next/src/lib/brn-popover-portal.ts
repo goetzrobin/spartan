@@ -7,9 +7,11 @@ import {
 	type EmbeddedViewRef,
 	EnvironmentInjector,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 	createComponent,
@@ -32,6 +34,7 @@ import {
 	type BrnPortalMountEvent,
 	type BrnPortalMountResult,
 	type BrnPortalMountState,
+	type BrnPortalRequest,
 	brnPortalMountContainer,
 	nextBrnPortalMount,
 } from './model/brn-popover-portal-mount';
@@ -56,16 +59,30 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 
 type BrnPortalContainer = HTMLElement | ShadowRoot;
 
-type BrnPortalMountOf<TContext> = BrnPortalMountState<
+type BrnPortalStateOf<TContext> = BrnPortalMountState<
+	BrnPortalContainer,
+	Node,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
+
+type BrnPortalEventOf<TContext> = BrnPortalMountEvent<
+	BrnPortalContainer,
+	Node,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
+
+type BrnPortalCommandOf<TContext> = BrnPortalMountCommand<
 	BrnPortalContainer,
 	EmbeddedViewRef<TContext>,
 	ComponentRef<BrnPopoverPositioner>,
 	HTMLElement
 >;
 
-function brnDestroyMount<TContext>(
-	command: BrnPortalMountCommand<EmbeddedViewRef<TContext>, ComponentRef<BrnPopoverPositioner>, HTMLElement>,
-): void {
+function brnRunMountCommand<TContext>(command: BrnPortalCommandOf<TContext>): void {
 	switch (command.type) {
 		case 'destroy-placed': {
 			command.view.destroy();
@@ -77,6 +94,24 @@ function brnDestroyMount<TContext>(
 			command.positioner.destroy();
 			return;
 		}
+		case 'move-placed': {
+			for (const node of command.view.rootNodes) if (node instanceof Node) command.to.appendChild(node);
+			return;
+		}
+		case 'move-positioned': {
+			command.to.appendChild(command.positioner.location.nativeElement);
+			return;
+		}
+		case 'report-other-root': {
+			if (isDevMode()) {
+				console.warn(
+					'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
+						'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
+						'Fix: change the container while the popover is closed, or keep it within one shadow root.',
+				);
+			}
+			return;
+		}
 	}
 }
 
@@ -86,7 +121,7 @@ function brnDestroyMount<TContext>(
 	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
-	implements OnInit, OnDestroy, BrnPopoverPortalRef
+	implements OnInit, OnChanges, OnDestroy, BrnPopoverPortalRef
 {
 	public readonly context = input<TContext | undefined>(undefined, { alias: 'brnPopoverPortalContext' });
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
@@ -105,23 +140,14 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
 	private readonly _ids = inject(BrnPopoverIds);
 	private readonly _mount = brnProgram<
-		BrnPortalMountOf<BrnPopoverPortalContext<TContext, TPayload>>,
-		BrnPortalMountEvent<
-			BrnPortalContainer,
-			EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>,
-			ComponentRef<BrnPopoverPositioner>,
-			HTMLElement
-		>,
-		BrnPortalMountCommand<
-			EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>,
-			ComponentRef<BrnPopoverPositioner>,
-			HTMLElement
-		>,
+		BrnPortalStateOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalEventOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalCommandOf<BrnPopoverPortalContext<TContext, TPayload>>,
 		BrnPortalMountResult
 	>({
 		initial: isPlatformServer(inject(PLATFORM_ID)) ? { kind: 'server' } : { kind: 'unmounted' },
 		update: nextBrnPortalMount,
-		run: brnDestroyMount,
+		run: brnRunMountCommand,
 	});
 	private _unregister: (() => void) | null = null;
 
@@ -134,6 +160,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 
 	ngOnInit(): void {
 		this._unregister = this._popover.parts.registerPortal(this);
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
+		const container = changes.container;
+		if (container !== undefined && !container.firstChange) {
+			this._mount.send({ type: 'container-changed', ...this._request() });
+		}
 	}
 
 	ngOnDestroy(): void {
@@ -150,8 +183,8 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 				return handle?.payload() ?? null;
 			},
 		};
-		const container = this._containerElement();
-		this._mount.send({ type: 'mount-started', container });
+		this._mount.send({ type: 'mount-started', ...this._request() });
+		const container = brnPortalMountContainer(untracked(this._mount.state)) ?? this._document.body;
 		if (this._popover.surface !== null) {
 			const view = this._embed(Object.assign(payload, this.context(), { close }), null);
 			this._mount.send({ type: 'view-placed', view });
@@ -219,9 +252,21 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		}
 	}
 
-	private _containerElement(): HTMLElement | ShadowRoot {
+	private _request(): BrnPortalRequest<BrnPortalContainer, Node> {
+		const requested = this._requestedContainer();
+		const body = this._document.body;
+		return {
+			requested:
+				requested === null
+					? null
+					: { container: requested, root: requested.getRootNode(), connected: requested.isConnected },
+			fallback: { container: body, root: body.getRootNode() },
+		};
+	}
+
+	private _requestedContainer(): HTMLElement | ShadowRoot | null {
 		const container = this.container();
-		if (typeof container !== 'string') return container ?? this._document.body;
+		if (typeof container !== 'string') return container ?? null;
 		const found = this._document.querySelector<HTMLElement>(container);
 		if (found === null && isDevMode()) {
 			console.warn(
@@ -230,6 +275,6 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 					'Fix: point `container` at an element that exists when the popover opens.',
 			);
 		}
-		return found ?? this._document.body;
+		return found;
 	}
 }

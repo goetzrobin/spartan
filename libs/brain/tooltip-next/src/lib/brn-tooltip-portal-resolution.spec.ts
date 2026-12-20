@@ -47,6 +47,46 @@ class NestedLevel {
 	public readonly remaining = input.required<number>();
 }
 
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTooltip [defaultOpen]="true">
+			<div brnTooltipPopup *brnTooltipPortal="let ctx; container: _step() < 2 ? first : second" data-testid="popup">
+				Popup
+			</div>
+		</div>
+		<div #first data-testid="first"></div>
+		<div #second data-testid="second"></div>
+	`,
+})
+class ReplacedBeforeAttachHost {
+	protected readonly _step = signal(0);
+
+	constructor() {
+		afterNextRender(() => this._step.set(1));
+		afterNextRender(() => this._step.set(2));
+	}
+}
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		@if (holder()) {
+			<span #box data-testid="holder"></span>
+		}
+		<div brnTooltip [open]="open()">
+			<div brnTooltipPopup *brnTooltipPortal="let ctx; container: _box()?.nativeElement" data-testid="popup">Popup</div>
+		</div>
+	`,
+})
+class LeavingContainerHost {
+	public readonly holder = signal(true);
+	public readonly open = signal(false);
+	protected readonly _box = viewChild<ElementRef<HTMLElement>>('box');
+}
+
 const mounts: boolean[] = [];
 
 @Directive({ selector: '[brnMountRecorder]' })
@@ -154,6 +194,31 @@ describe('BrnTooltip portal container resolution', () => {
 		const popup = find('popup');
 		expect(popup === null ? null : mountedNode(popup)?.parentElement).toBe(find('second'));
 		expect(mounts).toEqual([true]);
+		fixture.destroy();
+	});
+
+	it('moves the popup to a container that replaces a reference before it attaches', async () => {
+		const fixture = TestBed.createComponent(ReplacedBeforeAttachHost);
+		await settleUntil(fixture, () => find('second')?.contains(find('popup')) === true);
+
+		const popup = find('popup');
+		expect(find('first')?.childElementCount).toBe(0);
+		expect(popup === null ? null : mountedNode(popup)?.parentElement).toBe(find('second'));
+		fixture.destroy();
+	});
+
+	it('keeps the popup connected when its container leaves right after it mounts, before the next paint [tt-251]', async () => {
+		const fixture = TestBed.createComponent(LeavingContainerHost);
+		await settleUntil(fixture, () => true);
+		fixture.componentInstance.open.set(true);
+		fixture.detectChanges();
+		for (let turn = 0; turn < 10 && find('popup') === null; turn++) await Promise.resolve();
+		expect(find('holder')?.contains(find('popup'))).toBe(true);
+		fixture.componentInstance.holder.set(false);
+		fixture.detectChanges();
+		await settleUntil(fixture, () => find('holder') === null);
+
+		expect(find('popup')?.isConnected).toBe(true);
 		fixture.destroy();
 	});
 
