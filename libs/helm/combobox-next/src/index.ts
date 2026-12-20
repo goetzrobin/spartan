@@ -1,3 +1,4 @@
+export { BrnComboboxCollection } from '@spartan-ng/brain/combobox-next';
 import { HlmCombobox } from './lib/hlm-combobox';
 import { HlmComboboxChip, HlmComboboxChipRemove, HlmComboboxChips } from './lib/hlm-combobox-chips';
 import { HlmComboboxContent } from './lib/hlm-combobox-content';
