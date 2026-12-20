@@ -4,7 +4,7 @@ The inventory of `input-next`, the rewrite of the input on the explicit-state ar
 (`libs/brain/input-next`, `libs/helm/input-next`). The input is the field control of `field-next`
 (`BrnFieldControl`) under its own name, as Base UI's Input is `Field.Control`. Sources, each test listed once:
 
-- Base UI `packages/react/src/input`, commit c89b313. Ids `inp-<n>`.
+- Base UI `packages/react/src/input`, commit 37df60d (v1.10.0). Ids `inp-<n>`.
 - ng-primitives `packages/ng-primitives/input`, commit 9c4c57d. Ids `nginp-<n>`.
 - Our own Angular traces. Ids `ng-inp-<n>`.
 - 1.x tests of the input, commit 1018df53. Ids `old-inp-<n>`, in the last part.
