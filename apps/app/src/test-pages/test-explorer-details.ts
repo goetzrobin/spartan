@@ -2175,4 +2175,13 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'tooltip-next/provider': {
+		description: 'A toolbar whose tooltips share one provider: after one tooltip, the next opens at once.',
+		notes: {
+			try: 'Hover Bold and wait for its tooltip, then move straight to Italic and Underline. Leave the toolbar, wait a second and hover Bold again.',
+			expect:
+				'The first tooltip waits 600 ms. While one is open, or within 400 ms after it closed, the next opens at once without its animation. After the pause, Bold waits 600 ms again.',
+		},
+		args: [],
+	},
 };

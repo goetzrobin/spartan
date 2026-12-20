@@ -3470,6 +3470,13 @@
 			"args": []
 		},
 		{
+			"id": "tooltip-next--provider",
+			"route": "/test/tooltip-next/provider",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "Provider",
+			"args": []
+		},
+		{
 			"id": "trace--default",
 			"route": "/test/trace/default",
 			"source": "apps/ui-stories/stories/trace.stories.ts",
