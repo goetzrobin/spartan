@@ -1,13 +1,8 @@
-export class BrnKeyPressClick extends MouseEvent {
-	constructor(public readonly source: Event) {
-		super('click', { bubbles: true, cancelable: true, composed: true });
-	}
-}
-
 export function brnClickFromKey(element: HTMLElement, source: Event): void {
-	element.dispatchEvent(new BrnKeyPressClick(source));
+	const click = new MouseEvent('click', { bubbles: true, cancelable: true, composed: true });
+	element.dispatchEvent(Object.assign(click, { brnKeySource: source }));
 }
 
 export function brnPressCause(event: Event): Event {
-	return event instanceof BrnKeyPressClick ? event.source : event;
+	return 'brnKeySource' in event && event.brnKeySource instanceof Event ? event.brnKeySource : event;
 }
