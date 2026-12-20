@@ -28,6 +28,7 @@ export type Row =
 	| 'open/awaiting-items'
 	| 'closed/proposing'
 	| 'closed/arrow-opening'
+	| 'closed/in-popup'
 	| 'closed/multiple'
 	| 'open/multiple'
 	| 'open/multiple-picking'
@@ -134,6 +135,10 @@ export const starts: Record<Row, State> = {
 		},
 	]),
 	'closed/multiple': listed(multiple('Banana', 'Cherry')),
+	'closed/in-popup': after(
+		brnInitialComboboxState<Key, Value>(single('Banana'), null, CONTEXT),
+		ENTRIES.map((item) => added(item)),
+	),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	'closing/proposing': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
@@ -248,6 +253,7 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'open' && state.inputMode === 'user-query') return 'open/typed';
 	if (state.kind === 'open' && state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
 	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
+	if (state.kind === 'closed' && state.inputPlacement === 'in-popup') return 'closed/in-popup';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
 	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
 	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
