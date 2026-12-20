@@ -118,6 +118,7 @@ function sized<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectStepped(seeded.state, [
 				{ type: 'place-aligned-popup', source, pin: placement.pin, originY: placement.originY },
 				...seeded.commands,
+				{ type: 'measure-list', source },
 			]);
 		}
 	}

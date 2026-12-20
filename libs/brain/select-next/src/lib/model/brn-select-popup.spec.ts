@@ -43,6 +43,7 @@ const measuring = (state: State, measure = MEASURE): State =>
 	after(state, [{ type: 'popup-positioned' }, { type: 'alignment-measured', measure }]);
 const refusedOpen = after(measuring(open, { ...MEASURE, pinchZoomed: true }), [sized]);
 const PLACED = 'place popup bottom scroll 0 origin 7.5';
+const MEASURED = 'measure popup';
 const openedWith = (context: Partial<Context>): State => opened(single('banana'), context);
 
 describe('select/positioner/SelectPositioner.tsx alignItemWithTriggerActive', () => {
@@ -124,7 +125,7 @@ describe('select/popup/SelectPopup.tsx', () => {
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
 		const result = step(measuring(opened(single(null))), sized);
-		expect(describeCommands(result.commands)).toBe(`${PLACED}, lit a@0 none, focus a`);
+		expect(describeCommands(result.commands)).toBe(`${PLACED}, lit a@0 none, focus a, ${MEASURED}`);
 	});
 
 	it.each([
@@ -137,7 +138,7 @@ describe('select/popup/SelectPopup.tsx', () => {
 			{},
 		],
 	] as const)('highlights nothing once aligned when %s', (_name, state: State, context) => {
-		expect(describeCommands(step(measuring(state), sized, context).commands)).toBe(PLACED);
+		expect(describeCommands(step(measuring(state), sized, context).commands)).toBe(`${PLACED}, ${MEASURED}`);
 	});
 });
 

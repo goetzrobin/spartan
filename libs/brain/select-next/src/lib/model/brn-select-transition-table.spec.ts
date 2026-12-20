@@ -963,7 +963,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized':
-			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | place popup bottom scroll 0 origin 7.5',
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | place popup bottom scroll 0 origin 7.5, measure popup',
 		'alignment-unmeasurable':
 			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored | - | clear alignment popup overflow=none, release placement, measure popup',
 		'aligned-scroll-measured': 'same | ignored | -',
