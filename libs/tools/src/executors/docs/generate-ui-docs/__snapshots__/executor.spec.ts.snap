@@ -11555,6 +11555,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuTrigger]",
       },
+      "BrnMenuViewport": {
+        "exportAs": "brnMenuViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuViewport]",
+      },
+      "BrnMenuViewportContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuViewportContent]",
+      },
       "BrnSubmenu": {
         "exportAs": "brnSubmenu",
         "inputs": [
