@@ -4,7 +4,10 @@ export type BrnRegistrations<Item> =
 export type BrnRegistrationsEvent<Item> =
 	{ readonly type: 'registered'; readonly item: Item } | { readonly type: 'unregistered'; readonly item: Item };
 
-export type BrnRegistrationsOutsideEvent = never;
+export type BrnRegistrationsOutsideEvent<Item> = Extract<
+	BrnRegistrationsEvent<Item>,
+	{ readonly type: 'registered' | 'unregistered' }
+>;
 
 export interface BrnRegistrationsStep<Item> {
 	readonly state: BrnRegistrations<Item>;
