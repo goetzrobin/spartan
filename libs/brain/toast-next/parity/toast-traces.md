@@ -440,6 +440,12 @@ Base UI does, each with the reason.
    Ported: the conformance helper's prop forwarding, className and ref checks on the host element; the render prop is the attribute form on another element (`brn-toast-conformance.spec.ts`).
 2. `toast-179` **sets the measured frontmost toast height CSS variable** (browser)
 3. `toast-180` **rebinds owner-document listeners once across empty store cycles** (browser)
+   Owner decision 187: the viewport listens on its own document and window (`ownerDocument`, `defaultView`), so a
+   viewport portaled into an iframe gets F6 from that document; F6 is a window `keydown` as in Base UI. Recorded
+   difference: Base UI adds the window `keydown` and the document `pointerdown` only while the viewport has toasts
+   (`viewport/ToastViewport.tsx:109-110` at 37df60d) and adds them again after an empty cycle; toast-next binds each
+   listener once for the viewport's life, its handler does nothing while the viewport is empty, and removes it when
+   the viewport is destroyed. The window `blur` and `focus` stay attached in both (`ToastViewport.tsx:107-108`).
 4. `toast-181` **throws a descriptive error when rendered outside <Toast.Provider>** (browser)
 5. `toast-182` **gets focused when F6 is pressed** (browser)
 6. `toast-183` **focuses first toast upon tab after viewport is focused** (browser)
