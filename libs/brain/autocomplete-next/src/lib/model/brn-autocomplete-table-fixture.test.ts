@@ -1,0 +1,200 @@
+import { brnAutocompleteVisibleEntries } from './brn-autocomplete-derived';
+import { brnAutocompleteHighlightOf } from './brn-autocomplete-list';
+import type {
+	BrnAutocompleteCommand,
+	BrnAutocompleteContext,
+	BrnAutocompleteEntry,
+	BrnAutocompleteEvent,
+	BrnAutocompleteState,
+	BrnAutocompleteStep,
+} from './brn-autocomplete-model';
+import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './brn-autocomplete-steps';
+
+export type Key = string;
+export type Value = string;
+export type Cause = string;
+export type State = BrnAutocompleteState<Key, Value>;
+export type Event = BrnAutocompleteEvent<Key, Value, Cause>;
+export type Step = BrnAutocompleteStep<Key, Value, Cause>;
+export type Command = BrnAutocompleteCommand<Key, Cause>;
+export type Context = BrnAutocompleteContext<Key, Value>;
+export type Entry = BrnAutocompleteEntry<Key, Value>;
+export type Row =
+	| State['kind']
+	| 'closed/arrow-opening'
+	| 'open/highlighted'
+	| 'open/hovered'
+	| 'open/typing'
+	| 'open/awaiting-items'
+	| 'open/completing';
+
+function contains(entries: readonly Entry[], query: string): readonly Entry[] {
+	const lower = query.toLocaleLowerCase();
+	return entries.filter((entry) => entry.label.toLocaleLowerCase().includes(lower));
+}
+
+export const CONTEXT: Context = {
+	disabled: false,
+	readOnly: false,
+	mode: 'list',
+	autoHighlight: 'off',
+	highlightItemOnHover: true,
+	keepHighlight: false,
+	loopFocus: true,
+	openOnInputClick: false,
+	submitOnItemClick: false,
+	normalizeQuery: (text) => text.trim(),
+	rendered: contains,
+};
+
+export const BOTH: Partial<Context> = { mode: 'both' };
+
+export function entry(key: Key, label: string, disabled = false): Entry {
+	return { key, value: label, label, disabled, group: null };
+}
+
+export const ENTRIES: readonly Entry[] = [
+	entry('a', 'Apple'),
+	entry('b', 'Banana'),
+	entry('c', 'Cherry'),
+	entry('d', 'Date', true),
+];
+
+export function press(key: string, modifiers: readonly 'Shift'[] = [], composing = false): Event {
+	return {
+		type: 'key-pressed',
+		press: { key, modifiers, composing, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
+		cause: 'key',
+	};
+}
+
+export function step(state: State, event: Event, context: Partial<Context> = {}): Step {
+	return nextBrnAutocompleteState(state, event, { ...CONTEXT, ...context });
+}
+
+export function after(state: State, events: readonly Event[], context: Partial<Context> = {}): State {
+	return events.reduce((current, event) => step(current, event, context).state, state);
+}
+
+export function added(item: Entry, order: readonly Key[] = []): Event {
+	const position = order.indexOf(item.key);
+	return { type: 'item-added', entry: item, follows: (other) => position === -1 || order.indexOf(other) < position };
+}
+
+export function listed(value: string, context: Partial<Context> = {}): State {
+	return after(
+		brnInitialAutocompleteState<Key, Value>(value),
+		ENTRIES.map((item) => added(item)),
+		context,
+	);
+}
+
+export const OPENED: Event = { type: 'popup-opened', modality: 'pointer' };
+
+const open = after(listed('a'), [OPENED]);
+
+export const starts: Record<Row, State> = {
+	closed: listed('a'),
+	'closed/arrow-opening': after(listed('a'), [press('ArrowUp')]),
+	open,
+	'open/highlighted': after(open, [press('ArrowDown')]),
+	'open/hovered': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
+	'open/typing': after(open, [{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' }]),
+	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value>('a'), [press('ArrowDown'), OPENED], {
+		autoHighlight: 'when-filtered',
+	}),
+	'open/completing': after(listed('a', BOTH), [OPENED, press('ArrowDown')], BOTH),
+	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
+	destroyed: { kind: 'destroyed' },
+};
+
+export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
+export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
+
+export function describeState(state: State, context: Partial<Context>): string {
+	if (state.kind === 'destroyed') return 'destroyed';
+	const highlight = brnAutocompleteHighlightOf(state);
+	const visible = brnAutocompleteVisibleEntries(state, { ...CONTEXT, ...context })
+		.map((item, index) =>
+			highlight.kind === 'item' && highlight.key === item.key ? `${item.key}*@${index}/${highlight.reason}` : item.key,
+		)
+		.join(' ');
+	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
+	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
+	if (state.typing === 'typed') parts.push('typing');
+	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
+	switch (state.kind) {
+		case 'closed': {
+			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
+			break;
+		}
+		case 'open': {
+			parts.push(state.modality);
+			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			break;
+		}
+		case 'closing': {
+			break;
+		}
+	}
+	return parts.join(' ');
+}
+
+export function describeCommand(command: Command): string {
+	switch (command.type) {
+		case 'propose-value': {
+			return `propose "${command.value}" ${command.reason}`;
+		}
+		case 'report-highlight': {
+			return `report ${command.key ?? 'none'}@${command.index} ${command.reason}`;
+		}
+		case 'scroll-into-view': {
+			return `scroll ${command.key}`;
+		}
+		case 'click-item': {
+			return `click ${command.key}`;
+		}
+		case 'move-caret': {
+			return `caret ${command.to}`;
+		}
+		case 'focus-input': {
+			return 'focus input';
+		}
+		case 'reset-scroll': {
+			return 'reset scroll';
+		}
+		case 'request-submit': {
+			return 'submit';
+		}
+	}
+}
+
+export function describeRequest(result: Step['result']): readonly string[] {
+	switch (result.request.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'open': {
+			return [`open ${result.request.reason}`];
+		}
+		case 'close': {
+			return [`close ${result.request.reason}`];
+		}
+	}
+}
+
+export function describeResult(result: Step['result']): string {
+	if (result.preventDefault && result.stopPropagation) return 'consumed';
+	if (result.preventDefault) return 'handled';
+	return result.stopPropagation ? 'stopped' : '-';
+}
+
+export function rowOf(state: State): Row {
+	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
+	if (state.kind !== 'open') return state.kind;
+	if (state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
+	if (state.typing === 'typed') return 'open/typing';
+	if (state.completion !== '') return 'open/completing';
+	if (state.highlight.kind !== 'item') return 'open';
+	return state.highlight.reason === 'pointer' ? 'open/hovered' : 'open/highlighted';
+}

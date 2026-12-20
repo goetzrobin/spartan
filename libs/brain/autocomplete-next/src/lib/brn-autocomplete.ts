@@ -1,0 +1,137 @@
+import {
+	Directive,
+	Injector,
+	type OnChanges,
+	type SimpleChanges,
+	booleanAttribute,
+	inject,
+	input,
+	output,
+} from '@angular/core';
+import {
+	BRN_COMBOBOX_CONTAINS,
+	type BrnComboboxAutoHighlightInput,
+	type BrnComboboxFilter,
+	type BrnComboboxMatching,
+	brnComboboxAutoHighlightOf,
+} from '@spartan-ng/brain/combobox-next';
+import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import {
+	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_OPTIONS,
+	BrnFormControl,
+} from '@spartan-ng/brain/form-control-next';
+import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
+import type { BrnAutocompleteOptions } from './brn-autocomplete-options';
+import { BrnAutocompleteStore, provideBrnAutocompleteStore } from './brn-autocomplete-store';
+import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
+
+export type BrnAutocompleteItemToString = (value: never) => string;
+
+export interface BrnAutocompleteHighlightDetails {
+	readonly value: unknown;
+	readonly index: number;
+	readonly reason: BrnHighlightReason;
+}
+
+const MODES: readonly BrnAutocompleteMode[] = ['list', 'both', 'inline', 'none'];
+
+export function brnAutocompleteModeOf(value: unknown): BrnAutocompleteMode {
+	return MODES.find((mode) => mode === value) ?? 'list';
+}
+
+function matchingOf(
+	filter: BrnComboboxFilter | null | undefined,
+	itemToStringValue: BrnAutocompleteItemToString | undefined,
+): BrnComboboxMatching {
+	if (filter === undefined) return BRN_COMBOBOX_CONTAINS;
+	if (filter === null) return { kind: 'off' };
+	const test = filter as (value: unknown, query: string, toString: (value: unknown) => string) => boolean;
+	return {
+		kind: 'value',
+		test: (value, query) => test(value, query, (item) => brnSelectStringLabel(item, itemToStringValue)),
+	};
+}
+
+function brnAutocompleteOptions(): BrnAutocompleteOptions {
+	const autocomplete = inject(BrnAutocomplete);
+	return {
+		mode: autocomplete.mode,
+		autoHighlight: () => brnComboboxAutoHighlightOf(autocomplete.autoHighlight()),
+		highlightItemOnHover: autocomplete.highlightItemOnHover,
+		keepHighlight: autocomplete.keepHighlight,
+		loopFocus: autocomplete.loopFocus,
+		openOnInputClick: autocomplete.openOnInputClick,
+		submitOnItemClick: autocomplete.submitOnItemClick,
+		limit: () => {
+			const limit = autocomplete.limit();
+			return limit === null || limit === undefined || limit < 0 ? null : limit;
+		},
+		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue()),
+		itemToStringValue: autocomplete.itemToStringValue,
+		itemHighlighted: (value, index, reason) => {
+			autocomplete.itemHighlighted.emit({ value, index, reason });
+		},
+	};
+}
+
+@Directive({
+	selector: '[brnAutocomplete],brn-autocomplete',
+	exportAs: 'brnAutocomplete',
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		{
+			provide: BRN_FORM_CONTROL_OPTIONS,
+			useValue: {
+				idPrefix: 'brn-autocomplete-',
+				empty: '',
+				labelTarget: false,
+				parse: (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw)),
+				equal: (a: string, b: string) => a === b,
+			},
+		},
+		provideBrnAutocompleteStore(brnAutocompleteOptions),
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnAutocompleteStore },
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+	],
+	hostDirectives: [
+		{
+			directive: BrnFormControl,
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
+			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+		},
+		{
+			directive: BrnPopover,
+			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnAutocomplete implements OnChanges {
+	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
+	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput>(undefined);
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly openOnInputClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly submitOnItemClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly limit = input<number | null | undefined>(undefined);
+	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
+	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
+
+	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
+
+	private readonly _popover = inject(BrnPopover);
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+	private readonly _injector = inject(Injector);
+
+	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
+		const store = this._injector.get(BrnAutocompleteStore);
+		if (changes.itemToStringValue?.firstChange === false) store.labelsChanged();
+		const matching = changes.filter ?? changes.limit ?? changes.mode;
+		if (matching?.firstChange === false) store.matchingChanged();
+		if (changes.mode?.firstChange === false) store.completionDisabled();
+	}
+}

@@ -1,0 +1,78 @@
+import { describe, expect, it, test } from 'vitest';
+import { commands } from 'vitest/browser';
+import { CLOSED_ROWS } from './brn-autocomplete-table-closed.test';
+import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-columns.test';
+import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
+import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
+import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
+
+const table: Record<Row, Record<ColumnName, string>> = { ...CLOSED_ROWS, ...OPEN_ROWS, ...OPEN_OTHER_ROWS };
+
+const EXTRA_ROWS = [
+	'closed/arrow-opening',
+	'open/highlighted',
+	'open/hovered',
+	'open/typing',
+	'open/awaiting-items',
+	'open/completing',
+];
+
+function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
+	const start = modelSource.indexOf(`export type ${typeName}`);
+	const end = modelSource.indexOf('\n\n', start);
+	const block = modelSource.slice(start, end === -1 ? undefined : end);
+	const unions = [...block.matchAll(new RegExp(`\\b${discriminant}: ((?:'[^']+'(?:\\s*\\|\\s*)?)+)`, 'g'))];
+	const found = unions.flatMap((match) =>
+		[...(match[1] ?? '').matchAll(/'([^']+)'/g)].map((literal) => literal[1] ?? ''),
+	);
+	return [...new Set(found)].sort();
+}
+
+function columnTypes(): Record<string, string[]> {
+	const byType: Record<string, string[]> = {};
+	for (const name of Object.keys(columns) as ColumnName[]) {
+		const type = columns[name].event.type;
+		byType[type] = [...(byType[type] ?? []), name];
+	}
+	return byType;
+}
+
+describe('autocomplete transition table', () => {
+	for (const row of Object.keys(table) as Row[]) {
+		describe(row, () => {
+			for (const column of Object.keys(table[row]) as ColumnName[]) {
+				test(column, () => {
+					expect(outcomeOf(row, column)).toBe(table[row][column]);
+				});
+			}
+		});
+	}
+
+	describe('coverage', () => {
+		let source = '';
+
+		it('reads the model source', async () => {
+			source = await commands.readFile('autocomplete-next/src/lib/model/brn-autocomplete-model.ts');
+			expect(source).toContain('export type BrnAutocompleteEvent');
+		});
+
+		it('has a row for every state kind, for an arrow key waiting to open, for a keyboard and a pointer highlight, for a typed edit waiting for its value, for items still to arrive and for an inline completion', () => {
+			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnAutocompleteState', 'kind'));
+			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
+		});
+
+		it('has a representative state of the right kind for every row', () => {
+			expect(Object.entries(starts).map(([row, state]) => [row, rowOf(state)])).toEqual(
+				Object.keys(starts).map((row) => [row, row]),
+			);
+		});
+
+		it('has at least one column for every declared event type', () => {
+			expect(Object.keys(columnTypes()).sort()).toEqual(declared(source, 'BrnAutocompleteEvent', 'type'));
+		});
+
+		it('gives every row every column', () => {
+			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
+		});
+	});
+});

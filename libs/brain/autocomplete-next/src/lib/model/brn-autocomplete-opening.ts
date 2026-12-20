@@ -1,0 +1,37 @@
+import type { BrnAutocompleteEvent, BrnAutocompleteLive } from './brn-autocomplete-model';
+
+export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
+): BrnAutocompleteLive<Key, Value> {
+	if (state.kind !== 'closed' || state.opening === 'none') return state;
+	switch (event.type) {
+		case 'popup-opened':
+		case 'input-registered':
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed': {
+			return state;
+		}
+		case 'completion-disabled':
+		case 'value-changed':
+		case 'value-refused':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'item-hovered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'item-link-pressed':
+		case 'list-enter-pressed':
+		case 'clear-pressed':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return { ...state, opening: 'none' };
+		}
+	}
+}

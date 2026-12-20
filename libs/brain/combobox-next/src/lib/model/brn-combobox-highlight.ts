@@ -1,10 +1,10 @@
 import type { BrnHighlightReason, BrnListHighlight, BrnOpenHighlight } from '@spartan-ng/brain/core';
 import {
 	BRN_LIST_NO_HIGHLIGHT,
-	brnListHighlightAt,
+	brnListAutoHighlights,
+	brnListHighlightCommands,
 	brnListHighlightOf,
-	brnListNextIndex,
-	brnListSameHighlight,
+	brnListOpenHighlight,
 } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnComboboxCommand,
@@ -13,28 +13,11 @@ import type {
 	BrnComboboxLive,
 	BrnComboboxOpen,
 } from './brn-combobox-model';
-import { brnComboboxAutoHighlights, brnComboboxFilterQuery, brnComboboxSelectedKeys } from './brn-combobox-query';
+import { brnComboboxFilterQuery, brnComboboxSelectedKeys } from './brn-combobox-query';
 
 export type BrnComboboxSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'cleared';
 
 type Rendered<Key, Value> = readonly BrnComboboxEntry<Key, Value>[];
-
-export function brnComboboxFirst<Key, Value>(
-	rendered: Rendered<Key, Value>,
-	at: BrnOpenHighlight,
-	reason: BrnHighlightReason,
-) {
-	const options = { loopFocus: false, allowEscape: false, skipDisabled: true };
-	switch (at) {
-		case 'first':
-		case 'last': {
-			return brnListHighlightAt<Key>(rendered, brnListNextIndex(rendered, -1, at, options), reason);
-		}
-		case 'none': {
-			return BRN_LIST_NO_HIGHLIGHT;
-		}
-	}
-}
 
 function selectedHighlight<Key, Value>(
 	state: BrnComboboxLive<Key, Value>,
@@ -46,7 +29,7 @@ function selectedHighlight<Key, Value>(
 }
 
 function autoHighlights<Key, Value>(state: BrnComboboxOpen<Key, Value>, context: BrnComboboxContext<Key, Value>) {
-	return brnComboboxAutoHighlights(brnComboboxFilterQuery(state, context), context);
+	return brnListAutoHighlights(context.autoHighlight, brnComboboxFilterQuery(state, context));
 }
 
 function kept<Key, Value>(highlight: BrnListHighlight<Key>, rendered: Rendered<Key, Value>): BrnListHighlight<Key> {
@@ -68,12 +51,12 @@ export function brnComboboxSettledHighlight<Key, Value>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnListHighlight<Key> {
 	const auto = autoHighlights(state, context);
-	const first = auto ? brnComboboxFirst(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT;
+	const first = auto ? brnListOpenHighlight(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT;
 	switch (cause) {
 		case 'opened': {
 			const selected = selectedHighlight(state, rendered, context);
 			if (selected.kind === 'item') return selected;
-			return opening === 'none' ? first : brnComboboxFirst(rendered, opening, 'keyboard');
+			return opening === 'none' ? first : brnListOpenHighlight(rendered, opening, 'keyboard');
 		}
 		case 'typed': {
 			return first;
@@ -97,23 +80,5 @@ export function brnComboboxHighlightCommands<Key, Value, Cause>(
 	after: BrnListHighlight<Key>,
 	clearedBy: BrnHighlightReason,
 ): readonly BrnComboboxCommand<Key, Value, Cause>[] {
-	if (brnListSameHighlight(before, after) && brnSameIndex(before, after)) return [];
-	switch (after.kind) {
-		case 'none': {
-			return [{ type: 'report-highlight', key: null, index: -1, reason: clearedBy }];
-		}
-		case 'item': {
-			const report: BrnComboboxCommand<Key, Value, Cause> = {
-				type: 'report-highlight',
-				key: after.key,
-				index: after.index,
-				reason: after.reason,
-			};
-			return after.reason === 'pointer' ? [report] : [report, { type: 'scroll-into-view', key: after.key }];
-		}
-	}
-}
-
-function brnSameIndex<Key>(a: BrnListHighlight<Key>, b: BrnListHighlight<Key>): boolean {
-	return a.kind !== 'item' || b.kind !== 'item' || a.index === b.index;
+	return brnListHighlightCommands(before, after, clearedBy);
 }
