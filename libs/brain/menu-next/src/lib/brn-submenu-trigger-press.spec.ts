@@ -108,6 +108,35 @@ describe('BrnSubmenuTrigger presses', () => {
 		expect(find('parent-menu')).not.toBeNull();
 	});
 
+	it('keeps a submenu the pointer opened open, with focus on its trigger, when the trigger is clicked [ngmenu-291]', async () => {
+		await userEvent.hover(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+
+		await userEvent.click(get('more'));
+		await settle(fixture);
+
+		expect(find('submenu')).not.toBeNull();
+		expect(focused()).toBe('more');
+	});
+
+	it('closes only the submenu on Escape after a click on a submenu the pointer opened [ngmenu-292]', async () => {
+		await userEvent.hover(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await userEvent.click(get('more'));
+		await settle(fixture);
+
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+		expect(find('parent-menu')).not.toBeNull();
+		expect(focused()).toBe('more');
+	});
+
 	it.each([
 		['Enter', '{Enter}'],
 		['Space', ' '],

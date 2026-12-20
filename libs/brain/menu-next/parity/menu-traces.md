@@ -2567,8 +2567,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-hover-focus.spec.ts: "does not focus the trigger when nothing had focus before the hover".
 3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
    The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
-4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; covered)
+   brn-menu-hover-focus.spec.ts: "leaves focus where it was when another menu opens before the first one has closed". Here a hover-opened menu leaves focus where it was, so menu A never holds focus and the replacement ng-primitives sets up (it waits for focus on A's item, menu-hover-focus.test.ts:133) does not arise; the test asserts the end, focus back on the element that had it. Open point recorded for the owner: Base UI's MenuPopup focuses a root popup on a pointer open (MenuPopup.tsx:80-91); whether a hover open counts is not verified here.
 
 ## menu-item-checkbox.test.ts
 
@@ -2760,8 +2760,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-modal-hover.spec.ts: "is never modal when it opens on hover".
 9. `ngmenu-175` **is modal when a menu that also opens on hover is opened by a click** (browser; covered)
    brn-menu-modal-hover.spec.ts: "is modal when a menu that also opens on hover is opened by a click".
-10. `ngmenu-176` **is never modal in a trigger group** (browser; gap)
-    Missing: no menu test for this yet.
+10. `ngmenu-176` **is never modal in a trigger group** (browser; covered)
+    brn-menu-trigger-group-modal.spec.ts: "is modal by default, as Base UI makes a menubar menu modal when its menubar is". Base UI wins and the difference is recorded: ng-primitives never makes a menu in a trigger group modal (menu-modal.test.ts:185-206); Base UI makes a menubar menu modal when the menubar is, and the menubar is modal by default (MenuPositioner.tsx:209-212, Menubar.tsx:42). The test asserts the backdrop and the scroll lock, and that the page is not made inert (a Base UI modal menu blocks pointer input, it does not trap focus).
 
 ### during its exit animation
 
@@ -3111,10 +3111,10 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### NgpSubmenuTrigger focus after a click on a hover-opened submenu, %s listening first
 
-18. `ngmenu-291` **should move focus into the submenu on a mouse click** (browser; gap)
-    Missing: no menu test for this yet.
-19. `ngmenu-292` **should return focus to the menu trigger on Escape** (browser; gap)
-    Missing: no menu test for this yet.
+18. `ngmenu-291` **should move focus into the submenu on a mouse click** (browser; covered)
+    brn-submenu-trigger-press.spec.ts: "keeps a submenu the pointer opened open, with focus on its trigger, when the trigger is clicked". Base UI wins and the difference is recorded: ng-primitives moves focus into the submenu on the click (submenu-trigger.test.ts:863-868); Base UI ignores a mouse press on a submenu trigger that opens on hover and keeps the submenu open (MenuSubmenuTrigger.tsx:176-187), so the submenu stays open and focus stays on its trigger.
+19. `ngmenu-292` **should return focus to the menu trigger on Escape** (browser; covered)
+    brn-submenu-trigger-press.spec.ts: "closes only the submenu on Escape after a click on a submenu the pointer opened". Base UI wins and the difference is recorded: ng-primitives closes the whole menu and focuses the root trigger (submenu-trigger.test.ts:870-879); with focus on the submenu trigger, Base UI closes only the hover-opened submenu and keeps the parent open (MenuRoot.test.tsx:1177-1195, `menu-29`), so focus stays on the submenu trigger.
 20. `ngmenu-293` **should move focus into the open submenu on ArrowRight** (browser; covered)
     submenu: "moves focus into a submenu the pointer opened with ArrowRight".
 21. `ngmenu-294` **should move focus into the open submenu on ArrowLeft in RTL** (browser; covered)
