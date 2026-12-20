@@ -303,7 +303,7 @@ A family (`describe.for`, `it.each`) is one line.
     parts: "does not close or activate items when controlled open".
 97. `menu-97` **disables submenu triggers when controlled open** (browser; covered)
     parts: "disables submenu triggers when controlled open".
-98. `menu-791` **enables the trigger before a parent $name runs** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:3816, the order of a child commit against a parent useEffect or useLayoutEffect in one React commit. Angular has no such effect order to assert)
+98. `menu-791` **enables the trigger before a parent $name runs** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:3816, the order of a child commit against a parent useEffect or useIsoLayoutEffect in one React commit. Angular has no such effect order to assert)
     New upstream in v1.10.0 (#6465). When the root is re-enabled, the trigger is enabled before an effect of the parent runs. React effect order. Closed as react-only, by the owner's decision.
 
 ### dynamic items

@@ -450,13 +450,13 @@ export function unprovenReport(name, results) {
  * One warning for an inventory with react-only or not applicable traces whose note names no
  * `<file>:<line>`, listing their ids; none when every such note has one.
  */
-export function unprovenWarning(results) {
+export function unprovenWarning(results, name = '<name>') {
 	const ids = results.filter((result) => result.result === 'out' && result.evidence !== true).map((r) => r.id);
 	if (ids.length === 0) return [];
 	return [
 		`${ids.length} react-only or not applicable traces name no <file>:<line> evidence: ${ids.join(', ')}. ` +
-			'A trace leaves the total only with the upstream line that shows why. ' +
-			'Fix: add `<upstream file>:<line>` to the note of each, as `pnpm parity <name> --report` lists them.',
+			'A trace out of the total should name the upstream line that shows why it is out. ' +
+			`Fix: add \`<upstream file>:<line>\` to the note of each, as \`pnpm parity ${name} --report\` lists them.`,
 	];
 }
 
@@ -796,7 +796,7 @@ function main() {
 		for (const name of names) {
 			if (all) console.log(`\n## ${name}\n`);
 			console.log(table(summaries[name]));
-			const lines = [...drift(results[name]), ...unprovenWarning(results[name]), ...warnings[name]];
+			const lines = [...drift(results[name]), ...unprovenWarning(results[name], name), ...warnings[name]];
 			for (const line of lines) console.error(`parity: ${name}: ${line}`);
 		}
 	}
