@@ -1,3 +1,4 @@
+import { brnAreaReleaseTimer } from './brn-popover-area-release';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseFocus,
@@ -183,6 +184,7 @@ export function openingCommands(
 		);
 	}
 	commands.push({ type: 'enter-tree' }, ...followOrigin(owner, context));
+	if (owner.kind === 'area') commands.push(brnAreaReleaseTimer(owner.releaseDelay));
 	switch (mode.kind) {
 		case 'hovering': {
 			return [...commands, ...brnPatienceCommands(mode)];

@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnCloseBy,
 	BrnHoverEndReason,
@@ -93,8 +94,8 @@ export function ownerSource(owner: BrnPopoverOwner): BrnInputSource | null {
 	}
 }
 
-export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
-	return { kind: 'area', trigger: null, input };
+export function brnAreaOwner(input: BrnPressInput, releaseDelay: BrnMs): BrnPopoverOwner {
+	return { kind: 'area', trigger: null, input, release: 'waiting', releaseDelay };
 }
 
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {

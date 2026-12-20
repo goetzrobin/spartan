@@ -3,6 +3,7 @@ import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from 
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnPopoverOwner } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 import type { BrnPopoverChangeReason } from './brn-popover-reason-model';
@@ -41,7 +42,7 @@ export type BrnPatienceAtOpen = 'impatient' | 'held';
 
 export type BrnInstantRule = 'press-popup' | 'menubar-popup' | 'hover-popup' | 'none';
 
-export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent';
+export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent' | 'area-release';
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
@@ -126,16 +127,7 @@ export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
 export type BrnGestureRelease = 'pending' | 'consumed';
 
-export type BrnPopoverOwner =
-	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture; release: BrnGestureRelease }
-	| {
-			kind: 'program';
-			trigger: BrnTriggerId | null;
-			fallback: BrnTriggerId | null;
-			/** The owning trigger was removed. The popup stays anchored to a new element with this id. */
-			removed: BrnTriggerId | null;
-	  }
-	| { kind: 'area'; trigger: null; input: BrnPressInput };
+export type { BrnPopoverOwner } from './brn-popover-owner-model';
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
@@ -205,7 +197,7 @@ export type BrnOutsideTarget = 'page' | 'added';
 
 export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
-	| { type: 'area-press'; input: BrnPressInput }
+	| { type: 'area-press'; input: BrnPressInput; releaseDelay: BrnMs }
 	| { type: 'item-press' }
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }

@@ -141,7 +141,7 @@ describe('a Tab out of the popup', () => {
 	});
 
 	it('focuses the trigger target even going forward when no trigger owns the popup', () => {
-		const open = after(plain, { type: 'area-press', input: 'keyboard' });
+		const open = after(plain, { type: 'area-press', input: 'keyboard', releaseDelay: brnMs(500) });
 		const closed = step(plain, open, { type: 'popup-tab', backward: false });
 		expect(of(closed.commands, 'focus')).toMatchObject([{ target: 'trigger', trigger: null }]);
 	});

@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverInstant, brnPopoverReason } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
@@ -11,7 +12,11 @@ const controlled = brnDefaultContext(true);
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
 const itemPress: BrnPopoverEvent = { type: 'item-press' };
 const releasedOutside: BrnPopoverEvent = { type: 'press-released-outside' };
-const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({ type: 'area-press', input });
+const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({
+	type: 'area-press',
+	input,
+	releaseDelay: brnMs(500),
+});
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[], from?: BrnPopoverState) {
 	let state: BrnPopoverState = from ?? initialBrnPopoverState(false, context);
@@ -158,7 +163,11 @@ describe('area-press', () => {
 
 	it('keeps an open popover as it is, and reopens a closing one', () => {
 		const again = run(plain, [areaPress('mouse'), areaPress('mouse')]);
-		expect(again.steps[1]).toMatchObject({ commands: [], request: null });
+		expect(again.steps[1]).toMatchObject({
+			commands: [{ type: 'start-timer', timer: 'area-release', ms: 500, trigger: null }],
+			request: null,
+		});
+		expect(again.state).toMatchObject({ kind: 'open', owner: { kind: 'area', release: 'waiting' } });
 		const reopened = run(plain, [areaPress('mouse'), { type: 'escape-key' }, areaPress('touch')]);
 		expect(reopened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
 		expect(reopened.steps[2]?.request).toEqual({ open: true, reason: 'trigger-press', trigger: null });

@@ -1,3 +1,4 @@
+import { brnAreaPressedAgain } from './brn-popover-area-release';
 import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
@@ -213,7 +214,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'hold': {
 			return unchanged(brnHeldRequest(state, event.close));
 		}
-		case 'area-press':
+		case 'area-press': {
+			return brnAreaPressedAgain(state, event.releaseDelay);
+		}
 		case 'created-open':
 		case 'parts-settled':
 		case 'keep-mounted-input':
