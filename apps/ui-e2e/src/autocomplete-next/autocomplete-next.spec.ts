@@ -1,0 +1,147 @@
+import type { Page } from '@playwright/test';
+import { STORY_ROOT, checkA11y, expect, gotoStory, settle, test } from '../support';
+
+const a11yRules = {
+	rules: {
+		'page-has-heading-one': { enabled: false },
+		'landmark-one-main': { enabled: false },
+	},
+};
+
+const POPUP = '[data-slot="autocomplete-content"]';
+
+function option(page: Page, name: string) {
+	return page.getByRole('option', { name, exact: true });
+}
+
+async function expectOptions(page: Page, names: readonly string[]): Promise<void> {
+	await expect(page.getByRole('option')).toHaveCount(names.length);
+	for (const [index, name] of names.entries()) {
+		await expect(page.getByRole('option').nth(index)).toHaveAccessibleName(name);
+	}
+}
+
+test.describe('autocomplete-next default', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--default');
+	});
+
+	test('should render autocomplete input [old-ac-15]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await expect(input).toBeVisible();
+		await expect(input).toHaveAttribute('placeholder', 'Search fruits');
+		await expect(input).toHaveAttribute('aria-expanded', 'false');
+		await expect(input).toHaveAttribute('aria-autocomplete', 'list');
+	});
+
+	test('should pass accessibility checks [old-ac-18]', async ({ page }) => {
+		await checkA11y(page, STORY_ROOT, a11yRules);
+	});
+
+	test('should pass accessibility checks when opened [old-ac-19]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('a');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await settle(page);
+		await checkA11y(page, STORY_ROOT, a11yRules);
+		await checkA11y(page, POPUP, a11yRules);
+	});
+
+	test('wires the input to the list it controls while open', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await expect(input).not.toHaveAttribute('aria-controls');
+		await input.click();
+		await page.keyboard.press('ArrowDown');
+		await expect(input).toHaveAttribute('aria-expanded', 'true');
+		const listId = await page.getByRole('listbox').getAttribute('id');
+		expect(listId).toBeTruthy();
+		await expect(input).toHaveAttribute('aria-controls', listId ?? '');
+	});
+
+	test('should show options when typing [old-ac-16]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await expect(page.getByRole('listbox')).toHaveCount(0);
+		await input.click();
+		await input.pressSequentially('an');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await expectOptions(page, ['Banana', 'Mango']);
+	});
+
+	test('should select an option [old-ac-17]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('an');
+		await option(page, 'Mango').click();
+		await expect(input).toHaveValue('Mango');
+		await expect(page.getByRole('listbox')).toBeHidden();
+	});
+
+	test('should select highlighted option on enter [old-ac-14]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('an');
+		await expectOptions(page, ['Banana', 'Mango']);
+		await page.keyboard.press('ArrowDown');
+		const banana = option(page, 'Banana');
+		await expect(banana).toHaveAttribute('data-highlighted', '');
+		await expect(input).toHaveAttribute('aria-activedescendant', (await banana.getAttribute('id')) ?? '');
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('listbox')).toBeHidden();
+		await expect(input).toHaveValue('Banana');
+	});
+
+	test('shows the empty part when nothing matches', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('kiwi');
+		await expect(page.getByRole('option')).toHaveCount(0);
+		await expect(page.getByText('No fruit found.')).toBeVisible();
+	});
+
+	test('closes with Escape, keeps the typed text and clears it with the clear button', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('ma');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('listbox')).toBeHidden();
+		await expect(input).toBeFocused();
+		await expect(input).toHaveValue('ma');
+		await page.locator('#fruit-clear').click();
+		await expect(input).toHaveValue('');
+		await expect(input).toBeFocused();
+	});
+});
+
+test.describe('autocomplete-next inline completion', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--inline-completion');
+	});
+
+	test('is accessible closed and open', async ({ page }) => {
+		await checkA11y(page, STORY_ROOT, a11yRules);
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('a');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await settle(page);
+		await checkA11y(page, POPUP, a11yRules);
+	});
+
+	test('shows the highlighted item in the input and keeps the list filtered by the typed text', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await expect(input).toHaveAttribute('aria-autocomplete', 'both');
+		await input.click();
+		await input.pressSequentially('a');
+		await expectOptions(page, ['Amsterdam', 'Athens']);
+		await page.keyboard.press('ArrowDown');
+		await expect(input).toHaveValue('Amsterdam');
+		await page.keyboard.press('ArrowDown');
+		await expect(input).toHaveValue('Athens');
+		await expectOptions(page, ['Amsterdam', 'Athens']);
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('listbox')).toBeHidden();
+		await expect(input).toHaveValue('a');
+	});
+});

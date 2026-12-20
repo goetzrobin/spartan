@@ -108,6 +108,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'autocomplete-next/default': {
+		description: 'An autocomplete that filters its list while typing.',
+		notes: {
+			try: 'Type "an", move with the arrow keys and press Enter.',
+			expect:
+				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'autocomplete-next/inline-completion': {
+		description: 'Inline completion: the highlighted item is shown in the input until the next edit.',
+		notes: {
+			try: 'Type "a" and press ArrowDown twice.',
+			expect:
+				'The list stays filtered by "a" while the input shows the highlighted item. Typing again edits the shown text.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {
