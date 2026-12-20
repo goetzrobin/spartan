@@ -165,7 +165,19 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		const container = changes.container;
 		if (container === undefined || container.firstChange) return;
 		const target = this._containerElement();
-		if (target !== brnMountContainer(this._mount)) this._mount = brnMovedMount(this._mount, target);
+		const current = brnMountContainer(this._mount);
+		if (target === current) return;
+		if (current !== null && target.getRootNode() !== current.getRootNode()) {
+			if (isDevMode()) {
+				console.warn(
+					'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
+						'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
+						'Fix: change the container while the popover is closed, or keep it within one shadow root.',
+				);
+			}
+			return;
+		}
+		this._mount = brnMovedMount(this._mount, target);
 	}
 
 	ngOnDestroy(): void {
