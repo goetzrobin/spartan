@@ -202,8 +202,9 @@ describe('BrnDrawerViewport touch axis slop, from Base UI DrawerViewport.test.ts
 	it('leaves pinch-zoom touchmove to the browser [drw-189]', async () => {
 		const fixture = await render();
 		const popup = need('popup');
+		restores.push(pointHitsAt(() => document.body));
 
-		start(popup, 0, 100);
+		fireTouch(popup, 'touchstart', [{ clientX: 0, clientY: 100 }]);
 		const dispatched = fireTouch(popup, 'touchmove', [
 			{ clientX: 0, clientY: 80 },
 			{ clientX: 20, clientY: 80 },

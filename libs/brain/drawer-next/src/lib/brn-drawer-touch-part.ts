@@ -1,20 +1,20 @@
 import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	brnDrawerSelectsText,
+	brnDrawerTouchPressesPopup,
 	brnDrawerTouchSample,
 	brnDrawerTouchScroller,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
 import type { BrnDrawerEvent } from './model/brn-drawer-model';
-import {
-	type BrnDrawerTouchCommand,
-	type BrnDrawerTouchContext,
-	type BrnDrawerTouchEvent,
-	type BrnDrawerTouchResult,
-	type BrnDrawerTouchState,
-	brnInitialDrawerTouchState,
-	nextBrnDrawerTouchState,
-} from './model/brn-drawer-touch';
+import { brnInitialDrawerTouchState, nextBrnDrawerTouchState } from './model/brn-drawer-touch';
+import type {
+	BrnDrawerTouchCommand,
+	BrnDrawerTouchContext,
+	BrnDrawerTouchEvent,
+	BrnDrawerTouchResult,
+	BrnDrawerTouchState,
+} from './model/brn-drawer-touch-model';
 
 export interface BrnDrawerTouchHost {
 	readonly view: Window | null;
@@ -52,6 +52,7 @@ export class BrnDrawerTouchArbiter {
 			source: brnDrawerTouchSource(touch),
 			sample: brnDrawerTouchSample(touch, event),
 			fingers: event.touches.length,
+			pressesPopup: popup !== null && brnDrawerTouchPressesPopup(touch, popup, this._host.context().swipeDirection),
 			cancelable: event.cancelable,
 			selectsText: popup !== null && brnDrawerSelectsText(popup),
 			scroller: brnDrawerTouchScroller(event.target, this._host.context().swipeDirection),
@@ -95,10 +96,6 @@ export class BrnDrawerTouchArbiter {
 			}
 			case 'release-swipe': {
 				this._host.send({ type: 'swipe-released', source: command.source, pointer: command.pointer });
-				return;
-			}
-			case 'leave-swipe-unclaimed': {
-				this._host.send({ type: 'swipe-unclaimed', source: command.source, reason: command.reason });
 				return;
 			}
 			case 'cancel-swipe': {

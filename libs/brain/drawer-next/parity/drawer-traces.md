@@ -228,11 +228,12 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 2. `drw-106` **clears text selection on swipe start** (browser)
 3. `drw-107` **preserves text selection outside the popup when a swipe starts** (browser)
 4. `drw-108` **does not clear text selection on touch swipe start** (browser)
-5. `drw-109` **starts touch swipes from interactive elements** (browser; missing feature)
-6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser; missing feature)
-   The shadow-root hit test is in (drw-111). The test also expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-112`.
+5. `drw-109` **starts touch swipes from interactive elements** (browser)
+   Like Base UI, `data-swiping` is set when the swipe starts (the touchstart or press), before any move; a touch on a cross-axis target starts at the move that claims the drawer axis.
+6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser)
 7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser)
-8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
+8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser)
+   The port removes the drawer with an `@if`; the backdrop drops `data-swiping` when it is destroyed.
 9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
@@ -258,9 +259,10 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
    Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
-4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser; missing feature)
-5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser; missing feature)
-6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser; missing feature)
+4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser)
+5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser)
+6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser)
+   As in Base UI, the touchstart that follows a pen press in the viewport is ignored.
 7. `drw-130` **does not mark nested drawers as swiping until movement passes the threshold** (browser)
 8. `drw-131` **clears nested swiping when a nested drawer swipe is reversed before release** (browser)
 9. `drw-132` **prevents touchmove at scroll top when swiping down on scrollable content** (browser)
@@ -289,8 +291,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 31. `drw-154` **does not prevent a sub-slop first touchmove over cross-axis scrollable content** (browser)
 32. `drw-155` **claims the gesture once the drawer axis passes the slop over cross-axis scrollable content** (browser)
 33. `drw-156` **yields the gesture when the browser commits to a native cross-axis scroll** (browser)
-34. `drw-157` **keeps tracking the finger when a claimed drag returns inside the slop** (browser; missing feature)
-35. `drw-158` **keeps driving a claimed drag through a non-cancelable touchmove** (browser; missing feature)
+34. `drw-157` **keeps tracking the finger when a claimed drag returns inside the slop** (browser)
+35. `drw-158` **keeps driving a claimed drag through a non-cancelable touchmove** (browser)
 36. `drw-159` **does not lock vertical swipe after minor cross-axis jitter in down drawers** (browser)
 37. `drw-160` **does not hijack cross-axis gestures from mixed-axis scroll containers** (browser)
 38. `drw-161` **does not block vertical scrolling in right drawers when only vertical overflow exists** (browser)
@@ -307,6 +309,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 2. `drw-169` **does not dismiss from a fast swipe that was never attributed to the snap point axis** (browser)
 3. `drw-170` **navigates snap points from a drag that was never attributed to the swipe axis** (browser)
 4. `drw-171` **clears nested swipe state after an unattributed snap point gesture** (browser; missing feature)
+   Base UI moves the popup and reports progress during a press that is not attributed to the drawer axis yet, and marks the parent `data-nested-drawer-swiping` once the drawer-axis travel reaches 10px. Ours keeps an unattributed press still (no movement, no progress), so the parent sees no nested swipe. Closing it needs the drawer model to drive movement during the `pressed` phase.
 5. `drw-172` **clears nested swipe state after an attributed drag settles on a snap point** (browser)
 6. `drw-173` **does not dismiss from an unattributed fast swipe with snapToSequentialPoints** (browser)
 7. `drw-174` **does not start swipe dismissal when closing the snap point is canceled** (browser)
@@ -327,7 +330,9 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 7. `drw-186` **falls back to the viewport when a touch event has no element target** (browser)
 8. `drw-187` **ignores compatibility touch pointer gestures with real displacement** (browser)
 9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser; missing feature)
+   Ours publishes 0.40 where upstream expects 0.39: Base UI re-bases a pointer drag on the first move after the press (`isFirstPointerMoveRef`), ours measures from the press. Closing it needs that baseline in the drawer model, which moves the exact offsets other ports assert.
 10. `drw-189` **leaves pinch-zoom touchmove to the browser** (browser)
+    Upstream does not stub the hit test, so its touch at (0, 100) lands outside the unstyled popup and starts no swipe. The port hits `body` there; a touch on the popup would start a swipe and set `data-swiping`, as `drw-109` shows.
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser)
 12. `drw-191` **keeps a claimed scroll-edge swipe moving through non-cancelable events** (browser)
 13. `drw-192` **does not claim a stationary touch in overflowing content** (browser)
@@ -336,8 +341,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 1. `drw-293` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser)
    Two variants: mouse and pen. Added upstream in v1.10.0 (c696101, #6450). As in `drw-124`, ours portals a popover-next popup out of the drawer content: a DOM portal keeps its pointerdown away from the viewport, where Base UI's React portal bubbles it there. With the popup moved inside the drawer popup the swipe starts and the test fails.
-2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; missing feature)
-   Added upstream in v1.10.0 (c696101, #6450). The test expects `data-swiping` on the backdrop right after the touchstart, before any move; ours sets it once the drag is attributed, the same gap as `drw-110` and `drw-112`.
+2. `drw-294` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser)
+   Added upstream in v1.10.0 (c696101, #6450). Upstream's portaled node is a React portal, whose pointerdown bubbles to the viewport through the React tree; a DOM node outside the drawer never reaches the viewport, so the port presses a plain element in `body` and asserts that the touchstart on the popup starts the swipe.
 3. `drw-295` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser)
    Added upstream in v1.10.0 (6dbf158, #6548).
 

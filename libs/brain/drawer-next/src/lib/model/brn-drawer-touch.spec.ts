@@ -1,7 +1,8 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import type { BrnDrawerSwipeSource } from './brn-drawer-model';
-import { type BrnDrawerTouchContext, brnInitialDrawerTouchState, nextBrnDrawerTouchState } from './brn-drawer-touch';
+import { brnInitialDrawerTouchState, nextBrnDrawerTouchState } from './brn-drawer-touch';
+import type { BrnDrawerTouchContext } from './brn-drawer-touch-model';
 
 const disabled: BrnDrawerTouchContext = { swipeDirection: 'down', swipeEnabled: false };
 const down: BrnDrawerTouchContext = { ...disabled, swipeEnabled: true };
@@ -25,6 +26,7 @@ describe('BrnDrawer touch arbitration', () => {
 				source: finger,
 				sample: sample(120),
 				fingers: 1,
+				pressesPopup: true,
 				cancelable: true,
 				selectsText: false,
 				scroller: { kind: 'none' },
@@ -50,6 +52,7 @@ describe('BrnDrawer touch arbitration', () => {
 				source: finger,
 				sample: sample(130),
 				fingers: 1,
+				pressesPopup: true,
 				cancelable: true,
 				selectsText: false,
 				scroller: { kind: 'none' },
@@ -94,6 +97,7 @@ describe('BrnDrawer touch arbitration', () => {
 				source: finger,
 				sample: sample(130),
 				fingers: 1,
+				pressesPopup: true,
 				cancelable: true,
 				selectsText: false,
 				scroller: { kind: 'none' },
@@ -131,7 +135,7 @@ describe('BrnDrawer touch arbitration', () => {
 		const touch = { type: 'touch-started', source: finger, sample: sample(100), target: onScroller } as const;
 		const started = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), touch, down);
 		const atEdge = { kind: 'overflowing', atSwipeEdge: true } as const;
-		const move = { fingers: 1, cancelable: true, selectsText: false, scroller: atEdge } as const;
+		const move = { fingers: 1, pressesPopup: true, cancelable: true, selectsText: false, scroller: atEdge } as const;
 		const yielded = nextBrnDrawerTouchState(
 			started.state,
 			{ type: 'touch-moved', source: finger, sample: { ...sample(125), time: brnMs(300) }, ...move },

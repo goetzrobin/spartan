@@ -41,6 +41,10 @@ export function brnDrawerDriverSwiping(driver: BrnDrawerSwipeDriver): boolean {
 	}
 }
 
+export function brnDrawerDataSwiping(driver: BrnDrawerSwipeDriver, state: BrnDrawerState): boolean {
+	return brnDrawerDriverSwiping(driver) || state.kind === 'pressed';
+}
+
 export function brnDrawerDriverHoldsTransition(driver: BrnDrawerSwipeDriver): boolean {
 	switch (driver.kind) {
 		case 'area': {

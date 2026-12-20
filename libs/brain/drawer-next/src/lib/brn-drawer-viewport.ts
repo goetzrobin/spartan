@@ -7,6 +7,7 @@ import {
 	brnDrawerPointerSample,
 	brnDrawerPointerSource,
 	brnDrawerPointerStartsSwipe,
+	brnDrawerPointerType,
 	brnDrawerTouchSample,
 	brnDrawerTouchSource,
 	brnDrawerTouchTarget,
@@ -40,6 +41,7 @@ export class BrnDrawerSwipeEvents {
 	private readonly _keyboard = injectBrnDrawerOwnKeyboard(this._drawer);
 
 	protected _pointerDown(event: PointerEvent): void {
+		this._drawer.sendTouch({ type: 'pointer-pressed', pointerType: brnDrawerPointerType(event) });
 		const popup = this._popover.parts.content();
 		if (event.pointerType === 'touch' || popup === null) return;
 		if (!brnDrawerPointerStartsSwipe(event, popup, this._drawer.swipeDirection())) return;
@@ -65,6 +67,7 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _pointerUp(event: PointerEvent): void {
+		this._drawer.sendTouch({ type: 'pointer-ended' });
 		if (event.pointerType === 'touch') return;
 		this._drawer.send({
 			type: 'swipe-released',
@@ -74,6 +77,7 @@ export class BrnDrawerSwipeEvents {
 	}
 
 	protected _pointerCancel(event: PointerEvent): void {
+		this._drawer.sendTouch({ type: 'pointer-ended' });
 		if (event.pointerType === 'touch') return;
 		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerPointerSource(event) });
 	}
