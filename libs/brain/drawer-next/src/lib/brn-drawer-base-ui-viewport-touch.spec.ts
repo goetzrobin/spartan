@@ -1,3 +1,4 @@
+import { brnTouch } from '@spartan-ng/brain/testing';
 import { need, settle } from './brn-drawer-testing.test';
 import { closes, fakeOverflow, render, restoreAll, restores, swipe } from './brn-drawer-touch-testing.test';
 import { fireTouch, pointHitsAt } from './brn-drawer-viewport-testing.test';
@@ -169,7 +170,7 @@ describe('BrnDrawerViewport touch targets, from Base UI DrawerViewport.test.tsx'
 		const touchStart = new Event('touchstart', { bubbles: true, cancelable: true });
 		Object.defineProperty(touchStart, 'touches', {
 			configurable: true,
-			value: [new Touch({ identifier: 1, target: popup, clientX: 0, clientY: 100 })],
+			value: [brnTouch({ identifier: 1, target: popup, clientX: 0, clientY: 100 })],
 		});
 		touchStart.composedPath = () => [window];
 

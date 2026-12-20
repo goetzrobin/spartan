@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import {
 	DismissHost,
@@ -106,14 +107,14 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance (%s
 
 			it('does not cancel the default action of an outside touchmove [dismiss-conformance-14]', () => {
 				const outside = get('outside');
-				const start = new Touch({ identifier: 1, target: outside, clientX: 0, clientY: 0 });
+				const start = brnTouch({ identifier: 1, target: outside, clientX: 0, clientY: 0 });
 				outside.dispatchEvent(
-					new TouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }),
+					brnTouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }),
 				);
-				const moved = new Touch({ identifier: 1, target: outside, clientX: 12, clientY: 0 });
+				const moved = brnTouch({ identifier: 1, target: outside, clientX: 12, clientY: 0 });
 
 				const notCanceled = outside.dispatchEvent(
-					new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [moved], changedTouches: [moved] }),
+					brnTouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [moved], changedTouches: [moved] }),
 				);
 
 				expect(notCanceled).toBe(true);

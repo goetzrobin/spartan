@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnDialogImports } from '../index';
 import { DismissHost, clickMouse, fire, outsideTarget, reasons, until } from './brn-dialog-dismiss-testing.test';
 import { backdrops, brnDialogChangeDetectionModes, find, get, settle } from './brn-dialog-testing';
@@ -26,12 +27,12 @@ class OpenOnPressHost {
 }
 
 function touchOn(target: Element, clientX: number): Touch {
-	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
+	return brnTouch({ identifier: 1, target, clientX, clientY: 0 });
 }
 
 function touch(target: Element, type: string, point: Touch, ended = false): void {
 	target.dispatchEvent(
-		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
+		brnTouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
 	);
 }
 

@@ -1,3 +1,5 @@
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
+
 export interface TouchPoint {
 	readonly clientX: number;
 	readonly clientY: number;
@@ -6,9 +8,9 @@ export interface TouchPoint {
 type TouchType = 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel';
 
 export function fireTouch(target: Element, type: TouchType, points: readonly TouchPoint[], cancelable = true): boolean {
-	const touches = points.map((point) => new Touch({ identifier: 1, target, ...point }));
+	const touches = points.map((point) => brnTouch({ identifier: 1, target, ...point }));
 	const ending = type === 'touchend' || type === 'touchcancel';
-	const event = new TouchEvent(type, {
+	const event = brnTouchEvent(type, {
 		bubbles: true,
 		cancelable,
 		composed: true,

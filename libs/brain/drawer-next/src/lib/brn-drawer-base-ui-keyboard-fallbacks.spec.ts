@@ -1,3 +1,4 @@
+import { brnTouch } from '@spartan-ng/brain/testing';
 import {
 	fakeRectFrom,
 	fakeScrollSize,
@@ -226,7 +227,7 @@ describe('BrnDrawerVirtualKeyboardProvider scroll containers and tap fallbacks, 
 		});
 
 		touchAt(input, 'touchstart', 10, 20);
-		const touch = new Touch({ identifier: 1, target: input, clientX: 10, clientY: 20 });
+		const touch = brnTouch({ identifier: 1, target: input, clientX: 10, clientY: 20 });
 		const touchEnd = touchEvent('touchend', [], [touch]);
 		input.dispatchEvent(touchEnd);
 
@@ -240,7 +241,7 @@ describe('BrnDrawerVirtualKeyboardProvider scroll containers and tap fallbacks, 
 		hitsWith(() => null);
 
 		touchAt(input, 'touchstart', 10, 20);
-		const touch = new Touch({ identifier: 1, target: input, clientX: 10, clientY: 20 });
+		const touch = brnTouch({ identifier: 1, target: input, clientX: 10, clientY: 20 });
 		const touchEnd = touchEvent('touchend', [touch], []);
 		touchEnd.composedPath = () => [window];
 		input.dispatchEvent(touchEnd);

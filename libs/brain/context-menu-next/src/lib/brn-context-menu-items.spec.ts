@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnContextMenuImports } from '../index';
 
@@ -49,10 +50,10 @@ function center(element: Element): { x: number; y: number } {
 }
 
 function touch(type: string, target: Element, points: readonly { x: number; y: number }[]): void {
-	const touches = points.map(
-		(point, identifier) => new Touch({ identifier, target, clientX: point.x, clientY: point.y }),
+	const touches = points.map((point, identifier) =>
+		brnTouch({ identifier, target, clientX: point.x, clientY: point.y }),
 	);
-	target.dispatchEvent(new TouchEvent(type, { touches, bubbles: true, cancelable: true }));
+	target.dispatchEvent(brnTouchEvent(type, { touches, bubbles: true, cancelable: true }));
 }
 
 @Component({

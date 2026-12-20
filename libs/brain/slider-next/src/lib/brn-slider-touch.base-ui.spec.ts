@@ -1,12 +1,13 @@
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { cdp } from 'vitest/browser';
 import { renderSlider } from './brn-slider-host.test';
 import { byTestId, pointer, x } from './brn-slider-testing.test';
 
 function touchEvent(type: string, target: EventTarget, identifier: number, at: { x: number; y: number }): void {
-	const touch = new Touch({ identifier, target, clientX: at.x, clientY: at.y });
+	const touch = brnTouch({ identifier, target, clientX: at.x, clientY: at.y });
 	const ending = type === 'touchend' || type === 'touchcancel';
 	target.dispatchEvent(
-		new TouchEvent(type, {
+		brnTouchEvent(type, {
 			bubbles: true,
 			cancelable: true,
 			composed: true,

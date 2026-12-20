@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnDialogImports } from '../index';
 import {
 	DismissHost,
@@ -128,14 +129,14 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog popup dismiss conformanc
 
 			it('does not cancel the default action of an outside touchmove [dlg-255]', () => {
 				const outside = outsideTarget();
-				const start = new Touch({ identifier: 1, target: outside, clientX: 0, clientY: 0 });
+				const start = brnTouch({ identifier: 1, target: outside, clientX: 0, clientY: 0 });
 				outside.dispatchEvent(
-					new TouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }),
+					brnTouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }),
 				);
-				const moved = new Touch({ identifier: 1, target: outside, clientX: 12, clientY: 0 });
+				const moved = brnTouch({ identifier: 1, target: outside, clientX: 12, clientY: 0 });
 
 				const notCanceled = outside.dispatchEvent(
-					new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [moved], changedTouches: [moved] }),
+					brnTouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [moved], changedTouches: [moved] }),
 				);
 
 				expect(notCanceled).toBe(true);
