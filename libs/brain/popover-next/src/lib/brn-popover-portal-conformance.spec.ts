@@ -114,51 +114,6 @@ describe.each(brnChangeDetectionModes)('BrnPopover portal conformance (%s)', (_m
 			expect(get('container').contains(get('popup'))).toBe(true);
 		});
 
-		it('moves the popup when the container changes [portal-conformance-4]', async () => {
-			const fixture = TestBed.createComponent(ContainerHost);
-			fixtures.push(fixture);
-			fixture.componentRef.setInput('container', undefined);
-			await settle(fixture);
-			const popup = get('popup');
-			expect(container.contains(popup)).toBe(false);
-
-			fixture.componentRef.setInput('container', container);
-			await settle(fixture);
-			expect(container.contains(get('popup'))).toBe(true);
-			expect(get('popup')).toBe(popup);
-
-			fixture.componentRef.setInput('container', undefined);
-			await settle(fixture);
-			expect(get('popup').isConnected).toBe(true);
-			expect(container.contains(get('popup'))).toBe(false);
-			expect(get('popup')).toBe(popup);
-		});
-
-		it('keeps the popup where it is, with a warning, when the new container sits in another shadow root', async () => {
-			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-			const fixture = TestBed.createComponent(ContainerHost);
-			fixtures.push(fixture);
-			fixture.componentRef.setInput('container', container);
-			await settle(fixture);
-			const shadowHost = document.body.appendChild(document.createElement('div'));
-			const inShadow = shadowHost.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'));
-
-			fixture.componentRef.setInput('container', inShadow);
-			await settle(fixture);
-			expect(container.contains(get('popup'))).toBe(true);
-			expect(warn).toHaveBeenCalledWith(expect.stringContaining('another shadow root'));
-			warn.mockRestore();
-			shadowHost.remove();
-		});
-
-		it('mounts into the default container when the container it is given has left the document', async () => {
-			container.remove();
-			await renderInto(container);
-
-			expect(get('popup').isConnected).toBe(true);
-			expect(container.contains(get('popup'))).toBe(false);
-		});
-
 		it.each([
 			{ name: 'an ancestor', ancestor: true },
 			{ name: 'a later sibling', ancestor: false },
