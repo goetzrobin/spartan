@@ -6,7 +6,7 @@ import {
 	BRN_CALENDAR_MONTH_MARK,
 	BRN_CALENDAR_ROOT_MARK,
 	BRN_CALENDAR_VIEW_MARK,
-	brnCalendarHoldsDay,
+	brnCalendarHeldDay,
 } from './brn-calendar-token';
 import type { BrnCalendarCommand, BrnCalendarFocusSeen } from './model/brn-calendar-model';
 import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
@@ -37,8 +37,8 @@ function holdsFocus(root: Node): root is Document | ShadowRoot {
 }
 
 function seen<D>(active: Element | null, context: BrnCalendarFocusContext<D>): BrnCalendarFocusSeen<D> {
-	if (!brnCalendarHoldsDay(active, context.daysMark)) return { kind: 'elsewhere' };
-	const date = context.shownDay(active.getAttribute(BRN_CALENDAR_DAY_MARK) ?? '');
+	const held = brnCalendarHeldDay(active, context.daysMark);
+	const date = held === null ? null : context.shownDay(held.getAttribute(BRN_CALENDAR_DAY_MARK) ?? '');
 	return date === null ? { kind: 'elsewhere' } : { kind: 'on-day', date };
 }
 

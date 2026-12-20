@@ -20,7 +20,7 @@ import {
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
-import { brnCalendarNearestMonth, type BrnCalendarPlace, brnCalendarShows } from './brn-calendar-place';
+import { brnCalendarNearestMonth, type BrnCalendarPlace } from './brn-calendar-place';
 import { type BrnCalendarDaySelection, brnCalendarDaySelection } from './brn-calendar-selection';
 
 export interface BrnCalendarDayMarks extends BrnCalendarDaySelection {
@@ -59,7 +59,7 @@ export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): r
 export function brnCalendarShownDay<D>(context: BrnCalendarContext<D>, month: D, key: string): D | null {
 	const shown = brnCalendarMonths(context, month)
 		.flatMap((each) => brnCalendarWeeks(context, each).flat())
-		.find((date) => brnCalendarShows(context, month, date) && brnCalendarDayKey(context.dates, date) === key);
+		.find((date) => brnCalendarDayKey(context.dates, date) === key);
 	return shown ?? null;
 }
 

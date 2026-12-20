@@ -52,10 +52,14 @@ function isElement(target: EventTarget | null): target is Element {
 	return target !== null && 'nodeType' in target && target.nodeType === 1;
 }
 
-export function brnCalendarHoldsDay(target: EventTarget | null, daysMark: string): target is Element {
-	return (
-		isElement(target) &&
+export function brnCalendarHeldDay(target: EventTarget | null, daysMark: string): Element | null {
+	return isElement(target) &&
 		target.hasAttribute(BRN_CALENDAR_DAY_MARK) &&
 		target.getAttribute(BRN_CALENDAR_ROOT_MARK) === daysMark
-	);
+		? target
+		: null;
+}
+
+export function brnCalendarHoldsDay(target: EventTarget | null, daysMark: string): boolean {
+	return brnCalendarHeldDay(target, daysMark) !== null;
 }

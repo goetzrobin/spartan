@@ -127,6 +127,20 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(shadow.activeElement).toBe(button);
 	});
 
+	it('reports the day the focus is on inside a shadow root after a miss', () => {
+		const host = document.createElement('div');
+		element.append(host);
+		const shadow = host.attachShadow({ mode: 'open' });
+		const inner = document.createElement('div');
+		const other = dayButton(new Date(2026, 4, 13), 'days-1');
+		inner.append(other);
+		shadow.append(inner);
+		other.focus();
+		expect(shadow.activeElement).toBe(other);
+		expect(document.activeElement).toBe(host);
+		expect(run(inner, date)).toEqual([{ date, focus: { kind: 'on-day', date: new Date(2026, 4, 13) } }]);
+	});
+
 	it('reports no miss for a day it focused in the document of a frame', () => {
 		const frame = document.createElement('iframe');
 		element.append(frame);

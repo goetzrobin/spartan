@@ -173,10 +173,20 @@ test.describe('calendar-next', () => {
 		expect(sameRow(number, first), 'the week number is on the row of its days').toBe(true);
 		expect(number.right, 'the week number is before the first day').toBeLessThanOrEqual(first.left + 1);
 		expect(Math.abs(header.left - first.left), 'the weekday header is above its days').toBeLessThanOrEqual(1);
-		const sunday = calendar.getByRole('button', { name: 'Sunday, June 14, 2026' });
-		await sunday.click();
-		const radius = await sunday.evaluate((button) => getComputedStyle(button).borderStartStartRadius);
-		expect(Number.parseFloat(radius), 'the first selected day after the week number is rounded').toBeGreaterThan(0);
+		const range = page.locator('#week-range');
+		await range.getByRole('button', { name: 'Thursday, June 11, 2026' }).click();
+		await range.getByRole('button', { name: 'Wednesday, June 17, 2026' }).click();
+		const startRadius = (name: string): Promise<number> =>
+			range
+				.getByRole('button', { name })
+				.evaluate((button) => Number.parseFloat(getComputedStyle(button).borderStartStartRadius));
+		await expect
+			.poll(() => startRadius('Monday, June 15, 2026'), { message: 'a day in the middle of a range is square' })
+			.toBe(0);
+		expect(
+			await startRadius('Sunday, June 14, 2026'),
+			'the first day after the week number is rounded in a range',
+		).toBeGreaterThan(0);
 		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
 		await expect(calendar.getByRole('rowheader')).toHaveText(['27', '28', '29', '30', '31']);
 		const numerals = page.locator('#numerals');

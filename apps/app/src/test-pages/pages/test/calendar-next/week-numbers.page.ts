@@ -25,6 +25,14 @@ export const routeMeta: RouteMeta = {
 					numerals="arab"
 					[today]="today"
 				/>
+				<hlm-calendar
+					id="week-range"
+					class="rounded-lg border"
+					navLayout="around"
+					mode="range"
+					showWeekNumber
+					[today]="today"
+				/>
 			</div>
 		</spartan-test-shell>
 	`,

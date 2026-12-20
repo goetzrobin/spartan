@@ -8,7 +8,7 @@ import {
 	type BrnCalendarValue,
 } from './brn-calendar-selection';
 import { BRN_CALENDAR_TABLE_STARTS, calendarContext, day } from './brn-calendar-table-fixture.test';
-import { type BrnCalendarDayMarks, brnCalendarDayMarks } from './brn-calendar-views';
+import { type BrnCalendarDayMarks, brnCalendarDayMarks, brnCalendarShownDay } from './brn-calendar-views';
 
 const MAY = day('2026-05-01');
 
@@ -88,5 +88,19 @@ describe('calendar day marks', () => {
 				selectedSingle: false,
 			});
 		});
+	});
+});
+
+describe('the day a rendered day button stands for', () => {
+	it('finds a day of the shown month', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-4-15')).toEqual(day('2026-05-15'));
+	});
+
+	it('finds an outside day of the grid, so that the model decides what a focus on it means', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-3-28')).toEqual(day('2026-04-28'));
+	});
+
+	it('finds no day for a key no grid of the shown months renders', () => {
+		expect(brnCalendarShownDay(calendarContext(), MAY, '2026-7-13')).toBeNull();
 	});
 });

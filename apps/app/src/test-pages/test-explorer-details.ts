@@ -294,11 +294,12 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'calendar-next/week-numbers': {
-		description: 'The number of each week before its days, and a calendar printed in another numbering system.',
+		description:
+			'The number of each week before its days, a calendar printed in another numbering system, and a range beside week numbers.',
 		notes: {
-			try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar.',
+			try: 'Read the first column of the first calendar, then go to January. Read the numbers of the second calendar. Pick a range over two weeks in the third.',
 			expect:
-				'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits.',
+				'Each row starts with the number of its week: 23 to 27 in June 2026, and 01 for the week that holds the first of January. The second calendar prints its days, its week numbers and its year in Arabic-Indic digits. In the third, a range over two weeks is rounded at the first day of each row.',
 		},
 		args: [],
 	},
