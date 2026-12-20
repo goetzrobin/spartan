@@ -28,7 +28,10 @@ export interface BrnScrollAreaViewportProbe {
 	readonly snapType: string;
 }
 
+export type BrnScrollAreaRendering = 'rendered' | 'unrendered';
+
 export interface BrnScrollAreaMeasurement {
+	readonly rendering: BrnScrollAreaRendering;
 	readonly viewport: BrnScrollAreaViewportProbe | null;
 	readonly direction: BrnTextDirection;
 	readonly axes: BrnScrollAreaPair<BrnScrollAreaAxisProbe | null>;

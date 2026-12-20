@@ -232,8 +232,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
    Like Base UI, `data-swiping` is set when the swipe starts (the touchstart or press), before any move; a touch on a cross-axis target starts at the move that claims the drawer axis.
 6. `drw-110` **uses shadow-root hit testing for touch swipe targets** (browser)
 7. `drw-111` **starts a swipe inside a shadow root using real hit testing** (browser)
-8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser)
-   The port removes the drawer with an `@if`; the backdrop drops `data-swiping` when it is destroyed.
+8. `drw-112` **clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe** (browser; missing feature)
+   Open, for the owner. Since `data-swiping` is set when a swipe starts, a drawer removed mid-swipe leaves the attribute on its detached backdrop: Angular does not run host bindings on a destroyed view, so no model value can clear it. Closing it needs an imperative removal in the backdrop's `DestroyRef`, which the explicit-state review rejected as DOM written outside the bindings.
 9. `drw-113` **uses the event target for non-keyboard touch scroll arbitration** (browser)
 10. `drw-114` **scrolls instead of swiping when a touch drag starts on an SVG inside scrolled content** (browser)
 11. `drw-115` **does not start a mouse drag swipe from an SVG inside scrollable content** (browser)
@@ -260,6 +260,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser)
+   Like Base UI, a touch that starts outside the popup re-tests the start guard on each move and starts at the first point inside it. Its scroll containers come from the touchstart target outside the popup, so the swipe starts with no scroller, as Base UI's touch gesture has no scroll target there; a text selection fails the guard (`pressesPopup`).
 5. `drw-128` **dismisses when touch starts outside the popup, then continues swiping down inside it** (browser)
 6. `drw-129` **treats pen interactions on Drawer.Content as non-touch swipes** (browser)
    As in Base UI, the touchstart that follows a pen press in the viewport is ignored.

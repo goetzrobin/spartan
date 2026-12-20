@@ -62,7 +62,7 @@ export function measurement(
 	probe: BrnScrollAreaViewportProbe | null = viewport(),
 	axis: BrnScrollAreaAxisProbe | null = AXIS,
 ): BrnScrollAreaMeasurement {
-	return { viewport: probe, direction: 'ltr', axes: { horizontal: axis, vertical: axis } };
+	return { rendering: 'rendered', viewport: probe, direction: 'ltr', axes: { horizontal: axis, vertical: axis } };
 }
 
 export function pointer(overrides: Partial<BrnScrollAreaPointer> = {}): BrnScrollAreaPointer {
@@ -188,6 +188,15 @@ export const columns = {
 	'measured/empty': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 0 })) },
 	'measured/fits': { type: 'measured', measurement: measurement(viewport({ scrollHeight: 100, scrollWidth: 100 })) },
 	'measured/no-viewport': { type: 'measured', measurement: measurement(null) },
+	'measured/unrendered': {
+		type: 'measured',
+		measurement: {
+			rendering: 'unrendered',
+			viewport: null,
+			direction: 'ltr',
+			axes: { horizontal: null, vertical: null },
+		},
+	},
 	scrolled: { type: 'scrolled', measurement: measurement(viewport({ scrollTop: 10 })) },
 	'scrolled/no-viewport': { type: 'scrolled', measurement: measurement(null) },
 	'gesture-scrolled': { type: 'gesture-scrolled', position: { x: brnPx(0), y: brnPx(50) } },

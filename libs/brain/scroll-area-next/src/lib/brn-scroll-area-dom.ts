@@ -1,6 +1,6 @@
 import { type BrnOrientation, type BrnPointerType, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
-import { brnScrollAreaMeasuredOnce, brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
+import { brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
 import type { BrnScrollAreaPosition } from './model/brn-scroll-area-model';
 import type {
 	BrnScrollAreaAxisProbe,
@@ -108,10 +108,16 @@ function rendered(viewport: HTMLElement): boolean {
 export function brnMeasureScrollArea(state: BrnScrollAreaMachine, root: HTMLElement): BrnScrollAreaMeasurement {
 	const viewport = state.kind === 'destroyed' ? null : state.parts.viewport;
 	const present = viewport?.isConnected === true ? viewport : null;
-	if (present !== null && !brnScrollAreaMeasuredOnce(state) && !rendered(present)) {
-		return { viewport: null, direction: brnTextDirectionOf(present), axes: { horizontal: null, vertical: null } };
+	if (present !== null && !rendered(present)) {
+		return {
+			rendering: 'unrendered',
+			viewport: null,
+			direction: brnTextDirectionOf(present),
+			axes: { horizontal: null, vertical: null },
+		};
 	}
 	return {
+		rendering: 'rendered',
 		viewport: present === null ? null : viewportProbe(present),
 		direction: brnTextDirectionOf(present ?? root),
 		axes: { horizontal: axisProbe(state, 'horizontal'), vertical: axisProbe(state, 'vertical') },

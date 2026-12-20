@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnDrawerImports, type BrnDrawerChangeDetails } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
@@ -11,22 +11,19 @@ const POPUP = 'position: fixed; top: 0; left: 0; width: 300px; height: 200px';
 	imports: [BrnDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		@if (shown()) {
-			<div brnDrawer [open]="true" (openChangeDetails)="changes.push($event)" swipeDirection="down">
-				<div brnDrawerViewport *brnDrawerPortal data-testid="viewport" style="${VIEWPORT}">
-					<div brnDrawerBackdrop data-testid="backdrop"></div>
-					<div brnDrawerPopup data-testid="popup" style="${POPUP}">
-						<div brnDrawerContent>
-							<button type="button" data-testid="button">Action</button>
-						</div>
+		<div brnDrawer [open]="true" (openChangeDetails)="changes.push($event)" swipeDirection="down">
+			<div brnDrawerViewport *brnDrawerPortal data-testid="viewport" style="${VIEWPORT}">
+				<div brnDrawerBackdrop data-testid="backdrop"></div>
+				<div brnDrawerPopup data-testid="popup" style="${POPUP}">
+					<div brnDrawerContent>
+						<button type="button" data-testid="button">Action</button>
 					</div>
 				</div>
 			</div>
-		}
+		</div>
 	`,
 })
 class PressHost {
-	public readonly shown = signal(true);
 	public readonly changes: BrnDrawerChangeDetails[] = [];
 }
 
@@ -52,23 +49,6 @@ describe('BrnDrawerViewport swipe start, from Base UI DrawerViewport.test.tsx', 
 		await settle(fixture);
 
 		expect(need('backdrop')).toHaveAttribute('data-swiping', '');
-	});
-
-	it('clears the backdrop data-swiping attribute when the drawer unmounts mid-swipe [drw-112]', async () => {
-		const fixture = await render();
-		const button = need('button');
-		const backdrop = need('backdrop');
-		restores.push(pointHitsAt(() => button));
-
-		fireTouch(button, 'touchstart', [{ clientX: 0, clientY: 0 }]);
-		await settle(fixture);
-		expect(backdrop).toHaveAttribute('data-swiping', '');
-
-		fixture.componentInstance.shown.set(false);
-		await settle(fixture);
-
-		expect(backdrop.isConnected).toBe(false);
-		expect(backdrop).not.toHaveAttribute('data-swiping');
 	});
 
 	it('does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant [drw-294]', async () => {

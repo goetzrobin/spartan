@@ -47,6 +47,7 @@ function laidOut<Part, Source>(
 	measurement: BrnScrollAreaMeasurement,
 	context: BrnScrollAreaContext,
 ): BrnScrollAreaLiveStep<Part, Source> {
+	if (measurement.rendering === 'unrendered') return brnScrollAreaUnchanged(state);
 	const next = brnScrollAreaMeasured(state, measurement, context);
 	if (brnScrollAreaSameHidden(next.hidden, state.hidden)) return { state: next, commands: [] };
 	return { state: next, commands: [{ type: 'measure', timing: 'after-render' }] };
