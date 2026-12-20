@@ -75,7 +75,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 7. `cbx-12` **ignores click and keyboard activation on a non-native button: %o** (browser; not applicable)
    Not applicable: the remove part is always a native `button` (`button[brnComboboxChipRemove]`).
 8. `cbx-13` **removes a chip with Space but ignores unrelated keys** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "removes a chip with Space but ignores unrelated keys [cbx-13]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "removes a chip with Space, while ArrowDown removes nothing and the chip handles it [cbx-13]".
+   Upstream asserts only that ArrowDown removes nothing (ComboboxChipRemove.test.tsx:369). Ours also asserts `defaultPrevented`: the key bubbles to the chip, which stops it and opens the list, as ComboboxChip.tsx:69-70 does.
 9. `cbx-14` **keeps a different active item highlighted when removing a chip** (browser; gap)
 10. `cbx-15` **removes a filtered-out chip without clearing the visible highlight** (browser; gap)
 11. `cbx-16` **records pointer-origin removal when clearing the highlighted item** (browser; gap)
@@ -497,8 +498,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### collection
 
-1. `cbx-167` **rejects an items object that is not a collection** (browser; missing feature)
-   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+1. `cbx-167` **rejects an items object that is not a collection** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "rejects an items object that is not a collection [cbx-167]".
 2. `cbx-168` **treats undefined data as the absence of items rather than as an empty list** (browser; missing feature)
    No `filteredItems` input: an externally filtered window is not supported, so a label resolves from the collection's own data or falls back.
 
@@ -514,20 +515,20 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No `filteredItems` input: an externally filtered window is not supported, so a label resolves from the collection's own data or falls back.
 5. `cbx-173` **keeps nullish entries out of the accessors and out of filtered results** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "keeps nullish entries out of the accessors [cbx-173]".
-6. `cbx-174` **treats a non-array items field as item data rather than as a group** (browser; missing feature)
-   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
-7. `cbx-175` **treats an array-valued items field as a group when its declared type is unknown** (browser; missing feature)
-   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
-8. `cbx-176` **renders a sentinel item for the empty selection like any other item** (browser; missing feature)
-   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+6. `cbx-174` **treats a non-array items field as item data rather than as a group** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "treats a non-array items field as item data rather than as a group [cbx-174]".
+7. `cbx-175` **treats an array-valued items field as a group when its declared type is unknown** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "treats an array-valued items field as a group when its declared type is unknown [cbx-175]".
+8. `cbx-176` **renders a sentinel item for the empty selection like any other item** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "renders a sentinel item for the empty selection like any other item [cbx-176]".
 9. `cbx-177` **resolves the label of an initially selected value** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "resolves the label of an initially selected value [cbx-177]".
 10. `cbx-178` **renders an empty list while the data is undefined and fills in once it loads** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "renders an empty list while the data is undefined and fills in once it loads [cbx-178]".
 11. `cbx-179` **resolves and degrades the selected label as the data loads and shrinks** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "resolves and degrades the selected label as the data loads and shrinks [cbx-179]".
-12. `cbx-180` **highlights an initially selected derived value when opened** (browser; missing feature)
-    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+12. `cbx-180` **highlights an initially selected derived value when opened** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "highlights an initially selected derived value when opened [cbx-180]".
 13. `cbx-181` **highlights an initially selected derived value on mount when inline** (browser; missing feature)
     No inline list: the list always sits in the popover content.
 14. `cbx-182` **renders the selected label via Combobox.Value** (browser; missing feature)
@@ -544,16 +545,16 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     Labels are re-read when `items` or `itemToStringLabel` change; an accessor that returns a new result for the same collection is not re-read until one of them changes, and there is no `locale` input to trigger it.
 20. `cbx-188` **resolves a value that only a custom comparer matches from the collection** (browser; missing feature)
     No `filteredItems` input: an externally filtered window is not supported, so a label resolves from the collection's own data or falls back.
-21. `cbx-189` **passes source items to a custom root filter** (browser; gap)
-    The root `filter` receives each item's value, not the collection's source item.
-22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; gap)
-    The root `filter` receives each item's value, not the collection's source item.
-23. `cbx-191` **lets a custom root filter match source fields that are neither the value nor the label** (browser; gap)
-    The root `filter` receives each item's value, not the collection's source item.
+21. `cbx-189` **passes source items to a custom root filter** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "passes source items to a custom root filter [cbx-189]".
+22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; missing feature)
+    No `useFilter` hook with a selected `value` option: ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter`. The root filter itself receives the source item (cbx-189).
+23. `cbx-191` **lets a custom root filter match source fields that are neither the value nor the label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "lets a custom root filter match source fields that are neither the value nor the label [cbx-191]".
 24. `cbx-192` **labels a selected value that is not in the collection as itself** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "labels a selected value that is not in the collection as itself [cbx-192]".
-25. `cbx-193` **uses the default label fallback outside the collection** (browser; missing feature)
-    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+25. `cbx-193` **uses the default label fallback outside the collection** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "uses the default label fallback outside the collection [cbx-193]".
 26. `cbx-194` **uses derived labels for closed trigger typeahead** (browser; missing feature)
     No typeahead on the trigger.
 27. `cbx-195` **does not stringify null when no value is selected** (browser; missing feature)
@@ -607,21 +608,21 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-collection-groups.spec.ts`: "selects the derived value with the keyboard [cbx-219]".
 52. `cbx-220` **resolves externally virtualized item indexes and callbacks in the derived value domain** (browser; missing feature)
     No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
-53. `cbx-221` **uses explicit item values in the derived value domain** (browser; missing feature)
-    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+53. `cbx-221` **uses explicit item values in the derived value domain** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "uses explicit item values in the derived value domain [cbx-221]".
 54. `cbx-222` **stops filtering when the limit is reached** (browser; missing feature)
     No `limit` input.
 
 ### lazy normalization
 
 1. `cbx-223` **does not call the accessors when creating a flat collection** (browser; covered)
-   `libs/brain/combobox-next/src/lib/model/brn-combobox-items.spec.ts`: "does not call the accessors when creating a flat collection [cbx-223]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-items.spec.ts`: "does not call the accessors when creating a flat collection [cbx-223]".
 2. `cbx-224` **does not call the accessors when creating a grouped collection** (browser; covered)
-   `libs/brain/combobox-next/src/lib/model/brn-combobox-items.spec.ts`: "does not call the accessors when creating a grouped collection [cbx-224]".
-3. `cbx-225` **only projects the leaf items of the data** (browser; missing feature)
-   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+   `libs/brain/combobox-next/src/lib/brn-combobox-items.spec.ts`: "does not call the accessors when creating a grouped collection [cbx-224]".
+3. `cbx-225` **only projects the leaf items of the data** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-data.spec.ts`: "only projects the leaf items of the data [cbx-225]".
 4. `cbx-226` **resolves labels only for the values that need them** (browser; covered)
-   `libs/brain/combobox-next/src/lib/model/brn-combobox-items.spec.ts`: "resolves labels only for the values that need them [cbx-226]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-items.spec.ts`: "resolves labels only for the values that need them [cbx-226]".
 
 ### grouped items
 
@@ -631,8 +632,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-collection-groups.spec.ts`: "resolves the label of an initially selected value [cbx-228]".
 3. `cbx-229` **filters items by their derived labels and drops empty groups** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-collection-groups.spec.ts`: "filters items by their derived labels and drops empty groups [cbx-229]".
-4. `cbx-230` **passes leaf source items to a custom root filter** (browser; gap)
-   The root `filter` receives each item's value, not the collection's source item.
+4. `cbx-230` **passes leaf source items to a custom root filter** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "passes leaf source items to a custom root filter [cbx-230]".
 5. `cbx-231` **applies the limit across groups and drops the emptied ones** (browser; missing feature)
    No `limit` input.
 6. `cbx-232` **projects externally filtered grouped source items into the derived value domain** (browser; missing feature)
@@ -642,7 +643,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 8. `cbx-234` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
    No `filteredItems` input: an externally filtered window is not supported, so a label resolves from the collection's own data or falls back.
 9. `cbx-235` **only applies accessors to group items** (browser; covered)
-   `libs/brain/combobox-next/src/lib/model/brn-combobox-items.spec.ts`: "only applies the accessors to the leaf items of groups [cbx-235]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-items.spec.ts`: "only applies the accessors to the leaf items of groups [cbx-235]".
 
 ## ComboboxLabel.test.tsx
 
