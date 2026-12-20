@@ -2688,18 +2688,18 @@ Every 1.x test of the combobox, once, under its spec file, with its title word f
 18. `old-cbx-32` **does not set data-touched even when the control is touched** (browser)
 19. `old-cbx-33` **does not set data-dirty even when the control is dirty** (browser)
 20. `old-cbx-34` **does not re-open the popover on the Enter that selects and closes an item** (browser)
-21. `old-cbx-35` **opens a collapsed combobox on Enter** (browser)
+21. `old-cbx-35` **opens a collapsed combobox on Enter** (browser; breaking combobox-1x:enter-does-not-open)
 22. `old-cbx-36` **closes without selecting on Tab** (browser)
-23. `old-cbx-37` **closes without selecting and prevents default on Tab in popup mode** (browser)
+23. `old-cbx-37` **closes without selecting and prevents default on Tab in popup mode** (browser; breaking combobox-1x:tab-not-prevented)
 24. `old-cbx-38` **clears the value and prevents default on Escape when collapsed** (browser)
 25. `old-cbx-39` **leaves Escape to outer handlers when there is nothing to clear** (browser)
 
 ### libs/brain/combobox/src/lib/brn-combobox-popover-trigger.spec.ts
 
 1. `old-cbx-40` **toggles the overlay on click when closeOnTriggerClick is true (button trigger)** (browser)
-2. `old-cbx-41` **only opens the overlay on click when closeOnTriggerClick is false (input trigger)** (browser)
+2. `old-cbx-41` **only opens the overlay on click when closeOnTriggerClick is false (input trigger)** (browser; breaking combobox-1x:close-on-trigger-click-removed)
 3. `old-cbx-42` **does nothing on click when the combobox is disabled** (browser)
-4. `old-cbx-43` **keeps the behavior in sync with the closeOnTriggerClick input** (browser)
+4. `old-cbx-43` **keeps the behavior in sync with the closeOnTriggerClick input** (browser; breaking combobox-1x:close-on-trigger-click-removed)
 
 <!-- prettier-ignore -->
 ### libs/helm/combobox/src/lib/__tests__/combobox-form.spec.ts
