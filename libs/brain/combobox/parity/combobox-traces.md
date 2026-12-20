@@ -1221,10 +1221,14 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: multiple
 
-1. `cbx-468` **"single" selects and closes, then reopens with selection focused** (browser; gap)
+1. `cbx-468` **"single" selects and closes, then reopens with selection focused** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-multiple-prop.spec.ts`: ""single" selects and closes, then reopens with selection focused [cbx-468]".
+   Proof: fails when the item's `aria-selected` binding is fixed to false.
 2. `cbx-469` **"single" keeps the popup open when selection is canceled** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-3. `cbx-470` **"multiple" clears uncontrolled input after select when filtering** (browser; gap)
+3. `cbx-470` **"multiple" clears uncontrolled input after select when filtering** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-multiple-prop.spec.ts`: ""multiple" clears uncontrolled input after select when filtering [cbx-470]".
+   Proof: fails when a multiple pick while filtering keeps the query and the popup open (pick outcome 'keep').
 4. `cbx-471` **keeps the active item when the post-selection input clear is canceled** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 5. `cbx-472` **keeps the filter text when the "item-press" close is canceled (input outside popup)** (browser; missing feature)
@@ -1252,10 +1256,14 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     Ours has no close animation of its own; the CDK overlay detaches at once.
 19. `cbx-486` **clears the deferred popup input when reopening during close animation** (browser; gap)
 20. `cbx-487` **does not emit another clear when controlled input is already empty on interrupted close** (browser; gap)
-21. `cbx-488` **"multiple" clears typed input on close when no selection made** (browser; gap)
+21. `cbx-488` **"multiple" clears typed input on close when no selection made** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-prop.spec.ts`: ""multiple" clears typed input on close when no selection made [cbx-488]".
+    Proof: fails when the closing input reset reports the reason 'none' instead of 'input-clear'.
 22. `cbx-489` **does not clear popup input after canceled multiple value changes** (browser; missing feature)
     `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-23. `cbx-490` **"single" clears typed input on close when no selection made (input outside popup)** (browser; gap)
+23. `cbx-490` **"single" clears typed input on close when no selection made (input outside popup)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-prop.spec.ts`: ""single" clears typed input on close when no selection made (input outside popup) [cbx-490]".
+    Proof: fails when the closing input reset reports the reason 'none' instead of 'input-clear'.
 
 ### prop: filter
 
