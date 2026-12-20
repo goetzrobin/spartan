@@ -97,10 +97,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent keyboard navigation when disabled [cbx-20]".
 4. `cbx-21` **should prevent deletion when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent deletion when disabled [cbx-21]".
-5. `cbx-22` **should prevent mouse interactions when disabled** (browser; missing feature)
-   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
-6. `cbx-23` **should prevent focus when disabled** (browser; missing feature)
-   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+5. `cbx-22` **should prevent mouse interactions when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "should prevent mouse interactions when disabled [cbx-22]".
+   Proof: fails when the model's disabled guard and the input's `[disabled]` binding are removed.
+6. `cbx-23` **should prevent focus when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "should prevent focus when disabled [cbx-23]".
+   Proof: fails when `input-area-pressed` returns PASSED instead of HANDLED (no `preventDefault`).
 7. `cbx-847` **does not set aria-readonly on the chip when readOnly** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "does not set aria-readonly on the chip when readOnly [cbx-847]".
    Successor of cbx-24 in v1.10.0.
@@ -113,8 +115,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent deletion when readOnly [cbx-25]".
 3. `cbx-26` **should prevent navigation when readOnly and also prevent deletion** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should prevent navigation when readOnly and also prevent deletion [cbx-26]".
-4. `cbx-27` **moves focus to the input when a chip is pressed while readOnly** (browser; missing feature)
-   No `readOnly` input.
+4. `cbx-27` **moves focus to the input when a chip is pressed while readOnly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "moves focus to the input when a chip is pressed while readOnly [cbx-27]".
+   Proof: fails when the `(mousedown)` binding of `brnComboboxChips` is removed.
 
 ### interaction behavior
 
@@ -139,8 +142,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should navigate through only rendered chips [cbx-37]".
 11. `cbx-38` **should handle deletion when enabled** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "should handle deletion when enabled [cbx-38]".
-12. `cbx-39` **should focus input on mouse down when enabled** (browser; missing feature)
-    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+12. `cbx-39` **should focus input on mouse down when enabled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "should focus input on mouse down when enabled [cbx-39]".
+    Proof: fails when the `(mousedown)` binding of `brnComboboxChips` is removed.
 
 ## ComboboxChips.test.tsx
 
@@ -148,23 +152,29 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "does not set role="toolbar" when there are no chips [cbx-40]".
 2. `cbx-41` **sets role="toolbar" when there is at least one chip** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "sets role="toolbar" when there is at least one chip [cbx-41]".
-3. `cbx-42` **focuses the input when clicking anywhere in the Chips area** (browser; missing feature)
-   No Chips container part in brain: `hlm-combobox-chips` only styles.
+3. `cbx-42` **focuses the input when clicking anywhere in the Chips area** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "focuses the input when clicking anywhere in the Chips area [cbx-42]".
+   Proof: fails when the `(mousedown)` binding of `brnComboboxChips` is removed.
 4. `cbx-43` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
    Not applicable: a React portal inside the content.
 5. `cbx-44` **lets onMouseDown prevent the built-in focus and open behavior** (react-only: `event.preventBaseUIHandler`)
 6. `cbx-45` **lets nested chip onMouseDown prevent the built-in focus and open behavior** (react-only: `event.preventBaseUIHandler`)
 7. `cbx-46` **lets nested chip onContextMenu call preventBaseUIHandler** (react-only: `event.preventBaseUIHandler`)
-8. `cbx-47` **does not treat chip remove presses as chips-area presses** (browser; missing feature)
-   No Chips container part in brain: `hlm-combobox-chips` only styles.
-9. `cbx-48` **does not focus or open when disabled by Field.Root** (browser; missing feature)
-   No Chips container part in brain: `hlm-combobox-chips` only styles.
-10. `cbx-49` **focuses the input and opens when readOnly** (browser; missing feature)
-    No `readOnly` input.
-11. `cbx-50` **opens and focuses an input rendered inside the popup when the chips area is pressed** (browser; missing feature)
-    No Chips container part in brain: `hlm-combobox-chips` only styles.
-12. `cbx-51` **clears the highlighted chip when the popup opens** (browser; missing feature)
-    No Chips container part in brain: `hlm-combobox-chips` only styles.
+8. `cbx-47` **does not treat chip remove presses as chips-area presses** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "does not treat chip remove presses as chips-area presses [cbx-47]".
+   Proof: fails when `brnComboboxInputAreaTarget` stops skipping interactive targets.
+9. `cbx-48` **does not focus or open when disabled by Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "does not focus or open when disabled by Field.Root [cbx-48]".
+   Proof: fails when the model's disabled guard in `brnComboboxInputAreaPressed` is removed.
+10. `cbx-49` **focuses the input and opens when readOnly** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "focuses the input and opens when readOnly [cbx-49]".
+    Proof: fails when the `(mousedown)` binding of `brnComboboxChips` is removed.
+11. `cbx-50` **opens and focuses an input rendered inside the popup when the chips area is pressed** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "opens and focuses an input rendered inside the popup when the chips area is pressed [cbx-50]".
+    Proof: fails when the store's `initialFocus` stays `false` for an input inside the popup.
+12. `cbx-51` **clears the highlighted chip when the popup opens** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-input-area.spec.ts`: "clears the highlighted chip when the popup opens [cbx-51]".
+    Proof: fails when a chip's ArrowDown no longer requests the open (`brnComboboxChipKeyPressed`).
 
 ## ComboboxClear.test.tsx
 
@@ -270,22 +280,28 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-84` **should not dismiss the popup when clicking inside the input group** (browser; missing feature)
    No input group part: the popover is anchored with `brnComboboxAnchor`.
-2. `cbx-85` **focuses the input and opens when clicking input-group padding around chips** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
-3. `cbx-848` **focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor** (browser; missing feature)
-   No input group part.
+2. `cbx-85` **focuses the input and opens when clicking input-group padding around chips** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "focuses the input and opens when clicking input-group padding around chips [cbx-85]".
+   Proof: fails when the `(mousedown)` binding of `brnComboboxInputGroup` is removed.
+3. `cbx-848` **focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "focuses the input and opens when pressing a non-interactive child inside a tabbable ancestor [cbx-848]".
+   Proof: fails when `input-area-pressed` returns PASSED instead of HANDLED: the tabbable ancestor takes focus.
 4. `cbx-86` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
    Not applicable: a React portal inside the content.
-5. `cbx-87` **does not handle chip presses a second time when chips are nested inside the input group** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
-6. `cbx-88` **focuses the input without opening when openOnInputClick is false** (browser; missing feature)
-   No `openOnInputClick` option: a press on the input always opens the list.
-7. `cbx-89` **does not focus or open when disabled by Field.Root** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
-8. `cbx-90` **focuses the input and opens when readOnly** (browser; missing feature)
-   No `readOnly` input.
-9. `cbx-91` **has role prop** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
+5. `cbx-87` **does not handle chip presses a second time when chips are nested inside the input group** (browser; gap)
+   `brnComboboxInputGroup` ignores presses inside `brnComboboxChips`, as Base UI does, but no test proves it: a second `input-area-pressed` only repeats an open request the popover ignores, so `openChange` fires once either way (upstream's assertion stays green when the ignore is dropped).
+6. `cbx-88` **focuses the input without opening when openOnInputClick is false** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "focuses the input without opening when openOnInputClick is false [cbx-88]".
+   Proof: fails when `brnComboboxInputAreaPressed` ignores `openOnInputClick`.
+7. `cbx-89` **does not focus or open when disabled by Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "does not focus or open when disabled by Field.Root [cbx-89]".
+   Proof: fails when the model's disabled guard in `brnComboboxInputAreaPressed` is removed.
+8. `cbx-90` **focuses the input and opens when readOnly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "focuses the input and opens when readOnly [cbx-90]".
+   Proof: fails when the `(mousedown)` binding of `brnComboboxInputGroup` is removed.
+9. `cbx-91` **has role prop** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "has role prop [cbx-91]".
+   Proof: fails when the group's `role` host binding is removed.
 
 ## ComboboxInput.android.test.tsx
 

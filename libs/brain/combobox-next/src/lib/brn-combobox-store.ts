@@ -118,7 +118,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		this.popover.behavior.use({
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
-			initialFocus: () => false,
+			initialFocus: () =>
+				untracked(this.inputInsidePopup) ? (input) => (input === 'touch' ? true : (this.input() ?? true)) : false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);

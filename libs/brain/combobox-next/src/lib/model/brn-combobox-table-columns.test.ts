@@ -117,6 +117,12 @@ export const columns = {
 	'input-pressed/disabled': sent({ type: 'input-pressed', cause: 'click' }, { disabled: true }),
 	'trigger-pressed': sent({ type: 'trigger-pressed', cause: 'click' }),
 	'trigger-pressed/read-only': sent({ type: 'trigger-pressed', cause: 'click' }, { readOnly: true }),
+	'input-area-pressed': sent({ type: 'input-area-pressed', cause: 'mousedown' }),
+	'input-area-pressed/no-click-open': sent(
+		{ type: 'input-area-pressed', cause: 'mousedown' },
+		{ openOnInputClick: false },
+	),
+	'input-area-pressed/disabled': sent({ type: 'input-area-pressed', cause: 'mousedown' }, { disabled: true }),
 	'trigger-approached': sent({ type: 'trigger-approached', by: 'focus' }),
 	'trigger-approached/mousedown': sent({ type: 'trigger-approached', by: 'mousedown' }),
 	'trigger-approached/disabled': sent({ type: 'trigger-approached', by: 'focus' }, { disabled: true }),

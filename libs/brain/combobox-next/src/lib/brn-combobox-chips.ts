@@ -2,6 +2,7 @@ import { Directive, ElementRef, booleanAttribute, computed, inject, input } from
 import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnComboboxInputAreaPressed, brnComboboxInputAreaTarget } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxResult } from './model/brn-combobox-model';
@@ -11,11 +12,18 @@ import type { BrnComboboxResult } from './model/brn-combobox-model';
 	exportAs: 'brnComboboxChips',
 	host: {
 		'[attr.role]': '_store.selectedValues().length > 0 ? "toolbar" : null',
+		'(mousedown)': 'onMouseDown($event)',
 	},
 })
 export class BrnComboboxChips {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
+	private readonly _popover = inject(BrnPopover);
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
+		brnComboboxInputAreaPressed(this._store, this._popover, event);
+	}
 }
 
 @Directive({

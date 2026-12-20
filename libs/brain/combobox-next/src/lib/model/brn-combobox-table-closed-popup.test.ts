@@ -62,6 +62,9 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'input-area-pressed': 'same | handled | focus input, open input-press',
+		'input-area-pressed/no-click-open': 'same | handled | focus input',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-approached': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',

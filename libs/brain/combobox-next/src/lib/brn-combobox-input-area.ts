@@ -1,0 +1,34 @@
+import { Directive, ElementRef, computed, contentChild, inject } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnComboboxChips } from './brn-combobox-chips';
+import { brnComboboxInputAreaPressed, brnComboboxInputAreaTarget } from './brn-combobox-input-press';
+import { BrnComboboxStore } from './brn-combobox-store';
+
+@Directive({
+	selector: '[brnComboboxInputGroup]',
+	exportAs: 'brnComboboxInputGroup',
+	host: {
+		role: 'group',
+		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-popup-side]': '_popupSide()',
+		'[attr.data-list-empty]': '_store.empty() ? "" : null',
+		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
+		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
+		'[attr.data-placeholder]': '_store.filled() ? null : ""',
+		'(mousedown)': 'onMouseDown($event)',
+	},
+})
+export class BrnComboboxInputGroup {
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	protected readonly _store = inject(BrnComboboxStore);
+	protected readonly _popover = inject(BrnPopover);
+	private readonly _chips = contentChild(BrnComboboxChips, { descendants: true });
+	protected readonly _popupSide = computed(() =>
+		this._popover.isOpen() ? (this._popover.api.placement()?.side ?? null) : null,
+	);
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, this._chips()?.element ?? null)) return;
+		brnComboboxInputAreaPressed(this._store, this._popover, event);
+	}
+}
