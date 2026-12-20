@@ -15,6 +15,7 @@ import {
 	brnComboboxKeyPress,
 	brnComboboxListId,
 } from '@spartan-ng/brain/combobox-next';
+import { brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -26,11 +27,6 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 import type { BrnAutocompleteResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
-
-function typedInput(event: Event): boolean {
-	if (!(event instanceof InputEvent)) return false;
-	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
-}
 
 @Directive({
 	selector: 'input[brnAutocompleteInput]',
@@ -115,7 +111,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		const result = this._store.send({
 			type: 'input-edited',
 			value: this._element.value,
-			typed: typedInput(event),
+			typed: brnTypedInput(event),
 			composing: event instanceof InputEvent && event.isComposing,
 			cause: event,
 		});

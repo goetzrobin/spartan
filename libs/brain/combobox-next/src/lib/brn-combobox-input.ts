@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { brnTextDirectionOf, brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -25,11 +25,6 @@ export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopu
 
 export function brnComboboxListId(contentId: string): string {
 	return `${contentId}-list`;
-}
-
-function typedInput(event: Event): boolean {
-	if (!(event instanceof InputEvent)) return false;
-	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
 }
 
 @Directive({
@@ -108,7 +103,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		const result = this._store.send({
 			type: 'input-edited',
 			value: this._element.value,
-			typed: typedInput(event),
+			typed: brnTypedInput(event),
 			composing: event instanceof InputEvent && event.isComposing,
 			cause: event,
 		});

@@ -5,10 +5,10 @@ import {
 	brnComboboxFollows,
 	brnComboboxListId,
 	brnComboboxMatch,
+	brnComboboxOpenModality,
 	brnComboboxRendered,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnPressInput, brnProgram } from '@spartan-ng/brain/core';
-import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -42,10 +42,6 @@ import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './model/b
 
 type Item = BrnComboboxItemRef;
 type State = BrnAutocompleteState<Item, unknown>;
-
-function modalityOf(input: BrnPressInput | null): BrnFilterModality {
-	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
-}
 
 @Injectable()
 export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
@@ -224,7 +220,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				const modality = announcement.by === 'hover' ? 'pointer' : modalityOf(untracked(this._openInput));
+				const modality = announcement.by === 'hover' ? 'pointer' : brnComboboxOpenModality(untracked(this._openInput));
 				this.send({ type: 'popup-opened', modality });
 				return;
 			}

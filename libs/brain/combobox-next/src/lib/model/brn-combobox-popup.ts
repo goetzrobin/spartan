@@ -1,4 +1,4 @@
-import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
+import { BRN_LIST_NO_HIGHLIGHT, type BrnPressInput } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -12,6 +12,10 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxFilterQuery, brnComboboxLabelOf } from './brn-combobox-query';
+
+export function brnComboboxOpenModality(input: BrnPressInput | null): BrnFilterModality {
+	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
+}
 
 export function brnComboboxPopupOpened<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value>,
