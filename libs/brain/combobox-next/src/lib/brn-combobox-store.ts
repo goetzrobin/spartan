@@ -158,8 +158,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public trigger(): HTMLElement | null {
-		const trigger = this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement));
-		return trigger ?? null;
+		return this._options.trigger();
 	}
 
 	public chips(): readonly HTMLElement[] {

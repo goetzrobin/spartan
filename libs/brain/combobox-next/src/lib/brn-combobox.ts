@@ -83,6 +83,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
 		chips: combobox.chipElements,
+		trigger: () => untracked(combobox.triggers)[0]?.element ?? null,
 		renameTriggers: () => {
 			for (const trigger of untracked(combobox.triggers)) trigger.renamed();
 		},

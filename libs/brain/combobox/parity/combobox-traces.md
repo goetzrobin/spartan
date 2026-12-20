@@ -177,10 +177,10 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Ours keeps the part in the DOM with `hidden` where Base UI unmounts it; the test checks visibility.
 6. `cbx-57` **clears after pointer interaction marks keyboard navigation inactive** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "clears after pointer interaction marks keyboard navigation inactive [cbx-57]".
-7. `cbx-58` **does not dismiss the popup on click (outsidePress is blocked)** (browser; gap)
-   Blocked: a press on the clear outside the popup is an outside press for popover-next, so the popup closes. Base UI passes `clearRef` to its dismiss as inside; same owner decision as the anchor traces (cbx-8).
-8. `cbx-59` **does not dismiss a popup input when the clear button is rendered outside it** (browser; gap)
-   Blocked: a press on the clear outside the popup is an outside press for popover-next, so the popup closes. Base UI passes `clearRef` to its dismiss as inside; same owner decision as the anchor traces (cbx-8).
+7. `cbx-58` **does not dismiss the popup on click (outsidePress is blocked)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "does not dismiss the popup on click (outsidePress is blocked) [cbx-58]".
+8. `cbx-59` **does not dismiss a popup input when the clear button is rendered outside it** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-clear.spec.ts`: "does not dismiss a popup input when the clear button is rendered outside it [cbx-59]".
 9. `cbx-60` **is disabled when root disabled and does nothing on click** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-clear-empty.spec.ts`: "is disabled when root disabled and does nothing on click [cbx-60]".
 10. `cbx-61` **when root is readOnly it does nothing on click** (browser; covered)
@@ -402,7 +402,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ## ComboboxItemIndicator.test.tsx
 
 1. `cbx-140` **hides the indicator when the item comparator returns undefined** (browser; gap)
-   Not ported: a comparator that returns `undefined` cannot be written in TypeScript without a cast (`BrnSelectItemEquality` returns `boolean`).
+   Left open: a comparator that returns `undefined` cannot be written in TypeScript without a cast (`BrnSelectItemEquality` returns `boolean`).
 2. `cbx-141` **updates a mounted indicator when its item becomes unselected** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-item-indicator.spec.ts`: "updates a mounted indicator when its item becomes unselected [cbx-141]".
 3. `cbx-142` **mounts only while selected when keepMounted is false** (browser; covered)
