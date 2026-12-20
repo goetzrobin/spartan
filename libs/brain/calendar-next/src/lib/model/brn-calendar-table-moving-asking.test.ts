@@ -1,10 +1,12 @@
 import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_MOVING_ASKING: Record<CalendarColumn, string> = {
-	'day-focus-missed': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
+	'day-focus-missed':
+		'active-asking 2026-05-13 in 2026-05-01 asked 2026-06-20 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focus-missed/another-day':
 		'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
-	'day-focus-missed/month-held': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
+	'day-focus-missed/month-held':
+		'active-asking 2026-05-13 in 2026-05-01 asked 2026-06-20 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focused': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
 	'day-focused/same': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | accepted | []',
 	'day-focused/stale-target': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
@@ -286,4 +288,11 @@ export const BRN_CALENDAR_TABLE_MOVING_ASKING: Record<CalendarColumn, string> = 
 	'cell-key-pressed/alt': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/other': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/disabled': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
+	'day-focus-missed/month-elsewhere': 'resting-asking 2026-08-15 in 2026-08-01 asked 2026-06-20 | accepted | []',
+	'month-input/disabled':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
+	'month-input/every-day-closed':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
+	'month-input/elsewhere-every-day-closed':
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 };

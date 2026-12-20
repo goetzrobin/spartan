@@ -264,4 +264,9 @@ export const BRN_CALENDAR_TABLE_ARRIVING: Record<CalendarColumn, string> = {
 	'cell-key-pressed/alt': 'arriving 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/other': 'arriving 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/disabled': 'arriving 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focus-missed/month-elsewhere': 'resting 2026-08-15 in 2026-08-01 | accepted | []',
+	'month-input/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/every-day-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/elsewhere-every-day-closed':
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 };

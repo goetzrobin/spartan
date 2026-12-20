@@ -1,9 +1,11 @@
 import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
-	'day-focus-missed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focus-missed':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focus-missed/another-day': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
-	'day-focus-missed/month-held': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focus-missed/month-held':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focused': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
 	'day-focused/stale-target': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
@@ -261,4 +263,11 @@ export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
 	'cell-key-pressed/alt': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/other': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 	'cell-key-pressed/disabled': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'day-focus-missed/month-elsewhere': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
+	'month-input/disabled':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
+	'month-input/every-day-closed':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
+	'month-input/elsewhere-every-day-closed':
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 };

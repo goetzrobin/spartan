@@ -1,5 +1,6 @@
 import { brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDaysStep, brnCalendarMonthReplaced } from './brn-calendar-day-steps';
+import { brnCalendarFocusMissed } from './brn-calendar-missing';
 import type {
 	BrnCalendarAskingState,
 	BrnCalendarContext,
@@ -79,7 +80,9 @@ function missing<D, Cause>(
 		}
 		case 'arriving-asking':
 		case 'moving-asking': {
-			return brnCalendarSameDay(context.dates, state.focused, date) ? blurring(state) : brnCalendarIgnored(state);
+			return brnCalendarSameDay(context.dates, state.focused, date)
+				? brnCalendarFocusMissed(state, context)
+				: brnCalendarIgnored(state);
 		}
 	}
 }

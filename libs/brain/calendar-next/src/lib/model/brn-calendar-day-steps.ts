@@ -7,6 +7,7 @@ import {
 	brnCalendarMoved,
 } from './brn-calendar-focusing';
 import { brnCalendarKeyMove } from './brn-calendar-keys';
+import { brnCalendarFocusMissed } from './brn-calendar-missing';
 import type {
 	BrnCalendarChangeReason,
 	BrnCalendarCommand,
@@ -85,7 +86,7 @@ function missed<D, Cause>(
 		case 'arriving':
 		case 'moving': {
 			return brnCalendarSameDay(context.dates, state.focused, date)
-				? { state: { kind: 'resting', focused: state.focused, month: state.month }, commands: [], result: 'accepted' }
+				? brnCalendarFocusMissed(state, context)
 				: brnCalendarIgnored(state);
 		}
 	}

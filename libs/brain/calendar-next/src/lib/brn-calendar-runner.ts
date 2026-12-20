@@ -40,8 +40,12 @@ export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFo
 				button.getAttribute(BRN_CALENDAR_MONTH_MARK) === shown &&
 				button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
 		);
-		if (target === undefined || target.matches(':disabled')) context.focusMissed(date);
-		else target.focus();
+		if (target === undefined) {
+			context.focusMissed(date);
+			return;
+		}
+		target.focus();
+		if (target.ownerDocument.activeElement !== target) context.focusMissed(date);
 	});
 }
 

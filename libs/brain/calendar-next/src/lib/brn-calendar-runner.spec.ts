@@ -54,4 +54,20 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(run(element, date)).toEqual([date]);
 		expect(document.activeElement).not.toBe(button);
 	});
+
+	it('reports a miss when the day button is there and enabled but does not take the focus', () => {
+		const button = dayButton(date, 'days-1');
+		button.hidden = true;
+		element.append(button);
+		expect(run(element, date)).toEqual([date]);
+		expect(document.activeElement).not.toBe(button);
+	});
+
+	it('reports no miss for a day button that already has the focus', () => {
+		const button = dayButton(date, 'days-1');
+		element.append(button);
+		button.focus();
+		expect(run(element, date)).toEqual([]);
+		expect(document.activeElement).toBe(button);
+	});
 });

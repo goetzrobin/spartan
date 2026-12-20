@@ -11,6 +11,7 @@ import {
 	isWeekend,
 } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_HELD_COLUMNS } from './brn-calendar-table-held-columns.test';
+import { BRN_CALENDAR_TABLE_MISSED_COLUMNS } from './brn-calendar-table-missed-columns.test';
 import {
 	BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	type CalendarColumnCase as Column,
@@ -285,6 +286,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	},
 	...BRN_CALENDAR_TABLE_HELD_COLUMNS,
 	...BRN_CALENDAR_TABLE_VIEW_COLUMNS,
+	...BRN_CALENDAR_TABLE_MISSED_COLUMNS,
 } satisfies Record<string, Column>;
 
 export type CalendarColumn = keyof typeof BRN_CALENDAR_TABLE_COLUMNS;

@@ -267,4 +267,9 @@ export const BRN_CALENDAR_TABLE_RESTING_ASKING: Record<CalendarColumn, string> =
 	'cell-key-pressed/alt': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'cell-key-pressed/other': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'cell-key-pressed/disabled': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-focus-missed/month-elsewhere': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'month-input/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/every-day-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/elsewhere-every-day-closed':
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 };

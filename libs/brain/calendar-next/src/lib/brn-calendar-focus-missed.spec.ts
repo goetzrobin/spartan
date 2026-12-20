@@ -1,0 +1,123 @@
+import type { BrnCalendarState } from './model/brn-calendar-model';
+import { nextBrnCalendarState } from './model/brn-calendar-steps';
+import { calendarContext, calendarRowOf, calendarTold, day } from './model/brn-calendar-table-fixture.test';
+
+const free = calendarContext({});
+const may = calendarContext({ month: day('2026-05-01') });
+const missed = (date: string) => ({ type: 'day-focus-missed', date: day(date) }) as const;
+
+describe('a missed day focus leaves the focus on the day it came from', () => {
+	it('says the focus is on that day while it is still shown', () => {
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-05-20'),
+			month: day('2026-05-01'),
+			from: day('2026-05-13'),
+		};
+		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20'), free);
+		expect(step.result).toBe('accepted');
+		expect(calendarRowOf(step.state)).toBe('active 2026-05-13 in 2026-05-01');
+		expect(calendarTold(step.commands)).toEqual(['focused 2026-05-13']);
+	});
+
+	it('moves on from that day with the next arrow key', () => {
+		const active: BrnCalendarState<Date> = { kind: 'active', focused: day('2026-05-13'), month: day('2026-05-01') };
+		const pressed = nextBrnCalendarState<Date, string>(
+			active,
+			{ type: 'day-pressed', date: day('2026-05-20'), cause: 'click' },
+			calendarContext({ readOnly: true }),
+		);
+		expect(calendarRowOf(pressed.state)).toBe('moving 2026-05-20 in 2026-05-01 from 2026-05-13');
+		const back = nextBrnCalendarState<Date, string>(pressed.state, missed('2026-05-20'), free);
+		const key = nextBrnCalendarState<Date, string>(
+			back.state,
+			{
+				type: 'key-pressed',
+				key: 'ArrowRight',
+				modifiers: [],
+				direction: 'ltr',
+				date: day('2026-05-13'),
+				cause: 'key',
+			},
+			free,
+		);
+		expect(calendarRowOf(key.state)).toBe('moving 2026-05-14 in 2026-05-01 from 2026-05-13');
+	});
+
+	it('rests when the day it came from is no longer shown', () => {
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-06-15'),
+			month: day('2026-06-01'),
+			from: day('2026-05-13'),
+		};
+		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-06-15'), free);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-06-15 in 2026-06-01');
+		expect(step.commands).toEqual([]);
+	});
+
+	it('keeps the day it came from in a second shown month', () => {
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-06-15'),
+			month: day('2026-05-01'),
+			from: day('2026-05-13'),
+		};
+		const step = nextBrnCalendarState<Date, string>(
+			moving,
+			missed('2026-06-15'),
+			calendarContext({ numberOfMonths: 2 }),
+		);
+		expect(calendarRowOf(step.state)).toBe('active 2026-05-13 in 2026-05-01');
+	});
+
+	it('keeps the month it asked the parent for, on the day it came from or resting', () => {
+		const shown: BrnCalendarState<Date> = {
+			kind: 'moving-asking',
+			focused: day('2026-05-15'),
+			month: day('2026-05-01'),
+			asked: day('2026-06-15'),
+			from: day('2026-05-13'),
+		};
+		const kept = nextBrnCalendarState<Date, string>(shown, missed('2026-05-15'), may);
+		expect(calendarRowOf(kept.state)).toBe('active-asking 2026-05-13 in 2026-05-01 asked 2026-06-15');
+		expect(calendarTold(kept.commands)).toEqual(['focused 2026-05-13']);
+		const gone = nextBrnCalendarState<Date, string>({ ...shown, from: day('2026-06-02') }, missed('2026-05-15'), may);
+		expect(calendarRowOf(gone.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-15');
+		expect(gone.commands).toEqual([]);
+	});
+});
+
+describe('the calendar model sends no day focus to a day it knows is disabled', () => {
+	const arriving: BrnCalendarState<Date> = { kind: 'arriving', focused: day('2026-05-15'), month: day('2026-05-01') };
+	const moving: BrnCalendarState<Date> = { ...arriving, kind: 'moving', from: day('2026-05-13') };
+	const closed = calendarContext({ isDateDisabled: () => true });
+
+	it('rests at once instead of sending the focus into a disabled calendar', () => {
+		const step = nextBrnCalendarState<Date, string>(
+			arriving,
+			{ type: 'month-input' },
+			calendarContext({ disabled: true }),
+		);
+		expect(step.commands).toEqual([]);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-15 in 2026-05-01');
+	});
+
+	it('rests at once when every day of the shown month is closed', () => {
+		const step = nextBrnCalendarState<Date, string>(arriving, { type: 'month-input' }, closed);
+		expect(step.commands).toEqual([]);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-15 in 2026-05-01');
+	});
+
+	it('stays on the day the focus is on when the day it would move to is closed', () => {
+		const step = nextBrnCalendarState<Date, string>(moving, { type: 'month-input' }, closed);
+		expect(calendarTold(step.commands)).toEqual(['focused 2026-05-13']);
+		expect(calendarRowOf(step.state)).toBe('active 2026-05-13 in 2026-05-01');
+	});
+
+	it('still sends the focus to an enabled day', () => {
+		const step = nextBrnCalendarState<Date, string>(arriving, { type: 'month-input' }, free);
+		expect(calendarTold(step.commands)).toEqual(['focus 2026-05-15']);
+		expect(calendarRowOf(step.state)).toBe('arriving 2026-05-15 in 2026-05-01');
+	});
+});

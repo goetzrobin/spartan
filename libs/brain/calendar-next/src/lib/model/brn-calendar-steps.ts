@@ -1,6 +1,7 @@
 import { brnCalendarAskingStep } from './brn-calendar-asking';
 import { brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDaysStep } from './brn-calendar-day-steps';
+import { brnCalendarReaching } from './brn-calendar-missing';
 import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState, BrnCalendarStep } from './brn-calendar-model';
 import { brnCalendarAdopted, brnCalendarPlace } from './brn-calendar-place';
 import { brnCalendarPickingStep } from './brn-calendar-view-steps';
@@ -136,7 +137,7 @@ export function nextBrnCalendarState<D, Cause>(
 			return { state, commands: step.commands, result: step.result };
 		}
 		case 'accepted': {
-			return announced(state, event, step, context);
+			return brnCalendarReaching(announced(state, event, step, context), context);
 		}
 	}
 }

@@ -269,4 +269,9 @@ export const BRN_CALENDAR_TABLE_ACTIVE_ASKING: Record<CalendarColumn, string> = 
 	'cell-key-pressed/alt': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'cell-key-pressed/other': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
 	'cell-key-pressed/disabled': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'day-focus-missed/month-elsewhere': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+	'month-input/disabled': 'active 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/every-day-closed': 'active 2026-05-15 in 2026-05-01 | accepted | []',
+	'month-input/elsewhere-every-day-closed':
+		'resting 2026-08-15 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-15"}]',
 };
