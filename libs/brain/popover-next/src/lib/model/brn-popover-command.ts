@@ -47,7 +47,8 @@ export type BrnPopoverCommand =
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed' }
+	| { type: 'announce-closed'; reason: BrnPopoverChangeReason }
 	| { type: 'announce-hidden' }
+	| { type: 'announce-positioned' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };

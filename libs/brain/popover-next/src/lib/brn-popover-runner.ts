@@ -220,8 +220,9 @@ export class BrnPopoverRunner {
 			}
 			case 'announce-opened':
 			case 'announce-closed':
-			case 'announce-hidden': {
-				this._host.announce(command);
+			case 'announce-hidden':
+			case 'announce-positioned': {
+				this._host.behavior.announced(command);
 				return;
 			}
 			case 'owner-changed': {

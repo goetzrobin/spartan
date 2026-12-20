@@ -7,6 +7,7 @@ import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } fr
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
+	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
 	BrnHoverExitCommand,
 	BrnModalScrollLock,
@@ -16,6 +17,7 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
+	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -23,7 +25,7 @@ import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popove
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
-	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' }
+	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' | 'announce-positioned' }
 >;
 
 export interface BrnPopoverBehavior {
@@ -40,6 +42,7 @@ export interface BrnPopoverBehavior {
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	mounted(): void;
@@ -51,6 +54,7 @@ export interface BrnPopoverBehavior {
 	positionerInstant(): BrnPopoverPositionerInstant;
 	bubbles(): BrnPopoverBubbles;
 	keepsMounted(): boolean;
+	ownsPlacement(): BrnBehaviorPlacement;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -126,6 +130,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.focusLeaveElsewhere?.() ?? 'ends-hover';
 	}
 
+	public triggerFocus(): BrnTriggerFocused {
+		return this._source.triggerFocus?.() ?? 'ignored';
+	}
+
 	public announces(): boolean {
 		return this._source.announces?.() ?? false;
 	}
@@ -158,6 +166,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.keepsMounted?.() ?? false;
 	}
 
+	public ownsPlacement(): BrnBehaviorPlacement {
+		return this._source.ownsPlacement?.() ?? 'never';
+	}
+
 	public positionerInstant(): BrnPopoverPositionerInstant {
 		return this._source.positionerInstant?.() ?? { kind: 'engine' };
 	}
@@ -181,13 +193,17 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
+		| 'triggerFocus'
 		| 'announces'
 		| 'bubbles'
+		| 'behaviorOwnsPlacement'
 	> {
 		return {
+			behaviorOwnsPlacement: this.ownsPlacement(),
 			ownerRemoved: this.ownerRemoved(),
 			unlistedTriggerPress: this.unlistedTriggerPress(),
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),
+			triggerFocus: this.triggerFocus(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),

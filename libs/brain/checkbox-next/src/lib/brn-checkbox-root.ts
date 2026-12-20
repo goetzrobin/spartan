@@ -126,6 +126,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	public readonly role = this._membership.role;
 	public readonly controls = this._membership.controls;
 	public readonly groupValue = computed(() => brnCheckboxGroupValue(this.value() ?? null, this._control.name()));
+	public readonly forcedIndeterminate = this.indeterminateInput;
 	public readonly indeterminate = computed(() => this.indeterminateInput() || this._membership.mixed());
 	public readonly shown = computed(() => brnCheckboxShown(this.checked(), this.indeterminate()));
 	public readonly ariaChecked = computed(() => brnCheckboxAriaChecked(this.checked(), this.indeterminate()));

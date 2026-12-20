@@ -16,6 +16,7 @@ const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverChangeReason, B
 	'sibling-open': 'returns',
 	none: 'returns',
 	scroll: 'returns',
+	'window-resize': 'returns',
 	'cancel-open': 'returns',
 	'list-navigation': 'returns',
 };

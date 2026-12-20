@@ -113,6 +113,7 @@ function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopov
 		case 'outside-press':
 		case 'close-press':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
 		case 'list-navigation':

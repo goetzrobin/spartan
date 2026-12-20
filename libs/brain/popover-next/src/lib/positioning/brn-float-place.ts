@@ -1,7 +1,7 @@
 import type { ComputePositionReturn, Middleware, Placement } from '@floating-ui/dom';
 import type { BrnPlacement, BrnSide } from './brn-placement';
 
-export type BrnFloatMethod = 'transform' | 'adaptive-origin';
+export type BrnFloatMethod = 'transform' | 'adaptive-origin' | 'owned';
 
 export type BrnFloatRootBoundary = 'viewport' | 'layoutViewport';
 
@@ -84,6 +84,11 @@ export function brnPlaceFloating(floating: HTMLElement, result: ComputePositionR
 		}
 		case 'adaptive-origin': {
 			placeByOrigin(floating, result);
+			return;
+		}
+		case 'owned': {
+			floating.style.transform = '';
+			floating.style.willChange = '';
 			return;
 		}
 	}

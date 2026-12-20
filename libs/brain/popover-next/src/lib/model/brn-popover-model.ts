@@ -73,6 +73,10 @@ export interface BrnPendingOpen {
 
 export type BrnCloseExit = 'unmount' | 'hold';
 
+export type BrnPopoverPlacedBy = 'engine' | 'behavior';
+
+export type BrnBehaviorPlacement = 'never' | 'always' | 'unless-opened-by-touch';
+
 export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
@@ -100,6 +104,7 @@ export type BrnPopoverChangeReason =
 	| 'sibling-open'
 	| 'none'
 	| 'scroll'
+	| 'window-resize'
 	| 'cancel-open'
 	| 'item-press'
 	| 'list-navigation';
@@ -119,6 +124,8 @@ export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | {
 export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
+
+export type BrnTriggerFocused = 'ignored' | 'closes';
 
 export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
@@ -162,6 +169,7 @@ export type BrnPopoverState =
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
 			mode: BrnPopoverMode;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 	  }
 	| {
@@ -173,6 +181,7 @@ export type BrnPopoverState =
 			cause: BrnCloseCause;
 			by: BrnCloseBy;
 			exit: BrnCloseExit;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 			allowed: readonly number[];
 			pendingOpen: BrnPendingOpen | null;
@@ -205,6 +214,8 @@ export type BrnPopoverEvent =
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
+	| { type: 'window-resize' }
+	| { type: 'trigger-focus' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
@@ -246,6 +257,8 @@ export type BrnPopoverEvent =
 	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'behavior-keep-changed'; keep: boolean }
+	| { type: 'behavior-placement-changed'; owned: boolean }
+	| { type: 'positioned' }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -267,7 +280,10 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
+			| 'window-resize'
+			| 'trigger-focus'
 			| 'behavior-keep-changed'
+			| 'behavior-placement-changed'
 			| 'press-released-outside';
 	}
 >;

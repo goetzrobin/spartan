@@ -1,4 +1,5 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 
 export type BrnFormControlDecision = BrnDecision;
 export type BrnFormControlChangeReason = 'none';
@@ -16,6 +17,8 @@ export type BrnFormControlOwner<Change, Touch> =
 
 export type BrnFormControlFocus =
 	{ readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly visible: boolean };
+
+export type BrnFormControlPopup = 'closed' | 'open';
 
 export type BrnFormControlSettle = (taken: boolean) => void;
 
@@ -74,6 +77,7 @@ export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFor
 	readonly fieldReport: BrnFormControlFieldReport;
 	readonly touched: boolean;
 	readonly focus: BrnFormControlFocus;
+	readonly popup: BrnFormControlPopup;
 	readonly pending: BrnFormControlPending<Value, Cause>;
 	readonly proposals: number;
 	readonly label: BrnFormControlLabel;
@@ -128,12 +132,27 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
 	| { readonly type: 'focus-lost' }
+	| { readonly type: 'popup-opened' }
+	| { readonly type: 'popup-closed'; readonly reason: BrnPopoverChangeReason }
 	| { readonly type: 'field-render-passed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 	BrnFormControlEvent<Value, Cause, Change, Touch>,
-	{ readonly type: 'change-proposed' | 'program-value-set' | 'focus-lost' | 'governor-disabled-changed' }
+	{
+		readonly type:
+			| 'change-proposed'
+			| 'program-value-set'
+			| 'focus-lost'
+			| 'governor-disabled-changed'
+			| 'popup-opened'
+			| 'popup-closed';
+	}
+>;
+
+export type BrnFormControlPopupEvent = Extract<
+	BrnFormControlEvent<never, never, never, never>,
+	{ readonly type: 'popup-opened' | 'popup-closed' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
@@ -147,6 +166,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-value'; readonly value: Value }
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-field-unfocused' }
+	| { readonly type: 'report-field-blurred' }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
