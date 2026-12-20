@@ -124,8 +124,10 @@ export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
+export type BrnGestureRelease = 'pending' | 'consumed';
+
 export type BrnPopoverOwner =
-	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
+	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture; release: BrnGestureRelease }
 	| {
 			kind: 'program';
 			trigger: BrnTriggerId | null;
@@ -199,6 +201,7 @@ export type BrnPopoverEvent =
 	| { type: 'parent-item-press' }
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
+	| { type: 'press-released-inside' }
 	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
 	| { type: 'close-press'; reason: BrnClosePressReason }
@@ -266,7 +269,8 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
-			| 'press-released-outside';
+			| 'press-released-outside'
+			| 'press-released-inside';
 	}
 >;
 
