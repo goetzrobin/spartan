@@ -50,4 +50,13 @@ describe('the cause a menu gives the items it unhighlights', () => {
 			{ type: 'items-unhighlighted', items: ['b', 'c'], cause: 'moved-away' },
 		]);
 	});
+
+	it('names a move away when the keyboard brings the highlight back to the item under the pointer', () => {
+		const over = send(after(...browsing), moved('a')).state;
+		const keyed = send(over, { type: 'key-moved', move: 'next', entries: ENTRIES }).state;
+		expect(keyed).toMatchObject({ motion: { kind: 'moved', over: null } });
+		expect(send(keyed, focused('a')).commands).toEqual([
+			{ type: 'items-unhighlighted', items: ['b', 'c'], cause: 'moved-away' },
+		]);
+	});
 });

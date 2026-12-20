@@ -228,10 +228,10 @@ function stepped<Item>(
 			return rendered(state, event.open, event.entries);
 		}
 		case 'key-moved': {
-			return moved(state, event.move, event.entries, context);
+			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);
 		}
 		case 'typed': {
-			return typed(state, event, context);
+			return brnMenuPointerGone(typed(state, event, context), null);
 		}
 		case 'item-focused': {
 			return focused(state, event.item);

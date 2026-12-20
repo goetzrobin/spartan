@@ -143,7 +143,13 @@ export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
+	| {
+			kind: 'hovering';
+			phase: 'leaving';
+			returnsTo: Exclude<BrnLeavingReturn, 'pinned-by-press'>;
+			endReason: BrnHoverEndReason;
+	  }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'pinned-by-press'; endReason: 'sibling-open' }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
 
 export type BrnPopoverState =
