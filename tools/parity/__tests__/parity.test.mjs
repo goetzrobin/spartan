@@ -23,6 +23,7 @@ import {
 	score,
 	scoreAll,
 	summarize,
+	unprovenReport,
 } from '../parity.mjs';
 
 /** The <what> sentence of each fence message, after checking that each is one. */
@@ -379,9 +380,18 @@ describe('parity scoreboard', () => {
 				'0/1 (0%), 1 open',
 				'unknown',
 				'-',
-				'own traces: 0/2 (0%), 2 open; 1 wait for another rewrite',
+				'own traces: 0/2 (0%), 2 open, 1 react-only; 1 wait for another rewrite',
 			],
-			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', 'unknown', '-', 'thin'],
+			[
+				'2',
+				'Hover card',
+				'on the engine',
+				'1/5 (20%), 4 open, 1 react-only, 1 not applicable',
+				'0/2 (0%), 2 open',
+				'unknown',
+				'-',
+				'thin',
+			],
 			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', 'unknown', '-', 'no inventory yet'],
 			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'unknown', 'vaul', '-'],
 			['-', 'Menubar', 'not started', 'unknown', 'not applicable', 'unknown', '-', '-'],
@@ -395,7 +405,16 @@ describe('parity scoreboard', () => {
 				'-',
 				'1 wait for another rewrite',
 			],
-			['-', 'Preview card', 'not started', '0/5 (0%), 5 open', '0/2 (0%), 2 open', 'unknown', '-', '-'],
+			[
+				'-',
+				'Preview card',
+				'not started',
+				'0/5 (0%), 5 open, 1 react-only, 1 not applicable',
+				'0/2 (0%), 2 open',
+				'unknown',
+				'-',
+				'-',
+			],
 		]);
 		const widths = new Set(
 			map
@@ -778,6 +797,72 @@ describe('skipped upstream', () => {
 		assert.deepEqual(
 			traces.map((trace) => trace.status),
 			['out', 'out', 'out'],
+		);
+	});
+});
+
+describe('react-only and not applicable stay visible', () => {
+	const markdown = [
+		'- Base UI `packages/react/src/menu`, commit 37df60d. Ids `menu-<n>`.',
+		'## MenuRoot.test.tsx',
+		'1. `menu-1` **strict mode** (browser; react-only: MenuRoot.test.tsx:4792, a store field)',
+		'2. `menu-2` **render prop** (browser; react-only: ref type)',
+		'3. `menu-3` **writes top and left** (browser; not applicable)',
+		'4. `menu-4` **opens** (browser)',
+		'## Not applicable',
+		'5. `menu-5` **describeConformance** (browser; react-only: packages/react/test/describeConformance.tsx:12)',
+		'6. `menu-6` **a prop we do not have** (browser)',
+	].join('\n');
+
+	it('reads why a trace is out and whether its note names a file and line', () => {
+		assert.deepEqual(
+			parseTraces(markdown).map((trace) => [trace.id, trace.status, trace.out, trace.evidence]),
+			[
+				['menu-1', 'out', 'react-only', true],
+				['menu-2', 'out', 'react-only', false],
+				['menu-3', 'out', 'not applicable', false],
+				['menu-4', 'open', undefined, undefined],
+				['menu-5', 'out', 'react-only', true],
+				['menu-6', 'out', 'not applicable', false],
+			],
+		);
+	});
+
+	it('counts them per library and area without changing the total or the done count', () => {
+		const prefixes = parseIdSources(markdown);
+		const summary = summarize(
+			score(parseTraces(markdown), [], () => false, prefixes),
+			prefixes,
+		);
+		assert.deepEqual(summary.total, { done: 0, partial: 0, open: 1, waits: 0 });
+		assert.deepEqual(summary.libraries, { 'Base UI': { done: 0, total: 1, open: 1, waits: 0, breaking: 0 } });
+		assert.deepEqual(summary.out.libraries, { 'Base UI': { 'react-only': 3, 'not applicable': 2 } });
+		assert.deepEqual(Object.fromEntries(summary.out.areas), {
+			'MenuRoot.test.tsx': { 'react-only': 2, 'not applicable': 1 },
+			'Not applicable': { 'react-only': 1, 'not applicable': 1 },
+		});
+		assert.deepEqual(summary.out.unproven, ['menu-2', 'menu-3', 'menu-6']);
+		const map = renderMap([{ primitive: 'Menu', state: 'rewrite', inventory: 'menu' }], { menu: summary });
+		assert.match(map, /\| 0\/1 \(0%\), 1 open, 3 react-only, 2 not applicable +\|/);
+		assert.match(map, /"N react-only" and "N not applicable" count the tests of React itself/);
+	});
+
+	it('shows a library that has only traces out of the total', () => {
+		const only = '1. `ngp-1` **x** (browser; not applicable)';
+		const summary = summarize(score(parseTraces(only), []));
+		const map = renderMap([{ primitive: 'X', state: 'rewrite', inventory: 'x' }], { x: summary });
+		assert.match(map, /\| none listed +\| none listed, 1 not applicable +\|/);
+	});
+
+	it('lists the traces whose note names no file and line', () => {
+		assert.equal(
+			unprovenReport('menu', score(parseTraces(markdown), [])),
+			[
+				'menu: 3 react-only or not applicable traces without <file>:<line> evidence',
+				'  menu-2 (react-only): render prop',
+				'  menu-3 (not applicable): writes top and left',
+				'  menu-6 (not applicable): a prop we do not have',
+			].join('\n'),
 		);
 	});
 });

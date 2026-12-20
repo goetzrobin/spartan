@@ -38,10 +38,17 @@ The note in brackets after a title holds the layers and, after a semicolon, one 
 | `missing feature`                          | the same; open until we have the feature and a tagged test    |
 | `shared root-70`, `shared popover:root-70` | done when that trace is done in its own component, else open  |
 | `waits for the menu rewrite`               | waits; not in the total                                       |
-| `react-only`, `not applicable`             | out; not in the total                                         |
+| `react-only`, `not applicable`             | out; not in the total, counted in its own column              |
 | `skipped upstream: <file>:<line>`          | skipped; not in the total, counted in its own column          |
 
 A trace under `## Not applicable` is out as well, whatever its note says.
+
+An out trace is not dropped: the map cell and the terminal table count it as `N react-only` or
+`N not applicable` (a trace under `## Not applicable` counts as react-only when its note says so, else as
+not applicable). Its note should say why, with the upstream `<file>:<line>` of the test:
+`(browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits)`.
+A note without one is not an error yet; `pnpm parity <name> --report` (or `--all --report`) lists every
+such trace, the terminal table prints their count, and `--json` has them under `out.unproven`.
 
 ## Tests upstream never runs
 

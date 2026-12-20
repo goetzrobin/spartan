@@ -22,6 +22,9 @@ const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
 const SKIPPED = /^skipped upstream\b/i;
+const OUT_EVIDENCE = /[\w@-][\w./@-]*\.(?:tsx?|jsx?|mjs):[1-9]\d*/;
+/** The reasons a trace is out of the total, in the order the PARITY.md cell lists them. */
+const OUT_REASONS = ['react-only', 'not applicable'];
 const SKIP_EVIDENCE =
 	/^skipped upstream: (packages\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.(?:tsx?|jsx?|mjs)):([1-9]\d*)(?=,|$)/;
 /** The upstream libraries whose traces only a test of the rewrite can cover. */
@@ -74,7 +77,10 @@ function extraSpecs(parity) {
  */
 function statusOf(note, inScope, raw = note) {
 	const parts = note.split(';').map((part) => part.trim());
-	if (!inScope || note.includes('react-only') || parts.includes('not applicable')) return { status: 'out' };
+	if (!inScope || note.includes('react-only') || parts.includes('not applicable')) {
+		const out = note.includes('react-only') ? 'react-only' : 'not applicable';
+		return { status: 'out', out, evidence: OUT_EVIDENCE.test(raw) };
+	}
 	const skipped = raw
 		.split(';')
 		.map((part) => part.trim())
@@ -428,6 +434,18 @@ export function checkSkipped(results, prefixes) {
 		);
 }
 
+/**
+ * The react-only and not applicable traces of one inventory whose note names no `<file>:<line>`, one
+ * line per trace after a count. Not an error yet: the notes predate the rule.
+ */
+export function unprovenReport(name, results) {
+	const unproven = results.filter((result) => result.result === 'out' && result.evidence !== true);
+	return [
+		`${name}: ${unproven.length} react-only or not applicable traces without <file>:<line> evidence`,
+		...unproven.map((result) => `  ${result.id} (${result.out}): ${result.title}`),
+	].join('\n');
+}
+
 /** Notes that no longer match the tests: "covered" without a tagged test, "gap" or "missing feature" with one. */
 export function drift(results) {
 	return results.flatMap((result) => {
@@ -453,8 +471,18 @@ export function drift(results) {
 export function summarize(results, prefixes = {}) {
 	const areas = new Map();
 	const libraries = {};
+	const out = { areas: new Map(), libraries: {}, unproven: [] };
 	for (const result of results) {
-		if (result.result === 'out') continue;
+		if (result.result === 'out') {
+			const reason = result.out ?? 'not applicable';
+			const area = out.areas.get(result.area) ?? { 'react-only': 0, 'not applicable': 0 };
+			area[reason] += 1;
+			out.areas.set(result.area, area);
+			const library = (out.libraries[libraryOf(result.id, prefixes)] ??= { 'react-only': 0, 'not applicable': 0 });
+			library[reason] += 1;
+			if (result.evidence !== true) out.unproven.push(result.id);
+			continue;
+		}
 		const area = areas.get(result.area) ?? { done: 0, partial: 0, open: 0, waits: 0 };
 		const name = libraryOf(result.id, prefixes);
 		const library = (libraries[name] ??= { done: 0, total: 0, open: 0, waits: 0, breaking: 0 });
@@ -477,20 +505,26 @@ export function summarize(results, prefixes = {}) {
 	for (const area of areas.values()) for (const key of Object.keys(total)) total[key] += area[key];
 	const skipped = [...areas.values()].reduce((sum, area) => sum + (area.skipped ?? 0), 0);
 	if (skipped > 0) total.skipped = skipped;
-	return { areas, total, libraries };
+	return { areas, total, libraries, out };
 }
 
 function percent(done, total) {
 	return total === 0 ? 100 : Math.floor((done / total) * 100);
 }
 
-function libraryCell(library) {
-	const skipped = library?.skipped > 0 ? `${library.skipped} skipped upstream` : undefined;
-	if (library === undefined || library.total === 0)
-		return skipped === undefined ? 'none listed' : `none listed, ${skipped}`;
+/**
+ * One library's cell: done/total, open, breaking, then what is out of the total but counted: skipped
+ * upstream from `library`, react-only and not applicable from `out` (`summarize().out.libraries[name]`).
+ */
+function libraryCell(library, out) {
+	const extra = [
+		library?.skipped > 0 ? `${library.skipped} skipped upstream` : undefined,
+		...OUT_REASONS.map((reason) => (out?.[reason] > 0 ? `${out[reason]} ${reason}` : undefined)),
+	].filter((part) => part !== undefined);
+	const tail = extra.map((part) => `, ${part}`).join('');
+	if (library === undefined || library.total === 0) return `none listed${tail}`;
 	const cell = `${library.done}/${library.total} (${percent(library.done, library.total)}%), ${library.open} open`;
-	const withBreaking = library.breaking > 0 ? `${cell}, ${library.breaking} breaking` : cell;
-	return skipped === undefined ? withBreaking : `${withBreaking}, ${skipped}`;
+	return `${library.breaking > 0 ? `${cell}, ${library.breaking} breaking` : cell}${tail}`;
 }
 
 function libraryColumn(row, summary, name) {
@@ -498,32 +532,40 @@ function libraryColumn(row, summary, name) {
 	if (name === '1.x' && summary?.libraries[name] === undefined) return 'unknown';
 	if (summary === undefined) return 'unknown';
 	const library = summary.libraries[name];
-	if (row.unbuilt !== true || library === undefined) return libraryCell(library);
-	return libraryCell({ ...library, done: 0, open: library.total });
+	const out = summary.out?.libraries[name];
+	if (row.unbuilt !== true || library === undefined) return libraryCell(library, out);
+	return libraryCell({ ...library, done: 0, open: library.total }, out);
 }
 
 function thirdPartyColumn(row, summary) {
 	if (row.thirdParty === undefined) return '-';
 	const library = summary?.libraries[THIRD_PARTY];
-	return library === undefined ? row.thirdParty : `${row.thirdParty}: ${libraryCell(library)}`;
+	const out = summary?.out?.libraries[THIRD_PARTY];
+	return library === undefined ? row.thirdParty : `${row.thirdParty}: ${libraryCell(library, out)}`;
 }
 
-function table({ areas, total, libraries }) {
-	const rows = [...areas].map(
-		([area, count]) =>
-			`| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} | ${count.skipped ?? 0} |`,
-	);
+function table({ areas, total, libraries, out }) {
+	const empty = { done: 0, partial: 0, open: 0, waits: 0 };
+	const none = { 'react-only': 0, 'not applicable': 0 };
+	const names = [...new Set([...areas.keys(), ...out.areas.keys()])];
+	const rows = names.map((area) => {
+		const count = areas.get(area) ?? empty;
+		const gone = out.areas.get(area) ?? none;
+		return `| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} | ${count.skipped ?? 0} | ${gone['react-only']} | ${gone['not applicable']} |`;
+	});
+	const outTotal = (reason) => [...out.areas.values()].reduce((sum, area) => sum + area[reason], 0);
 	const inScope = total.done + total.partial + total.open;
 	return [
-		'| Area | Done | Partial | Open | Waits for another rewrite | Skipped upstream |',
-		'| --- | --- | --- | --- | --- | --- |',
+		'| Area | Done | Partial | Open | Waits for another rewrite | Skipped upstream | React-only | Not applicable |',
+		'| --- | --- | --- | --- | --- | --- | --- | --- |',
 		...rows,
-		`| **Total** | **${total.done}** | **${total.partial}** | **${total.open}** | **${total.waits}** | **${total.skipped ?? 0}** |`,
+		`| **Total** | **${total.done}** | **${total.partial}** | **${total.open}** | **${total.waits}** | **${total.skipped ?? 0}** | **${outTotal('react-only')}** | **${outTotal('not applicable')}** |`,
 		'',
 		`${total.done} of ${inScope} traces done (${Math.round((total.done / inScope) * 100)}%), ${total.partial} partly covered.`,
-		...LIBRARIES.filter((name) => libraries[name] !== undefined).map(
-			(name) => `${name}: ${libraryCell(libraries[name])}.`,
+		...LIBRARIES.filter((name) => libraries[name] !== undefined || out.libraries[name] !== undefined).map(
+			(name) => `${name}: ${libraryCell(libraries[name], out.libraries[name])}.`,
 		),
+		`${out.unproven.length} react-only or not applicable traces name no <file>:<line> evidence (\`--report\` lists them).`,
 	].join('\n');
 }
 
@@ -548,7 +590,9 @@ export function renderMap(roadmap, summaries) {
 		if (summary !== undefined) {
 			const own = summary.libraries.own;
 			const ownApplies = !(row.notApplicable ?? []).includes('own');
-			if (own !== undefined && own.total > 0 && ownApplies) notes.push(`own traces: ${libraryCell(own)}`);
+			if (own !== undefined && own.total > 0 && ownApplies) {
+				notes.push(`own traces: ${libraryCell(own, summary.out?.libraries.own)}`);
+			}
 			if (summary.total.waits > 0) notes.push(`${summary.total.waits} wait for another rewrite`);
 		} else if (row.inventory !== undefined) {
 			notes.push('no inventory yet');
@@ -579,6 +623,8 @@ export function renderMap(roadmap, summaries) {
 		'do not have. Tests of React itself and traces that wait for another rewrite are not in the total.',
 		'"N skipped upstream" counts the tests the upstream library itself never runs for that component (an',
 		'always-true skip in its CI, or a shared-suite test not registered for it): out of the total, listed here.',
+		'"N react-only" and "N not applicable" count the tests of React itself and of an API we have no counterpart',
+		'for: out of the total as well, and listed here so that none is dropped silently.',
 		'`unknown` means nobody has listed the upstream tests for that primitive yet.',
 		'',
 		'The 1.x column lists our own 1.x tests of a primitive. Every primitive gets rewritten, so each is done when a',
@@ -713,11 +759,14 @@ function main() {
 		const report = (name) => ({
 			total: summaries[name].total,
 			libraries: summaries[name].libraries,
+			out: { libraries: summaries[name].out.libraries, unproven: summaries[name].out.unproven },
 			drift: drift(results[name]),
 			traces: results[name],
 		});
 		const output = all ? Object.fromEntries(names.map((name) => [name, report(name)])) : report(requested);
 		console.log(JSON.stringify(output, null, 2));
+	} else if (args.includes('--report')) {
+		for (const name of names) console.log(unprovenReport(name, results[name]));
 	} else {
 		for (const name of names) {
 			if (all) console.log(`\n## ${name}\n`);
