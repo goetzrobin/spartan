@@ -45,7 +45,7 @@ import {
 	brnMenuItems,
 } from './model/brn-menu-model';
 import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
-import { nextBrnMenuState } from './model/brn-menu-steps';
+import { nextBrnMenuState } from './model/brn-menu-update';
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
 export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);

@@ -8,8 +8,8 @@ import {
 	brnMenuItems,
 	brnMenuPending,
 } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
 import { ENTRIES, type Item, type TestEvent, type TestState, after, context } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
 

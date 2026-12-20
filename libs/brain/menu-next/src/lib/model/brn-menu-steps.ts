@@ -210,7 +210,8 @@ function timed<Item>(
 	return stepOf({ ...state, grace: rest.grace }, rest.commands);
 }
 
-function stepped<Item>(
+/** One step of a live menu; `nextBrnMenuState` (brn-menu-update.ts) wraps it. */
+export function brnMenuStepped<Item>(
 	state: BrnMenuLive<Item>,
 	event: BrnMenuEvent<Item>,
 	context: BrnMenuContext,
@@ -289,12 +290,4 @@ function stepped<Item>(
 			return stepOf({ kind: 'destroyed' }, state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : []);
 		}
 	}
-}
-
-export function nextBrnMenuState<Item>(
-	state: BrnMenuState<Item>,
-	event: BrnMenuEvent<Item>,
-	context: BrnMenuContext,
-): BrnMenuStep<Item> {
-	return state.kind === 'destroyed' ? stepOf(state) : stepped(state, event, context);
 }

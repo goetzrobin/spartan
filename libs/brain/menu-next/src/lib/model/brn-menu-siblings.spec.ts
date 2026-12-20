@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { nextBrnMenuState } from './brn-menu-steps';
 import { after, context, ENTRIES, INSIDE, type TestEvent, type TestState } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),

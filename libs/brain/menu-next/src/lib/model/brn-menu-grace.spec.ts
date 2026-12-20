@@ -8,7 +8,6 @@ import {
 	brnMenuGraceStarted,
 } from './brn-menu-grace';
 import { type BrnMenuGrace, brnMenuGraceActive } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
 import {
 	after,
 	BESIDE_ROW,
@@ -24,6 +23,7 @@ import {
 	type TestState,
 	TRIGGER_BOX,
 } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),

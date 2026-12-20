@@ -9,7 +9,7 @@ import {
 	type BrnMenuStep,
 	brnInitialMenuState,
 } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
+import { nextBrnMenuState } from './brn-menu-update';
 
 export type Item = string;
 export type TestState = BrnMenuState<Item>;
