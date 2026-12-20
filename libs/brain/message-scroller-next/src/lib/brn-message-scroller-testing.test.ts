@@ -14,6 +14,7 @@ export interface FixtureMessage {
 	readonly id: string;
 	readonly anchor?: boolean;
 	readonly height?: number;
+	readonly key?: string;
 }
 
 export const FIVE_ROWS: readonly FixtureMessage[] = [
@@ -57,7 +58,7 @@ export const FIVE_ROWS: readonly FixtureMessage[] = [
 						style="display: flex; flex-direction: column"
 						[style.padding-block.px]="contentPadding()"
 					>
-						@for (m of messages(); track m.id) {
+						@for (m of messages(); track m.key ?? m.id) {
 							<div
 								brnMessageScrollerItem
 								[messageId]="m.id"
@@ -115,6 +116,7 @@ export interface SetupOverrides {
 	readonly scrollMargin?: number;
 	readonly contentPadding?: number;
 	readonly restoreMessageId?: string;
+	readonly scrollPreviousItemPeek?: number;
 }
 
 export async function setup(overrides: SetupOverrides = {}) {
@@ -125,6 +127,7 @@ export async function setup(overrides: SetupOverrides = {}) {
 	if (overrides.defaultScrollPosition !== undefined) host.defaultScrollPosition.set(overrides.defaultScrollPosition);
 	if (overrides.viewportHeight !== undefined) host.viewportHeight.set(overrides.viewportHeight);
 	if (overrides.scrollMargin !== undefined) host.scrollMargin.set(overrides.scrollMargin);
+	if (overrides.scrollPreviousItemPeek !== undefined) host.scrollPreviousItemPeek.set(overrides.scrollPreviousItemPeek);
 	if (overrides.contentPadding !== undefined) host.contentPadding.set(overrides.contentPadding);
 	if (overrides.restoreMessageId !== undefined) {
 		view.detectChanges();

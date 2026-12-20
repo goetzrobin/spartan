@@ -21,7 +21,9 @@ measurement in the model, so they are model traces. The five 1.x geometry cases 
 (the spacer is left out, client rects become content offsets, gap and padding come from computed style) are browser
 traces of the measurement, and so is the shadcn case `msc-8`, which is the same test as `old-msc-19`.
 
-Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had (`data-pending-scroll` on the server);
+Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had: `data-pending-scroll` on the server, and
+draining a stranded tail spacer when the reader scrolls inside it (`msc-34`, `msc-35`, `msc-74`; 1.x re-arms following
+there instead, an owner question);
 `gap` is a test with no port yet (the performance benchmarks); `react-only` is about React's StrictMode or memo.
 
 ## shadcn message scroller tests
@@ -97,9 +99,9 @@ Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had (`d
     packages/react/src/message-scroller/message-scroller.test.tsx:535 (describe "MessageScroller").
 16. `msc-33` **hands off from the anchor hold to following once the streamed reply fills the viewport** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:570 (describe "MessageScroller").
-17. `msc-34` **drains a released tail spacer after a manual scroll during an anchored stream** (browser)
+17. `msc-34` **drains a released tail spacer after a manual scroll during an anchored stream** (browser; missing feature)
     packages/react/src/message-scroller/message-scroller.test.tsx:631 (describe "MessageScroller").
-18. `msc-35` **drains a stranded tail spacer on scroll when the stream ends mid-drain** (browser)
+18. `msc-35` **drains a stranded tail spacer on scroll when the stream ends mid-drain** (browser; missing feature)
     packages/react/src/message-scroller/message-scroller.test.tsx:715 (describe "MessageScroller").
 19. `msc-36` **applies the default end target after async messages mount** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:776 (describe "MessageScroller").
@@ -180,7 +182,7 @@ Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had (`d
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:286.
 5. `msc-73` **does not yank an anchored turn to the bottom on placement with autoScroll** (browser)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:314.
-6. `msc-74` **drains a released spacer after a manual scroll during an anchored stream** (browser)
+6. `msc-74` **drains a released spacer after a manual scroll during an anchored stream** (browser; missing feature)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:352.
 7. `msc-75` **does not keep the end pinned when appending after the default bottom open** (browser)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:411.
