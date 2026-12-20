@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/drawer`, commit 37df60d (v1.10.0). Ids `drw-<n>`. The drawer tests call one shared suite since v1.10.0, `dialogPopupKeyTests` (from DrawerPopup.test.tsx, listed under it); `describeConformance` is one line per file, under Not applicable.
+- Base UI `packages/react/src/drawer`, commit c89b313. Ids `drw-<n>`. The drawer tests call no shared suite; `describeConformance` is one line per file, under Not applicable.
 - ng-primitives, commit 9c4c57d, has no drawer and nothing drawer-like. Its only swipe is the toast's swipe to dismiss, which is a toast trace. No ids.
 - shadcn's drawer is built on vaul. Vaul is not checked out, so its tests are not listed here.
 - 1.x tests of the drawer, commit 1018df53. Ids `old-drw-<n>`, in the last part.
@@ -110,7 +110,6 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; missing feature; same as dialog dlg-170)
 4. `drw-57` **stops composite navigation keys from escaping the popup** (browser; missing feature)
    An arrow key pressed in a field inside the popup does not reach a listener outside it; other keys do.
-   Removed upstream in v1.10.0 by 64e6cdf (#6426), which lets portaled popup keys reach document listeners; DrawerPopup.test.tsx now calls the shared dialogPopupKeyTests suite instead (drw-288 to drw-290).
 
 ### prop: id
 
@@ -131,15 +130,6 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 9. `drw-68` **clears parent nested drawer state when a nested drawer starts closing before unmount** (browser; missing feature)
 10. `drw-69` **keeps a fixed height applied while a nested drawer closes** (browser; missing feature)
 11. `drw-70` **restores a fixed height before nested state when reopening a nested drawer** (browser; missing feature)
-
-### composite key propagation (shared suite dialogPopupKeyTests)
-
-1. `drw-288` **lets document listeners receive navigation keys when $name** (browser; gap)
-   New upstream since c89b313.
-2. `drw-289` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
-   New upstream since c89b313.
-3. `drw-290` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser; gap)
-   New upstream since c89b313.
 
 ## DrawerContent.test.tsx
 
@@ -190,23 +180,10 @@ The swipe area is an element at the edge of the page that opens the drawer when 
 29. `drw-102` **opens on a quick flick that lands its whole travel in a single touch move** (browser; missing feature)
 30. `drw-103` **does not open on an in-place press-release without movement** (browser; missing feature)
 31. `drw-104` **does not open a horizontal drawer on a stationary pointer move** (browser; missing feature)
-32. `drw-282` **opens on a single $name touch move flick inside a cross-axis scroll container** (browser; gap)
-    New upstream since c89b313.
-33. `drw-283` **keeps the velocity of a single touch move flick inside $name** (browser; gap)
-    New upstream since c89b313.
-34. `drw-284` **$name on a flick in a scroll container with dir="$dir"** (browser; gap)
-    New upstream since c89b313.
 
 ## DrawerViewport.test.tsx
 
 The viewport takes the pointer and touch input of a swipe to dismiss: where a swipe may start, when it yields to scrolling, and what it leaves behind. `data-base-ui-swipe-ignore` is Base UI's attribute; ours would have its own name.
-
-1. `drw-285` **does not start a $pointerType swipe when dragging from a portaled descendant onto the drawer** (browser; gap)
-   New upstream since c89b313.
-2. `drw-286` **does not ignore a touch swipe on the drawer after a pen pointerdown in a portaled descendant** (browser; gap)
-   New upstream since c89b313.
-3. `drw-287` **dismisses from a top-edge scroll container on a fast flick after a held press** (browser; gap)
-   New upstream since c89b313.
 
 ### starting a swipe
 
