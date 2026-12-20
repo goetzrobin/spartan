@@ -26,6 +26,7 @@ import {
 	brnRunMenuCommand,
 } from './brn-menu-runner';
 import {
+	BRN_MENU_FREE,
 	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
@@ -116,6 +117,7 @@ export class BrnMenuStore {
 	constructor() {
 		this.popover.behavior.use({
 			announces: () => true,
+			ignoresAdded: () => true,
 			announced: (announcement) => {
 				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
 			},
@@ -128,7 +130,7 @@ export class BrnMenuStore {
 
 	public send(event: BrnMenuEvent<BrnMenuItemRef>): BrnMenuResult {
 		const outcome = this._program.send(event);
-		return outcome.kind === 'stepped' ? outcome.result : { blocked: false };
+		return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
 	}
 
 	public orientation(): BrnMenuOrientation {
