@@ -141,7 +141,8 @@ export class BrnContextMenu {
 				this._guard.send({ type: 'popup-closed' });
 				return;
 			}
-			case 'announce-hidden': {
+			case 'announce-hidden':
+			case 'announce-positioned': {
 				return;
 			}
 		}

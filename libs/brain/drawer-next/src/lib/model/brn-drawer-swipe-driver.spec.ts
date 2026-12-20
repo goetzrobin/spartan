@@ -49,6 +49,10 @@ const popupSwiping = popupEvents.reduce<BrnDrawerState>(
 	resting,
 );
 
+const popupPressed = popupEvents
+	.slice(0, 2)
+	.reduce<BrnDrawerState>((state, event) => nextBrnDrawerState(state, event, context).state, resting);
+
 const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
 	{
 		type: 'area-pressed',
@@ -91,6 +95,17 @@ describe('BrnDrawer swipe driver', () => {
 		expect(brnDrawerDriverBackdropProgress(driver, popupSwiping, context, true)).toBe(0.25);
 	});
 
+	it('names a pressed driver from the press, before the drag is attributed, which marks swiping but does not move', () => {
+		const driver = brnDrawerSwipeDriver(popupPressed, brnInitialDrawerSwipeArea(), areaOpen);
+		expect(driver).toEqual({ kind: 'pressed' });
+		expect(brnDrawerDriverSwiping(driver)).toBe(true);
+		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
+		expect(brnDrawerDriverMovement(driver, popupPressed, context)).toEqual({ x: brnPx(0), y: brnPx(0) });
+		expect(brnDrawerDriverOpenProgress(driver, popupPressed, context, true)).toBe(
+			brnDrawerDriverOpenProgress({ kind: 'none' }, popupPressed, context, true),
+		);
+	});
+
 	it('names the swipe area once its swipe moves the open popup, ahead of the popup', () => {
 		const driver = brnDrawerSwipeDriver(popupSwiping, areaSwiping, areaOpen);
 		expect(driver).toEqual({ kind: 'area', visual: { movement: { x: brnPx(0), y: brnPx(150) }, progress: 0.25 } });
@@ -106,10 +121,11 @@ describe('BrnDrawer swipe driver', () => {
 	});
 
 	it('decides every pair of a drawer and a swipe-area gesture: an area that moves the open popup wins', () => {
-		const drawers = { resting, popupSwiping } as const;
+		const drawers = { resting, popupPressed, popupSwiping } as const;
 		const areas = { idle: brnInitialDrawerSwipeArea(), areaSwiping } as const;
 		const table: Record<keyof typeof drawers, Record<keyof typeof areas, string>> = {
 			resting: { idle: 'none', areaSwiping: 'area' },
+			popupPressed: { idle: 'pressed', areaSwiping: 'area' },
 			popupSwiping: { idle: 'popup', areaSwiping: 'area' },
 		};
 		for (const drawer of Object.keys(drawers) as (keyof typeof drawers)[]) {

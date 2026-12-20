@@ -2,6 +2,7 @@ import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
+import { brnReleaseTimingOf } from './brn-popover-release';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
@@ -14,8 +15,13 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const released = (closeDelay: number): BrnPopoverEvent => ({
 	type: 'parent-released',
 	timing: { kind: 'after-delay', closeDelay: brnMs(closeDelay) },
+	release: 'asked',
 });
-const releasedNow: BrnPopoverEvent = { type: 'parent-released', timing: { kind: 'now' } };
+const releasedNow: BrnPopoverEvent = {
+	type: 'parent-released',
+	timing: { kind: 'now' },
+	release: 'asked',
+};
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[]) {
 	let state: BrnPopoverState = initialBrnPopoverState(false, context);
@@ -134,5 +140,19 @@ describe('a popover that hover releases from a program pin', () => {
 	it('keeps the pin of a popover without the setting when the pointer leaves the popup', () => {
 		const { state } = run(plain, [programOpen, leaveFrom('popup')]);
 		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'program' } });
+	});
+
+	it.each([
+		{ name: 'none, as before', release: 'asked', expected: 'none' },
+		{ name: 'sibling-open when the parent closed unasked', release: 'unasked', expected: 'sibling-open' },
+	] as const)('closes a pinned popover released by its parent with $name', ({ release, expected }) => {
+		const { state, steps } = run(plain, [press, { type: 'parent-released', timing: { kind: 'now' }, release }]);
+		expect(state).toMatchObject({ kind: 'closing', reason: expected, cause: 'dismissed' });
+		expect(steps[1]?.request).toEqual({ open: false, reason: expected, trigger: T1 });
+	});
+
+	it('gives a close delay of 0 as a release now, and any other as a release after that delay', () => {
+		expect(brnReleaseTimingOf(brnMs(0))).toEqual({ kind: 'now' });
+		expect(brnReleaseTimingOf(brnMs(150))).toEqual({ kind: 'after-delay', closeDelay: 150 });
 	});
 });

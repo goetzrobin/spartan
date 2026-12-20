@@ -13,6 +13,7 @@ The dialog is a thin layer over the popover engine (`libs/brain/popover-next`): 
 - **shared**: the dialog runs the same engine code, and the popover trace named after the word already has a test (`libs/brain/popover-next/parity/popover-traces.md`). Those tests run a popover, so without the four changes above.
 - **gap**: we have the behaviour, or should, and no test proves it. The missing test follows. "waits for" names a primitive that is not on the new engine yet.
 - **missing feature**: upstream has an API or behaviour we do not have.
+- **skipped upstream**: Base UI itself never runs the test for this component: a skip that is always true in its own CI, or a shared-suite test it does not register for the component. The note names the file and line of that skip at the pinned commit. Out of the total, and counted in its own column of `PARITY.md` (`tools/parity/README.md`).
 - **not applicable**: the test is about React, or about an API of the other library that has no counterpart here. These are in the last section.
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A dialog test file is always a browser test.
@@ -536,8 +537,8 @@ Called from DialogRoot.test.tsx and, with the alert dialog parts, from AlertDial
 
 Called twice from DialogPopup.test.tsx, for a modal dialog (`focusTrap: true`) and a non-modal one (`focusTrap: false`), both with `restoreFocus: 'popup'` and `immediateScreenReaderFocus: false`. Base UI 03fb4c0 (#6488) renamed it from popupFocusPropsTests and added tests; a test registered by either call is one line.
 
-1. `dlg-219` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(isJSDOM || !immediateScreenReaderFocus)`): a not-applicable candidate for the owner, in the total until then.
+1. `dlg-219` **moves focus into the popup right away when a screen reader press opens it** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:103, skipIf !immediateScreenReaderFocus, which the dialog sets to false at packages/react/src/dialog/popup/DialogPopup.test.tsx:120 and :142)
+   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(isJSDOM || !immediateScreenReaderFocus)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### prop: initialFocus
 
@@ -674,23 +675,23 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
    New for the dialog in v1.10.0.
 4. `dlg-251` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the dialog in v1.10.0.
-5. `dlg-252` **$name on a press on $on of a scrolling outside element** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(getCustomOutsideTarget !== undefined)`): a not-applicable candidate for the owner, in the total until then.
-6. `dlg-253` **closes on a press on $name when rendered in a shadow root** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(getCustomOutsideTarget !== undefined)`): a not-applicable candidate for the owner, in the total until then.
+5. `dlg-252` **$name on a press on $on of a scrolling outside element** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:364, skipIf a custom getOutsideTarget, which the dialog passes at packages/react/src/dialog/root/DialogRoot.test.tsx:59)
+   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(getCustomOutsideTarget !== undefined)`). Out of the total as skipped upstream, by the owner's decision.
+6. `dlg-253` **closes on a press on $name when rendered in a shadow root** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:430, skipIf a custom getOutsideTarget, which the dialog passes at packages/react/src/dialog/root/DialogRoot.test.tsx:59)
+   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(getCustomOutsideTarget !== undefined)`). Out of the total as skipped upstream, by the owner's decision.
 7. `dlg-254` **registers its document touch listeners as passive** (browser; gap)
    New for the dialog in v1.10.0.
 8. `dlg-255` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the dialog in v1.10.0.
-9. `dlg-256` **stays open on a click on an element added to the page while open** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
-10. `dlg-257` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
-    New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances)`): a not-applicable candidate for the owner, in the total until then.
+9. `dlg-256` **stays open on a click on an element added to the page while open** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:507, skipIf !ignoresElementsAddedWhileOpen, false by default at :29 and not set by the dialog at packages/react/src/dialog/root/DialogRoot.test.tsx:55)
+   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!ignoresElementsAddedWhileOpen)`). Out of the total as skipped upstream, by the owner's decision.
+10. `dlg-257` **$name on a press inside the $pressed of two instances opened in $order** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:523, skipIf !stacksWithOtherInstances, which the dialog sets to false at packages/react/src/dialog/root/DialogRoot.test.tsx:60)
+    New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances)`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press › touch ownership in a shared portal container
 
-1. `dlg-258` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances || touch !== 'sloppy')`): a not-applicable candidate for the owner, in the total until then.
+1. `dlg-258` **$name on a $phase inside the $pressed of two instances opened in $order** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:553, describe.skipIf !stacksWithOtherInstances, which the dialog sets to false at packages/react/src/dialog/root/DialogRoot.test.tsx:60)
+   New for the dialog in v1.10.0. Upstream skips it for the dialog (`skipIf(!opensAlongsideOtherInstances || !stacksWithOtherInstances || touch !== 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
 
 ### outside press
 
@@ -750,9 +751,9 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 
 ### event propagation
 
-1. `dlg-277` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+1. `dlg-277` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the dialog in v1.10.0.
-2. `dlg-278` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+2. `dlg-278` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the dialog in v1.10.0.
 3. `dlg-279` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the dialog in v1.10.0.
@@ -773,7 +774,7 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 6. `dlg-285` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
    brn-dialog-portal-resolution.spec.ts: "mounts deeply nested popups inside the template references of their ancestors".
    New for the dialog in v1.10.0.
-7. `dlg-286` **mounts sibling popups in their ancestor refs without a commit for each** (browser; gap)
+7. `dlg-286` **mounts sibling popups in their ancestor refs without a commit for each** (browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits with React.Profiler. Angular has no commit to count)
    New for the dialog in v1.10.0.
 8. `dlg-287` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
    New for the dialog in v1.10.0.
@@ -781,9 +782,9 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 ### container resolution › during a view transition
 
 1. `dlg-288` **$name without canceling the transition** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`): a not-applicable candidate for the owner, in the total until then.
+   New for the dialog in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`, but that skip is false in its own CI at 37df60d: the dialog passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
 2. `dlg-289` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
-   New for the dialog in v1.10.0. Upstream skips it for the dialog (`exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`): a not-applicable candidate for the owner, in the total until then.
+   New for the dialog in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`, but that skip is false in its own CI at 37df60d: the dialog passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
 
 ### prop: render › $name
 

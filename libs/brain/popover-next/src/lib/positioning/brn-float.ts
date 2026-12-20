@@ -286,7 +286,7 @@ export function brnApplyFloat(
 	const placement = brnRenderedPlacement(brnPlacementOf(result.placement), naming);
 	brnPlaceFloating(floating, result, method);
 	for (const element of popup === null ? [floating] : [floating, popup]) {
-		element.dataset['side'] = placement.side;
+		element.dataset['side'] = method === 'owned' ? 'none' : placement.side;
 		element.dataset['align'] = placement.align;
 	}
 	const hidden = result.middlewareData.hide?.referenceHidden === true;
