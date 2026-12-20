@@ -41,17 +41,28 @@ function disconnected<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch
 }
 
 export function brnMessageScrollerRequestVisibility<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	const started =
-		draft.state.visibility.kind === 'off'
-			? brnMessageScrollerPatch(draft, {
+	const visibility = draft.state.visibility;
+	switch (visibility.kind) {
+		case 'off': {
+			return connect(
+				brnMessageScrollerPatch(draft, {
 					visibility: {
 						kind: 'tracking',
+						requesters: 1,
 						observer: { kind: 'none' },
 						intersecting: [],
 						published: BRN_MESSAGE_SCROLLER_NO_VISIBILITY,
 					},
-				})
-			: draft;
+				}),
+			);
+		}
+		case 'tracking': {
+			return connect(tracking(draft, { requesters: visibility.requesters + 1 }));
+		}
+	}
+}
+
+function connect<Part, Watch>(started: Draft<Part, Watch>): Draft<Part, Watch> {
 	const viewport = started.state.viewport;
 	if (viewport === null) return started;
 	const observer = observerOf(started);
@@ -104,13 +115,21 @@ export function brnMessageScrollerObserverUnavailable<Part, Watch>(draft: Draft<
 }
 
 export function brnMessageScrollerReleaseVisibility<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	if (draft.state.visibility.kind === 'off') return draft;
-	return brnMessageScrollerPatch(disconnected(draft), { visibility: { kind: 'off' } });
+	const visibility = draft.state.visibility;
+	switch (visibility.kind) {
+		case 'off': {
+			return draft;
+		}
+		case 'tracking': {
+			if (visibility.requesters > 1) return tracking(draft, { requesters: visibility.requesters - 1 });
+			return brnMessageScrollerPatch(disconnected(draft), { visibility: { kind: 'off' } });
+		}
+	}
 }
 
 export function brnMessageScrollerRebuildObserver<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
 	if (draft.state.visibility.kind === 'off') return draft;
-	return brnMessageScrollerRequestVisibility(disconnected(draft));
+	return connect(disconnected(draft));
 }
 
 export function brnMessageScrollerDropObserver<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {

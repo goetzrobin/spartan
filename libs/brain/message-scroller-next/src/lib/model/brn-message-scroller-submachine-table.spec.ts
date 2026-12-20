@@ -4,11 +4,13 @@ import { brnMessageScrollerWithMode } from './brn-message-scroller-draft';
 import {
 	observerColumns,
 	observerRows,
+	requesterRows,
 	subOutcome,
 	waitColumns,
 	waitRows,
 } from './brn-message-scroller-submachine-fixture.test';
 import { context, live } from './brn-message-scroller-table-fixture.test';
+import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
 const observerTable: Record<keyof typeof observerRows, Record<keyof typeof observerColumns, string>> = {
 	off: {
@@ -58,6 +60,18 @@ const observerTable: Record<keyof typeof observerRows, Record<keyof typeof obser
 	},
 };
 
+const requesterTable: Record<keyof typeof requesterRows, Record<keyof typeof observerColumns, string>> = {
+	'live/two-requesters': {
+		'visibility-requested': 'live | frame pending | autoscrolling off | observe,observe,observe',
+		'visibility-released': 'live | frame pending | autoscrolling off | ',
+		'observer-created': 'live | frame pending | autoscrolling off | disconnect-observer',
+		'observer-unavailable': 'live | frame pending | autoscrolling off | ',
+		'intersections-observed': 'live | frame pending | autoscrolling off | ',
+		'viewport-attached': 'creating | frame pending | autoscrolling off | disconnect-observer,create-observer',
+		'viewport-detached': 'none | frame pending | autoscrolling off | disconnect-observer',
+	},
+};
+
 const waitTable: Record<keyof typeof waitRows, Record<keyof typeof waitColumns, string>> = {
 	'frame-idle': {
 		'frame/current': 'live | frame idle | autoscrolling off | ',
@@ -80,6 +94,13 @@ const waitTable: Record<keyof typeof waitRows, Record<keyof typeof waitColumns, 
 };
 
 describe('message scroller sub-machine tables', () => {
+	for (const row of Object.keys(requesterTable) as (keyof typeof requesterRows)[]) {
+		for (const column of Object.keys(requesterTable[row]) as (keyof typeof observerColumns)[]) {
+			test(`requesters ${row} / ${column}`, () => {
+				expect(subOutcome(requesterRows[row], observerColumns[column])).toBe(requesterTable[row][column]);
+			});
+		}
+	}
 	for (const row of Object.keys(observerTable) as (keyof typeof observerRows)[]) {
 		for (const column of Object.keys(observerTable[row]) as (keyof typeof observerColumns)[]) {
 			test(`observer ${row} / ${column}`, () => {
@@ -108,5 +129,28 @@ describe('message scroller sub-machine tables', () => {
 		expect(Object.keys(left.state)).not.toContain('room');
 		expect(Object.keys(left.state)).not.toContain('turn');
 		expect(Object.keys(left.state)).not.toContain('after');
+	});
+
+	it('stops observing only when the last requester releases visibility [ng-msc-1]', () => {
+		const released = brnMessageScrollerUpdate(
+			requesterRows['live/two-requesters'],
+			observerColumns['visibility-released'],
+			context,
+		);
+		const visibility = released.state.kind === 'destroyed' ? null : released.state.visibility;
+
+		expect(visibility?.kind === 'tracking' ? visibility.requesters : null).toBe(1);
+		expect(released.commands).toEqual([]);
+		expect(subOutcome(released.state, observerColumns['visibility-released'])).toBe(
+			'off | frame pending | autoscrolling off | disconnect-observer',
+		);
+	});
+
+	it('counts a second request without a second observer [ng-msc-1]', () => {
+		const requested = brnMessageScrollerUpdate(observerRows.live, observerColumns['visibility-requested'], context);
+		const visibility = requested.state.kind === 'destroyed' ? null : requested.state.visibility;
+
+		expect(visibility?.kind === 'tracking' ? visibility.requesters : null).toBe(2);
+		expect(requested.commands.map((command) => command.type)).not.toContain('create-observer');
 	});
 });

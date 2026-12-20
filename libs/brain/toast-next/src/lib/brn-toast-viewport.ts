@@ -1,4 +1,4 @@
-import { computed, Directive, ElementRef, inject } from '@angular/core';
+import { afterNextRender, computed, DestroyRef, Directive, ElementRef, inject, Renderer2 } from '@angular/core';
 import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import type { BrnToastPressFocus } from './model/brn-toast-focus';
@@ -24,17 +24,13 @@ import type { BrnToastPressFocus } from './model/brn-toast-focus';
 		'(focusout)': '_focusLeft($event)',
 		'(keydown)': '_keydown($event)',
 		'(pointerdown)': '_pointerPressed($event)',
-		'(document:pointerup)': '_documentPointerReleased($event)',
-		'(document:pointercancel)': '_documentPointerReleased($event)',
-		'(window:blur)': '_windowBlurred($event)',
-		'(window:focus)': '_windowFocused($event)',
-		'(document:keydown)': '_documentKeydown($event)',
-		'(document:pointerdown)': '_documentPointerdown($event)',
 	},
 })
 export class BrnToastViewport {
 	protected readonly _provider = injectBrnToastProvider('BrnToastViewport');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _renderer = inject(Renderer2);
+	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly ariaLabel = 'Notifications';
 
@@ -42,6 +38,44 @@ export class BrnToastViewport {
 		const height = this._provider.toasts()[0]?.height ?? 0;
 		return height > 0 ? `${height}px` : null;
 	});
+
+	constructor() {
+		afterNextRender(() => {
+			this._listenToOwnerDocument();
+		});
+	}
+
+	private _listenToOwnerDocument(): void {
+		const ownerDocument = this._element.ownerDocument;
+		const view = ownerDocument.defaultView;
+		const stops = [
+			this._renderer.listen(ownerDocument, 'pointerup', (event: PointerEvent) => {
+				this._documentPointerReleased(event);
+			}),
+			this._renderer.listen(ownerDocument, 'pointercancel', (event: PointerEvent) => {
+				this._documentPointerReleased(event);
+			}),
+			this._renderer.listen(ownerDocument, 'pointerdown', (event: PointerEvent) => {
+				this._documentPointerdown(event);
+			}),
+			...(view === null
+				? []
+				: [
+						this._renderer.listen(view, 'blur', (event: FocusEvent) => {
+							this._windowBlurred(event);
+						}),
+						this._renderer.listen(view, 'focus', (event: Event) => {
+							this._windowFocused(event);
+						}),
+						this._renderer.listen(view, 'keydown', (event: KeyboardEvent) => {
+							this._windowKeydown(event);
+						}),
+					]),
+		];
+		this._destroyRef.onDestroy(() => {
+			for (const stop of stops) stop();
+		});
+	}
 
 	protected _pointerEntered(): void {
 		this._provider.send({ type: 'viewport-pointer-entered', at: this._provider.now() });
@@ -76,7 +110,7 @@ export class BrnToastViewport {
 		return active instanceof HTMLElement ? { kind: 'outside', origin: active } : { kind: 'nowhere' };
 	}
 
-	protected _documentPointerReleased(event: PointerEvent): void {
+	private _documentPointerReleased(event: PointerEvent): void {
 		if (event.pointerType !== 'touch') return;
 		this._provider.send({ type: 'touch-released', at: this._provider.now() });
 	}
@@ -91,17 +125,17 @@ export class BrnToastViewport {
 		}
 	}
 
-	protected _windowBlurred(event: FocusEvent): void {
+	private _windowBlurred(event: FocusEvent): void {
 		if (event.target !== this._element.ownerDocument.defaultView) return;
 		this._provider.send({ type: 'window-blurred', at: this._provider.now() });
 	}
 
-	protected _windowFocused(event: Event): void {
+	private _windowFocused(event: Event): void {
 		if (event instanceof FocusEvent && event.relatedTarget !== null) return;
 		this._provider.send({ type: 'window-focused', at: this._provider.now() });
 	}
 
-	protected _documentKeydown(event: KeyboardEvent): void {
+	private _windowKeydown(event: KeyboardEvent): void {
 		if (event.key !== 'F6' || event.defaultPrevented || this._provider.empty()) return;
 		event.preventDefault();
 		const active = this._element.ownerDocument.activeElement;
@@ -110,7 +144,7 @@ export class BrnToastViewport {
 		this._element.focus(options);
 	}
 
-	protected _documentPointerdown(event: PointerEvent): void {
+	private _documentPointerdown(event: PointerEvent): void {
 		if (event.pointerType !== 'touch' || this._provider.empty()) return;
 		if (event.target instanceof Node && this._element.contains(event.target)) return;
 		this._provider.send({ type: 'outside-touched', at: this._provider.now() });
