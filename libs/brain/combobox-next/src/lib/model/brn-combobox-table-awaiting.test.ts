@@ -11,6 +11,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'matching-changed': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [] pointer | - | input "Blueberry" none',
 		'value-changed': 'open "Cherry" value=Cherry [] pointer | - | input "Cherry" none',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'open "Banana" value=Cherry [] pointer | - | -',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'open "" value=null [] pointer | - | input "" none',
@@ -46,6 +47,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/read-only-arrow': 'open "Banana" value=Banana [] keyboard | handled | -',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered': 'open "" value=Banana [] hidden-in-popup in-popup pointer | - | input "" none, rename triggers',
 		'input-registered/given':

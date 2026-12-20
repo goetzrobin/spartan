@@ -100,7 +100,10 @@ export function brnComboboxComposing<Key, Value, Cause>(
 }
 
 function settleCause(reason: BrnComboboxChangeReason, typed: boolean, query: string): BrnComboboxSettleCause {
-	if (reason === 'input-change') return typed ? 'typed' : 'list';
+	if (reason === 'input-change') {
+		if (!typed) return 'list';
+		return query === '' ? 'cleared' : 'typed';
+	}
 	return query === '' ? 'cleared' : 'list';
 }
 
@@ -213,6 +216,33 @@ function closedKey<Key, Value, Cause>(
 	}
 }
 
+function readOnlyKey<Key, Value, Cause>(
+	state: Live<Key, Value>,
+	key: BrnComboboxKey,
+	cause: Cause,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	switch (key) {
+		case 'arrow-down':
+		case 'arrow-up': {
+			if (state.kind === 'open') return openKey<Key, Value, Cause>(state, key, context);
+			return state.kind === 'closed' ? closedKey(state, key, cause) : brnComboboxUnchanged(state);
+		}
+		case 'enter': {
+			const blocks = state.kind === 'open' && state.highlight.kind === 'item';
+			return blocks ? brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED) : brnComboboxUnchanged(state);
+		}
+		case 'space':
+		case 'escape':
+		case 'home':
+		case 'end':
+		case 'backspace':
+		case 'other': {
+			return brnComboboxUnchanged(state);
+		}
+	}
+}
+
 export function brnComboboxKeyPressed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
@@ -220,12 +250,9 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const { press, cause } = event;
 	if (press.modifiers.length > 0 || press.composing) return brnComboboxUnchanged(state);
-	if (!editable(context)) {
-		const blocks =
-			context.readOnly && press.key === 'Enter' && state.kind === 'open' && state.highlight.kind === 'item';
-		return blocks ? brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED) : brnComboboxUnchanged(state);
-	}
+	if (context.disabled) return brnComboboxUnchanged(state);
 	const key = brnComboboxKeyOf(press.key);
+	if (context.readOnly) return readOnlyKey(state, key, cause, context);
 	if (key === 'backspace') return brnComboboxBackspaced(state, cause) ?? brnComboboxUnchanged(state);
 	const toward = brnComboboxTowardChips<Key, Value, Cause>(state, press, event.direction, event.chips);
 	if (toward !== null) return toward;

@@ -46,7 +46,7 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'scroll-into-view': {
-			command.key.element.scrollIntoView({ block: 'nearest' });
+			command.key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 			return;
 		}
 		case 'click-item': {

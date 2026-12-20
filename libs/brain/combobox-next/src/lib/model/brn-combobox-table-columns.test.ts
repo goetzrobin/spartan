@@ -54,6 +54,7 @@ export const columns = {
 		{ itemToStringLabel: (value) => (value === 'Banana' ? 'Blueberry' : value) },
 	),
 	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
+	'value-changed/echo': sent({ type: 'value-changed', value: single('Banana') }),
 	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),
 	'value-changed/other-mode': sent({ type: 'value-changed', value: multiple('Cherry') }),
 	'value-changed/answer-to-clear': sent({ type: 'value-changed', value: single(null) }),
@@ -96,6 +97,7 @@ export const columns = {
 	'key-pressed/shift-arrow': sent(pressed('ArrowDown', ['Shift'])),
 	'key-pressed/composing': sent(pressed('ArrowDown', [], true)),
 	'key-pressed/read-only-enter': sent(pressed('Enter'), { readOnly: true }),
+	'key-pressed/read-only-arrow': sent(pressed('ArrowDown'), { readOnly: true }),
 	'key-pressed/toward-chips': sent({
 		type: 'key-pressed',
 		press: { key: 'ArrowLeft', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },

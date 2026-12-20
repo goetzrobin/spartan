@@ -11,6 +11,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "Blueberry" value=Banana [b] | - | input "Blueberry" none',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] | - | input "Cherry" none',
+		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] | - | -',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'closed "" value=null [a b c d] | - | input "" none',
@@ -47,6 +48,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/read-only-arrow':
+			'closed "Banana" value=Banana [a b c d] opening=first | handled | open list-navigation',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" none, rename triggers',
@@ -101,6 +104,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "Blueberry" value=Banana [b] pending=clear-press | - | input "Blueberry" none',
 		'value-changed': 'closed "" value=Cherry [a b c d] pending=clear-press/answered | - | -',
+		'value-changed/echo': 'closed "" value=Banana [a b c d] pending=clear-press/answered | - | -',
 		'value-changed/given': 'closed "" value=Cherry [a b c d] pending=clear-press/answered | - | -',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'closed "" value=null [a b c d] | - | -',
@@ -141,6 +145,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
+		'key-pressed/read-only-arrow':
+			'closed "" value=Banana [a b c d] pending=clear-press opening=first | handled | open list-navigation',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
 			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | rename triggers',
