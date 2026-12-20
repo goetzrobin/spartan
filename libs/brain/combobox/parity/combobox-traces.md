@@ -1332,19 +1332,32 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: autoHighlight
 
-1. `cbx-521` **does not auto-highlight on initial open when no selection** (browser; gap)
+1. `cbx-521` **does not auto-highlight on initial open when no selection** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "does not auto-highlight on initial open when no selection [cbx-521]".
+   Proof: fails when the model auto-highlights with an empty query (`autoHighlights` uses 'always').
 2. `cbx-522` **shows the selected item as selected on initial open (no active highlight)** (browser; gap)
-3. `cbx-523` **highlights the first matching item after typing (single mode)** (browser; gap)
-4. `cbx-524` **highlights the first matching item after IME composition** (browser; gap)
-   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
-5. `cbx-525` **highlights the first matching item for a static list without the items prop** (browser; gap)
+3. `cbx-523` **highlights the first matching item after typing (single mode)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item after typing (single mode) [cbx-523]".
+   Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
+4. `cbx-524` **highlights the first matching item after IME composition** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item after IME composition [cbx-524]".
+   Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
+5. `cbx-525` **highlights the first matching item for a static list without the items prop** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item for a static list without the items prop [cbx-525]".
+   Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
 6. `cbx-526` **keeps gridcell typeahead active across Space in row mode without selecting** (browser; missing feature)
    No grid layout (`grid`).
 7. `cbx-527` **does not run follow-up state changes after canceled input value changes** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-8. `cbx-528` **retains highlight when query is cleared back to empty** (browser; gap)
-9. `cbx-529` **retains highlight when clearing the query with input-change behavior** (browser; gap)
-10. `cbx-530` **highlights the first matching item after typing (multiple mode)** (browser; gap)
+8. `cbx-528` **retains highlight when query is cleared back to empty** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "retains highlight when query is cleared back to empty [cbx-528]".
+   Proof: fails when a cleared query drops a highlight that is not selected (the rule before this port), or the model never auto-highlights.
+9. `cbx-529` **retains highlight when clearing the query with input-change behavior** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "retains highlight when clearing the query with input-change behavior [cbx-529]".
+   Proof: fails when a cleared query drops a highlight that is not selected (the rule before this port), or the model never auto-highlights.
+10. `cbx-530` **highlights the first matching item after typing (multiple mode)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item after typing (multiple mode) [cbx-530]".
+    Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
 11. `cbx-531` **clears highlight after removing the highlighted chip while filtering (multiple mode)** (browser; gap)
 12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; gap)
 13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; gap)
@@ -1371,14 +1384,18 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### highlight restoration when clearing the query
 
-1. `cbx-545` **returns the highlight to the selected item when the input is cleared** (browser; gap)
-   Reading: ours does not make the selected option active when the list opens.
-2. `cbx-546` **returns the highlight to the selected item without the items prop** (browser; gap)
-   Reading: ours does not make the selected option active when the list opens.
-3. `cbx-547` **restores an array-valued single selection when the query is cleared** (browser; gap)
-   Reading: ours does not make the selected option active when the list opens.
-4. `cbx-548` **does not highlight anything when there is no selected item** (browser; gap)
-   Reading: ours does not make the selected option active when the list opens.
+1. `cbx-545` **returns the highlight to the selected item when the input is cleared** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-restore.spec.ts`: "returns the highlight to the selected item when the input is cleared [cbx-545]".
+   Proof: fails when a cleared query highlights the first rendered item instead of the selected one.
+2. `cbx-546` **returns the highlight to the selected item without the items prop** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-restore.spec.ts`: "returns the highlight to the selected item without the items prop [cbx-546]".
+   Proof: fails when a cleared query highlights the first rendered item instead of the selected one.
+3. `cbx-547` **restores an array-valued single selection when the query is cleared** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-restore.spec.ts`: "restores an array-valued single selection when the query is cleared [cbx-547]".
+   Proof: fails when a cleared query highlights the first rendered item instead of the selected one.
+4. `cbx-548` **does not highlight anything when there is no selected item** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-restore.spec.ts`: "does not highlight anything when there is no selected item [cbx-548]".
+   Proof: fails when a cleared query highlights the first rendered item, or the model auto-highlights with an empty query.
 
 ### prop: open
 
