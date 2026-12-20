@@ -1,5 +1,6 @@
 import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnMessageScrollerLayout, BrnMessageScrollerMeasurement } from './brn-message-scroller-measurement';
 
 export type BrnMessageScrollerDefaultScrollPosition = 'start' | 'end' | 'last-anchor';
 
@@ -33,32 +34,25 @@ export interface BrnMessageScrollerTarget {
 	readonly scrollMargin: BrnPx | null;
 }
 
-export interface BrnMessageScrollerItemProbe<Part> {
-	readonly part: Part;
-	readonly messageId: string | null;
-	readonly anchor: boolean;
-	readonly top: BrnPx;
-	readonly height: BrnPx;
-}
+export type {
+	BrnMessageScrollerItemBox,
+	BrnMessageScrollerItemProbe,
+	BrnMessageScrollerLayout,
+	BrnMessageScrollerMeasurement,
+	BrnMessageScrollerViewportBox,
+} from './brn-message-scroller-measurement';
 
-export interface BrnMessageScrollerMeasurement<Part> {
-	readonly scrollTop: BrnPx;
-	readonly clientHeight: BrnPx;
-	readonly scrollHeight: BrnPx;
-	readonly viewportHeight: BrnPx;
-	readonly paddingStart: BrnPx;
-	readonly paddingEnd: BrnPx;
-	readonly spacerHeight: BrnPx;
-	readonly items: readonly BrnMessageScrollerItemProbe<Part>[];
-	readonly nested: readonly BrnMessageScrollerItemProbe<Part>[];
-}
+export type BrnMessageScrollerMeasured<Part> = BrnMessageScrollerMeasurement<Part> | null;
 
-export type BrnMessageScrollerView<Part> = BrnMessageScrollerMeasurement<Part> | null;
+export type BrnMessageScrollerView<Part> = BrnMessageScrollerLayout<Part> | null;
+
+export type BrnMessageScrollerRoom = 'tail-spacer' | 'none';
 
 export type BrnMessageScrollerMode<Part> =
 	| { readonly kind: 'following-bottom' }
+	| { readonly kind: 'pinned-bottom' }
 	| { readonly kind: 'free-scrolling' }
-	| { readonly kind: 'anchored-to-message'; readonly turn: Part }
+	| { readonly kind: 'anchored-to-message'; readonly turn: Part; readonly room: BrnMessageScrollerRoom }
 	| { readonly kind: 'settling-jump' };
 
 export type BrnMessageScrollerWait =
@@ -107,6 +101,7 @@ export type BrnMessageScrollerVisibility<Watch> =
 export interface BrnMessageScrollerRegistration<Part> {
 	readonly messageId: string;
 	readonly part: Part;
+	readonly anchor: boolean;
 }
 
 export interface BrnMessageScrollerContentParts<Part> {
@@ -146,8 +141,8 @@ export type BrnMessageScrollerLive<Part, Watch> = BrnMessageScrollerMode<Part> &
 
 export type BrnMessageScrollerState<Part, Watch> = BrnMessageScrollerLive<Part, Watch> | { readonly kind: 'destroyed' };
 
-export interface BrnMessageScrollerIntersection {
-	readonly messageId: string;
+export interface BrnMessageScrollerIntersection<Part> {
+	readonly part: Part;
 	readonly intersecting: boolean;
 }
 
@@ -155,7 +150,7 @@ export type BrnMessageScrollerEvent<Part, Watch> =
 	| {
 			readonly type: 'settings-changed';
 			readonly settings: BrnMessageScrollerSettings;
-			readonly measurement: BrnMessageScrollerView<Part>;
+			readonly measurement: BrnMessageScrollerMeasured<Part>;
 	  }
 	| { readonly type: 'prepend-preservation-changed'; readonly preserve: boolean }
 	| { readonly type: 'viewport-attached'; readonly viewport: Part }
@@ -166,40 +161,51 @@ export type BrnMessageScrollerEvent<Part, Watch> =
 			readonly type: 'spacer-mounted';
 			readonly content: Part;
 			readonly spacer: Part;
-			readonly measurement: BrnMessageScrollerView<Part>;
+			readonly measurement: BrnMessageScrollerMeasured<Part>;
 	  }
-	| { readonly type: 'message-registered'; readonly messageId: string; readonly part: Part }
+	| {
+			readonly type: 'message-registered';
+			readonly messageId: string;
+			readonly part: Part;
+			readonly anchor: boolean;
+	  }
+	| {
+			readonly type: 'message-anchor-changed';
+			readonly messageId: string;
+			readonly part: Part;
+			readonly anchor: boolean;
+	  }
 	| { readonly type: 'message-unregistered'; readonly messageId: string; readonly part: Part }
-	| { readonly type: 'content-changed'; readonly measurement: BrnMessageScrollerView<Part> }
+	| { readonly type: 'content-changed'; readonly measurement: BrnMessageScrollerMeasured<Part> }
 	| { readonly type: 'resize-observed' }
-	| { readonly type: 'scrolled'; readonly measurement: BrnMessageScrollerView<Part> }
+	| { readonly type: 'scrolled'; readonly measurement: BrnMessageScrollerMeasured<Part> }
 	| { readonly type: 'scroll-intent' }
 	| {
 			readonly type: 'scroll-to-message-requested';
 			readonly messageId: string;
 			readonly target: BrnMessageScrollerTarget;
-			readonly measurement: BrnMessageScrollerView<Part>;
+			readonly measurement: BrnMessageScrollerMeasured<Part>;
 	  }
 	| {
 			readonly type: 'scroll-to-edge-requested';
 			readonly edge: BrnMessageScrollerEdge;
 			readonly behavior: BrnMessageScrollerBehavior;
-			readonly measurement: BrnMessageScrollerView<Part>;
+			readonly measurement: BrnMessageScrollerMeasured<Part>;
 	  }
 	| { readonly type: 'visibility-requested' }
 	| { readonly type: 'visibility-released' }
 	| { readonly type: 'observer-created'; readonly watch: Watch; readonly inset: BrnPx }
 	| { readonly type: 'observer-unavailable' }
-	| { readonly type: 'intersections-observed'; readonly entries: readonly BrnMessageScrollerIntersection[] }
+	| { readonly type: 'intersections-observed'; readonly entries: readonly BrnMessageScrollerIntersection<Part>[] }
 	| {
 			readonly type: 'wait-ended';
 			readonly wait: BrnMessageScrollerWait;
-			readonly measurement: BrnMessageScrollerView<Part>;
+			readonly measurement: BrnMessageScrollerMeasured<Part>;
 	  }
 	| { readonly type: 'destroyed' };
 
-export type BrnMessageScrollerOutsideEvent = Extract<
-	BrnMessageScrollerEvent<never, never>,
+export type BrnMessageScrollerOutsideEvent<Part = never> = Extract<
+	BrnMessageScrollerEvent<Part, never>,
 	{
 		readonly type:
 			'scroll-to-message-requested' | 'scroll-to-edge-requested' | 'visibility-requested' | 'visibility-released';

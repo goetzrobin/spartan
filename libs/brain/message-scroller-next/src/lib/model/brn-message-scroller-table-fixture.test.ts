@@ -4,8 +4,8 @@ import {
 	type BrnMessageScrollerContext,
 	type BrnMessageScrollerEvent,
 	type BrnMessageScrollerItemProbe,
+	type BrnMessageScrollerLayout,
 	type BrnMessageScrollerLive,
-	type BrnMessageScrollerMeasurement,
 	type BrnMessageScrollerMode,
 	type BrnMessageScrollerState,
 	brnInitialMessageScrollerState,
@@ -24,8 +24,8 @@ export function item(part: string, top: number, height: number, anchor = false):
 export function measurement(
 	scrollTop: number,
 	items: readonly BrnMessageScrollerItemProbe<string>[],
-	overrides: Partial<BrnMessageScrollerMeasurement<string>> = {},
-): BrnMessageScrollerMeasurement<string> {
+	overrides: Partial<BrnMessageScrollerLayout<string>> = {},
+): BrnMessageScrollerLayout<string> {
 	return {
 		scrollTop: brnPx(scrollTop),
 		clientHeight: brnPx(200),
@@ -55,8 +55,9 @@ export function live(
 		viewport: 'v',
 		content: { content: 'c', spacer: 's' },
 		messages: [
-			{ messageId: 'a', part: 'a' },
-			{ messageId: 'b', part: 'b' },
+			{ messageId: 'a', part: 'a', anchor: true },
+			{ messageId: 'b', part: 'b', anchor: false },
+			{ messageId: 'n', part: 'n', anchor: true },
 		],
 		items: { count: 2, first: 'a' },
 		handledAnchors: ['a'],
@@ -83,8 +84,15 @@ export function live(
 
 export const starts = {
 	'following-bottom': live({ kind: 'following-bottom' }),
+	'pinned-bottom': live(
+		{ kind: 'pinned-bottom' },
+		{ settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: false } },
+	),
 	'free-scrolling': live({ kind: 'free-scrolling' }),
-	'anchored-to-message': live({ kind: 'anchored-to-message', turn: 'b' }, { spacerHeight: brnPx(40) }),
+	'anchored-to-message': live(
+		{ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer' },
+		{ spacerHeight: brnPx(40) },
+	),
 	'settling-jump': live({ kind: 'settling-jump' }),
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -101,13 +109,24 @@ export const columns = {
 		settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: true, scrollEdgeThreshold: brnPx(2) },
 		measurement: resting,
 	},
+	'settings-changed/auto-scroll-off': {
+		type: 'settings-changed',
+		settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: false },
+		measurement: resting,
+	},
+	'settings-changed/auto-scroll-on': {
+		type: 'settings-changed',
+		settings: { ...BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS, autoScroll: true },
+		measurement: resting,
+	},
 	'prepend-preservation-changed': { type: 'prepend-preservation-changed', preserve: false },
 	'viewport-attached': { type: 'viewport-attached', viewport: 'v2' },
 	'viewport-detached': { type: 'viewport-detached', viewport: 'v' },
 	'content-attached': { type: 'content-attached', content: 'c2' },
 	'content-detached': { type: 'content-detached', content: 'c' },
 	'spacer-mounted': { type: 'spacer-mounted', content: 'c', spacer: 's2', measurement: resting },
-	'message-registered': { type: 'message-registered', messageId: 'x', part: 'x' },
+	'message-registered': { type: 'message-registered', messageId: 'x', part: 'x', anchor: false },
+	'message-anchor-changed': { type: 'message-anchor-changed', messageId: 'b', part: 'b', anchor: true },
 	'message-unregistered': { type: 'message-unregistered', messageId: 'b', part: 'b' },
 	'content-changed': { type: 'content-changed', measurement: appended },
 	'resize-observed': { type: 'resize-observed' },
@@ -129,7 +148,7 @@ export const columns = {
 	'visibility-released': { type: 'visibility-released' },
 	'observer-created': { type: 'observer-created', watch: 'w2', inset: brnPx(64) },
 	'observer-unavailable': { type: 'observer-unavailable' },
-	'intersections-observed': { type: 'intersections-observed', entries: [{ messageId: 'a', intersecting: true }] },
+	'intersections-observed': { type: 'intersections-observed', entries: [{ part: 'a', intersecting: true }] },
 	'wait-ended/frame': { type: 'wait-ended', wait: { kind: 'frame', timer: 1 }, measurement: resting },
 	'wait-ended/autoscrolling': {
 		type: 'wait-ended',

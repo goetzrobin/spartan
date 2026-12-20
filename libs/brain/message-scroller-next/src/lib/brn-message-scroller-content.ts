@@ -14,7 +14,7 @@ import {
 	brnObserveMessageScrollerChildren,
 	brnObserveMessageScrollerResize,
 } from './brn-message-scroller-dom';
-import { injectBrnMessageScrollerHost } from './brn-message-scroller-token';
+import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
 
 @Directive({
 	selector: '[brnMessageScrollerContent],brn-message-scroller-content',
@@ -25,7 +25,7 @@ import { injectBrnMessageScrollerHost } from './brn-message-scroller-token';
 	},
 })
 export class BrnMessageScrollerContent implements OnChanges {
-	private readonly _scroller = injectBrnMessageScrollerHost('Content');
+	private readonly _scroller = injectBrnMessageScrollerEngine('Content');
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _renderer = inject(Renderer2);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

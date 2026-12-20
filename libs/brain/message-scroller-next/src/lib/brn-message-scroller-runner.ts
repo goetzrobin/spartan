@@ -22,11 +22,13 @@ export function brnMessageScrollerTimeEnded(
 	target.send({ type: 'wait-ended', wait: ended.token, measurement: target.measure() });
 }
 
-function intersectionsOf(entries: readonly IntersectionObserverEntry[]): readonly BrnMessageScrollerIntersection[] {
-	return entries.flatMap((entry) => {
-		const messageId = entry.target.getAttribute('data-message-id');
-		return messageId === null || messageId === '' ? [] : [{ messageId, intersecting: entry.isIntersecting }];
-	});
+function intersectionsOf(
+	entries: readonly IntersectionObserverEntry[],
+	isElement: (target: Element) => target is HTMLElement,
+): readonly BrnMessageScrollerIntersection<HTMLElement>[] {
+	return entries.flatMap((entry) =>
+		isElement(entry.target) ? [{ part: entry.target, intersecting: entry.isIntersecting }] : [],
+	);
 }
 
 function createObserver(viewport: HTMLElement, inset: BrnPx, target: BrnMessageScrollerRunTarget): void {
@@ -35,9 +37,10 @@ function createObserver(viewport: HTMLElement, inset: BrnPx, target: BrnMessageS
 		target.send({ type: 'observer-unavailable' });
 		return;
 	}
+	const isElement = (element: Element): element is HTMLElement => element instanceof view.HTMLElement;
 	const watch = new view.IntersectionObserver(
 		(entries) => {
-			target.send({ type: 'intersections-observed', entries: intersectionsOf(entries) });
+			target.send({ type: 'intersections-observed', entries: intersectionsOf(entries, isElement) });
 		},
 		{ root: viewport, rootMargin: `${-inset}px 0px 0px 0px`, threshold: [0, 0.01, 0.5, 1] },
 	);

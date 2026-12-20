@@ -111,14 +111,16 @@ export function brnMessageScrollerDropObserver<Part, Watch>(draft: Draft<Part, W
 
 export function brnMessageScrollerIntersections<Part, Watch>(
 	draft: Draft<Part, Watch>,
-	entries: readonly BrnMessageScrollerIntersection[],
+	entries: readonly BrnMessageScrollerIntersection<Part>[],
 ): Draft<Part, Watch> {
 	const visibility = draft.state.visibility;
 	if (visibility.kind === 'off') return draft;
-	const intersecting = entries.reduce<readonly string[]>(
-		(ids, entry) => [...ids.filter((id) => id !== entry.messageId), ...(entry.intersecting ? [entry.messageId] : [])],
-		visibility.intersecting,
-	);
+	const messages = draft.state.messages;
+	const intersecting = entries.reduce<readonly string[]>((ids, entry) => {
+		const messageId = messages.find((message) => message.part === entry.part)?.messageId;
+		if (messageId === undefined) return ids;
+		return [...ids.filter((id) => id !== messageId), ...(entry.intersecting ? [messageId] : [])];
+	}, visibility.intersecting);
 	return brnMessageScrollerScheduleVisibility(tracking(draft, { intersecting }));
 }
 
@@ -126,8 +128,12 @@ export function brnMessageScrollerRegister<Part, Watch>(
 	draft: Draft<Part, Watch>,
 	messageId: string,
 	part: Part,
+	anchor: boolean,
 ): Draft<Part, Watch> {
-	const messages = [...draft.state.messages.filter((message) => message.messageId !== messageId), { messageId, part }];
+	const messages = [
+		...draft.state.messages.filter((message) => message.messageId !== messageId),
+		{ messageId, part, anchor },
+	];
 	const observer = observerOf(draft);
 	const registered = brnMessageScrollerPatch(draft, { messages });
 	const observed =
@@ -135,6 +141,19 @@ export function brnMessageScrollerRegister<Part, Watch>(
 			? brnMessageScrollerEmit(registered, { type: 'observe', watch: observer.watch, part })
 			: registered;
 	return brnMessageScrollerQueueTargetFlush(brnMessageScrollerScheduleVisibility(observed), messageId);
+}
+
+export function brnMessageScrollerAnchorChanged<Part, Watch>(
+	draft: Draft<Part, Watch>,
+	messageId: string,
+	part: Part,
+	anchor: boolean,
+): Draft<Part, Watch> {
+	const known = draft.state.messages.find((message) => message.messageId === messageId);
+	if (known === undefined || known.part !== part || known.anchor === anchor) return draft;
+	return brnMessageScrollerPatch(draft, {
+		messages: draft.state.messages.map((message) => (message === known ? { ...known, anchor } : message)),
+	});
 }
 
 export function brnMessageScrollerUnregister<Part, Watch>(

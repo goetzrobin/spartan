@@ -9,7 +9,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
-import { injectBrnMessageScrollerHost } from './brn-message-scroller-token';
+import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
 
 function messageIdOf(value: unknown): string | undefined {
 	return value === undefined || value === null || value === '' ? undefined : String(value);
@@ -24,7 +24,7 @@ function messageIdOf(value: unknown): string | undefined {
 	},
 })
 export class BrnMessageScrollerItem implements OnInit, OnChanges {
-	private readonly _scroller = injectBrnMessageScrollerHost('Item');
+	private readonly _scroller = injectBrnMessageScrollerEngine('Item');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly messageId = input<string | undefined, unknown>(undefined, { transform: messageIdOf });
@@ -41,14 +41,21 @@ export class BrnMessageScrollerItem implements OnInit, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnMessageScrollerItem>): void {
-		const change = changes.messageId;
-		if (change === undefined || change.firstChange) return;
-		this._unregister(messageIdOf(change.previousValue));
-		this._register(this.messageId());
+		const idChange = changes.messageId;
+		if (idChange !== undefined && !idChange.firstChange) {
+			this._unregister(messageIdOf(idChange.previousValue));
+			this._register(this.messageId());
+			return;
+		}
+		const anchorChange = changes.scrollAnchor;
+		const messageId = this.messageId();
+		if (anchorChange === undefined || anchorChange.firstChange || messageId === undefined) return;
+		this._scroller.send({ type: 'message-anchor-changed', messageId, part: this.element, anchor: this.scrollAnchor() });
 	}
 
 	private _register(messageId: string | undefined): void {
-		if (messageId !== undefined) this._scroller.send({ type: 'message-registered', messageId, part: this.element });
+		if (messageId !== undefined)
+			this._scroller.send({ type: 'message-registered', messageId, part: this.element, anchor: this.scrollAnchor() });
 	}
 
 	private _unregister(messageId: string | undefined): void {

@@ -6,12 +6,13 @@ import type {
 	BrnMessageScrollerDefaultScrollPosition,
 	BrnMessageScrollerEdge,
 	BrnMessageScrollerEvent,
+	BrnMessageScrollerMeasured,
 	BrnMessageScrollerMeasurement,
+	BrnMessageScrollerOutsideEvent,
 	BrnMessageScrollerScrollable,
 	BrnMessageScrollerScrollAlign,
 	BrnMessageScrollerSettings,
 	BrnMessageScrollerState,
-	BrnMessageScrollerView,
 	BrnMessageScrollerVisibilityState,
 } from './model/brn-message-scroller-model';
 
@@ -19,7 +20,7 @@ export type BrnMessageScrollerMachine = BrnMessageScrollerState<HTMLElement, Int
 export type BrnMessageScrollerMessage = BrnMessageScrollerEvent<HTMLElement, IntersectionObserver>;
 export type BrnMessageScrollerEffect = BrnMessageScrollerCommand<HTMLElement, IntersectionObserver>;
 export type BrnMessageScrollerProbe = BrnMessageScrollerMeasurement<HTMLElement>;
-export type BrnMessageScrollerSnapshot = BrnMessageScrollerView<HTMLElement>;
+export type BrnMessageScrollerSnapshot = BrnMessageScrollerMeasured<HTMLElement>;
 export type BrnMessageScrollerOutcome = BrnProgramOutcome<boolean>;
 
 export const BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY = brnMs(180);
@@ -140,28 +141,19 @@ export interface BrnMessageScroller {
 	scrollToStart(options?: BrnMessageScrollerScrollOptions): boolean;
 	observeVisibility(): void;
 	unobserveVisibility(): void;
+	send(event: BrnMessageScrollerOutsideEvent<HTMLElement>): BrnMessageScrollerOutcome;
 }
 
-export interface BrnMessageScrollerHost extends BrnMessageScroller {
-	readonly machine: Signal<BrnMessageScrollerMachine>;
-	send(event: BrnMessageScrollerMessage): BrnMessageScrollerOutcome;
-	measure(): BrnMessageScrollerSnapshot;
-}
-
-export const BRN_MESSAGE_SCROLLER = new InjectionToken<BrnMessageScrollerHost>('BRN_MESSAGE_SCROLLER');
-
-export function injectBrnMessageScrollerHost(part: string): BrnMessageScrollerHost {
-	const host = inject(BRN_MESSAGE_SCROLLER, { optional: true });
-	if (host === null) {
-		throw new Error(
-			`BrnMessageScroller${part} must be placed inside an element with brnMessageScrollerProvider. ` +
-				'It reads the scroll state of the transcript from that provider. ' +
-				'Fix: wrap it in an element with `brnMessageScrollerProvider`.',
-		);
-	}
-	return host;
-}
+export const BRN_MESSAGE_SCROLLER = new InjectionToken<BrnMessageScroller>('BRN_MESSAGE_SCROLLER');
 
 export function injectBrnMessageScroller(): BrnMessageScroller {
-	return injectBrnMessageScrollerHost('Consumer');
+	const scroller = inject(BRN_MESSAGE_SCROLLER, { optional: true });
+	if (scroller === null) {
+		throw new Error(
+			'injectBrnMessageScroller must be called inside an element with brnMessageScrollerProvider. ' +
+				'It returns the commands and the scroll state of that provider. ' +
+				'Fix: call it from a part or a component placed inside an element with `brnMessageScrollerProvider`.',
+		);
+	}
+	return scroller;
 }

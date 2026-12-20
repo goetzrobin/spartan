@@ -1,6 +1,6 @@
 import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnMessageScrollerMachine, BrnMessageScrollerSnapshot } from './brn-message-scroller-token';
-import type { BrnMessageScrollerItemProbe } from './model/brn-message-scroller-model';
+import type { BrnMessageScrollerItemBox } from './model/brn-message-scroller-model';
 
 export const BRN_MESSAGE_SCROLLER_SPACER_ATTRIBUTE = 'data-message-scroller-spacer';
 
@@ -51,16 +51,9 @@ export function brnMessageScrollerItemsOf(content: HTMLElement, spacer: HTMLElem
 	);
 }
 
-function probeOf(item: HTMLElement, viewportTop: number): BrnMessageScrollerItemProbe<HTMLElement> {
+function boxOf(item: HTMLElement, viewportTop: number): BrnMessageScrollerItemBox<HTMLElement> {
 	const rect = item.getBoundingClientRect();
-	const messageId = item.dataset['messageId'];
-	return {
-		part: item,
-		messageId: messageId === undefined || messageId === '' ? null : messageId,
-		anchor: item.dataset['scrollAnchor'] === 'true',
-		top: brnPx(rect.top - viewportTop),
-		height: brnPx(rect.height),
-	};
+	return { part: item, top: brnPx(rect.top - viewportTop), height: brnPx(rect.height) };
 }
 
 export function brnMeasureMessageScroller(state: BrnMessageScrollerMachine): BrnMessageScrollerSnapshot {
@@ -80,10 +73,10 @@ export function brnMeasureMessageScroller(state: BrnMessageScrollerMachine): Brn
 		paddingStart: brnPx(padding.start),
 		paddingEnd: brnPx(padding.end),
 		spacerHeight: brnPx(spacerHeight),
-		items: items.map((item) => probeOf(item, viewportRect.top)),
+		items: items.map((item) => boxOf(item, viewportRect.top)),
 		nested: state.messages
 			.filter((message) => !items.includes(message.part) && content.contains(message.part))
-			.map((message) => probeOf(message.part, viewportRect.top)),
+			.map((message) => boxOf(message.part, viewportRect.top)),
 	};
 }
 

@@ -11,8 +11,13 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BRN_MESSAGE_SCROLLER_SCROLL_KEYS, brnObserveMessageScrollerResize } from './brn-message-scroller-dom';
-import { brnMessageScrollerFlag, injectBrnMessageScrollerHost } from './brn-message-scroller-token';
-import { brnMessageScrollerScrollableAttribute } from './model/brn-message-scroller-derived';
+import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
+import { brnMessageScrollerFlag } from './brn-message-scroller-token';
+import {
+	brnMessageScrollerAutoscrolling,
+	brnMessageScrollerScrollable,
+	brnMessageScrollerScrollableAttribute,
+} from './model/brn-message-scroller-derived';
 
 function optionalTabIndex(value: unknown): number | undefined {
 	return value === undefined || value === null || value === '' ? undefined : numberAttribute(value);
@@ -26,7 +31,7 @@ function optionalTabIndex(value: unknown): number | undefined {
 		'[attr.aria-label]': 'ariaLabel() ?? "Messages"',
 		'[attr.tabindex]': 'tabIndex() ?? 0',
 		'[attr.data-scrollable]': '_scrollable()',
-		'[attr.data-autoscrolling]': '_scroller.autoscrolling() ? "" : null',
+		'[attr.data-autoscrolling]': '_autoscrolling() ? "" : null',
 		'(scroll)': '_scrolled()',
 		'(wheel)': '_intent()',
 		'(touchmove)': '_intent()',
@@ -34,7 +39,7 @@ function optionalTabIndex(value: unknown): number | undefined {
 	},
 })
 export class BrnMessageScrollerViewport implements OnInit, OnChanges {
-	protected readonly _scroller = injectBrnMessageScrollerHost('Viewport');
+	private readonly _scroller = injectBrnMessageScrollerEngine('Viewport');
 	private readonly _destroyRef = inject(DestroyRef);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -47,7 +52,10 @@ export class BrnMessageScrollerViewport implements OnInit, OnChanges {
 		transform: optionalTabIndex,
 	});
 
-	protected readonly _scrollable = computed(() => brnMessageScrollerScrollableAttribute(this._scroller.scrollable()));
+	protected readonly _scrollable = computed(() =>
+		brnMessageScrollerScrollableAttribute(brnMessageScrollerScrollable(this._scroller.machine())),
+	);
+	protected readonly _autoscrolling = computed(() => brnMessageScrollerAutoscrolling(this._scroller.machine()));
 
 	constructor() {
 		this._scroller.send({ type: 'viewport-attached', viewport: this.element });

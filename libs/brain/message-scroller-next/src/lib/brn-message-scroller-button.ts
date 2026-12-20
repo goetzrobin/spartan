@@ -1,8 +1,9 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
+import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
 import {
 	brnMessageScrollerBehavior,
 	brnMessageScrollerEdge,
-	injectBrnMessageScrollerHost,
+	injectBrnMessageScroller,
 } from './brn-message-scroller-token';
 import {
 	brnMessageScrollerDefaultLabel,
@@ -27,7 +28,8 @@ import type { BrnMessageScrollerBehavior, BrnMessageScrollerEdge } from './model
 	},
 })
 export class BrnMessageScrollerButton {
-	private readonly _scroller = injectBrnMessageScrollerHost('Button');
+	private readonly _engine = injectBrnMessageScrollerEngine('Button');
+	private readonly _scroller = injectBrnMessageScroller();
 	public readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
 
 	public readonly direction = input<BrnMessageScrollerEdge | undefined, unknown>(undefined, {
@@ -39,7 +41,7 @@ export class BrnMessageScrollerButton {
 	public readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
 	protected readonly _direction = computed(() => this.direction() ?? 'end');
-	protected readonly _painted = computed(() => brnMessageScrollerPainted(this._scroller.machine()));
+	protected readonly _painted = computed(() => brnMessageScrollerPainted(this._engine.machine()));
 
 	public readonly active = computed(() => brnMessageScrollerEdgeActive(this._scroller.scrollable(), this._direction()));
 	public readonly resolvedAriaLabel = computed(

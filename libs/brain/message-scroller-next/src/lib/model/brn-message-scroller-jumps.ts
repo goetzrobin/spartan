@@ -82,7 +82,9 @@ export function brnMessageScrollerToPart<Part, Watch>(
 	});
 	const moded = brnMessageScrollerWithMode(
 		anchored,
-		keepPreviousPeek ? { kind: 'anchored-to-message', turn: part } : { kind: 'settling-jump' },
+		keepPreviousPeek
+			? { kind: 'anchored-to-message', turn: part, room: anchored.state.spacerHeight > 0 ? 'tail-spacer' : 'none' }
+			: { kind: 'settling-jump' },
 	);
 	return done(brnMessageScrollerScheduleVisibility(brnMessageScrollerScrollTo(moded, top, target.behavior, false)));
 }

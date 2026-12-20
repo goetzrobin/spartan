@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type DebugElement, signal, viewChild } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
 import { BrnMessageScrollerButton } from './brn-message-scroller-button';
 import { BrnMessageScrollerContent } from './brn-message-scroller-content';
+import { BRN_MESSAGE_SCROLLER_ENGINE, type BrnMessageScrollerEngine } from './brn-message-scroller-engine';
 import { BrnMessageScrollerItem } from './brn-message-scroller-item';
 import { BrnMessageScrollerProvider } from './brn-message-scroller-provider';
 import { BrnMessageScrollerRoot } from './brn-message-scroller-root';
@@ -132,4 +134,10 @@ export async function setup(overrides: SetupOverrides = {}) {
 	const viewport = view.getByTestId('viewport');
 	const content = view.getByTestId('content');
 	return { ...view, host, scroller: host.provider(), viewport, content };
+}
+
+export function engineOf(view: { fixture: { debugElement: DebugElement } }): BrnMessageScrollerEngine {
+	return view.fixture.debugElement
+		.query(By.directive(BrnMessageScrollerProvider))
+		.injector.get(BRN_MESSAGE_SCROLLER_ENGINE);
 }

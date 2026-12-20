@@ -1,6 +1,8 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
+import { brnMessageScrollerFollowOutcome, brnMessageScrollerObserveFollow } from './brn-message-scroller-follow';
 import {
 	brnMessageScrollerEqualEdges,
+	brnMessageScrollerResolve,
 	brnMessageScrollerScrollableOf,
 	brnMessageScrollerScrolledTo,
 	brnMessageScrollerSpacerSized,
@@ -12,6 +14,7 @@ import {
 	type BrnMessageScrollerContext,
 	type BrnMessageScrollerFrameDue,
 	type BrnMessageScrollerLive,
+	type BrnMessageScrollerMeasured,
 	type BrnMessageScrollerMode,
 	type BrnMessageScrollerScrollable,
 	type BrnMessageScrollerShared,
@@ -37,9 +40,10 @@ const NO_DUE: BrnMessageScrollerFrameDue = {
 
 export function brnMessageScrollerDraft<Part, Watch>(
 	state: BrnMessageScrollerLive<Part, Watch>,
-	view: BrnMessageScrollerView<Part>,
+	measured: BrnMessageScrollerMeasured<Part>,
 	context: BrnMessageScrollerContext,
 ): Draft<Part, Watch> {
+	const view = measured === null ? null : brnMessageScrollerResolve(measured, state.messages);
 	return { state, commands: [], view, context };
 }
 
@@ -120,16 +124,25 @@ function followMode<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScro
 	const view = draft.view;
 	if (view === null) return draft;
 	const state = draft.state;
-	const scrolledUp = view.scrollTop < state.lastScrollTop - BRN_MESSAGE_SCROLLER_POSITION_EPSILON;
+	const observation = brnMessageScrollerObserveFollow({
+		edges: next,
+		scrolledUp: view.scrollTop < state.lastScrollTop - BRN_MESSAGE_SCROLLER_POSITION_EPSILON,
+		autoScroll: state.settings.autoScroll,
+		autoscrolling: state.autoscrolling.kind === 'on',
+	});
 	const tracked = brnMessageScrollerPatch(draft, { lastScrollTop: view.scrollTop });
-	const held = state.kind === 'settling-jump' || state.kind === 'anchored-to-message';
-	if (state.settings.autoScroll && !next.end && !held) {
-		return brnMessageScrollerWithMode(tracked, { kind: 'following-bottom' });
+	const outcome = brnMessageScrollerFollowOutcome(state.kind, observation);
+	switch (outcome) {
+		case 'follow': {
+			return brnMessageScrollerWithMode(tracked, { kind: 'following-bottom' });
+		}
+		case 'release': {
+			return brnMessageScrollerWithMode(tracked, { kind: 'free-scrolling' });
+		}
+		case 'stay': {
+			return tracked;
+		}
 	}
-	if (state.kind === 'following-bottom' && next.end && scrolledUp && state.autoscrolling.kind === 'off') {
-		return brnMessageScrollerWithMode(tracked, { kind: 'free-scrolling' });
-	}
-	return tracked;
 }
 
 export function brnMessageScrollerCommit<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
@@ -137,7 +150,8 @@ export function brnMessageScrollerCommit<Part, Watch>(draft: Draft<Part, Watch>)
 	if (view === null || draft.state.viewport === null) return draft;
 	const next = brnMessageScrollerScrollableOf(view, draft.state.settings.scrollEdgeThreshold);
 	const followed = followMode(draft, next);
-	const published = followed.state.kind === 'following-bottom' ? { ...next, end: false } : next;
+	const atBottom = followed.state.kind === 'following-bottom' || followed.state.kind === 'pinned-bottom';
+	const published = atBottom ? { ...next, end: false } : next;
 	if (brnMessageScrollerEqualEdges(followed.state.scrollable, published)) return followed;
 	return brnMessageScrollerPatch(followed, { scrollable: published });
 }

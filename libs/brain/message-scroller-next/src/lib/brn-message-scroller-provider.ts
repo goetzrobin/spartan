@@ -1,37 +1,19 @@
+import { computed, Directive, input, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
+import { brnPx } from '@spartan-ng/brain/core';
 import {
-	computed,
-	DestroyRef,
-	Directive,
-	inject,
-	input,
-	NgZone,
-	type OnChanges,
-	type OnInit,
-	type SimpleChanges,
-	untracked,
-} from '@angular/core';
-import { brnProgram, brnPx, BrnTimeExecutor } from '@spartan-ng/brain/core';
-import { brnMeasureMessageScroller } from './brn-message-scroller-dom';
-import {
-	type BrnMessageScrollerRunTarget,
-	type BrnMessageScrollerTimeCommand,
-	brnMessageScrollerTimeEnded,
-	brnRunMessageScrollerCommand,
-} from './brn-message-scroller-runner';
+	BRN_MESSAGE_SCROLLER_ENGINE,
+	brnCreateMessageScrollerEngine,
+	injectBrnMessageScrollerEngine,
+} from './brn-message-scroller-engine';
 import {
 	BRN_MESSAGE_SCROLLER,
-	BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY,
-	type BrnMessageScrollerEffect,
+	type BrnMessageScroller,
 	brnMessageScrollerFlag,
-	type BrnMessageScrollerHost,
-	type BrnMessageScrollerMachine,
-	type BrnMessageScrollerMessage,
 	type BrnMessageScrollerOutcome,
 	brnMessageScrollerPixels,
 	brnMessageScrollerPosition,
 	type BrnMessageScrollerScrollOptions,
 	brnMessageScrollerSettings,
-	type BrnMessageScrollerSnapshot,
 	injectBrnMessageScrollerConfig,
 } from './brn-message-scroller-token';
 import {
@@ -42,28 +24,22 @@ import {
 import type {
 	BrnMessageScrollerDefaultScrollPosition,
 	BrnMessageScrollerEdge,
+	BrnMessageScrollerOutsideEvent,
 	BrnMessageScrollerSettings,
 	BrnMessageScrollerTarget,
 } from './model/brn-message-scroller-model';
-import { brnInitialMessageScrollerState } from './model/brn-message-scroller-model';
-import { brnMessageScrollerUpdate } from './model/brn-message-scroller-update';
 
 @Directive({
 	selector: '[brnMessageScrollerProvider]',
 	exportAs: 'brnMessageScrollerProvider',
-	providers: [{ provide: BRN_MESSAGE_SCROLLER, useExisting: BrnMessageScrollerProvider }],
+	providers: [
+		{ provide: BRN_MESSAGE_SCROLLER_ENGINE, useFactory: brnCreateMessageScrollerEngine },
+		{ provide: BRN_MESSAGE_SCROLLER, useExisting: BrnMessageScrollerProvider },
+	],
 })
-export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnInit, OnChanges {
-	private readonly _destroyRef = inject(DestroyRef);
-	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
+export class BrnMessageScrollerProvider implements BrnMessageScroller, OnInit, OnChanges {
+	private readonly _engine = injectBrnMessageScrollerEngine('Provider');
 	private readonly _config = injectBrnMessageScrollerConfig();
-	private readonly _time = new BrnTimeExecutor<BrnMessageScrollerTimeCommand>({
-		destroyRef: this._destroyRef,
-		zone: inject(NgZone),
-		finished: (ended) => {
-			brnMessageScrollerTimeEnded(ended, this._target);
-		},
-	});
 
 	public readonly autoScroll = input<boolean | undefined, unknown>(undefined, { transform: brnMessageScrollerFlag });
 	public readonly defaultScrollPosition = input<BrnMessageScrollerDefaultScrollPosition | undefined, unknown>(
@@ -78,37 +54,9 @@ export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnIni
 	});
 	public readonly scrollMargin = input<number | undefined, unknown>(undefined, { transform: brnMessageScrollerPixels });
 
-	private readonly _program = brnProgram<
-		BrnMessageScrollerMachine,
-		BrnMessageScrollerMessage,
-		BrnMessageScrollerEffect,
-		boolean
-	>({
-		initial: brnInitialMessageScrollerState(brnMessageScrollerSettings(this._config)),
-		update: (state, event) => {
-			const step = brnMessageScrollerUpdate(state, event, {
-				autoscrollingClearDelay: BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY,
-			});
-			return { state: step.state, commands: step.commands, result: step.accepted };
-		},
-		run: (command) => {
-			brnRunMessageScrollerCommand(command, this._target);
-		},
-	});
-
-	private readonly _target: BrnMessageScrollerRunTarget = {
-		time: this._time,
-		measure: () => this.measure(),
-		send: (event) => {
-			this._program.send(event);
-		},
-	};
-
-	public readonly machine = this._program.state;
-	public readonly send: (event: BrnMessageScrollerMessage) => BrnMessageScrollerOutcome = this._program.send;
-	public readonly scrollable = computed(() => brnMessageScrollerScrollable(this.machine()));
-	public readonly visibility = computed(() => brnMessageScrollerVisibility(this.machine()));
-	public readonly autoscrolling = computed(() => brnMessageScrollerAutoscrolling(this.machine()));
+	public readonly scrollable = computed(() => brnMessageScrollerScrollable(this._engine.machine()));
+	public readonly visibility = computed(() => brnMessageScrollerVisibility(this._engine.machine()));
+	public readonly autoscrolling = computed(() => brnMessageScrollerAutoscrolling(this._engine.machine()));
 
 	ngOnInit(): void {
 		this._settingsChanged();
@@ -119,8 +67,8 @@ export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnIni
 		if (later) this._settingsChanged();
 	}
 
-	public measure(): BrnMessageScrollerSnapshot {
-		return brnMeasureMessageScroller(untracked(() => this.machine()));
+	public send(event: BrnMessageScrollerOutsideEvent<HTMLElement>): BrnMessageScrollerOutcome {
+		return this._engine.send(event);
 	}
 
 	public scrollToMessage(messageId: string, options: BrnMessageScrollerScrollOptions = {}): boolean {
@@ -129,9 +77,8 @@ export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnIni
 			behavior: options.behavior ?? 'auto',
 			scrollMargin: options.scrollMargin === undefined ? null : brnPx(options.scrollMargin),
 		};
-		return this._accepted(
-			this.send({ type: 'scroll-to-message-requested', messageId, target, measurement: this.measure() }),
-		);
+		const measurement = this._engine.measure();
+		return this._accepted(this._engine.send({ type: 'scroll-to-message-requested', messageId, target, measurement }));
 	}
 
 	public scrollToEnd(options: BrnMessageScrollerScrollOptions = {}): boolean {
@@ -143,16 +90,17 @@ export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnIni
 	}
 
 	public observeVisibility(): void {
-		this.send({ type: 'visibility-requested' });
+		this._engine.send({ type: 'visibility-requested' });
 	}
 
 	public unobserveVisibility(): void {
-		this.send({ type: 'visibility-released' });
+		this._engine.send({ type: 'visibility-released' });
 	}
 
 	private _edge(edge: BrnMessageScrollerEdge, options: BrnMessageScrollerScrollOptions): boolean {
 		const behavior = options.behavior ?? 'auto';
-		return this._accepted(this.send({ type: 'scroll-to-edge-requested', edge, behavior, measurement: this.measure() }));
+		const measurement = this._engine.measure();
+		return this._accepted(this._engine.send({ type: 'scroll-to-edge-requested', edge, behavior, measurement }));
 	}
 
 	private _accepted(outcome: BrnMessageScrollerOutcome): boolean {
@@ -160,7 +108,7 @@ export class BrnMessageScrollerProvider implements BrnMessageScrollerHost, OnIni
 	}
 
 	private _settingsChanged(): void {
-		this.send({ type: 'settings-changed', settings: this._settings(), measurement: this.measure() });
+		this._engine.send({ type: 'settings-changed', settings: this._settings(), measurement: this._engine.measure() });
 	}
 
 	private _settings(): BrnMessageScrollerSettings {

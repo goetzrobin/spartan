@@ -1,16 +1,23 @@
 import { computed, Directive } from '@angular/core';
-import { injectBrnMessageScrollerHost } from './brn-message-scroller-token';
-import { brnMessageScrollerScrollableAttribute } from './model/brn-message-scroller-derived';
+import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
+import {
+	brnMessageScrollerAutoscrolling,
+	brnMessageScrollerScrollable,
+	brnMessageScrollerScrollableAttribute,
+} from './model/brn-message-scroller-derived';
 
 @Directive({
 	selector: '[brnMessageScroller],brn-message-scroller',
 	exportAs: 'brnMessageScroller',
 	host: {
 		'[attr.data-scrollable]': '_scrollable()',
-		'[attr.data-autoscrolling]': '_scroller.autoscrolling() ? "" : null',
+		'[attr.data-autoscrolling]': '_autoscrolling() ? "" : null',
 	},
 })
 export class BrnMessageScrollerRoot {
-	protected readonly _scroller = injectBrnMessageScrollerHost('Root');
-	protected readonly _scrollable = computed(() => brnMessageScrollerScrollableAttribute(this._scroller.scrollable()));
+	private readonly _engine = injectBrnMessageScrollerEngine('Root');
+	protected readonly _scrollable = computed(() =>
+		brnMessageScrollerScrollableAttribute(brnMessageScrollerScrollable(this._engine.machine())),
+	);
+	protected readonly _autoscrolling = computed(() => brnMessageScrollerAutoscrolling(this._engine.machine()));
 }

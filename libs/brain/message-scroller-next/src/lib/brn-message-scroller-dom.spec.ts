@@ -5,8 +5,12 @@ import {
 	brnMessageScrollerItemsOf,
 	brnMessageScrollerPadding,
 } from './brn-message-scroller-dom';
-import { setup } from './brn-message-scroller-testing.test';
-import { brnMessageScrollerContentBottom, brnMessageScrollerContentTop } from './model/brn-message-scroller-geometry';
+import { engineOf, setup } from './brn-message-scroller-testing.test';
+import {
+	brnMessageScrollerContentBottom,
+	brnMessageScrollerContentTop,
+	brnMessageScrollerResolve,
+} from './model/brn-message-scroller-geometry';
 import {
 	BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS,
 	brnInitialMessageScrollerState,
@@ -25,10 +29,10 @@ describe('message scroller measurement', () => {
 		spacer.hidden = false;
 		spacer.style.height = '9999px';
 
-		const measurement = brnMeasureMessageScroller(view.scroller.machine());
+		const measurement = brnMeasureMessageScroller(engineOf(view).machine());
 		if (measurement === null) throw new Error('the scroller measured nothing');
 
-		expect(brnMessageScrollerContentBottom(measurement)).toBe(80);
+		expect(brnMessageScrollerContentBottom(brnMessageScrollerResolve(measurement, []))).toBe(80);
 	});
 
 	it('returns content children excluding the spacer [old-msc-30]', async () => {
@@ -52,11 +56,13 @@ describe('message scroller measurement', () => {
 		view.viewport.style.marginTop = '40px';
 		view.viewport.scrollTop = 80;
 
-		const measurement = brnMeasureMessageScroller(view.scroller.machine());
-		const probe = measurement?.items.find((item) => item.messageId === 'a');
-		if (measurement === null || probe === undefined) throw new Error('the scroller measured no row a');
+		const measurement = brnMeasureMessageScroller(engineOf(view).machine());
+		const row = view.getByTestId('item-a');
+		const layout = measurement === null ? null : brnMessageScrollerResolve(measurement, []);
+		const probe = layout?.items.find((item) => item.part === row);
+		if (layout === null || probe === undefined) throw new Error('the scroller measured no row a');
 
-		expect(brnMessageScrollerContentTop(probe, measurement)).toBe(140);
+		expect(brnMessageScrollerContentTop(probe, layout)).toBe(140);
 		expect(probe.top).toBe(60);
 	});
 

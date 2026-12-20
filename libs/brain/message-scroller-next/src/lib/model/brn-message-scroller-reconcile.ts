@@ -28,7 +28,7 @@ function recommit<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
 }
 
 function following<Part, Watch>(draft: Draft<Part, Watch>): boolean {
-	return draft.state.kind === 'following-bottom' && draft.state.settings.autoScroll;
+	return draft.state.kind === 'following-bottom';
 }
 
 function anchorTo<Part, Watch>(draft: Draft<Part, Watch>, part: Part): Draft<Part, Watch> {
@@ -91,7 +91,8 @@ export function brnMessageScrollerResized<Part, Watch>(draft: Draft<Part, Watch>
 	if (state.kind === 'anchored-to-message' && view !== null && brnMessageScrollerProbeOf(view, state.turn) !== null) {
 		const jump = brnMessageScrollerToAnchor(draft, state.turn);
 		if (jump.accepted) {
-			const drained = state.spacerHeight > 0 && jump.draft.state.spacerHeight === 0;
+			const placed = jump.draft.state;
+			const drained = state.room === 'tail-spacer' && placed.kind === 'anchored-to-message' && placed.room === 'none';
 			if (state.settings.autoScroll && drained) return brnMessageScrollerToEnd(jump.draft, 'auto').draft;
 			return jump.draft;
 		}

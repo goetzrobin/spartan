@@ -3,15 +3,35 @@ import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_MESSAGE_SCROLLER_NO_VISIBILITY,
 	BRN_MESSAGE_SCROLLER_POSITION_EPSILON,
+	type BrnMessageScrollerItemBox,
 	type BrnMessageScrollerItemProbe,
+	type BrnMessageScrollerLayout,
 	type BrnMessageScrollerMeasurement,
+	type BrnMessageScrollerRegistration,
 	type BrnMessageScrollerScrollable,
 	type BrnMessageScrollerScrollAlign,
 	type BrnMessageScrollerVisibilityState,
 } from './brn-message-scroller-model';
 
 type Probe<Part> = BrnMessageScrollerItemProbe<Part>;
-type Measurement<Part> = BrnMessageScrollerMeasurement<Part>;
+type Measurement<Part> = BrnMessageScrollerLayout<Part>;
+
+export function brnMessageScrollerResolve<Part>(
+	measurement: BrnMessageScrollerMeasurement<Part>,
+	messages: readonly BrnMessageScrollerRegistration<Part>[],
+): BrnMessageScrollerLayout<Part> {
+	const probe = (box: BrnMessageScrollerItemBox<Part>): Probe<Part> => {
+		const registration = messages.find((message) => message.part === box.part);
+		return {
+			part: box.part,
+			top: box.top,
+			height: box.height,
+			messageId: registration?.messageId ?? null,
+			anchor: registration?.anchor ?? false,
+		};
+	};
+	return { ...measurement, items: measurement.items.map(probe), nested: measurement.nested.map(probe) };
+}
 
 export function brnMessageScrollerContentTop<Part>(item: Probe<Part>, measurement: Measurement<Part>): number {
 	return item.top + measurement.scrollTop;

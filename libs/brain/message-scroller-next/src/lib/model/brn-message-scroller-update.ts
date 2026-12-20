@@ -33,6 +33,7 @@ import {
 	brnMessageScrollerTargetDue,
 } from './brn-message-scroller-reconcile';
 import {
+	brnMessageScrollerAnchorChanged,
 	brnMessageScrollerDropObserver,
 	brnMessageScrollerIntersections,
 	brnMessageScrollerObserverCreated,
@@ -51,6 +52,16 @@ function settle<Part, Watch>(draft: Draft<Part, Watch>, accepted = true): BrnMes
 	return { state: draft.state, commands: draft.commands, accepted };
 }
 
+function autoScrollSwitched<Part, Watch>(draft: Draft<Part, Watch>, was: boolean, now: boolean): Draft<Part, Watch> {
+	if (was && !now && draft.state.kind === 'following-bottom') {
+		return brnMessageScrollerWithMode(draft, { kind: 'pinned-bottom' });
+	}
+	if (!was && now && draft.state.kind === 'pinned-bottom') {
+		return brnMessageScrollerWithMode(draft, { kind: 'following-bottom' });
+	}
+	return draft;
+}
+
 function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrollerSettings): Draft<Part, Watch> {
 	const previous = draft.state.settings;
 	const set = brnMessageScrollerPatch(draft, { settings: next });
@@ -58,10 +69,11 @@ function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrol
 		next.autoScroll && set.state.items.count === 0
 			? brnMessageScrollerWithMode(set, { kind: 'following-bottom' })
 			: set;
+	const bottom = autoScrollSwitched(armed, previous.autoScroll, next.autoScroll);
 	const reopened =
 		previous.defaultScrollPosition === next.defaultScrollPosition
-			? armed
-			: brnMessageScrollerOpen(brnMessageScrollerPatch(armed, { opening: 'pending' })).draft;
+			? bottom
+			: brnMessageScrollerOpen(brnMessageScrollerPatch(bottom, { opening: 'pending' })).draft;
 	const rebuilt =
 		previous.scrollMargin !== next.scrollMargin || previous.scrollPreviousItemPeek !== next.scrollPreviousItemPeek
 			? brnMessageScrollerRebuildObserver(reopened)
@@ -170,7 +182,10 @@ function live<Part, Watch>(
 			return settle(brnMessageScrollerContentChanged(sized));
 		}
 		case 'message-registered': {
-			return settle(brnMessageScrollerRegister(blank, event.messageId, event.part));
+			return settle(brnMessageScrollerRegister(blank, event.messageId, event.part, event.anchor));
+		}
+		case 'message-anchor-changed': {
+			return settle(brnMessageScrollerAnchorChanged(blank, event.messageId, event.part, event.anchor));
 		}
 		case 'message-unregistered': {
 			return settle(brnMessageScrollerUnregister(blank, event.messageId, event.part));
