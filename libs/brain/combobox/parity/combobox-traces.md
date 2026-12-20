@@ -88,7 +88,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: disabled
 
-1. `cbx-846` **has data-readonly only while the combobox is readOnly** (browser; gap)
+1. `cbx-846` **has data-readonly only while the combobox is readOnly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "has data-readonly only while the combobox is readOnly [cbx-846]".
 2. `cbx-19` **should render aria-disabled attribute when disabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "should render aria-disabled attribute when disabled [cbx-19]".
 3. `cbx-20` **should prevent keyboard navigation when disabled** (browser; covered)
@@ -99,7 +100,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
 6. `cbx-23` **should prevent focus when disabled** (browser; missing feature)
    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
-7. `cbx-847` **does not set aria-readonly on the chip when readOnly** (browser; gap)
+7. `cbx-847` **does not set aria-readonly on the chip when readOnly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "does not set aria-readonly on the chip when readOnly [cbx-847]".
    Successor of cbx-24 in v1.10.0.
 
 ### prop: readOnly
@@ -943,8 +945,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 24. `cbx-368` **does not submit multiple values when disabled** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "does not submit multiple values when disabled [cbx-368]".
 25. `cbx-369` **should handle disabled state with chips** (browser; gap)
-26. `cbx-370` **should handle readOnly state with chips** (browser)
-    Assertion changed upstream in v1.10.0: the chip no longer gets `aria-readonly`, the input does.
+26. `cbx-370` **should handle readOnly state with chips** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "should handle readOnly state with chips [cbx-370]".
+    The test dispatches the click: Playwright refuses to click an `aria-disabled` button. The assertion follows v1.10.0: no `aria-readonly` on the chip, `aria-readonly` on the input.
 
 ### keyboard interaction
 

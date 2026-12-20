@@ -24,8 +24,8 @@ export class BrnComboboxChips {
 	host: {
 		tabindex: '-1',
 		'[attr.aria-disabled]': '_store.control.disabled() ? "true" : null',
-		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
+		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
