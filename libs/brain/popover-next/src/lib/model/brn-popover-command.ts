@@ -49,7 +49,7 @@ export type BrnPopoverCommand =
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed'; reason: BrnPopoverChangeReason; cause: BrnClosedCause }
+	| { type: 'announce-closed'; cause: BrnClosedCause }
 	| { type: 'announce-hidden' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };

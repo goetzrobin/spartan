@@ -1,10 +1,11 @@
 import { DestroyRef, NgZone } from '@angular/core';
 import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnPopoverCloseWatch } from './brn-popover-close-watch';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
-import { brnEscapeDecision, brnRequestKept } from './model/brn-popover-decision';
+import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
@@ -30,6 +31,7 @@ export class BrnPopoverRunner {
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
+	private readonly _closeWatch: BrnPopoverCloseWatch;
 	private readonly _size: BrnPopoverRunnerHost['size'];
 
 	private readonly _registration: BrnOverlayRegistration = {
@@ -48,9 +50,7 @@ export class BrnPopoverRunner {
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
-		watchesCloseRequests: () => this._host.behavior.closeWatcher(),
-		onCloseRequest: (cause) =>
-			brnRequestKept(this._host.emit({ type: 'close-requested', cancelable: cause.cancelable }, cause)),
+		watchesCloseRequests: () => this._closeWatch.armed(),
 		onOutsidePress: (press, cause) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);
 		},
@@ -78,6 +78,7 @@ export class BrnPopoverRunner {
 			'hover-intent': timer(),
 		};
 		this._scroll = new BrnPopoverScrollWatch(_host);
+		this._closeWatch = new BrnPopoverCloseWatch(_host);
 		this._size = _host.size;
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());
 		this._focus = new BrnFocusMover({
@@ -254,12 +255,14 @@ export class BrnPopoverRunner {
 		if (this._tree.kind === 'outside') return;
 		this._stopFollowingOrigin();
 		this._tree.membership.leave();
+		this._closeWatch.left();
 		this._tree = { kind: 'outside', origin: this._tree.membership.origin };
 	}
 
 	private _enterTree(): void {
 		if (this._tree.kind === 'inside') return;
 		this._tree = { kind: 'inside', membership: this._host.tree.register(this._registration), origin: { kind: 'none' } };
+		this._closeWatch.entered();
 	}
 
 	private _followOrigin(): void {

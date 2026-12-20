@@ -18,7 +18,6 @@ export interface BrnOverlayRegistration {
 	roots: () => readonly ShadowRoot[];
 	takesOutsidePress: () => boolean;
 	watchesCloseRequests: () => boolean;
-	onCloseRequest: (cause: Event) => boolean;
 	onOutsidePress: (press: BrnOutsidePress, cause: Event) => void;
 	onEscape: (cause: KeyboardEvent) => BrnEscapeOutcome;
 	onFocusOut: (cause: FocusEvent) => void;

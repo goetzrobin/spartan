@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import { brnWithinBranch } from './brn-overlay-branch';
-import { brnStopWatching, brnWatchCloseRequests, brnWatchesCloseRequests } from './brn-overlay-close-watch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import {
 	type BrnLeftOverlay,
@@ -110,7 +109,7 @@ export class BrnOverlayTree {
 		if (!top) {
 			return;
 		}
-		if (this._open().some((member) => brnWatchesCloseRequests(member.watch))) event.preventDefault();
+		if (this._overlays().some((overlay) => overlay.watchesCloseRequests())) event.preventDefault();
 		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
 		if (claimed) return;
@@ -146,13 +145,7 @@ export class BrnOverlayTree {
 				this._listenOn(root);
 			});
 		}
-		this._stack.push({
-			kind: 'open',
-			overlay,
-			roots,
-			held: null,
-			watch: brnWatchCloseRequests(this._document.defaultView, overlay),
-		});
+		this._stack.push({ kind: 'open', overlay, roots, held: null });
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
@@ -212,7 +205,6 @@ export class BrnOverlayTree {
 		const popup = overlay.popup?.() ?? null;
 		const left: BrnLeftOverlay[] = popup === null ? [] : [{ kind: 'left', popup, holder: brnHolder(overlay) }];
 		this._stack.splice(index, 1, ...left);
-		brnStopWatching(member.watch);
 		for (const root of member.roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
 		if (this._open().length === 0) {
 			this._unlisten();

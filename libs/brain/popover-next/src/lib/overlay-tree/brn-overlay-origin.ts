@@ -1,4 +1,3 @@
-import type { BrnCloseWatch } from './brn-overlay-close-watch';
 import type { BrnOriginPlace, BrnOverlayOrigin, BrnOverlayRegistration } from './brn-overlay-registration';
 
 export interface BrnOriginHolder {
@@ -13,7 +12,6 @@ export interface BrnOpenOverlay {
 	readonly overlay: BrnOverlayRegistration;
 	readonly roots: readonly ShadowRoot[];
 	readonly held: HTMLElement | null;
-	readonly watch: BrnCloseWatch;
 }
 
 export interface BrnLeftOverlay {
