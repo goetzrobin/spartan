@@ -1,8 +1,4 @@
 import {
-	brnQuestionnaireDefinitionWarnings,
-	brnQuestionnaireRegistrationWarnings,
-} from './brn-questionnaire-collection';
-import {
 	brnDraftCommand,
 	brnDraftData,
 	brnDraftPatchItem,
@@ -65,26 +61,17 @@ function settleStatus<I, A, C, T>(draft: Draft<I, A, C, T>): Draft<I, A, C, T> {
 	}, draft);
 }
 
-function settleWarnings<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestionnaireContext): Draft<I, A, C, T> {
-	const warnings = [
-		...new Set([
-			...brnQuestionnaireDefinitionWarnings(context),
-			...brnQuestionnaireRegistrationWarnings(draft.data, context),
-		]),
-	];
-	const fresh = warnings.filter((warning) => !draft.data.warned.includes(warning));
-	const same = warnings.length === draft.data.warned.length && fresh.length === 0;
-	const stored = same ? draft : brnDraftData(draft, { ...draft.data, warned: warnings });
-	return fresh.reduce((next, message) => brnDraftCommand(next, { type: 'warn', message }), stored);
-}
-
-function settleInputs<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestionnaireContext): Draft<I, A, C, T> {
+function settleInputs<I, A, C, T>(
+	draft: Draft<I, A, C, T>,
+	context: BrnQuestionnaireContext,
+	kind: Live<I, A, C, T>['kind'],
+): Draft<I, A, C, T> {
 	switch (draft.data.inputs.kind) {
 		case 'pending': {
 			return settleStatus(draft);
 		}
 		case 'seen': {
-			return settleStatus(settleFocus(settleActive(draft, context)));
+			return settleStatus(settleFocus(kind === 'ready' ? settleActive(draft, context) : draft));
 		}
 	}
 }
@@ -94,13 +81,5 @@ export function brnQuestionnaireSettle<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
-	const settled = settleInputs(draft, context);
-	switch (kind) {
-		case 'mounting': {
-			return settled;
-		}
-		case 'ready': {
-			return settleWarnings(settled, context);
-		}
-	}
+	return settleInputs(draft, context, kind);
 }

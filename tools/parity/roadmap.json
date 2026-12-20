@@ -97,7 +97,7 @@
 	{
 		"step": 8,
 		"primitive": "Autocomplete",
-		"state": "not started",
+		"state": "rewritten (autocomplete-next), unmerged, PR pending",
 		"inventory": "autocomplete",
 		"notApplicable": ["ng-primitives"]
 	},

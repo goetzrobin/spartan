@@ -97,6 +97,10 @@ export interface BrnQuestionnairePendingFocus {
 	readonly target: BrnQuestionnaireFocusTarget;
 }
 
+export type BrnQuestionnaireRender<Answer> =
+	| { readonly kind: 'idle' }
+	| { readonly kind: 'awaiting'; readonly check: boolean; readonly restore: readonly Answer[] };
+
 export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
 	readonly inputs: BrnQuestionnaireInputs;
 	readonly active: string | null;
@@ -104,6 +108,7 @@ export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
 	readonly items: readonly BrnQuestionnaireItemEntry<Item, Answer, Change, Touch>[];
 	readonly answers: readonly BrnQuestionnaireAnswerEntry<Item, Answer>[];
 	readonly warned: readonly string[];
+	readonly render: BrnQuestionnaireRender<Answer>;
 }
 
 export type BrnQuestionnaireState<Item, Answer, Change, Touch> =
@@ -118,6 +123,7 @@ export type BrnQuestionnaireKeyTarget<Item, Answer> =
 
 export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 	| { readonly type: 'rendered' }
+	| { readonly type: 'render-awaited' }
 	| { readonly type: 'inputs-changed'; readonly item: BrnQuestionnaireItemInput }
 	| {
 			readonly type: 'item-added';
@@ -143,6 +149,7 @@ export type BrnQuestionnaireEvent<Item, Answer, Change, Touch> =
 	| { readonly type: 'answer-facts-changed'; readonly answer: Answer; readonly facts: BrnQuestionnaireAnswerFacts }
 	| { readonly type: 'choice-toggled'; readonly answer: Answer; readonly checked: boolean }
 	| { readonly type: 'input-typed'; readonly answer: Answer; readonly text: string; readonly nativeValid: boolean }
+	| { readonly type: 'input-validity-read'; readonly answer: Answer; readonly nativeValid: boolean }
 	| { readonly type: 'value-written'; readonly item: Item; readonly value: BrnQuestionnaireValue | null }
 	| { readonly type: 'change-registered'; readonly item: Item; readonly change: Change }
 	| { readonly type: 'touch-registered'; readonly item: Item; readonly touch: Touch }
@@ -183,11 +190,13 @@ export type BrnQuestionnaireCommand<Item, Answer, Change, Touch> =
 	| { readonly type: 'report-item'; readonly name: string }
 	| { readonly type: 'focus-item'; readonly item: Item }
 	| { readonly type: 'focus-answer'; readonly answer: Answer }
+	| { readonly type: 'focus-answer-now'; readonly answer: Answer }
 	| { readonly type: 'click-answer'; readonly answer: Answer }
 	| { readonly type: 'report-validity'; readonly answer: Answer }
 	| { readonly type: 'write-input'; readonly answer: Answer; readonly text: string }
 	| { readonly type: 'sync-answers'; readonly answers: readonly Answer[] }
 	| { readonly type: 'submit-form' }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'emit-value'; readonly change: Change; readonly value: BrnQuestionnaireValue }
 	| { readonly type: 'emit-touched'; readonly touch: Touch }
 	| { readonly type: 'emit-status'; readonly item: Item; readonly status: BrnQuestionnaireItemStatus }
@@ -207,5 +216,14 @@ export interface BrnQuestionnaireUpdate<Item, Answer, Change, Touch> {
 export function brnInitialQuestionnaireState<Item, Answer, Change, Touch>(
 	active: string | null,
 ): BrnQuestionnaireState<Item, Answer, Change, Touch> {
-	return { kind: 'mounting', inputs: { kind: 'pending' }, active, focus: null, items: [], answers: [], warned: [] };
+	return {
+		kind: 'mounting',
+		inputs: { kind: 'pending' },
+		active,
+		focus: null,
+		items: [],
+		answers: [],
+		warned: [],
+		render: { kind: 'awaiting', check: true, restore: [] },
+	};
 }

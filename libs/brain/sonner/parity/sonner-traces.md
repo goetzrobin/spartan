@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/toast`, commit c89b313. Ids `toast-<n>`. Each `describeConformance` call is one line.
+- Base UI `packages/react/src/toast`, commit 37df60d (v1.10.0). Ids `toast-<n>`. Each `describeConformance` call is one line.
 - ng-primitives `packages/ng-primitives/toast`, commit 9c4c57d. Ids `ngtoast-<n>`.
 - Our own Angular-specific traces: ids `ng-toast-<n>`, in the last part.
 - shadcn third-party lib sonner 2.0.8, commit 8e4662b (github.com/emilkowalski/sonner). Ids `sonner-<n>`: its 49 Playwright tests in `test/tests/basic.spec.ts`, run against the page in `test/src/app`. It is the scored reference of the Sonner row.

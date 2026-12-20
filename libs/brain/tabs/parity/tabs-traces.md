@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/tabs`, commit c89b313. Ids `tab-<n>`.
+- Base UI `packages/react/src/tabs`, commit 37df60d (v1.10.0). Ids `tab-<n>`.
 - ng-primitives `packages/ng-primitives/tabs`, commit 9c4c57d. Ids `ngtab-<n>`.
 - Our own Angular traces. Ids `ng-tab-<n>`.
 - 1.x tests of the tabs, commit 1018df53. Ids `old-tab-<n>`, in the last part.

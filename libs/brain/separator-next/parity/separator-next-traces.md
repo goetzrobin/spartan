@@ -3,7 +3,7 @@
 The inventory of `separator-next`, the rewrite of the separator (`libs/brain/separator-next`,
 `libs/helm/separator-next`). It is scored against:
 
-- Base UI `packages/react/src/separator`, commit c89b313. Ids `sep-<n>`.
+- Base UI `packages/react/src/separator`, commit 37df60d (v1.10.0). Ids `sep-<n>`.
 - ng-primitives `packages/ng-primitives/separator`, commit 9c4c57d. Ids `ngsep-<n>`.
 - Our own Angular traces. Ids `ng-sep-<n>`.
 - 1.x tests of the separator, commit 1018df53. Ids `old-sep-<n>`, in the last part.

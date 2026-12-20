@@ -52,7 +52,7 @@ function emptyNavigable<I, A>(answer: BrnQuestionnaireAnswerEntry<I, A> | undefi
 }
 
 function activate<I, A, C, T>(draft: Draft<I, A, C, T>, answer: BrnQuestionnaireAnswerEntry<I, A>): Draft<I, A, C, T> {
-	const focused = brnDraftCommand(draft, { type: 'focus-answer', answer: answer.answer });
+	const focused = brnDraftCommand(draft, { type: 'focus-answer-now', answer: answer.answer });
 	return answer.facts.kind === 'choice'
 		? brnDraftCommand(focused, { type: 'click-answer', answer: answer.answer })
 		: focused;
@@ -78,7 +78,7 @@ export function brnVerticalArrow<I, A, C, T>(
 			: answers[(index + (step === 'next' ? 1 : -1) + answers.length) % answers.length];
 	if (next === undefined || next === current) return draft;
 	if (index >= 0 && radio(target) && isRadio(draft, next)) return draft;
-	const focused = brnDraftCommand(brnDraftPrevent(draft), { type: 'focus-answer', answer: next.answer });
+	const focused = brnDraftCommand(brnDraftPrevent(draft), { type: 'focus-answer-now', answer: next.answer });
 	return isRadio(draft, next) ? brnDraftCommand(focused, { type: 'click-answer', answer: next.answer }) : focused;
 }
 
