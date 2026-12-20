@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/select`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `sel-<n>`.
+- Base UI `packages/react/src/select`, commit 37df60d (v1.10.0), with the shared suites its tests call (`packages/react/test`). Ids `sel-<n>`.
 - ng-primitives `packages/ng-primitives/select` and `packages/ng-primitives/listbox`, commit 9c4c57d. Ids `ngsel-<n>` for the select, `nglb-<n>` for the listbox.
 - Our own Angular cases: ids `selng-<n>`.
 - 1.x tests of the select, commit 1018df53. Ids `old-sel-<n>`, in the last part.
@@ -31,8 +31,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-1` **throws when <Select.$part> is rendered without a filter provider** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 2. `sel-2` **throws when a filter part renders in a plain select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 
 ## SelectFilterRoot.screenReaderPress.test.tsx
 
@@ -108,6 +110,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No filterable select: the select has no search input inside its content.
 5. `sel-29` **keeps the toggled item highlighted after the query clears** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
+   Title changed upstream in v1.10.0: "keeps the toggled item highlighted after the query clears when `open` is $name" (uncontrolled and controlled).
 6. `sel-30` **keeps a toggled null item highlighted after the query clears** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 7. `sel-31` **does not restore the toggled item when the query clears again** (browser; missing feature)
@@ -137,6 +140,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No filterable select: the select has no search input inside its content.
 10. `sel-42` **closes on Escape and returns focus to the trigger** (browser; missing feature)
     No filterable select: the select has no search input inside its content.
+11. `sel-552` **selects the highlighted option with Enter when `open` is controlled and $name** (browser; gap)
+    New upstream since c89b313.
+12. `sel-553` **relays ArrowDown on the open trigger to the input when `open` is $name** (browser; gap)
+    New upstream since c89b313.
 
 ### prop: autoHighlight
 
@@ -242,6 +249,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "allows overriding aria-hidden".
 3. `sel-78` **throws a descriptive error when rendered outside <Select.Group>** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "throws a descriptive error when rendered outside <Select.Group>".
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 4. `sel-79` **removes the group aria-labelledby attribute when unmounted** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-group.spec.ts`: "removes the group aria-labelledby attribute when unmounted".
 5. `sel-80` **does not let an older label cleanup clear a newer label** (browser; covered)
@@ -269,11 +277,15 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    The check icon of `hlm-select-item` is rendered only while the item is selected.
 3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
+   Changed upstream in v1.10.0: also asserts that the kept-mounted indicator never gets the `hidden` attribute (styles hide it, so they can animate it).
+4. `sel-554` **marks its exit transition while the item is deselected** (browser; gap)
+   New upstream since c89b313.
 
 ## SelectItemText.test.tsx
 
 1. `sel-90` **throws a descriptive error when rendered outside <Select.Item>** (browser; missing feature)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 
 ## SelectItem.test.tsx
 
@@ -347,6 +359,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-124` **throws a descriptive error when rendered outside <Select.Positioner>** (browser; not applicable)
    Not applicable: there is no Positioner part; the CDK overlay places the content.
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; gap)
 3. `sel-126` **moves focus into the items when the boundary item is already highlighted** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
@@ -366,6 +379,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 12. `sel-135` **keeps item text aligned with the trigger after reopening** (browser; missing feature)
     No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+13. `sel-555` **paints the popup aligned with the trigger from its first frame when nothing is selected** (browser; gap)
+    New upstream since c89b313.
+14. `sel-556` **aligns the selected item with the trigger while a transform animation runs on the popup** (browser; gap)
+    New upstream since c89b313.
+15. `sel-557` **keeps the aligned layout when a re-render recreates the item values** (browser; gap)
+    New upstream since c89b313.
 
 ### rtl alignment
 
@@ -444,6 +463,11 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `data-instant` attribute.
 3. `sel-167` **is removed when the prop reopens the popup during a dismissal** (browser; missing feature)
    No `data-instant` attribute.
+
+### tabbing during the exit animation
+
+1. `sel-558` **moves focus out of the closing popup when tabbing backward** (browser; gap)
+   New upstream since c89b313.
 
 ## SelectPositioner.test.tsx
 
@@ -629,6 +653,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-240` **sets the disabled state** (browser)
 2. `sel-241` **updates the disabled state when the disabled prop changes** (browser)
+3. `sel-559` **enables the trigger before a parent $name runs** (browser; gap)
+   New upstream since c89b313.
 
 ### prop: readOnly
 
@@ -724,6 +750,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    e2e: "should have form validation classes and reflect control status". The trigger has no `data-touched` while the content is open.
 2. `sel-276` **validates when the popup is blurred** (browser; covered)
    e2e: "should have form validation classes and reflect control status". `aria-invalid` appears once the content closes. Ours marks the control touched when the content closes; the form control validates.
+   Changed upstream in v1.10.0: a real click opens it and Tab leaves the popup; validation must not run before the blur, and focus must land on the outside element.
 3. `sel-277` **prop: validate** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 4. `sel-278` **passes raw value to validate when itemToStringValue is provided** (browser; not applicable)
@@ -772,6 +799,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     The value is kept when its item is removed or replaced: the select does not check the value against its items.
 12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; missing feature)
     The value is kept when its item is removed or replaced: the select does not check the value against its items.
+13. `sel-560` **keeps the value when item values are recreated without isItemEqualToValue** (browser; gap)
+    New upstream since c89b313.
 
 ### typeahead
 
@@ -842,6 +871,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     e2e manual: "should close after selecting an option in single mode".
 26. `sel-338` **should update selected items when value prop changes** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should update selected items when value prop changes".
+27. `sel-561` **keeps the highlight on an item deselected with the keyboard when item values are recreated** (browser; gap)
+    New upstream since c89b313.
 
 ### prop: isItemEqualToValue
 
@@ -897,6 +928,21 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-356` **does not re-render the trigger while navigating the list** (react-only: React re-render counts)
 
+### selected index
+
+1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; gap)
+   New upstream since c89b313.
+2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; gap)
+   New upstream since c89b313.
+3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; gap)
+   New upstream since c89b313.
+4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; gap)
+   New upstream since c89b313.
+5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
+   New upstream since c89b313.
+6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
+   New upstream since c89b313.
+
 ## SelectScrollArrow.test.tsx
 
 1. `sel-357` **$name** (browser; covered)
@@ -928,6 +974,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; missing feature)
    No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+   Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; missing feature)
    No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
 3. `sel-371` **keeps a non-aligned popup open when focus lands on the trigger** (browser; missing feature)
@@ -937,12 +984,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-372` **ignores a later release when the opening press was released immediately** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
 2. `sel-373` **keeps the popup open when the press slips up to 5px off the trigger** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
 3. `sel-374` **closes the popup when the press is dragged off the trigger and released** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
 4. `sel-375` **keeps the popup open when the press is released inside a popup in a shadow root** (browser; missing feature)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+5. `sel-568` **ignores a held press released after the popup closed and reopened** (browser; gap)
+   New upstream since c89b313.
+6. `sel-569` **removes its document mouseup listener when unmounted during the opening press** (browser; gap)
+   New upstream since c89b313.
 
 ### disabled state
 
@@ -1072,8 +1127,10 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 1. `sel-424` **dismisses after a composition is dropped without compositionend** (browser; gap)
    Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+   Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
 2. `sel-425` **preserves the popup for an IME Escape identified by $name** (browser; gap)
    Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+   Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
 
 ### controlled mode
 
@@ -1095,6 +1152,7 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 1. `sel-431` **is called with the new open state and the change details** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Changed upstream in v1.10.0: the change details carry the trigger only when the suite's `reportsTrigger` option is set.
 2. `sel-432` **keeps the popup closed when the open change is canceled** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 3. `sel-433` **is not called when the `close` action is called while closed** (browser; missing feature)
@@ -1161,6 +1219,15 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 1. `sel-457` **removes the popup when there is no exit animation defined** (browser; gap)
 2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
+
+### touch
+
+1. `sel-570` **opens on a tap on the trigger** (browser; gap)
+   New upstream since c89b313.
+2. `sel-571` **closes on another tap on the trigger** (browser; gap)
+   New upstream since c89b313.
+3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
+   New upstream since c89b313.
 
 ## Shared suite: popupListConformanceTests
 
@@ -1261,9 +1328,9 @@ Called from SelectRoot.test.tsx.
 5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 
-## Shared suite: popupFocusPropsTests
+## Shared suite: popupFocusConformanceTests
 
-Called from SelectPopup.test.tsx with `initialFocus: false`, so only the `finalFocus` half runs.
+Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tabbable'`, `triggerRole: 'combobox'` and `alwaysMounted: true`, so only the `finalFocus` half and the tabbable focus recovery run. Base UI renamed the suite from popupFocusPropsTests in v1.10.0 (#6488); sel-511 to sel-521 keep their titles. New tests the suite does not register for this config are left out: the screen reader press test (`immediateScreenReaderFocus` unset), four `initialFocus` tests, the eight `Tab order` tests (`focusTrap` unset) and the two `focus recovery` tests (`restoreFocus: 'popup'` only).
 
 1. `sel-511` **focuses the first focusable element by default** (browser; not applicable)
    Not applicable: the suite skips `initialFocus` for the select (`initialFocus: false`).
@@ -1285,8 +1352,32 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, so only the `finalF
    No `finalFocus` input.
 10. `sel-520` **does not move focus when `false`** (browser; missing feature)
     No `finalFocus` input.
+    Changed upstream in v1.10.0: first waits until focus has moved into the popup before the close.
 11. `sel-521` **passes the close type to a function** (browser; missing feature)
     No `finalFocus` input.
+12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+    New upstream since c89b313.
+13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+    New upstream since c89b313.
+14. `sel-576` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+    New upstream since c89b313.
+15. `sel-577` **does not move focus when a function returns $name** (browser; gap)
+    New upstream since c89b313.
+16. `sel-578` **calls a function while the refs inside the popup are still set** (browser; gap)
+    New upstream since c89b313.
+17. `sel-579` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+    New upstream since c89b313.
+18. `sel-580` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+    New upstream since c89b313.
+19. `sel-581` **passes the close type of a click without a pointer type and $name** (browser; gap)
+    New upstream since c89b313.
+
+### focus recovery to a tabbable element
+
+1. `sel-582` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
+   New upstream since c89b313.
+2. `sel-583` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
+   New upstream since c89b313.
 
 ## Shared suite: filterablePopupConformanceTests
 
@@ -1354,6 +1445,9 @@ Called from SelectFilterRoot.test.tsx.
 
 Called from SelectPositioner.test.tsx with `stableState: false` and no Viewport.
 
+1. `sel-573` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+   New upstream since c89b313.
+
 ### prop: $prop
 
 1. `sel-541` **offsets the positioner when a number is specified** (browser; gap)
@@ -1382,6 +1476,86 @@ Called from SelectPositioner.test.tsx with `stableState: false` and no Viewport.
    Not applicable: the suite runs this only with a Viewport part; the select has none.
 6. `sel-551` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
    Not applicable: the suite runs this only with a Viewport part; the select has none.
+
+## Shared suite: popupDismissConformanceTests
+
+Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformanceTests config plus `outsidePressEvent: { mouse: 'sloppy', touch: 'sloppy' }` and `ignoresElementsAddedWhileOpen: true`. Its IME tests that existed before are sel-424 and sel-425. Blocks the suite does not register for this config are left out: the two-instance tests (`opensAlongsideOtherInstances` unset), "stays open on an outside click" (`outsidePressEvent: false` only), the `mouse: 'intentional'` tests and the `touch: 'intentional'` tests.
+
+### Escape key
+
+1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; gap)
+   New upstream since c89b313.
+2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; gap)
+   New upstream since c89b313.
+3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
+   New upstream since c89b313.
+
+### IME composition
+
+1. `sel-587` **dismisses on an Escape after the composition ends** (browser; gap)
+   New upstream since c89b313.
+2. `sel-588` **$name** (browser; gap)
+   New upstream since c89b313.
+   Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
+
+### outside press
+
+1. `sel-589` **closes on an outside click** (browser; gap)
+   New upstream since c89b313.
+2. `sel-590` **stays open on a click inside the popup** (browser; gap)
+   New upstream since c89b313.
+3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; gap)
+   New upstream since c89b313.
+4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   New upstream since c89b313.
+5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+   New upstream since c89b313.
+6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
+   New upstream since c89b313.
+7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; gap)
+   New upstream since c89b313.
+8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
+   New upstream since c89b313.
+9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
+   New upstream since c89b313.
+10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+    New upstream since c89b313.
+11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
+    New upstream since c89b313.
+12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+    New upstream since c89b313.
+13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+    New upstream since c89b313.
+14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+    New upstream since c89b313.
+15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+    New upstream since c89b313.
+
+## Shared suite: portalConformanceTests
+
+Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `container resolution` and `prop: render` blocks (14 tests) are left out.
+
+### prop: container
+
+1. `sel-604` **renders the popup inside an element** (browser; gap)
+   New upstream since c89b313.
+2. `sel-605` **renders the popup inside the element of a ref** (browser; gap)
+   New upstream since c89b313.
+3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; gap)
+   New upstream since c89b313.
+4. `sel-607` **moves the popup when the container changes** (browser; gap)
+   New upstream since c89b313.
+5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
+   New upstream since c89b313.
+
+### event propagation
+
+1. `sel-609` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+   New upstream since c89b313.
+2. `sel-610` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+   New upstream since c89b313.
+3. `sel-611` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+   New upstream since c89b313.
 
 # ng-primitives select tests
 

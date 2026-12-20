@@ -2,7 +2,7 @@
 
 Sources, each test listed once:
 
-- Base UI `packages/react/src/input`, commit c89b313, with the shared suite `packages/react/test/fieldControlConformanceTests.tsx` that `Input.test.tsx` runs. Ids `inp-<n>`.
+- Base UI `packages/react/src/input`, commit 37df60d (v1.10.0), with the shared suite `packages/react/test/fieldControlConformanceTests.tsx` that `Input.test.tsx` runs. Ids `inp-<n>`.
 - ng-primitives `packages/ng-primitives/input`, commit 9c4c57d. Ids `nginp-<n>`.
 - Our own Angular traces. Ids `ng-inp-<n>`.
 - 1.x tests of the input, commit 1018df53. Ids `old-inp-<n>`, in the last part.

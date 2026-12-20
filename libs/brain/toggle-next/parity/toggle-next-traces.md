@@ -3,7 +3,7 @@
 The inventory of `toggle-next`, the rewrite of the toggle on the explicit-state architecture
 (`libs/brain/toggle-next`, `libs/helm/toggle-next`). It is scored against:
 
-- Base UI `packages/react/src/toggle`, commit c89b313. Ids `tgl-<n>`.
+- Base UI `packages/react/src/toggle`, commit 37df60d (v1.10.0). Ids `tgl-<n>`.
 - ng-primitives `packages/ng-primitives/toggle`, commit 9c4c57d. Ids `ngtgl-<n>`.
 - Our own Angular traces: ids `ng-tgl-<n>`.
 - 1.x tests of the toggle, commit 1018df53. Ids `old-tgl-<n>`, in the last part.

@@ -2,7 +2,7 @@
 
 Sources:
 
-- Base UI, commit c89b313, has no sheet. Its sheet-like behaviour lives in its dialog and its drawer. The dialog tests are listed once, in `libs/brain/dialog-next/parity/dialog-traces.md`. The drawer tests are about swipes and snap points, which a shadcn sheet does not have; they are listed in `libs/brain/drawer-next/parity/drawer-traces.md`.
+- Base UI, commit 37df60d (v1.10.0), has no sheet. Its sheet-like behaviour lives in its dialog and its drawer. The dialog tests are listed once, in `libs/brain/dialog-next/parity/dialog-traces.md`. The drawer tests are about swipes and snap points, which a shadcn sheet does not have; they are listed in `libs/brain/drawer-next/parity/drawer-traces.md`.
 - ng-primitives, commit 9c4c57d, has no sheet. Its dialog tests are listed in the dialog inventory.
 - shadcn's sheet on Base UI (`registry/base-nova/ui/sheet.tsx`) is the spec of the parts and the classes: Base UI's Dialog with a `side` on the content and a built-in close button.
 - Our own traces, ids `sheet-<n>`. No upstream library has a sheet, so every trace here is our own.
