@@ -776,7 +776,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 10. `sel-284` **Select.Label** (browser; covered)
     e2e name: "is named by the label that targets it in a form".
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
-   rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
+    rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
 12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
 13. `sel-287` **Select.Label focuses trigger without opening** (browser; gap)
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
@@ -1294,7 +1294,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
 11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
 12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
-   rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
+    rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
 ### list boundaries
 
@@ -1742,9 +1742,9 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 10. `ngsel-71` **should select active option when Enter is pressed** (browser; covered)
     rewrite brn-select-1x-keyboard.spec.ts: "commits the active value and closes on Enter".
 11. `ngsel-72` **should jump to first option when Home is pressed** (browser; covered)
-   rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to first option with Home key".
 12. `ngsel-73` **should jump to last option when End is pressed** (browser; covered)
-   rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
+    rewrite brn-select-ng-listbox.spec.ts: "should navigate to last option with End key".
 
 ### Multiple selection
 
@@ -2012,7 +2012,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 9. `nglb-16` **marks the control as touched on focusout** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; covered)
-   rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
+    rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 
 ## listbox-primitive.test.ts
 
@@ -2055,13 +2055,13 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 9. `nglb-35` **should keep the active option when no option matches the typed character** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should keep the active option when no option matches the typed character".
 10. `nglb-36` **should skip disabled options during typeahead** (browser; covered)
-   rewrite brn-select-ng-listbox.spec.ts: "should skip disabled options during typeahead".
+    rewrite brn-select-ng-listbox.spec.ts: "should skip disabled options during typeahead".
 11. `nglb-37` **should not wrap past the last option with ArrowDown** (browser; covered)
     rewrite brn-select-ng-listbox.spec.ts: "should not wrap past the last option with ArrowDown".
 12. `nglb-38` **should not wrap before the first option with ArrowUp** (browser; covered)
     rewrite brn-select-ng-listbox.spec.ts: "should not wrap before the first option with ArrowUp".
 13. `nglb-39` **should make the selected option the active descendant on init** (browser; covered)
-   rewrite brn-select-ng-listbox.spec.ts: "should make the selected option the active one when the popup opens".
+    rewrite brn-select-ng-listbox.spec.ts: "should make the selected option the active one when the popup opens".
 
 ### single selection
 
