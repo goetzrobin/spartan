@@ -1,9 +1,4 @@
-import type {
-	BrnPopoverChangeDetails,
-	BrnPopoverChangeReason,
-	BrnPopoverState,
-	BrnTriggerId,
-} from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeDetails, BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 import type { BrnTooltipOpenedVia } from './model/brn-tooltip-cursor-model';
 
 export type BrnTooltipChangeReason = BrnPopoverChangeReason;
@@ -23,22 +18,6 @@ export function brnTooltipOpenedVia(state: BrnPopoverState): BrnTooltipOpenedVia
 		case 'program':
 		case 'area': {
 			return 'program';
-		}
-	}
-}
-
-export function brnTooltipTriggerRemoved(state: BrnPopoverState, listed: (trigger: BrnTriggerId) => boolean): boolean {
-	if (state.kind !== 'closing') return false;
-	const owner = state.owner;
-	switch (owner.kind) {
-		case 'trigger': {
-			return !listed(owner.trigger);
-		}
-		case 'program': {
-			return owner.removed !== null || (owner.trigger !== null && !listed(owner.trigger));
-		}
-		case 'area': {
-			return false;
 		}
 	}
 }

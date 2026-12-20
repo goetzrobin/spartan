@@ -56,7 +56,6 @@ const sent: { readonly [T in Column]: BrnTooltipGroupEvent<Member> } = {
 	'member-opened/program': opened('b', 'program'),
 	'member-hidden/open': hidden('a'),
 	'member-closed': closed('a'),
-	'member-trigger-removed': { type: 'member-trigger-removed', member: 'a' },
 	'member-hidden': hidden('c'),
 	'warm-window-elapsed': elapsed,
 	'timeout-changed': { type: 'timeout-changed' },
@@ -77,7 +76,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-opened/press': ['showing'],
 		'member-opened/program': ['showing'],
 		'member-closed': ['cold'],
-		'member-trigger-removed': ['cold'],
 		'member-hidden': ['cold'],
 		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['cold'],
@@ -89,7 +87,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-opened/press': ['showing'],
 		'member-opened/program': ['showing'],
 		'member-closed': ['warm', 'start-timer'],
-		'member-trigger-removed': ['cold'],
 		'member-hidden': ['showing'],
 		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['showing'],
@@ -101,7 +98,6 @@ const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[]
 		'member-opened/press': ['showing', 'cancel-timer'],
 		'member-opened/program': ['showing', 'cancel-timer'],
 		'member-closed': ['warm'],
-		'member-trigger-removed': ['warm'],
 		'member-hidden': ['warm'],
 		'member-hidden/open': ['warm'],
 		'warm-window-elapsed': ['cold'],
@@ -192,16 +188,6 @@ describe('tooltip group', () => {
 			state: { kind: 'cold', fading: ['a'] },
 			commands: [{ type: 'cancel-timer', timer: 'warm-window' }],
 		});
-	});
-
-	it('opens no window when the last open member closes because its trigger was removed', () => {
-		const removed: BrnTooltipGroupEvent<Member> = { type: 'member-trigger-removed', member: 'a' };
-		const { state, steps } = run([opened('a'), opened('c', 'program'), removed]);
-		expect(state).toEqual({ kind: 'showing', open: [{ member: 'c', by: 'program' }], fading: ['a'] });
-		const last = run([opened('a'), removed]);
-		expect(last.steps[1]?.commands).toEqual([]);
-		expect(last.state).toEqual({ kind: 'cold', fading: ['a'] });
-		expect(steps[2]?.commands).toEqual([]);
 	});
 
 	it('opens no window when the timeout is 0', () => {

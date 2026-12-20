@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProvidedTooltips, find, get, hover, settle, shown, unhover } from './brn-tooltip-provider-testing.test';
+import { ProvidedTooltips, get, hover, settle, shown, unhover } from './brn-tooltip-provider-testing.test';
 
 describe('BrnTooltipProvider timeout', () => {
 	let fixture: ComponentFixture<ProvidedTooltips>;
@@ -118,21 +118,6 @@ describe('BrnTooltipProvider timeout', () => {
 			await settle(fixture);
 			expect(shown('Three')).toBe(true);
 			expect(shown('One')).toBe(false);
-		});
-
-		it('waits for the opening delay when the active trigger unmounts [tt-208]', async () => {
-			hover('One');
-			await settle(fixture, 150);
-			expect(get('One').hasAttribute('data-popup-open')).toBe(true);
-
-			host.hiddenTrigger.set('One');
-			await settle(fixture);
-			expect(find('One')).toBeNull();
-			hover('Two');
-			await settle(fixture, 50);
-			expect(get('Two').hasAttribute('data-popup-open')).toBe(false);
-			await settle(fixture, 100);
-			expect(get('Two').hasAttribute('data-popup-open')).toBe(true);
 		});
 
 		it.each([

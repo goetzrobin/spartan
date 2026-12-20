@@ -22315,6 +22315,29 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnTooltipPortal]",
       },
+      "BrnTooltipProvider": {
+        "exportAs": "brnTooltipProvider",
+        "inputs": [
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "timeout",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipProvider],brn-tooltip-provider",
+      },
       "BrnTooltipTrigger": {
         "exportAs": "brnTooltipTrigger",
         "inputs": [
@@ -22556,6 +22579,29 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmTooltipPortal]",
+      },
+      "HlmTooltipProvider": {
+        "exportAs": "hlmTooltipProvider",
+        "inputs": [
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "timeout",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTooltipProvider]",
       },
       "HlmTooltipTrigger": {
         "exportAs": "hlmTooltipTrigger",

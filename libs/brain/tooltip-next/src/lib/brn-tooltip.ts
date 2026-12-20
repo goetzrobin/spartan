@@ -27,12 +27,7 @@ import {
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
-import {
-	brnTooltipFollowsHover,
-	brnTooltipInstant,
-	brnTooltipOpenedVia,
-	brnTooltipTriggerRemoved,
-} from './brn-tooltip-model';
+import { brnTooltipFollowsHover, brnTooltipInstant, brnTooltipOpenedVia } from './brn-tooltip-model';
 import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipSettings } from './brn-tooltip.token';
 import {
@@ -251,9 +246,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 			case 'announce-closed': {
 				this._sendCursor({ type: 'close-started' });
 				for (const trigger of this._triggerRefs()) trigger.tooltipClosed();
-				const triggers = this._popover.owner().triggers();
-				const removed = brnTooltipTriggerRemoved(this._popover.api.state(), (trigger) => triggers.has(trigger));
-				this._group?.send({ type: removed ? 'member-trigger-removed' : 'member-closed', member: this });
+				this._group?.send({ type: 'member-closed', member: this });
 				return;
 			}
 			case 'announce-hidden': {

@@ -15,9 +15,7 @@ import { BrnTooltipImports } from '../index';
 		>
 			@for (name of names(); track name) {
 				<span brnTooltip>
-					@if (name !== hiddenTrigger()) {
-						<button brnTooltipTrigger [delay]="triggerDelay()" [attr.data-testid]="name">{{ name }}</button>
-					}
+					<button brnTooltipTrigger [delay]="triggerDelay()" [attr.data-testid]="name">{{ name }}</button>
 					<span brnTooltipPopup *brnTooltipPortal [attr.data-testid]="'popup-' + name">Content {{ name }}</span>
 				</span>
 			}
@@ -31,7 +29,6 @@ export class ProvidedTooltips {
 	public readonly timeout = signal<number | undefined>(400);
 	public readonly triggerDelay = signal<number | undefined>(undefined);
 	public readonly names = signal(['One', 'Two']);
-	public readonly hiddenTrigger = signal<string | null>(null);
 }
 
 export function find(id: string): HTMLElement | null {

@@ -302,7 +302,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ## TooltipProvider.test.tsx
 
-Base UI's Provider is a component around a group of tooltips. Ours is the `brnTooltipProvider` directive (helm `hlmTooltipProvider`) with the reactive inputs `delay`, `closeDelay` and `timeout`; the provider spec files (`brn-tooltip-provider.spec.ts`, `brn-tooltip-provider-timeout.spec.ts`, `brn-tooltip-provider-handle.spec.ts`) port every test of this file against it. `provideBrnTooltipConfig({ delay, closeDelay, timeout })`, read once through injection, makes a group as well, and the older tests below run against it. Each provider makes its own `BrnTooltipGroup`; tooltips with no provider above them are in no group.
+Base UI's Provider is a component around a group of tooltips. Ours is the `brnTooltipProvider` directive (helm `hlmTooltipProvider`) with the reactive inputs `delay`, `closeDelay` and `timeout`; the provider spec files (`brn-tooltip-provider.spec.ts`, `brn-tooltip-provider-timeout.spec.ts`, `brn-tooltip-provider-handle.spec.ts`) port every test of this file against it, except tt-208 (an engine change, below). `provideBrnTooltipConfig({ delay, closeDelay, timeout })`, read once through injection, makes a group as well, and the older tests below run against it. Each provider makes its own `BrnTooltipGroup`; tooltips with no provider above them are in no group.
 
 1. `tt-200` **does not re-render an unrelated trigger when another tooltip takes over the group** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:61, counts calls of a render prop. Angular has no render prop and re-renders no component when a provider changes)
    New upstream in v1.10.0 (#6488, from FloatingDelayGroup). React re-render counting. Closed as react-only, by the owner's decision.
@@ -341,7 +341,7 @@ Base UI's Provider is a component around a group of tooltips. Ours is the `brnTo
     brain (`brn-tooltip-provider-timeout.spec.ts`): "applies the updated timeout when it changes to $name after closing". The provider sends `timeout-changed` to its group, which restarts the window for the new timeout or cools at once at 0. Real timers, so the row waits the new timeout plus 50 ms before the hover.
     New upstream in v1.10.0.
 11. `tt-204` **keeps the group active for the updated timeout after it increases** (browser; covered)
-    brain (`brn-tooltip-provider-timeout.spec.ts`): "keeps the group active for the updated timeout after it increases". Real timers: the hover comes 700 ms after the change to 1000 ms, past the old 400 ms window.
+    brain (`brn-tooltip-provider-timeout.spec.ts`): "keeps the group active for the updated timeout after it increases". Real timers: the hover comes 700 ms after the change to 1000 ms, past the old 400 ms window. A changed timeout restarts the full window from the change, as Base UI's `scheduleTooltipDelayGroupReset` does.
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 12. `tt-205` **keeps the group active when a closed tooltip unmounts** (browser; covered)
     brain (`brn-tooltip-group-timeout.spec.ts`): "keeps the group active when a closed tooltip unmounts".
@@ -351,9 +351,8 @@ Base UI's Provider is a component around a group of tooltips. Ours is the `brnTo
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
 14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:509, React Activity mode hidden keeps state and tears down effects. Angular has no Activity, and destroying a view drops its state)
     New upstream in v1.10.0. React `<Activity>`. Closed as react-only, by the owner's decision.
-15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; covered)
-    brain (`brn-tooltip-provider-timeout.spec.ts`): "waits for the opening delay when the active trigger unmounts". A tooltip that closes because its owning trigger left the DOM sends `member-trigger-removed`, so its group cools without a window, as Base UI drops the session.
-    New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
+15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; gap)
+    New upstream in v1.10.0 (#6488, from FloatingDelayGroup). Needs an engine change: the popover closes with reason `none` when its owning trigger leaves the DOM, and keeps a pending close open under a `removed` owner, so the tooltip cannot tell its group that the close came from the removal without guessing.
 
 ## TooltipTrigger.test.tsx
 
