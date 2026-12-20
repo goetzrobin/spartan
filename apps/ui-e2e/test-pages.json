@@ -471,6 +471,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--modifiers",
+			"route": "/test/calendar-next/modifiers",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Modifiers",
+			"args": []
+		},
+		{
 			"id": "calendar-next--month-and-year-selection",
 			"route": "/test/calendar-next/month-and-year-selection",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",

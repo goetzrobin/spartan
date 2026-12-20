@@ -156,6 +156,7 @@
 				"calendar-next--range",
 				"calendar-next--month-and-year-selection",
 				"calendar-next--disabled-dates",
+				"calendar-next--modifiers",
 				"calendar-next--right-to-left",
 				"calendar-next--nav-layout",
 				"calendar-next--week-numbers"
@@ -1071,5 +1072,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 104, "pages": 496, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 104, "pages": 497, "skippedStories": 0, "skippedFiles": 0 }
 }

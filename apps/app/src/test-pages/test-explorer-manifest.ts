@@ -179,6 +179,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'range', name: 'Range', args: [] },
 				{ id: 'month-and-year-selection', name: 'Month And Year Selection', args: [] },
 				{ id: 'disabled-dates', name: 'Disabled Dates', args: [] },
+				{ id: 'modifiers', name: 'Modifiers', args: [] },
 				{ id: 'right-to-left', name: 'Right To Left', args: [] },
 				{ id: 'nav-layout', name: 'Nav Layout', args: [] },
 				{ id: 'week-numbers', name: 'Week Numbers', args: [] },

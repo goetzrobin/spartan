@@ -7,9 +7,8 @@ import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brai
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmCalendarCaptionSelects } from './hlm-calendar-caption-selects';
+import { HlmCalendarGrid, type HlmCalendarModifiersClassNames } from './hlm-calendar-grid';
 import {
-	HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS,
-	HLM_CALENDAR_CELL_CLASS,
 	HLM_CALENDAR_LAYOUT_CLASSES,
 	HLM_CALENDAR_ROOT_CLASS,
 	HLM_CALENDAR_UI_CLASSES,
@@ -29,7 +28,7 @@ import {
 @Component({
 	selector: 'hlm-calendar',
 	exportAs: 'hlmCalendar',
-	imports: [BrnCalendarImports, HlmCalendarCaptionSelects, NgIcon, NgTemplateOutlet],
+	imports: [BrnCalendarImports, HlmCalendarCaptionSelects, HlmCalendarGrid, NgIcon, NgTemplateOutlet],
 	providers: [provideHlmCalendarConfigLayer()],
 	viewProviders: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,11 +40,17 @@ import {
 				'min',
 				'max',
 				'dateDisabled',
+				'startMonth',
+				'endMonth',
+				'dateHidden',
+				'showOutsideDays',
+				'modifiers',
 				'today',
 				'defaultFocusedDate',
 				'month',
 				'weekStartsOn',
 				'firstWeekContainsDate',
+				'ISOWeek',
 				'numberOfMonths',
 				'pagedNavigation',
 				'disableNavigation',
@@ -148,57 +153,13 @@ import {
 					</div>
 					<ng-container [ngTemplateOutlet]="navLayout() === 'around' && $last ? next : null" />
 					<ng-container [ngTemplateOutlet]="navLayout() === 'after' && $last ? nav : null" />
-					<table brnCalendarGrid #grid="brnCalendarGrid" class="w-full border-collapse" [month]="month">
-						<thead>
-							<tr class="flex">
-								@if (showWeekNumber()) {
-									<th
-										brnCalendarWeekNumberHeader
-										[class]="_ui.weekNumberHeader"
-										[attr.aria-label]="_text.weekNumberHeaderLabel()"
-									>
-										@if (_text.weekNumberHeader(); as header) {
-											{{ header }}
-										} @else {
-											<span class="sr-only">{{ _text.weekNumberHeaderLabel() }}</span>
-										}
-									</th>
-								}
-								@for (weekday of grid.weekdays(); track $index) {
-									<th
-										brnCalendarWeekday
-										class="text-muted-foreground flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal select-none"
-										[attr.abbr]="_text.weekdayName(weekday, 'long')"
-									>
-										{{ _text.weekdayName(weekday, 'header') }}
-									</th>
-								}
-							</tr>
-						</thead>
-						<tbody>
-							@for (week of grid.weeks(); track $index) {
-								<tr class="mt-2 flex w-full">
-									@if (showWeekNumber()) {
-										<td
-											#number="brnCalendarWeekNumber"
-											[brnCalendarWeekNumber]="week"
-											[class]="_ui.weekNumber"
-											[attr.aria-label]="_text.weekNumberLabel(number.weekNumber())"
-										>
-											<div [class]="_ui.weekNumberContent">{{ _text.weekNumber(number.weekNumber()) }}</div>
-										</td>
-									}
-									@for (day of week; track _root.key(day)) {
-										<td [brnCalendarCell]="day" [class]="_cellClass()">
-											<button [brnCalendarDay]="day" [class]="_ui.day" [attr.aria-label]="_text.dayLabel(month, day)">
-												{{ _text.day(day) }}
-											</button>
-										</td>
-									}
-								</tr>
-							}
-						</tbody>
-					</table>
+					<table
+						hlm-calendar-grid
+						[month]="month"
+						[text]="_text"
+						[showWeekNumber]="showWeekNumber() === true"
+						[modifiersClassNames]="modifiersClassNames()"
+					></table>
 				</div>
 			}
 		</div>
@@ -233,6 +194,12 @@ export class HlmCalendar<D> {
 
 	/** Shows the number of each week in a column before the days. */
 	public readonly showWeekNumber = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
+	/** A class for the cell of each day that matches the modifier of that name. */
+	public readonly modifiersClassNames = input<
+		HlmCalendarModifiersClassNames | undefined,
+		BrnUnset<HlmCalendarModifiersClassNames>
+	>(undefined, { transform: brnOptional });
 
 	/** Labels of the buttons and selects that replace the configured ones, and functions that name a grid or a day. */
 	public readonly labels = input<HlmCalendarLabelsInput<D> | undefined, BrnUnset<HlmCalendarLabelsInput<D>>>(
@@ -290,9 +257,6 @@ export class HlmCalendar<D> {
 	protected readonly _ui = HLM_CALENDAR_UI_CLASSES;
 	protected readonly _class = computed(() => HLM_CALENDAR_LAYOUT_CLASSES[this.navLayout() ?? 'before']);
 	protected readonly _captionClass = computed(() => hlmCalendarCaptionClass(this.settings.captionLayout()));
-	protected readonly _cellClass = computed(() =>
-		this.showWeekNumber() === true ? HLM_CALENDAR_CELL_AFTER_WEEK_NUMBER_CLASS : HLM_CALENDAR_CELL_CLASS,
-	);
 
 	constructor() {
 		classes(() => HLM_CALENDAR_ROOT_CLASS);

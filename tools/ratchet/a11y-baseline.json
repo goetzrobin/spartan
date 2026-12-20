@@ -66,6 +66,7 @@
 	"calendar--range-multiple-months": 1,
 	"calendar-next--default": 0,
 	"calendar-next--disabled-dates": 0,
+	"calendar-next--modifiers": 0,
 	"calendar-next--month-and-year-selection": 0,
 	"calendar-next--multiple": 0,
 	"calendar-next--nav-layout": 0,

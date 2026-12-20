@@ -87,6 +87,28 @@ export const DisabledDates: Story<BrnCalendarRoot<Date>> = {
 	}),
 };
 
+/** Hidden days, days with a class of their own, and a calendar that ends at a first and a last month. */
+export const Modifiers: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Look for 10 and 11 June, and move across them with the arrow keys. Read 8 and 9 June. Use the month buttons.',
+		expect:
+			'10 and 11 June are not there and the arrow keys step over them. 8 and 9 June are struck out. No day of May is shown, and the calendar never leaves June and July.',
+	},
+	render: () => ({
+		props: {
+			today: new Date(2026, 5, 15),
+			start: new Date(2026, 5, 1),
+			end: new Date(2026, 6, 1),
+			hidden: (date: Date) => date.getMonth() === 5 && (date.getDate() === 10 || date.getDate() === 11),
+			modifiers: { booked: (date: Date) => date.getMonth() === 5 && (date.getDate() === 8 || date.getDate() === 9) },
+			classNames: { booked: '[&>button]:line-through' },
+		},
+		template: `
+    <hlm-calendar id='modifiers' class='rounded-lg border' [today]='today' [startMonth]='start' [endMonth]='end' [dateHidden]='hidden' [modifiers]='modifiers' [modifiersClassNames]='classNames' />
+    `,
+	}),
+};
+
 /** A calendar in a right-to-left locale. */
 export const RightToLeft: Story<BrnCalendarRoot<Date>> = {
 	notes: {

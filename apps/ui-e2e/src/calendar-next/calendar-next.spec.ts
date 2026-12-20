@@ -8,6 +8,7 @@ const STORIES = [
 	'range',
 	'month-and-year-selection',
 	'disabled-dates',
+	'modifiers',
 	'right-to-left',
 	'nav-layout',
 	'week-numbers',
@@ -118,6 +119,30 @@ test.describe('calendar-next', () => {
 		const next = page.getByRole('button', { name: 'Go to the next month' });
 		await next.click();
 		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
+		await expect(next).toBeDisabled();
+	});
+
+	test('hides days, names custom modifiers and stays between the first and the last month', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--modifiers');
+		const calendar = page.locator('#modifiers');
+		const day = (label: string) => calendar.getByRole('button', { name: label, exact: true });
+		const hidden = calendar.locator('[role="gridcell"][data-hidden]');
+		await expect(hidden).toHaveCount(3);
+		await expect(hidden.first()).toHaveCSS('visibility', 'hidden');
+		await expect(hidden.locator('button')).toHaveCount(0);
+		await expect(day('Wednesday, June 10, 2026')).toHaveCount(0);
+		await expect(day('Sunday, May 31, 2026')).toHaveCount(0);
+		await expect(day('Wednesday, July 1, 2026')).toBeVisible();
+		await day('Tuesday, June 9, 2026').click();
+		await page.keyboard.press('ArrowRight');
+		await expect(day('Friday, June 12, 2026')).toBeFocused();
+		await expect(calendar.locator('[role="gridcell"][data-modifiers="booked"]')).toHaveCount(2);
+		await expect(day('Monday, June 8, 2026')).toHaveCSS('text-decoration-line', 'line-through');
+		await expect(day('Friday, June 12, 2026')).toHaveCSS('text-decoration-line', 'none');
+		await expect(calendar.getByRole('button', { name: 'Go to the previous month' })).toBeDisabled();
+		const next = calendar.getByRole('button', { name: 'Go to the next month' });
+		await next.click();
+		await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
 		await expect(next).toBeDisabled();
 	});
 

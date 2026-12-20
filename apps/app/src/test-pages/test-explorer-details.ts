@@ -251,6 +251,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'calendar-next/modifiers': {
+		description: 'Hidden days, days with a class of their own, and a calendar that ends at a first and a last month.',
+		notes: {
+			try: 'Look for 10 and 11 June, and move across them with the arrow keys. Read 8 and 9 June. Use the month buttons.',
+			expect:
+				'10 and 11 June are not there and the arrow keys step over them. 8 and 9 June are struck out. No day of May is shown, and the calendar never leaves June and July.',
+		},
+		args: [],
+	},
 	'calendar-next/month-and-year-selection': {
 		description: 'The month and the year are chosen with selects.',
 		notes: {
