@@ -91,7 +91,7 @@ describe('a commanded day focus that finds no day', () => {
 	it('rests when the day it was sent to is missing or disabled', () => {
 		const missed = nextBrnCalendarState<Date, string>(
 			arriving,
-			{ type: 'day-focus-missed', date: day('2026-08-15') },
+			{ type: 'day-focus-missed', date: day('2026-08-15'), focusInDays: false },
 			free,
 		);
 		expect(missed.result).toBe('accepted');
@@ -102,7 +102,7 @@ describe('a commanded day focus that finds no day', () => {
 	it('ignores a miss for a day it is no longer sent to', () => {
 		const stale = nextBrnCalendarState<Date, string>(
 			arriving,
-			{ type: 'day-focus-missed', date: day('2026-05-15') },
+			{ type: 'day-focus-missed', date: day('2026-05-15'), focusInDays: false },
 			free,
 		);
 		expect(stale.result).toBe('ignored');
@@ -118,7 +118,7 @@ describe('a commanded day focus that finds no day', () => {
 		};
 		const missed = nextBrnCalendarState<Date, string>(
 			asking,
-			{ type: 'day-focus-missed', date: day('2026-05-15') },
+			{ type: 'day-focus-missed', date: day('2026-05-15'), focusInDays: false },
 			may,
 		);
 		expect(calendarRowOf(missed.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');

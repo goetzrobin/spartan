@@ -177,7 +177,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
-				focusMissed: (date) => this.send({ type: 'day-focus-missed', date }),
+				focusMissed: (date, focusInDays) => this.send({ type: 'day-focus-missed', date, focusInDays }),
 			});
 		},
 	});

@@ -76,6 +76,7 @@ function missed<D, Cause>(
 	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
 	date: D,
+	focusInDays: boolean,
 ): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
 		case 'pristine':
@@ -86,7 +87,7 @@ function missed<D, Cause>(
 		case 'arriving':
 		case 'moving': {
 			return brnCalendarSameDay(context.dates, state.focused, date)
-				? brnCalendarFocusMissed(state, context)
+				? brnCalendarFocusMissed(state, context, focusInDays)
 				: brnCalendarIgnored(state);
 		}
 	}
@@ -240,7 +241,7 @@ export function brnCalendarDaysStep<D, Cause>(
 			return blurred(state);
 		}
 		case 'day-focus-missed': {
-			return missed(state, context, event.date);
+			return missed(state, context, event.date, event.focusInDays);
 		}
 		case 'month-input': {
 			return monthInput(state, context);

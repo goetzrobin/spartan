@@ -70,7 +70,7 @@ function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D
 
 function missing<D, Cause>(
 	state: BrnCalendarAskingState<D>,
-	date: D,
+	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'day-focus-missed' }>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
@@ -80,8 +80,8 @@ function missing<D, Cause>(
 		}
 		case 'arriving-asking':
 		case 'moving-asking': {
-			return brnCalendarSameDay(context.dates, state.focused, date)
-				? brnCalendarFocusMissed(state, context)
+			return brnCalendarSameDay(context.dates, state.focused, event.date)
+				? brnCalendarFocusMissed(state, context, event.focusInDays)
 				: brnCalendarIgnored(state);
 		}
 	}
@@ -125,7 +125,7 @@ export function brnCalendarAskingStep<D, Cause>(
 			return blurring(state);
 		}
 		case 'day-focus-missed': {
-			return missing(state, event.date, context);
+			return missing(state, event, context);
 		}
 		case 'key-pressed':
 		case 'day-pressed':

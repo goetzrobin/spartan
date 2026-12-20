@@ -264,6 +264,8 @@ export const BRN_CALENDAR_TABLE_ACTIVE: Record<CalendarColumn, string> = {
 	'cell-key-pressed/other': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/disabled': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'day-focus-missed/month-elsewhere': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focus-missed/focus-elsewhere': 'active 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focus-missed/from-closed': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 	'month-input/disabled': 'active 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/every-day-closed': 'active 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/elsewhere-every-day-closed':

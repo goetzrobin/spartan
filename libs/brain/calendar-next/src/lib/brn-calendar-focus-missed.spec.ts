@@ -4,7 +4,8 @@ import { calendarContext, calendarRowOf, calendarTold, day } from './model/brn-c
 
 const free = calendarContext({});
 const may = calendarContext({ month: day('2026-05-01') });
-const missed = (date: string) => ({ type: 'day-focus-missed', date: day(date) }) as const;
+const missed = (date: string, focusInDays = true) =>
+	({ type: 'day-focus-missed', date: day(date), focusInDays }) as const;
 
 describe('a missed day focus leaves the focus on the day it came from', () => {
 	it('says the focus is on that day while it is still shown', () => {
@@ -42,6 +43,31 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			free,
 		);
 		expect(calendarRowOf(key.state)).toBe('moving 2026-05-14 in 2026-05-01 from 2026-05-13');
+	});
+
+	it('rests when the runner saw the focus outside the days', () => {
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-05-20'),
+			month: day('2026-05-01'),
+			from: day('2026-05-13'),
+		};
+		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20', false), free);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
+		expect(step.commands).toEqual([]);
+	});
+
+	it('rests when the day it came from is disabled by now', () => {
+		const moving: BrnCalendarState<Date> = {
+			kind: 'moving',
+			focused: day('2026-05-20'),
+			month: day('2026-05-01'),
+			from: day('2026-05-13'),
+		};
+		const closed = calendarContext({ isDateDisabled: (date) => date.getUTCDate() === 13 });
+		const step = nextBrnCalendarState<Date, string>(moving, missed('2026-05-20'), closed);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
+		expect(step.commands).toEqual([]);
 	});
 
 	it('rests when the day it came from is no longer shown', () => {
@@ -109,10 +135,10 @@ describe('the calendar model sends no day focus to a day it knows is disabled', 
 		expect(calendarRowOf(step.state)).toBe('resting 2026-05-15 in 2026-05-01');
 	});
 
-	it('stays on the day the focus is on when the day it would move to is closed', () => {
+	it('rests when the day the focus came from is closed too', () => {
 		const step = nextBrnCalendarState<Date, string>(moving, { type: 'month-input' }, closed);
-		expect(calendarTold(step.commands)).toEqual(['focused 2026-05-13']);
-		expect(calendarRowOf(step.state)).toBe('active 2026-05-13 in 2026-05-01');
+		expect(step.commands).toEqual([]);
+		expect(calendarRowOf(step.state)).toBe('resting 2026-05-15 in 2026-05-01');
 	});
 
 	it('still sends the focus to an enabled day', () => {

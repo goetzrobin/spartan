@@ -19,7 +19,7 @@ export interface BrnCalendarFocusContext<D> {
 	readonly key: (date: D) => string;
 	readonly monthKey: (month: D) => string;
 	readonly afterRender: (callback: () => void) => void;
-	readonly focusMissed: (date: D) => void;
+	readonly focusMissed: (date: D, focusInDays: boolean) => void;
 }
 
 export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> {
@@ -28,6 +28,18 @@ export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> 
 	readonly monthChange: OutputEmitterRef<D>;
 	readonly nextClick: OutputEmitterRef<D>;
 	readonly prevClick: OutputEmitterRef<D>;
+}
+
+function activeIn(root: Node): Element | null {
+	return root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null;
+}
+
+function holdsDay(active: Element | null, daysMark: string): boolean {
+	return (
+		active !== null &&
+		active.hasAttribute(BRN_CALENDAR_DAY_MARK) &&
+		active.getAttribute(BRN_CALENDAR_ROOT_MARK) === daysMark
+	);
 }
 
 export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFocusContext<D>): void {
@@ -40,12 +52,9 @@ export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFo
 				button.getAttribute(BRN_CALENDAR_MONTH_MARK) === shown &&
 				button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
 		);
-		if (target === undefined) {
-			context.focusMissed(date);
-			return;
-		}
-		target.focus();
-		if (target.ownerDocument.activeElement !== target) context.focusMissed(date);
+		target?.focus();
+		const active = activeIn(context.element.getRootNode());
+		if (target === undefined || active !== target) context.focusMissed(date, holdsDay(active, context.daysMark));
 	});
 }
 

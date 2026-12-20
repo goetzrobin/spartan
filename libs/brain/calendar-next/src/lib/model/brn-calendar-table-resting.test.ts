@@ -262,6 +262,8 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarColumn, string> = {
 	'cell-key-pressed/other': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'cell-key-pressed/disabled': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'day-focus-missed/month-elsewhere': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focus-missed/focus-elsewhere': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
+	'day-focus-missed/from-closed': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 	'month-input/disabled': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/every-day-closed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
 	'month-input/elsewhere-every-day-closed':

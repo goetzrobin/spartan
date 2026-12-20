@@ -50,7 +50,7 @@ export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'day-focused'; readonly date: D }
 	| { readonly type: 'days-blurred' }
-	| { readonly type: 'day-focus-missed'; readonly date: D }
+	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focusInDays: boolean }
 	| { readonly type: 'month-input' }
 	| {
 			readonly type: 'key-pressed';

@@ -191,6 +191,8 @@ export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarColumn, string> = {
 	'cell-key-pressed/other': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'cell-key-pressed/disabled': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-focus-missed/month-elsewhere': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'day-focus-missed/focus-elsewhere': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+	'day-focus-missed/from-closed': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'month-input/disabled': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'month-input/every-day-closed': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | []',
 	'month-input/elsewhere-every-day-closed':
