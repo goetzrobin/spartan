@@ -1,5 +1,6 @@
 import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
 import { brnComboboxKeyHandled, brnComboboxListId } from '@spartan-ng/brain/combobox-next';
+import { brnClickFromKey } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -70,7 +71,9 @@ export class BrnAutocompleteList {
 		if (event.key !== 'Enter') return;
 		const result = this._store.send({ type: 'list-enter-pressed', cause: event });
 		brnComboboxKeyHandled(result, event);
-		if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+		const highlighted = this._store.highlighted();
+		if (result.request.kind === 'press-highlighted' && highlighted !== null)
+			brnClickFromKey(highlighted.element, event);
 	}
 }
 

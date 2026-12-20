@@ -33,7 +33,6 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 	const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = proposes
 		? [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }]
 		: [];
-	const click: readonly BrnAutocompleteCommand<Key, Cause>[] = by === 'key' ? [{ type: 'click-item', key }] : [];
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		context.submitOnItemClick && !proposes ? [{ type: 'request-submit', value: entry.label }] : [];
 	const picked: BrnAutocompleteOpen<Key, Value> = {
@@ -45,9 +44,9 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 				: BRN_AUTOCOMPLETE_NO_SUBMIT,
 		pick: by === 'key' ? { kind: 'clicking', key } : BRN_AUTOCOMPLETE_NOT_CLICKING,
 	};
-	return brnAutocompleteStepped(picked, [...fill, ...click, ...submit], {
+	return brnAutocompleteStepped(picked, [...fill, ...submit], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
-		request: { kind: 'close', reason: 'item-press' },
+		request: by === 'key' ? { kind: 'press-highlighted' } : { kind: 'close-on-item-press' },
 	});
 }
 

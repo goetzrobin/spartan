@@ -105,7 +105,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'key-pressed/up': 'open "a" [a b d] keyboard | handled | report none@-1 keyboard',
 		'key-pressed/up-auto': 'open "a" [a b d*@2/keyboard] keyboard | handled | report d@2 keyboard, scroll d',
 		'key-pressed/enter':
-			'open "a" [a*@0/keyboard b d] keyboard clicking=a | consumed | propose "Apple" item-press, click a, close item-press',
+			'open "a" [a*@0/keyboard b d] keyboard clicking=a | consumed | propose "Apple" item-press, press highlighted',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
@@ -141,7 +141,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'list-enter-pressed':
-			'open "a" [a*@0/keyboard b d] keyboard clicking=a | consumed | propose "Apple" item-press, click a, close item-press',
+			'open "a" [a*@0/keyboard b d] keyboard clicking=a | consumed | propose "Apple" item-press, press highlighted',
 		'list-enter-pressed/read-only': 'same | consumed | -',
 		'clear-pressed': 'open "a" [a b d] keyboard | - | report none@-1 none, propose "" clear-press, focus input',
 		'clear-pressed/read-only': 'same | - | -',
@@ -181,7 +181,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'key-pressed/up': 'open "a" [a b d] keyboard | handled | report none@-1 keyboard',
 		'key-pressed/up-auto': 'open "a" [a b d*@2/keyboard] keyboard | handled | report d@2 keyboard, scroll d',
 		'key-pressed/enter':
-			'open "a" [a*@0/pointer b d] pointer clicking=a | consumed | propose "Apple" item-press, click a, close item-press',
+			'open "a" [a*@0/pointer b d] pointer clicking=a | consumed | propose "Apple" item-press, press highlighted',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
@@ -217,7 +217,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'list-enter-pressed':
-			'open "a" [a*@0/pointer b d] pointer clicking=a | consumed | propose "Apple" item-press, click a, close item-press',
+			'open "a" [a*@0/pointer b d] pointer clicking=a | consumed | propose "Apple" item-press, press highlighted',
 		'list-enter-pressed/read-only': 'same | consumed | -',
 		'clear-pressed': 'open "a" [a b d] pointer | - | report none@-1 none, propose "" clear-press, focus input',
 		'clear-pressed/read-only': 'same | - | -',

@@ -184,9 +184,6 @@ export function describeCommand(command: Command): string {
 		case 'scroll-into-view': {
 			return `scroll ${command.key}`;
 		}
-		case 'click-item': {
-			return `click ${command.key}`;
-		}
 		case 'move-caret': {
 			return `caret ${command.to}`;
 		}
@@ -212,6 +209,12 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		}
 		case 'close': {
 			return [`close ${result.request.reason}`];
+		}
+		case 'close-on-item-press': {
+			return ['close item-press'];
+		}
+		case 'press-highlighted': {
+			return ['press highlighted'];
 		}
 	}
 }

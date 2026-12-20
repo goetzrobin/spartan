@@ -35,10 +35,6 @@ export function brnRunAutocompleteCommand(
 			command.key.element.scrollIntoView({ block: 'nearest' });
 			return;
 		}
-		case 'click-item': {
-			command.key.element.click();
-			return;
-		}
 		case 'move-caret': {
 			const input = target.input();
 			if (input === null) return;

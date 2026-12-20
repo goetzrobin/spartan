@@ -140,7 +140,6 @@ export type BrnAutocompleteCommand<Key, Cause> =
 			readonly reason: BrnAutocompleteValueReason;
 			readonly cause: Cause | null;
 	  }
-	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'reset-scroll' }

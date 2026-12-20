@@ -15,7 +15,7 @@ import {
 	brnComboboxKeyPress,
 	brnComboboxListId,
 } from '@spartan-ng/brain/combobox-next';
-import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { brnClickFromKey, brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -141,7 +141,8 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 	private _requested(result: BrnAutocompleteResult, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
-			case 'none': {
+			case 'none':
+			case 'close-on-item-press': {
 				return;
 			}
 			case 'open': {
@@ -149,8 +150,12 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'close': {
-				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
-				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				return;
+			}
+			case 'press-highlighted': {
+				const highlighted = this._store.highlighted();
+				if (highlighted !== null) brnClickFromKey(highlighted.element, cause);
 				return;
 			}
 		}
