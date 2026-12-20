@@ -90,6 +90,10 @@ const MOVES: readonly Move[] = [
 		'June 2023',
 		true,
 	),
+	move('should focus the start of the week [rdp-542]', 'ltr', first, 'Home', new Date(2022, 4, 29), 'May 2022'),
+	move('should focus the start of the week', 'rtl', first, 'Home', new Date(2022, 4, 29), 'May 2022'),
+	move('should focus the end of the week [rdp-543]', 'ltr', first, 'End', new Date(2022, 5, 4), 'June 2022'),
+	move('should focus the end of the week', 'rtl', first, 'End', new Date(2022, 5, 4), 'June 2022'),
 	move('should focus the previous day [rdp-544]', 'rtl', last, 'ArrowRight', new Date(2022, 5, 29), 'June 2022'),
 	move('should display the next month [rdp-545]', 'ltr', last, 'ArrowRight', new Date(2022, 6, 1), 'July 2022'),
 	move('should focus the next day [rdp-546]', 'ltr', last, 'ArrowRight', new Date(2022, 6, 1), 'July 2022'),
@@ -140,4 +144,59 @@ describe('HlmCalendar (react-day-picker Keyboard example)', () => {
 			expect(screen.getAllByRole('grid')).toHaveLength(1);
 		});
 	}
+});
+
+describe('HlmCalendar (react-day-picker Keyboard example, when week is set to start on a Monday)', () => {
+	async function monday(from: Date, key: string): Promise<void> {
+		await render(`<hlm-calendar mode="single" [today]="today" [weekStartsOn]="1" />`, {
+			imports,
+			componentProperties: { today },
+		});
+		dateButton(from).focus();
+		fireEvent.keyDown(dateButton(from), { key });
+	}
+
+	it('should focus the start of the week being Monday [rdp-555]', async () => {
+		await monday(first, 'Home');
+		expect(await screen.findByRole('grid', { name: 'May 2022' })).toBeInTheDocument();
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 4, 30))).toHaveFocus());
+	});
+
+	it('should focus the end of the week being Sunday [rdp-556]', async () => {
+		await monday(first, 'End');
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 5, 5))).toHaveFocus());
+		expect(screen.getByRole('grid')).toHaveAccessibleName('June 2022');
+	});
+});
+
+describe('HlmCalendar homeEndScope', () => {
+	async function scoped(scope: 'week' | 'month', key: string): Promise<void> {
+		const from = new Date(2022, 5, 15);
+		await render(`<hlm-calendar mode="single" [today]="today" [homeEndScope]="scope" />`, {
+			imports,
+			componentProperties: { today, scope },
+		});
+		dateButton(from).focus();
+		fireEvent.keyDown(dateButton(from), { key });
+	}
+
+	it('moves Home and End within the week by default', async () => {
+		await scoped('week', 'Home');
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 5, 12))).toHaveFocus());
+	});
+
+	it('moves Home to the first day of the month with homeEndScope month, as 1.x', async () => {
+		await scoped('month', 'Home');
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 5, 1))).toHaveFocus());
+	});
+
+	it('moves End to the last day of the month with homeEndScope month, as 1.x', async () => {
+		await scoped('month', 'End');
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 5, 30))).toHaveFocus());
+	});
+
+	it('moves End to the last day of the week with homeEndScope week', async () => {
+		await scoped('week', 'End');
+		await vi.waitFor(() => expect(dateButton(new Date(2022, 5, 18))).toHaveFocus());
+	});
 });

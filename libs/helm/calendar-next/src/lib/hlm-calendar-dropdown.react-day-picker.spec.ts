@@ -49,7 +49,7 @@ describe('HlmCalendar (react-day-picker dropdown examples)', () => {
 	describe('Dropdown', () => {
 		beforeEach(async () => {
 			await render(
-				`<hlm-calendar captionLayout="dropdown" [today]="today" [defaultFocusedDate]="start" [min]="start" [max]="end" />`,
+				`<hlm-calendar captionLayout="dropdown" [today]="today" [defaultFocusedDate]="start" [startMonth]="start" [endMonth]="end" />`,
 				{
 					imports,
 					componentProperties: {
@@ -220,5 +220,41 @@ describe('HlmCalendar (react-day-picker getYearOptions)', () => {
 			componentProperties: { today },
 		});
 		expect(years().map((year) => year.value)).toEqual([2022, 2023, 2024]);
+	});
+});
+
+describe('HlmCalendar year select bounds (react-day-picker getNavMonths)', () => {
+	const today = new Date(2023, 5, 15);
+	const values = (): number[] =>
+		within(yearDropdown())
+			.getAllByRole<HTMLOptionElement>('option')
+			.map((option) => Number(option.value));
+
+	it('"endMonth" should be the end of this year [rdp-157]', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			componentProperties: { today },
+		});
+		expect(values()[0]).toBe(1923);
+		expect(values().at(-1)).toBe(2023);
+	});
+
+	it('starts the years at startMonth and ends them at endMonth', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" [startMonth]="start" [endMonth]="end" />`, {
+			imports,
+			componentProperties: { today, start: new Date(2020, 2, 1), end: new Date(2027, 7, 1) },
+		});
+		expect(values()).toEqual([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027]);
+	});
+
+	it('lists 100 years back and 10 ahead, as 1.x, with yearsAfter 10 in the config', async () => {
+		await render(`<hlm-calendar captionLayout="dropdown" [today]="today" />`, {
+			imports,
+			providers: [provideHlmCalendarConfig({ yearsAfter: 10 })],
+			componentProperties: { today },
+		});
+		expect(values()).toHaveLength(111);
+		expect(values()[0]).toBe(1923);
+		expect(values().at(-1)).toBe(2033);
 	});
 });

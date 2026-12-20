@@ -26,7 +26,7 @@ describe('BrnCalendarRoot (hidden days)', () => {
 		expect(dayButton(15)).toBeDisabled();
 		expect(dayButton(15)).toHaveAttribute('tabindex', '-1');
 		expect(cellOf(dayButton(14))).not.toHaveAttribute('data-hidden');
-		expect(text(tabbable())).toBe('16');
+		expect(text(tabbable())).toBe('1');
 	});
 
 	it('steps over a hidden day with the arrow keys', async () => {

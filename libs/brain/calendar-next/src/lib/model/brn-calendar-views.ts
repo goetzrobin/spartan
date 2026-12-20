@@ -250,8 +250,10 @@ export function brnCalendarYearOptions<D>(
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getYear(first);
 	const today = dates.getYear(context.today);
-	const from = Math.min(today - Math.max(span.before, 0), current);
-	const to = Math.max(today + Math.max(span.after, 0), current);
+	const startYear = context.navStart === null ? today - Math.max(span.before, 0) : dates.getYear(context.navStart);
+	const endYear = context.navEnd === null ? today + Math.max(span.after, 0) : dates.getYear(context.navEnd);
+	const from = Math.min(startYear, current);
+	const to = Math.max(endYear, current);
 	return Array.from({ length: to - from + 1 }, (_, index) => {
 		const value = from + index;
 		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));

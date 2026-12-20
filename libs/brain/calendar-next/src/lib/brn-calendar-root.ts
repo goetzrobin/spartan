@@ -44,8 +44,10 @@ import {
 	type BrnCalendarCommand,
 	type BrnCalendarContext,
 	type BrnCalendarEvent,
+	type BrnCalendarHomeEndScope,
 	type BrnCalendarModifiers,
 	type BrnCalendarState,
+	type BrnCalendarTabStop,
 } from './model/brn-calendar-model';
 import { brnCalendarPlace } from './model/brn-calendar-place';
 import { type BrnCalendarMode, brnCalendarSubmission, type BrnCalendarValue } from './model/brn-calendar-selection';
@@ -141,6 +143,14 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		alias: 'preserveTime',
 		transform: brnOptionalBoolean,
 	});
+	public readonly homeEndScopeInput = input<BrnCalendarHomeEndScope | undefined, BrnUnset<BrnCalendarHomeEndScope>>(
+		undefined,
+		{ alias: 'homeEndScope', transform: brnOptional },
+	);
+	public readonly tabStopInput = input<BrnCalendarTabStop | undefined, BrnUnset<BrnCalendarTabStop>>(undefined, {
+		alias: 'tabStop',
+		transform: brnOptional,
+	});
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly excludeDisabled = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
@@ -160,6 +170,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		ISOWeek: this.isoWeekInput,
 		numberOfMonths: this.numberOfMonthsInput,
 		preserveTime: this.preserveTimeInput,
+		homeEndScope: this.homeEndScopeInput,
+		tabStop: this.tabStopInput,
 	});
 
 	private readonly _program = brnProgram<

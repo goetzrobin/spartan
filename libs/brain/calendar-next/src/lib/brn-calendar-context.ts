@@ -49,6 +49,8 @@ export function brnCalendarContextOf<D>(
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
 		weekStartsOn: source.settings.weekStartsOn(),
+		homeEndScope: source.settings.homeEndScope(),
+		tabStop: source.settings.tabStop(),
 		numberOfMonths: source.settings.numberOfMonths(),
 		pagedNavigation: source.pagedNavigation() ?? false,
 		fixedWeeks: source.fixedWeeks() ?? false,

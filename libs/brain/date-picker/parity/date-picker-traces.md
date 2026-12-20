@@ -166,9 +166,9 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 5. `ngdp-51` **should move focus one week backward with ArrowUp** (browser; covered)
    calendar.manual.spec.ts: "should allow keyboard navigation on arrow up".
 6. `ngdp-52` **should move focus to the first day of the month with Home** (browser; covered)
-   calendar.manual.spec.ts: "should allow keyboard navigation on home and end".
+   calendar.manual.spec.ts: "should allow keyboard navigation on home and end". Difference: ng-primitives moves Home/End within the month, react-day-picker within the week; the owner chose the react-day-picker default, so the port sets homeEndScope="month".
 7. `ngdp-53` **should move focus to the last day of the month with End** (browser; covered)
-   calendar.manual.spec.ts: "should allow keyboard navigation on home and end".
+   calendar.manual.spec.ts: "should allow keyboard navigation on home and end". Difference: ng-primitives moves Home/End within the month, react-day-picker within the week; the owner chose the react-day-picker default, so the port sets homeEndScope="month".
 8. `ngdp-54` **should move focus to the previous month with PageUp** (browser; covered)
    brn-calendar-cell-button.spec.ts: "skips a disabled same-numbered day on PageUp".
 9. `ngdp-55` **should move focus to the next month with PageDown** (browser; covered)
@@ -376,8 +376,8 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 
 ### when the grid is focused › when the today’s date is disabled
 
-29. `rdp-29` **should focus the first day of the month** (browser; missing feature)
-    Different rule: when today is disabled, brnCalendarSettle moves the tab stop to the next enabled day (the previous one when none follows), not to the first day of the month.
+29. `rdp-29` **should focus the first day of the month** (browser; covered)
+    hlm-calendar.react-day-picker.spec.ts: "should focus the first day of the month". The tabStop default "first-day" puts the tab stop on the first enabled day of the month when today or the selected day is disabled; tabStop="next-enabled-day" keeps the 1.x rule (row `calendar-tab-stop-first-day` of `calendar-1x`).
 
 ### when a disabled day is focused
 
@@ -617,7 +617,7 @@ Onto components: the tab stop is marks().tabStop, the day equal to place().focus
 85. `rdp-85` **should prioritize today if no day is focused, last focused, or selected** (browser; covered)
     brn-calendar-marks.react-day-picker.spec.ts: "should prioritize today if no day is focused, last focused, or selected".
 86. `rdp-86` **should fall back to the first focusable day if no other priority is met** (browser; covered)
-    brn-calendar-marks.react-day-picker.spec.ts: "should fall back to the first focusable day if no other priority is met". Same day here, but our rule is the next enabled day after today, not the first focusable day of the month (see rdp-29).
+    brn-calendar-marks.react-day-picker.spec.ts: "should fall back to the first focusable day if no other priority is met". Upstream passes only the days 2 to 6, so day 1 is left out; ours renders the whole month, so the port disables days 1 to 5 to keep the same first focusable day (see rdp-29).
 
 ## packages/react-day-picker/src/helpers/createGetModifiers.test.ts
 
@@ -890,29 +890,29 @@ Onto components: brnCalendarWeeks builds the weeks of a month and root.months() 
 
 ## packages/react-day-picker/src/helpers/getNavMonth.test.ts
 
-Onto components partly: our navigation range is min/max (day-precise) and the year list is today's year minus yearsBefore to plus yearsAfter; separate startMonth/endMonth do not exist.
+Onto components partly: our navigation range is min/max (day-precise) and startMonth/endMonth; the year list runs from the startMonth year (or today's year minus yearsBefore) to the endMonth year (or today's year plus yearsAfter, 0 by default).
 
 ### when "startMonth" is not set
 
 153. `rdp-153` **"startMonth" should be undefined** (unit; not applicable)
-     Ours has no startMonth/endMonth separate from min/max; min/max are day-precise and the buttons check for an enabled day in the target month.
+     A getNavMonth helper case; ours keeps startMonth and endMonth as given and turns them into navStart and navEnd in brnCalendarNavMonths (rdp-158, rdp-159), next to the day-precise min and max.
 
 ### when "startMonth" is set
 
 154. `rdp-154` **"startMonth" should be the start of that month** (unit; not applicable)
-     Ours has no startMonth/endMonth separate from min/max; min/max are day-precise and the buttons check for an enabled day in the target month.
+     A getNavMonth helper case; ours keeps startMonth and endMonth as given and turns them into navStart and navEnd in brnCalendarNavMonths (rdp-158, rdp-159), next to the day-precise min and max.
 
 ### when "endMonth" is set
 
 155. `rdp-155` **"endMonth" should be the end of that month** (unit; not applicable)
-     Ours has no startMonth/endMonth separate from min/max; min/max are day-precise and the buttons check for an enabled day in the target month.
+     A getNavMonth helper case; ours keeps startMonth and endMonth as given and turns them into navStart and navEnd in brnCalendarNavMonths (rdp-158, rdp-159), next to the day-precise min and max.
 
 ### when "captionLayout" is "%s"
 
 156. `rdp-156` **"startMonth" should be 100 years ago** (unit; covered)
      hlm-calendar-formatters.react-day-picker.spec.ts: ""startMonth" should be 100 years ago when "captionLayout" is "%s"". The first option of the year select is today's year minus yearsBefore (100).
-157. `rdp-157` **"endMonth" should be the end of this year** (unit; not applicable)
-     Recorded difference: our default year list ends 10 years after this year, not at the end of this year (asserted by the calendar-i18n default years test).
+157. `rdp-157` **"endMonth" should be the end of this year** (unit; covered)
+     hlm-calendar-dropdown.react-day-picker.spec.ts: "\"endMonth\" should be the end of this year". The default yearsAfter is 0, so the year select ends at this year; yearsAfter: 10 keeps the 1.x list (row `calendar-year-dropdown-bounds` of `calendar-1x`).
 
 ### when "captionLayout" is "%s" › when "startMonth" is set
 
@@ -1044,7 +1044,7 @@ Onto components: brnCalendarYearOptions (today's year minus yearsBefore to plus 
 186. `rdp-186` **return undefined if navStart or navEnd are not set** (unit; not applicable)
      Ours always offers a year list (default years(): 100 years back, 10 ahead); it never depends on nav bounds.
 187. `rdp-187` **return correct dropdown options** (unit; covered)
-     brn-calendar-months.react-day-picker.spec.ts: "return correct dropdown options". Difference: the span is yearsBefore and yearsAfter around today, in ascending order; min and max only disable options.
+     brn-calendar-months.react-day-picker.spec.ts: "return correct dropdown options". Difference: without startMonth and endMonth the span is yearsBefore and yearsAfter around today, in ascending order; startMonth and endMonth bound it; min and max only disable options.
 188. `rdp-188` **return reversed dropdown options when reverse is true** (unit; covered)
      hlm-calendar-dropdown.react-day-picker.spec.ts: "return reversed dropdown options when reverse is true". Ours is the `reverseYears` input of hlm-calendar; the span 2022 to 2024 comes from yearsBefore and yearsAfter around today.
 
@@ -2370,13 +2370,13 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when text direction is %s › when the first day is focused › when Home is pressed
 
-542. `rdp-542` **should focus the start of the week** (browser; missing feature)
-     Different rule: Home/End move to the first/last enabled day of the month, not of the week.
+542. `rdp-542` **should focus the start of the week** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the start of the week". The homeEndScope default "week" moves Home/End to the first/last enabled day of the week; homeEndScope="month" keeps the 1.x month rule (row `calendar-home-end-week` of `calendar-1x`).
 
 ### when text direction is %s › when the first day is focused › when End is pressed
 
-543. `rdp-543` **should focus the end of the week** (browser; missing feature)
-     Different rule: Home/End move to the first/last enabled day of the month, not of the week.
+543. `rdp-543` **should focus the end of the week** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the end of the week". The homeEndScope default "week" moves Home/End to the first/last enabled day of the week; homeEndScope="month" keeps the 1.x month rule (row `calendar-home-end-week` of `calendar-1x`).
 
 ### when text direction is %s › when the last day is focused › when the Arrow Right is pressed
 
@@ -2414,13 +2414,13 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when week is set to start on a Monday › when Home is pressed
 
-555. `rdp-555` **should focus the start of the week being Monday** (browser; missing feature)
-     Different rule: Home/End move to the first/last enabled day of the month, not of the week.
+555. `rdp-555` **should focus the start of the week being Monday** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the start of the week being Monday". The homeEndScope default "week" moves Home/End to the first/last enabled day of the week; homeEndScope="month" keeps the 1.x month rule (row `calendar-home-end-week` of `calendar-1x`).
 
 ### when week is set to start on a Monday › when End is pressed
 
-556. `rdp-556` **should focus the end of the week being Sunday** (browser; missing feature)
-     Different rule: Home/End move to the first/last enabled day of the month, not of the week.
+556. `rdp-556` **should focus the end of the week being Sunday** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the end of the week being Sunday". The homeEndScope default "week" moves Home/End to the first/last enabled day of the week; homeEndScope="month" keeps the 1.x month rule (row `calendar-home-end-week` of `calendar-1x`).
 
 ## examples/ModifiersClassnames.test.tsx
 
@@ -4291,13 +4291,18 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 2. `old-cal-2` **moves actual keyboard focus across a month boundary** (browser)
 3. `old-cal-3` **preserves keyboard focus in the navigated month when availability changes** (browser)
 4. `old-cal-4` **keeps the tab stop on an enabled day when the initial day is disabled** (browser)
+   Difference (calendar-next): the default tab stop is the first enabled day of the month; the port sets tabStop="next-enabled-day". Row `calendar-tab-stop-first-day` of `calendar-1x`.
 5. `old-cal-5` **falls back when the max date blocks forward focus** (browser)
+   Difference (calendar-next): the default tab stop is the first enabled day of the month; the port sets tabStop="next-enabled-day". Row `calendar-tab-stop-first-day` of `calendar-1x`.
 6. `old-cal-6` **skips a disabled ArrowDown target** (browser)
 7. `old-cal-7` **finds the first enabled day on Home** (browser)
+   Difference (calendar-next): Home and End move within the week by default; the port sets homeEndScope="month". Row `calendar-home-end-week` of `calendar-1x`.
 8. `old-cal-8` **keeps %s inside the focused month when availability changes** (browser)
-   A family (`each`): one line for every case.
+   A family (`each`): one line for every case. Difference (calendar-next): Home and End move within the week by default; the port sets homeEndScope="month". Row `calendar-home-end-week` of `calendar-1x`.
 9. `old-cal-9` **moves Home to the first enabled day when min falls inside the month** (browser)
+   Difference (calendar-next): Home and End move within the week by default; the port sets homeEndScope="month". Row `calendar-home-end-week` of `calendar-1x`.
 10. `old-cal-10` **moves End to the last enabled day when max falls inside the month** (browser)
+    Difference (calendar-next): Home and End move within the week by default; the port sets homeEndScope="month". Row `calendar-home-end-week` of `calendar-1x`.
 11. `old-cal-11` **skips a disabled same-numbered day on PageUp** (browser)
 12. `old-cal-12` **uses the previous enabled date for ArrowRight in RTL** (browser)
 
@@ -4317,6 +4322,7 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 ### libs/brain/calendar/src/lib/i18n/calendar-i18n.spec.ts
 
 1. `old-cal-20` **should set years to 100 years in the past and 10 years in the future relative to the current date** (browser)
+   Difference (calendar-next): the default year list ends at this year; the port sets yearsAfter 10 on the year select. Row `calendar-year-dropdown-bounds` of `calendar-1x`.
 
 ### libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts
 
@@ -4374,6 +4380,7 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 6. `old-cal-56` **should allow keyboard navigation on arrow up** (browser)
 7. `old-cal-57` **should allow keyboard navigation on arrow down** (browser)
 8. `old-cal-58` **should allow keyboard navigation on home and end** (browser)
+   Difference (calendar-next): Home and End move within the week by default; the port sets homeEndScope="month". Row `calendar-home-end-week` of `calendar-1x`.
 
 ### apps/ui-e2e/src/calendar/calendar.spec.ts
 

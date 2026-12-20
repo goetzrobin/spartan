@@ -1,13 +1,16 @@
 import {
 	brnCalendarEarliest,
+	brnCalendarFindEnabled,
 	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
 	brnCalendarSettle,
 	brnCalendarUnavailable,
+	brnCalendarWithin,
 } from './brn-calendar-availability';
 import {
 	brnCalendarCompareMonths,
 	brnCalendarDayInMonth,
+	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
 	brnCalendarShiftMonthStart,
@@ -70,6 +73,21 @@ export function brnCalendarReach<D>(context: BrnCalendarContext<D>, place: BrnCa
 	return context.disableNavigation && !brnCalendarShows(context, place.month, day) ? place.focused : day;
 }
 
+function tabStopOf<D>(context: BrnCalendarContext<D>, start: D): D {
+	const { dates } = context;
+	const day = dates.startOfDay(start);
+	if (!brnCalendarUnavailable(context, day)) return day;
+	switch (context.tabStop) {
+		case 'first-day': {
+			const month = brnCalendarWithin(context, brnCalendarMonthStart(dates, day), brnCalendarMonthEnd(dates, day));
+			return brnCalendarFindEnabled(month, brnCalendarMonthStart(dates, day), 1) ?? brnCalendarSettle(context, day);
+		}
+		case 'next-enabled-day': {
+			return brnCalendarSettle(context, day);
+		}
+	}
+}
+
 export function brnCalendarRequestedPlace<D>(
 	state: BrnCalendarState<D>,
 	context: BrnCalendarContext<D>,
@@ -77,7 +95,7 @@ export function brnCalendarRequestedPlace<D>(
 	switch (state.kind) {
 		case 'pristine': {
 			const start = brnCalendarSelectionAnchor(context.selection) ?? context.defaultFocused ?? context.today;
-			const focused = brnCalendarSettle(context, start);
+			const focused = tabStopOf(context, start);
 			return { focused, month: brnCalendarNearestMonth(context, focused) };
 		}
 		case 'resting':

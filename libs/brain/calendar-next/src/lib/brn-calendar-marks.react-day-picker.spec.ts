@@ -22,6 +22,8 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		modifiers: {},
 		dateDisabled: () => false,
 		weekStartsOn: 0,
+		homeEndScope: 'week',
+		tabStop: 'first-day',
 		numberOfMonths: 1,
 		pagedNavigation: false,
 		fixedWeeks: false,
@@ -90,7 +92,7 @@ describe('the tab stop (react-day-picker calculateFocusTarget)', () => {
 	});
 
 	it('should fall back to the first focusable day if no other priority is met [rdp-86]', () => {
-		const dateDisabled = (date: Date): boolean => date.getDate() >= 2 && date.getDate() <= 5;
+		const dateDisabled = (date: Date): boolean => date.getDate() <= 5;
 		expect(target({ dateDisabled }, BRN_CALENDAR_INITIAL)).toEqual(day6);
 	});
 });

@@ -1,5 +1,6 @@
 import { computed, numberAttribute, type Provider, type Signal } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
+import type { BrnCalendarHomeEndScope, BrnCalendarTabStop } from './model/brn-calendar-model';
 import type { BrnCalendarMode } from './model/brn-calendar-selection';
 import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekRulesOf } from './model/brn-calendar-week-number';
 
@@ -10,6 +11,8 @@ export interface BrnCalendarConfig {
 	readonly ISOWeek: boolean;
 	readonly numberOfMonths: number;
 	readonly preserveTime: boolean;
+	readonly homeEndScope: BrnCalendarHomeEndScope;
+	readonly tabStop: BrnCalendarTabStop;
 	readonly yearsBefore: number;
 	readonly yearsAfter: number;
 }
@@ -21,8 +24,10 @@ export const BRN_CALENDAR_DEFAULTS: BrnCalendarConfig = {
 	ISOWeek: false,
 	numberOfMonths: 1,
 	preserveTime: false,
+	homeEndScope: 'week',
+	tabStop: 'first-day',
 	yearsBefore: 100,
-	yearsAfter: 10,
+	yearsAfter: 0,
 };
 
 const calendarConfig = brnLayeredConfig<BrnCalendarConfig>('BrnCalendarConfig', BRN_CALENDAR_DEFAULTS);
@@ -40,7 +45,14 @@ export function injectBrnCalendarConfig(): BrnCalendarConfig {
 }
 
 type BrnCalendarRootKey =
-	'mode' | 'weekStartsOn' | 'firstWeekContainsDate' | 'ISOWeek' | 'numberOfMonths' | 'preserveTime';
+	| 'mode'
+	| 'weekStartsOn'
+	| 'firstWeekContainsDate'
+	| 'ISOWeek'
+	| 'numberOfMonths'
+	| 'preserveTime'
+	| 'homeEndScope'
+	| 'tabStop';
 type BrnCalendarYearKey = 'yearsBefore' | 'yearsAfter';
 
 export type BrnCalendarConfigInputs = {
@@ -84,6 +96,8 @@ export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnC
 		ISOWeek,
 		numberOfMonths: computed(() => inputs.numberOfMonths() ?? config.numberOfMonths),
 		preserveTime: computed(() => inputs.preserveTime() ?? config.preserveTime),
+		homeEndScope: computed(() => inputs.homeEndScope() ?? config.homeEndScope),
+		tabStop: computed(() => inputs.tabStop() ?? config.tabStop),
 	};
 }
 

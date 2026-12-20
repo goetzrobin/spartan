@@ -56,6 +56,8 @@ import {
 				'disableNavigation',
 				'fixedWeeks',
 				'preserveTime',
+				'homeEndScope',
+				'tabStop',
 				'minSelected',
 				'maxSelected',
 				'excludeDisabled',

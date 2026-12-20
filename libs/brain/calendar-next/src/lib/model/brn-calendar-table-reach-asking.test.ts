@@ -25,6 +25,8 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 			'resting-asking 2026-05-16 in 2026-05-01 asked 2026-04-16 | accepted | [{"type":"emit-month-change","month":"2026-04-01"},{"type":"emit-nav-click","step":-1,"month":"2026-04-01"}]',
 		'next-month-pressed/month-held-focused-day-closed':
 			'resting-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
+		'next-month-pressed/month-held-focused-day-closed-next-enabled-day':
+			'resting-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
 		'month-picked/month-held-focused-day-closed':
 			'resting-asking 2026-05-16 in 2026-05-01 asked 2026-08-16 | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
 		'year-picked/month-held-focused-day-closed':
@@ -52,6 +54,8 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 		'previous-month-pressed/month-held-focused-day-closed':
 			'active-asking 2026-05-16 in 2026-05-01 asked 2026-04-16 | accepted | [{"type":"emit-month-change","month":"2026-04-01"},{"type":"emit-nav-click","step":-1,"month":"2026-04-01"}]',
 		'next-month-pressed/month-held-focused-day-closed':
+			'active-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
+		'next-month-pressed/month-held-focused-day-closed-next-enabled-day':
 			'active-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
 		'month-picked/month-held-focused-day-closed':
 			'active-asking 2026-05-16 in 2026-05-01 asked 2026-08-16 | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
@@ -83,6 +87,8 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 		'previous-month-pressed/month-held-focused-day-closed':
 			'arriving-asking 2026-05-16 in 2026-05-01 asked 2026-04-16 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-04-01"},{"type":"emit-nav-click","step":-1,"month":"2026-04-01"}]',
 		'next-month-pressed/month-held-focused-day-closed':
+			'arriving-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
+		'next-month-pressed/month-held-focused-day-closed-next-enabled-day':
 			'arriving-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
 		'month-picked/month-held-focused-day-closed':
 			'arriving-asking 2026-05-16 in 2026-05-01 asked 2026-08-16 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
@@ -120,6 +126,8 @@ export const BRN_CALENDAR_TABLE_REACH_ASKING: Record<
 		'previous-month-pressed/month-held-focused-day-closed':
 			'moving-asking 2026-05-16 in 2026-05-01 asked 2026-04-16 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-04-01"},{"type":"emit-nav-click","step":-1,"month":"2026-04-01"}]',
 		'next-month-pressed/month-held-focused-day-closed':
+			'moving-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
+		'next-month-pressed/month-held-focused-day-closed-next-enabled-day':
 			'moving-asking 2026-05-16 in 2026-05-01 asked 2026-06-16 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-06-01"},{"type":"emit-nav-click","step":1,"month":"2026-06-01"}]',
 		'month-picked/month-held-focused-day-closed':
 			'moving-asking 2026-05-16 in 2026-05-01 asked 2026-08-16 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',

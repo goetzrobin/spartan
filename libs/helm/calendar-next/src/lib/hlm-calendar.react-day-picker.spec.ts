@@ -93,6 +93,36 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 			await userEvent.tab();
 			expect(document.activeElement).toBe(dateButton('Sunday, February 4, 2024'));
 		});
+
+		describe('when the today’s date is disabled', () => {
+			const today = new Date(2024, 1, 4);
+			const tabToGrid = async (): Promise<void> => {
+				await userEvent.tab();
+				await userEvent.tab();
+				await userEvent.tab();
+			};
+
+			it('should focus the first day of the month [rdp-29]', async () => {
+				await render(`<hlm-calendar mode="single" [today]="today" [dateDisabled]="today" />`, {
+					imports,
+					componentProperties: { today },
+				});
+				await tabToGrid();
+				expect(document.activeElement).toBe(dateButton('Thursday, February 1, 2024'));
+			});
+
+			it('focuses the next enabled day with tabStop next-enabled-day, as 1.x', async () => {
+				await render(
+					`<hlm-calendar mode="single" tabStop="next-enabled-day" [today]="today" [dateDisabled]="today" />`,
+					{
+						imports,
+						componentProperties: { today },
+					},
+				);
+				await tabToGrid();
+				expect(document.activeElement).toBe(dateButton('Monday, February 5, 2024'));
+			});
+		});
 	});
 
 	describe('when a disabled day is focused', () => {

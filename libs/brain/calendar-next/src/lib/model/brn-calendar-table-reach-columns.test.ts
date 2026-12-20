@@ -50,6 +50,10 @@ export const BRN_CALENDAR_TABLE_REACH_COLUMNS = {
 		event: { type: 'next-month-pressed' },
 		context: heldOnAClosedDay,
 	},
+	'next-month-pressed/month-held-focused-day-closed-next-enabled-day': {
+		event: { type: 'next-month-pressed' },
+		context: { ...heldOnAClosedDay, tabStop: 'next-enabled-day' },
+	},
 	'month-picked/month-held-focused-day-closed': {
 		event: { type: 'month-picked', month: 7, position: 0 },
 		context: heldOnAClosedDay,

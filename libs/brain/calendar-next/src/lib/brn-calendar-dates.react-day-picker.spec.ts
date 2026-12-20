@@ -23,6 +23,8 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		modifiers: {},
 		dateDisabled: () => false,
 		weekStartsOn: 0,
+		homeEndScope: 'week',
+		tabStop: 'first-day',
 		numberOfMonths: 1,
 		pagedNavigation: false,
 		fixedWeeks: false,

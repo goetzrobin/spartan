@@ -4,7 +4,7 @@ import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { BrnCalendarImports } from '../index';
 import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
-import type { BrnCalendarModifiers } from './model/brn-calendar-model';
+import type { BrnCalendarHomeEndScope, BrnCalendarModifiers, BrnCalendarTabStop } from './model/brn-calendar-model';
 import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-selection';
 
 type Value = BrnCalendarValue<Date>;
@@ -44,6 +44,8 @@ const NARROW = new Intl.DateTimeFormat('en-US', { weekday: 'narrow' });
 			[weekStartsOn]="weekStartsOn()"
 			[numberOfMonths]="numberOfMonths()"
 			[preserveTime]="preserveTime()"
+			[homeEndScope]="homeEndScope()"
+			[tabStop]="tabStop()"
 			[minSelected]="minSelected()"
 			[maxSelected]="maxSelected()"
 			[excludeDisabled]="excludeDisabled()"
@@ -108,6 +110,8 @@ export class BrnTestCalendar {
 	public readonly weekStartsOn = signal<number | undefined>(undefined);
 	public readonly numberOfMonths = signal<number | undefined>(undefined);
 	public readonly preserveTime = signal<boolean | undefined>(undefined);
+	public readonly homeEndScope = signal<BrnCalendarHomeEndScope | undefined>(undefined);
+	public readonly tabStop = signal<BrnCalendarTabStop | undefined>(undefined);
 	public readonly minSelected = signal<number | undefined>(undefined);
 	public readonly maxSelected = signal<number | undefined>(undefined);
 	public readonly excludeDisabled = signal<boolean | undefined>(undefined);

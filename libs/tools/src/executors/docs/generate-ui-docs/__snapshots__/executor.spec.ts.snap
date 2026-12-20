@@ -3412,6 +3412,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "homeEndScope",
+            "required": false,
+            "type": "BrnCalendarHomeEndScope | undefined",
+          },
+          {
+            "name": "tabStop",
+            "required": false,
+            "type": "BrnCalendarTabStop | undefined",
+          },
+          {
             "name": "minSelected",
             "required": false,
             "type": "number | undefined",
@@ -3745,6 +3755,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "preserveTime",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "homeEndScope",
+            "required": false,
+            "type": "BrnCalendarHomeEndScope | undefined",
+          },
+          {
+            "name": "tabStop",
+            "required": false,
+            "type": "BrnCalendarTabStop | undefined",
           },
           {
             "name": "minSelected",

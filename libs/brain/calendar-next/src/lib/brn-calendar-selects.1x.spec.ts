@@ -31,7 +31,13 @@ const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short' });
 						</option>
 					}
 				</select>
-				<select brnCalendarYearSelect #years="brnCalendarYearSelect" data-testid="year" [month]="month">
+				<select
+					brnCalendarYearSelect
+					#years="brnCalendarYearSelect"
+					data-testid="year"
+					[month]="month"
+					[yearsAfter]="yearsAfter()"
+				>
 					@for (option of years.options(); track option.value) {
 						<option [value]="option.value" [selected]="option.selected" [disabled]="option.disabled">
 							{{ option.value }}
@@ -50,6 +56,7 @@ class BrnTestCalendarSelects {
 	public readonly min = signal<Date | undefined>(undefined);
 	public readonly max = signal<Date | undefined>(undefined);
 	public readonly disabled = signal(false);
+	public readonly yearsAfter = signal<number | undefined>(undefined);
 	public readonly calendar = viewChild.required<BrnCalendarRoot<Date>>('calendar');
 
 	protected name(month: Date): string {
@@ -90,6 +97,7 @@ describe('BrnCalendarYearSelect (1.x BrnCalendarI18nService years)', () => {
 		const { select } = await renderSelects((host) => {
 			host.today.set(at(2025, 6, 10));
 			host.defaultFocusedDate.set(at(2025, 6, 10));
+			host.yearsAfter.set(10);
 		});
 		const years = Array.from(select('year', 0).options).map((option) => Number(option.value));
 		expect(years).toHaveLength(111);

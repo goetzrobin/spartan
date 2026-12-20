@@ -48,6 +48,8 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	modifiers: {},
 	dateDisabled: () => false,
 	weekStartsOn: 0,
+	homeEndScope: 'week',
+	tabStop: 'first-day',
 	numberOfMonths: 1,
 	pagedNavigation: false,
 	fixedWeeks: false,
