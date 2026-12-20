@@ -102,3 +102,30 @@ export const DetachedTriggersNearEdge: Story<BrnTooltip> = {
     `,
 	}),
 };
+
+/** A toolbar whose tooltips share one provider: after one tooltip, the next opens at once. */
+export const Provider: Story<BrnTooltip> = {
+	notes: {
+		try: 'Hover Bold and wait for its tooltip, then move straight to Italic and Underline. Leave the toolbar, wait a second and hover Bold again.',
+		expect:
+			'The first tooltip waits 600 ms. While one is open, or within 400 ms after it closed, the next opens at once without its animation. After the pause, Bold waits 600 ms again.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-2 py-40' hlmTooltipProvider delay='600' timeout='400'>
+      <ng-container hlmTooltip>
+        <button id='bold-trigger' variant='outline' hlmTooltipTrigger hlmBtn>Bold</button>
+        <hlm-tooltip-content id='bold-tooltip' *hlmTooltipPortal>Bold<hlm-tooltip-arrow /></hlm-tooltip-content>
+      </ng-container>
+      <ng-container hlmTooltip>
+        <button id='italic-trigger' variant='outline' hlmTooltipTrigger hlmBtn>Italic</button>
+        <hlm-tooltip-content id='italic-tooltip' *hlmTooltipPortal>Italic<hlm-tooltip-arrow /></hlm-tooltip-content>
+      </ng-container>
+      <ng-container hlmTooltip>
+        <button id='underline-trigger' variant='outline' hlmTooltipTrigger hlmBtn>Underline</button>
+        <hlm-tooltip-content id='underline-tooltip' *hlmTooltipPortal>Underline<hlm-tooltip-arrow /></hlm-tooltip-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
