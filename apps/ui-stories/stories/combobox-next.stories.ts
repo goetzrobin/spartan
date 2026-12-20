@@ -18,7 +18,7 @@ export const Default: Story<BrnCombobox> = {
 	render: () => ({
 		template: `
     <div hlmCombobox class='w-64'>
-      <input hlmComboboxInput id='fruit' placeholder='Select a fruit' />
+      <input hlmComboboxInput id='fruit' aria-label='Fruit' placeholder='Select a fruit' />
       <button hlmComboboxTrigger id='fruit-trigger' aria-label='Open fruits'>▾</button>
       <button hlmComboboxClear id='fruit-clear' aria-label='Clear'>×</button>
       <div hlmComboboxContent *hlmComboboxPortal>
@@ -44,7 +44,7 @@ export const Multiple: Story<BrnCombobox> = {
 		template: `
     <div hlmCombobox multiple class='w-80'>
       <div hlmComboboxChips>
-        <input hlmComboboxInput id='fruits' placeholder='Add fruits' />
+        <input hlmComboboxInput id='fruits' aria-label='Fruits' placeholder='Add fruits' />
       </div>
       <div hlmComboboxContent *hlmComboboxPortal>
         <div hlmComboboxEmpty>No fruit found.</div>
