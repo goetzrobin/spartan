@@ -163,7 +163,8 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	protected onFocusIn(): void {
-		this.menu.send({ type: 'item-focused', item: this.ref });
+		const by = this.menu.focusing() === this.ref ? 'pointer' : 'other';
+		this.menu.send({ type: 'item-focused', item: this.ref, by });
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
@@ -204,10 +205,9 @@ export class BrnMenuItem implements OnDestroy {
 			type: 'pointer-moved',
 			point: { x: event.clientX, y: event.clientY },
 			item: this.ref,
+			focusable: !this._textEntryFocused() && brnMenuReachable(this._focusability(), 'pointer'),
 		});
-		if (moved.pointer === 'blocked') return;
-		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
-		this.element.focus({ preventScroll: true });
+		if (moved.pointer === 'focus') this.element.focus({ preventScroll: true });
 	}
 
 	private _textEntryFocused(): boolean {

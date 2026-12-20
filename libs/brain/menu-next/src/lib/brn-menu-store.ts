@@ -36,6 +36,7 @@ import {
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
+	brnMenuFocusing,
 	brnMenuGraceActive,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
@@ -112,6 +113,7 @@ export class BrnMenuStore {
 	});
 
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
+	public readonly focusing = computed(() => brnMenuFocusing(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
 
