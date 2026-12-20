@@ -186,7 +186,9 @@ describe('BrnDialog with a menu inside it', () => {
 
 	it('puts a menu and submenu out of reach with their dialog under another modal dialog, and gives them back when it closes [ngdlg-104]', async () => {
 		await click('open-menu');
-		await click('open-submenu');
+		await userEvent.hover(get('open-submenu'));
+		await expect.poll(() => find('submenu')).not.toBeNull();
+		await settle(fixture);
 		const menu = get('menu');
 		const submenu = get('submenu');
 
