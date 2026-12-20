@@ -15317,6 +15317,271 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "message-scroller-next": {
+    "brain": {
+      "BrnMessageScrollerButton": {
+        "exportAs": "brnMessageScrollerButton",
+        "inputs": [
+          {
+            "name": "direction",
+            "required": false,
+            "type": "BrnMessageScrollerEdge | undefined",
+          },
+          {
+            "name": "behavior",
+            "required": false,
+            "type": "BrnMessageScrollerBehavior | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnMessageScrollerButton]",
+      },
+      "BrnMessageScrollerContent": {
+        "exportAs": "brnMessageScrollerContent",
+        "inputs": [
+          {
+            "name": "aria-relevant",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "spacerClassName",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMessageScrollerContent],brn-message-scroller-content",
+      },
+      "BrnMessageScrollerItem": {
+        "exportAs": "brnMessageScrollerItem",
+        "inputs": [
+          {
+            "name": "messageId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "scrollAnchor",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMessageScrollerItem],brn-message-scroller-item",
+      },
+      "BrnMessageScrollerProvider": {
+        "exportAs": "brnMessageScrollerProvider",
+        "inputs": [
+          {
+            "name": "autoScroll",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultScrollPosition",
+            "required": false,
+            "type": "BrnMessageScrollerDefaultScrollPosition | undefined",
+          },
+          {
+            "name": "scrollEdgeThreshold",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "scrollPreviousItemPeek",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "scrollMargin",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMessageScrollerProvider]",
+      },
+      "BrnMessageScrollerRoot": {
+        "exportAs": "brnMessageScroller",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMessageScroller],brn-message-scroller",
+      },
+      "BrnMessageScrollerViewport": {
+        "exportAs": "brnMessageScrollerViewport",
+        "inputs": [
+          {
+            "name": "preserveScrollOnPrepend",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMessageScrollerViewport],brn-message-scroller-viewport",
+      },
+    },
+    "helm": {
+      "HlmMessageScroller": {
+        "exportAs": "hlmMessageScroller",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMessageScroller],hlm-message-scroller",
+      },
+      "HlmMessageScrollerButton": {
+        "exportAs": "hlmMessageScrollerButton",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "type": "BrnMessageScrollerEdge | undefined",
+          },
+          {
+            "name": "behavior",
+            "required": false,
+            "type": "BrnMessageScrollerBehavior | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmMessageScrollerButton],button[hlm-message-scroller-button]",
+      },
+      "HlmMessageScrollerContent": {
+        "exportAs": "hlmMessageScrollerContent",
+        "inputs": [
+          {
+            "name": "aria-relevant",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "spacerClassName",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMessageScrollerContent],hlm-message-scroller-content",
+      },
+      "HlmMessageScrollerItem": {
+        "exportAs": "hlmMessageScrollerItem",
+        "inputs": [
+          {
+            "name": "messageId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "scrollAnchor",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMessageScrollerItem],hlm-message-scroller-item",
+      },
+      "HlmMessageScrollerProvider": {
+        "exportAs": "hlmMessageScrollerProvider",
+        "inputs": [
+          {
+            "name": "autoScroll",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultScrollPosition",
+            "required": false,
+            "type": "BrnMessageScrollerDefaultScrollPosition | undefined",
+          },
+          {
+            "name": "scrollEdgeThreshold",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "scrollPreviousItemPeek",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "scrollMargin",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMessageScrollerProvider]",
+      },
+      "HlmMessageScrollerViewport": {
+        "exportAs": "hlmMessageScrollerViewport",
+        "inputs": [
+          {
+            "name": "preserveScrollOnPrepend",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "number | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMessageScrollerViewport],hlm-message-scroller-viewport",
+      },
+    },
+  },
   "native-select": {
     "helm": {
       "HlmNativeSelect": {

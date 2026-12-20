@@ -614,6 +614,17 @@
 			],
 			"skipped": []
 		},
+		"message-scroller-next": {
+			"source": "apps/ui-stories/stories/message-scroller-next.stories.ts",
+			"title": "message-scroller-next",
+			"pages": [
+				"message-scroller-next--default",
+				"message-scroller-next--auto-scroll",
+				"message-scroller-next--scroll-anchors",
+				"message-scroller-next--opening-start"
+			],
+			"skipped": []
+		},
 		"month-year-picker": {
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"title": "month-year-picker",
@@ -1087,5 +1098,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 105, "pages": 505, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 106, "pages": 509, "skippedStories": 0, "skippedFiles": 0 }
 }
