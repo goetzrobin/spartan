@@ -894,10 +894,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/popup-open | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/popup-open | ignored | {} | []',
 		'change-proposed':
-			'ready/announcing/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/announcing/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same': 'ready/popup-open | ignored | {} | []',
 		'change-proposed/asked':
-			'ready/announcing/asked/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/announcing/asked/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same/asked': 'ready/popup-open | ignored | {} | [{"type":"settle-proposal","taken":false}]',
 		'change-canceled': 'ready/popup-open | ignored | {} | []',
 		'change-canceled/stale': 'ready/popup-open | ignored | {} | []',
@@ -957,10 +957,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/focused/popup-open | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/focused/popup-open | ignored | {} | []',
 		'change-proposed':
-			'ready/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same': 'ready/focused/popup-open | ignored | {} | []',
 		'change-proposed/asked':
-			'ready/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same/asked':
 			'ready/focused/popup-open | ignored | {} | [{"type":"settle-proposal","taken":false}]',
 		'change-canceled': 'ready/focused/popup-open | ignored | {} | []',
@@ -1021,10 +1021,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-change-registered': 'ready/form/focused/popup-open | accepted | {} | []',
 		'form-touch-registered': 'ready/form/focused/popup-open | accepted | {} | []',
 		'change-proposed':
-			'ready/form/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/form/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same': 'ready/form/focused/popup-open | ignored | {} | []',
 		'change-proposed/asked':
-			'ready/form/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/form/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-change","cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"input-change","cause":"click"}]',
 		'change-proposed/same/asked':
 			'ready/form/focused/popup-open | ignored | {} | [{"type":"settle-proposal","taken":false}]',
 		'change-canceled': 'ready/form/focused/popup-open | ignored | {} | []',
