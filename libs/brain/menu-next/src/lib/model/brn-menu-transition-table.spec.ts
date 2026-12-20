@@ -349,7 +349,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 	'browsing/none/deferred': {
 		'item-registered': 'browsing/none items=abcd hl=c dir=ltr ptr=deferred(b) | ',
 		'item-unregistered': 'browsing/none items=ab hl=- dir=ltr ptr=deferred(b) | ',
-		'item-unregistered/other': 'browsing/none items=ac hl=c dir=ltr ptr=deferred(b) | ',
+		'item-unregistered/other': 'browsing/none items=ac hl=c dir=ltr ptr=unmoved | ',
 		'item-unregistered/rested': 'browsing/none items=bc hl=c dir=ltr ptr=deferred(b) | ',
 		opening: 'opening/first items=abc hl=c dir=ltr | await-render',
 		'opening/none': 'opening/none/highlighted items=abc hl=c dir=ltr | await-render',
@@ -615,7 +615,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 	'browsing/idling/deferred': {
 		'item-registered': 'browsing/idling items=abcd hl=c dir=ltr ptr=deferred(b) | ',
 		'item-unregistered': 'browsing/none items=ab hl=- dir=ltr ptr=deferred(b) | cancel-timer(grace-idle)',
-		'item-unregistered/other': 'browsing/idling items=ac hl=c dir=ltr ptr=deferred(b) | ',
+		'item-unregistered/other': 'browsing/idling items=ac hl=c dir=ltr ptr=unmoved | ',
 		'item-unregistered/rested': 'browsing/idling items=bc hl=c dir=ltr ptr=deferred(b) | ',
 		opening: 'opening/first items=abc hl=c dir=ltr | cancel-timer(grace-idle), await-render',
 		'opening/none': 'opening/none/highlighted items=abc hl=c dir=ltr | cancel-timer(grace-idle), await-render',
@@ -675,7 +675,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 	'browsing/armed/deferred': {
 		'item-registered': 'browsing/armed items=abcd hl=c dir=ltr ptr=deferred(b) | ',
 		'item-unregistered': 'browsing/none items=ab hl=- dir=ltr ptr=deferred(b) | ',
-		'item-unregistered/other': 'browsing/armed items=ac hl=c dir=ltr ptr=deferred(b) | ',
+		'item-unregistered/other': 'browsing/armed items=ac hl=c dir=ltr ptr=unmoved | ',
 		'item-unregistered/rested': 'browsing/armed items=bc hl=c dir=ltr ptr=deferred(b) | ',
 		opening: 'opening/first items=abc hl=c dir=ltr | await-render',
 		'opening/none': 'opening/none/highlighted items=abc hl=c dir=ltr | await-render',
@@ -726,7 +726,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 	'browsing/resting/deferred': {
 		'item-registered': 'browsing/resting items=abcd hl=c dir=ltr ptr=deferred(b) | ',
 		'item-unregistered': 'browsing/none items=ab hl=- dir=ltr ptr=deferred(b) | cancel-timer(grace-rest)',
-		'item-unregistered/other': 'browsing/resting items=ac hl=c dir=ltr ptr=deferred(b) | ',
+		'item-unregistered/other': 'browsing/resting items=ac hl=c dir=ltr ptr=unmoved | ',
 		'item-unregistered/rested': 'browsing/resting items=bc hl=c dir=ltr ptr=deferred(b) | ',
 		opening: 'opening/first items=abc hl=c dir=ltr | cancel-timer(grace-rest), await-render',
 		'opening/none': 'opening/none/highlighted items=abc hl=c dir=ltr | cancel-timer(grace-rest), await-render',

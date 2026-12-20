@@ -48,12 +48,14 @@ function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): r
 }
 
 function unregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	return {
+	const next = {
 		...state,
 		items: state.items.filter((other) => other !== item),
 		highlighted: state.highlighted === item ? null : state.highlighted,
 		entry: state.entry === item ? null : state.entry,
 	};
+	if (next.kind !== 'browsing' || next.motion.kind !== 'entry-deferred' || next.motion.item !== item) return next;
+	return { ...next, motion: { kind: 'unmoved' } };
 }
 
 function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
