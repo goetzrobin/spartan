@@ -1,7 +1,7 @@
 import type { BrnHighlightReason, BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import type { BrnSelectAlignedScrollTo, BrnSelectAlignmentPin, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectListSource } from './brn-select-list-part';
-import type { BrnSelectMeasuredPart, BrnSelectTextSlot } from './brn-select-measured-part';
+import type { BrnSelectTextSlot } from './brn-select-measured-part';
 import type {
 	BrnSelectChangeReason,
 	BrnSelectIndicatorNotice,
@@ -9,7 +9,7 @@ import type {
 	BrnSelectedValue,
 } from './brn-select-model';
 
-export type BrnSelectCommand<Key, Value, List, Cause> =
+export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 	| {
 			readonly type: 'propose-change';
 			readonly value: BrnSelectedValue<Value>;
@@ -35,8 +35,8 @@ export type BrnSelectCommand<Key, Value, List, Cause> =
 	| { readonly type: 'reset-popup-origin' }
 	| {
 			readonly type: 'measure-alignment';
-			readonly value: BrnSelectMeasuredPart | null;
-			readonly text: BrnSelectTextSlot<Key> | null;
+			readonly value: Part | null;
+			readonly text: BrnSelectTextSlot<Key, Part> | null;
 	  }
 	| {
 			readonly type: 'size-aligned-popup';
@@ -68,4 +68,4 @@ export type BrnSelectCommand<Key, Value, List, Cause> =
 	| { readonly type: 'report-second-list'; readonly held: List; readonly rejected: List }
 	| { readonly type: 'keep-items-mounted'; readonly keep: boolean }
 	| { readonly type: 'release-placement' }
-	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key>[] };
+	| { readonly type: 'notify-selection'; readonly notices: readonly BrnSelectIndicatorNotice<Key, Mark>[] };

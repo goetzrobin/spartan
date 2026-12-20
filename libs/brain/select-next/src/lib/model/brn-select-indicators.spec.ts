@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
 	CONTEXT,
 	type Context,
-	type Event,
-	type State,
 	describeCommands,
+	type Event,
 	listed,
+	type Mark,
 	marked,
 	single,
 	starts,
+	type State,
 	step,
 } from './brn-select-table-fixture.test';
 
@@ -65,7 +66,7 @@ describe('selection notices', () => {
 
 	it('answers a new indicator with its own item only', () => {
 		const start = listed(single('banana'));
-		const indicator = { displayChanged: () => undefined };
+		const indicator: Mark = { mark: 'new' };
 
 		const selected = step(start, { type: 'indicator-added', key: 'b', indicator });
 		const unselected = step(start, { type: 'indicator-added', key: 'c', indicator });

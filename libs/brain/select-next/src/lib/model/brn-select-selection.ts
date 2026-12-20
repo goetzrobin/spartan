@@ -82,12 +82,12 @@ export function brnSelectToggled<Value>(
 	return selected ? values.filter((value) => !brnSelectEqual(item, value, context)) : [...values, item];
 }
 
-export function brnSelectCommit<Key, Value, List, Cause>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectCommit<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	entry: BrnSelectEntry<Key, Value>,
 	cause: Cause,
 	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value, List, Cause>[] {
+): readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] {
 	if (context.disabled || context.readOnly) return [];
 	const reason = 'item-press';
 	switch (state.value.kind) {
@@ -101,8 +101,8 @@ export function brnSelectCommit<Key, Value, List, Cause>(
 	}
 }
 
-export function brnSelectCommitCloses<Key, Value, List>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectCommitCloses<Key, Value, List, Mark, Part>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): boolean {
 	return !context.disabled && !context.readOnly && state.value.kind === 'single';
@@ -122,11 +122,11 @@ export function brnSelectAutofillMatch<Key, Value>(
 	return serialized ?? entries.find((entry) => entry.label?.toLowerCase() === wanted) ?? null;
 }
 
-export function brnSelectOrphanRepair<Key, Value, List, Cause>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
-): readonly BrnSelectCommand<Key, Value, List, Cause>[] {
+): readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] {
 	if (state.kind !== 'open' || context.filterable || state.entries.length === 0 || entries.length === 0) return [];
 	switch (state.value.kind) {
 		case 'single': {

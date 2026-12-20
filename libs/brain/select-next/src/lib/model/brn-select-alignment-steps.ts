@@ -23,10 +23,10 @@ import {
 import { brnSelectArrowsOf } from './brn-select-scroll';
 import { brnSelectHasValue } from './brn-select-selection';
 
-type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
-type Commands<Key, Value, List, Cause> = readonly BrnSelectCommand<Key, Value, List, Cause>[];
-type Aligning<Key, Value, List, Cause> = Extract<
-	BrnSelectEvent<Key, Value, List, Cause>,
+type Open<Key, Value, List, Mark, Part> = BrnSelectOpen<Key, Value, List, Mark, Part>;
+type Commands<Key, Value, List, Mark, Part, Cause> = readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[];
+type Aligning<Key, Value, List, Mark, Part, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
 	{
 		readonly type:
 			| 'popup-positioned'
@@ -39,9 +39,9 @@ type Aligning<Key, Value, List, Cause> = Extract<
 	}
 >;
 
-export function brnSelectAlignmentCleared<Key, Value, List, Cause>(
-	state: BrnSelectLive<Key, Value, List>,
-): Commands<Key, Value, List, Cause> {
+export function brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+): Commands<Key, Value, List, Mark, Part, Cause> {
 	switch (state.kind) {
 		case 'closed': {
 			return [];
@@ -66,23 +66,23 @@ export function brnSelectAlignmentCleared<Key, Value, List, Cause>(
 	}
 }
 
-function alignedText<Key, Value, List>(
-	state: Open<Key, Value, List>,
+function alignedText<Key, Value, List, Mark, Part>(
+	state: Open<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
-): BrnSelectTextSlot<Key> | null {
+): BrnSelectTextSlot<Key, Part> | null {
 	const anchor = brnSelectAnchor(state, context);
 	const first = brnSelectHasValue(state.value, context) ? null : (state.entries[0]?.key ?? null);
 	return state.parts.texts.find((slot) => slot.key === (anchor ?? first)) ?? null;
 }
 
-function placed<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
+function placed<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const seeds =
 		context.highlightItemOnHover && brnSelectAnchor(state, context) === null && state.highlight.kind === 'none';
 	if (!seeds) return brnSelectStepped(state);
-	const seeded = brnSelectHighlightTo<Key, Value, List, Cause>(
+	const seeded = brnSelectHighlightTo<Key, Value, List, Mark, Part, Cause>(
 		state,
 		brnListHighlightAt(state.entries, 0, 'none'),
 		'none',
@@ -91,11 +91,11 @@ function placed<Key, Value, List, Cause>(
 	return brnSelectStepped(seeded.state, seeded.commands);
 }
 
-function sized<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<Aligning<Key, Value, List, Cause>, { readonly type: 'alignment-sized' }>,
+function sized<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<Aligning<Key, Value, List, Mark, Part, Cause>, { readonly type: 'alignment-sized' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (state.alignment.kind !== 'sizing') return brnSelectIgnored(state);
 	const source = brnSelectListSourceOf(state.list);
 	const placement = brnSelectAlignmentPlacement(
@@ -114,7 +114,7 @@ function sized<Key, Value, List, Cause>(
 		case 'placed': {
 			const { growth } = placement;
 			const alignment: BrnSelectAlignment = { kind: 'placed', growth, overflow: event.overflow };
-			const seeded = placed<Key, Value, List, Cause>({ ...state, alignment }, context);
+			const seeded = placed<Key, Value, List, Mark, Part, Cause>({ ...state, alignment }, context);
 			return brnSelectStepped(seeded.state, [
 				{ type: 'place-aligned-popup', source, pin: placement.pin, originY: placement.originY },
 				...seeded.commands,
@@ -123,11 +123,11 @@ function sized<Key, Value, List, Cause>(
 	}
 }
 
-function measured<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<Aligning<Key, Value, List, Cause>, { readonly type: 'list-measured' }>,
+function measured<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<Aligning<Key, Value, List, Mark, Part, Cause>, { readonly type: 'list-measured' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (!brnSelectListIsSource(state.list, event.source)) return brnSelectIgnored(state);
 	const arrows = brnSelectArrowsOf(event.metrics, context.scrollEdgeTolerancePx);
 	switch (state.alignment.kind) {
@@ -152,11 +152,11 @@ function measured<Key, Value, List, Cause>(
 	}
 }
 
-function scrolled<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<Aligning<Key, Value, List, Cause>, { readonly type: 'aligned-scroll-measured' }>,
+function scrolled<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<Aligning<Key, Value, List, Mark, Part, Cause>, { readonly type: 'aligned-scroll-measured' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const { alignment } = state;
 	if (!brnSelectListIsSource(state.list, event.source)) return brnSelectIgnored(state);
 	if (alignment.kind !== 'placed' || alignment.growth.kind !== 'growing') return brnSelectIgnored(state);
@@ -168,11 +168,11 @@ function scrolled<Key, Value, List, Cause>(
 	]);
 }
 
-export function brnSelectAligning<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Aligning<Key, Value, List, Cause>,
+export function brnSelectAligning<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Aligning<Key, Value, List, Mark, Part, Cause>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const pending = state.alignment.kind === 'pending';
 	switch (event.type) {
 		case 'popup-positioned': {
@@ -197,7 +197,7 @@ export function brnSelectAligning<Key, Value, List, Cause>(
 			const measuring = pending || state.alignment.kind === 'sizing';
 			if (!measuring) return brnSelectIgnored(state);
 			return brnSelectStepped({ ...state, alignment: { kind: 'refused' } }, [
-				...brnSelectAlignmentCleared<Key, Value, List, Cause>(state),
+				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
 				{ type: 'release-placement' },
 				{ type: 'measure-list', source: brnSelectListSourceOf(state.list) },
 			]);

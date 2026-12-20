@@ -3,6 +3,7 @@ import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@
 import { brnPx } from '@spartan-ng/brain/core';
 import {
 	type BrnSelectAlignParts,
+	type BrnSelectMeasuredPart,
 	brnClearSelectAlignment,
 	brnMeasureAlignedSelectScroll,
 	brnMeasureSelectAlignment,
@@ -18,6 +19,7 @@ import type {
 	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
+	BrnSelectState,
 	BrnSelectTimer,
 	BrnSelectedValue,
 } from './model/brn-select-model';
@@ -43,10 +45,17 @@ export interface BrnSelectListHandle {
 	readonly element: HTMLElement;
 }
 
+export interface BrnSelectIndicatorHandle {
+	readonly displayChanged: (shown: boolean) => void;
+}
+
 type Item = BrnSelectItemRef;
 type List = BrnSelectListHandle;
-export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, List, Event>;
-export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, List, Event>;
+type Mark = BrnSelectIndicatorHandle;
+type Part = BrnSelectMeasuredPart;
+export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, List, Mark, Part, Event>;
+export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, List, Mark, Part, Event>;
+export type BrnSelectProgramState = BrnSelectState<Item, unknown, List, Mark, Part>;
 
 export interface BrnSelectRunTarget {
 	readonly time: BrnTimeExecutor<BrnSelectTimeCommand>;

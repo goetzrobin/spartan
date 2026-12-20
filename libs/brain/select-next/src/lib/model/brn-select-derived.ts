@@ -17,34 +17,40 @@ import type {
 } from './brn-select-model';
 import { brnSelectFirstSelected, brnSelectHasValue, brnSelectIsSelected } from './brn-select-selection';
 
-export function brnSelectIsOpen<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+export function brnSelectIsOpen<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
 	return state.kind === 'open';
 }
 
-export function brnSelectEntries<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectEntries<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 ): readonly BrnSelectEntry<Key, Value>[] {
 	return state.kind === 'destroyed' ? [] : state.entries;
 }
 
-export function brnSelectCurrentValue<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectCurrentValue<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 ): BrnSelectedValue<Value> | null {
 	return state.kind === 'destroyed' ? null : state.value;
 }
 
-export function brnSelectHighlightedKey<Key, Value, List>(state: BrnSelectState<Key, Value, List>): Key | null {
+export function brnSelectHighlightedKey<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): Key | null {
 	if (state.kind !== 'open') return null;
 	return state.highlight.kind === 'item' ? state.highlight.key : null;
 }
 
-export function brnSelectHighlightedIndex<Key, Value, List>(state: BrnSelectState<Key, Value, List>): number {
+export function brnSelectHighlightedIndex<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): number {
 	if (state.kind !== 'open') return -1;
 	return state.highlight.kind === 'item' ? state.highlight.index : -1;
 }
 
-export function brnSelectAnchor<Key, Value, List>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectAnchor<Key, Value, List, Mark, Part>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): Key | null {
 	const first = brnSelectFirstSelected(state.entries, state.value, context);
@@ -62,8 +68,8 @@ export function brnSelectAnchor<Key, Value, List>(
 	}
 }
 
-export function brnSelectOpenHighlight<Key, Value, List>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectOpenHighlight<Key, Value, List, Mark, Part>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): BrnOpenHighlight {
 	if (context.openInput !== 'keyboard') return 'none';
@@ -82,16 +88,16 @@ export function brnSelectOpenHighlight<Key, Value, List>(
 export type BrnSelectOpenAnchor<Key> =
 	{ readonly kind: 'item'; readonly key: Key } | { readonly kind: BrnOpenHighlight };
 
-export function brnSelectOpenAnchor<Key, Value, List>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectOpenAnchor<Key, Value, List, Mark, Part>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectOpenAnchor<Key> {
 	const selected = brnSelectAnchor(state, context);
 	return selected === null ? { kind: state.opening } : { kind: 'item', key: selected };
 }
 
-export function brnSelectSelectedIndex<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectSelectedIndex<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): number {
 	if (state.kind === 'destroyed') return -1;
@@ -99,8 +105,8 @@ export function brnSelectSelectedIndex<Key, Value, List>(
 	return anchor === null ? -1 : state.entries.findIndex((entry) => entry.key === anchor);
 }
 
-export function brnSelectItemSelected<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectItemSelected<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	key: Key,
 	context: BrnSelectContext<Value>,
 ): boolean {
@@ -116,8 +122,8 @@ export function brnSelectEntryDisabled<Key, Value>(
 	return context.disabled || entry.disabled;
 }
 
-export function brnSelectItemDisabled<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectItemDisabled<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	key: Key,
 	context: BrnSelectContext<Value>,
 ): boolean {
@@ -126,15 +132,15 @@ export function brnSelectItemDisabled<Key, Value, List>(
 	return entry !== undefined && brnSelectEntryDisabled(entry, context);
 }
 
-export function brnSelectShowsPlaceholder<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectShowsPlaceholder<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): boolean {
 	return state.kind === 'destroyed' || !brnSelectHasValue(state.value, context);
 }
 
-export function brnSelectKeepsItemsMounted<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectKeepsItemsMounted<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): boolean {
 	if (state.kind === 'destroyed') return false;
@@ -151,8 +157,8 @@ export function brnSelectKeepsItemsMounted<Key, Value, List>(
 	}
 }
 
-export function brnSelectItemsMounted<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectItemsMounted<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
 ): boolean {
 	switch (state.kind) {
@@ -169,8 +175,8 @@ export function brnSelectItemsMounted<Key, Value, List>(
 	}
 }
 
-export function brnSelectArrowVisible<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectArrowVisible<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	direction: BrnSelectScrollDirection,
 ): boolean {
 	switch (state.kind) {
@@ -185,7 +191,9 @@ export function brnSelectArrowVisible<Key, Value, List>(
 	}
 }
 
-export function brnSelectHidesListScrollbar<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+export function brnSelectHidesListScrollbar<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;
@@ -213,15 +221,21 @@ export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Va
 	return aligns ? BRN_SELECT_ALIGNMENT_PENDING : BRN_SELECT_ALIGNMENT_ANCHORED;
 }
 
-export function brnSelectAlignsItemWithTrigger<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+export function brnSelectAlignsItemWithTrigger<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
 	return state.kind === 'open' && brnSelectAlignmentOwnsPlacement(state.alignment);
 }
 
-export function brnSelectTriggerFocus<Key, Value, List>(state: BrnSelectState<Key, Value, List>): BrnTriggerFocused {
+export function brnSelectTriggerFocus<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): BrnTriggerFocused {
 	return brnSelectAlignsItemWithTrigger(state) ? 'closes' : 'ignored';
 }
 
-export function brnSelectOwnsPlacement<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+export function brnSelectOwnsPlacement<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
 	switch (state.kind) {
 		case 'closed':
 		case 'destroyed': {
@@ -234,12 +248,14 @@ export function brnSelectOwnsPlacement<Key, Value, List>(state: BrnSelectState<K
 	}
 }
 
-export function brnSelectClosesOnWindowResize<Key, Value, List>(state: BrnSelectState<Key, Value, List>): boolean {
+export function brnSelectClosesOnWindowResize<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
 	return brnSelectAlignsItemWithTrigger(state);
 }
 
-export function brnSelectRequiresHiddenValue<Key, Value, List>(
-	state: BrnSelectState<Key, Value, List>,
+export function brnSelectRequiresHiddenValue<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
 	required: boolean,
 	context: BrnSelectContext<Value>,
 ): boolean {
@@ -247,7 +263,9 @@ export function brnSelectRequiresHiddenValue<Key, Value, List>(
 	return required && !(state.value.kind === 'multiple' && brnSelectHasValue(state.value, context));
 }
 
-export function brnSelectListOf<Key, Value, List>(state: BrnSelectState<Key, Value, List>): BrnSelectListPart<List> {
+export function brnSelectListOf<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): BrnSelectListPart<List> {
 	switch (state.kind) {
 		case 'destroyed': {
 			return { kind: 'none' };

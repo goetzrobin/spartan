@@ -14,6 +14,7 @@ import {
 	type BrnSelectListHandle,
 	type BrnSelectProgramCommand,
 	type BrnSelectProgramEvent,
+	type BrnSelectProgramState,
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
@@ -47,7 +48,6 @@ import {
 	type BrnSelectContext,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
-	type BrnSelectState,
 	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './model/brn-select-model';
@@ -56,7 +56,7 @@ import { nextBrnSelectState } from './model/brn-select-steps';
 export { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 
 type Item = BrnSelectItemRef;
-type State = BrnSelectState<Item, unknown, BrnSelectListHandle>;
+type State = BrnSelectProgramState;
 type Event = BrnSelectProgramEvent;
 
 @Injectable()
@@ -100,7 +100,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState<Item, unknown, BrnSelectListHandle>({ kind: 'single', value: null }),
+		initial: brnInitialSelectState({ kind: 'single', value: null }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);

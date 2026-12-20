@@ -7,7 +7,6 @@ import type {
 	BrnSelectBox,
 	BrnSelectScrollAxis,
 } from './model/brn-select-alignment';
-import type { BrnSelectMeasuredPart } from './model/brn-select-model';
 
 export interface BrnSelectAlignParts {
 	readonly trigger: HTMLElement;
@@ -70,6 +69,10 @@ function scaled(box: BrnSelectBox, scale: Scale): BrnSelectBox {
 function rendered(element: HTMLElement): BrnSelectBox {
 	const rect = element.getBoundingClientRect();
 	return { left: brnPx(rect.x), top: brnPx(rect.y), width: brnPx(rect.width), height: brnPx(rect.height) };
+}
+
+export interface BrnSelectMeasuredPart {
+	readonly box: () => BrnSelectBox | null;
 }
 
 export function brnSelectMeasuredPart(element: HTMLElement): BrnSelectMeasuredPart {

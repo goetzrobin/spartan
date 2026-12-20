@@ -1,16 +1,19 @@
-import type { BrnSelectBox } from './brn-select-alignment';
-
-export interface BrnSelectMeasuredPart {
-	readonly box: () => BrnSelectBox | null;
-}
-
-export interface BrnSelectTextSlot<Key> {
+export interface BrnSelectTextSlot<Key, Part> {
 	readonly key: Key;
-	readonly text: BrnSelectMeasuredPart;
+	readonly text: Part;
 }
 
-export interface BrnSelectParts<Key> {
-	readonly value: BrnSelectMeasuredPart | null;
-	readonly texts: readonly BrnSelectTextSlot<Key>[];
+export interface BrnSelectParts<Key, Part> {
+	readonly value: Part | null;
+	readonly texts: readonly BrnSelectTextSlot<Key, Part>[];
 	readonly scrollArrows: number;
+}
+
+export interface BrnSelectIndicatorSlot<Key, Mark> {
+	readonly key: Key;
+	readonly indicator: Mark;
+}
+
+export interface BrnSelectIndicatorNotice<Key, Mark> extends BrnSelectIndicatorSlot<Key, Mark> {
+	readonly shown: boolean;
 }

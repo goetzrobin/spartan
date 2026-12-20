@@ -16,9 +16,7 @@ import {
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
-	type BrnSelectIndicatorRef,
 	type BrnSelectKeyTarget,
-	type BrnSelectMeasuredPart,
 	type BrnSelectReleaseGuard,
 	type BrnSelectScrollMeasure,
 	type BrnSelectScrollMetrics,
@@ -33,11 +31,17 @@ import { nextBrnSelectState } from './brn-select-steps';
 export type Key = string;
 export type Value = string;
 export type List = string;
-export type State = BrnSelectState<Key, Value, List>;
+export interface Mark {
+	readonly mark: string;
+}
+export interface Part {
+	readonly part: string;
+}
+export type State = BrnSelectState<Key, Value, List, Mark, Part>;
 export type Cause = string;
-export type Event = BrnSelectEvent<Key, Value, List, Cause>;
-export type Step = BrnSelectStep<Key, Value, List, Cause>;
-export type Command = BrnSelectCommand<Key, Value, List, Cause>;
+export type Event = BrnSelectEvent<Key, Value, List, Mark, Part, Cause>;
+export type Step = BrnSelectStep<Key, Value, List, Mark, Part, Cause>;
+export type Command = BrnSelectCommand<Key, Value, List, Mark, Part, Cause>;
 export type Context = BrnSelectContext<Value>;
 export type Row =
 	| State['kind']
@@ -148,7 +152,7 @@ export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Va
 }
 
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
-	const empty = brnInitialSelectState<Key, Value, List>(value);
+	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(value);
 	return after(empty, relisting(empty, entries));
 }
 
@@ -156,25 +160,25 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 	return after(listed(value), [{ type: 'popup-opened' }], context);
 }
 
-function indicator(): BrnSelectIndicatorRef {
-	return { displayChanged: () => undefined };
+function indicator(mark: string): Mark {
+	return { mark };
 }
 
-export const MARKS: Readonly<Record<Key, BrnSelectIndicatorRef>> = {
-	a: indicator(),
-	b: indicator(),
-	c: indicator(),
-	d: indicator(),
+export const MARKS: Readonly<Record<Key, Mark>> = {
+	a: indicator('a'),
+	b: indicator('b'),
+	c: indicator('c'),
+	d: indicator('d'),
 };
-const UNKNOWN_MARK = indicator();
+const UNKNOWN_MARK = indicator('unknown');
 
-function part(): BrnSelectMeasuredPart {
-	return { box: () => null };
+function part(name: string): Part {
+	return { part: name };
 }
 
-export const TEXTS: Readonly<Record<Key, BrnSelectMeasuredPart>> = { a: part(), b: part(), c: part(), d: part() };
-export const VALUE_PART = part();
-const UNKNOWN_PART = part();
+export const TEXTS: Readonly<Record<Key, Part>> = { a: part('a'), b: part('b'), c: part('c'), d: part('d') };
+export const VALUE_PART = part('value');
+const UNKNOWN_PART = part('unknown');
 
 export function marked(state: State): State {
 	const marks = Object.entries(MARKS).map(([key, mark]): Event => ({ type: 'indicator-added', key, indicator: mark }));

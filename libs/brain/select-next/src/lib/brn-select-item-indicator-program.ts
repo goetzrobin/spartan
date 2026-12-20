@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnSelectItem } from './brn-select-item';
+import type { BrnSelectIndicatorHandle } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
 import {
 	BRN_INITIAL_SELECT_INDICATOR_STATE,
@@ -20,7 +21,6 @@ import {
 	type BrnSelectIndicatorState,
 } from './model/brn-select-indicator-model';
 import { brnSelectIndicatorWaitEnded, nextBrnSelectIndicatorState } from './model/brn-select-indicator-steps';
-import type { BrnSelectIndicatorRef } from './model/brn-select-model';
 
 type BrnSelectIndicatorTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: number }
@@ -96,7 +96,7 @@ export function brnSelectItemIndicatorProgram(
 		run,
 	});
 	const select = inject(BrnSelectStore);
-	const indicator: BrnSelectIndicatorRef = {
+	const indicator: BrnSelectIndicatorHandle = {
 		displayChanged: (shown) => {
 			program.send({ type: 'display-changed', shown });
 			changes.markForCheck();

@@ -15,30 +15,31 @@ import {
 	brnSelectScrollTarget,
 } from './brn-select-scroll';
 
-type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
-type Commands<Key, Value, List, Cause> = readonly BrnSelectCommand<Key, Value, List, Cause>[];
-type Tick<Key, Value, List> = Extract<
-	BrnSelectEvent<Key, Value, List, unknown>,
+type Open<Key, Value, List, Mark, Part> = BrnSelectOpen<Key, Value, List, Mark, Part>;
+type Commands<Key, Value, List, Mark, Part, Cause> = readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[];
+type Tick<Key, Value, List, Mark, Part> = Extract<
+	BrnSelectEvent<Key, Value, List, Mark, Part, unknown>,
 	{ readonly type: 'scroll-tick-elapsed' }
 >;
 
-export function brnSelectScrollTicked<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Tick<Key, Value, List>,
+export function brnSelectScrollTicked<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Tick<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (state.autoScroll === null) return brnSelectIgnored(state);
 	const tolerance = context.scrollEdgeTolerancePx;
 	const { measure } = event;
 	if (measure === null) return brnSelectStepped({ ...state, autoScroll: null });
 	const top = brnSelectNormalizedScroll(measure.scrollTop, measure.maxScrollTop, tolerance);
-	const snap: Commands<Key, Value, List, Cause> = top === measure.scrollTop ? [] : [{ type: 'scroll-list', top }];
-	const dark = brnSelectUnhighlighted<Key, Value, List, Cause>(state, context);
-	const measured: Open<Key, Value, List> = { ...dark.state, arrows: brnSelectArrowsOf(measure, tolerance) };
+	const snap: Commands<Key, Value, List, Mark, Part, Cause> =
+		top === measure.scrollTop ? [] : [{ type: 'scroll-list', top }];
+	const dark = brnSelectUnhighlighted<Key, Value, List, Mark, Part, Cause>(state, context);
+	const measured: Open<Key, Value, List, Mark, Part> = { ...dark.state, arrows: brnSelectArrowsOf(measure, tolerance) };
 	if (brnSelectAtScrollEdge(measure, state.autoScroll.direction, tolerance)) {
 		return brnSelectStepped({ ...measured, autoScroll: null }, [...dark.commands, ...snap]);
 	}
-	const scroll: Commands<Key, Value, List, Cause> =
+	const scroll: Commands<Key, Value, List, Mark, Part, Cause> =
 		measure.items.length === 0
 			? snap
 			: [{ type: 'scroll-list', top: brnSelectScrollTarget(measure, state.autoScroll, tolerance) }];
@@ -49,15 +50,18 @@ export function brnSelectScrollTicked<Key, Value, List, Cause>(
 	]);
 }
 
-export function brnSelectPointed<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<BrnSelectEvent<Key, Value, List, Cause>, { readonly type: 'arrow-hovered' | 'arrow-left' }>,
+export function brnSelectPointed<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<
+		BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
+		{ readonly type: 'arrow-hovered' | 'arrow-left' }
+	>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (event.type) {
 		case 'arrow-hovered': {
 			if (!event.moved || state.autoScroll !== null) return brnSelectIgnored(state);
-			const dark = brnSelectUnhighlighted<Key, Value, List, Cause>(state, context);
+			const dark = brnSelectUnhighlighted<Key, Value, List, Mark, Part, Cause>(state, context);
 			const autoScroll = { direction: event.direction, arrowHeight: event.arrowHeight };
 			return brnSelectStepped({ ...dark.state, autoScroll }, [
 				...dark.commands,

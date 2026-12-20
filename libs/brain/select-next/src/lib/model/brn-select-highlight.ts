@@ -21,24 +21,24 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 
-type Open<Key, Value, List> = BrnSelectOpen<Key, Value, List>;
-type Commands<Key, Value, List, Cause> = readonly BrnSelectCommand<Key, Value, List, Cause>[];
+type Open<Key, Value, List, Mark, Part> = BrnSelectOpen<Key, Value, List, Mark, Part>;
+type Commands<Key, Value, List, Mark, Part, Cause> = readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[];
 
-export interface BrnSelectHighlighted<Key, Value, List, Cause> {
-	readonly state: Open<Key, Value, List>;
-	readonly commands: Commands<Key, Value, List, Cause>;
+export interface BrnSelectHighlighted<Key, Value, List, Mark, Part, Cause> {
+	readonly state: Open<Key, Value, List, Mark, Part>;
+	readonly commands: Commands<Key, Value, List, Mark, Part, Cause>;
 }
 
-export function brnSelectHighlightCommands<Key, Value, List, Cause>(
+export function brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(
 	before: BrnListHighlight<Key>,
 	after: BrnListHighlight<Key>,
 	clearedBy: BrnHighlightReason,
 	context: BrnSelectContext<Value>,
-): Commands<Key, Value, List, Cause> {
+): Commands<Key, Value, List, Mark, Part, Cause> {
 	if (brnListSameHighlight(before, after)) return [];
 	switch (after.kind) {
 		case 'none': {
-			const report: BrnSelectCommand<Key, Value, List, Cause> = {
+			const report: BrnSelectCommand<Key, Value, List, Mark, Part, Cause> = {
 				type: 'report-highlight',
 				key: null,
 				index: -1,
@@ -47,15 +47,15 @@ export function brnSelectHighlightCommands<Key, Value, List, Cause>(
 			return context.filterable ? [report] : [report, { type: 'focus-popup' }];
 		}
 		case 'item': {
-			const report: BrnSelectCommand<Key, Value, List, Cause> = {
+			const report: BrnSelectCommand<Key, Value, List, Mark, Part, Cause> = {
 				type: 'report-highlight',
 				key: after.key,
 				index: after.index,
 				reason: after.reason,
 			};
-			const scroll: Commands<Key, Value, List, Cause> =
+			const scroll: Commands<Key, Value, List, Mark, Part, Cause> =
 				after.reason === 'keyboard' ? [{ type: 'scroll-into-view', key: after.key }] : [];
-			const focus: Commands<Key, Value, List, Cause> = context.filterable
+			const focus: Commands<Key, Value, List, Mark, Part, Cause> = context.filterable
 				? []
 				: [{ type: 'focus-item', key: after.key, preventScroll: after.reason === 'pointer' }];
 			return [report, ...scroll, ...focus];
@@ -63,30 +63,30 @@ export function brnSelectHighlightCommands<Key, Value, List, Cause>(
 	}
 }
 
-export function brnSelectHighlightTo<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
+export function brnSelectHighlightTo<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
 	highlight: BrnListHighlight<Key>,
 	clearedBy: BrnHighlightReason,
 	context: BrnSelectContext<Value>,
-): BrnSelectHighlighted<Key, Value, List, Cause> {
+): BrnSelectHighlighted<Key, Value, List, Mark, Part, Cause> {
 	return {
 		state: { ...state, highlight, anchored: false },
 		commands: brnSelectHighlightCommands(state.highlight, highlight, clearedBy, context),
 	};
 }
 
-export function brnSelectUnhighlighted<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
+export function brnSelectUnhighlighted<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,
-): BrnSelectHighlighted<Key, Value, List, Cause> {
+): BrnSelectHighlighted<Key, Value, List, Mark, Part, Cause> {
 	return brnSelectHighlightTo(state, BRN_LIST_NO_HIGHLIGHT, 'none', context);
 }
 
-export function brnSelectHighlightMoved<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
+export function brnSelectHighlightMoved<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
 	move: BrnSequenceMove,
 	context: BrnSelectContext<Value>,
-): BrnSelectHighlighted<Key, Value, List, Cause> {
+): BrnSelectHighlighted<Key, Value, List, Mark, Part, Cause> {
 	const index = brnListNextIndex(state.entries, brnListHighlightIndex(state.highlight), move, {
 		loopFocus: false,
 		allowEscape: false,
@@ -95,16 +95,16 @@ export function brnSelectHighlightMoved<Key, Value, List, Cause>(
 	return brnSelectHighlightTo(state, brnListHighlightAt(state.entries, index, 'keyboard'), 'keyboard', context);
 }
 
-export function brnSelectAnchoredHighlight<Key, Value, List>(
-	state: BrnSelectLive<Key, Value, List>,
+export function brnSelectAnchoredHighlight<Key, Value, List, Mark, Part>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	current: BrnListHighlight<Key>,
 	context: BrnSelectContext<Value>,
 ): BrnListHighlight<Key> {
 	return brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, false);
 }
 
-export function brnSelectRelistedHighlight<Key, Value, List>(
-	state: Open<Key, Value, List>,
+export function brnSelectRelistedHighlight<Key, Value, List, Mark, Part>(
+	state: Open<Key, Value, List, Mark, Part>,
 	entries: readonly BrnSelectEntry<Key, Value>[],
 	context: BrnSelectContext<Value>,
 ): BrnListHighlight<Key> {
@@ -115,24 +115,24 @@ export function brnSelectRelistedHighlight<Key, Value, List>(
 	return state.anchored ? brnSelectAnchoredHighlight({ ...state, entries }, held, context) : held;
 }
 
-export function brnSelectItemHovered<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<BrnSelectEvent<Key, Value, List, Cause>, { readonly type: 'item-hovered' }>,
+export function brnSelectItemHovered<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<BrnSelectEvent<Key, Value, List, Mark, Part, Cause>, { readonly type: 'item-hovered' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (!event.moved) return brnSelectStepped(state);
-	const pointed: Open<Key, Value, List> = { ...state, modality: 'pointer' };
+	const pointed: Open<Key, Value, List, Mark, Part> = { ...state, modality: 'pointer' };
 	if (!context.highlightItemOnHover) return brnSelectStepped(pointed);
 	const target = brnListHighlightOf(pointed.entries, event.key, 'pointer');
 	if (target.kind === 'none') return brnSelectStepped(pointed);
-	const hovered = brnSelectHighlightTo<Key, Value, List, Cause>(pointed, target, 'pointer', context);
+	const hovered = brnSelectHighlightTo<Key, Value, List, Mark, Part, Cause>(pointed, target, 'pointer', context);
 	return brnSelectStepped(hovered.state, hovered.commands);
 }
 
-export function brnSelectItemFocused<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
+export function brnSelectItemFocused<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
 	key: Key,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const target = brnListHighlightOf(state.entries, key, 'none');
 	if (target.kind === 'none' || brnListSameHighlight(state.highlight, target)) return brnSelectIgnored(state);
 	return brnSelectStepped({ ...state, highlight: target, anchored: false }, [
@@ -140,17 +140,22 @@ export function brnSelectItemFocused<Key, Value, List, Cause>(
 	]);
 }
 
-export function brnSelectItemsLeft<Key, Value, List, Cause>(
-	state: Open<Key, Value, List>,
-	event: Extract<BrnSelectEvent<Key, Value, List, Cause>, { readonly type: 'items-left' }>,
+export function brnSelectItemsLeft<Key, Value, List, Mark, Part, Cause>(
+	state: Open<Key, Value, List, Mark, Part>,
+	event: Extract<BrnSelectEvent<Key, Value, List, Mark, Part, Cause>, { readonly type: 'items-left' }>,
 	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Cause> {
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const clears =
 		event.pointerType !== 'touch' &&
 		event.to === 'outside' &&
 		state.modality === 'pointer' &&
 		context.highlightItemOnHover;
 	if (!clears) return brnSelectStepped(state);
-	const left = brnSelectHighlightTo<Key, Value, List, Cause>(state, BRN_LIST_NO_HIGHLIGHT, 'pointer', context);
+	const left = brnSelectHighlightTo<Key, Value, List, Mark, Part, Cause>(
+		state,
+		BRN_LIST_NO_HIGHLIGHT,
+		'pointer',
+		context,
+	);
 	return brnSelectStepped(left.state, left.commands);
 }

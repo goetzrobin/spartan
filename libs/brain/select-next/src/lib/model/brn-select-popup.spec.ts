@@ -21,9 +21,11 @@ import {
 	entry,
 	type Event,
 	listed,
+	type Mark,
 	MEASURE,
 	multiple,
 	opened,
+	type Part,
 	px,
 	removed,
 	single,
@@ -129,7 +131,11 @@ describe('select/popup/SelectPopup.tsx', () => {
 		['an item is selected', opened(single('banana')), {}],
 		['an item is highlighted', after(opened(single(null)), [hovered('c')]), {}],
 		['highlightItemOnHover is off', opened(single(null)), { highlightItemOnHover: false }],
-		['there are no items', after(brnInitialSelectState<string, string, string>(single(null)), [opening]), {}],
+		[
+			'there are no items',
+			after(brnInitialSelectState<string, string, string, Mark, Part>(single(null)), [opening]),
+			{},
+		],
 	] as const)('highlights nothing once aligned when %s', (_name, state: State, context) => {
 		expect(describeCommands(step(measuring(state), sized, context).commands)).toBe(PLACED);
 	});

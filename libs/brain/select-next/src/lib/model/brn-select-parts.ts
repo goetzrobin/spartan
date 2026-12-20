@@ -7,9 +7,9 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 
-type Live<Key, Value, List> = BrnSelectLive<Key, Value, List>;
-type Registering<Key, Value, List, Cause> = Extract<
-	BrnSelectEvent<Key, Value, List, Cause>,
+type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
+type Registering<Key, Value, List, Mark, Part, Cause> = Extract<
+	BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
 	{
 		readonly type:
 			| 'value-part-added'
@@ -21,14 +21,17 @@ type Registering<Key, Value, List, Cause> = Extract<
 	}
 >;
 
-export function brnSelectPartsWithout<Key>(parts: BrnSelectParts<Key>, key: Key): BrnSelectParts<Key> {
+export function brnSelectPartsWithout<Key, Part>(
+	parts: BrnSelectParts<Key, Part>,
+	key: Key,
+): BrnSelectParts<Key, Part> {
 	return { ...parts, texts: parts.texts.filter((slot) => slot.key !== key) };
 }
 
-export function brnSelectPartRegistered<Key, Value, List, Cause>(
-	state: Live<Key, Value, List>,
-	event: Registering<Key, Value, List, Cause>,
-): BrnSelectStep<Key, Value, List, Cause> {
+export function brnSelectPartRegistered<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	event: Registering<Key, Value, List, Mark, Part, Cause>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const { parts } = state;
 	switch (event.type) {
 		case 'value-part-added': {
