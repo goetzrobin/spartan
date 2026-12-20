@@ -153,6 +153,16 @@ describe('BrnToastAction', () => {
 		expect(native()).not.toBeVisible();
 	});
 
+	it('renders the content of a native action button given its own children [toast-5]', async () => {
+		const { provider, settle, native } = await render();
+		provider.add({ id: 'test', title: 'title', timeout: 0 });
+		await settle();
+
+		expect(native()).toHaveTextContent('Native');
+		expect(native()).not.toHaveAttribute('hidden');
+		expect(native()).toBeVisible();
+	});
+
 	it('does not render a childless action when there is no action content [toast-6]', async () => {
 		const { provider, settle, action } = await render();
 		provider.add({ id: 'test', title: 'title', timeout: 0 });
