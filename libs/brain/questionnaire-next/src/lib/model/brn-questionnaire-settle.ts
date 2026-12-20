@@ -78,13 +78,17 @@ function settleWarnings<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuesti
 	return fresh.reduce((next, message) => brnDraftCommand(next, { type: 'warn', message }), stored);
 }
 
-function settleInputs<I, A, C, T>(draft: Draft<I, A, C, T>, context: BrnQuestionnaireContext): Draft<I, A, C, T> {
+function settleInputs<I, A, C, T>(
+	draft: Draft<I, A, C, T>,
+	context: BrnQuestionnaireContext,
+	kind: Live<I, A, C, T>['kind'],
+): Draft<I, A, C, T> {
 	switch (draft.data.inputs.kind) {
 		case 'pending': {
 			return settleStatus(draft);
 		}
 		case 'seen': {
-			return settleStatus(settleFocus(settleActive(draft, context)));
+			return settleStatus(settleFocus(kind === 'ready' ? settleActive(draft, context) : draft));
 		}
 	}
 }
@@ -94,7 +98,7 @@ export function brnQuestionnaireSettle<I, A, C, T>(
 	draft: Draft<I, A, C, T>,
 	context: BrnQuestionnaireContext,
 ): Draft<I, A, C, T> {
-	const settled = settleInputs(draft, context);
+	const settled = settleInputs(draft, context, kind);
 	switch (kind) {
 		case 'mounting': {
 			return settled;
