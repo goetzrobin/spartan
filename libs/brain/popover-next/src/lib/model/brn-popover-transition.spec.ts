@@ -189,6 +189,16 @@ describe('BrnPopover model', () => {
 			});
 		});
 
+		it('tabbing out after the popup keeps it open and focuses the element after the trigger when focus-out does not close it', () => {
+			const kept = context({ closeOnFocusOut: false });
+			const step = nextBrnPopoverState(openedByT1(kept), { type: 'focus-guard', guard: 'after-popup' }, kept);
+			expect(step.state).toMatchObject({ kind: 'open' });
+			expect(step.request).toBeNull();
+			expect(step.commands).toEqual([
+				{ type: 'focus', target: 'after-trigger', when: 'always', trigger: T1, source: { kind: 'tab' } },
+			]);
+		});
+
 		it('Shift+Tab from the popup focuses the trigger and keeps it open; Tab goes back in [root-30, root-33, root-36]', () => {
 			const { steps, state } = run([
 				press(),
