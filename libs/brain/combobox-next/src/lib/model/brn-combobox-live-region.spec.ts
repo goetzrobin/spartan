@@ -14,12 +14,14 @@ const rows: Record<BrnComboboxLiveRegionState['kind'], BrnComboboxLiveRegionStat
 	gone: { kind: 'gone' },
 };
 
-const columns: Record<string, BrnComboboxLiveRegionEvent> = {
+const columns = {
 	'region-mounted': { type: 'region-mounted', hasText: true },
 	'region-mounted/empty': { type: 'region-mounted', hasText: false },
 	'marker-elapsed': { type: 'marker-elapsed' },
 	'region-destroyed': { type: 'region-destroyed' },
-};
+} as const satisfies Record<string, BrnComboboxLiveRegionEvent>;
+
+type Column = keyof typeof columns;
 
 function described(command: BrnComboboxLiveRegionCommand): string {
 	switch (command.type) {
@@ -34,7 +36,7 @@ function described(command: BrnComboboxLiveRegionCommand): string {
 	}
 }
 
-const table: Record<BrnComboboxLiveRegionState['kind'], Record<keyof typeof columns, string>> = {
+const table: Record<BrnComboboxLiveRegionState['kind'], Record<Column, string>> = {
 	quiet: {
 		'region-mounted': 'marked | mark-text, start-timer 200',
 		'region-mounted/empty': 'same | -',
@@ -55,7 +57,7 @@ const table: Record<BrnComboboxLiveRegionState['kind'], Record<keyof typeof colu
 	},
 };
 
-function outcome(row: BrnComboboxLiveRegionState['kind'], column: keyof typeof columns): string {
+function outcome(row: BrnComboboxLiveRegionState['kind'], column: Column): string {
 	const start = rows[row];
 	const step = nextBrnComboboxLiveRegion(start, columns[column]);
 	const state = step.state === start ? 'same' : step.state.kind;
@@ -66,7 +68,7 @@ function outcome(row: BrnComboboxLiveRegionState['kind'], column: keyof typeof c
 describe('combobox empty live region transition table', () => {
 	for (const row of Object.keys(table) as BrnComboboxLiveRegionState['kind'][]) {
 		describe(row, () => {
-			for (const column of Object.keys(table[row])) {
+			for (const column of Object.keys(table[row]) as Column[]) {
 				test(column, () => {
 					expect(outcome(row, column)).toBe(table[row][column]);
 				});
