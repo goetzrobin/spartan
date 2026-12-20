@@ -1267,10 +1267,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: filter
 
-1. `cbx-491` **uses custom filter to narrow results** (browser; gap)
-   Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
-2. `cbx-492` **resets filtered results after selecting when using a custom search stringifier** (browser; gap)
-   Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
+1. `cbx-491` **uses custom filter to narrow results** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-filter-prop.spec.ts`: "uses custom filter to narrow results [cbx-491]".
+   Upstream filters with useFilter; ours passes the same startsWith predicate. Proof: fails when the root drops a given `filter` and matches nothing out (matching 'off').
+2. `cbx-492` **resets filtered results after selecting when using a custom search stringifier** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-filter-prop.spec.ts`: "resets filtered results after selecting when using a custom search stringifier [cbx-492]".
+   Ours writes the multilingual `contains` inline: there is no `useFilter` helper yet. Proof: fails when the filter query is the raw input value, so a selected label keeps filtering on reopen.
 3. `cbx-856` **$name** (browser; gap)
 4. `cbx-857` **highlights a newly registered $name option for a controlled selection** (browser; gap)
 
