@@ -139,21 +139,21 @@ describe('a month cell pressed in the months view under a held month', () => {
 
 	it('focuses the day the calendar still shows and asks for the month', () => {
 		const asked = nextBrnCalendarState<Date, string>(months, pressed, may);
-		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
+		expect(calendarRowOf(asked.state)).toBe('arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
 		expect(told(asked.commands)).toEqual(['focus 2026-05-15', 'month 2026-08-01']);
 	});
 
 	it('moves the focus to the asked day when the answer lands', () => {
 		const asked = nextBrnCalendarState<Date, string>(months, pressed, may);
 		const landed = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, august);
-		expect(calendarRowOf(landed.state)).toBe('active 2026-08-15 in 2026-08-01');
+		expect(calendarRowOf(landed.state)).toBe('arriving 2026-08-15 in 2026-08-01');
 		expect(told(landed.commands)).toEqual(['focus 2026-08-15', 'focused 2026-08-15']);
 	});
 
 	it('focuses the tab stop and announces it when the parent writes another month', () => {
 		const asked = nextBrnCalendarState<Date, string>(months, pressed, may);
 		const dropped = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, june);
-		expect(calendarRowOf(dropped.state)).toBe('active 2026-06-15 in 2026-06-01');
+		expect(calendarRowOf(dropped.state)).toBe('arriving 2026-06-15 in 2026-06-01');
 		expect(told(dropped.commands)).toEqual(['focus 2026-06-15', 'focused 2026-06-15']);
 	});
 
@@ -164,7 +164,8 @@ describe('a month cell pressed in the months view under a held month', () => {
 			{ type: 'day-focused', date: day('2026-05-15') },
 			may,
 		);
-		expect(arrived.result).toBe('ignored');
+		expect(arrived.result).toBe('accepted');
+		expect(calendarRowOf(arrived.state)).toBe('active-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
 		const blurred = nextBrnCalendarState<Date, string>(asked.state, { type: 'days-blurred' }, may);
 		expect(calendarRowOf(blurred.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
 		expect(told(blurred.commands)).toEqual([]);

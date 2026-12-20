@@ -2,6 +2,8 @@ import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { BRN_CALENDAR_TABLE_ACTIVE_ASKING } from './brn-calendar-table-active-asking.test';
 import { BRN_CALENDAR_TABLE_ACTIVE } from './brn-calendar-table-active.test';
+import { BRN_CALENDAR_TABLE_ARRIVING_ASKING } from './brn-calendar-table-arriving-asking.test';
+import { BRN_CALENDAR_TABLE_ARRIVING } from './brn-calendar-table-arriving.test';
 import { BRN_CALENDAR_TABLE_COLUMNS, type CalendarColumn, calendarOutcomeOf } from './brn-calendar-table-columns.test';
 import { BRN_CALENDAR_TABLE_STARTS, type CalendarRow, calendarRowOf } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_MONTHS_MOVING } from './brn-calendar-table-months-moving.test';
@@ -18,9 +20,11 @@ const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
 	pristine: BRN_CALENDAR_TABLE_PRISTINE,
 	resting: BRN_CALENDAR_TABLE_RESTING,
 	active: BRN_CALENDAR_TABLE_ACTIVE,
+	arriving: BRN_CALENDAR_TABLE_ARRIVING,
 	moving: BRN_CALENDAR_TABLE_MOVING,
 	'resting-asking': BRN_CALENDAR_TABLE_RESTING_ASKING,
 	'active-asking': BRN_CALENDAR_TABLE_ACTIVE_ASKING,
+	'arriving-asking': BRN_CALENDAR_TABLE_ARRIVING_ASKING,
 	'moving-asking': BRN_CALENDAR_TABLE_MOVING_ASKING,
 	months: BRN_CALENDAR_TABLE_MONTHS,
 	years: BRN_CALENDAR_TABLE_YEARS,

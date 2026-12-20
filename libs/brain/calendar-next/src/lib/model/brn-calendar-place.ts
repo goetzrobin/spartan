@@ -70,6 +70,8 @@ export function brnCalendarRequestedPlace<D>(
 		case 'resting-asking':
 		case 'active':
 		case 'active-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving-asking':
 		case 'moving':
 		case 'months':
@@ -102,6 +104,8 @@ export function brnCalendarAnnouncedPlace<D>(
 		case 'resting-asking':
 		case 'active':
 		case 'active-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving-asking':
 		case 'moving':
 		case 'months':
@@ -129,6 +133,8 @@ export function brnCalendarAdopted<D>(state: BrnCalendarState<D>, context: BrnCa
 		case 'resting-asking':
 		case 'active':
 		case 'active-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving-asking':
 		case 'months':
 		case 'years':
@@ -157,6 +163,9 @@ export function brnCalendarAsking<D>(
 		case 'active': {
 			return { kind: 'active-asking', focused: origin.focused, month: origin.month, asked: state.focused };
 		}
+		case 'arriving': {
+			return { kind: 'arriving-asking', focused: origin.focused, month: origin.month, asked: state.focused };
+		}
 		case 'moving': {
 			const request = { focused: origin.focused, month: origin.month, asked: state.focused };
 			return focusTravelling(context, origin, state.from)
@@ -166,6 +175,7 @@ export function brnCalendarAsking<D>(
 		case 'pristine':
 		case 'resting-asking':
 		case 'active-asking':
+		case 'arriving-asking':
 		case 'moving-asking':
 		case 'months':
 		case 'years':

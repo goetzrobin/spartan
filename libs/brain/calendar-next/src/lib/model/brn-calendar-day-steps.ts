@@ -52,6 +52,13 @@ function shown<D, Cause>(
 				result: 'accepted',
 			};
 		}
+		case 'arriving': {
+			return {
+				state: { kind: 'arriving', focused, month },
+				commands: [focusing(context, focused)],
+				result: 'accepted',
+			};
+		}
 		case 'moving': {
 			return {
 				state: travelling(context, focused, month, state.from),
@@ -78,7 +85,8 @@ function dayFocused<D, Cause>(
 	};
 	switch (state.kind) {
 		case 'pristine':
-		case 'resting': {
+		case 'resting':
+		case 'arriving': {
 			return arrived;
 		}
 		case 'active': {
@@ -97,6 +105,7 @@ function blurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, C
 			return brnCalendarIgnored(state);
 		}
 		case 'active':
+		case 'arriving':
 		case 'moving': {
 			return {
 				state: { kind: 'resting', focused: state.focused, month: state.month },
@@ -118,6 +127,14 @@ function monthReplaced<D, Cause>(
 		case 'resting': {
 			const { focused, month } = brnCalendarPlace(state, context);
 			return { state: { kind: 'resting', focused, month }, commands: [], result: 'accepted' };
+		}
+		case 'arriving': {
+			const { focused, month } = brnCalendarPlace(state, context);
+			return {
+				state: { kind: 'arriving', focused, month },
+				commands: [focusing(context, focused)],
+				result: 'accepted',
+			};
 		}
 		case 'active':
 		case 'moving': {
@@ -143,7 +160,8 @@ function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContex
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
-		case 'active': {
+		case 'active':
+		case 'arriving': {
 			return date;
 		}
 		case 'moving': {

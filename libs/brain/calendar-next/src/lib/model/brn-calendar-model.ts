@@ -6,9 +6,11 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'pristine' }
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
+	| { readonly kind: 'arriving'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
 	| { readonly kind: 'resting-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| { readonly kind: 'active-asking'; readonly focused: D; readonly month: D; readonly asked: D }
+	| { readonly kind: 'arriving-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| {
 			readonly kind: 'moving-asking';
 			readonly focused: D;
@@ -23,12 +25,12 @@ export type BrnCalendarState<D> =
 
 export type BrnCalendarDaysState<D> = Extract<
 	BrnCalendarState<D>,
-	{ kind: 'pristine' | 'resting' | 'active' | 'moving' }
+	{ kind: 'pristine' | 'resting' | 'active' | 'arriving' | 'moving' }
 >;
 
 export type BrnCalendarAskingState<D> = Extract<
 	BrnCalendarState<D>,
-	{ kind: 'resting-asking' | 'active-asking' | 'moving-asking' }
+	{ kind: 'resting-asking' | 'active-asking' | 'arriving-asking' | 'moving-asking' }
 >;
 
 export type BrnCalendarSettledPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months' | 'years' }>;

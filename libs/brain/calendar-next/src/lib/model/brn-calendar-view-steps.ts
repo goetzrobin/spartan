@@ -95,6 +95,8 @@ export function brnCalendarNavigationBlocked<D>(
 		case 'active':
 		case 'active-asking':
 		case 'moving-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'moving': {
 			return brnCalendarStepTarget(context, place, step) === null;
 		}
@@ -165,7 +167,7 @@ function monthCellPressed<D, Cause>(
 			const focused = brnCalendarNearestEnabledInMonth(context, start, dates.getDate(state.focused));
 			if (context.disabled || focused === null) return brnCalendarIgnored(state);
 			return {
-				state: { kind: 'active', focused, month: brnCalendarWindow(context, state.month, focused) },
+				state: { kind: 'arriving', focused, month: brnCalendarWindow(context, state.month, focused) },
 				commands: [{ type: 'focus-day', date: focused, month: start }],
 				result: 'accepted',
 			};

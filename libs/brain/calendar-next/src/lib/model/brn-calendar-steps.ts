@@ -25,11 +25,13 @@ function stepped<D, Cause>(
 		case 'pristine':
 		case 'resting':
 		case 'active':
+		case 'arriving':
 		case 'moving': {
 			return brnCalendarDaysStep(state, event, context);
 		}
 		case 'resting-asking':
 		case 'active-asking':
+		case 'arriving-asking':
 		case 'moving-asking': {
 			return brnCalendarAskingStep(state, event, context);
 		}
@@ -48,7 +50,8 @@ function refocused<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	switch (next.kind) {
-		case 'active-asking': {
+		case 'active-asking':
+		case 'arriving-asking': {
 			const held = brnCalendarMonthStart(context.dates, next.focused);
 			return commands.map((command) =>
 				command.type === 'focus-day' ? { type: 'focus-day', date: next.focused, month: held } : command,
@@ -61,6 +64,7 @@ function refocused<D, Cause>(
 		case 'pristine':
 		case 'resting':
 		case 'active':
+		case 'arriving':
 		case 'moving':
 		case 'months':
 		case 'years':
@@ -103,9 +107,11 @@ function placing<D, Cause>(
 		}
 		case 'resting':
 		case 'active':
+		case 'arriving':
 		case 'moving':
 		case 'resting-asking':
 		case 'active-asking':
+		case 'arriving-asking':
 		case 'moving-asking':
 		case 'months':
 		case 'years':

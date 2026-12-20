@@ -69,6 +69,8 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 		case 'pristine':
 		case 'resting':
 		case 'resting-asking':
+		case 'arriving':
+		case 'arriving-asking':
 		case 'months':
 		case 'years':
 		case 'months-moving':

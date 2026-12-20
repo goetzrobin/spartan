@@ -19,6 +19,9 @@ function answering<D>(state: BrnCalendarAskingState<D>, focused: D): BrnCalendar
 		case 'moving-asking': {
 			return { kind: 'active', focused, month: state.month };
 		}
+		case 'arriving-asking': {
+			return { kind: 'arriving', focused, month: state.month };
+		}
 	}
 }
 
@@ -29,6 +32,9 @@ function waiting<D>(state: BrnCalendarAskingState<D>): BrnCalendarDaysState<D> {
 		}
 		case 'active-asking': {
 			return { kind: 'active', focused: state.focused, month: state.month };
+		}
+		case 'arriving-asking': {
+			return { kind: 'arriving', focused: state.focused, month: state.month };
 		}
 		case 'moving-asking': {
 			return { kind: 'moving', focused: state.focused, month: state.month, from: state.from };
@@ -46,6 +52,7 @@ function arriving<D, Cause>(
 		case 'active-asking': {
 			return null;
 		}
+		case 'arriving-asking':
 		case 'moving-asking': {
 			return brnCalendarSameDay(context.dates, state.focused, date)
 				? {
@@ -64,6 +71,7 @@ function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D
 			return brnCalendarIgnored(state);
 		}
 		case 'active-asking':
+		case 'arriving-asking':
 		case 'moving-asking': {
 			return {
 				state: { kind: 'resting-asking', focused: state.focused, month: state.month, asked: state.asked },
