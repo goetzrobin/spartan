@@ -20,7 +20,8 @@ export const BRN_CALENDAR_TABLE_YEARS: Record<CalendarRowColumn, string> = {
 		'years 2026-08-20 in 2026-08-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'month-input/before-min':
 		'years 2026-04-20 in 2026-04-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-04-20"}]',
-	'time-zone-input': 'years 2026-05-14 in 2026-05-01 at 2026-05-01 | accepted | []',
+	'time-zone-input':
+		'years 2026-05-15 in 2026-05-01 at 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-15"}]',
 	'key-pressed': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/from-the-day-focus-leaves': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'key-pressed/back-to-the-day-focus-leaves': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

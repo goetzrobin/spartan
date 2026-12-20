@@ -102,8 +102,7 @@ export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<Hl
 }
 
 export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCalendarTexts<D> {
-	const { settings } = sources;
-	const dates = (): BrnDateAdapter<D> => sources.dates();
+	const { settings, dates } = sources;
 	const formats = hlmCalendarFormats(settings);
 	const options = computed<HlmCalendarFormatOptions>(() => ({
 		locale: settings.locale(),

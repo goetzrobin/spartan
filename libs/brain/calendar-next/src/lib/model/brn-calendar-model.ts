@@ -1,5 +1,6 @@
 import type { BrnDecision, BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnCalendarLimits, BrnCalendarSearchStep } from './brn-calendar-availability';
+import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarMatchers } from './brn-calendar-matchers';
 import type { BrnCalendarSelection } from './brn-calendar-selection';
 
@@ -66,7 +67,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'days-blurred' }
 	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focus: BrnCalendarFocusSeen<D> }
 	| { readonly type: 'month-input' }
-	| { readonly type: 'time-zone-input' }
+	| { readonly type: 'time-zone-input'; readonly previous: BrnCalendarDates<D> }
 	| {
 			readonly type: 'key-pressed';
 			readonly key: string;

@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { injectDateAdapter } from './date-adapter';
-import { BrnZonedDateAdapter, provideZonedDateAdapter } from './zoned-date-adapter';
+import { injectDateAdapter, provideDateAdapter, provideUtcDateAdapter } from './date-adapter';
+import { BrnJalaliDateAdapter } from './jalali-date-adapter';
+import {
+	BrnZonedDateAdapter,
+	injectDateAdapterInZone,
+	provideDateAdapterInZone,
+	provideZonedDateAdapter,
+} from './zoned-date-adapter';
 
 const iso = (date: Date): string => date.toISOString();
 
@@ -39,6 +45,15 @@ describe('BrnZonedDateAdapter', () => {
 		it('takes the first of the two times of the repeated hour of the autumn change', () => {
 			const date = adapter.create({ year: 2024, month: 10, day: 3, hour: 1, minute: 30, second: 0, millisecond: 0 });
 			expect(iso(date)).toBe('2024-11-03T05:30:00.000Z');
+		});
+
+		it('keeps the second pass of the repeated hour when no calendar field changes', () => {
+			const secondPass = new Date('2024-11-03T06:30:00Z');
+			expect(adapter.getHours(secondPass)).toBe(1);
+			expect(iso(adapter.add(secondPass, {}))).toBe('2024-11-03T06:30:00.000Z');
+			expect(iso(adapter.add(secondPass, { hours: 1 }))).toBe('2024-11-03T07:30:00.000Z');
+			expect(iso(adapter.set(secondPass, { minute: 45 }))).toBe('2024-11-03T06:45:00.000Z');
+			expect(iso(adapter.add(secondPass, { days: 1 }))).toBe('2024-11-04T06:30:00.000Z');
 		});
 
 		it('starts and ends the days of a change at their own midnights', () => {
@@ -127,6 +142,29 @@ describe('BrnZonedDateAdapter', () => {
 
 	it('rejects a zone that is not an IANA zone', () => {
 		expect(() => new BrnZonedDateAdapter('Not/AZone')).toThrow(RangeError);
+	});
+
+	describe('injectDateAdapterInZone', () => {
+		const inZone = (): ((timeZone: string) => unknown) =>
+			TestBed.runInInjectionContext(() => injectDateAdapterInZone());
+
+		it('gives a zoned adapter for the native or UTC date adapter', () => {
+			TestBed.configureTestingModule({ providers: [provideUtcDateAdapter()] });
+			expect(inZone()('Asia/Tokyo')).toBeInstanceOf(BrnZonedDateAdapter);
+		});
+
+		it('refuses a time zone for another date adapter that has no adapter in a zone', () => {
+			TestBed.configureTestingModule({ providers: [provideDateAdapter(BrnJalaliDateAdapter)] });
+			expect(() => inZone()('Asia/Tehran')).toThrow(/provideDateAdapterInZone/);
+		});
+
+		it('uses the adapter in a zone that is provided', () => {
+			const zoned = new BrnZonedDateAdapter('Asia/Tehran');
+			TestBed.configureTestingModule({
+				providers: [provideDateAdapter(BrnJalaliDateAdapter), provideDateAdapterInZone(() => zoned)],
+			});
+			expect(inZone()('Asia/Tehran')).toBe(zoned);
+		});
 	});
 
 	it('is provided by provideZonedDateAdapter', () => {

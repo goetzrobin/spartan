@@ -77,7 +77,7 @@ import type { HlmCalendarTextSettings } from './hlm-calendar.token';
 })
 export class HlmCalendarCaptionSelects<D> {
 	private readonly _root = inject<BrnCalendarRoot<D>>(BrnCalendarRoot);
-	protected readonly _dates = computed(() => this._root.dates());
+	protected readonly _dates = this._root.dates;
 
 	/** The shown month the selects belong to. */
 	public readonly month = input.required<D>();

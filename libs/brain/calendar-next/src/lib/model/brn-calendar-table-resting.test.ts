@@ -24,7 +24,8 @@ export const BRN_CALENDAR_TABLE_RESTING: Record<CalendarRowColumn, string> = {
 		'resting 2026-08-20 in 2026-08-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'month-input/before-min':
 		'resting 2026-04-20 in 2026-04-01 | accepted | [{"type":"emit-focused-change","date":"2026-04-20"}]',
-	'time-zone-input': 'resting 2026-05-14 in 2026-05-01 | accepted | []',
+	'time-zone-input':
+		'resting 2026-05-15 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-15"}]',
 	'key-pressed':
 		'moving 2026-05-16 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-16"}]',
 	'key-pressed/from-the-day-focus-leaves':

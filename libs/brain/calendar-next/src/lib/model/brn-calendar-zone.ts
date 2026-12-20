@@ -1,30 +1,76 @@
-import { brnCalendarSettle } from './brn-calendar-availability';
+import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarStep } from './brn-calendar-model';
 import { brnCalendarWindow } from './brn-calendar-place';
 
+function sameDay<D>(previous: BrnCalendarDates<D>, dates: BrnCalendarDates<D>, date: D): D {
+	const values = { year: previous.getYear(date), month: previous.getMonth(date), day: previous.getDate(date) };
+	return dates.startOfDay(dates.set(dates.startOfDay(date), values));
+}
+
+function sameMonth<D>(previous: BrnCalendarDates<D>, dates: BrnCalendarDates<D>, date: D): D {
+	return dates.startOfMonth(sameDay(previous, dates, date));
+}
+
+function placed<D>(
+	state: { readonly focused: D; readonly month: D },
+	previous: BrnCalendarDates<D>,
+	context: BrnCalendarContext<D>,
+): { readonly focused: D; readonly month: D } {
+	const focused = sameDay(previous, context.dates, state.focused);
+	return { focused, month: brnCalendarWindow(context, sameMonth(previous, context.dates, state.month), focused) };
+}
+
+function accepted<D, Cause>(state: BrnCalendarState<D>): BrnCalendarStep<D, Cause> {
+	return { state, commands: [], result: 'accepted' };
+}
+
 export function brnCalendarZoneChanged<D, Cause>(
 	state: BrnCalendarState<D>,
+	previous: BrnCalendarDates<D>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
+	const { dates } = context;
 	switch (state.kind) {
 		case 'pristine': {
 			return { state, commands: [], result: 'ignored' };
 		}
 		case 'resting':
 		case 'active':
-		case 'arriving':
-		case 'moving':
+		case 'arriving': {
+			return accepted({ ...state, ...placed(state, previous, context) });
+		}
+		case 'moving': {
+			return accepted({ ...state, ...placed(state, previous, context), from: sameDay(previous, dates, state.from) });
+		}
 		case 'resting-asking':
 		case 'active-asking':
-		case 'arriving-asking':
-		case 'moving-asking':
+		case 'arriving-asking': {
+			return accepted({ ...state, ...placed(state, previous, context), asked: sameDay(previous, dates, state.asked) });
+		}
+		case 'moving-asking': {
+			return accepted({
+				...state,
+				...placed(state, previous, context),
+				asked: sameDay(previous, dates, state.asked),
+				from: sameDay(previous, dates, state.from),
+			});
+		}
 		case 'months':
-		case 'years':
+		case 'years': {
+			return accepted({
+				...state,
+				...placed(state, previous, context),
+				cursor: sameMonth(previous, dates, state.cursor),
+			});
+		}
 		case 'months-moving':
 		case 'years-moving': {
-			const focused = brnCalendarSettle(context, state.focused);
-			const month = brnCalendarWindow(context, state.month, focused);
-			return { state: { ...state, focused, month }, commands: [], result: 'accepted' };
+			return accepted({
+				...state,
+				...placed(state, previous, context),
+				cursor: sameMonth(previous, dates, state.cursor),
+				from: sameMonth(previous, dates, state.from),
+			});
 		}
 	}
 }

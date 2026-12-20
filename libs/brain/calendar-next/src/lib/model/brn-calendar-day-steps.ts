@@ -246,7 +246,7 @@ export function brnCalendarDaysStep<D, Cause>(
 			return missed(state, context, event.date, event.focus);
 		}
 		case 'time-zone-input': {
-			return brnCalendarZoneChanged(state, context);
+			return brnCalendarZoneChanged(state, event.previous, context);
 		}
 		case 'month-input': {
 			return monthInput(state, context);

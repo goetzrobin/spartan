@@ -117,7 +117,7 @@ export function brnCalendarAskingStep<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
 		case 'time-zone-input': {
-			return brnCalendarZoneChanged(state, context);
+			return brnCalendarZoneChanged(state, event.previous, context);
 		}
 		case 'month-input': {
 			return brnCalendarMonthReplaced(waiting(state), context, answered(state, context) ? state.asked : state.focused);

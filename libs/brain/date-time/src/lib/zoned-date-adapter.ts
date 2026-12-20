@@ -1,5 +1,7 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
+import { BrnNativeDateAdapter } from './native-date-adapter';
+import { BrnUtcDateAdapter } from './utc-date-adapter';
 
 interface BrnWallTime {
 	readonly year: number;
@@ -51,7 +53,7 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	set(date: Date, values: BrnDateUnits): Date {
-		return this._fromWall(this._withUnits(this._wall(date.getTime()), values));
+		return this._fromWall(this._withUnits(this._wall(date.getTime()), values), this._offset(date.getTime()));
 	}
 
 	add(date: Date, duration: BrnDuration): Date {
@@ -153,18 +155,23 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	private _shift(date: Date, duration: BrnDuration, sign: 1 | -1): Date {
-		const wall = this._wall(date.getTime());
-		const moved = this._fromWall({
-			...wall,
-			year: wall.year + sign * (duration.years ?? 0),
-			month: wall.month + sign * (duration.months ?? 0),
-			day: wall.day + sign * (duration.days ?? 0),
-		});
 		const elapsed =
 			(duration.hours ?? 0) * HOUR_MS +
 			(duration.minutes ?? 0) * MINUTE_MS +
 			(duration.seconds ?? 0) * SECOND_MS +
 			(duration.milliseconds ?? 0);
+		const calendar = (duration.years ?? 0) !== 0 || (duration.months ?? 0) !== 0 || (duration.days ?? 0) !== 0;
+		if (!calendar) return new Date(date.getTime() + sign * elapsed);
+		const wall = this._wall(date.getTime());
+		const moved = this._fromWall(
+			{
+				...wall,
+				year: wall.year + sign * (duration.years ?? 0),
+				month: wall.month + sign * (duration.months ?? 0),
+				day: wall.day + sign * (duration.days ?? 0),
+			},
+			this._offset(date.getTime()),
+		);
 		return new Date(moved.getTime() + sign * elapsed);
 	}
 
@@ -201,14 +208,15 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 		return utcOf(this._wall(time)) - time;
 	}
 
-	private _fromWall(wall: BrnWallTime): Date {
+	private _fromWall(wall: BrnWallTime, preferred: number | null = null): Date {
 		const local = utcOf(wall);
 		const before = this._offset(local - DAY_MS);
 		const after = this._offset(local + DAY_MS);
 		const matches = [local - before, local - after]
 			.filter((time) => utcOf(this._wall(time)) === local)
 			.sort((a, b) => a - b);
-		return new Date(matches[0] ?? local - before);
+		const kept = preferred === null ? undefined : matches.find((time) => time === local - preferred);
+		return new Date(kept ?? matches[0] ?? local - before);
 	}
 }
 
@@ -222,7 +230,22 @@ export const BrnDateAdapterInZoneToken = new InjectionToken<BrnDateAdapterInZone
 	'BrnDateAdapterInZoneToken',
 	{
 		providedIn: 'root',
-		factory: () => (timeZone: string) => new BrnZonedDateAdapter(timeZone),
+		factory: () => {
+			const adapter = inject(BrnDateAdapterToken, { optional: true });
+			const dateBased =
+				adapter === null ||
+				adapter instanceof BrnNativeDateAdapter ||
+				adapter instanceof BrnUtcDateAdapter ||
+				adapter instanceof BrnZonedDateAdapter;
+			return (timeZone: string) => {
+				if (!dateBased) {
+					throw new Error(
+						`A time zone (${timeZone}) needs a date adapter in that zone: the provided date adapter does not work on Date, so provide one with provideDateAdapterInZone.`,
+					);
+				}
+				return new BrnZonedDateAdapter(timeZone);
+			};
+		},
 	},
 );
 

@@ -3,6 +3,7 @@ import { type BrnCalendarSelection, brnCalendarSelectionOf } from './brn-calenda
 import { nextBrnCalendarState } from './brn-calendar-steps';
 import {
 	BRN_CALENDAR_TABLE_STARTS,
+	BRN_CALENDAR_UTC_DATES,
 	calendarContext,
 	type CalendarRow,
 	calendarRowOf,
@@ -95,7 +96,7 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 		context: { month: day('2026-03-10'), min: day('2026-04-20') },
 	},
 	'time-zone-input': {
-		event: { type: 'time-zone-input' },
+		event: { type: 'time-zone-input', previous: BRN_CALENDAR_UTC_DATES },
 		context: { timeZone: 'Etc/GMT+9', dates: offsetDates(-9) },
 	},
 	'key-pressed': { event: key('ArrowRight'), context: {} },

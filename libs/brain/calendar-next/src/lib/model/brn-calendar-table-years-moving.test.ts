@@ -21,7 +21,8 @@ export const BRN_CALENDAR_TABLE_YEARS_MOVING: Record<CalendarRowColumn, string> 
 		'years-moving 2026-08-20 in 2026-08-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-08-20"}]',
 	'month-input/before-min':
 		'years-moving 2026-04-20 in 2026-04-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-04-20"}]',
-	'time-zone-input': 'years-moving 2026-05-14 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | []',
+	'time-zone-input':
+		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-15"}]',
 	'key-pressed': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 	'key-pressed/from-the-day-focus-leaves':
 		'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',

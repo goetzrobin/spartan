@@ -23,7 +23,7 @@ import {
 	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
-import { injectDateAdapter, injectDateAdapterInZone } from '@spartan-ng/brain/date-time';
+import { type BrnDateAdapter, injectDateAdapter, injectDateAdapterInZone } from '@spartan-ng/brain/date-time';
 import { BRN_FORM_CONTROL_OPTIONS, BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import {
 	brnCalendarOptionalFirstWeek,
@@ -212,10 +212,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly name = this._control.name;
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
-	public readonly dates = computed(() => {
-		const zone = this.timeZone();
-		return zone === undefined ? this._adapter : this._inZone(zone);
-	});
+	public readonly dates = computed(() => this._datesIn(this.timeZone()));
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
 		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this),
 	);
@@ -234,9 +231,15 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
 
+	private _datesIn(zone: string | undefined): BrnDateAdapter<D> {
+		return zone === undefined ? this._adapter : this._inZone(zone);
+	}
+
 	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
 		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
-		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) this.send({ type: 'time-zone-input' });
+		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
+			this.send({ type: 'time-zone-input', previous: this._datesIn(changes.timeZone.previousValue) });
+		}
 	}
 
 	public direction(): BrnTextDirection {
