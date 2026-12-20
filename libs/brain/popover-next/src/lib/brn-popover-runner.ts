@@ -4,7 +4,7 @@ import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
-import { brnEscapeDecision } from './model/brn-popover-decision';
+import { brnEscapeDecision, brnRequestKept } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
@@ -47,7 +47,10 @@ export class BrnPopoverRunner {
 		holdsFocus: () => this._host.holdsFocus(),
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
-		takesOutsidePress: () => this._host.closesOnOutsidePress(),
+		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
+		watchesCloseRequests: () => this._host.behavior.closeWatcher(),
+		onCloseRequest: (cause) =>
+			brnRequestKept(this._host.emit({ type: 'close-requested', cancelable: cause.cancelable }, cause)),
 		onOutsidePress: (press, cause) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);
 		},

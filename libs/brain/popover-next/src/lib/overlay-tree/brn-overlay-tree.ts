@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import { brnStopWatching, brnWatchCloseRequests } from './brn-overlay-close-watch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import {
 	type BrnLeftOverlay,
@@ -143,7 +144,8 @@ export class BrnOverlayTree {
 				this._listenOn(root);
 			});
 		}
-		this._stack.push({ kind: 'open', overlay, roots, held: null });
+		const watch = brnWatchCloseRequests(this._document.defaultView, overlay);
+		this._stack.push({ kind: 'open', overlay, roots, held: null, watch });
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
@@ -215,6 +217,7 @@ export class BrnOverlayTree {
 		const popup = overlay.popup?.() ?? null;
 		const left: BrnLeftOverlay[] = popup === null ? [] : [{ kind: 'left', popup, holder: brnHolder(overlay) }];
 		this._stack.splice(index, 1, ...left);
+		brnStopWatching(member.watch);
 		for (const root of member.roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
 		if (this._open().length === 0) {
 			this._unlisten();

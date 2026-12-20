@@ -47,12 +47,17 @@ function brnAnsweredState(state: BrnPopoverState, exit: BrnCloseExit): BrnPopove
 	}
 }
 
+function brnAnswerHeeded(refusal: BrnPopoverRefusal, answer: BrnRequestAnswer): BrnRequestAnswer {
+	if (refusal.kind !== 'not-cancelable' || answer.kind === 'allowed') return answer;
+	return { kind: 'allowed', exit: 'unmount', propagation: answer.propagation };
+}
+
 export function brnPopoverDecision(
 	step: BrnPopoverStep,
 	answer: (request: BrnPopoverChange) => BrnRequestAnswer,
 ): BrnPopoverDecision {
 	if (step.request === null) return { kind: 'no-request', state: step.state, commands: step.commands };
-	const answered = answer(step.request);
+	const answered = brnAnswerHeeded(step.refused, answer(step.request));
 	switch (answered.kind) {
 		case 'allowed': {
 			const state = brnAnsweredState(step.state, answered.exit);
@@ -117,6 +122,10 @@ export function brnDecisionBubbles(decision: BrnPopoverDecision): readonly BrnBu
 	}
 }
 
+export function brnRequestKept(decision: BrnPopoverDecision): boolean {
+	return decision.kind === 'refused';
+}
+
 export function brnEscapeDecision(decision: BrnPopoverDecision): BrnEscapeDecision {
 	switch (decision.kind) {
 		case 'no-request': {
@@ -158,7 +167,8 @@ export function brnTakeDecision(decision: BrnPopoverDecision, steps: BrnDecision
 
 function brnTakeRefusal(refusal: BrnPopoverRefusal, steps: BrnDecisionSteps): void {
 	switch (refusal.kind) {
-		case 'unchanged': {
+		case 'unchanged':
+		case 'not-cancelable': {
 			steps.keep();
 			return;
 		}

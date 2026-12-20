@@ -98,6 +98,7 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 function hoverPopupCloseInstant(reason: BrnPopoverChangeReason | null): BrnPopoverInstant | null {
 	switch (reason) {
 		case 'escape-key':
+		case 'close-watcher':
 		case 'imperative-action':
 		case 'disabled':
 		case 'sibling-open':
