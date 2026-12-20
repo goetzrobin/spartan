@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnAutocompleteImports } from '../index';
 
-const imports = [BrnAutocompleteImports, BrnForm, BrnField, BrnFieldError];
+const imports = [...BrnAutocompleteImports, BrnForm, BrnField, BrnFieldError];
 
 const POPUP = `
 	<div brnAutocompletePopup *brnAutocompletePortal>
