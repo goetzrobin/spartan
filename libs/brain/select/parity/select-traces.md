@@ -721,29 +721,29 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Field
 
 1. `sel-264` **[data-touched]** (browser; covered)
-   e2e: "should have form validation classes and reflect control status".
+   rewrite brn-select-field-marks.spec.ts: "[data-touched]". The trigger carries the field state, as Base UI; fails with the trigger's data-touched binding removed.
 2. `sel-265` **[data-dirty]** (browser; covered)
-   e2e: "should have form validation classes and reflect control status".
+   rewrite brn-select-field-marks.spec.ts: "[data-dirty]". Fails with the trigger's data-dirty binding removed.
 
 ### Field › [data-filled]
 
-1. `sel-266` **adds [data-filled] attribute when filled** (browser; missing feature)
-   No `data-filled` attribute.
-2. `sel-267` **adds [data-filled] attribute when already filled** (browser; missing feature)
-   No `data-filled` attribute.
+1. `sel-266` **adds [data-filled] attribute when filled** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when filled". Fails with the trigger's data-filled binding removed.
+2. `sel-267` **adds [data-filled] attribute when already filled** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when already filled". Fails with the trigger's data-filled binding removed.
 3. `sel-268` **does not add [data-filled] attribute when single value serializes to empty string** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `sel-269` **does not add [data-filled] attribute when a non-string value serializes to empty string** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `sel-270` **does not add [data-filled] attribute when multiple value is empty** (browser; missing feature)
-   No `data-filled` attribute.
-6. `sel-271` **does not add [data-filled] attribute when multiple defaultValue is empty array** (browser; missing feature)
-   No `data-filled` attribute.
+5. `sel-270` **does not add [data-filled] attribute when multiple value is empty** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "does not add [data-filled] attribute when multiple value is empty". Fails with the trigger's data-filled binding removed.
+6. `sel-271` **does not add [data-filled] attribute when multiple defaultValue is empty array** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "does not add [data-filled] attribute when multiple defaultValue is empty array". Fails with the trigger's data-filled binding removed.
 
 ### Field
 
-1. `sel-272` **[data-focused]** (browser; missing feature)
-   No `data-focused` attribute.
+1. `sel-272` **[data-focused]** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "[data-focused]". Real focus and blur instead of synthetic events; fails with the trigger's data-focused binding removed.
 
 ### Field › [data-focused] without a blur event
 
@@ -2335,6 +2335,7 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 7. `old-sel-37` **should toggle an item on keypress** (browser)
 8. `old-sel-38` **should not open if disabled** (browser)
 9. `old-sel-39` **should be scrollable** (browser)
+   ported: libs/helm/select-next/src/lib/hlm-select-scroll.spec.ts "should be scrollable": up arrow hidden at the top, both in the middle, down hidden at the end, both after scrolling back. Fails with the arrows forced visible.
 
 ### apps/ui-e2e/src/select/select.spec.ts
 
