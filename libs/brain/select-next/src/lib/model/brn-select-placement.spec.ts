@@ -48,6 +48,17 @@ describe('who places the select popup: the select while it aligns, the popover o
 		expect(touch.state.kind === 'open' && touch.state.alignment.kind).toBe('anchored');
 	});
 
+	it('aligns exactly when the popover says the behavior places the popup, whatever input opened it', () => {
+		const alignmentOf = (context: Parameters<typeof step>[2]): string => {
+			const state = step(closed, opening, context).state;
+			return state.kind === 'open' ? state.alignment.kind : state.kind;
+		};
+		expect(alignmentOf({ popupPlacedBy: 'behavior' })).toBe('pending');
+		expect(alignmentOf({ popupPlacedBy: 'engine' })).toBe('anchored');
+		expect(alignmentOf({ openInput: 'touch', popupPlacedBy: 'behavior' })).toBe('pending');
+		expect(alignmentOf({ openInput: null, popupPlacedBy: 'engine' })).toBe('anchored');
+	});
+
 	it('gives the placement back when the aligned frame is refused', () => {
 		const refusing = measuring(open, { ...MEASURE, pinchZoomed: true });
 		expect(describeCommands(step(refusing, SIZED).commands).split(', ')).toEqual([

@@ -217,8 +217,14 @@ export function brnSelectPlacementClaim<Value>(context: BrnSelectContext<Value>)
 }
 
 export function brnSelectAlignmentOfNextOpen<Value>(context: BrnSelectContext<Value>): BrnSelectAlignment {
-	const aligns = brnSelectAsksForPlacement(context) && context.openInput !== 'touch';
-	return aligns ? BRN_SELECT_ALIGNMENT_PENDING : BRN_SELECT_ALIGNMENT_ANCHORED;
+	switch (context.popupPlacedBy) {
+		case 'behavior': {
+			return BRN_SELECT_ALIGNMENT_PENDING;
+		}
+		case 'engine': {
+			return BRN_SELECT_ALIGNMENT_ANCHORED;
+		}
+	}
 }
 
 export function brnSelectAlignsItemWithTrigger<Key, Value, List, Mark, Part>(

@@ -8,7 +8,12 @@ import type {
 	BrnSelectAlignmentPin,
 	BrnSelectBox,
 } from './brn-select-alignment';
-import { brnSelectAlignsItemWithTrigger, brnSelectAnchor, brnSelectHighlightedKey } from './brn-select-derived';
+import {
+	brnSelectAlignsItemWithTrigger,
+	brnSelectAnchor,
+	brnSelectAsksForPlacement,
+	brnSelectHighlightedKey,
+} from './brn-select-derived';
 import type { BrnSelectListSource } from './brn-select-list-part';
 import {
 	type BrnSelectClick,
@@ -72,6 +77,7 @@ export const CONTEXT: Context = {
 	itemsMounted: 'on-focus',
 	popupMounted: false,
 	openInput: 'mouse',
+	popupPlacedBy: 'behavior',
 	openAction: 'activate',
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringValue: (value) => value,
@@ -111,8 +117,17 @@ export function measure(scrollTop: number, rest: Partial<BrnSelectScrollMeasure>
 	};
 }
 
+function placedAsThePopoverWould(context: Context): Context['popupPlacedBy'] {
+	return brnSelectAsksForPlacement(context) && context.openInput !== 'touch' ? 'behavior' : 'engine';
+}
+
+export function contextOf(context: Partial<Context> = {}): Context {
+	const merged = { ...CONTEXT, ...context };
+	return { ...merged, popupPlacedBy: context.popupPlacedBy ?? placedAsThePopoverWould(merged) };
+}
+
 export function step(state: State, event: Event, context: Partial<Context> = {}): Step {
-	return nextBrnSelectState(state, event, { ...CONTEXT, ...context });
+	return nextBrnSelectState(state, event, contextOf(context));
 }
 
 export function after(state: State, events: readonly Event[], context: Partial<Context> = {}): State {
@@ -788,7 +803,7 @@ export function describeResult(result: Step['result']): string {
 export function outcomeOf(row: Row, column: ColumnName): string {
 	const start = starts[row];
 	const { event, context } = columns[column];
-	const sentContext = { ...CONTEXT, ...context };
+	const sentContext = contextOf(context);
 	const result = step(start, event, context);
 	const state = describeState(result.state, sentContext);
 	const shown = state === describeState(start, sentContext) ? 'same' : state;

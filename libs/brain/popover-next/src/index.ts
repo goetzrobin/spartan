@@ -146,10 +146,12 @@ export {
 	type BrnBehaviorPlacement,
 	type BrnInstantRule,
 	type BrnPopoverCommand,
+	type BrnPopoverPlacedBy,
 	type BrnPressAction,
 	type BrnTriggerFocused,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
+export { brnPopoverPlacedBy } from './lib/model/brn-popover-placed-by';
 export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';
 export type {
 	BrnPopoverSizeBox,

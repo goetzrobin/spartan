@@ -6,7 +6,7 @@ import {
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
-import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 import {
@@ -162,6 +162,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			itemsMounted: this._options.itemsMounted(),
 			popupMounted: this.popover.mounted(),
 			openInput: this.openInput(),
+			popupPlacedBy: brnPopoverPlacedBy(this.popover.api.state()),
 			openAction: this._openPress()?.action ?? null,
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),
