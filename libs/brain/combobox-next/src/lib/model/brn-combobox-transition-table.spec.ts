@@ -2,9 +2,11 @@ import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
 import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
+import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
+import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-combobox-table-fixture.test';
 import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
@@ -12,10 +14,12 @@ import { OPEN_ROWS } from './brn-combobox-table-open.test';
 const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_ROWS,
 	...CLOSED_OTHER_ROWS,
+	...CLOSED_POPUP_ROWS,
 	...OPEN_ROWS,
 	...OPEN_MULTIPLE_ROWS,
 	...AWAITING_ROWS,
 	...CLOSING_ROWS,
+	...DESTROYED_ROWS,
 };
 
 const EXTRA_ROWS = [
