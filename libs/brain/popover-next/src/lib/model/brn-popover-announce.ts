@@ -1,4 +1,5 @@
 import type { BrnClosedCause } from './brn-popover-command';
+import { brnPopoverMounted, brnPopoverReason } from './brn-popover-derived';
 import type {
 	BrnPopoverCommand,
 	BrnPopoverEvent,
@@ -61,8 +62,12 @@ export function brnAnnounced<M extends Pick<BrnPopoverStep, 'state' | 'commands'
 ): M {
 	const after = step.state;
 	const closed: BrnPopoverCommand[] =
-		before.kind === 'open' && after.kind !== 'open' ? [{ type: 'announce-closed', cause: closedCause(event) }] : [];
+		before.kind === 'open' && after.kind !== 'open'
+			? [{ type: 'announce-closed', reason: brnPopoverReason(after) ?? 'none', cause: closedCause(event) }]
+			: [];
 	const hidden: BrnPopoverCommand[] = shows(before) && !shows(after) ? [{ type: 'announce-hidden' }] : [];
-	const announced = [...opened(before, after), ...closed, ...hidden];
+	const mounted: BrnPopoverCommand[] =
+		!brnPopoverMounted(before) && brnPopoverMounted(after) ? [{ type: 'announce-mounted' }] : [];
+	const announced = [...mounted, ...opened(before, after), ...closed, ...hidden];
 	return announced.length === 0 ? step : { ...step, commands: [...step.commands, ...announced] };
 }

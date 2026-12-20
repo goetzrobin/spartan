@@ -48,8 +48,10 @@ export type BrnPopoverCommand =
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'stop-hover-exit-tracking' }
+	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
-	| { type: 'announce-closed'; cause: BrnClosedCause }
+	| { type: 'announce-closed'; reason: BrnPopoverChangeReason; cause: BrnClosedCause }
 	| { type: 'announce-hidden' }
+	| { type: 'announce-positioned' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };

@@ -340,6 +340,18 @@
 			],
 			"skipped": []
 		},
+		"drawer-next": {
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"title": "drawer-next",
+			"pages": [
+				"drawer-next--default",
+				"drawer-next--directions",
+				"drawer-next--snap-points",
+				"drawer-next--swipe-area",
+				"drawer-next--virtual-keyboard"
+			],
+			"skipped": []
+		},
 		"dropdown-menu": {
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"title": "dropdown-menu",
@@ -478,6 +490,19 @@
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
 			"title": "input-otp",
 			"pages": ["input-otp--default", "input-otp--masked"],
+			"skipped": []
+		},
+		"input-otp-next": {
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"title": "input-otp-next",
+			"pages": [
+				"input-otp-next--default",
+				"input-otp-next--separated",
+				"input-otp-next--masked",
+				"input-otp-next--alphanumeric",
+				"input-otp-next--disabled",
+				"input-otp-next--form"
+			],
 			"skipped": []
 		},
 		"item": {
@@ -730,6 +755,12 @@
 			"pages": ["scroll-area--default", "scroll-area--vertical"],
 			"skipped": []
 		},
+		"scroll-area-next": {
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"title": "scroll-area-next",
+			"pages": ["scroll-area-next--default", "scroll-area-next--horizontal"],
+			"skipped": []
+		},
 		"select": {
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"title": "select",
@@ -752,6 +783,20 @@
 				"select--with-label-and-form",
 				"select--dynamic-options-multi-select",
 				"select--falsy-value"
+			],
+			"skipped": []
+		},
+		"select-next": {
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"title": "select-next",
+			"pages": [
+				"select-next--default",
+				"select-next--anchored",
+				"select-next--groups",
+				"select-next--disabled-item",
+				"select-next--multiple",
+				"select-next--scrollable",
+				"select-next--in-form"
 			],
 			"skipped": []
 		},
@@ -822,6 +867,12 @@
 				"slider--reactive-form-control-with-initial-value",
 				"slider--validation"
 			],
+			"skipped": []
+		},
+		"slider-next": {
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"title": "slider-next",
+			"pages": ["slider-next--default", "slider-next--range", "slider-next--vertical", "slider-next--disabled"],
 			"skipped": []
 		},
 		"sonner": {
@@ -1002,5 +1053,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 96, "pages": 464, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 101, "pages": 488, "skippedStories": 0, "skippedFiles": 0 }
 }

@@ -48,10 +48,12 @@ function dismissInstant(reason: BrnTooltipChangeReason): BrnTooltipInstant | nul
 		case 'trigger-focus':
 		case 'outside-press':
 		case 'close-press':
+		case 'swipe':
 		case 'focus-out':
 		case 'imperative-action':
 		case 'disabled':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
 		case 'list-navigation': {

@@ -20,6 +20,7 @@ import {
 	brnHoverReason,
 	brnPressOf,
 	brnPressOwner,
+	brnSwipeOpens,
 	openState,
 	openingCommands,
 	opensAtOnce,
@@ -191,6 +192,11 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'area-press': {
 			return withoutPendingHover(state, requestOpen(state, brnAreaOwner(event.input), 'trigger-press', context));
 		}
+		case 'swipe-open': {
+			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
+			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
+		}
 		case 'program-close': {
 			return withoutPendingHover(state, unchanged(brnWithoutRequest(state)));
 		}
@@ -235,7 +241,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return unchanged({ ...state, openRequested: programOwner(null, null), pressed: null });
 		}
 		case 'keep-mounted-input': {
-			return keepMountedWhileClosed(state, event.keep);
+			return keepMountedWhileClosed(state, event.keep || context.behaviorKeepsMounted);
+		}
+		case 'behavior-keep-changed': {
+			return keepMountedWhileClosed(state, event.keep || context.keepMounted);
 		}
 		case 'parts-settled':
 		case 'parts-settled-entering': {
@@ -262,9 +271,12 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'escape-key':
 		case 'close-requested':
 		case 'close-press':
+		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
+		case 'window-resize':
+		case 'trigger-focus':
 		case 'owner-gone':
 		case 'origin-removed':
 		case 'portal-registered':

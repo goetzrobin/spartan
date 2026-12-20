@@ -183,13 +183,28 @@ export class BrnFocusMover {
 				return;
 			}
 			case 'before-open': {
-				(this._returnTarget() ?? triggerElement)?.focus();
+				(this._focusedBeforeOpen() ?? triggerElement)?.focus();
 				return;
 			}
 			case 'after-trigger':
 			case 'before-trigger': {
 				this._focusBeside(triggerElement, target === 'after-trigger' ? 1 : -1);
 				return;
+			}
+		}
+	}
+
+	private _focusedBeforeOpen(): HTMLElement | null {
+		const before = this._returnTarget();
+		switch (untracked(this._returnTo.state).seen) {
+			case 'nothing': {
+				return null;
+			}
+			case 'at-press': {
+				return before;
+			}
+			case 'at-open': {
+				return before === this._host.document.body ? null : before;
 			}
 		}
 	}

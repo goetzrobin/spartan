@@ -1769,6 +1769,7 @@
 			"v3-eb46b88f7a943654": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"input-otp/lib/hlm-input-otp-slot.ts": {
+			"v3-0a77c060e5b2c78f": ["luma"],
 			"v3-23ccf88eef085dcb": ["lyra"],
 			"v3-4053de5ba32ac3d0": ["vega"],
 			"v3-460310d6e6307c4e": ["lyra"],
@@ -1779,13 +1780,18 @@
 			"v3-6d290480fc6ee2c3": ["lyra"],
 			"v3-71f35a94dc744bce": ["luma"],
 			"v3-798e26f4c712feb8": ["vega"],
+			"v3-7998335ab65f72ad": ["vega"],
 			"v3-7ff42a5074484ca6": ["vega"],
 			"v3-8e56ac870937ef09": ["mira"],
 			"v3-93166744cfc1d4dd": ["maia"],
+			"v3-9e476dd57b1a239e": ["nova"],
+			"v3-b6e416f4393386d0": ["lyra"],
+			"v3-c78237de9760b13e": ["maia"],
 			"v3-cabeeb1767442060": ["maia"],
 			"v3-d919ebabac9c87b2": ["nova"],
 			"v3-e2ce73118c70a9ed": ["mira"],
 			"v3-e7fb301a4de8b120": ["luma"],
+			"v3-f3a284d0af359663": ["mira"],
 			"v3-f3c4a1a486b9dfd1": ["luma"]
 		},
 		"input-otp/lib/hlm-input-otp.ts": {

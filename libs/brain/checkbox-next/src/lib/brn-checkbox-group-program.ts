@@ -1,10 +1,11 @@
-import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
+import { afterNextRender, computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { brnFieldEligible } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
 	brnFormControlMemberTarget,
+	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
@@ -85,7 +86,12 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		return brnFormControlMemberTarget(this.memberInputs(), form);
 	}
 
-	public propose(_value: readonly string[], _cause: Event, settle: BrnFormControlSettle): void {
+	public propose(
+		_value: readonly string[],
+		_reason: BrnFormControlChangeReason,
+		_cause: Event,
+		settle: BrnFormControlSettle,
+	): void {
 		settle(false);
 	}
 
@@ -100,7 +106,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 	private _run(command: BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>): void {
 		switch (command.type) {
 			case 'propose-change': {
-				untracked(() => this._control()).propose(command.value, command.cause, (taken) => {
+				untracked(() => this._control()).propose(command.value, 'none', command.cause, (taken) => {
 					command.settle(taken);
 					this._program.send({ type: 'change-settled', id: command.id, taken });
 				});
@@ -108,6 +114,15 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			}
 			case 'refuse-member': {
 				command.settle(false);
+				return;
+			}
+			case 'await-render': {
+				afterNextRender(
+					() => {
+						this._program.send({ type: 'change-rendered', id: command.id });
+					},
+					{ injector: this._injector },
+				);
 				return;
 			}
 			case 'notify-members-disabled': {

@@ -40,7 +40,7 @@
 	{
 		"step": 3,
 		"primitive": "Drawer",
-		"state": "not started",
+		"state": "root, parts, swipe area, provider, virtual keyboard provider, indent and helm (drawer-next)",
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],
@@ -137,10 +137,10 @@
 	},
 	{
 		"primitive": "Input OTP",
-		"state": "existing tests only",
+		"state": "rewritten (input-otp-next), unmerged",
 		"inventory": "input-otp",
 		"thirdParty": "input-otp",
-		"notes": "Scored against Base UI and ng-primitives as before, and against the input-otp library 1.5.0 (`iotp-<n>`) as the third-party reference."
+		"notes": "Rewritten as input-otp-next on the explicit-state model after Base UI's OTP Field: one native input per slot and a hidden input for the name, validation and autofill; value and forms through form-control-next; the 1.x input OTP is untouched. ng-primitives and the input-otp library 1.5.0 (`iotp-<n>`) lay one input over display-only slots; their tests run on the slots, and the differences are recorded. The change reason reaches `valueChangeDetails` through form-control-next."
 	},
 	{
 		"primitive": "Resizable",
@@ -184,8 +184,9 @@
 	},
 	{
 		"primitive": "Slider",
-		"state": "existing tests only",
-		"inventory": "slider"
+		"state": "rewritten (slider-next), unmerged",
+		"inventory": "slider-next",
+		"notes": "Rewritten as slider-next on the explicit-state model and the shared form control; the 1.x slider is untouched. Each thumb renders a hidden range input, as Base UI, so the slider submits and validates natively. Open: the ng-primitives drag outputs (the owner chose a reason-carrying valueChangeDetails instead), the WebKit-only appearance trace, and the 1.x-only features (draggable range, ticks, inverted)."
 	},
 	{
 		"primitive": "Toggle",
@@ -256,8 +257,8 @@
 	},
 	{
 		"primitive": "Scroll area",
-		"state": "not started",
-		"notes": "Inventoried from Base UI Scroll Area, the reference for a scroll-area-next. 1.x wraps ngx-scrollbar in helm and has no tests, so its column has no traces.",
+		"state": "rewritten (scroll-area-next), unmerged",
+		"notes": "Rewritten as scroll-area-next on the explicit-state model; the 1.x helm wrapper of ngx-scrollbar is untouched. Every Base UI trace is covered except seven open ones: the five WebKit-only content tests need a WebKit runner, and the garbage-collection test and the silent capture drop (sa-87) need an owner decision. The two own traces of 1.x helm behaviour are intended changes in scroll-area-1x.json and stay open. 1.x has no tests, so its column has no traces.",
 		"inventory": "scroll-area",
 		"notApplicable": ["ng-primitives"]
 	},

@@ -1045,6 +1045,41 @@
 			"args": []
 		},
 		{
+			"id": "drawer-next--default",
+			"route": "/test/drawer-next/default",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "drawer-next--directions",
+			"route": "/test/drawer-next/directions",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "Directions",
+			"args": []
+		},
+		{
+			"id": "drawer-next--snap-points",
+			"route": "/test/drawer-next/snap-points",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "SnapPoints",
+			"args": []
+		},
+		{
+			"id": "drawer-next--swipe-area",
+			"route": "/test/drawer-next/swipe-area",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "SwipeArea",
+			"args": []
+		},
+		{
+			"id": "drawer-next--virtual-keyboard",
+			"route": "/test/drawer-next/virtual-keyboard",
+			"source": "apps/ui-stories/stories/drawer-next.stories.ts",
+			"story": "VirtualKeyboard",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu--default",
 			"route": "/test/dropdown-menu/default",
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
@@ -1560,6 +1595,48 @@
 			"route": "/test/input-otp/masked",
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
 			"story": "Masked",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--alphanumeric",
+			"route": "/test/input-otp-next/alphanumeric",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Alphanumeric",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--default",
+			"route": "/test/input-otp-next/default",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--disabled",
+			"route": "/test/input-otp-next/disabled",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--form",
+			"route": "/test/input-otp-next/form",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--masked",
+			"route": "/test/input-otp-next/masked",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Masked",
+			"args": []
+		},
+		{
+			"id": "input-otp-next--separated",
+			"route": "/test/input-otp-next/separated",
+			"source": "apps/ui-stories/stories/input-otp-next.stories.ts",
+			"story": "Separated",
 			"args": []
 		},
 		{
@@ -2319,6 +2396,20 @@
 			"args": ["orientation", "visibility"]
 		},
 		{
+			"id": "scroll-area-next--default",
+			"route": "/test/scroll-area-next/default",
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "scroll-area-next--horizontal",
+			"route": "/test/scroll-area-next/horizontal",
+			"source": "apps/ui-stories/stories/scroll-area-next.stories.ts",
+			"story": "Horizontal",
+			"args": []
+		},
+		{
 			"id": "select--custom-placeholder",
 			"route": "/test/select/custom-placeholder",
 			"source": "apps/ui-stories/stories/select.stories.ts",
@@ -2443,6 +2534,55 @@
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"story": "WithLabelAndForm",
 			"args": ["disabled", "value", "placeholder"]
+		},
+		{
+			"id": "select-next--anchored",
+			"route": "/test/select-next/anchored",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Anchored",
+			"args": []
+		},
+		{
+			"id": "select-next--default",
+			"route": "/test/select-next/default",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "select-next--disabled-item",
+			"route": "/test/select-next/disabled-item",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "DisabledItem",
+			"args": []
+		},
+		{
+			"id": "select-next--groups",
+			"route": "/test/select-next/groups",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Groups",
+			"args": []
+		},
+		{
+			"id": "select-next--in-form",
+			"route": "/test/select-next/in-form",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "InForm",
+			"args": []
+		},
+		{
+			"id": "select-next--multiple",
+			"route": "/test/select-next/multiple",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "select-next--scrollable",
+			"route": "/test/select-next/scrollable",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Scrollable",
+			"args": []
 		},
 		{
 			"id": "separator--default",
@@ -2901,6 +3041,34 @@
 				"draggableRange",
 				"draggableRangeOnly"
 			]
+		},
+		{
+			"id": "slider-next--default",
+			"route": "/test/slider-next/default",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "slider-next--disabled",
+			"route": "/test/slider-next/disabled",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "slider-next--range",
+			"route": "/test/slider-next/range",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Range",
+			"args": []
+		},
+		{
+			"id": "slider-next--vertical",
+			"route": "/test/slider-next/vertical",
+			"source": "apps/ui-stories/stories/slider-next.stories.ts",
+			"story": "Vertical",
+			"args": []
 		},
 		{
 			"id": "sonner--default",

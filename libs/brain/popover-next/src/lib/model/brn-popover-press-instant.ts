@@ -71,11 +71,13 @@ function pressPopupRequestInstant(
 		case 'trigger-focus':
 		case 'outside-press':
 		case 'close-press':
+		case 'swipe':
 		case 'imperative-action':
 		case 'disabled':
 		case 'sibling-open':
 		case 'none':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press': {
 			return null;
@@ -96,10 +98,12 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 		case 'trigger-press':
 		case 'outside-press':
 		case 'close-press':
+		case 'swipe':
 		case 'imperative-action':
 		case 'disabled':
 		case 'none':
 		case 'scroll':
+		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
 		case 'list-navigation': {

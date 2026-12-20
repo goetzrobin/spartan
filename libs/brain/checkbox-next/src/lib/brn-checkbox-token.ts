@@ -11,6 +11,7 @@ export interface BrnCheckboxRef {
 	readonly element: HTMLElement;
 	readonly checked: Signal<boolean>;
 	readonly indeterminate: Signal<boolean>;
+	readonly forcedIndeterminate: Signal<boolean>;
 	readonly shown: Signal<boolean>;
 	readonly ariaChecked: Signal<BrnCheckboxAriaChecked>;
 	readonly marks: Signal<BrnCheckboxMarks>;

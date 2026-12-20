@@ -208,6 +208,7 @@ function live<Key>(
 		}
 		case 'item-hovered': {
 			return whenOpen(state, (open) => {
+				if (!event.moved) return brnFilterUnchanged(open);
 				const pointed: Open<Key> = { ...open, modality: 'pointer' };
 				if (!context.highlightItemOnHover) return brnFilterUnchanged(pointed);
 				const target = brnFilterHighlightOf(brnFilterVisibleEntries(pointed, context.limit), event.key, 'pointer');
@@ -218,7 +219,11 @@ function live<Key>(
 		}
 		case 'items-left': {
 			return whenOpen(state, (open) =>
-				open.modality === 'pointer' && context.highlightItemOnHover && !context.keepHighlight
+				event.pointerType !== 'touch' &&
+				event.to === 'outside' &&
+				open.modality === 'pointer' &&
+				context.highlightItemOnHover &&
+				!context.keepHighlight
 					? highlighted(open, BRN_FILTER_NO_HIGHLIGHT, BRN_FILTER_NO_KEY_RESULT, 'pointer')
 					: brnFilterUnchanged(open),
 			);

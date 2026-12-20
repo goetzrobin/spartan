@@ -2,6 +2,7 @@ import { DestroyRef, NgZone } from '@angular/core';
 import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnPopoverCloseWatch } from './brn-popover-close-watch';
 import { BrnFocusMover } from './brn-popover-focus-mover';
+import { brnWatchOriginLoss } from './brn-popover-origin-watch';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
@@ -218,10 +219,15 @@ export class BrnPopoverRunner {
 				this._host.completeChange(command.open);
 				return;
 			}
+			case 'announce-mounted': {
+				this._host.behavior.mounted();
+				return;
+			}
 			case 'announce-opened':
 			case 'announce-closed':
-			case 'announce-hidden': {
-				this._host.announce(command);
+			case 'announce-hidden':
+			case 'announce-positioned': {
+				this._host.behavior.announced(command);
 				return;
 			}
 			case 'owner-changed': {
@@ -271,16 +277,10 @@ export class BrnPopoverRunner {
 		if (place.kind === 'outside' || place.origin.kind === 'following' || view === null) return;
 		const anchor = this._host.tree.lifetimeAnchor(place.membership.origin);
 		if (anchor === null) return;
-		const observer = new view.MutationObserver(() => {
-			if (anchor.isConnected) return;
+		const stop = brnWatchOriginLoss(view, this._host.document, anchor, () => {
 			this._stopFollowingOrigin();
 			this._host.emit({ type: 'origin-removed' }, null);
 		});
-		const roots = new Set<Node>([this._host.document, anchor.getRootNode()]);
-		for (const root of roots) observer.observe(root, { childList: true, subtree: true });
-		const stop = () => {
-			observer.disconnect();
-		};
 		this._tree = { ...place, origin: { kind: 'following', stop } };
 	}
 
