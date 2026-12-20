@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brnComboboxCollectionLabel, brnComboboxItems, brnComboboxLeafItems } from './brn-combobox-items';
+import { brnComboboxCollectionLabel, brnComboboxItems, brnComboboxLeafItems } from './model/brn-combobox-items';
 
 interface User {
 	readonly id: number;

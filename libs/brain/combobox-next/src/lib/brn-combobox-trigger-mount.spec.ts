@@ -8,7 +8,7 @@ import { find, get, settle, shownOnPage } from './brn-combobox-testing.test';
 	imports: [BrnComboboxImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnCombobox [disabled]="disabled()">
+		<div brnCombobox [disabled]="disabled()" [readOnly]="readOnly()">
 			<input brnComboboxInput data-testid="input" />
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
 			<div brnComboboxPopup *brnComboboxPortal>
@@ -21,6 +21,7 @@ import { find, get, settle, shownOnPage } from './brn-combobox-testing.test';
 })
 class TriggerMountHost {
 	public readonly disabled = signal(false);
+	public readonly readOnly = signal(false);
 }
 
 describe('BrnComboboxTrigger mounting the list while closed', () => {
@@ -30,9 +31,10 @@ describe('BrnComboboxTrigger mounting the list while closed', () => {
 		fixture.destroy();
 	});
 
-	async function mount(disabled: boolean): Promise<void> {
+	async function mount(disabled: boolean, readOnly = false): Promise<void> {
 		fixture = TestBed.createComponent(TriggerMountHost);
 		fixture.componentInstance.disabled.set(disabled);
+		fixture.componentInstance.readOnly.set(readOnly);
 		await settle(fixture);
 		expect(find('list')).toBeNull();
 	}
@@ -60,5 +62,14 @@ describe('BrnComboboxTrigger mounting the list while closed', () => {
 		get('trigger').dispatchEvent(new FocusEvent('focus'));
 		await settle(fixture);
 		expect(find('list')).toBeNull();
+	});
+
+	it('still mounts the closed list for a readOnly combobox, as only disabled is skipped upstream', async () => {
+		await mount(false, true);
+		get('trigger').focus();
+		await settle(fixture);
+		expect(find('list')).not.toBeNull();
+		expect(shownOnPage(find('list'))).toBe(false);
+		expect(get('input').getAttribute('aria-expanded')).toBe('false');
 	});
 });

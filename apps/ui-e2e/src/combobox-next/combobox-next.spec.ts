@@ -70,6 +70,14 @@ test.describe('combobox-next default', () => {
 		await expect(page.getByText('No fruit found.')).toBeVisible();
 	});
 
+	test('keeps the always-mounted empty part hidden while items are listed', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await expect(page.getByRole('option')).not.toHaveCount(0);
+		await expect(page.getByText('No fruit found.')).toBeAttached();
+		await expect(page.getByText('No fruit found.')).toBeHidden();
+	});
+
 	test('picks with a click, marks the item selected and shows it again unfiltered', async ({ page }) => {
 		const input = page.getByRole('combobox');
 		await page.locator('#fruit-trigger').click();

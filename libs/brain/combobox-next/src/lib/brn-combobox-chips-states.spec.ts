@@ -84,7 +84,7 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 		expect(get('remove-apple')).not.toBeNull();
 	});
 
-	it('removes a chip with Space but ignores unrelated keys [cbx-13]', async () => {
+	it('removes a chip with Space, while ArrowDown removes nothing and the chip handles it [cbx-13]', async () => {
 		await mount(['apple', 'banana']);
 		const remove = get('remove-apple');
 		remove.focus();
