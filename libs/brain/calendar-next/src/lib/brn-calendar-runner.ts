@@ -13,17 +13,36 @@ import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-ca
 const DAYS = `[${BRN_CALENDAR_DAY_MARK}]`;
 const CELLS = `[${BRN_CALENDAR_CELL_MARK}]`;
 
-export interface BrnCalendarRunnerContext<D> {
+export interface BrnCalendarFocusContext<D> {
 	readonly element: HTMLElement;
 	readonly daysMark: string;
+	readonly key: (date: D) => string;
+	readonly monthKey: (month: D) => string;
+	readonly afterRender: (callback: () => void) => void;
+	readonly focusMissed: (date: D) => void;
+}
+
+export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> {
 	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
 	readonly nextClick: OutputEmitterRef<D>;
 	readonly prevClick: OutputEmitterRef<D>;
-	readonly key: (date: D) => string;
-	readonly monthKey: (month: D) => string;
-	readonly afterRender: (callback: () => void) => void;
+}
+
+export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFocusContext<D>): void {
+	const day = context.key(date);
+	const shown = context.monthKey(month);
+	context.afterRender(() => {
+		const target = Array.from(context.element.querySelectorAll<HTMLElement>(DAYS)).find(
+			(button) =>
+				button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
+				button.getAttribute(BRN_CALENDAR_MONTH_MARK) === shown &&
+				button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
+		);
+		if (target === undefined || target.matches(':disabled')) context.focusMissed(date);
+		else target.focus();
+	});
 }
 
 export function brnRunCalendarCommand<D>(
@@ -32,18 +51,7 @@ export function brnRunCalendarCommand<D>(
 ): void {
 	switch (command.type) {
 		case 'focus-day': {
-			const day = context.key(command.date);
-			const month = context.monthKey(command.month);
-			context.afterRender(() => {
-				Array.from(context.element.querySelectorAll<HTMLElement>(DAYS))
-					.find(
-						(button) =>
-							button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
-							button.getAttribute(BRN_CALENDAR_MONTH_MARK) === month &&
-							button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
-					)
-					?.focus();
-			});
+			brnFocusCalendarDay(command.date, command.month, context);
 			return;
 		}
 		case 'focus-cell': {

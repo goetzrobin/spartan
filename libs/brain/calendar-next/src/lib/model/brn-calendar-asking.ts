@@ -1,31 +1,16 @@
 import { brnCalendarSameDay } from './brn-calendar-dates';
-import { brnCalendarDaysStep } from './brn-calendar-day-steps';
+import { brnCalendarDaysStep, brnCalendarMonthReplaced } from './brn-calendar-day-steps';
 import type {
 	BrnCalendarAskingState,
 	BrnCalendarContext,
-	BrnCalendarDaysState,
 	BrnCalendarEvent,
+	BrnCalendarPlacedDaysState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
 import { brnCalendarNearestMonth, brnCalendarShows } from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 
-function answering<D>(state: BrnCalendarAskingState<D>, focused: D): BrnCalendarDaysState<D> {
-	switch (state.kind) {
-		case 'resting-asking': {
-			return { kind: 'resting', focused, month: state.month };
-		}
-		case 'active-asking':
-		case 'moving-asking': {
-			return { kind: 'active', focused, month: state.month };
-		}
-		case 'arriving-asking': {
-			return { kind: 'arriving', focused, month: state.month };
-		}
-	}
-}
-
-function waiting<D>(state: BrnCalendarAskingState<D>): BrnCalendarDaysState<D> {
+function waiting<D>(state: BrnCalendarAskingState<D>): BrnCalendarPlacedDaysState<D> {
 	switch (state.kind) {
 		case 'resting-asking': {
 			return { kind: 'resting', focused: state.focused, month: state.month };
@@ -82,6 +67,23 @@ function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D
 	}
 }
 
+function missing<D, Cause>(
+	state: BrnCalendarAskingState<D>,
+	date: D,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> {
+	switch (state.kind) {
+		case 'resting-asking':
+		case 'active-asking': {
+			return brnCalendarIgnored(state);
+		}
+		case 'arriving-asking':
+		case 'moving-asking': {
+			return brnCalendarSameDay(context.dates, state.focused, date) ? blurring(state) : brnCalendarIgnored(state);
+		}
+	}
+}
+
 function answered<D>(state: BrnCalendarAskingState<D>, context: BrnCalendarContext<D>): boolean {
 	return (
 		context.month !== null && brnCalendarShows(context, brnCalendarNearestMonth(context, context.month), state.asked)
@@ -111,17 +113,16 @@ export function brnCalendarAskingStep<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
 		case 'month-input': {
-			return brnCalendarDaysStep(
-				answering(state, answered(state, context) ? state.asked : state.focused),
-				event,
-				context,
-			);
+			return brnCalendarMonthReplaced(waiting(state), context, answered(state, context) ? state.asked : state.focused);
 		}
 		case 'day-focused': {
 			return arriving(state, event.date, context) ?? pending(state, event, context);
 		}
 		case 'days-blurred': {
 			return blurring(state);
+		}
+		case 'day-focus-missed': {
+			return missing(state, event.date, context);
 		}
 		case 'key-pressed':
 		case 'day-pressed':

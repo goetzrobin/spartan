@@ -1,6 +1,9 @@
 import type { CalendarColumn } from './brn-calendar-table-columns.test';
 
 export const BRN_CALENDAR_TABLE_MONTHS_MOVING: Record<CalendarColumn, string> = {
+	'day-focus-missed': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-focus-missed/another-day': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+	'day-focus-missed/month-held': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-focused': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-focused/same': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	'day-focused/stale-target': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',

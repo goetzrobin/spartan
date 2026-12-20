@@ -349,7 +349,7 @@ Maps onto components: the brain calendar directives and hlm-calendar (rendering,
 ### when navigating with month callbacks
 
 21. `rdp-21` **calls onNextClick with the first day of the next month** (browser; covered)
-    hlm-calendar.react-day-picker.spec.ts: "calls onNextClick with the first day of the next month". Ours is the `nextClick` output of brnCalendarRoot, sent as the `emit-nav-click` command of the model. Difference: it is emitted before `monthChange`, not after; in the months and years views the buttons page years and do not emit it.
+    hlm-calendar.react-day-picker.spec.ts: "calls onNextClick with the first day of the next month". Ours is the `nextClick` output of brnCalendarRoot, sent as the `emit-nav-click` command of the model. It is emitted after `monthChange`, as upstream. Difference: in the months and years views the buttons page years and do not emit it.
 22. `rdp-22` **calls onMonthChange with the first day of the next month** (browser; covered)
     hlm-calendar.react-day-picker.spec.ts: "calls onMonthChange with the first day of the next month". Ours is the `monthChange` output.
 

@@ -1,5 +1,5 @@
 import type { BrnCalendarDates } from './brn-calendar-dates';
-import type { BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
+import type { BrnCalendarCommand, BrnCalendarContext, BrnCalendarState } from './brn-calendar-model';
 
 export function day(iso: string): Date {
 	return new Date(`${iso}T00:00:00Z`);
@@ -141,3 +141,24 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		}
 	}
 }
+
+export const calendarTold = (commands: readonly BrnCalendarCommand<Date, string>[]): string[] =>
+	commands.flatMap((command) => {
+		switch (command.type) {
+			case 'emit-focused-change': {
+				return [`focused ${iso(command.date)}`];
+			}
+			case 'emit-month-change': {
+				return [`month ${iso(command.month)}`];
+			}
+			case 'focus-day': {
+				return [`focus ${iso(command.date)}`];
+			}
+			case 'focus-cell':
+			case 'propose-change':
+			case 'prevent-default':
+			case 'emit-nav-click': {
+				return [];
+			}
+		}
+	});

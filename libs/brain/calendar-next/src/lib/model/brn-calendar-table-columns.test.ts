@@ -51,6 +51,12 @@ function range(
 const closedOn = (closed: string) => (date: Date) => iso(date) === closed;
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
+	'day-focus-missed': { event: { type: 'day-focus-missed', date: day('2026-05-15') }, context: {} },
+	'day-focus-missed/another-day': { event: { type: 'day-focus-missed', date: day('2026-05-20') }, context: {} },
+	'day-focus-missed/month-held': {
+		event: { type: 'day-focus-missed', date: day('2026-05-15') },
+		context: { month: day('2026-05-01') },
+	},
 	'day-focused': { event: { type: 'day-focused', date: day('2026-05-20') }, context: {} },
 	'day-focused/same': { event: { type: 'day-focused', date: day('2026-05-15') }, context: {} },
 	'day-focused/stale-target': { event: { type: 'day-focused', date: day('2026-05-14') }, context: {} },

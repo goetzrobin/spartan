@@ -84,3 +84,43 @@ describe('the next and previous month buttons report their press', () => {
 		expect(paged.commands).toEqual([]);
 	});
 });
+
+describe('a commanded day focus that finds no day', () => {
+	const arriving: BrnCalendarState<Date> = { kind: 'arriving', focused: day('2026-08-15'), month: day('2026-08-01') };
+
+	it('rests when the day it was sent to is missing or disabled', () => {
+		const missed = nextBrnCalendarState<Date, string>(
+			arriving,
+			{ type: 'day-focus-missed', date: day('2026-08-15') },
+			free,
+		);
+		expect(missed.result).toBe('accepted');
+		expect(calendarRowOf(missed.state)).toBe('resting 2026-08-15 in 2026-08-01');
+		expect(missed.commands).toEqual([]);
+	});
+
+	it('ignores a miss for a day it is no longer sent to', () => {
+		const stale = nextBrnCalendarState<Date, string>(
+			arriving,
+			{ type: 'day-focus-missed', date: day('2026-05-15') },
+			free,
+		);
+		expect(stale.result).toBe('ignored');
+		expect(calendarRowOf(stale.state)).toBe('arriving 2026-08-15 in 2026-08-01');
+	});
+
+	it('keeps a pending month request when the focus is missed', () => {
+		const asking: BrnCalendarState<Date> = {
+			kind: 'arriving-asking',
+			focused: day('2026-05-15'),
+			month: day('2026-05-01'),
+			asked: day('2026-08-15'),
+		};
+		const missed = nextBrnCalendarState<Date, string>(
+			asking,
+			{ type: 'day-focus-missed', date: day('2026-05-15') },
+			may,
+		);
+		expect(calendarRowOf(missed.state)).toBe('resting-asking 2026-05-15 in 2026-05-01 asked 2026-08-15');
+	});
+});

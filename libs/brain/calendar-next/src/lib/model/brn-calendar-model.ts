@@ -28,6 +28,8 @@ export type BrnCalendarDaysState<D> = Extract<
 	{ kind: 'pristine' | 'resting' | 'active' | 'arriving' | 'moving' }
 >;
 
+export type BrnCalendarPlacedDaysState<D> = Exclude<BrnCalendarDaysState<D>, { kind: 'pristine' }>;
+
 export type BrnCalendarAskingState<D> = Extract<
 	BrnCalendarState<D>,
 	{ kind: 'resting-asking' | 'active-asking' | 'arriving-asking' | 'moving-asking' }
@@ -48,6 +50,7 @@ export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'day-focused'; readonly date: D }
 	| { readonly type: 'days-blurred' }
+	| { readonly type: 'day-focus-missed'; readonly date: D }
 	| { readonly type: 'month-input' }
 	| {
 			readonly type: 'key-pressed';

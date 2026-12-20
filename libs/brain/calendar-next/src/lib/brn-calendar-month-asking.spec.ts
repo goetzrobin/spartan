@@ -98,7 +98,7 @@ describe('the calendar model under a held month', () => {
 		);
 		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
 		const answered = nextBrnCalendarState<Date, string>(asked.state, { type: 'month-input' }, june);
-		expect(calendarRowOf(answered.state)).toBe('active 2026-06-01 in 2026-06-01');
+		expect(calendarRowOf(answered.state)).toBe('arriving 2026-06-01 in 2026-06-01');
 	});
 
 	it('lands on the day the next button asked for', () => {
@@ -135,7 +135,7 @@ describe('the calendar model under a held month', () => {
 		);
 		expect(repeated.commands.filter((command) => command.type === 'emit-month-change')).toHaveLength(1);
 		const answered = nextBrnCalendarState<Date, string>(repeated.state, { type: 'month-input' }, june);
-		expect(calendarRowOf(answered.state)).toBe('active 2026-06-01 in 2026-06-01');
+		expect(calendarRowOf(answered.state)).toBe('arriving 2026-06-01 in 2026-06-01');
 	});
 
 	it('keeps the request through a blur, and clears it on a press inside the held month', () => {
@@ -155,6 +155,6 @@ describe('the calendar model under a held month', () => {
 			{ type: 'day-pressed', date: day('2026-05-10'), cause: 'c' },
 			may,
 		);
-		expect(calendarRowOf(pressed.state)).toBe('active 2026-05-10 in 2026-05-01');
+		expect(calendarRowOf(pressed.state)).toBe('moving 2026-05-10 in 2026-05-01 from 2026-05-31');
 	});
 });

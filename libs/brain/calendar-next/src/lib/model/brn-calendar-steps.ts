@@ -1,19 +1,8 @@
 import { brnCalendarAskingStep } from './brn-calendar-asking';
 import { brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDaysStep } from './brn-calendar-day-steps';
-import type {
-	BrnCalendarCommand,
-	BrnCalendarContext,
-	BrnCalendarEvent,
-	BrnCalendarState,
-	BrnCalendarStep,
-} from './brn-calendar-model';
-import {
-	brnCalendarAdopted,
-	brnCalendarAnnouncedPlace,
-	brnCalendarAsking,
-	brnCalendarPlace,
-} from './brn-calendar-place';
+import type { BrnCalendarContext, BrnCalendarEvent, BrnCalendarState, BrnCalendarStep } from './brn-calendar-model';
+import { brnCalendarAdopted, brnCalendarPlace } from './brn-calendar-place';
 import { brnCalendarPickingStep } from './brn-calendar-view-steps';
 
 function stepped<D, Cause>(
@@ -42,27 +31,6 @@ function stepped<D, Cause>(
 			return brnCalendarPickingStep(state, event, context);
 		}
 	}
-}
-
-function announcing<D, Cause>(
-	state: BrnCalendarState<D>,
-	step: BrnCalendarStep<D, Cause>,
-	context: BrnCalendarContext<D>,
-): BrnCalendarStep<D, Cause> {
-	const { dates } = context;
-	const shown = brnCalendarPlace(state, context);
-	const wanted = brnCalendarAnnouncedPlace(step.state, context, shown);
-	const monthAsked = !brnCalendarSameDay(dates, shown.month, wanted.month);
-	const next = monthAsked
-		? brnCalendarAsking(step, context, shown)
-		: { state: brnCalendarAdopted(step.state, context), commands: step.commands, result: step.result };
-	const landed = brnCalendarAnnouncedPlace(next.state, context, shown);
-	const announced: BrnCalendarCommand<D, Cause>[] = [];
-	if (!brnCalendarSameDay(dates, shown.focused, landed.focused)) {
-		announced.push({ type: 'emit-focused-change', date: landed.focused });
-	}
-	if (monthAsked) announced.push({ type: 'emit-month-change', month: wanted.month });
-	return { state: next.state, commands: [...next.commands, ...announced], result: next.result };
 }
 
 function placing<D, Cause>(
@@ -110,6 +78,7 @@ function announced<D, Cause>(
 		}
 		case 'day-focused':
 		case 'days-blurred':
+		case 'day-focus-missed':
 		case 'key-pressed':
 		case 'day-pressed':
 		case 'previous-month-pressed':
@@ -122,7 +91,7 @@ function announced<D, Cause>(
 		case 'year-cell-pressed':
 		case 'cell-focused':
 		case 'cell-key-pressed': {
-			return announcing(state, step, context);
+			return step;
 		}
 	}
 }
