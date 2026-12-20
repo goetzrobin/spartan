@@ -15,6 +15,7 @@ export type BrnTooltipGroupEvent<Member> =
 	| { type: 'member-opened'; member: Member; by: BrnPopoverOpenedBy }
 	| { type: 'member-closed'; member: Member }
 	| { type: 'member-hidden'; member: Member }
+	| { type: 'member-trigger-removed'; member: Member }
 	| { type: 'warm-window-elapsed' };
 
 export type BrnTooltipGroupOutsideEvent = never;
@@ -143,6 +144,28 @@ function memberHidden<Member>(state: BrnTooltipGroupState<Member>, member: Membe
 	}
 }
 
+function memberTriggerRemoved<Member>(
+	state: BrnTooltipGroupState<Member>,
+	member: Member,
+): BrnTooltipGroupStep<Member> {
+	switch (state.kind) {
+		case 'cold': {
+			return { state, commands: [] };
+		}
+		case 'showing': {
+			const open = state.open.filter((entry) => entry.member !== member);
+			if (open.length > 0) return { state: { kind: 'showing', open, fading: state.fading }, commands: [] };
+			return { state: { kind: 'cold', fading: state.fading }, commands: [] };
+		}
+		case 'warm': {
+			return {
+				state: { kind: 'cold', fading: state.fading },
+				commands: [{ type: 'cancel-timer', timer: 'warm-window' }],
+			};
+		}
+	}
+}
+
 function windowElapsed<Member>(state: BrnTooltipGroupState<Member>): BrnTooltipGroupStep<Member> {
 	switch (state.kind) {
 		case 'cold':
@@ -169,6 +192,9 @@ export function nextBrnTooltipGroupState<Member>(
 		}
 		case 'member-hidden': {
 			return memberHidden(state, event.member);
+		}
+		case 'member-trigger-removed': {
+			return memberTriggerRemoved(state, event.member);
 		}
 		case 'warm-window-elapsed': {
 			return windowElapsed(state);

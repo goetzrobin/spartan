@@ -173,6 +173,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	ngOnDestroy(): void {
 		this._untrack();
+		if (this._active()) this._tooltip()?.activeTriggerRemoved();
 		brnUnregister(this._registration());
 	}
 
