@@ -64,7 +64,7 @@ describe('BrnMessageScroller against the shadcn message scroller', () => {
 		expect(content.getAttribute('aria-relevant')).toBe('additions text');
 	});
 
-	it('opens at the end by default, without the data-pending-scroll trace msc-20 it lacks', async () => {
+	it('opens at the end by default [msc-20]', async () => {
 		const view = await upstream({});
 		const button = view.getByTestId('scroll-end');
 
@@ -72,6 +72,13 @@ describe('BrnMessageScroller against the shadcn message scroller', () => {
 		expect(view.scroller.scrollable()).toMatchObject({ start: true, end: false });
 		expect(button.dataset['active']).toBe('false');
 		expect(button.hidden).toBe(false);
+		expect(view.viewport.hasAttribute('data-pending-scroll')).toBe(false);
+		expect(view.getByTestId('root').hasAttribute('data-pending-scroll')).toBe(false);
+	});
+
+	it('drops data-pending-scroll when the transcript is empty [msc-24]', async () => {
+		const view = await upstream({ messages: [] });
+
 		expect(view.viewport.hasAttribute('data-pending-scroll')).toBe(false);
 		expect(view.getByTestId('root').hasAttribute('data-pending-scroll')).toBe(false);
 	});

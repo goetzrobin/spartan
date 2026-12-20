@@ -22,6 +22,7 @@ import {
 	type BrnMessageScrollerContext,
 	type BrnMessageScrollerEvent,
 	type BrnMessageScrollerLive,
+	type BrnMessageScrollerOpening,
 	type BrnMessageScrollerSettings,
 	type BrnMessageScrollerState,
 	type BrnMessageScrollerStep,
@@ -76,6 +77,16 @@ function autoScrollSwitched<Part, Watch>(draft: Draft<Part, Watch>, was: boolean
 	}
 }
 
+function reopenedOpening(opening: BrnMessageScrollerOpening): BrnMessageScrollerOpening {
+	return opening.kind === 'waiting' ? opening : { kind: 'pending', then: opening.then };
+}
+
+function mountedEmpty<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
+	const opening = draft.state.opening;
+	if (draft.state.items.count !== 0 || opening.kind !== 'pending') return draft;
+	return brnMessageScrollerPatch(draft, { opening: { kind: 'waiting', then: opening.then } });
+}
+
 function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrollerSettings): Draft<Part, Watch> {
 	const previous = draft.state.settings;
 	const set = brnMessageScrollerPatch(draft, { settings: next });
@@ -87,9 +98,8 @@ function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrol
 	const reopened =
 		previous.defaultScrollPosition === next.defaultScrollPosition
 			? bottom
-			: brnMessageScrollerOpen(
-					brnMessageScrollerPatch(bottom, { opening: { kind: 'pending', then: bottom.state.opening.then } }),
-				).draft;
+			: brnMessageScrollerOpen(brnMessageScrollerPatch(bottom, { opening: reopenedOpening(bottom.state.opening) }))
+					.draft;
 	const rebuilt =
 		previous.scrollMargin !== next.scrollMargin || previous.scrollPreviousItemPeek !== next.scrollPreviousItemPeek
 			? brnMessageScrollerRebuildObserver(reopened)
@@ -193,7 +203,7 @@ function live<Part, Watch>(
 				state.spacerHeight > 0
 					? brnMessageScrollerEmit(mounted, { type: 'size-spacer', spacer: event.spacer, height: state.spacerHeight })
 					: mounted;
-			return settle(brnMessageScrollerContentChanged(sized));
+			return settle(mountedEmpty(brnMessageScrollerContentChanged(sized)));
 		}
 		case 'message-registered': {
 			return settle(brnMessageScrollerRegister(blank, event.messageId, event.part, event.anchor));
