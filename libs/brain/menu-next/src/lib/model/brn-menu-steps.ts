@@ -12,7 +12,7 @@ import {
 	brnMenuGraceSurfaceMoved,
 } from './brn-menu-grace';
 import {
-	BRN_MENU_NOT_BLOCKED,
+	BRN_MENU_FREE,
 	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
@@ -29,7 +29,7 @@ import { type BrnMenuMove, brnMenuEntryIndex, brnMenuNextFocusable, brnMenuReach
 import { BRN_TYPEAHEAD_IDLE, brnTypeahead } from './brn-menu-typeahead';
 
 function stepOf<Item>(state: BrnMenuState<Item>, commands: readonly BrnMenuCommand<Item>[] = []): BrnMenuStep<Item> {
-	return { state, commands, result: BRN_MENU_NOT_BLOCKED };
+	return { state, commands, result: BRN_MENU_FREE };
 }
 
 function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null): number {

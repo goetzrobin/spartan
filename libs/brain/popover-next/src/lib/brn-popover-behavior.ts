@@ -37,6 +37,7 @@ export type BrnPopoverAnnouncement = Extract<
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	popupPress(): BrnPopupPress;
@@ -96,6 +97,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public guardSwipe(event: BrnPopoverSwipeGuardOutsideEvent): void {
 		this._swipeGuard.send(event);
+	}
+
+	public ignoresAdded(): boolean {
+		return this._source.ignoresAdded?.() ?? false;
 	}
 
 	public closeOnFocusOut(): boolean {
@@ -186,6 +191,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		BrnPopoverContext,
 		| 'closeOnEscape'
 		| 'closeOnOutsidePress'
+		| 'ignoresAdded'
 		| 'closeOnFocusOut'
 		| 'programPinReleasedBy'
 		| 'popupPress'
@@ -202,6 +208,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
+			ignoresAdded: this.ignoresAdded(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			programPinReleasedBy: this.programPinReleasedBy(),
 			popupPress: this.popupPress(),

@@ -541,7 +541,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 1. `dlg-167` **focuses the first focusable element by default** (browser; covered)
    brain: "moves focus into the dialog and keeps Tab inside it".
    Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
-2. `dlg-220` **focuses the checked radio of a named group by default** (browser; gap)
+2. `dlg-220` **focuses the checked radio of a named group by default** (browser; covered)
+   brn-dialog-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the dialog in v1.10.0.
 3. `dlg-221` **focuses an element with autoFocus by default** (browser; gap)
    New for the dialog in v1.10.0.
@@ -685,9 +686,11 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
    New for the dialog in v1.10.0.
 2. `dlg-260` **stays open when a press starts inside and is released outside** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; gap)
+3. `dlg-261` **stays open when a press starts outside and is released inside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open when a press starts outside and is released inside".
    New for the dialog in v1.10.0.
-4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; gap)
+4. `dlg-262` **ignores only the first outside click after a press is dragged out** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only the first outside click after a press is dragged out".
    New for the dialog in v1.10.0.
 5. `dlg-263` **closes on an outside click after a right-click inside the popup** (browser; covered)
    New for the dialog in v1.10.0.
@@ -700,14 +703,16 @@ Called from DialogRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `u
 
 ### outside press › after a press inside whose default is prevented
 
-1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; gap)
+1. `dlg-267` **ignores only an outside click right after the press is $name outside** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "ignores only an outside click right after the press is $name outside".
    New for the dialog in v1.10.0.
 2. `dlg-268` **closes on the next outside click when no click follows the release** (browser; covered)
    New for the dialog in v1.10.0.
 
 ### outside press
 
-1. `dlg-269` **stays open on an outside click after $name while open** (browser; gap)
+1. `dlg-269` **stays open on an outside click after $name while open** (browser; covered)
+   brn-dialog-dismiss-release.spec.ts: "stays open on an outside click after $name while open".
    New for the dialog in v1.10.0.
 2. `dlg-270` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
    New for the dialog in v1.10.0.
