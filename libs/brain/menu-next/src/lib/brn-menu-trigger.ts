@@ -22,6 +22,7 @@ import {
 	brnDecisionOpens,
 	brnMsInput,
 	brnPhysicalSide,
+	brnPopoverHoverOpenedBy,
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
@@ -108,10 +109,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 
 	private readonly _hoverOpened = computed(() => {
 		const state = this._popover()?.api.state();
-		if (state?.kind !== 'open' || state.owner.trigger !== this._cell.id()) return false;
-		return (
-			state.owner.kind === 'trigger' && state.owner.gesture.kind === 'hover' && state.owner.gesture.via === 'hover'
-		);
+		return state !== undefined && brnPopoverHoverOpenedBy(state, this._cell.id());
 	});
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger<Payload>>): void {
