@@ -372,7 +372,8 @@
 				"drawer-next--default",
 				"drawer-next--directions",
 				"drawer-next--snap-points",
-				"drawer-next--swipe-area"
+				"drawer-next--swipe-area",
+				"drawer-next--virtual-keyboard"
 			],
 			"skipped": []
 		},
@@ -1069,5 +1070,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 104, "pages": 494, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 104, "pages": 495, "skippedStories": 0, "skippedFiles": 0 }
 }
