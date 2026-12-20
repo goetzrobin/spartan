@@ -71,6 +71,9 @@ export class BrnDialogNesting {
 				this._program.send({ type: 'hidden' });
 				return;
 			}
+			case 'announce-positioned': {
+				return;
+			}
 		}
 	}
 

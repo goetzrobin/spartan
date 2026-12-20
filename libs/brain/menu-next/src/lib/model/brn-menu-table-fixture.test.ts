@@ -87,6 +87,7 @@ export const starts = {
 	'browsing/none': after(...browsing),
 	'browsing/none/deferred': after(...deferred),
 	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
+	'browsing/none/over': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'a' }),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
@@ -212,7 +213,9 @@ function label(command: BrnMenuCommand<Item>): string {
 			return `item-abandoned(${command.item})`;
 		}
 		case 'items-unhighlighted': {
-			return `items-unhighlighted(${command.items.join('')})`;
+			return command.cause === 'moved-away'
+				? `items-unhighlighted(${command.items.join('')})`
+				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
 		}
 		case 'focus-popup':
 		case 'await-render': {
@@ -223,9 +226,11 @@ function label(command: BrnMenuCommand<Item>): string {
 
 function motionOf(motion: BrnMenuPointerMotion<Item>): string {
 	switch (motion.kind) {
-		case 'unmoved':
-		case 'moved': {
+		case 'unmoved': {
 			return motion.kind;
+		}
+		case 'moved': {
+			return motion.over === null ? 'moved' : `moved(${motion.over})`;
 		}
 		case 'entry-deferred': {
 			return `deferred(${motion.item})`;

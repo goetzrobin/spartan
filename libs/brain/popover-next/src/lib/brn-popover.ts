@@ -20,7 +20,7 @@ import { brnSourcedAnchor, brnWithAnchorElement } from './brn-popover-anchor-sou
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnKeepInput, brnStepDecided } from './brn-popover-behavior';
-import { injectBrnPopoverFloatMethod } from './brn-popover-float-method';
+import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -146,7 +146,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
-		injectBrnPopoverFloatMethod(() => this.parts.viewport()),
+		injectBrnPopoverFloating(this.parts, this._state, (event) => this.send(event)),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -182,9 +182,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
-		announce: (announcement) => {
-			this.behavior.announced(announcement);
-		},
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
 		hoverExit: (command) => {
@@ -219,6 +216,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
 	public readonly behaviorKeepChanged = (keep: boolean) => this.send({ type: 'behavior-keep-changed', keep });
+	public readonly behaviorPlacementChanged = (owned: boolean) =>
+		this.send({ type: 'behavior-placement-changed', owned });
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
