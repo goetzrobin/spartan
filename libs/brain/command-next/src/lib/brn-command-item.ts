@@ -43,7 +43,7 @@ const NO_KEYWORDS: readonly string[] = [];
 		'[attr.data-disabled]': '_disabled() ? "true" : null',
 		'[attr.data-value]': '_command.textOf(key)',
 		'(click)': '_command.itemPressed(key)',
-		'(pointermove)': '_command.itemHovered(key, _brnPointerTypeOf($event))',
+		'(pointermove)': '_command.itemHovered(key, _pointerTypeOf($event))',
 	},
 })
 export class BrnCommandItem implements BrnCommandItemRef, OnChanges, OnInit {
