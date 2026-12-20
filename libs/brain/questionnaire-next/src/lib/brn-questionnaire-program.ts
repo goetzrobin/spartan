@@ -3,6 +3,7 @@ import {
 	computed,
 	DestroyRef,
 	ElementRef,
+	EnvironmentInjector,
 	inject,
 	Injectable,
 	Injector,
@@ -40,6 +41,7 @@ const NO_ROOT =
 @Injectable()
 export class BrnQuestionnaireProgram {
 	private readonly _injector = inject(Injector);
+	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
 	private readonly _root = computed(() => this._injector.get(BRN_QUESTIONNAIRE_ROOT));
 	public readonly context = computed(() => this._root().context());
@@ -98,6 +100,7 @@ export class BrnQuestionnaireProgram {
 	}
 
 	private _afterRender(callback: () => void): void {
+		if (this._environment.destroyed) return;
 		afterNextRender(callback, { injector: this._injector });
 	}
 
@@ -154,6 +157,12 @@ export class BrnQuestionnaireProgram {
 			case 'submit-form': {
 				this._afterRender(() => {
 					this._form.requestSubmit();
+				});
+				return;
+			}
+			case 'await-render': {
+				this._afterRender(() => {
+					this._program.send({ type: 'rendered' });
 				});
 				return;
 			}

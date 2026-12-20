@@ -195,6 +195,7 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 				kind,
 				apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context),
 				context,
+				event.type,
 			);
 			const changed = draft.handled || kind !== state.kind;
 			return {

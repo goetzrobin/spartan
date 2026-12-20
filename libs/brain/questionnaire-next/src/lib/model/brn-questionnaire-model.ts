@@ -190,6 +190,7 @@ export type BrnQuestionnaireCommand<Item, Answer, Change, Touch> =
 	| { readonly type: 'restore-input'; readonly answer: Answer }
 	| { readonly type: 'sync-answers'; readonly answers: readonly Answer[] }
 	| { readonly type: 'submit-form' }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'emit-value'; readonly change: Change; readonly value: BrnQuestionnaireValue }
 	| { readonly type: 'emit-touched'; readonly touch: Touch }
 	| { readonly type: 'emit-status'; readonly item: Item; readonly status: BrnQuestionnaireItemStatus }
