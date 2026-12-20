@@ -46,3 +46,15 @@ export const BRN_CALENDAR_MONTH_MARK = 'data-brn-calendar-month';
 export const BRN_CALENDAR_ROOT_MARK = 'data-brn-calendar-root';
 export const BRN_CALENDAR_CELL_MARK = 'data-brn-calendar-cell';
 export const BRN_CALENDAR_VIEW_MARK = 'data-brn-calendar-view';
+
+function isElement(target: EventTarget | null): target is Element {
+	return target !== null && 'nodeType' in target && target.nodeType === 1;
+}
+
+export function brnCalendarHoldsDay(target: EventTarget | null, daysMark: string): target is Element {
+	return (
+		isElement(target) &&
+		target.hasAttribute(BRN_CALENDAR_DAY_MARK) &&
+		target.getAttribute(BRN_CALENDAR_ROOT_MARK) === daysMark
+	);
+}

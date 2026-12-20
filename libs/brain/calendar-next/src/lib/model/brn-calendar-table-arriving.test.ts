@@ -1,9 +1,11 @@
-import type { CalendarColumn } from './brn-calendar-table-columns.test';
+import type { CalendarRowColumn } from './brn-calendar-table-columns.test';
 
-export const BRN_CALENDAR_TABLE_ARRIVING: Record<CalendarColumn, string> = {
-	'day-focus-missed': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+export const BRN_CALENDAR_TABLE_ARRIVING: Record<CalendarRowColumn, string> = {
+	'day-focus-missed':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focus-missed/another-day': 'arriving 2026-05-15 in 2026-05-01 | ignored | []',
-	'day-focus-missed/month-held': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focus-missed/month-held':
+		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focused': 'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
 	'day-focused/stale-target':

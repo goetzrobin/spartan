@@ -12,6 +12,7 @@ import {
 } from './brn-calendar-table-fixture.test';
 import { BRN_CALENDAR_TABLE_HELD_COLUMNS } from './brn-calendar-table-held-columns.test';
 import { BRN_CALENDAR_TABLE_MISSED_COLUMNS } from './brn-calendar-table-missed-columns.test';
+import { BRN_CALENDAR_TABLE_REACH_COLUMNS, type CalendarReachColumn } from './brn-calendar-table-reach-columns.test';
 import {
 	BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	type CalendarColumnCase as Column,
@@ -52,13 +53,16 @@ function range(
 const closedOn = (closed: string) => (date: Date) => iso(date) === closed;
 
 export const BRN_CALENDAR_TABLE_COLUMNS = {
-	'day-focus-missed': { event: { type: 'day-focus-missed', date: day('2026-05-15'), focusInDays: true }, context: {} },
+	'day-focus-missed': {
+		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-13') } },
+		context: {},
+	},
 	'day-focus-missed/another-day': {
-		event: { type: 'day-focus-missed', date: day('2026-05-20'), focusInDays: true },
+		event: { type: 'day-focus-missed', date: day('2026-05-20'), focus: { kind: 'on-day', date: day('2026-05-13') } },
 		context: {},
 	},
 	'day-focus-missed/month-held': {
-		event: { type: 'day-focus-missed', date: day('2026-05-15'), focusInDays: true },
+		event: { type: 'day-focus-missed', date: day('2026-05-15'), focus: { kind: 'on-day', date: day('2026-05-13') } },
 		context: { month: day('2026-05-01') },
 	},
 	'day-focused': { event: { type: 'day-focused', date: day('2026-05-20') }, context: {} },
@@ -290,9 +294,12 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	...BRN_CALENDAR_TABLE_HELD_COLUMNS,
 	...BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	...BRN_CALENDAR_TABLE_MISSED_COLUMNS,
+	...BRN_CALENDAR_TABLE_REACH_COLUMNS,
 } satisfies Record<string, Column>;
 
 export type CalendarColumn = keyof typeof BRN_CALENDAR_TABLE_COLUMNS;
+
+export type CalendarRowColumn = Exclude<CalendarColumn, CalendarReachColumn>;
 
 export function calendarOutcomeOf(row: CalendarRow, column: CalendarColumn): string {
 	const { event, context }: Column = BRN_CALENDAR_TABLE_COLUMNS[column];

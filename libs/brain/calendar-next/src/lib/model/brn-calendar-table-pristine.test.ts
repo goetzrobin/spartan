@@ -1,6 +1,6 @@
-import type { CalendarColumn } from './brn-calendar-table-columns.test';
+import type { CalendarRowColumn } from './brn-calendar-table-columns.test';
 
-export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarColumn, string> = {
+export const BRN_CALENDAR_TABLE_PRISTINE: Record<CalendarRowColumn, string> = {
 	'day-focus-missed': 'pristine | ignored | []',
 	'day-focus-missed/another-day': 'pristine | ignored | []',
 	'day-focus-missed/month-held': 'pristine | ignored | []',

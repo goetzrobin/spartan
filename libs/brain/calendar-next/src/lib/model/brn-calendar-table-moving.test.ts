@@ -1,6 +1,6 @@
-import type { CalendarColumn } from './brn-calendar-table-columns.test';
+import type { CalendarRowColumn } from './brn-calendar-table-columns.test';
 
-export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarColumn, string> = {
+export const BRN_CALENDAR_TABLE_MOVING: Record<CalendarRowColumn, string> = {
 	'day-focus-missed':
 		'active 2026-05-13 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-13"}]',
 	'day-focus-missed/another-day': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',

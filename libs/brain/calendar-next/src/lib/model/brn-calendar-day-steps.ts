@@ -14,6 +14,7 @@ import type {
 	BrnCalendarContext,
 	BrnCalendarDaysState,
 	BrnCalendarEvent,
+	BrnCalendarFocusSeen,
 	BrnCalendarPlacedDaysState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
@@ -76,7 +77,7 @@ function missed<D, Cause>(
 	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
 	date: D,
-	focusInDays: boolean,
+	focus: BrnCalendarFocusSeen<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
 		case 'pristine':
@@ -87,7 +88,7 @@ function missed<D, Cause>(
 		case 'arriving':
 		case 'moving': {
 			return brnCalendarSameDay(context.dates, state.focused, date)
-				? brnCalendarFocusMissed(state, context, focusInDays)
+				? brnCalendarFocusMissed(state, context, focus)
 				: brnCalendarIgnored(state);
 		}
 	}
@@ -241,7 +242,7 @@ export function brnCalendarDaysStep<D, Cause>(
 			return blurred(state);
 		}
 		case 'day-focus-missed': {
-			return missed(state, context, event.date, event.focusInDays);
+			return missed(state, context, event.date, event.focus);
 		}
 		case 'month-input': {
 			return monthInput(state, context);

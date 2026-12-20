@@ -1,6 +1,6 @@
-import type { CalendarColumn } from './brn-calendar-table-columns.test';
+import type { CalendarRowColumn } from './brn-calendar-table-columns.test';
 
-export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarColumn, string> = {
+export const BRN_CALENDAR_TABLE_MONTHS: Record<CalendarRowColumn, string> = {
 	'day-focus-missed': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-focus-missed/another-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	'day-focus-missed/month-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',

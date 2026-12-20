@@ -81,7 +81,7 @@ function missing<D, Cause>(
 		case 'arriving-asking':
 		case 'moving-asking': {
 			return brnCalendarSameDay(context.dates, state.focused, event.date)
-				? brnCalendarFocusMissed(state, context, event.focusInDays)
+				? brnCalendarFocusMissed(state, context, event.focus)
 				: brnCalendarIgnored(state);
 		}
 	}

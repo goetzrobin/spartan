@@ -47,10 +47,14 @@ export type BrnCalendarPickingView = Exclude<BrnCalendarView, 'days'>;
 
 export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
 
+export type BrnCalendarFocusSeen<D> = { readonly kind: 'elsewhere' } | { readonly kind: 'on-day'; readonly date: D };
+
+export type BrnCalendarFocusKnown<D> = BrnCalendarFocusSeen<D> | { readonly kind: 'not-attempted' };
+
 export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'day-focused'; readonly date: D }
 	| { readonly type: 'days-blurred' }
-	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focusInDays: boolean }
+	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focus: BrnCalendarFocusSeen<D> }
 	| { readonly type: 'month-input' }
 	| {
 			readonly type: 'key-pressed';

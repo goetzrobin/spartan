@@ -9,6 +9,7 @@ import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarCompareMonths,
+	brnCalendarDayKey,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -53,6 +54,14 @@ export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): r
 		weeks.push(Array.from({ length: BRN_CALENDAR_DAYS_PER_WEEK }, (_, day) => brnCalendarShiftDays(dates, start, day)));
 	}
 	return weeks;
+}
+
+export function brnCalendarShownDay<D>(context: BrnCalendarContext<D>, month: D, key: string): D | null {
+	const shown = brnCalendarMonths(context, month)
+		.flatMap((each) => brnCalendarWeeks(context, each))
+		.flat()
+		.find((date) => brnCalendarDayKey(context.dates, date) === key);
+	return shown ?? null;
 }
 
 export function brnCalendarWeekdays<D>(context: BrnCalendarContext<D>, month: D): readonly D[] {

@@ -1,5 +1,6 @@
 import { brnFocusCalendarDay } from './brn-calendar-runner';
 import { BRN_CALENDAR_DAY_MARK, BRN_CALENDAR_MONTH_MARK, BRN_CALENDAR_ROOT_MARK } from './brn-calendar-token';
+import type { BrnCalendarFocusSeen } from './model/brn-calendar-model';
 
 const key = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
@@ -13,7 +14,15 @@ function dayButton(date: Date, root: string): HTMLButtonElement {
 
 interface Miss {
 	readonly date: Date;
-	readonly focusInDays: boolean;
+	readonly focus: BrnCalendarFocusSeen<Date>;
+}
+
+const elsewhere = { kind: 'elsewhere' } as const;
+
+function shownDay(text: string): Date | null {
+	const [year, month, date] = text.split('-').map(Number);
+	if (year === undefined || month === undefined || date === undefined) return null;
+	return month === 4 ? new Date(year, month, date) : null;
 }
 
 function run(element: HTMLElement, date: Date): Miss[] {
@@ -24,7 +33,8 @@ function run(element: HTMLElement, date: Date): Miss[] {
 		key,
 		monthKey: (month) => key(new Date(month.getFullYear(), month.getMonth(), 1)),
 		afterRender: (callback) => callback(),
-		focusMissed: (day, focusInDays) => missed.push({ date: day, focusInDays }),
+		shownDay,
+		focusMissed: (day, focus) => missed.push({ date: day, focus }),
 	});
 	return missed;
 }
@@ -49,14 +59,14 @@ describe('the focus-day command of the calendar runner', () => {
 
 	it('reports a miss when no day button of this calendar shows the day', () => {
 		element.append(dayButton(date, 'days-2'), dayButton(new Date(2026, 4, 16), 'days-1'));
-		expect(run(element, date)).toEqual([{ date, focusInDays: false }]);
+		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 	});
 
 	it('reports a miss when the day button is disabled', () => {
 		const button = dayButton(date, 'days-1');
 		button.disabled = true;
 		element.append(button);
-		expect(run(element, date)).toEqual([{ date, focusInDays: false }]);
+		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 		expect(document.activeElement).not.toBe(button);
 	});
 
@@ -64,7 +74,7 @@ describe('the focus-day command of the calendar runner', () => {
 		const button = dayButton(date, 'days-1');
 		button.hidden = true;
 		element.append(button);
-		expect(run(element, date)).toEqual([{ date, focusInDays: false }]);
+		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 		expect(document.activeElement).not.toBe(button);
 	});
 
@@ -76,18 +86,33 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(document.activeElement).toBe(button);
 	});
 
-	it('reports that the focus is still on a day of this calendar after a miss', () => {
+	it('reports the day of this calendar the focus is on after a miss', () => {
 		const other = dayButton(new Date(2026, 4, 13), 'days-1');
 		element.append(other);
 		other.focus();
-		expect(run(element, date)).toEqual([{ date, focusInDays: true }]);
+		expect(run(element, date)).toEqual([{ date, focus: { kind: 'on-day', date: new Date(2026, 4, 13) } }]);
+	});
+
+	it('tells the day the focus is on apart from the day the focus came from', () => {
+		const from = dayButton(new Date(2026, 4, 13), 'days-1');
+		const other = dayButton(new Date(2026, 4, 18), 'days-1');
+		element.append(from, other);
+		other.focus();
+		expect(run(element, date)).toEqual([{ date, focus: { kind: 'on-day', date: new Date(2026, 4, 18) } }]);
+	});
+
+	it('reports the focus elsewhere when it is on a day button the calendar does not show', () => {
+		const stale = dayButton(new Date(2026, 7, 13), 'days-1');
+		element.append(stale);
+		stale.focus();
+		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 	});
 
 	it('does not count a day of another calendar as its own', () => {
 		const other = dayButton(new Date(2026, 4, 13), 'days-2');
 		element.append(other);
 		other.focus();
-		expect(run(element, date)).toEqual([{ date, focusInDays: false }]);
+		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);
 	});
 
 	it('reports no miss for a day it focused inside a shadow root', () => {
@@ -100,5 +125,36 @@ describe('the focus-day command of the calendar runner', () => {
 		shadow.append(inner);
 		expect(run(inner, date)).toEqual([]);
 		expect(shadow.activeElement).toBe(button);
+	});
+
+	it('reports no miss for a day it focused in the document of a frame', () => {
+		const frame = document.createElement('iframe');
+		element.append(frame);
+		const inner = frame.contentDocument;
+		if (inner === null) throw new Error('the frame has no document');
+		const host = inner.createElement('div');
+		const button = inner.createElement('button');
+		button.setAttribute(BRN_CALENDAR_DAY_MARK, key(date));
+		button.setAttribute(BRN_CALENDAR_MONTH_MARK, key(new Date(2026, 4, 1)));
+		button.setAttribute(BRN_CALENDAR_ROOT_MARK, 'days-1');
+		host.append(button);
+		inner.body.append(host);
+		expect(run(host, date)).toEqual([]);
+		expect(inner.activeElement).toBe(button);
+	});
+
+	it('reports the day the focus is on in the document of a frame after a miss', () => {
+		const frame = document.createElement('iframe');
+		element.append(frame);
+		const inner = frame.contentDocument;
+		if (inner === null) throw new Error('the frame has no document');
+		const host = inner.createElement('div');
+		const other = inner.createElement('button');
+		other.setAttribute(BRN_CALENDAR_DAY_MARK, key(new Date(2026, 4, 13)));
+		other.setAttribute(BRN_CALENDAR_ROOT_MARK, 'days-1');
+		host.append(other);
+		inner.body.append(host);
+		other.focus();
+		expect(run(host, date)).toEqual([{ date, focus: { kind: 'on-day', date: new Date(2026, 4, 13) } }]);
 	});
 });
