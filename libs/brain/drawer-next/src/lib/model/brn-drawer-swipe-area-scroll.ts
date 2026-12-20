@@ -1,6 +1,6 @@
 import { type BrnDrawerPoint, brnDrawerDisplacement } from './brn-drawer-gesture';
 import type { BrnDrawerSwipeDirection } from './brn-drawer-model';
-import type { BrnDrawerTouchScroll } from './brn-drawer-touch';
+import type { BrnDrawerTouchScroll } from './brn-drawer-touch-model';
 
 export type BrnDrawerSwipeAreaScroll = BrnDrawerTouchScroll;
 

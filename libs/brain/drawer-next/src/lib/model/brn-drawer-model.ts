@@ -111,8 +111,6 @@ export function brnDrawerSnapChangeReason(change: BrnDrawerSnapChange): BrnDrawe
 	}
 }
 
-export type BrnDrawerSwipeUnclaimedReason = 'unattributed' | 'yielded-to-scroll';
-
 export type BrnDrawerSwipeCloseAnswer = 'closing' | 'refused' | 'waiting';
 
 export type BrnDrawerEvent =
@@ -137,11 +135,6 @@ export type BrnDrawerEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| { readonly type: 'swipe-cancelled'; readonly source: BrnDrawerSwipeSource }
-	| {
-			readonly type: 'swipe-unclaimed';
-			readonly source: BrnDrawerSwipeSource;
-			readonly reason: BrnDrawerSwipeUnclaimedReason;
-	  }
 	| { readonly type: 'swipe-moved-other-button'; readonly source: BrnDrawerSwipeSource }
 	| { readonly type: 'swipe-close-answered'; readonly answer: BrnDrawerSwipeCloseAnswer }
 	| { readonly type: 'open-input-frame-ended'; readonly outcome: BrnTimeOutcomes['after-frame'] }
