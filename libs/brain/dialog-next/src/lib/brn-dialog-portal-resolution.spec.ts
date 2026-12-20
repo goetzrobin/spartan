@@ -88,6 +88,30 @@ class LeavingContainerHost {
 	protected readonly _box = viewChild<ElementRef<HTMLElement>>('box');
 }
 
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div #box data-testid="outer-container"></div>
+		<div brnDialog [open]="true">
+			<div brnDialogPopup *brnDialogPortal="let ctx; container: box" data-testid="outer">
+				@if (emptyRef()) {
+					<div brnDialog [open]="true">
+						<div brnDialogPopup *brnDialogPortal="let ctx; container: null" data-testid="inner">Inner</div>
+					</div>
+				} @else {
+					<div brnDialog [open]="true">
+						<div brnDialogPopup *brnDialogPortal data-testid="inner">Inner</div>
+					</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class NestedPortalHost {
+	public readonly emptyRef = input.required<boolean>();
+}
+
 const mounts: boolean[] = [];
 
 @Directive({ selector: '[brnMountRecorder]' })
@@ -210,6 +234,18 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog portal container resolut
 		await settleUntil(fixture, () => find('holder') === null);
 
 		expect(find('popup')?.isConnected).toBe(true);
+		fixture.destroy();
+	});
+
+	it.each([
+		{ name: 'without a container', emptyRef: false },
+		{ name: 'with an empty reference', emptyRef: true },
+	])('mounts a popup $name inside the container of the overlay it is rendered in [dlg-284]', async ({ emptyRef }) => {
+		const fixture = TestBed.createComponent(NestedPortalHost, { bindings: [inputBinding('emptyRef', () => emptyRef)] });
+		await settleUntil(fixture, () => find('inner') !== null);
+
+		const node = find('inner');
+		expect(node === null ? null : node.parentElement).toBe(find('outer-container'));
 		fixture.destroy();
 	});
 

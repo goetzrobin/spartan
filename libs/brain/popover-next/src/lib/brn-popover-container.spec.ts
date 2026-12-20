@@ -87,7 +87,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)',
 		expect(query(document, 'content')?.getAttribute('aria-describedby')).toBe('given-description');
 	});
 
-	it('uses BRN_POPOVER_CONTAINER when the container input is not bound, and <body> when it is null', async () => {
+	it('uses BRN_POPOVER_CONTAINER when the container input is not bound, and when it is null', async () => {
 		TestBed.configureTestingModule({ providers: [{ provide: BRN_POPOVER_CONTAINER, useValue: `#${CONTAINER_ID}` }] });
 		const plain = TestBed.createComponent(PlainHost);
 		await settle(plain);
@@ -96,6 +96,11 @@ describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)',
 		expect(box.contains(query(document, 'content'))).toBe(true);
 		plain.destroy();
 
+		await render({ container: null });
+		expect(query(document, 'content')?.parentElement?.parentElement).toBe(box);
+	});
+
+	it('uses <body> when the container input is null and nothing provides a default container', async () => {
 		await render({ container: null });
 		expect(query(document, 'content')?.parentElement?.parentElement).toBe(document.body);
 	});

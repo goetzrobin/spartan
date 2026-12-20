@@ -87,6 +87,30 @@ class LeavingContainerHost {
 	protected readonly _box = viewChild<ElementRef<HTMLElement>>('box');
 }
 
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div #box data-testid="outer-container"></div>
+		<div brnTooltip [open]="true">
+			<div brnTooltipPopup *brnTooltipPortal="let ctx; container: box" data-testid="outer">
+				@if (emptyRef()) {
+					<div brnTooltip [open]="true">
+						<div brnTooltipPopup *brnTooltipPortal="let ctx; container: null" data-testid="inner">Inner</div>
+					</div>
+				} @else {
+					<div brnTooltip [open]="true">
+						<div brnTooltipPopup *brnTooltipPortal data-testid="inner">Inner</div>
+					</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class NestedPortalHost {
+	public readonly emptyRef = input.required<boolean>();
+}
+
 const mounts: boolean[] = [];
 
 @Directive({ selector: '[brnMountRecorder]' })
@@ -219,6 +243,18 @@ describe('BrnTooltip portal container resolution', () => {
 		await settleUntil(fixture, () => find('holder') === null);
 
 		expect(find('popup')?.isConnected).toBe(true);
+		fixture.destroy();
+	});
+
+	it.each([
+		{ name: 'without a container', emptyRef: false },
+		{ name: 'with an empty reference', emptyRef: true },
+	])('mounts a popup $name inside the container of the overlay it is rendered in [tt-248]', async ({ emptyRef }) => {
+		const fixture = TestBed.createComponent(NestedPortalHost, { bindings: [inputBinding('emptyRef', () => emptyRef)] });
+		await settleUntil(fixture, () => find('inner') !== null);
+
+		const node = find('inner');
+		expect(node === null ? null : mountedNode(node)?.parentElement).toBe(find('outer-container'));
 		fixture.destroy();
 	});
 

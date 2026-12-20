@@ -127,10 +127,9 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
 		alias: 'brnPopoverPortalHandle',
 	});
-	public readonly container = input<BrnPopoverContainer>(
-		inject(BrnPopoverPortal, { optional: true, skipSelf: true })?.mountedIn() ?? inject(BRN_POPOVER_CONTAINER),
-		{ alias: 'brnPopoverPortalContainer' },
-	);
+	public readonly container = input<BrnPopoverContainer>(null, { alias: 'brnPopoverPortalContainer' });
+	private readonly _parentPortal = inject(BrnPopoverPortal, { optional: true, skipSelf: true });
+	private readonly _defaultContainer = inject(BRN_POPOVER_CONTAINER);
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _environment = inject(EnvironmentInjector);
@@ -253,24 +252,23 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	private _request(): BrnPortalRequest<BrnPortalContainer, Node> {
-		const requested = this._requestedContainer();
-		const body = this._document.body;
+		const requested = this._resolved(this.container());
+		const fallback = this._parentPortal?.mountedIn() ?? this._resolved(this._defaultContainer) ?? this._document.body;
 		return {
 			requested:
 				requested === null
 					? null
 					: { container: requested, root: requested.getRootNode(), connected: requested.isConnected },
-			fallback: { container: body, root: body.getRootNode() },
+			fallback: { container: fallback, root: fallback.getRootNode() },
 		};
 	}
 
-	private _requestedContainer(): HTMLElement | ShadowRoot | null {
-		const container = this.container();
+	private _resolved(container: BrnPopoverContainer | undefined): HTMLElement | ShadowRoot | null {
 		if (typeof container !== 'string') return container ?? null;
 		const found = this._document.querySelector<HTMLElement>(container);
 		if (found === null && isDevMode()) {
 			console.warn(
-				`BrnPopover: no element matches the portal container "${container}", so <body> is used. ` +
+				`BrnPopover: no element matches the portal container "${container}", so the default container is used. ` +
 					'The selector is read when the popover opens. ' +
 					'Fix: point `container` at an element that exists when the popover opens.',
 			);
