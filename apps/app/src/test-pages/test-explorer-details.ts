@@ -521,6 +521,51 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'drawer-next/default': {
+		description: 'A drawer that slides up from the bottom edge, with a title, a description and a footer.',
+		notes: {
+			try: 'Press Open drawer. Drag the handle at its top down a little and let go, then drag it down past the middle of the drawer and let go. On a touch screen, swipe anywhere on the drawer.',
+			expect:
+				'It slides up against the bottom edge over a backdrop. A short drag springs back. A drag past the middle, or a quick flick down, slides it away and focus returns to Open drawer. Escape, the backdrop and Cancel close it too.',
+		},
+		args: [],
+	},
+	'drawer-next/directions': {
+		description: 'One drawer per edge of the page; each is swiped away toward its edge.',
+		notes: {
+			try: 'Press down, up, left and right in turn; drag each drawer by its handle toward its edge, or close it with Escape.',
+			expect:
+				'Each drawer slides in from the edge its swipe direction points at: down from the bottom, up from the top, left and right from the sides. Top and bottom are as wide as the page, left and right as tall as the page.',
+		},
+		args: [],
+	},
+	'drawer-next/snap-points': {
+		description: 'A drawer that rests at two heights: a peek of 240 pixels and its full height.',
+		notes: {
+			try: 'Press Open, drag the handle up, then down again, then down once more.',
+			expect:
+				'It opens showing 240 pixels. Dragging up settles it at its full height, dragging down settles it back at 240 pixels, and dragging down from there closes it.',
+		},
+		args: [],
+	},
+	'drawer-next/swipe-area': {
+		description: 'An area along the bottom edge that opens the drawer when swiped up.',
+		notes: {
+			try: 'Press on the shaded strip at the bottom of the page and drag up past the middle of the drawer, then let go. Drag up only a little and let go. Press outside the open drawer.',
+			expect:
+				'The drawer follows the drag up from the bottom edge. Past the middle, or with a quick flick, it stays open and the release does not close it; a short drag slides it back down. A press outside closes it.',
+		},
+		args: [],
+	},
+	'drawer-next/virtual-keyboard': {
+		description: 'A form drawer that keeps the focused field above the software keyboard on phones.',
+		notes: {
+			try: 'On a phone, press Open delivery details and tap Postal code, then Instructions, then Delivery note. Scroll the form while the keyboard is open.',
+			expect:
+				'Each tapped field opens the keyboard on the first tap and settles in the middle of the visible part of the form, above the keyboard. The note field at the bottom stays above the keyboard. Scrolling by hand is not pulled back.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {

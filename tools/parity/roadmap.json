@@ -40,7 +40,7 @@
 	{
 		"step": 3,
 		"primitive": "Drawer",
-		"state": "not started",
+		"state": "root, parts, swipe area, provider, virtual keyboard provider, indent and helm (drawer-next)",
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],

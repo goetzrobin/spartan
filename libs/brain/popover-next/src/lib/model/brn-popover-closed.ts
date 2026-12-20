@@ -20,6 +20,7 @@ import {
 	brnHoverReason,
 	brnPressOf,
 	brnPressOwner,
+	brnSwipeOpens,
 	openState,
 	openingCommands,
 	opensAtOnce,
@@ -191,6 +192,11 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'area-press': {
 			return withoutPendingHover(state, requestOpen(state, brnAreaOwner(event.input), 'trigger-press', context));
 		}
+		case 'swipe-open': {
+			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
+			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
+		}
 		case 'program-close': {
 			return withoutPendingHover(state, unchanged(brnWithoutRequest(state)));
 		}
@@ -264,6 +270,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'outside-press':
 		case 'escape-key':
 		case 'close-press':
+		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':

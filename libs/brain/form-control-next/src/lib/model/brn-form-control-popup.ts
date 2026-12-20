@@ -43,7 +43,8 @@ export function brnPopupCloseLeavesControl(reason: BrnPopoverChangeReason): bool
 		case 'window-resize':
 		case 'cancel-open':
 		case 'item-press':
-		case 'list-navigation': {
+		case 'list-navigation':
+		case 'swipe': {
 			return false;
 		}
 	}
