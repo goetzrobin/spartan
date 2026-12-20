@@ -57,20 +57,7 @@ export class BrnComboboxChip {
 
 	private _requested(result: BrnComboboxResult, cause: Event): void {
 		const request = result.request;
-		switch (request.kind) {
-			case 'none': {
-				return;
-			}
-			case 'open': {
-				this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
-				return;
-			}
-			case 'close': {
-				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
-				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
-				return;
-			}
-		}
+		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
 	}
 }
 
