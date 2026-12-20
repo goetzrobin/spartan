@@ -63,10 +63,26 @@ const data: BrnQuestionnaireData<string, string, string, string> = {
 	focus: null,
 	items: [item('a', true), item('b', false)],
 	answers: [choice('a', 'red'), choice('a', 'blue'), choice('b', 's'), typed],
-	warned: [],
-	warnings: { kind: 'checked' },
+	warnings: { kind: 'checked', warned: [] },
 	restore: [],
+	render: { kind: 'idle' },
 };
+
+export const defined: BrnQuestionnaireContext = {
+	...context,
+	definitions: [
+		{ name: 'a', required: false, choices: [{ value: 'red' }, { value: 'blue' }] },
+		{ name: 'b', choices: [{ value: 's' }] },
+	],
+};
+
+const keptTyped: AnswerEntry = {
+	...typed,
+	text: 'kept',
+	facts: { kind: 'input', ownDisabled: false, navigable: true, defaultValue: null, controlled: 'kept' },
+};
+
+const controlled = { ...data, answers: data.answers.map((entry) => (entry === typed ? keptTyped : entry)) };
 
 const answered = {
 	...data,
@@ -81,12 +97,22 @@ export const starts = {
 		active: null,
 		items: [],
 		answers: [],
-		warnings: { kind: 'due' },
+		warnings: { kind: 'due', warned: [] },
+		render: { kind: 'awaiting' },
 	},
-	'mounting/seen': { kind: 'mounting', ...data, active: null, warnings: { kind: 'due' } },
+	'mounting/seen': {
+		kind: 'mounting',
+		...data,
+		active: null,
+		warnings: { kind: 'due', warned: [] },
+		render: { kind: 'awaiting' },
+	},
 	ready: { kind: 'ready', ...data },
 	'ready/answered': { kind: 'ready', ...answered },
 	'ready/last': { kind: 'ready', ...answered, active: 'b' },
+	'ready/defined': { kind: 'ready', ...data },
+	'ready/due': { kind: 'ready', ...data, warnings: { kind: 'due', warned: [] }, render: { kind: 'awaiting' } },
+	'ready/restore': { kind: 'ready', ...controlled, restore: ['b-other'], render: { kind: 'awaiting' } },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, State>;
 
@@ -163,14 +189,18 @@ function labelOf(state: State): string {
 				)
 				.join(' ');
 			const focus = state.focus === null ? 'none' : `${state.focus.name}:${state.focus.target}`;
-			return `${state.kind}/${state.inputs.kind} | active ${state.active ?? 'none'} | focus ${focus} | ${items}`;
+			const label = `${state.kind}/${state.inputs.kind} | active ${state.active ?? 'none'} | focus ${focus} | ${items}`;
+			const wait = `warnings ${state.warnings.kind} render ${state.render.kind} restore [${state.restore.join(',')}]`;
+			const settled = state.warnings.kind === 'checked' && state.render.kind === 'idle' && state.restore.length === 0;
+			return state.kind === 'ready' && !settled ? `${label} | ${wait}` : label;
 		}
 	}
 }
 
 export function outcomeOf(row: Row, column: Column): string {
 	const before = starts[row];
-	const step = nextBrnQuestionnaireState<string, string, string, string>(before, columns[column], context);
+	const using = row === 'ready/defined' || row === 'ready/due' ? defined : context;
+	const step = nextBrnQuestionnaireState<string, string, string, string>(before, columns[column], using);
 	const state = step.state === before ? 'same' : labelOf(step.state);
 	const result = `${step.result.decision}${step.result.prevent ? ' prevent' : ''}`;
 	return [state, result, JSON.stringify(step.commands)].join(' | ');

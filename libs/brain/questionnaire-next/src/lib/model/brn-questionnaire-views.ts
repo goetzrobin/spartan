@@ -20,9 +20,9 @@ const EMPTY: Data<never, never, never, never> = {
 	focus: null,
 	items: [],
 	answers: [],
-	warned: [],
-	warnings: { kind: 'checked' },
+	warnings: { kind: 'checked', warned: [] },
 	restore: [],
+	render: { kind: 'idle' },
 };
 
 export function brnQuestionnaireData<I, A, C, T>(state: BrnQuestionnaireState<I, A, C, T>): Data<I, A, C, T> {

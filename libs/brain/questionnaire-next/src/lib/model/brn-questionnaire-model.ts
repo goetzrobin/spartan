@@ -98,7 +98,9 @@ export interface BrnQuestionnairePendingFocus {
 }
 
 export type BrnQuestionnaireWarnings =
-	{ readonly kind: 'checked' } | { readonly kind: 'due' } | { readonly kind: 'rendered' };
+	| { readonly kind: 'checked'; readonly warned: readonly string[] }
+	| { readonly kind: 'due'; readonly warned: readonly string[] };
+export type BrnQuestionnaireRender = { readonly kind: 'idle' } | { readonly kind: 'awaiting' };
 
 export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
 	readonly inputs: BrnQuestionnaireInputs;
@@ -106,9 +108,9 @@ export interface BrnQuestionnaireData<Item, Answer, Change, Touch> {
 	readonly focus: BrnQuestionnairePendingFocus | null;
 	readonly items: readonly BrnQuestionnaireItemEntry<Item, Answer, Change, Touch>[];
 	readonly answers: readonly BrnQuestionnaireAnswerEntry<Item, Answer>[];
-	readonly warned: readonly string[];
 	readonly warnings: BrnQuestionnaireWarnings;
 	readonly restore: readonly Answer[];
+	readonly render: BrnQuestionnaireRender;
 }
 
 export type BrnQuestionnaireState<Item, Answer, Change, Touch> =
@@ -221,8 +223,8 @@ export function brnInitialQuestionnaireState<Item, Answer, Change, Touch>(
 		focus: null,
 		items: [],
 		answers: [],
-		warned: [],
-		warnings: { kind: 'due' },
+		warnings: { kind: 'due', warned: [] },
 		restore: [],
+		render: { kind: 'awaiting' },
 	};
 }

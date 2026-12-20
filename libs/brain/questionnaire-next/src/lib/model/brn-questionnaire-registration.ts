@@ -268,9 +268,8 @@ export function brnInputTyped<I, A, C, T>(
 	const entry = draft.data.answers.find((candidate) => candidate.answer === answer);
 	if (entry?.facts.kind !== 'input') return draft;
 	if (entry.facts.controlled !== null) {
-		const checked = brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, nativeValid }));
-		const restore = checked.data.restore.includes(answer) ? checked.data.restore : [...checked.data.restore, answer];
-		return brnDraftData(checked, { ...checked.data, restore });
+		if (draft.data.restore.includes(answer)) return draft;
+		return brnDraftData(draft, { ...draft.data, restore: [...draft.data.restore, answer] });
 	}
 	const typed = brnDraftPatchAnswer(draft, answer, (current) => ({ ...current, text, nativeValid }));
 	return brnDraftInteract(typed, entry.item, answer, text.trim().length > 0);

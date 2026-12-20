@@ -38,7 +38,7 @@ import {
 	brnValueWritten,
 } from './brn-questionnaire-registration';
 import {
-	brnQuestionnaireAwaitsRender,
+	brnAwaitRender,
 	brnRendered,
 	brnWarningsDue,
 	brnWarningsDueAfterChange,
@@ -83,7 +83,7 @@ function apply<I, A, C, T>(
 ): Draft<I, A, C, T> {
 	switch (event.type) {
 		case 'rendered': {
-			return brnRendered(draft);
+			return brnRendered(draft, context);
 		}
 		case 'destroyed': {
 			return draft;
@@ -200,22 +200,16 @@ export function nextBrnQuestionnaireState<I, A, C, T>(
 				return { state: { kind: 'destroyed' }, commands: [], result: { decision: 'accepted', prevent: false } };
 			}
 			const kind = event.type === 'rendered' ? 'ready' : state.kind;
-			const before = brnQuestionnaireData(state);
-			const settled = brnQuestionnaireSettle(
-				kind,
-				brnWarningsDueAfterChange(apply(brnQuestionnaireDraft(before), event, context), context),
-				context,
-			);
-			const waits =
-				kind === 'ready' && !brnQuestionnaireAwaitsRender(before) && brnQuestionnaireAwaitsRender(settled.data);
-			const draft = waits ? brnDraftCommand(settled, { type: 'await-render' }) : settled;
-			const changed = draft.handled || kind !== state.kind;
+			const step = apply(brnQuestionnaireDraft(brnQuestionnaireData(state)), event, context);
+			const applied = event.type === 'rendered' ? step : brnWarningsDueAfterChange(step, context);
+			const draft = brnAwaitRender(brnQuestionnaireSettle(kind, applied, context));
+			const accepted = draft.handled || kind !== state.kind;
 			return {
-				state: changed ? { ...draft.data, kind } : state,
+				state: accepted ? { ...draft.data, kind } : state,
 				commands: draft.commands.filter(
 					(command, index) => draft.commands.indexOf(command) === index && !repeatedSync(draft.commands, index),
 				),
-				result: { decision: changed ? 'accepted' : 'ignored', prevent: draft.prevent },
+				result: { decision: accepted ? 'accepted' : 'ignored', prevent: draft.prevent },
 			};
 		}
 	}
