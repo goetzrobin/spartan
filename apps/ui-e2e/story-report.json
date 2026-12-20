@@ -1094,7 +1094,12 @@
 		"tooltip-next": {
 			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
 			"title": "tooltip-next",
-			"pages": ["tooltip-next--default", "tooltip-next--logical-sides", "tooltip-next--detached-triggers-near-edge"],
+			"pages": [
+				"tooltip-next--default",
+				"tooltip-next--logical-sides",
+				"tooltip-next--detached-triggers-near-edge",
+				"tooltip-next--provider"
+			],
 			"skipped": []
 		},
 		"trace": {
@@ -1110,5 +1115,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 107, "pages": 515, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 107, "pages": 516, "skippedStories": 0, "skippedFiles": 0 }
 }

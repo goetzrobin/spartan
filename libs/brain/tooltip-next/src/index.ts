@@ -6,6 +6,7 @@ import {
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
 } from './lib/brn-tooltip-parts';
+import { BrnTooltipProvider } from './lib/brn-tooltip-provider';
 import { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
 
 export {
@@ -22,6 +23,7 @@ export {
 	BrnTooltipViewport,
 	BrnTooltipViewportContent,
 } from './lib/brn-tooltip-parts';
+export { BrnTooltipProvider } from './lib/brn-tooltip-provider';
 export { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
 export {
 	BRN_TOOLTIP_DEFAULTS,
@@ -34,6 +36,7 @@ export {
 } from './lib/brn-tooltip.token';
 
 export const BrnTooltipImports = [
+	BrnTooltipProvider,
 	BrnTooltip,
 	BrnTooltipTrigger,
 	BrnTooltipPortal,
