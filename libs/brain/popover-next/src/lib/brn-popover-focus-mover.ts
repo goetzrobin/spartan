@@ -2,6 +2,7 @@ import { type Injector, afterNextRender, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnCloseType } from './model/brn-popover-close-type';
 import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
 import type {
 	BrnFocusTarget,
@@ -139,9 +140,9 @@ export class BrnFocusMover {
 		);
 	}
 
-	moveFinal(reason: BrnPopoverChangeReason, trigger: BrnTriggerId | null): void {
+	moveFinal(reason: BrnPopoverChangeReason, closeType: BrnCloseType, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
-		const picked = typeof value === 'function' ? value(reason) : value;
+		const picked = typeof value === 'function' ? value(reason, closeType ?? '') : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;
 		if (target === true) {
 			this.move('trigger', 'always', trigger, null);

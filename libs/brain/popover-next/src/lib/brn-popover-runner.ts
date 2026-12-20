@@ -140,7 +140,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus-final': {
-				this._focus.moveFinal(command.reason, command.trigger);
+				this._focus.moveFinal(command.reason, command.closeType, command.trigger);
 				return;
 			}
 			case 'lock-scroll': {
