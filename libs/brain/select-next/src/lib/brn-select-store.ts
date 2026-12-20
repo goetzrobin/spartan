@@ -1,86 +1,62 @@
-import {
-	DestroyRef,
-	Injectable,
-	InjectionToken,
-	NgZone,
-	type Provider,
-	computed,
-	inject,
-	untracked,
-} from '@angular/core';
-import {
-	type BrnHighlightReason,
-	type BrnPressInput,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { DestroyRef, Injectable, Injector, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
+import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
-import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnSelectItemEquality,
-	type BrnSelectItemToString,
-	type BrnSelectItems,
-	brnSelectStringLabel,
-	brnSelectStringValue,
-	brnSelectValues,
-} from './brn-select-labels';
+import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
+import { brnSelectStringLabel, brnSelectStringValue, brnSelectValues } from './brn-select-labels';
+import { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 import {
 	type BrnSelectItemRef,
+	type BrnSelectListHandle,
 	type BrnSelectProgramCommand,
 	type BrnSelectProgramEvent,
+	type BrnSelectProgramState,
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
 	brnSelectEntryOf,
 	brnSelectFollows,
+	brnSelectScroller,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import {
 	brnSelectArrowVisible,
 	brnSelectEntries,
+	brnSelectHidesListScrollbar,
 	brnSelectHighlightedKey,
 	brnSelectItemDisabled,
 	brnSelectItemSelected,
 	brnSelectKeepsItemsMounted,
+	brnSelectListOf,
+	brnSelectOwnsPlacement,
+	brnSelectPlacementClaim,
 	brnSelectShowsPlaceholder,
+	brnSelectTriggerFocus,
 } from './model/brn-select-derived';
+import {
+	type BrnSelectListSource,
+	brnSelectListId,
+	brnSelectListSourceOf,
+	brnSelectListboxPart,
+} from './model/brn-select-list-part';
 import {
 	BRN_SELECT_IGNORED,
 	type BrnSelectContext,
-	type BrnSelectItemsMounted,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
-	type BrnSelectState,
 	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './model/brn-select-model';
 import { nextBrnSelectState } from './model/brn-select-steps';
 
-export interface BrnSelectOptions {
-	itemsMounted(): BrnSelectItemsMounted;
-	autoComplete(): string | undefined;
-	multiple(): boolean;
-	highlightItemOnHover(): boolean;
-	isItemEqualToValue(): BrnSelectItemEquality | undefined;
-	itemToStringLabel(): BrnSelectItemToString | undefined;
-	itemToStringValue(): BrnSelectItemToString | undefined;
-	items(): BrnSelectItems | undefined;
-	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
-}
-
-export const BRN_SELECT_TYPEAHEAD_RESET_MS = brnMs(750);
-
-export const BRN_SELECT_OPTIONS = new InjectionToken<BrnSelectOptions>('BrnSelectOptions');
+export { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
 
 type Item = BrnSelectItemRef;
-type State = BrnSelectState<Item, unknown>;
+type State = BrnSelectProgramState;
 type Event = BrnSelectProgramEvent;
 
 @Injectable()
@@ -97,12 +73,21 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 				brnSelectTimeEnded(ended, this._target);
 			},
 		}),
-		scroller: () => this.popover.parts.content(),
+		injector: inject(Injector),
+		destroyRef: this._destroyRef,
+		scroller: () => brnSelectScroller(this.popover.parts.content(), brnSelectListSourceOf(untracked(this._list))),
+		positioner: () => this.popover.parts.positioner(),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		items: () => this.items(),
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
+		},
+		releasePlacement: () => {
+			this.popover.behaviorPlacementChanged(false);
+		},
+		measure: (source) => {
+			this.scrolled(source);
 		},
 		propose: (value, cause) => {
 			this.control.propose(value.kind === 'single' ? value.value : value.values, cause);
@@ -115,7 +100,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState<Item, unknown>({ kind: 'single', value: null }),
+		initial: brnInitialSelectState({ kind: 'single', value: null }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);
@@ -124,18 +109,24 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
+	private readonly _list = computed(() => brnSelectListOf(this._program.state()));
+	public readonly listbox = computed(() => brnSelectListboxPart(this._list()));
+	public readonly controlsId = computed(() => brnSelectListId(this._list()) ?? this.popover.contentId());
+	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
+	public readonly hidesListScrollbar = computed(() => brnSelectHidesListScrollbar(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.value.kind === 'multiple';
 	});
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	public readonly placeholder = computed(() => brnSelectShowsPlaceholder(this._program.state(), this.context()));
-	public readonly openInput = computed<BrnPressInput | null>(() => {
+	private readonly _openPress = computed(() => {
 		const state = this.popover.api.state();
 		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
-		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
+		return state.owner.gesture.kind === 'press' ? state.owner.gesture : null;
 	});
+	public readonly openInput = computed<BrnPressInput | null>(() => this._openPress()?.input ?? null);
 
 	constructor() {
 		this.popover.behavior.use({
@@ -147,6 +138,8 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			mounted: () => {
 				this.send({ type: 'popup-mounted' });
 			},
+			ownsPlacement: () => brnSelectPlacementClaim(this.context()),
+			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
 		this._destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
@@ -165,10 +158,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			readOnly: this.control.readonly(),
 			filterable: false,
 			highlightItemOnHover: this._options.highlightItemOnHover(),
-			alignItemWithTrigger: false,
+			alignItemWithTrigger: this._options.alignItemWithTrigger(),
 			itemsMounted: this._options.itemsMounted(),
 			popupMounted: this.popover.mounted(),
 			openInput: this.openInput(),
+			popupPlacedBy: brnPopoverPlacedBy(this.popover.api.state()),
+			openAction: this._openPress()?.action ?? null,
 			isItemEqualToValue: equal ?? Object.is,
 			itemToStringValue: (value) => brnSelectStringValue(value, this._options.itemToStringValue()),
 			itemToStringLabel: (value) => brnSelectStringLabel(value, this._options.itemToStringLabel()),
@@ -193,12 +188,15 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public arrowVisible(direction: BrnSelectScrollDirection): boolean {
-		return brnSelectArrowVisible(this._program.state(), direction, this.context());
+		return brnSelectArrowVisible(this._program.state(), direction);
 	}
 
-	public scrolled(scroller: HTMLElement): void {
+	public scrolled(source: BrnSelectListSource<BrnSelectListHandle>): void {
+		const scroller = brnSelectScroller(this.popover.parts.content(), source);
+		if (scroller === null) return;
 		this.send({
 			type: 'list-measured',
+			source,
 			metrics: {
 				scrollTop: brnPx(scroller.scrollTop),
 				maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
@@ -234,6 +232,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return undefined;
 	}
 
+	public itemEqualityChanged(): void {
+		this.send({ type: 'item-equality-input' });
+	}
+
 	public itemsMountedChanged(): void {
 		this.send({ type: 'items-mounted-input' });
 	}
@@ -248,24 +250,25 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		return { kind: 'single', value: value ?? null };
 	}
 
-	private _measured(): void {
-		const scroller = this._target.scroller();
-		if (scroller !== null) this.scrolled(scroller);
-	}
-
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
+				this.control.popupChanged({ type: 'popup-opened' });
 				this.send({ type: 'popup-opened' });
-				this._measured();
+				this.scrolled(brnSelectListSourceOf(untracked(this._list)));
 				return;
 			}
 			case 'announce-closed': {
+				this.control.popupChanged({ type: 'popup-closed', reason: announcement.reason });
 				this.send({ type: 'popup-closed' });
 				return;
 			}
 			case 'announce-hidden': {
 				this.send({ type: 'popup-hidden' });
+				return;
+			}
+			case 'announce-positioned': {
+				this.send({ type: 'popup-positioned' });
 				return;
 			}
 		}

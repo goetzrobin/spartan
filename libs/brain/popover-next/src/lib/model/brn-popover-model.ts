@@ -3,6 +3,7 @@ import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from 
 import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnCloseFocus, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnCloseExit, BrnPopoverPlacedBy, BrnScrollLock } from './brn-popover-option-model';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
 declare const brand: unique symbol;
@@ -71,15 +72,15 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
-export type BrnCloseExit = 'unmount' | 'hold';
-
-export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
-
-export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
-
-export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
-
-export type BrnScrollLockTiming = 'immediate' | 'when-covering';
+export type {
+	BrnBehaviorPlacement,
+	BrnCloseExit,
+	BrnModalScrollLock,
+	BrnPopoverPlacedBy,
+	BrnScrollBehavior,
+	BrnScrollLock,
+	BrnScrollLockTiming,
+} from './brn-popover-option-model';
 
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
@@ -101,6 +102,7 @@ export type BrnPopoverChangeReason =
 	| 'sibling-open'
 	| 'none'
 	| 'scroll'
+	| 'window-resize'
 	| 'cancel-open'
 	| 'item-press'
 	| 'list-navigation';
@@ -120,6 +122,8 @@ export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | {
 export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
+
+export type BrnTriggerFocused = 'ignored' | 'closes';
 
 export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
@@ -163,6 +167,7 @@ export type BrnPopoverState =
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
 			mode: BrnPopoverMode;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 	  }
 	| {
@@ -174,6 +179,7 @@ export type BrnPopoverState =
 			cause: BrnCloseCause;
 			by: BrnCloseBy;
 			exit: BrnCloseExit;
+			placedBy: BrnPopoverPlacedBy;
 			closes: number;
 			allowed: readonly number[];
 			pendingOpen: BrnPendingOpen | null;
@@ -208,6 +214,8 @@ export type BrnPopoverEvent =
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
+	| { type: 'window-resize' }
+	| { type: 'trigger-focus' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
@@ -249,6 +257,8 @@ export type BrnPopoverEvent =
 	| { type: 'parts-settled-entering'; trigger: BrnTriggerId | null; instant: BrnPopoverInstant | null }
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'behavior-keep-changed'; keep: boolean }
+	| { type: 'behavior-placement-changed'; owned: boolean }
+	| { type: 'positioned' }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -272,7 +282,10 @@ export type BrnPopoverOutsideEvent = Extract<
 			| 'trigger-unhighlighted'
 			| 'trigger-abandoned'
 			| 'popup-tab'
+			| 'window-resize'
+			| 'trigger-focus'
 			| 'behavior-keep-changed'
+			| 'behavior-placement-changed'
 			| 'press-released-outside';
 	}
 >;
