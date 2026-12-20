@@ -39,6 +39,14 @@ class BrainConfig {}
 					</div>
 				</div>
 			</div>
+			<div hlmTooltipProvider [delay]="260">
+				<div hlmTestHelm>
+					<span hlmTooltip><button hlmTooltipTrigger data-testid="over-nested-helm">Nested helm</button></span>
+				</div>
+				<div hlmTestBrain>
+					<span hlmTooltip><button hlmTooltipTrigger data-testid="over-nested-brain">Nested brain</button></span>
+				</div>
+			</div>
 		</div>
 	`,
 })
@@ -78,6 +86,12 @@ describe('HlmTooltipProvider', () => {
 		expect(settings('brain').closeDelay()).toBe(40);
 		expect(settings('helm').delay()).toBe(300);
 		expect(settings('over-config').delay()).toBe(250);
+	});
+
+	it('keeps the provider over a config nested inside it', () => {
+		expect(settings('over-nested-helm').delay()).toBe(260);
+		expect(settings('over-nested-brain').delay()).toBe(260);
+		expect(settings('over-nested-brain').closeDelay()).toBe(40);
 	});
 
 	it('opens a tooltip under a provider without a delay at once, as shadcn does', async () => {

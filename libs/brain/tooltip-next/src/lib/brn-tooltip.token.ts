@@ -46,9 +46,7 @@ const tooltipConfig = brnLayeredConfig<BrnTooltipConfig>('BrnTooltipConfig', BRN
 
 const TOOLTIP_GROUP_LAYER = new InjectionToken<BrnConfigLayer<BrnTooltipConfig>>('BrnTooltipGroupLayer');
 
-export interface BrnTooltipProviderSettings {
-	delay(): number | undefined;
-	closeDelay(): number | undefined;
+export interface BrnTooltipProviderSettings extends Pick<BrnTooltipTriggerInputs, 'delay' | 'closeDelay'> {
 	timeout(): number | undefined;
 }
 
