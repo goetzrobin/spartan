@@ -2529,8 +2529,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-bridge.test.ts
 
-1. `ngmenu-79` **keeps the menu open while the pointer stays inside the corridor and closes when it leaves** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-79` **keeps the menu open while the pointer stays inside the corridor and closes when it leaves** (browser; covered)
+   brn-menu-trigger-bridge.spec.ts: "keeps the menu open while the pointer stays inside the corridor and closes when it leaves". Real geometry (popup below the trigger) instead of mocked rects; the corridor is the popover's trough.
 2. `ngmenu-80` **closes the menu when the pointer leaves the trigger and never reaches the panel** (browser; covered)
    brn-menu-trigger-hover.spec.ts: "closes the menu when the pointer leaves the trigger and never reaches the panel".
 3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
@@ -2560,10 +2560,10 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-focus.test.ts
 
-1. `ngmenu-93` **leaves focus where it was when the pointer moves away** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
-2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-93` **leaves focus where it was when the pointer moves away** (browser; covered)
+   brn-menu-hover-focus.spec.ts: "leaves focus where it was when the pointer moves away".
+2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; covered)
+   brn-menu-hover-focus.spec.ts: "does not focus the trigger when nothing had focus before the hover".
 3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
    The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
 4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; missing feature)
