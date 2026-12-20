@@ -6,6 +6,7 @@ import {
 	brnComboboxSettledHighlight,
 } from './brn-combobox-highlight';
 import {
+	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
@@ -168,4 +169,14 @@ function brnComboboxSyncedLabel<Key, Value>(
 ): string {
 	const mirrors = state.value.kind === 'single' && state.inputPlacement === 'beside-trigger' && state.query === 'label';
 	return mirrors && !context.inputValueSeeded ? brnComboboxLabelOf(state.value, context) : state.inputValue;
+}
+
+export function brnComboboxListEnterPressed<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	if (context.disabled || context.readOnly || state.kind !== 'open' || state.highlight.kind !== 'item') {
+		return brnComboboxUnchanged(state);
+	}
+	return brnComboboxStepped(state, [{ type: 'click-item', key: state.highlight.key }], BRN_COMBOBOX_CONSUMED);
 }

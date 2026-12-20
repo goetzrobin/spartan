@@ -17,7 +17,7 @@ export function brnComboboxKeyPress(event: KeyboardEvent, input: HTMLInputElemen
 	return {
 		key: event.key,
 		modifiers: MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier),
-		composing: event.isComposing,
+		composing: event.isComposing || event.keyCode === 229,
 		caret: caretOf(input),
 	};
 }

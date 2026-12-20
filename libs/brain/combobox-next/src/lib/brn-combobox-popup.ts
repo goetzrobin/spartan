@@ -9,6 +9,7 @@ import {
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BRN_COMBOBOX_IN_POPUP, brnComboboxListId } from './brn-combobox-input';
+import { brnComboboxKeyHandled } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
@@ -19,6 +20,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	host: {
 		'[id]': '_popover.contentId()',
 		'[attr.data-instant]': '_instant()',
+		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
 	},
@@ -57,12 +59,18 @@ export class BrnComboboxPopup implements OnDestroy {
 		'[attr.aria-multiselectable]': '_store.multiple() ? "true" : null',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxList {
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key !== 'Enter') return;
+		brnComboboxKeyHandled(this._store.send({ type: 'list-enter-pressed' }), event);
+	}
 }
 
 @Directive({

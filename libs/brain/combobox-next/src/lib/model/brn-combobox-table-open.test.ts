@@ -71,6 +71,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Cherry item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | consumed | click b',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
@@ -152,6 +153,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "an" value=Banana [b] pending=item-press(close) query-changed pointer | - | propose Cherry item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | - | -',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',

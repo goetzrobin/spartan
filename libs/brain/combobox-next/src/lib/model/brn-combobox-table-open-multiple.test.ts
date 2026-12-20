@@ -72,6 +72,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) pointer | - | propose [Banana] item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | consumed | click b',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
@@ -170,6 +171,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) query-changed pointer | - | propose [Banana] item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | - | -',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',

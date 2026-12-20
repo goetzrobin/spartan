@@ -158,6 +158,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
+	| { readonly type: 'list-enter-pressed' }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| {
 			readonly type: 'chip-remove-pressed';

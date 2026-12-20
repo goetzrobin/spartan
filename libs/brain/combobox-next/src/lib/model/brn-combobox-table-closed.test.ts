@@ -64,6 +64,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'item-pressed': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',
@@ -145,6 +146,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'item-pressed': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',

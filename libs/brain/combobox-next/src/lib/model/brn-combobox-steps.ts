@@ -9,7 +9,12 @@ import {
 	brnComboboxInputValueChanged,
 	brnComboboxKeyPressed,
 } from './brn-combobox-input';
-import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxListed, brnComboboxSettled } from './brn-combobox-list';
+import {
+	BRN_COMBOBOX_LIST_SETTLE,
+	brnComboboxListEnterPressed,
+	brnComboboxListed,
+	brnComboboxSettled,
+} from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
 	type BrnComboboxContext,
@@ -22,6 +27,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
@@ -194,6 +200,9 @@ function live<Key, Value, Cause>(
 				return brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED);
 			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, event.cause, context));
 		}
+		case 'list-enter-pressed': {
+			return brnComboboxListEnterPressed(state, context);
+		}
 		case 'clear-pressed': {
 			return brnComboboxClearPressed(state, event.cause, context);
 		}
@@ -213,48 +222,6 @@ function live<Key, Value, Cause>(
 			return brnComboboxStepped({ kind: 'destroyed' });
 		}
 	}
-}
-
-function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
-	switch (event.type) {
-		case 'popup-opened':
-		case 'input-registered':
-		case 'item-added':
-		case 'item-changed':
-		case 'item-removed':
-		case 'matching-changed':
-		case 'labels-changed': {
-			return true;
-		}
-		case 'value-changed':
-		case 'mode-changed':
-		case 'value-settled':
-		case 'input-value-changed':
-		case 'input-value-input-changed':
-		case 'input-edited':
-		case 'composition-ended':
-		case 'key-pressed':
-		case 'input-pressed':
-		case 'trigger-pressed':
-		case 'item-hovered':
-		case 'items-left':
-		case 'item-pressed':
-		case 'clear-pressed':
-		case 'chip-remove-pressed':
-		case 'popup-closed':
-		case 'popup-hidden':
-		case 'destroyed': {
-			return false;
-		}
-	}
-}
-
-function openingAnswered<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	event: BrnComboboxEvent<Key, Value, Cause>,
-): Live<Key, Value> {
-	if (state.kind !== 'closed' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
-	return { ...state, opening: 'none' };
 }
 
 function inputApplied<Key, Value, Cause>(
@@ -287,7 +254,7 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return inputApplied(live(openingAnswered(state, event), event, context), context);
+			return inputApplied(live(brnComboboxOpeningAnswered(state, event), event, context), context);
 		}
 	}
 }

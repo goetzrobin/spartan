@@ -61,6 +61,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-pressed': 'closed "" value=null [a b c d] | - | -',
 		'item-pressed/disabled-item': 'closed "" value=null [a b c d] | consumed | -',
 		'item-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
+		'list-enter-pressed': 'closed "" value=null [a b c d] | - | -',
 		'clear-pressed':
 			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
 		'clear-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
@@ -138,6 +139,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-pressed': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
+		'list-enter-pressed': 'same | - | -',
 		'clear-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press | - | input "" clear-press, propose [] clear-press, focus input',
 		'clear-pressed/disabled': 'same | - | -',
