@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { STORY_ROOT, checkA11y, expect, gotoStory, test } from '../support';
+import { STORY_ROOT, checkA11y, expect, gotoStory, settle, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -30,6 +30,7 @@ test.describe('combobox-next default', () => {
 		await checkA11y(page, STORY_ROOT, a11yRules);
 		await page.locator('#fruit-trigger').click();
 		await expect(page.getByRole('listbox')).toBeVisible();
+		await settle(page);
 		await checkA11y(page, POPUP, a11yRules);
 	});
 
@@ -111,6 +112,7 @@ test.describe('combobox-next multiple', () => {
 		await checkA11y(page, STORY_ROOT, a11yRules);
 		await page.getByRole('combobox').click();
 		await expect(page.getByRole('listbox')).toBeVisible();
+		await settle(page);
 		await checkA11y(page, POPUP, a11yRules);
 	});
 
