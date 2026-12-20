@@ -69,8 +69,12 @@ function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, source:
 	}
 }
 
+type BrnFocusBefore =
+	| { readonly seen: 'at-open'; readonly element: HTMLElement | null }
+	| { readonly seen: 'at-press'; readonly element: HTMLElement | null };
+
 export class BrnFocusMover {
-	private _beforeOpen: HTMLElement | null = null;
+	private _beforeOpen: BrnFocusBefore = { seen: 'at-open', element: null };
 
 	constructor(private readonly _host: BrnFocusHost) {}
 
@@ -78,22 +82,23 @@ export class BrnFocusMover {
 		const document = this._host.document;
 		const active = document.activeElement;
 		const lostToBody = active === null || active === document.body;
-		this._beforeOpen = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
+		const element = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
+		this._beforeOpen = { seen: 'at-open', element };
 	}
 
 	public rememberPressed(pressed: BrnPressedControl): void {
 		if (pressed.kind === 'control') {
-			this._beforeOpen = pressed.element instanceof HTMLElement ? pressed.element : null;
+			this._beforeOpen = { seen: 'at-press', element: pressed.element instanceof HTMLElement ? pressed.element : null };
 			return;
 		}
 		const body = this._host.document.body;
 		const active = this._activeElement();
 		const outside = active instanceof HTMLElement && active !== body && this._host.content()?.contains(active) !== true;
-		this._beforeOpen = outside ? active : body;
+		this._beforeOpen = { seen: 'at-press', element: outside ? active : body };
 	}
 
 	public beforeOpen(): HTMLElement | null {
-		return this._beforeOpen;
+		return this._beforeOpen.element;
 	}
 
 	run(command: Extract<BrnPopoverCommand, { type: 'focus' }>): void {
@@ -171,7 +176,7 @@ export class BrnFocusMover {
 				return;
 			}
 			case 'before-open': {
-				(this._returnTarget() ?? triggerElement)?.focus();
+				(this._focusedBeforeOpen() ?? triggerElement)?.focus();
 				return;
 			}
 			case 'after-trigger':
@@ -182,8 +187,21 @@ export class BrnFocusMover {
 		}
 	}
 
+	private _focusedBeforeOpen(): HTMLElement | null {
+		const before = this._returnTarget();
+		switch (this._beforeOpen.seen) {
+			case 'at-press': {
+				return before;
+			}
+			case 'at-open': {
+				return before === this._host.document.body ? null : before;
+			}
+		}
+	}
+
 	private _returnTarget(): HTMLElement | null {
-		return this._beforeOpen?.isConnected ? this._beforeOpen : this._host.returnTarget();
+		const { element } = this._beforeOpen;
+		return element?.isConnected ? element : this._host.returnTarget();
 	}
 
 	private _focusPopup(target: BrnPopupFocusTarget, source: BrnInputSource | null): void {

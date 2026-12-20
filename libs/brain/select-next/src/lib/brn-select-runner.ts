@@ -1,10 +1,25 @@
+import { type DestroyRef, type Injector, afterNextRender, isDevMode } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import {
+	type BrnSelectAlignParts,
+	type BrnSelectMeasuredPart,
+	brnClearSelectAlignment,
+	brnMeasureAlignedSelectScroll,
+	brnMeasureSelectAlignment,
+	brnPlaceAlignedSelect,
+	brnResetAlignedSelectHeight,
+	brnResetSelectPopupOrigin,
+	brnResizeAlignedSelect,
+	brnSizeAlignedSelect,
+} from './brn-select-align-dom';
+import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
 	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
+	BrnSelectState,
 	BrnSelectTimer,
 	BrnSelectedValue,
 } from './model/brn-select-model';
@@ -22,16 +37,37 @@ export interface BrnSelectTimeCommand {
 	readonly token: BrnSelectTimer;
 }
 
+export const BRN_SELECT_SECOND_LIST =
+	'BrnSelectList: a second list was ignored. A select popup has one list, and the first one stays. ' +
+	'Fix: remove the second `brnSelectList` from the popup.';
+
+export interface BrnSelectListHandle {
+	readonly element: HTMLElement;
+}
+
+export interface BrnSelectIndicatorHandle {
+	readonly displayChanged: (shown: boolean) => void;
+}
+
 type Item = BrnSelectItemRef;
-export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, Event>;
-export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, Event>;
+type List = BrnSelectListHandle;
+type Mark = BrnSelectIndicatorHandle;
+type Part = BrnSelectMeasuredPart;
+export type BrnSelectProgramEvent = BrnSelectEvent<Item, unknown, List, Mark, Part, Event>;
+export type BrnSelectProgramCommand = BrnSelectCommand<Item, unknown, List, Mark, Part, Event>;
+export type BrnSelectProgramState = BrnSelectState<Item, unknown, List, Mark, Part>;
 
 export interface BrnSelectRunTarget {
 	readonly time: BrnTimeExecutor<BrnSelectTimeCommand>;
+	readonly injector: Injector;
+	readonly destroyRef: DestroyRef;
 	scroller(): HTMLElement | null;
+	positioner(): HTMLElement | null;
 	popup(): HTMLElement | null;
 	trigger(): HTMLElement | null;
 	keepMounted(keep: boolean): void;
+	releasePlacement(): void;
+	measure(source: BrnSelectListSource<List>): void;
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
@@ -50,6 +86,71 @@ export function brnSelectScrollMeasure(target: BrnSelectRunTarget): BrnSelectScr
 			height: brnPx(item.element.offsetHeight),
 		})),
 	};
+}
+
+function alignParts(target: BrnSelectRunTarget, scroller: HTMLElement | null): BrnSelectAlignParts | null {
+	const [trigger, positioner, popup] = [target.trigger(), target.positioner(), target.popup()];
+	if (trigger === null || positioner === null || popup === null || scroller === null) return null;
+	return { trigger, positioner, popup, scroller };
+}
+
+function settled(target: BrnSelectRunTarget, source: BrnSelectListSource<List>, scroller: HTMLElement): void {
+	target.send({
+		type: 'aligned-list-settled',
+		source,
+		metrics: {
+			scrollTop: brnPx(scroller.scrollTop),
+			maxScrollTop: brnPx(Math.max(0, scroller.scrollHeight - scroller.clientHeight)),
+		},
+	});
+}
+
+type AlignCommand = Extract<
+	BrnSelectProgramCommand,
+	{
+		readonly type:
+			| 'measure-alignment'
+			| 'size-aligned-popup'
+			| 'place-aligned-popup'
+			| 'measure-aligned-scroll'
+			| 'resize-aligned-popup';
+	}
+>;
+
+function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): void {
+	const sourced = command.type === 'measure-alignment' || command.type === 'size-aligned-popup';
+	const scroller = sourced ? target.scroller() : brnSelectScroller(target.popup(), command.source);
+	const parts = alignParts(target, scroller);
+	if (parts === null) {
+		if (sourced) target.send({ type: 'alignment-unmeasurable' });
+		return;
+	}
+	switch (command.type) {
+		case 'measure-alignment': {
+			const measure = brnMeasureSelectAlignment(parts, command.value, command.text?.text ?? null);
+			target.send({ type: 'alignment-measured', measure });
+			return;
+		}
+		case 'size-aligned-popup': {
+			target.send({ type: 'alignment-sized', ...brnSizeAlignedSelect(parts, command) });
+			return;
+		}
+		case 'place-aligned-popup': {
+			brnPlaceAlignedSelect(parts, command.pin, command.originY);
+			settled(target, command.source, parts.scroller);
+			return;
+		}
+		case 'measure-aligned-scroll': {
+			const scroll = brnMeasureAlignedSelectScroll(parts);
+			target.send({ type: 'aligned-scroll-measured', source: command.source, scroll });
+			return;
+		}
+		case 'resize-aligned-popup': {
+			brnResizeAlignedSelect(parts, command.height, command.scroll, command.tolerance);
+			settled(target, command.source, parts.scroller);
+			return;
+		}
+	}
 }
 
 export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, target: BrnSelectRunTarget): void {
@@ -105,13 +206,62 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.trigger()?.focus();
 			return;
 		}
+		case 'measure-list': {
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				{
+					read: () => {
+						target.measure(command.source);
+					},
+				},
+				{ injector: target.injector },
+			);
+			return;
+		}
+		case 'measure-alignment':
+		case 'size-aligned-popup':
+		case 'place-aligned-popup':
+		case 'measure-aligned-scroll':
+		case 'resize-aligned-popup': {
+			runAlignCommand(command, target);
+			return;
+		}
+		case 'clear-alignment': {
+			brnClearSelectAlignment(
+				target.positioner(),
+				target.popup(),
+				brnSelectScroller(target.popup(), command.source),
+				command.overflow,
+			);
+			return;
+		}
+		case 'reset-popup-origin': {
+			brnResetSelectPopupOrigin(target.popup());
+			return;
+		}
+		case 'reset-aligned-height': {
+			brnResetAlignedSelectHeight(target.positioner());
+			return;
+		}
+		case 'report-second-list': {
+			if (isDevMode()) console.error(BRN_SELECT_SECOND_LIST, command.held.element, command.rejected.element);
+			return;
+		}
 		case 'scroll-list': {
 			const scroller = target.scroller();
 			if (scroller !== null) scroller.scrollTop = command.top;
 			return;
 		}
+		case 'notify-selection': {
+			for (const notice of command.notices) notice.indicator.displayChanged(notice.shown);
+			return;
+		}
 		case 'keep-items-mounted': {
 			target.keepMounted(command.keep);
+			return;
+		}
+		case 'release-placement': {
+			target.releasePlacement();
 			return;
 		}
 	}
@@ -123,4 +273,15 @@ export function brnSelectFollows(item: Item, other: Item): boolean {
 
 export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
 	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
+}
+
+export function brnSelectScroller(popup: HTMLElement | null, source: BrnSelectListSource<List>): HTMLElement | null {
+	switch (source.kind) {
+		case 'popup': {
+			return popup;
+		}
+		case 'list': {
+			return source.ref.element;
+		}
+	}
 }

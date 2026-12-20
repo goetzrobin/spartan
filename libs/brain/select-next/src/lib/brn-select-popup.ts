@@ -18,14 +18,20 @@ import { BrnSelectStore } from './brn-select-store';
 	providers: [provideBrnPopoverFamily('brnSelect')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
-		role: 'listbox',
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
+		'[attr.role]': '_listbox() ? "listbox" : "presentation"',
+		'[attr.aria-multiselectable]': '_listbox() && _select.multiple() ? "true" : null',
+		'[attr.aria-readonly]': '_listbox() && _select.control.readonly() ? "true" : null',
 		'[attr.data-instant]': '_instant()',
+		'[style.height]': '_select.aligned() ? "100%" : null',
+		'[style.position]': '_scrolls() ? "relative" : null',
+		'[style.max-height]': '_scrolls() ? "100%" : null',
+		'[style.scrollbar-width]': '_scrolls() ? "none" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(keyup)': 'onKeyUp($event)',
 		'(scroll)': 'onScroll()',
+		'(window:resize)': 'onWindowResize($event)',
 		'(focusout)': 'onFocusOut($event)',
 	},
 })
@@ -37,6 +43,8 @@ export class BrnSelectPopup implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _listbox = computed(() => this._select.listbox() === 'popup');
+	protected readonly _scrolls = computed(() => this._listbox() && this._select.aligned());
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
 		id: this.id,
@@ -62,8 +70,13 @@ export class BrnSelectPopup implements OnDestroy {
 		this._select.send({ type: 'key-released', key: event.key });
 	}
 
+	protected onWindowResize(event: UIEvent): void {
+		const result = this._select.send({ type: 'window-resized' });
+		if (result.request === 'close') this._popover.send({ type: 'window-resize' }, event);
+	}
+
 	protected onScroll(): void {
-		this._select.scrolled(this._element);
+		this._select.scrolled({ kind: 'popup' });
 	}
 
 	protected onFocusOut(event: FocusEvent): void {

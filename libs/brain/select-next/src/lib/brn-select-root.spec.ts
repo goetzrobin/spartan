@@ -38,6 +38,7 @@ function objectOption(key: string, value: unknown, text: string): Option {
 			[value]="value()"
 			[defaultValue]="initial()"
 			[defaultOpen]="defaultOpen()"
+			[alignItemWithTrigger]="alignItemWithTrigger()"
 			[disabled]="disabled()"
 			[readOnly]="readOnly()"
 			[highlightItemOnHover]="highlightItemOnHover()"
@@ -76,6 +77,7 @@ class RootHost {
 	public readonly disabled = signal(false);
 	public readonly readOnly = signal(false);
 	public readonly highlightItemOnHover = signal(true);
+	public readonly alignItemWithTrigger = signal(true);
 	public readonly isItemEqualToValue = signal<BrnSelectItemEquality | undefined>(undefined);
 	public readonly itemToStringLabel = signal<BrnSelectItemToString | undefined>(undefined);
 	public readonly itemToStringValue = signal<BrnSelectItemToString | undefined>(undefined);
@@ -543,6 +545,7 @@ describe('<Select.Root />', () => {
 			const fixture = await render((host) => {
 				host.value.set('b');
 				host.follows.set(true);
+				host.alignItemWithTrigger.set(false);
 				host.list([option('a'), option('b'), option('c')]);
 			});
 			const trigger = get('trigger');
