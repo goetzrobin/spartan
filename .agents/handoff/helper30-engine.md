@@ -94,6 +94,16 @@ the brain config they are skipped without a word.
    menu popup's input and drops its `behavior.use` source.
 3. The rest of the queue in helper23's file, from its item 4.
 
+4. `overlay-true-events` and the indicator driver (`core/src/time/brn-indicator-presence.ts`). The lead
+   approved: one `send(event: BrnIndicatorPresenceEvent)`, no named methods, `markForCheck` inside it, the
+   driver sends `destroyed` itself, and the outside contract names `attached`,
+   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner still decides
+   whether a model may declare events that are observed outside the DOM. Build nothing before that.
+5. root-89 (note 12 of helper35): after a press opened the popup, entering another trigger waits out that
+   trigger's delay; Base UI moves at once (`enterAnotherTrigger`, the pinned case). The red test is in
+   `.agents/handoff/helper35-engine-tests/` on `claude/helper35-engine-users`.
+6. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
+
 ## Gotchas
 
 - The repository's Playwright wants a newer Chromium than some containers have. Point
