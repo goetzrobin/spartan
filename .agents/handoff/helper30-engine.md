@@ -97,8 +97,10 @@ the brain config they are skipped without a word.
 4. `overlay-true-events` and the indicator driver (`core/src/time/brn-indicator-presence.ts`). The lead
    approved: one `send(event: BrnIndicatorPresenceEvent)`, no named methods, `markForCheck` inside it, the
    driver sends `destroyed` itself, and the outside contract names `attached`,
-   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner still decides
-   whether a model may declare events that are observed outside the DOM. Build nothing before that.
+   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner decided: the model declares
+   which outside events are observed outside the DOM (`BrnXLifecycleEvent = Extract<BrnXOutsideEvent, ...>`),
+   the rule skips the listener check for exactly those, and AGENTS.md gets one sentence. filter-next's
+   `BrnFilterProgram` has the same gap (named methods only).
 5. root-89 (note 12 of helper35): after a press opened the popup, entering another trigger waits out that
    trigger's delay; Base UI moves at once (`enterAnotherTrigger`, the pinned case). The red test is in
    `.agents/handoff/helper35-engine-tests/` on `claude/helper35-engine-users`.
@@ -106,6 +108,12 @@ the brain config they are skipped without a word.
    labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
    description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
 7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
+8. root-102 (note 14 of helper35), before items 5 and 6: a hover-opened popover closes when a modal select
+   inside it opens by keyboard. Take helper35's `root-102-branch-backdrop.patch.txt` with an engine event
+   for a leave toward a nested overlay. Done when `helm-popover-select-hover.spec.ts.txt` is green.
+9. 4b, the required `press` on `item-press`: combobox round 5 is on main (99c9b30c), so it can start.
+10. Note 15 of helper29: the trigger cell has no event for a cancelled pointer, so a bare `click()` after a
+    screen reader press without a click is swallowed. The menu's Enter case is ede05483.
 
 ## Gotchas
 
