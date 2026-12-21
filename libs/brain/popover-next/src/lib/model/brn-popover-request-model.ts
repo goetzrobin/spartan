@@ -4,10 +4,7 @@ import type { BrnCloseExit } from './brn-popover-option-model';
 import type { BrnPopoverOwner } from './brn-popover-owner-model';
 import type { BrnPopoverChangeReason } from './brn-popover-reason-model';
 
-export type BrnCloseBy =
-	| { kind: 'request'; press: BrnPressInput | null }
-	| { kind: 'prop'; keeps: BrnPopoverOwner }
-	| { kind: 'suspension'; keeps: BrnPopoverOwner };
+export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
 
 export interface BrnLastClose {
 	reason: BrnPopoverChangeReason;
