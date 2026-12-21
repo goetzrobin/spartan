@@ -75,13 +75,15 @@ for the render. Its own unit, after round 6.
 
 1. The menu side of unit 4 is helper29's: `behavior.use({ pointerReversal })` from the root trigger's
    `closeOnPointerReversal`, with a test for ngmenu-88. The vocabulary entry for `BrnSide` waits until
-   the `BrnPolygonSide` of menu-next is gone from main.
+   the `BrnPolygonSide` of menu-next is gone from main. resizable-next declares its own `BrnPoint`
+   (`model/brn-resizable-hit-regions.ts`), a duplicate the rule cannot see: it checks unions only.
 2. From helper29, a design note to the lead first for each:
    a. outside press policy `intentional | sloppy` per overlay (menu-816, 818, 822, 823, 837 to 842);
    b. a required `press` on `item-press` (menu-865, 866; also sel-521, sel-581);
    c. focus recovery to a tabbable element (menu-875, 876; also sel-582, sel-583);
    d. the initial focus of a hover open;
-   e. a popup's `initialFocus` as part of `parts.registerContent`.
+   e. done: the popup's `initialFocus`. helper29 replaces the `null` in `brn-menu-popup.ts` with the
+   menu popup's input and drops its `behavior.use` source.
 3. The rest of the queue in helper23's file, from its item 4.
 
 ## Gotchas
