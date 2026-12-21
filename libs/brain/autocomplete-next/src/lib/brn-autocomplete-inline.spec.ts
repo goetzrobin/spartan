@@ -88,6 +88,27 @@ class PopupHost {
 	public readonly openChanges: BrnPopoverChangeDetails[] = [];
 }
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete inline autoHighlight>
+			@if (showInput()) {
+				<input brnAutocompleteInput data-testid="input" />
+			}
+			<div brnAutocompleteList>
+				@for (item of items(); track item) {
+					<div brnAutocompleteItem [value]="item">{{ item }}</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class RemovableInputHost {
+	public readonly showInput = signal(true);
+	public readonly items = signal<readonly string[]>([]);
+}
+
 describe('BrnAutocomplete inline', () => {
 	let fixture: ComponentFixture<InlineHost>;
 
@@ -241,5 +262,30 @@ describe('BrnAutocomplete entering inline from an open popup', () => {
 		expect(popup.componentInstance.openChanges.at(-1)?.open).toBe(false);
 		expect(popup.componentInstance.openChanges.at(-1)?.reason).toBe('none');
 		expect(input().getAttribute('aria-expanded')).toBe('true');
+	});
+});
+
+describe('BrnAutocomplete inline input removed while focused', () => {
+	let removable: ComponentFixture<RemovableInputHost>;
+
+	afterEach(() => {
+		removable.destroy();
+	});
+
+	it('stops highlighting late results once the focused input is removed, even when the browser sends no blur', async () => {
+		removable = TestBed.createComponent(RemovableInputHost);
+		await settle(removable);
+		await userEvent.type(input(), '32');
+		const swallowBlur = (event: FocusEvent): void => {
+			event.stopPropagation();
+		};
+		document.addEventListener('blur', swallowBlur, { capture: true });
+		removable.componentInstance.showInput.set(false);
+		await settle(removable);
+		document.removeEventListener('blur', swallowBlur, { capture: true });
+		removable.componentInstance.items.set(['32']);
+		await settle(removable);
+
+		expect(option('32').hasAttribute('data-highlighted')).toBe(false);
 	});
 });
