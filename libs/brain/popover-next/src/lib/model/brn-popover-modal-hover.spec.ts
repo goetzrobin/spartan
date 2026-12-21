@@ -20,6 +20,7 @@ const modal: BrnPopoverContext = {
 	focusLeaveElsewhere: 'ends-hover',
 	focusRecovery: 'popup',
 	hoverOpenFocus: 'none',
+	pointerReversal: 'ignored',
 	triggerFocus: 'ignored',
 	ownerRemoved: 'keep',
 	announces: false,

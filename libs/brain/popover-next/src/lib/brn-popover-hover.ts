@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
-import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
-import { brnAimZone } from './model/brn-popover-aim';
+import { type BrnMs, type BrnPoint, type BrnSide, brnMs } from '@spartan-ng/brain/core';
+import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusDestination,
@@ -67,6 +67,7 @@ export class BrnHoverGlue {
 			closeDelay,
 			from,
 			exit: { x: event.clientX, y: event.clientY },
+			side: this._sideOf(this._corridorStart(from), content),
 		});
 	}
 
@@ -120,6 +121,7 @@ export class BrnHoverGlue {
 				closeDelay,
 				from: { kind: 'popup' },
 				exit: { x: event.clientX, y: event.clientY },
+				side: null,
 			});
 			return;
 		}
@@ -148,6 +150,10 @@ export class BrnHoverGlue {
 
 	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: EventTarget | null): void {
 		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), this._destination(to));
+	}
+
+	private _sideOf(start: HTMLElement | null, content: HTMLElement): BrnSide | null {
+		return start === null ? null : brnAimSide(start.getBoundingClientRect(), content.getBoundingClientRect());
 	}
 
 	private _corridorStart(from: BrnHoverSource): HTMLElement | null {

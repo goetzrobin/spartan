@@ -1,5 +1,5 @@
-import type { BrnMs, BrnPoint, BrnSide } from '@spartan-ng/brain/core';
-import type { BrnHoverPatience } from './brn-popover-model';
+import { type BrnMs, type BrnPoint, type BrnSide, brnPointerReversed } from '@spartan-ng/brain/core/pure';
+import type { BrnHoverPatience, BrnHoverSource } from './brn-popover-model';
 
 export interface BrnAimBox {
 	readonly left: number;
@@ -15,12 +15,21 @@ export type BrnAimSample =
 
 export type BrnCrossingAim = 'trough' | 'triangle';
 
+export interface BrnHoverCrossing {
+	readonly closeDelay: BrnMs;
+	readonly from: BrnHoverSource;
+	readonly exit: BrnPoint;
+	readonly side: BrnSide | null;
+}
+
 export interface BrnCrossingMode {
 	readonly kind: 'hovering';
 	readonly phase: 'crossing';
 	readonly patience: BrnHoverPatience;
 	readonly aim: BrnCrossingAim;
 	readonly last: BrnAimSample;
+	readonly side: BrnSide | null;
+	readonly lastOnPath: BrnPoint;
 	readonly closeDelay: BrnMs;
 }
 
@@ -154,4 +163,13 @@ export function brnAimTooSlow(last: BrnAimSample, next: BrnAimSample): boolean {
 
 export function brnAimLatest(last: BrnAimSample, next: BrnAimSample): BrnAimSample {
 	return next.kind === 'seen' ? next : last;
+}
+
+export function brnAimReversed(mode: BrnCrossingMode, sample: BrnAimSample): boolean {
+	if (mode.side === null || sample.kind === 'unseen') return false;
+	return brnPointerReversed(mode.side, mode.lastOnPath, sample);
+}
+
+export function brnAimOnPath(mode: BrnCrossingMode, sample: BrnAimSample): BrnCrossingMode {
+	return sample.kind === 'unseen' ? mode : { ...mode, lastOnPath: { x: sample.x, y: sample.y } };
 }

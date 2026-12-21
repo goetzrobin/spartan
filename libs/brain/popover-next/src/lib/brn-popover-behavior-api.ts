@@ -1,3 +1,4 @@
+import type { BrnCloseReaction } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnInitialEntry } from './model/brn-popover-entering';
@@ -11,6 +12,7 @@ import type {
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverCommand,
+	BrnPopoverContext,
 	BrnProgramPinRelease,
 	BrnTriggerFocused,
 	BrnTriggerPress,
@@ -22,6 +24,26 @@ import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popove
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
 	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' | 'announce-positioned' }
+>;
+
+export type BrnPopoverBehaviorContext = Pick<
+	BrnPopoverContext,
+	| 'closeOnEscape'
+	| 'closeOnOutsidePress'
+	| 'ignoresAdded'
+	| 'closeOnFocusOut'
+	| 'programPinReleasedBy'
+	| 'popupPress'
+	| 'ownerRemoved'
+	| 'unlistedTriggerPress'
+	| 'focusLeaveElsewhere'
+	| 'focusRecovery'
+	| 'hoverOpenFocus'
+	| 'pointerReversal'
+	| 'triggerFocus'
+	| 'announces'
+	| 'bubbles'
+	| 'behaviorOwnsPlacement'
 >;
 
 export interface BrnPopoverBehavior {
@@ -42,6 +64,7 @@ export interface BrnPopoverBehavior {
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
 	focusRecovery(): BrnFocusRecovery;
 	hoverOpenFocus(): BrnHoverOpenFocus;
+	pointerReversal(): BrnCloseReaction;
 	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;

@@ -1,3 +1,4 @@
+import type { BrnCloseReaction } from '@spartan-ng/brain/core';
 import type { BrnPopupPress } from './brn-popover-interacted';
 import type {
 	BrnBehaviorPlacement,
@@ -51,6 +52,7 @@ export interface BrnPopoverContext {
 	focusLeaveElsewhere: BrnFocusLeaveElsewhere;
 	focusRecovery: BrnFocusRecovery;
 	hoverOpenFocus: BrnHoverOpenFocus;
+	pointerReversal: BrnCloseReaction;
 	triggerFocus: BrnTriggerFocused;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;

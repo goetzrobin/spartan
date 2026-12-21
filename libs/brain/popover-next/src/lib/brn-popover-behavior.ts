@@ -1,7 +1,12 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
-import { brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
+import { type BrnCloseReaction, brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
-import type { BrnInitialEntry, BrnPopoverAnnouncement, BrnPopoverBehavior } from './brn-popover-behavior-api';
+import type {
+	BrnInitialEntry,
+	BrnPopoverAnnouncement,
+	BrnPopoverBehavior,
+	BrnPopoverBehaviorContext,
+} from './brn-popover-behavior-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
@@ -16,7 +21,6 @@ import type {
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
-	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerFocused,
@@ -132,6 +136,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.hoverOpenFocus?.() ?? 'none';
 	}
 
+	public pointerReversal(): BrnCloseReaction {
+		return this._source.pointerReversal?.() ?? 'ignored';
+	}
+
 	public triggerFocus(): BrnTriggerFocused {
 		return this._source.triggerFocus?.() ?? 'ignored';
 	}
@@ -184,24 +192,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		this._source.hoverExit?.(command);
 	}
 
-	public dismissal(): Pick<
-		BrnPopoverContext,
-		| 'closeOnEscape'
-		| 'closeOnOutsidePress'
-		| 'ignoresAdded'
-		| 'closeOnFocusOut'
-		| 'programPinReleasedBy'
-		| 'popupPress'
-		| 'ownerRemoved'
-		| 'unlistedTriggerPress'
-		| 'focusLeaveElsewhere'
-		| 'focusRecovery'
-		| 'hoverOpenFocus'
-		| 'triggerFocus'
-		| 'announces'
-		| 'bubbles'
-		| 'behaviorOwnsPlacement'
-	> {
+	public dismissal(): BrnPopoverBehaviorContext {
 		return {
 			behaviorOwnsPlacement: this.ownsPlacement(),
 			ownerRemoved: this.ownerRemoved(),
@@ -209,6 +200,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),
 			focusRecovery: this.focusRecovery(),
 			hoverOpenFocus: this.hoverOpenFocus(),
+			pointerReversal: this.pointerReversal(),
 			triggerFocus: this.triggerFocus(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),

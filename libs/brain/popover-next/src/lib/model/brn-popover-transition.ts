@@ -187,7 +187,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnCrossWhileOpen(state, event);
 		}
 		case 'hover-aim': {
-			return brnAimWhileOpen(state, event);
+			return brnAimWhileOpen(state, event, context);
 		}
 		case 'hover-enter': {
 			return hoverWhileOpen(brnUntracked(state), event, context);

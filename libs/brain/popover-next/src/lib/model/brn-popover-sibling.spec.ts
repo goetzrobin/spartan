@@ -21,6 +21,7 @@ const cross: BrnPopoverEvent = {
 	closeDelay: brnMs(0),
 	from: { kind: 'trigger', trigger: T1 },
 	exit: { x: 0, y: 0 },
+	side: 'right',
 };
 const hovered = (closeDelay: number, trigger = T1): BrnPopoverEvent => ({
 	type: 'trigger-unhighlighted',
