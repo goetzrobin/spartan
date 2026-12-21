@@ -11,7 +11,7 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectBrnQuestionnaireConfig } from './brn-questionnaire-config';
 import { brnQuestionnaireRadio, brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
 import { BrnQuestionnaireProgram } from './brn-questionnaire-program';
@@ -47,6 +47,7 @@ type Target = BrnQuestionnaireKeyTarget<BrnQuestionnaireItemRef, BrnQuestionnair
 		{ provide: BRN_QUESTIONNAIRE_ROOT, useExisting: forwardRef(() => BrnQuestionnaire) },
 	],
 	host: {
+		'[attr.id]': 'formId()',
 		'[attr.data-shortcuts]': 'shortcuts() ?? null',
 		'[attr.tabindex]': 'shortcuts() ? -1 : null',
 		'[attr.novalidate]': 'noValidate() ? "" : null',
@@ -62,6 +63,10 @@ type Target = BrnQuestionnaireKeyTarget<BrnQuestionnaireItemRef, BrnQuestionnair
 export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnInit {
 	private readonly _program = inject(BrnQuestionnaireProgram);
 	private readonly _config = injectBrnQuestionnaireConfig();
+	private readonly _generatedId = inject(BrnIds).next('brn-questionnaire-');
+
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly formId = computed(() => this.id() ?? this._generatedId);
 
 	public readonly items = input<
 		readonly BrnQuestionnaireItemDefinition[] | undefined,

@@ -318,3 +318,9 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
    (`model/brn-questionnaire-registration.ts`, `brnItemAdded`). No `duplicateNames` option. shadcn re-registers an
    item whenever its registration changes; questionnaire-next evicts only when an item registers, so two items whose
    bound `[name]` becomes the same later both stay.
+5. `ng-qst-5` **points a selected freeform answer at the questionnaire form by id, so Firefox submits it** (browser)
+   An unselected `input[brnQuestionnaireInput]` carries `form=""`, which keeps it out of the form and out of
+   constraint validation. Removing that attribute does not reset the form owner in Firefox, so a selected freeform
+   answer was not submitted there. The selected input now gets `form` set to the questionnaire form's id: the form's
+   own `id`, or a generated `brn-questionnaire-*` id (`BrnIds`) that the root writes onto the form only when it has
+   none. `hlmQuestionnaire` forwards `id`.

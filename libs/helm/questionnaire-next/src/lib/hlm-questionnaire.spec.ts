@@ -88,3 +88,29 @@ describe('HlmQuestionnaire (next) against 1.x', () => {
 		expect(nextForm.querySelector('[data-slot="questionnaire-choice-indicator-dot"]')).not.toBeNull();
 	});
 });
+
+describe('HlmQuestionnaire form id', () => {
+	const form = (attributes: string) => `
+		<form hlmQuestionnaire data-testid="root" ${attributes}>
+			<fieldset hlmQuestionnaireItem name="direction" required>
+				<legend hlmQuestionnaireTitle>Direction</legend>
+				<div hlmQuestionnaireChoices>
+					<label hlmQuestionnaireChoice value="a">Option A</label>
+					<input hlmQuestionnaireInput aria-label="Other" />
+				</div>
+			</fieldset>
+		</form>
+	`;
+
+	it('keeps the id the form is given [ng-qst-5]', async () => {
+		const view = await render(form('id="profile-form"'), { imports: [...HlmQuestionnaireImports] });
+		view.detectChanges();
+		expect(screen.getByTestId('root').id).toBe('profile-form');
+	});
+
+	it('gives a form without an id a generated one [ng-qst-5]', async () => {
+		const view = await render(form(''), { imports: [...HlmQuestionnaireImports] });
+		view.detectChanges();
+		expect(screen.getByTestId('root').id).toMatch(/^brn-questionnaire-/);
+	});
+});
