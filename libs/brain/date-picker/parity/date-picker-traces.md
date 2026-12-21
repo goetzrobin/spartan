@@ -3022,7 +3022,7 @@ Maps onto the date adapter: today in a target time zone, plus test-environment c
 
 # react-day-picker Buddhist calendar
 
-`packages/buddhist`. We have no Buddhist date adapter, and our Luxon adapter does not use Luxon's output calendar.
+`packages/buddhist`. `provideBuddhistDateAdapter` counts the years; the texts of the calendar are still Gregorian.
 
 ## packages/buddhist/src/buddhist/format.test.ts
 
@@ -3054,7 +3054,7 @@ components: renders the calendar preset, which maps onto brn/hlm calendar-next d
 
 # react-day-picker Ethiopic calendar
 
-`packages/ethiopic`. We have no Ethiopic date adapter; its 13-month year also does not fit our fixed list of 12 month names.
+`packages/ethiopic`. `provideEthiopicDateAdapter` does the date maths; `calendar-next` still counts 12 months in a year and names them in the Gregorian calendar.
 
 ## packages/ethiopic/src/ethiopic/index.test.tsx
 
@@ -3077,12 +3077,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### addMonths
 
-687. `rdp-687` **should add positive months correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-688. `rdp-688` **should add negative months correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-689. `rdp-689` **should handle day overflow in the 13th month Ethiopian calendar** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+687. `rdp-687` **should add positive months correctly** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should add positive months correctly".
+688. `rdp-688` **should add negative months correctly** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should add negative months correctly".
+689. `rdp-689` **should handle day overflow in the 13th month Ethiopian calendar** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should handle day overflow in the 13th month Ethiopian calendar".
 
 ## packages/ethiopic/src/ethiopic/lib/addYears.test.ts
 
@@ -3090,12 +3090,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### addYears
 
-690. `rdp-690` **should add positive years correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-691. `rdp-691` **should add negative years correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-692. `rdp-692` **should maintain month and day when adding years from leap year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+690. `rdp-690` **should add positive years correctly** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should add positive years correctly".
+691. `rdp-691` **should add negative years correctly** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should add negative years correctly".
+692. `rdp-692` **should maintain month and day when adding years from leap year** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should maintain month and day when adding years from leap year".
 
 ## packages/ethiopic/src/ethiopic/lib/differenceInCalendarMonths.test.ts
 
@@ -3103,12 +3103,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### differenceInCalendarMonths
 
-693. `rdp-693` **should calculate difference in months within the same Ethiopian year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-694. `rdp-694` **should calculate difference in months across Ethiopian years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-695. `rdp-695` **should return zero for same Ethiopian date** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+693. `rdp-693` **should calculate difference in months within the same Ethiopian year** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should calculate difference in months within the same Ethiopian year". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
+694. `rdp-694` **should calculate difference in months across Ethiopian years** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should calculate difference in months across Ethiopian years". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
+695. `rdp-695` **should return zero for same Ethiopian date** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should return zero for same Ethiopian date". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
 
 ## packages/ethiopic/src/ethiopic/lib/eachMonthOfInterval.test.ts
 
@@ -3116,14 +3116,14 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### eachMonthOfInterval
 
-696. `rdp-696` **should return an array of dates representing the start of each month in the interval** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-697. `rdp-697` **should handle intervals spanning Ethiopian new year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-698. `rdp-698` **should handle single month intervals** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-699. `rdp-699` **should handle intervals spanning multiple years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+696. `rdp-696` **should return an array of dates representing the start of each month in the interval** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should return an array of dates representing the start of each month in the interval". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
+697. `rdp-697` **should handle intervals spanning Ethiopian new year** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should handle intervals spanning Ethiopian new year". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
+698. `rdp-698` **should handle single month intervals** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should handle single month intervals". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
+699. `rdp-699` **should handle intervals spanning multiple years** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should handle intervals spanning multiple years". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
 
 ## packages/ethiopic/src/ethiopic/lib/eachYearOfInterval.test.ts
 
@@ -3142,10 +3142,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### endOfMonth
 
-702. `rdp-702` **should return the last day of a 30-day Ethiopian month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-703. `rdp-703` **should handle Pagume (13th month) correctly in leap and non-leap years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+702. `rdp-702` **should return the last day of a 30-day Ethiopian month** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should return the last day of a 30-day Ethiopian month".
+703. `rdp-703` **should handle Pagume (13th month) correctly in leap and non-leap years** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should handle Pagume (13th month) correctly in leap and non-leap years".
 
 ## packages/ethiopic/src/ethiopic/lib/endOfWeek.test.ts
 
@@ -3160,10 +3160,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### endOfYear
 
-705. `rdp-705` **should return last day of Ethiopian year for non-leap year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-706. `rdp-706` **should return last day of Ethiopian year for leap year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+705. `rdp-705` **should return last day of Ethiopian year for non-leap year** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should return last day of Ethiopian year for non-leap year".
+706. `rdp-706` **should return last day of Ethiopian year for leap year** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "should return last day of Ethiopian year for leap year".
 
 ## packages/ethiopic/src/ethiopic/lib/format.test.ts
 
@@ -3196,8 +3196,8 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 
 ### formatNumber
 
-716. `rdp-716` **formats %i using Ethiopian numerals** (unit; missing feature)
-     No Ethiopic formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Ethiopic adapter exists. A `test.each` family, one line.
+716. `rdp-716` **formats %i using Ethiopian numerals** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "formats %i using Ethiopian numerals".
 717. `rdp-717` **formats %i using latin numerals** (unit; missing feature)
      No Ethiopic formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Ethiopic adapter exists. A `test.each` family, one line.
 718. `rdp-718` **formats %i using %s numerals** (unit; missing feature)
@@ -3209,10 +3209,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### getMonth
 
-719. `rdp-719` **should return 0-based month number** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-720. `rdp-720` **should handle Pagume (13th month)** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+719. `rdp-719` **should return 0-based month number** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return 0-based month number".
+720. `rdp-720` **should handle Pagume (13th month)** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle Pagume (13th month)".
 
 ## packages/ethiopic/src/ethiopic/lib/getWeek.test.ts
 
@@ -3235,10 +3235,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### getYear
 
-725. `rdp-725` **should return correct Ethiopian year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-726. `rdp-726` **should handle Ethiopian year boundary correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+725. `rdp-725` **should return correct Ethiopian year** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return correct Ethiopian year".
+726. `rdp-726` **should handle Ethiopian year boundary correctly** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle Ethiopian year boundary correctly".
 
 ## packages/ethiopic/src/ethiopic/lib/isSameMonth.test.ts
 
@@ -3246,12 +3246,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### isSameMonth
 
-727. `rdp-727` **should return true for dates in same Ethiopian month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-728. `rdp-728` **should return false for dates in different Ethiopian months** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-729. `rdp-729` **should handle Ethiopian month boundaries correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+727. `rdp-727` **should return true for dates in same Ethiopian month** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return true for dates in same Ethiopian month".
+728. `rdp-728` **should return false for dates in different Ethiopian months** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return false for dates in different Ethiopian months".
+729. `rdp-729` **should handle Ethiopian month boundaries correctly** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle Ethiopian month boundaries correctly".
 
 ## packages/ethiopic/src/ethiopic/lib/isSameYear.test.ts
 
@@ -3259,12 +3259,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### isSameYear
 
-730. `rdp-730` **should return true for dates in same Ethiopian year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-731. `rdp-731` **should return false for dates in different Ethiopian years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-732. `rdp-732` **should handle Ethiopian year boundary correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+730. `rdp-730` **should return true for dates in same Ethiopian year** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return true for dates in same Ethiopian year".
+731. `rdp-731` **should return false for dates in different Ethiopian years** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return false for dates in different Ethiopian years".
+732. `rdp-732` **should handle Ethiopian year boundary correctly** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle Ethiopian year boundary correctly".
 
 ## packages/ethiopic/src/ethiopic/lib/newDate.test.ts
 
@@ -3272,12 +3272,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### newDate
 
-733. `rdp-733` **creates date with valid Ethiopian values** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-734. `rdp-734` **handles Pagume (13th month)** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-735. `rdp-735` **throws error for invalid month and day** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+733. `rdp-733` **creates date with valid Ethiopian values** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "creates date with valid Ethiopian values".
+734. `rdp-734` **handles Pagume (13th month)** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "handles Pagume (13th month)".
+735. `rdp-735` **throws error for invalid month and day** (unit; covered)
+     ethiopic-date-adapter.react-day-picker.spec.ts: "throws error for invalid month and day".
 
 ## packages/ethiopic/src/ethiopic/lib/setMonth.test.ts
 
@@ -3285,16 +3285,16 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### setMonth
 
-736. `rdp-736` **should set month to a regular month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-737. `rdp-737` **should handle setting to Pagume (13th month)** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-738. `rdp-738` **should preserve the day when setting month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-739. `rdp-739` **should clamp the day when switching to Pagume** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-740. `rdp-740` **should clamp to six days in leap year Pagume** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+736. `rdp-736` **should set month to a regular month** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should set month to a regular month".
+737. `rdp-737` **should handle setting to Pagume (13th month)** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle setting to Pagume (13th month)".
+738. `rdp-738` **should preserve the day when setting month** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should preserve the day when setting month".
+739. `rdp-739` **should clamp the day when switching to Pagume** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should clamp the day when switching to Pagume".
+740. `rdp-740` **should clamp to six days in leap year Pagume** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should clamp to six days in leap year Pagume".
 
 ## packages/ethiopic/src/ethiopic/lib/setYear.test.ts
 
@@ -3302,12 +3302,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### setYear
 
-741. `rdp-741` **sets year correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-742. `rdp-742` **maintains month and day when possible** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-743. `rdp-743` **adjusts day for leap year changes** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+741. `rdp-741` **sets year correctly** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "sets year correctly".
+742. `rdp-742` **maintains month and day when possible** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "maintains month and day when possible".
+743. `rdp-743` **adjusts day for leap year changes** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "adjusts day for leap year changes".
 
 ## packages/ethiopic/src/ethiopic/lib/startOfDay.test.ts
 
@@ -3315,12 +3315,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### startOfDay
 
-744. `rdp-744` **should return the start of the Ethiopic day for a given date** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-745. `rdp-745` **should handle dates with time near midnight** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-746. `rdp-746` **should preserve the original date components** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+744. `rdp-744` **should return the start of the Ethiopic day for a given date** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should return the start of the Ethiopic day for a given date".
+745. `rdp-745` **should handle dates with time near midnight** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should handle dates with time near midnight".
+746. `rdp-746` **should preserve the original date components** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "should preserve the original date components".
 
 ## packages/ethiopic/src/ethiopic/lib/startOfMonth.test.ts
 
@@ -3328,12 +3328,12 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### startOfMonth
 
-747. `rdp-747` **returns first day of Ethiopian month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-748. `rdp-748` **maintains year and month** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-749. `rdp-749` **handles Pagume (13th month)** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+747. `rdp-747` **returns first day of Ethiopian month** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "returns first day of Ethiopian month".
+748. `rdp-748` **maintains year and month** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "maintains year and month".
+749. `rdp-749` **handles Pagume (13th month)** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "handles Pagume (13th month)".
 
 ## packages/ethiopic/src/ethiopic/lib/startOfWeek.test.ts
 
@@ -3358,10 +3358,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### startOfYear
 
-755. `rdp-755` **returns first day of Ethiopian year** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-756. `rdp-756` **handles leap year correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+755. `rdp-755` **returns first day of Ethiopian year** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "returns first day of Ethiopian year".
+756. `rdp-756` **handles leap year correctly** (unit; covered)
+     ethiopic-date-adapter-fields.react-day-picker.spec.ts: "handles leap year correctly".
 
 ## packages/ethiopic/src/ethiopic/utils/isEthiopicLeapYear.test.ts
 
@@ -3369,10 +3369,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### isEthiopicLeapYear
 
-757. `rdp-757` **should return true for leap years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-758. `rdp-758` **should return false for non-leap years** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+757. `rdp-757` **should return true for leap years** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "should return true for leap years".
+758. `rdp-758` **should return false for non-leap years** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "should return false for non-leap years".
 
 ## packages/ethiopic/src/ethiopic/utils/toEthiopicDate.test.ts
 
@@ -3380,22 +3380,22 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### toEthiopicDate
 
-759. `rdp-759` **converts March 9, 2024 to Ethiopic date correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-760. `rdp-760` **converts January 1, 2024 to Ethiopic date correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-761. `rdp-761` **converts Ethiopian New Year (September 11, 2023) to Ethiopic date correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-762. `rdp-762` **converts Ethiopian New Year (September 10, 2024) to Ethiopic date correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-763. `rdp-763` **handles Gregorian leap year February 29, 2024 correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-764. `rdp-764` **converts September 11, 2024 (Ethiopian New Year) correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-765. `rdp-765` **handles January 1, 1900 correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-766. `rdp-766` **handles June 15, 1800 correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+759. `rdp-759` **converts March 9, 2024 to Ethiopic date correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "converts March 9, 2024 to Ethiopic date correctly".
+760. `rdp-760` **converts January 1, 2024 to Ethiopic date correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "converts January 1, 2024 to Ethiopic date correctly".
+761. `rdp-761` **converts Ethiopian New Year (September 11, 2023) to Ethiopic date correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "converts Ethiopian New Year (September 11, 2023) to Ethiopic date correctly".
+762. `rdp-762` **converts Ethiopian New Year (September 10, 2024) to Ethiopic date correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "converts Ethiopian New Year (September 10, 2024) to Ethiopic date correctly".
+763. `rdp-763` **handles Gregorian leap year February 29, 2024 correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handles Gregorian leap year February 29, 2024 correctly".
+764. `rdp-764` **converts September 11, 2024 (Ethiopian New Year) correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "converts September 11, 2024 (Ethiopian New Year) correctly".
+765. `rdp-765` **handles January 1, 1900 correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handles January 1, 1900 correctly".
+766. `rdp-766` **handles June 15, 1800 correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handles June 15, 1800 correctly".
 
 ## packages/ethiopic/src/ethiopic/utils/toGregorianDate.test.ts
 
@@ -3403,18 +3403,18 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### toGregorianDate
 
-767. `rdp-767` **convert an Ethiopic date to the correct Gregorian date** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-768. `rdp-768` **handle leap years correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-769. `rdp-769` **handle the last day of the year correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-770. `rdp-770` **handle the first day of the year correctly** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-771. `rdp-771` **handle invalid dates gracefully** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
-772. `rdp-772` **handle edge cases for month and day values** (unit; missing feature)
-     No Ethiopic date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Ethiopic date maths does not exist.
+767. `rdp-767` **convert an Ethiopic date to the correct Gregorian date** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "convert an Ethiopic date to the correct Gregorian date".
+768. `rdp-768` **handle leap years correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handle leap years correctly".
+769. `rdp-769` **handle the last day of the year correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handle the last day of the year correctly".
+770. `rdp-770` **handle the first day of the year correctly** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handle the first day of the year correctly".
+771. `rdp-771` **handle invalid dates gracefully** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handle invalid dates gracefully". Months count from 0 in the message.
+772. `rdp-772` **handle edge cases for month and day values** (unit; covered)
+     ethiopic-calendar.react-day-picker.spec.ts: "handle edge cases for month and day values".
 
 ## packages/ethiopic/src/index.test.ts
 
@@ -3452,7 +3452,7 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 
 # react-day-picker Hebrew calendar
 
-`packages/hebrew`. We have no Hebrew date adapter; its leap years have 13 months.
+`packages/hebrew`. `provideHebrewDateAdapter` does the date maths; `calendar-next` still counts 12 months in a year, and a Hebrew leap year has 13.
 
 ## packages/hebrew/src/hebrew/index.test.tsx
 
@@ -3473,8 +3473,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew addMonths sequence
 
-786. `rdp-786` **cycles through months** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+786. `rdp-786` **cycles through months** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "cycles through months".
 
 ## packages/hebrew/src/hebrew/lib/addMonths.test.ts
 
@@ -3482,8 +3482,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew addMonths
 
-787. `rdp-787` **advances month and preserves day when possible** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+787. `rdp-787` **advances month and preserves day when possible** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "advances month and preserves day when possible".
 
 ## packages/hebrew/src/hebrew/lib/addYears.test.ts
 
@@ -3491,8 +3491,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew addYears
 
-788. `rdp-788` **keeps Adar when moving from leap to common year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+788. `rdp-788` **keeps Adar when moving from leap to common year** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "keeps Adar when moving from leap to common year".
 
 ## packages/hebrew/src/hebrew/lib/differenceInCalendarMonths.test.ts
 
@@ -3500,8 +3500,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew differenceInCalendarMonths
 
-789. `rdp-789` **returns month distance in Hebrew calendar** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+789. `rdp-789` **returns month distance in Hebrew calendar** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns month distance in Hebrew calendar". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
 
 ## packages/hebrew/src/hebrew/lib/eachMonthOfInterval.test.ts
 
@@ -3509,8 +3509,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew eachMonthOfInterval
 
-790. `rdp-790` **lists Hebrew months in interval** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+790. `rdp-790` **lists Hebrew months in interval** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "lists Hebrew months in interval". BrnDateAdapter has no such function; the calendar steps with add({ months }), so the test does.
 
 ## packages/hebrew/src/hebrew/lib/eachYearOfInterval.test.ts
 
@@ -3529,8 +3529,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew endOfMonth
 
-793. `rdp-793` **returns last day in Hebrew month** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+793. `rdp-793` **returns last day in Hebrew month** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns last day in Hebrew month".
 
 ## packages/hebrew/src/hebrew/lib/endOfYear.test.ts
 
@@ -3538,8 +3538,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew endOfYear
 
-794. `rdp-794` **returns last day of Hebrew year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+794. `rdp-794` **returns last day of Hebrew year** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns last day of Hebrew year".
 
 ## packages/hebrew/src/hebrew/lib/format.test.ts
 
@@ -3562,8 +3562,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew getMonth
 
-799. `rdp-799` **returns Hebrew month index** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+799. `rdp-799` **returns Hebrew month index** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns Hebrew month index".
 
 ## packages/hebrew/src/hebrew/lib/getYear.test.ts
 
@@ -3571,8 +3571,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew getYear
 
-800. `rdp-800` **returns Hebrew year number** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+800. `rdp-800` **returns Hebrew year number** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns Hebrew year number".
 
 ## packages/hebrew/src/hebrew/lib/isSameMonth.test.ts
 
@@ -3580,8 +3580,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew isSameMonth
 
-801. `rdp-801` **compares Hebrew month** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+801. `rdp-801` **compares Hebrew month** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "compares Hebrew month".
 
 ## packages/hebrew/src/hebrew/lib/isSameYear.test.ts
 
@@ -3589,8 +3589,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew isSameYear
 
-802. `rdp-802` **compares Hebrew years** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+802. `rdp-802` **compares Hebrew years** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "compares Hebrew years".
 
 ## packages/hebrew/src/hebrew/lib/newDate.test.ts
 
@@ -3598,8 +3598,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew newDate
 
-803. `rdp-803` **creates Gregorian equivalent from Hebrew date** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+803. `rdp-803` **creates Gregorian equivalent from Hebrew date** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "creates Gregorian equivalent from Hebrew date".
 
 ## packages/hebrew/src/hebrew/lib/setMonth.test.ts
 
@@ -3607,8 +3607,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew setMonth
 
-804. `rdp-804` **changes month within same Hebrew year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+804. `rdp-804` **changes month within same Hebrew year** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "changes month within same Hebrew year".
 
 ## packages/hebrew/src/hebrew/lib/setYear.test.ts
 
@@ -3616,8 +3616,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew setYear
 
-805. `rdp-805` **keeps Adar when moving from leap to common year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+805. `rdp-805` **keeps Adar when moving from leap to common year** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "keeps Adar when moving from leap to common year".
 
 ## packages/hebrew/src/hebrew/lib/startOfMonth.test.ts
 
@@ -3625,8 +3625,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew startOfMonth
 
-806. `rdp-806` **resets to first day of month** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+806. `rdp-806` **resets to first day of month** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "resets to first day of month".
 
 ## packages/hebrew/src/hebrew/lib/startOfYear.test.ts
 
@@ -3634,8 +3634,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew startOfYear
 
-807. `rdp-807` **returns first day of Hebrew year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+807. `rdp-807` **returns first day of Hebrew year** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "returns first day of Hebrew year".
 
 ## packages/hebrew/src/hebrew/utils/calendarMath.test.ts
 
@@ -3645,18 +3645,18 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 808. `rdp-808` **computes days in year** (unit; missing feature)
      No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-809. `rdp-809` **knows leap years** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-810. `rdp-810` **getMonthCode returns correct code** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-811. `rdp-811` **daysInHebrewMonth returns correct length** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-812. `rdp-812` **monthsInHebrewYear handles leap and common years** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+809. `rdp-809` **knows leap years** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "knows leap years".
+810. `rdp-810` **getMonthCode returns correct code** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "getMonthCode returns correct code".
+811. `rdp-811` **daysInHebrewMonth returns correct length** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "daysInHebrewMonth returns correct length".
+812. `rdp-812` **monthsInHebrewYear handles leap and common years** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "monthsInHebrewYear handles leap and common years".
 813. `rdp-813` **daysInHebrewMonth reflects deficient and complete years** (unit; missing feature)
      No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-814. `rdp-814` **roshHashanah difference equals length of previous year** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+814. `rdp-814` **roshHashanah difference equals length of previous year** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "roshHashanah difference equals length of previous year".
 
 ## packages/hebrew/src/hebrew/utils/dateConversion.test.ts
 
@@ -3664,20 +3664,20 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew absolute conversions
 
-815. `rdp-815` **converts gregorian dates to hebrew and back** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-816. `rdp-816` **round-trips a leap month date** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-817. `rdp-817` **rollover around rosh hashanah** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-818. `rdp-818` **leap year transitions across adar months** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-819. `rdp-819` **conversion boundaries for past and future** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-820. `rdp-820` **ignores time component when converting** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-821. `rdp-821` **handles very early gregorian dates** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+815. `rdp-815` **converts gregorian dates to hebrew and back** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "converts gregorian dates to hebrew and back".
+816. `rdp-816` **round-trips a leap month date** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "round-trips a leap month date".
+817. `rdp-817` **rollover around rosh hashanah** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "rollover around rosh hashanah".
+818. `rdp-818` **leap year transitions across adar months** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "leap year transitions across adar months".
+819. `rdp-819` **conversion boundaries for past and future** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "conversion boundaries for past and future".
+820. `rdp-820` **ignores time component when converting** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: "ignores time component when converting".
+821. `rdp-821` **handles very early gregorian dates** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "handles very early gregorian dates".
 
 ## packages/hebrew/src/hebrew/utils/serial.test.ts
 
@@ -3685,16 +3685,16 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew serial helpers
 
-822. `rdp-822` **clamps invalid day when switching month** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-823. `rdp-823` **monthsSinceEpoch round trip** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-824. `rdp-824` **monthsSinceEpoch handles negative indices** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-825. `rdp-825` **clampHebrewDay returns original day when valid** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
-826. `rdp-826` **clampHebrewDay returns month maximum** (unit; missing feature)
-     No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
+822. `rdp-822` **clamps invalid day when switching month** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "clamps invalid day when switching month".
+823. `rdp-823` **monthsSinceEpoch round trip** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "monthsSinceEpoch round trip".
+824. `rdp-824` **monthsSinceEpoch handles negative indices** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "monthsSinceEpoch handles negative indices".
+825. `rdp-825` **clampHebrewDay returns original day when valid** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "clampHebrewDay returns original day when valid".
+826. `rdp-826` **clampHebrewDay returns month maximum** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: "clampHebrewDay returns month maximum". Upstream asserts Cheshvan 5785, which has 30 days, so its own case never clamps; the test adds Cheshvan 5784 with 29.
 827. `rdp-827` **hebrewMonthNumber converts to 1-based** (unit; missing feature)
      No Hebrew date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hebrew date maths does not exist.
 
