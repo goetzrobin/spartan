@@ -41,8 +41,11 @@ import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
+	type BrnComboboxPlainEvent,
+	type BrnComboboxResult,
 	type BrnComboboxState,
 	type BrnComboboxStepResult,
+	brnComboboxPlainResult,
 } from './model/brn-combobox-model';
 import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
 import { brnComboboxPressCause } from './model/brn-combobox-pick';
@@ -140,6 +143,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult<Item> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_COMBOBOX_PASSED;
+	}
+
+	public sendPlain(event: BrnComboboxPlainEvent<Item, unknown, Event>): BrnComboboxResult {
+		return brnComboboxPlainResult(this.send(event));
 	}
 
 	public context(): BrnComboboxContext<Item, unknown> {

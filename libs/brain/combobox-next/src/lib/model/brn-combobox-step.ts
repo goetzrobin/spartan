@@ -1,6 +1,7 @@
 import type {
 	BrnComboboxCloseReason,
 	BrnComboboxCommand,
+	BrnComboboxEvent,
 	BrnComboboxOpenReason,
 	BrnComboboxState,
 } from './brn-combobox-model';
@@ -59,4 +60,31 @@ export function brnComboboxStepped<Key, Value, Cause>(
 	result: BrnComboboxStepResult<Key> = BRN_COMBOBOX_PASSED,
 ): BrnComboboxStep<Key, Value, Cause> {
 	return { state, commands, result };
+}
+
+export type BrnComboboxPickingEvent<Key, Value, Cause> = Extract<
+	BrnComboboxEvent<Key, Value, Cause>,
+	{ readonly type: 'key-pressed' | 'list-enter-pressed' }
+>;
+
+export type BrnComboboxPlainEvent<Key, Value, Cause> = Exclude<
+	BrnComboboxEvent<Key, Value, Cause>,
+	BrnComboboxPickingEvent<Key, Value, Cause>
+>;
+
+export function brnComboboxPlainResult<Key>(result: BrnComboboxStepResult<Key>): BrnComboboxResult {
+	const request = result.request;
+	switch (request.kind) {
+		case 'none':
+		case 'open':
+		case 'close': {
+			return { ...result, request };
+		}
+		case 'press-highlighted': {
+			throw new RangeError(
+				'BrnCombobox: an event that cannot pick asked for the highlighted item to be pressed. ' +
+					'Only key-pressed and list-enter-pressed pick. Fix: send the event with `send`, not `sendPlain`.',
+			);
+		}
+	}
 }

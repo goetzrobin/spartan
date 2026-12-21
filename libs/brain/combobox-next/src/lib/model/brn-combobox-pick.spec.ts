@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { brnComboboxPressCause } from './brn-combobox-pick';
-import { type Event, type State, after, multiple, opened, single, step } from './brn-combobox-table-fixture.test';
+import { brnComboboxPlainResult } from './brn-combobox-step';
+import {
+	type Event,
+	type State,
+	after,
+	listed,
+	multiple,
+	opened,
+	single,
+	step,
+} from './brn-combobox-table-fixture.test';
 
 function key(name: string, cause = 'key'): Event {
 	return {
@@ -95,5 +105,11 @@ describe('combobox keyboard pick', () => {
 			{ type: 'trigger-key-pressed', key: 'ArrowDown', triggerDisabled: false, cause: 'key' },
 		];
 		for (const event of others) expect(pickOf(step(picking, event).state)).toEqual({ kind: 'none' });
+	});
+
+	it('narrows the result of an event that cannot pick, and refuses a pick there', () => {
+		const opened = step(listed(single(null)), key('ArrowDown'));
+		expect(brnComboboxPlainResult(opened.result)).toEqual(opened.result);
+		expect(() => brnComboboxPlainResult(step(open, key('Enter')).result)).toThrow(RangeError);
 	});
 });
