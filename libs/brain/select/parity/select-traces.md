@@ -1387,27 +1387,27 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
    Not applicable: the suite skips `initialFocus` for the select (`initialFocus: false`).
 6. `sel-516` **is not called again when the popup closes** (browser; not applicable)
    Not applicable: the suite skips `initialFocus` for the select (`initialFocus: false`).
-7. `sel-517` **focuses the trigger by default** (browser; gap)
-   Focus never leaves the trigger.
-8. `sel-518` **focuses the element of a ref** (browser; missing feature)
-   No `finalFocus` input.
-9. `sel-519` **focuses the right element when a function returns $name** (browser; missing feature)
-   No `finalFocus` input.
-10. `sel-520` **does not move focus when `false`** (browser; missing feature)
-    No `finalFocus` input.
+7. `sel-517` **focuses the trigger by default** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the trigger by default". The select forwards `finalFocus` to the popover; closed with an item press. Fails with `finalFocus` forced to `false`.
+8. `sel-518` **focuses the element of a ref** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the element of a ref". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+9. `sel-519` **focuses the right element when a function returns $name** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+10. `sel-520` **does not move focus when `false`** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when `false`". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
     Changed upstream in v1.10.0: first waits until focus has moved into the popup before the close.
 11. `sel-521` **passes the close type to a function** (browser; missing feature)
     No `finalFocus` input.
-12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; gap)
-    New upstream since c89b313.
+12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
 13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
     New upstream since c89b313.
 14. `sel-576` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
     New upstream since c89b313.
-15. `sel-577` **does not move focus when a function returns $name** (browser; gap)
-    New upstream since c89b313.
-16. `sel-578` **calls a function while the refs inside the popup are still set** (browser; gap)
-    New upstream since c89b313.
+15. `sel-577` **does not move focus when a function returns $name** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when a function returns $name". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+16. `sel-578` **calls a function while the refs inside the popup are still set** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
 17. `sel-579` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
     New upstream since c89b313.
 18. `sel-580` **does not scroll the page to the trigger it returns focus to** (browser; gap)
