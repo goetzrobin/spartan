@@ -25,19 +25,19 @@ they are open and what comes next.
   Range, Input, CustomWeek, ModifiersToday, MultipleMonthsWithEndMonth, Disabled and
   DisabledSelectedDate examples, addToRange, useRange, getFocusableDate, `ngdp-62`, `ngdp-63`.
 - Round 2: `monthPickFocus` (`old-cal-49`), focus stays on the month and year selects, the press on a
-  range decided once in `brnCalendarRangePressOf`, the calendar tested inside another form control,
-  and the text model of the date picker (`libs/brain/date-picker-next/src/lib/model`, no directives).
+  range decided once in `brnCalendarRangePressOf`, a mouse press on a day outside the shown
+  month (it selected nothing before), the calendar tested inside another form control, and the text model
+  of the date picker (`libs/brain/date-picker-next/src/lib/model`, no directives).
 
-## Open finding of the review
+## Open point of the review
 
-A one-way owner that ignores the clear proposed for invalid text neither refuses nor changes the value
-(`brn-form-control-owner.ts:66-77` settles as taken), so the field shows the invalid text over a kept
-date. Fix it with the directives: a state for the unanswered clear, settled by an event that reports the
-value the owner kept, and a test with a real form control.
+The text model waits for the owner's answer to a proposed clear (`clearing`, `proposal-settled`,
+`await-owner`, `owner-rendered`). The order is only proved in the model: the directives need a test with a
+one-way owner, a two-way owner and a real form control.
 
 ## Queue
 
-1. Date picker, single mode: the fix above, directives, helm, stories (closing variants set
+1. Date picker, single mode: the test above, directives, helm, stories (closing variants set
    `closeOnSelect`), e2e, config, migration rows, "Enter does not submit the form". The calendar in the
    popup needs `BRN_FIELD`, `BRN_FIELD_ITEM` and `BRN_LABELABLE` provided as null on its element.
 2. When it is gated, send the lead the design note for the four calendar adapters; build after the answer.
@@ -66,6 +66,8 @@ value the owner kept, and a test with a real form control.
 - After a change of a migration map run `pnpm migration-docs`.
 - A new public input needs its entry in the ui docs snapshot: `pnpm nx test tools -- -u`, alone in a commit.
 - Do not run the gate beside vitest: 15 GB is not enough, processes get killed.
+- `.click()` moves no focus. Test a press with `userEvent` of `vitest/browser` and a `delay`: focus comes
+  with the mouse down, before the click.
 - A vitest run compiles all of `libs/brain` first (about 50 to 90 seconds), however few files it runs.
 - `brn-calendar-table-extend.test.ts` holds the columns added in batch 1 for all rows.
 - In a test template, read `calendar.marks(month, day)` with `@let`, not `cell.marks()` on the same
