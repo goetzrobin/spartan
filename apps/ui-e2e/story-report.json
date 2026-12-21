@@ -83,7 +83,12 @@
 		"autocomplete-next": {
 			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
 			"title": "autocomplete-next",
-			"pages": ["autocomplete-next--default", "autocomplete-next--inline-completion"],
+			"pages": [
+				"autocomplete-next--default",
+				"autocomplete-next--inline-completion",
+				"autocomplete-next--in-a-form",
+				"autocomplete-next--async"
+			],
 			"skipped": []
 		},
 		"avatar": {
@@ -1127,5 +1132,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 109, "pages": 520, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 109, "pages": 522, "skippedStories": 0, "skippedFiles": 0 }
 }

@@ -2293,6 +2293,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string",
           },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -2645,6 +2650,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autocomplete",
             "required": false,
             "type": "string",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
           },
         ],
         "models": [],

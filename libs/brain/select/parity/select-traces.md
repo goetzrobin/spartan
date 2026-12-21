@@ -962,10 +962,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-selected-index.spec.ts: "opens on the selected item after the controlled value changed while closed". Fails when a closed select ignores value-changed.
 4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; covered)
    rewrite brn-select-selected-index.spec.ts: "opens on the selected item when item values are new objects on every render". Fails when single selection ignores isItemEqualToValue.
-5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
-   Open: the popup now opens on the value set in `(openChange)` (open `phase: 'entering'` until the first render after opening; brn-select-open-change-value.spec.ts, fails with the phase forced to `settled`). Still open on the last assertion: Enter on that item proposes the value the select already holds, and form-control-next refuses an equal proposal (`brn-form-control-changes.ts:122`), so no valueChange is emitted for the string case; Base UI calls onValueChange. Question for the owner (form-control-next).
-6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
-   New upstream since c89b313. Open: the reopened popup now focuses and highlights the value set in `(openChange)` (brn-select-open-change-value.spec.ts); the last assertion (onValueChange with 'bob' on Enter) fails for the same reason as sel-566.
+5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; covered)
+   rewrite brn-select-open-change-value.spec.ts: "opens on the $name value that onOpenChange sets as the popup opens [sel-566]". The popup opens on the value set in `(openChange)` (open `phase: 'entering'` until the first render after opening), and Enter on that item emits it although the select already holds it. The string case fails with select-next's form control set to `equalProposal: 'refused'`. The object case emits either way, because the picked object is a new object the form control does not count as equal.
+6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; covered)
+   rewrite brn-select-open-change-value.spec.ts: "opens on the value that onOpenChange sets when reopened during the exit animation [sel-567]". New upstream since c89b313. Fails with select-next's form control set to `equalProposal: 'refused'` (no valueChange for 'bob').
 
 ## SelectScrollArrow.test.tsx
 
@@ -1360,10 +1360,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 Called from SelectRoot.test.tsx.
 
-1. `sel-506` **is hidden when the control takes no part in a form** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `sel-507` **is a text input when $name is set** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `sel-506` **is hidden when the control takes no part in a form** (browser; covered)
+   rewrite brn-select-hidden-input-type.spec.ts: "is hidden when the control takes no part in a form [sel-506]". Fails with the hidden input's type always null.
+2. `sel-507` **is a text input when $name is set** (browser; covered)
+   rewrite brn-select-hidden-input-type.spec.ts: "is a text input when $name is set [sel-507]". Fails with the hidden input's type always `hidden`.
 3. `sel-508` **is a text input inside Field.Root** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [sel-508]".
    Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before select used the shared part (internals/getHiddenInputType.ts:16).
@@ -1399,11 +1399,11 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
     rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when `false`". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
     Changed upstream in v1.10.0: first waits until focus has moved into the popup before the close.
 11. `sel-521` **passes the close type to a function** (browser; missing feature)
-    No `finalFocus` input.
+    Open: tried; `finalFocus` exists and its function receives the close type, but a mouse click on an item closes with close type `''` instead of `'mouse'`: the engine's `item-press` event carries no press (`brn-popover-model.ts:186`, `brn-popover-close-type.ts:27` returns null), so `brnCloseType` has no input. The keyboard half (Escape -> `'keyboard'`) works. Engine question, reported to the owner.
 12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; covered)
     rewrite brn-select-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
-13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
-    New upstream since c89b313.
+13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+    rewrite brn-select-keep-mounted-close-type.spec.ts: "clears the keyboard close type before a programmatic close in the next keepMounted session [sel-575]". New upstream since c89b313. Fails with a programmatic close (reason `none`) given the keyboard close type in `brn-popover-close-type.ts`.
 14. `sel-576` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
     New upstream since c89b313.
 15. `sel-577` **does not move focus when a function returns $name** (browser; covered)
@@ -1413,16 +1413,16 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
 17. `sel-579` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
     New upstream since c89b313.
 18. `sel-580` **does not scroll the page to the trigger it returns focus to** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; focus returns to the trigger, but through `focus()` without options (`brn-popover-focus-mover.ts:183`, `:187`), so `preventScroll` is not `true`. Engine question, reported to the owner.
 19. `sel-581` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New upstream since c89b313.
 
 ### focus recovery to a tabbable element
 
 1. `sel-582` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; when the focused button inside the popup is removed, focus falls to the body. Base UI's select restores focus to a tabbable element (`restoreFocus: 'tabbable'`, `SelectPopup.test.tsx:1926`); the engine's focus keeper only recovers to the popup, and only in some cases (`brn-popover-focus-keeper.ts`). Engine question, reported to the owner.
 2. `sel-583` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; as sel-582, focus falls to the body instead of returning to `inside-1`. Engine question, reported to the owner.
 
 ## Shared suite: filterablePopupConformanceTests
 
@@ -1589,19 +1589,19 @@ Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `c
    rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name". New upstream since c89b313. The Angular form of a ref is a template reference variable, on an ancestor or a later sibling. Fails when the portal ignores its container.
 3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; covered)
    rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render". New upstream since c89b313. Fails when the portal ignores its container.
-4. `sel-607` **moves the popup when the container changes** (browser; gap)
-   New upstream since c89b313.
+4. `sel-607` **moves the popup when the container changes** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "moves the popup when the container changes [sel-607]". New upstream since c89b313. Zone and zoneless; fails with the portal ignoring container changes (`brn-popover-portal.ts` ngOnChanges returning early).
 5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    rewrite brn-select-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass". New upstream since c89b313. The Angular form of a ref attached in the same commit; zone and zoneless. Fails when the portal ignores its container.
 
 ### event propagation
 
-1. `sel-609` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
-   New upstream since c89b313.
-2. `sel-610` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New upstream since c89b313.
-3. `sel-611` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
-   New upstream since c89b313.
+1. `sel-609` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248-276, counts React synthetic click handlers on a nested portal, the outer portal and a React-tree ancestor; React delivers events through a portal to its React-tree ancestors. Angular has no synthetic event tree: a DOM event in a portalled popup bubbles only through its DOM ancestors)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
+2. `sel-610` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278-285, a React `onClick` on a React-tree ancestor outside the portal receives the popup click once; Angular has no equivalent of React-tree propagation through a portal)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
+3. `sel-611` **dispatches a bubbling event from the popup to the portal element once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:287-294, a React `onClick` on the portal element (Select.Portal renders a div) receives the popup click once; the Angular portal is a structural directive with no portal div element, and no React double dispatch to guard against)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
 
 # ng-primitives select tests
 

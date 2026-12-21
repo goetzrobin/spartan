@@ -1,9 +1,9 @@
 import type { BrnAutocompleteEvent, BrnAutocompleteLive } from './brn-autocomplete-model';
 
 export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
-): BrnAutocompleteLive<Key, Value> {
+): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'closed' || state.opening === 'none') return state;
 	switch (event.type) {
 		case 'popup-opened':
@@ -11,6 +11,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
+		case 'items-ordered':
 		case 'matching-changed':
 		case 'mode-changed': {
 			return state;

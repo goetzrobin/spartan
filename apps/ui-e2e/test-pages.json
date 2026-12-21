@@ -247,10 +247,24 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--async",
+			"route": "/test/autocomplete-next/async",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "Async",
+			"args": []
+		},
+		{
 			"id": "autocomplete-next--default",
 			"route": "/test/autocomplete-next/default",
 			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "autocomplete-next--in-a-form",
+			"route": "/test/autocomplete-next/in-a-form",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "InAForm",
 			"args": []
 		},
 		{

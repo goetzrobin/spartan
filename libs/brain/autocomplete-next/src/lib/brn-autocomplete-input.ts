@@ -11,10 +11,13 @@ import {
 } from '@angular/core';
 import {
 	type BrnComboboxInputPlacement,
+	type BrnComboboxItemRef,
 	brnComboboxKeyHandled,
 	brnComboboxKeyPress,
 	brnComboboxListId,
+	brnComboboxPressHighlighted,
 } from '@spartan-ng/brain/combobox-next';
+import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -23,21 +26,15 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-import type { BrnAutocompleteResult } from './model/brn-autocomplete-model';
+import type { BrnAutocompleteStepResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
-
-function typedInput(event: Event): boolean {
-	if (!(event instanceof InputEvent)) return false;
-	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
-}
 
 @Directive({
 	selector: 'input[brnAutocompleteInput]',
 	exportAs: 'brnAutocompleteInput',
 	host: {
 		role: 'combobox',
-		type: 'text',
 		'[attr.autocomplete]': 'autocomplete()',
 		'[attr.aria-autocomplete]': '_store.control.readonly() ? "none" : _options.mode()',
 		'[id]': 'inputId()',
@@ -50,7 +47,7 @@ function typedInput(event: Event): boolean {
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
 		'[attr.aria-describedby]': '_store.control.fieldDescribedBy()',
-		'[attr.aria-invalid]': '_store.control.invalid() ? "true" : null',
+		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -74,6 +71,10 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
@@ -89,6 +90,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._store.control.invalid());
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
@@ -115,7 +117,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		const result = this._store.send({
 			type: 'input-edited',
 			value: this._element.value,
-			typed: typedInput(event),
+			typed: brnTypedInput(event),
 			composing: event instanceof InputEvent && event.isComposing,
 			cause: event,
 		});
@@ -137,7 +139,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed' }), event);
 	}
 
-	private _requested(result: BrnAutocompleteResult, cause: Event): void {
+	private _requested(result: BrnAutocompleteStepResult<BrnComboboxItemRef>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -150,6 +152,10 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 			case 'close': {
 				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
 				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				return;
+			}
+			case 'press-highlighted': {
+				brnComboboxPressHighlighted(result);
 				return;
 			}
 		}

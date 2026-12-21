@@ -25,6 +25,7 @@ const EXIT_STYLE = `
 			[isItemEqualToValue]="equal"
 			[itemToStringLabel]="label"
 			(openChange)="opened($event)"
+			(valueChange)="changes.push($event)"
 		>
 			<button brnSelectTrigger data-testid="trigger"><brn-select-value data-testid="value" /></button>
 			<div brnSelectPopup *brnSelectPortal>
@@ -40,6 +41,7 @@ class OpenChangeHost {
 	public readonly objects = signal(false);
 	public readonly toggles = signal(false);
 	public readonly value = signal<Person>('alice');
+	public readonly changes: unknown[] = [];
 	public readonly equal = ((item: Person, selected: Person) =>
 		JSON.stringify(item) === JSON.stringify(selected)) as BrnSelectItemEquality;
 	public readonly label = personLabel as BrnSelectItemToString;
@@ -72,7 +74,7 @@ describe('select-next: a value set in openChange while the popup opens', () => {
 	it.each([
 		{ name: 'string', objects: false },
 		{ name: 'object', objects: true },
-	])('focuses and highlights the $name value that openChange sets as the popup opens', async ({ objects }) => {
+	])('opens on the $name value that onOpenChange sets as the popup opens [sel-566]', async ({ objects }) => {
 		const fixture = await render((host) => host.objects.set(objects));
 		expect(get('value').textContent?.trim()).toBe('alice');
 
@@ -84,6 +86,11 @@ describe('select-next: a value set in openChange while the popup opens', () => {
 		});
 		expect(get('carol').hasAttribute('data-highlighted')).toBe(true);
 		expect(get('value').textContent?.trim()).toBe('carol');
+
+		await userEvent.keyboard('{Enter}');
+		await until(fixture, () => {
+			expect(fixture.componentInstance.changes[0]).toEqual(fixture.componentInstance.toValue('carol'));
+		});
 	});
 
 	describe('with an exit animation', () => {
@@ -98,7 +105,7 @@ describe('select-next: a value set in openChange while the popup opens', () => {
 			animations.remove();
 		});
 
-		it('focuses and highlights the value that openChange sets when reopened during the exit animation', async () => {
+		it('opens on the value that onOpenChange sets when reopened during the exit animation [sel-567]', async () => {
 			const fixture = await render((host) => host.toggles.set(true));
 			const trigger = get('trigger');
 			trigger.focus();
@@ -119,6 +126,11 @@ describe('select-next: a value set in openChange while the popup opens', () => {
 			});
 			expect(get('bob').hasAttribute('data-highlighted')).toBe(true);
 			expect(get('value').textContent?.trim()).toBe('bob');
+
+			await userEvent.keyboard('{Enter}');
+			await until(fixture, () => {
+				expect(fixture.componentInstance.changes[0]).toBe('bob');
+			});
 		});
 	});
 });
