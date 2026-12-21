@@ -846,7 +846,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
    e2e manual: "should stay open after selecting an option in multi mode".
-4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; gap)
+4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; covered)
+   rewrite brn-select-multiple-anchor.spec.ts: "keeps the selection when items are added and none of the selected ones are removed". Fails when adding an item rewrites the selection.
 5. `sel-317` **should deselect items when clicked again in multiple mode** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should deselect items when clicked again in multiple mode".
 6. `sel-318` **should update selected items when the controlled value prop changes while open** (browser; covered)
@@ -855,9 +856,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the active index on a deselected item in multiple mode".
 8. `sel-320` **highlights the first selected item in rendered order regardless of value order** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "highlights the first selected item in rendered order regardless of value order".
-9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; gap)
-10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
-11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; gap)
+9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; covered)
+   rewrite brn-select-multiple-anchor.spec.ts: "re-elects the anchor when the anchor item value changes in place". Fails when the model ignores item-changed.
+10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "moves the anchor to the next selected item when the anchor item leaves the list". Fails when the anchor is the last selected item instead of the first.
+11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "re-anchors backwards when a new isItemEqualToValue identity re-runs every item". The comparer is replaced with a new function together with the value. Fails when the anchor is the last selected item instead of the first.
 12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the first selected item with the trigger when alignItemWithTrigger is active".
 13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; covered)
@@ -866,7 +870,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list".
 15. `sel-327` **keeps the highlight on an item deselected with the keyboard** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the highlight on an item deselected with the keyboard".
-16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; gap)
+16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "anchors to the first selected item in rendered order across groups". Fails when the anchor is the last selected item instead of the first.
 17. `sel-329` **scrolls the first selected item into view on open** (browser; gap)
 18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should handle defaultValue as array in multiple mode".
@@ -886,8 +891,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     e2e manual: "should close after selecting an option in single mode".
 26. `sel-338` **should update selected items when value prop changes** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should update selected items when value prop changes".
-27. `sel-561` **keeps the highlight on an item deselected with the keyboard when item values are recreated** (browser; gap)
-    New upstream since c89b313.
+27. `sel-561` **keeps the highlight on an item deselected with the keyboard when item values are recreated** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "keeps the highlight on an item deselected with the keyboard when item values are recreated". Fails when multiple selection ignores isItemEqualToValue.
 
 ### prop: isItemEqualToValue
 
@@ -946,15 +951,15 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### selected index
 
 1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; gap)
-   New upstream since c89b313.
-2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; gap)
-   New upstream since c89b313.
-3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; gap)
-   New upstream since c89b313.
-4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; gap)
-   New upstream since c89b313.
+   Open: tried; the highlight stays on `a` when the selected item `c` mounts while the popup is open (the rewrite does not move the highlight to a selected item that mounts later).
+2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "highlights an open item whose value changes to the selected value". Fails when the model ignores item-changed.
+3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "opens on the selected item after the controlled value changed while closed". Fails when a closed select ignores value-changed.
+4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "opens on the selected item when item values are new objects on every render". Fails when single selection ignores isItemEqualToValue.
 5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
-   New upstream since c89b313.
+   Open: tried; a value set in `(openChange)` as the popup opens is not the item the popup opens on: focus and highlight stay on the old value.
 6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
    New upstream since c89b313.
 
