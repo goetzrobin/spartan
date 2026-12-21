@@ -119,9 +119,12 @@ describe('BrnMenuPopup initialFocus', () => {
 		expect(calls).toEqual(['mouse']);
 	});
 
-	it('leaves the focus of a keyboard opening on the first item when `false`', async () => {
+	it.each([
+		{ value: 'false', initialFocus: () => false },
+		{ value: 'an element', initialFocus: () => get('inside-2') },
+	])('gives a keyboard opening to the first item, over an initialFocus of $value', async ({ initialFocus }) => {
 		await render((host) => {
-			host.initialFocus = false;
+			host.initialFocus = initialFocus;
 		});
 		get('trigger').focus();
 		await userEvent.keyboard('{ArrowDown}');
@@ -143,10 +146,21 @@ describe('BrnMenuPopup initialFocus', () => {
 	});
 });
 
-it('focuses the element a brnMenuPopup gets as its initialFocus', async () => {
+it.each([
+	{ by: 'a press', open: () => userEvent.click(get('trigger')) },
+	{
+		by: 'a key, in a popup without items',
+		open: () => {
+			get('trigger').focus();
+			return userEvent.keyboard('{ArrowDown}');
+		},
+	},
+])('focuses the element a brnMenuPopup gets as its initialFocus when it opens by $by', async ({ open }) => {
 	const fixture = TestBed.createComponent(ElementFocusHost);
 	await settle(fixture);
-	await userEvent.click(get('trigger'));
-	await until(fixture, () => expect(focused()).toBe('inside-2'));
+	await open();
+	await until(fixture, () => expect(find('popup')).not.toBeNull());
+	await settle(fixture, 50);
+	expect(focused()).toBe('inside-2');
 	fixture.destroy();
 });

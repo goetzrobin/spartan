@@ -1,9 +1,6 @@
-import type { BrnPx, BrnTravelSide } from '@spartan-ng/brain/core/pure';
+import type { BrnPx, BrnTravelPoint, BrnTravelSide } from '@spartan-ng/brain/core/pure';
 
-export interface BrnPoint {
-	readonly x: number;
-	readonly y: number;
-}
+export type BrnPoint = BrnTravelPoint;
 
 export interface BrnBox {
 	readonly left: number;

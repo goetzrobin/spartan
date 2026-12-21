@@ -76,10 +76,12 @@ function entered<Item>(
 		case 'last': {
 			const reachable = entries.map((entry) => brnMenuReachable(entry.focusability, 'entry'));
 			const entry = entries[brnMenuEntryIndex(reachable, pending)];
-			return entry === undefined ? { type: 'focus-popup' } : { type: 'focus-item', item: entry.item, scroll: 'reveal' };
+			return entry === undefined
+				? { type: 'focus-popup', when: 'focus-outside' }
+				: { type: 'focus-item', item: entry.item, scroll: 'reveal' };
 		}
 		case 'none': {
-			return highlighted === null ? null : { type: 'focus-popup' };
+			return highlighted === null ? null : { type: 'focus-popup', when: 'always' };
 		}
 	}
 }

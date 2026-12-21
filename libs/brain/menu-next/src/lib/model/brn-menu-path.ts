@@ -9,13 +9,13 @@ export interface BrnMenuPathStart<Item> {
 	readonly pointerReversal: BrnPointerReversal;
 }
 
-function reversalFrom(kind: BrnPointerReversal, toward: BrnTravelSide, last: BrnPoint): BrnMenuReversal {
+function reversalFrom(kind: BrnPointerReversal, toward: BrnTravelSide, exit: BrnPoint): BrnMenuReversal {
 	switch (kind) {
 		case 'ignored': {
 			return { kind };
 		}
 		case 'closes': {
-			return { kind, toward, last };
+			return { kind, toward, lastOnPath: exit };
 		}
 	}
 }
@@ -35,7 +35,7 @@ export function brnMenuPathMoved<Item>(path: BrnMenuPath<Item>, point: BrnPoint)
 			return path;
 		}
 		case 'closes': {
-			return { ...path, reversal: { ...path.reversal, last: point } };
+			return { ...path, reversal: { ...path.reversal, lastOnPath: point } };
 		}
 	}
 }
@@ -46,7 +46,7 @@ export function brnMenuPathReversed<Item>(path: BrnMenuPath<Item>, point: BrnPoi
 			return false;
 		}
 		case 'closes': {
-			return brnPointerReversed(path.reversal.toward, path.reversal.last, point);
+			return brnPointerReversed(path.reversal.toward, path.reversal.lastOnPath, point);
 		}
 	}
 }

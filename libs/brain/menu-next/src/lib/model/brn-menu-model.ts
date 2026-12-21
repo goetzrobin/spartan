@@ -21,7 +21,8 @@ export interface BrnMenuEntry<Item> {
 export type BrnMenuPending = BrnOpenHighlight;
 
 export type BrnMenuReversal =
-	{ readonly kind: 'ignored' } | { readonly kind: 'closes'; readonly toward: BrnTravelSide; readonly last: BrnPoint };
+	| { readonly kind: 'ignored' }
+	| { readonly kind: 'closes'; readonly toward: BrnTravelSide; readonly lastOnPath: BrnPoint };
 
 export interface BrnMenuPath<Item> {
 	readonly polygon: readonly BrnPoint[];
@@ -131,10 +132,13 @@ export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'openin
 
 export type BrnMenuFocusScroll = 'reveal' | 'none';
 
+/** `focus-outside`: leave a focus that is inside the popup already, such as its `initialFocus`, where it is. */
+export type BrnMenuPopupFocusWhen = 'always' | 'focus-outside';
+
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
 	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[]; readonly cause: BrnUnhighlightCause }
-	| { readonly type: 'focus-popup' }
+	| { readonly type: 'focus-popup'; readonly when: BrnMenuPopupFocusWhen }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }

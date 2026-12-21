@@ -102,7 +102,7 @@ function leftItem<Item>(
 ): BrnMenuStepped<Item> {
 	const left = graced(state, (grace) => brnMenuGraceLeftItem(grace, event.item));
 	if (state.highlighted !== event.item || event.toItem || event.submenuOpen) return left;
-	return { ...left, focus: { command: { type: 'focus-popup' }, reason: 'pointer' } };
+	return { ...left, focus: { command: { type: 'focus-popup', when: 'always' }, reason: 'pointer' } };
 }
 
 function timed<Item>(

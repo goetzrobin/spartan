@@ -48,7 +48,9 @@ function label(command: BrnMenuCommand<Item>): string {
 				? `items-unhighlighted(${command.items.join('')})`
 				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
 		}
-		case 'focus-popup':
+		case 'focus-popup': {
+			return command.when === 'always' ? command.type : `${command.type}(${command.when})`;
+		}
 		case 'await-render': {
 			return command.type;
 		}
@@ -77,7 +79,7 @@ function reversalOf(state: TestState): string {
 			return '';
 		}
 		case 'closes': {
-			return ` rev=${reversal.toward}@${reversal.last.x},${reversal.last.y}`;
+			return ` rev=${reversal.toward}@${reversal.lastOnPath.x},${reversal.lastOnPath.y}`;
 		}
 	}
 }

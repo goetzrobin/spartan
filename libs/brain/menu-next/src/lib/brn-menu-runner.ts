@@ -46,6 +46,24 @@ function focusItem<Item extends BrnMenuRunItem>(
 	}
 }
 
+function focusPopup<Item extends BrnMenuRunItem>(
+	command: Extract<BrnMenuCommand<Item>, { type: 'focus-popup' }>,
+	target: BrnMenuRunTarget<Item>,
+): void {
+	const popup = target.content();
+	if (popup === null) return;
+	switch (command.when) {
+		case 'focus-outside': {
+			if (!popup.contains(popup.ownerDocument.activeElement)) popup.focus({ preventScroll: true });
+			return;
+		}
+		case 'always': {
+			popup.focus({ preventScroll: true });
+			return;
+		}
+	}
+}
+
 export function brnMenuTimerEnded<Item extends BrnMenuRunItem>(
 	ended: BrnTimeEnded<BrnMenuTimeCommand<Item>>,
 	target: BrnMenuRunTarget<Item>,
@@ -77,7 +95,7 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			return;
 		}
 		case 'focus-popup': {
-			target.content()?.focus({ preventScroll: true });
+			focusPopup(command, target);
 			return;
 		}
 		case 'await-render': {

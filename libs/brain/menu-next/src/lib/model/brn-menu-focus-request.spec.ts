@@ -105,7 +105,7 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 
 	it('records a popup request when the pointer leaves the highlighted item, and its blur as a pointer change', () => {
 		const left = send(after(...browsing), { type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false });
-		expect(left.commands).toContainEqual({ type: 'focus-popup' });
+		expect(left.commands).toContainEqual({ type: 'focus-popup', when: 'always' });
 		expect(focusingOf(left.state)).toEqual({ item: null, reason: 'pointer' });
 		const blurred = send(left.state, { type: 'item-blurred', item: 'c' }).state;
 		expect(blurred).toMatchObject({ highlighted: null, highlightReason: 'pointer', focusing: null });
