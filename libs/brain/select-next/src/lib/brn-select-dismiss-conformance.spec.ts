@@ -133,7 +133,7 @@ describe('SelectRoot.test.tsx › popupDismissConformanceTests on the rewrite', 
 			target.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
 			target.dispatchEvent(escapeOn({ isComposing: true }));
 			target.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
-			await new Promise((resolve) => setTimeout(resolve, 10));
+			await settle(fixture);
 			expect(host.changes).toEqual([]);
 
 			pressEscape();
