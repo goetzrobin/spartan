@@ -207,6 +207,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
+	public created(): void {
+		this.send({ type: 'created' });
+	}
+
 	public itemAdded(item: Item): void {
 		this.send({ type: 'item-added', entry: brnSelectEntryOf(item), follows: (other) => brnSelectFollows(item, other) });
 	}
