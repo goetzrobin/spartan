@@ -1265,11 +1265,16 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 14. `cbx-481` **releases the frozen query when reopening during the close animation with the input outside the popup** (browser; gap)
     Ours has no close animation of its own; the CDK overlay detaches at once.
-15. `cbx-482` **does not close popup when filtering with input inside popup in multiple mode** (browser; gap)
+15. `cbx-482` **does not close popup when filtering with input inside popup in multiple mode** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-popup-input-multiple.spec.ts`: "does not close popup when filtering with input inside popup in multiple mode [cbx-482]".
+    Proof: fails when a multiple pick while filtering with the input in the popup closes instead of clearing the query.
 16. `cbx-483` **keeps the popup input focused through keyboard selection and restores the last selection** (browser; gap)
-17. `cbx-484` **keeps filtered popup content stable while closing with input inside popup** (browser; gap)
-18. `cbx-485` **keeps filtered popup content stable when input changes during the close animation** (browser; gap)
-    Ours has no close animation of its own; the CDK overlay detaches at once.
+17. `cbx-484` **keeps filtered popup content stable while closing with input inside popup** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-popup-input-multiple.spec.ts`: "keeps filtered popup content stable while closing with input inside popup [cbx-484]".
+    Upstream checks that the popup is unmounted after the exit; ours checks that it is hidden, since a trigger mousedown keeps it mounted. Proof: fails when the closing state filters with an empty query instead of the frozen close query.
+18. `cbx-485` **keeps filtered popup content stable when input changes during the close animation** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-popup-input-multiple.spec.ts`: "keeps filtered popup content stable when input changes during the close animation [cbx-485]".
+    Proof: fails when the closing state filters with an empty query instead of the frozen close query.
 19. `cbx-486` **clears the deferred popup input when reopening during close animation** (browser; gap)
 20. `cbx-487` **does not emit another clear when controlled input is already empty on interrupted close** (browser; gap)
 21. `cbx-488` **"multiple" clears typed input on close when no selection made** (browser; covered)
