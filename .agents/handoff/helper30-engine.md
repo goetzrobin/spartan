@@ -52,8 +52,8 @@ apply. This file holds what changed since.
 
 ## Unit 4: `pointerReversal`
 
-- Behaviour member, `'ignored'` by default. The crossing stores `side` and `turnsFrom`; the rule is
-  `brnPointerReversed` in core/pure. A crossing from the popup has no side and is never judged.
+- Behaviour member, `'ignored'` by default. The crossing stores `turnsFrom`, `hover-aim` carries the side; the rule is
+  `brnPointerReversed` in core/pure.
 - The points are stored only under `'closes'`, so the default does not write the state on every move.
 
 ## Focus of a popup, after the round 6 review
@@ -64,7 +64,7 @@ apply. This file holds what changed since.
   member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
   it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
 - A close by a suspension keeps the owner (`by: { kind: 'suspension', keeps }`), so a hovered popover
-  opens again as hovered. The parent's `open=false` ends that memory.
+  opens again as hovered. `model/brn-popover-suspended-owner.ts` says which events end that memory.
 
 ## Open bug
 
