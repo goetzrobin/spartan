@@ -943,10 +943,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-anchor.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list [cbx-352]".
 9. `cbx-353` **keeps the toggled item highlighted when selecting with the keyboard while filtering** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "keeps the toggled item highlighted when selecting with the keyboard while filtering [cbx-353]".
-10. `cbx-354` **moves the anchor when the anchor item value changes** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
-11. `cbx-355` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
+10. `cbx-354` **moves the anchor when the anchor item value changes** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "moves the anchor when the anchor item value changes [cbx-354]".
+    Proof: fails when the open highlight ignores the selected anchor. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
+11. `cbx-355` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "moves the anchor to the next selected item when the anchor item leaves the list [cbx-355]".
+    Proof: fails when the open highlight ignores the selected anchor. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
 12. `cbx-356` **restores the anchor rather than the toggled item when deselecting while filtering** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "restores the anchor rather than the toggled item when deselecting while filtering [cbx-356]".
 13. `cbx-357` **restores the highlight to the first selected item when clearing (input inside popup)** (browser; covered)
@@ -965,10 +967,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "restores the highlight when clearing with the input outside the popup [cbx-363]".
 20. `cbx-364` **resets selectedIndex when clearing all selections while open** (browser; gap)
     Reading: ours does not make the selected option active when the list opens.
-21. `cbx-365` **re-syncs selectedIndex after an external controlled update when closing** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
-22. `cbx-366` **clears selectedIndex when all values are removed externally while closed (no items prop)** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
+21. `cbx-365` **re-syncs selectedIndex after an external controlled update when closing** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "re-syncs selectedIndex after an external controlled update when closing [cbx-365]".
+    Proof: fails when the open highlight ignores the selected anchor and when `value-changed` is ignored. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
+22. `cbx-366` **clears selectedIndex when all values are removed externally while closed (no items prop)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "clears selectedIndex when all values are removed externally while closed (no items prop) [cbx-366]".
+    Proof: fails when `value-changed` is ignored (the cleared selection still anchors `apple`). Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
 23. `cbx-367` **should create multiple hidden inputs for form submission** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should create multiple hidden inputs for form submission [cbx-367]".
 24. `cbx-368` **does not submit multiple values when disabled** (browser; covered)
