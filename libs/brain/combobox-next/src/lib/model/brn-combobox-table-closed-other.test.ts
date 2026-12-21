@@ -61,7 +61,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'input-area-pressed': 'closed "" value=null [a b c d] | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'closed "" value=null [a b c d] | handled | focus input',
 		'input-area-pressed/disabled': 'closed "" value=null [a b c d] | handled | -',
-		'trigger-key-pressed': 'closed "" value=null [a b c d] | consumed | focus input, open list-navigation',
+		'trigger-key-pressed':
+			'closed "" value=null [a b c d] opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'closed "" value=null [a b c d] | - | -',
 		'trigger-key-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
 		'trigger-key-pressed/trigger-disabled': 'closed "" value=null [a b c d] | - | -',
@@ -172,7 +173,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
-		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed':
+			'closed "" value=[Banana Cherry] [a b c d] user-query opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-key-pressed/trigger-disabled': 'same | - | -',

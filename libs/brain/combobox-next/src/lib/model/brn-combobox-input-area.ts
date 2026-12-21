@@ -8,6 +8,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxArrowOpened } from './brn-combobox-opening';
 import { brnComboboxKeyOf } from './brn-combobox-query';
 
 export function brnComboboxInputAreaPressed<Key, Value, Cause>(
@@ -29,7 +30,10 @@ export function brnComboboxTriggerKeyPressed<Key, Value, Cause>(
 	const pressed = brnComboboxKeyOf(key);
 	if (context.disabled || triggerDisabled || (pressed !== 'arrow-down' && pressed !== 'arrow-up'))
 		return brnComboboxUnchanged(state);
-	const focused = brnComboboxStepped<Key, Value, Cause>(state, [{ type: 'focus-input' }], BRN_COMBOBOX_CONSUMED);
-	if (state.kind === 'open') return focused;
-	return brnComboboxRequesting(focused, { kind: 'open', reason: 'list-navigation' });
+	if (state.kind === 'open') return brnComboboxStepped(state, [{ type: 'focus-input' }], BRN_COMBOBOX_CONSUMED);
+	const opened = brnComboboxArrowOpened<Key, Value, Cause>(state, pressed);
+	return brnComboboxStepped(opened.state, [{ type: 'focus-input' }], {
+		...BRN_COMBOBOX_CONSUMED,
+		request: opened.result.request,
+	});
 }
