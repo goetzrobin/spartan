@@ -40,7 +40,8 @@ export function brnAutocompleteRequeried<Key, Value, Cause>(
 	state: BrnAutocompleteLive<Key, Value, Cause>,
 ): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'open' || state.highlight.kind !== 'item') return state;
-	return { ...state, reindex: { kind: 'requeried', reported: reportedIndex(state.reindex, state.highlight) } };
+	const render = state.reindex.kind === 'settled' ? 'none' : state.reindex.render;
+	return { ...state, reindex: { kind: 'requeried', reported: reportedIndex(state.reindex, state.highlight), render } };
 }
 
 function owedFrom<Key>(pending: BrnAutocompleteReindex, from: BrnListHighlight<Key>): BrnListHighlight<Key> {
@@ -63,7 +64,8 @@ export function brnAutocompleteReindexed<Key>(
 			if (!sameItem(from, to)) return settled;
 			const reported = reportedIndex(pending, from);
 			if (pending.kind === 'settled' && reported === to.index) return settled;
-			return { reindex: { kind: 'reordering', reported }, reportFrom: null };
+			const render = pending.kind === 'settled' ? 'none' : pending.render;
+			return { reindex: { kind: 'reordering', reported, render }, reportFrom: null };
 		}
 		case 'ordered': {
 			return settled;
@@ -76,6 +78,34 @@ export function brnAutocompleteReindexed<Key>(
 		case 'list':
 		case 'listed': {
 			return pending.kind === 'reordering' && sameItem(from, to) ? { reindex: pending, reportFrom: null } : settled;
+		}
+	}
+}
+
+export function brnAutocompleteRenderAwaited(reindex: BrnAutocompleteReindex): boolean {
+	switch (reindex.kind) {
+		case 'settled': {
+			return false;
+		}
+		case 'reordering':
+		case 'requeried': {
+			return reindex.render === 'awaiting';
+		}
+	}
+}
+
+export function brnAutocompleteRenderRequested(reindex: BrnAutocompleteReindex): {
+	readonly reindex: BrnAutocompleteReindex;
+	readonly awaits: boolean;
+} {
+	switch (reindex.kind) {
+		case 'settled': {
+			return { reindex, awaits: false };
+		}
+		case 'reordering':
+		case 'requeried': {
+			if (reindex.render === 'awaiting') return { reindex, awaits: false };
+			return { reindex: { ...reindex, render: 'awaiting' }, awaits: true };
 		}
 	}
 }

@@ -27,6 +27,8 @@ import {
 	brnAutocompleteOrdered,
 	brnAutocompleteReindexOf,
 	brnAutocompleteReindexed,
+	brnAutocompleteRenderAwaited,
+	brnAutocompleteRenderRequested,
 } from './brn-autocomplete-reindex';
 import {
 	BRN_AUTOCOMPLETE_JOINED_SETTLE,
@@ -191,10 +193,11 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 	const settled = ((): {
 		readonly state: BrnAutocompleteLive<Key, Value, Cause>;
 		readonly reportFrom: BrnListHighlight<Key> | null;
+		readonly awaits: boolean;
 	} => {
 		switch (changed.kind) {
 			case 'closed': {
-				return { state: changed, reportFrom: from };
+				return { state: changed, reportFrom: from, awaits: false };
 			}
 			case 'open': {
 				const at = awaited(changed.opening, settle, changed.highlight);
@@ -207,20 +210,23 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 						: BRN_AUTOCOMPLETE_OPENING_SETTLED;
 				const completion = completionOf(from, highlight, changed, rendered, settle.clearedBy, context);
 				const pending = brnAutocompleteReindexOf(before);
-				const { reindex, reportFrom } = brnAutocompleteReindexed(pending, changed.reindex, from, highlight, cause);
-				return { state: { ...changed, opening, highlight, completion, reindex }, reportFrom };
+				const reindexed = brnAutocompleteReindexed(pending, changed.reindex, from, highlight, cause);
+				const { reindex, awaits } = brnAutocompleteRenderRequested(reindexed.reindex);
+				return {
+					state: { ...changed, opening, highlight, completion, reindex },
+					reportFrom: reindexed.reportFrom,
+					awaits,
+				};
 			}
 			case 'closing': {
 				const highlight = kept(changed.highlight, rendered);
-				return { state: { ...changed, highlight }, reportFrom: from };
+				return { state: { ...changed, highlight }, reportFrom: from, awaits: false };
 			}
 		}
 	})();
-	const next = brnAutocompleteReindexOf(settled.state).kind;
-	const awaits = next !== 'settled' && (settle.cause === 'requeried' || next !== brnAutocompleteReindexOf(before).kind);
 	return brnAutocompleteStepped(settled.state, [
 		...commands,
-		...(awaits ? [BRN_AUTOCOMPLETE_AWAIT_RENDER] : []),
+		...(settled.awaits ? [BRN_AUTOCOMPLETE_AWAIT_RENDER] : []),
 		...brnAutocompleteHighlightCommands<Key, Cause>(
 			settled.reportFrom,
 			brnAutocompleteHighlightOf(settled.state),
@@ -242,8 +248,7 @@ function placed<Key, Value>(
 export type BrnAutocompleteListEvent<Key, Value, Cause> = Extract<
 	BrnAutocompleteEvent<Key, Value, Cause>,
 	{
-		readonly type:
-			'item-added' | 'item-changed' | 'item-removed' | 'items-ordered' | 'list-rendered' | 'matching-changed';
+		readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'items-ordered' | 'matching-changed';
 	}
 >;
 
@@ -268,10 +273,9 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 			const entries = state.entries.filter((entry) => entry.key !== event.key);
 			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_JOINED_SETTLE);
 		}
-		case 'items-ordered':
-		case 'list-rendered': {
+		case 'items-ordered': {
 			const entries = brnAutocompleteOrdered(state.entries, event.order);
-			const pending = state.kind === 'open' && state.reindex.kind !== 'settled';
+			const pending = brnAutocompleteRenderAwaited(brnAutocompleteReindexOf(state));
 			if (!pending && entries.every((entry, index) => entry === state.entries[index]))
 				return brnAutocompleteStepped(state);
 			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_ORDERED_SETTLE);

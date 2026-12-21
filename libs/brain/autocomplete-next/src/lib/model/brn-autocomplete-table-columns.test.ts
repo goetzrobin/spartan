@@ -57,8 +57,6 @@ export const columns = {
 	'items-ordered': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }),
 	'items-ordered/same': column({ type: 'items-ordered', order: ['a', 'b', 'd'] }),
 	'items-ordered/always': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }, { autoHighlight: 'always' }),
-	'list-rendered': column({ type: 'list-rendered', order: ['d', 'b', 'a'] }),
-	'list-rendered/same': column({ type: 'list-rendered', order: ['a', 'b', 'd'] }),
 	'matching-changed': column({ type: 'matching-changed' }, { rendered: (entries) => entries.slice(1) }),
 	'mode-changed': column({ type: 'mode-changed' }, { mode: 'none' }),
 	'mode-changed/completing': column({ type: 'mode-changed' }, { mode: 'inline' }),

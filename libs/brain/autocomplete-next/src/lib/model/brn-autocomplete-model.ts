@@ -54,10 +54,12 @@ export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' 
 export type BrnAutocompletePick<Key, Cause> =
 	{ readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key; readonly cause: Cause };
 
+export type BrnAutocompleteRender = 'awaiting' | 'none';
+
 export type BrnAutocompleteReindex =
 	| { readonly kind: 'settled' }
-	| { readonly kind: 'reordering'; readonly reported: number }
-	| { readonly kind: 'requeried'; readonly reported: number };
+	| { readonly kind: 'reordering'; readonly reported: number; readonly render: BrnAutocompleteRender }
+	| { readonly kind: 'requeried'; readonly reported: number; readonly render: BrnAutocompleteRender };
 
 export const BRN_AUTOCOMPLETE_REINDEX_SETTLED: BrnAutocompleteReindex = { kind: 'settled' };
 
@@ -147,7 +149,6 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'items-ordered'; readonly order: readonly Key[] }
-	| { readonly type: 'list-rendered'; readonly order: readonly Key[] }
 	| { readonly type: 'matching-changed' }
 	| { readonly type: 'mode-changed' }
 	| { readonly type: 'read-only-changed' }
@@ -208,9 +209,17 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'request-submit'; readonly value: string }
-	| { readonly type: 'await-list-render' };
+	| BrnAutocompleteAwaitRender;
 
-export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };
+export interface BrnAutocompleteAwaitRender {
+	readonly type: 'await-list-render';
+	readonly answer: Extract<BrnAutocompleteEvent<unknown, unknown, unknown>['type'], 'items-ordered'>;
+}
+
+export const BRN_AUTOCOMPLETE_AWAIT_RENDER: BrnAutocompleteAwaitRender = {
+	type: 'await-list-render',
+	answer: 'items-ordered',
+};
 
 export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none' };
 

@@ -173,7 +173,10 @@ export function describeState(state: State, context: Partial<Context>): string {
 			parts.push(state.modality);
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
-			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
+			if (state.reindex.kind !== 'settled')
+				parts.push(
+					`${state.reindex.kind}@${state.reindex.reported}${state.reindex.render === 'awaiting' ? '/render' : ''}`,
+				);
 			break;
 		}
 		case 'closing': {

@@ -189,7 +189,6 @@ function live<Key, Value, Cause>(
 		case 'item-changed':
 		case 'item-removed':
 		case 'items-ordered':
-		case 'list-rendered':
 		case 'matching-changed': {
 			return brnAutocompleteListed(state, event, context);
 		}

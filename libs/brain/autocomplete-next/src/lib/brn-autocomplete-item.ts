@@ -59,7 +59,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 				if (link.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
-			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
+			const result = this._store.send({ type: 'item-pressed', key: this, cause });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
 			if (result.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);

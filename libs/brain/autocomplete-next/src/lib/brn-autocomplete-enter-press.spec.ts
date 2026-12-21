@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -10,7 +11,11 @@ import { get, input, settle, until } from './brn-autocomplete-testing.test';
 	imports: [BrnAutocompleteImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete (openChangeDetails)="openChanges.push($event)">
+		<div
+			brnAutocomplete
+			(openChangeDetails)="openChanges.push($event)"
+			(valueChangeDetails)="valueChanges.push($event)"
+		>
 			<input brnAutocompleteInput data-testid="input" />
 			<div brnAutocompletePopup *brnAutocompletePortal>
 				<div brnAutocompleteList data-testid="list">
@@ -26,6 +31,7 @@ class EnterHost {
 	public readonly items = ['apple', 'banana'];
 	public readonly clicks: string[] = [];
 	public readonly openChanges: BrnPopoverChangeDetails[] = [];
+	public readonly valueChanges: BrnFormControlChangeDetails<unknown>[] = [];
 }
 
 describe('BrnAutocomplete Enter on a highlighted item', () => {
@@ -44,6 +50,7 @@ describe('BrnAutocomplete Enter on a highlighted item', () => {
 			expect(document.querySelector('[role="option"][data-highlighted]')?.textContent.trim()).toBe('apple');
 		});
 		fixture.componentInstance.openChanges.length = 0;
+		fixture.componentInstance.valueChanges.length = 0;
 		return fixture.componentInstance;
 	}
 
@@ -53,6 +60,9 @@ describe('BrnAutocomplete Enter on a highlighted item', () => {
 		expect(host.openChanges[0]?.open).toBe(false);
 		expect(host.openChanges[0]?.reason).toBe('item-press');
 		expect(host.openChanges[0]?.event instanceof KeyboardEvent).toBe(true);
+		expect(host.valueChanges.map((change) => change.value)).toEqual(['apple']);
+		expect(host.valueChanges[0]?.reason).toBe('item-press');
+		expect(host.valueChanges[0]?.event instanceof KeyboardEvent).toBe(true);
 	}
 
 	afterEach(() => {

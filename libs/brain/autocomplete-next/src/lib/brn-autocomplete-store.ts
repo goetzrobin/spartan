@@ -75,7 +75,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		awaitRender: () => {
 			afterNextRender(
 				() => {
-					this.send({ type: 'list-rendered', order: this.documentOrder() });
+					this.send({ type: 'items-ordered', order: this.documentOrder() });
 				},
 				{ injector: this._injector },
 			);
