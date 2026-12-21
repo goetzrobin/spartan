@@ -145,6 +145,7 @@ describe('BrnSliderThumb (Base UI)', () => {
 				},
 			);
 			const [first, second] = inputs();
+			await userEvent.click(document.body, { position: { x: 1, y: 1 } });
 			await userEvent.keyboard('{Tab}');
 			expect(first).toHaveFocus();
 			expect(focused).toEqual([first]);
