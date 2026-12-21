@@ -1397,7 +1397,7 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
     rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when `false`". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
     Changed upstream in v1.10.0: first waits until focus has moved into the popup before the close.
 11. `sel-521` **passes the close type to a function** (browser; missing feature)
-    No `finalFocus` input.
+    Open: tried; `finalFocus` exists and its function receives the close type, but a mouse click on an item closes with close type `''` instead of `'mouse'`: the engine's `item-press` event carries no press (`brn-popover-model.ts:186`, `brn-popover-close-type.ts:27` returns null), so `brnCloseType` has no input. The keyboard half (Escape -> `'keyboard'`) works. Engine question, reported to the owner.
 12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; covered)
     rewrite brn-select-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
 13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
@@ -1411,16 +1411,16 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
 17. `sel-579` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
     New upstream since c89b313.
 18. `sel-580` **does not scroll the page to the trigger it returns focus to** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; focus returns to the trigger, but through `focus()` without options (`brn-popover-focus-mover.ts:183`, `:187`), so `preventScroll` is not `true`. Engine question, reported to the owner.
 19. `sel-581` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New upstream since c89b313.
 
 ### focus recovery to a tabbable element
 
 1. `sel-582` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; when the focused button inside the popup is removed, focus falls to the body. Base UI's select restores focus to a tabbable element (`restoreFocus: 'tabbable'`, `SelectPopup.test.tsx:1926`); the engine's focus keeper only recovers to the popup, and only in some cases (`brn-popover-focus-keeper.ts`). Engine question, reported to the owner.
 2. `sel-583` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; as sel-582, focus falls to the body instead of returning to `inside-1`. Engine question, reported to the owner.
 
 ## Shared suite: filterablePopupConformanceTests
 
