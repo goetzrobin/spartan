@@ -87,9 +87,19 @@ failing-first test "close before the frame fires does not focus", and the cell c
 
 - drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`): with the faithful port
   (`initialFocus` false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`)
-  the provider calls `window.scrollTo` twice, which the test forbids. The lead wants both call sites
-  (file:line, stack) and what upstream's provider does at that point (37df60d). Do not change the test
-  or the provider; nobody owns drawer-next right now.
+- drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`), an open drawer-next bug,
+  reported to the lead. Do not change the test or the provider. With the faithful port (`initialFocus`
+  false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`), the
+  provider calls `window.scrollTo({ left: 0, top: 0 })` three times while `scrollY` is 25:
+  - All three go through the model's `scroll-window` command (`model/brn-drawer-keyboard-session.ts:112`)
+    and the runner (`brn-drawer-keyboard-runner.ts`, `case 'scroll-window'`).
+  - The first comes from the window scroll listener (`brn-drawer-keyboard-part.ts`, `_scrolled`); the
+    other two from the time executor's `finished` callback in the same file.
+  - Cause: the session's base scroll is read by `read-session` (`brn-drawer-keyboard-runner.ts:42-45`)
+    before the input's mount-time `focus()` scrolls the page by 25 px, so the provider "restores" to 0.
+  - Upstream captures `baseScrollX/Y` in the effect that runs after the commit, when `autoFocus` has
+    already scrolled, and restores only when the window moved from there
+    (`DrawerVirtualKeyboardProvider.tsx:255-276`), so it never calls `scrollTo` here.
 
 ## Open findings and notes
 
