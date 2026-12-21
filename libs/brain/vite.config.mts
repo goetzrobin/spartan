@@ -4,6 +4,7 @@ import angular from '@analogjs/vite-plugin-angular';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vite';
+import { brnMouse } from './browser-commands';
 
 const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
 const requestedBrowser = process.env['BRN_TEST_BROWSER'] ?? 'chromium';
@@ -53,6 +54,7 @@ export default defineConfig(({ mode }) => ({
 								: {},
 						),
 						isolate: true,
+						commands: { brnMouse },
 						instances: [{ browser: testBrowser }],
 					},
 				},

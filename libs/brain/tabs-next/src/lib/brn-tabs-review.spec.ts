@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { cdp, userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 import { BrnTabs, BrnTabsImports, BrnTabsPaginatedList } from '../index';
 import { brnRunTabsCommand, type BrnTabsRunTarget } from './brn-tabs-runner';
 import { click, find, get, mount, settle } from './brn-tabs-testing.test';
@@ -401,14 +401,12 @@ async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', elem
 	const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0, width: window.innerWidth };
 	const scale = window.innerWidth > 0 ? frame.width / window.innerWidth : 1;
 	const rect = element.getBoundingClientRect();
-	await cdp().send('Input.dispatchMouseEvent', {
-		type,
-		x: frame.left + (rect.left + rect.width / 2) * scale,
-		y: frame.top + (rect.top + rect.height / 2) * scale,
-		button: type === 'mouseMoved' ? 'none' : 'left',
-		buttons: type === 'mouseReleased' ? 0 : 1,
-		clickCount: 1,
-	});
+	const action = type === 'mousePressed' ? 'down' : type === 'mouseReleased' ? 'up' : 'move';
+	await commands.brnMouse(
+		action,
+		frame.left + (rect.left + rect.width / 2) * scale,
+		frame.top + (rect.top + rect.height / 2) * scale,
+	);
 }
 
 describe('the paginated list while a paginator is held', () => {
