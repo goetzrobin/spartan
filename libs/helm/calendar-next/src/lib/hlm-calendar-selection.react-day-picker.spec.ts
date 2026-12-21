@@ -185,7 +185,7 @@ describe('HlmCalendar (react-day-picker selection examples)', () => {
 		const today = new Date(2022, 8, 12);
 		const reset = async () => {
 			const selected = vi.fn<(range: Range) => void>();
-			await render(`<hlm-calendar mode="range" [today]="today" (valueChange)="selected($event)" />`, {
+			await render(`<hlm-calendar mode="range" resetOnSelect [today]="today" (valueChange)="selected($event)" />`, {
 				imports,
 				componentProperties: { today, selected },
 			});

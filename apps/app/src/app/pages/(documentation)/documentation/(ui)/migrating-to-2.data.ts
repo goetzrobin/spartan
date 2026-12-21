@@ -544,7 +544,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a press on the only day of a one-day range starts a new range on that day',
 				to: 'a press on the only day of a one-day range clears the range',
 				by: 'notice',
-				note: 'As in react-day-picker. When the range is required, the press starts a new range on that day, as in 1.x.',
+				note: 'As in react-day-picker. When the range is required, the press changes nothing; with resetOnSelect it starts a new range on that day, as in 1.x.',
+			},
+			{
+				id: 'calendar-range-reset-on-select',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'a first press sets only the start of a range, and a press on a complete range starts a new one',
+				to: 'a first press selects a range of one day, and a press on a complete range moves its start or its end, as in react-day-picker',
+				by: 'notice',
+				note: 'Set resetOnSelect on the calendar, or resetOnSelect: true in provideHlmCalendarConfig or provideBrnCalendarConfig, to keep the 1.x presses. A press on the only day of a one-day range that is not required still clears it.',
 			},
 			{
 				id: 'calendar-nav-aria-disabled',

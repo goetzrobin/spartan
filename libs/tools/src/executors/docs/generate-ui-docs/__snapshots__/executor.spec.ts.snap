@@ -4153,6 +4153,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "resetOnSelect",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "dir",
             "required": false,
             "type": "BrnTextDirection | undefined",
@@ -4499,6 +4504,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "excludeDisabled",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "resetOnSelect",
             "required": false,
             "type": "boolean | undefined",
           },

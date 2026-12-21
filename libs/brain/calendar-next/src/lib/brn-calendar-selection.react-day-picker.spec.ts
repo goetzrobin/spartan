@@ -93,22 +93,28 @@ describe('BrnCalendarRoot in range mode (react-day-picker useRange)', () => {
 	});
 
 	describe('resetOnSelect', () => {
+		const resetting = (range: BrnCalendarRange<Date> | null, more: (host: BrnTestCalendar) => void = () => undefined) =>
+			july(range, (h) => {
+				h.resetOnSelect.set(true);
+				more(h);
+			});
+
 		it('sets only from when selected is undefined [rdp-219]', async () => {
-			const { host } = await july(null);
+			const { host } = await resetting(null);
 			dayButton(15).click();
 			expect(host.changes).toHaveLength(1);
 			expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-15', 'none']);
 		});
 
 		it('reset range when full range is selected [rdp-220]', async () => {
-			const { host } = await july({ start: at(2023, 7, 1), end: at(2023, 7, 5) });
+			const { host } = await resetting({ start: at(2023, 7, 1), end: at(2023, 7, 5) });
 			dayButton(15).click();
 			expect(host.changes).toHaveLength(1);
 			expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-15', 'none']);
 		});
 
 		it('clears a single-day range when required is false [rdp-221]', async () => {
-			const { host, update } = await july({ start: at(2023, 7, 15), end: at(2023, 7, 15) });
+			const { host, update } = await resetting({ start: at(2023, 7, 15), end: at(2023, 7, 15) });
 			dayButton(15).click();
 			await update();
 			expect(host.changes).toHaveLength(1);
@@ -117,7 +123,7 @@ describe('BrnCalendarRoot in range mode (react-day-picker useRange)', () => {
 		});
 
 		it('resets to an open range when required is true [rdp-222]', async () => {
-			const { host } = await july({ start: at(2023, 7, 15), end: at(2023, 7, 15) }, (h) => h.required.set(true));
+			const { host } = await resetting({ start: at(2023, 7, 15), end: at(2023, 7, 15) }, (h) => h.required.set(true));
 			dayButton(15).click();
 			expect(host.changes).toHaveLength(1);
 			expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-15', 'none']);
