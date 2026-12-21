@@ -1,4 +1,6 @@
-# Handoff: autocomplete-next (branch `claude/helper26-autocomplete`)
+# Handoff: autocomplete-next (branch `claude/helper31-autocomplete`)
+
+This branch continues `claude/helper26-autocomplete` (head `162cb204`). Its note is kept below, with the finished parts updated.
 
 ## Scope
 
@@ -16,8 +18,11 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
 ## Shas
 
 - **Last fully gated sha:** `4563d276`, the FINAL-2 that became PR 164, which is now merged into `main`.
-- **Head:** the last commit on `claude/helper26-autocomplete`; it adds this note. The branch is merged with `main` up to `fb17c1b1`. It does NOT yet contain `main` `182fc11c` (PR 164) or `263b506c` (PR 165, select round 5). Merge `263b506c` first.
-  - PR 165 adds a required `equalProposal` line to the form-control provider, which is already `'refused'` in `brn-autocomplete.ts`. Expect a conflict or a compile error there.
+- **Head:** the last commit on `claude/helper31-autocomplete`. It is merged with `main` `59698a8d` (PR 165) in `fcebf791`.
+- **State of the checks at `fcebf791`:** format, commitlint, fence, ratchet node tests, eslint-rules, both parity checks, typecheck, lint, `nx build brain` and helm-baseline are green. Red:
+  - `pnpm ratchet` (see "Red checks");
+  - `pnpm nx test tools`: the generate-ui-docs snapshot lacks the entry `BrnAutocompleteInputs`. `tools/` is outside this branch's files, so the lead was asked who regenerates it.
+- **Commits after `fcebf791`:** the hidden-input tests with the corrected first placement, and the manual-unmount tests. The brain autocomplete suite passed 2497 tests with the hidden-input change, before the unmount spec was added.
 - **State of the checks at `ae552859`** (before notes 7, 6 and 8, helm `inline` and the hidden input):
   - green: lint, format check, typecheck, `nx build brain`, both parity checks, commitlint, the fence tests, the ratchet node tests, the eslint-rules tests and `nx test tools`;
   - the vitest set (autocomplete-next, combobox-next, form-control-next, core) passed 7002 tests;
@@ -32,7 +37,7 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
   - `48aec373` hidden input, model: the events `hidden-input-autofilled` and `hidden-input-focused`, the command `forward-focus` (target type `BrnComboboxFocusTarget`, reused from combobox), table columns, and a `closed/in-popup` row. The autocomplete suite passed 2488 tests.
   - `7559e3b2` (`chore: wip`) hidden input, directives: `brn-autocomplete-inputs` is created by the root in `ngOnInit`, and the visible input keeps `name` only while it owns the value. The autocomplete suite passed 2488 tests. Its tests, traces and mutations are NOT done yet (see "Unfinished").
 
-Parity (autocomplete): Base UI 92/112, 1.x 21/21, own traces 17/17.
+Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-12`, which needs an engine change (see "Unfinished").
 
 ## Done
 
@@ -55,10 +60,7 @@ Parity (autocomplete): Base UI 92/112, 1.x 21/21, own traces 17/17.
 
 ## Unfinished, with the next concrete step
 
-1. **Hidden input** (design below; model and directives are in `48aec373` and `7559e3b2`). Next steps:
-   - Port the tests: ac-74, ac-78, ac-109, ac-110, ac-111 (which also closes ac-22 and ac-27), and the full ac-28 assertion (the hidden input has an `id`, no `name` and no `autocomplete` while the visible input owns the value). Then remove ac-28's recorded difference.
-   - Prove each test with a mutation, update the trace notes, and run `pnpm parity --all --update` and `pnpm parity --map`.
-   - The 1.x check is done: 1.x autocomplete had no `name`, hidden input or native form submission, so moving `name` changes nothing a 1.x user sees and needs no migration row.
+1. **`ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine ignores `program-unmount` in `open`, also while a close request waits for the consumer. A design note went to the lead for popover-next: record the release on the pending close request, so the close finishes at once when `open` = false arrives. `cbx-285` and `sel-179` are the same test. The port is the `ac-12` scenario of `AutocompleteRoot.test.tsx:226-249` on the host of `brn-autocomplete-unmount.spec.ts`.
 2. **The red ratchet:** wait for the engine `suspended` input (see "Red checks"), then adopt it.
 3. **The press cause:** see "Queue".
 
@@ -169,7 +171,7 @@ The private one-line `openModality` in `brn-autocomplete-store.ts` copies the pr
    - the item directive always sends the click it observed;
    - `pressCause` and `brnAutocompletePressCause` go.
      This closes review finding 1 of PR 164. Then tell the lead, so helper28 can narrow `BrnComboboxCloseReason` to the owner reasons.
-4. The root-rendered hidden input (`brn-autocomplete-inputs`): finish it as described under "Unfinished".
+4. The root-rendered hidden input (`brn-autocomplete-inputs`): done. The model now starts with the input in the popup, as Base UI and the combobox do; a visible input registers itself beside the trigger.
 5. Adopt the engine `suspended` input once it is on `main`, which turns the ratchet green. Only then can the inline work go into a PR.
 
 The remaining review notes 5 (context rewrite for the focus gate) and 9 (`_expanded` in the input directive) stay recorded.
@@ -177,6 +179,9 @@ The remaining review notes 5 (context rewrite for the focus gate) and 9 (`_expan
 Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 test asserts it.
 
 ## Gotchas
+
+- **Mutation proofs:** run vitest once in watch mode and edit the source under it. A rerun takes about 6 seconds, a fresh start about 50. If the run is killed, check `git diff`: the last mutation can still be in the source.
+- **Three browser shards at once** run out of memory on a 16 GB machine.
 
 - **A private copy to share later:** the private one-line `openModality` in `brn-autocomplete-store.ts` copies the combobox store's private `modalityOf`. It is a candidate for a shared helper, owned by the combobox work.
 
