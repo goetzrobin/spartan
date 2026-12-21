@@ -2196,7 +2196,7 @@ Called from ComboboxRoot.test.tsx.
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "is a text input when $label is set [cbx-831]".
 3. `cbx-832` **is a text input inside Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [cbx-832]".
-   Proof: fails when the root's input drops `hiddenValue` (the shared `BrnFormControlInput` then keeps it `type="hidden"`); failed first, before combobox used the shared part.
+   Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before combobox used the shared part.
 4. `cbx-833` **stays focusable through inputRef** (browser; gap)
    Gap: the shared hidden input supports it (`focusable` on `BrnFormControlInput`, opt-in, tested in form-control-next's `brn-form-control-hidden-value.spec.ts`), but the combobox has no root option that turns it on; Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621). Closing it needs an owner decision on a root input.
 5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
