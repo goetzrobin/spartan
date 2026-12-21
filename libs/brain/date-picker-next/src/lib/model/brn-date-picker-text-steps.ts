@@ -44,6 +44,7 @@ function focusedInput<Value, Cause>(
 			return accepted({ kind: 'focused' });
 		}
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return locked ? ignored(state) : accepted({ kind: 'editing', text: state.text });
 		}
@@ -67,6 +68,7 @@ function entered<Value, Cause>(
 		case 'showing':
 		case 'focused':
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return accepted(state, handled);
 		}
@@ -84,6 +86,7 @@ function left<Value, Cause>(state: BrnDatePickerTextState): BrnDatePickerTextSte
 	switch (state.kind) {
 		case 'showing':
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return ignored(state);
 		}
@@ -107,6 +110,7 @@ function blurred<Value, Cause>(
 		case 'showing':
 		case 'focused':
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return left(state);
 		}
@@ -127,6 +131,7 @@ function replaced(state: BrnDatePickerTextState): BrnDatePickerTextState {
 			return state;
 		}
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return { kind: 'showing' };
 		}
@@ -136,18 +141,8 @@ function replaced(state: BrnDatePickerTextState): BrnDatePickerTextState {
 	}
 }
 
-function held<Value, Cause>(state: BrnDatePickerTextState, value: Value | null): BrnDatePickerTextStep<Value, Cause> {
-	switch (state.kind) {
-		case 'showing':
-		case 'focused':
-		case 'editing':
-		case 'rejected': {
-			return ignored(state);
-		}
-		case 'clearing': {
-			return accepted(value === null ? { kind: 'rejected', text: state.text } : { kind: 'showing' });
-		}
-	}
+function answered<Value>(text: string, value: Value | null): BrnDatePickerTextState {
+	return value === null ? { kind: 'rejected', text } : { kind: 'showing' };
 }
 
 function settled<Value, Cause>(
@@ -155,14 +150,60 @@ function settled<Value, Cause>(
 	value: Value | null,
 	taken: boolean,
 ): BrnDatePickerTextStep<Value, Cause> {
-	return state.kind === 'clearing' && taken ? accepted(state, [{ type: 'await-owner' }]) : held(state, value);
+	switch (state.kind) {
+		case 'showing':
+		case 'focused':
+		case 'editing':
+		case 'awaiting-owner':
+		case 'rejected': {
+			return ignored(state);
+		}
+		case 'clearing': {
+			return taken
+				? accepted({ kind: 'awaiting-owner', text: state.text }, [{ type: 'await-owner' }])
+				: accepted(answered(state.text, value));
+		}
+	}
+}
+
+function ownerRendered<Value, Cause>(
+	state: BrnDatePickerTextState,
+	value: Value | null,
+): BrnDatePickerTextStep<Value, Cause> {
+	switch (state.kind) {
+		case 'showing':
+		case 'focused':
+		case 'editing':
+		case 'clearing':
+		case 'rejected': {
+			return ignored(state);
+		}
+		case 'awaiting-owner': {
+			return accepted(answered(state.text, value));
+		}
+	}
+}
+
+function valueEmptied<Value, Cause>(state: BrnDatePickerTextState): BrnDatePickerTextStep<Value, Cause> {
+	switch (state.kind) {
+		case 'showing':
+		case 'focused':
+		case 'editing':
+		case 'rejected': {
+			return ignored(state);
+		}
+		case 'clearing':
+		case 'awaiting-owner': {
+			return accepted({ kind: 'rejected', text: state.text });
+		}
+	}
 }
 
 function valueChanged<Value, Cause>(
 	state: BrnDatePickerTextState,
 	value: Value | null,
 ): BrnDatePickerTextStep<Value, Cause> {
-	if (value === null) return held(state, value);
+	if (value === null) return valueEmptied(state);
 	const next = replaced(state);
 	return next === state ? ignored(state) : accepted(next);
 }
@@ -206,7 +247,7 @@ export function nextBrnDatePickerText<Value, Cause>(
 			return settled(state, context.value, event.taken);
 		}
 		case 'owner-rendered': {
-			return held(state, context.value);
+			return ownerRendered(state, context.value);
 		}
 		case 'clear-pressed': {
 			if (locked) return ignored(state);

@@ -31,8 +31,8 @@ they are open and what comes next.
 
 ## Open point of the review
 
-The text model waits for the owner's answer to a proposed clear (`clearing`, `proposal-settled`,
-`await-owner`, `owner-rendered`). The order is only proved in the model: the directives need a test with a
+The text model waits for the owner's answer to a proposed clear (`clearing`, then
+`awaiting-owner` until `owner-rendered`). The order is only proved in the model: the directives need a test with a
 one-way owner, a two-way owner and a real form control.
 
 ## Queue

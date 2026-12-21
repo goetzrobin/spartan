@@ -7,6 +7,7 @@ export type BrnDatePickerTextState =
 	| { readonly kind: 'focused' }
 	| { readonly kind: 'editing'; readonly text: string }
 	| { readonly kind: 'clearing'; readonly text: string }
+	| { readonly kind: 'awaiting-owner'; readonly text: string }
 	| { readonly kind: 'rejected'; readonly text: string };
 
 export type BrnDatePickerParsed<Value> =

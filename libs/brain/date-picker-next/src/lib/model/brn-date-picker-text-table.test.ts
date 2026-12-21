@@ -46,6 +46,7 @@ export const BRN_DATE_PICKER_TEXT_STARTS = {
 	focused: { kind: 'focused' },
 	editing: { kind: 'editing', text: 'june' },
 	clearing: { kind: 'clearing', text: 'nope' },
+	'awaiting-owner': { kind: 'awaiting-owner', text: 'nope' },
 	rejected: { kind: 'rejected', text: 'nope' },
 } satisfies Record<string, State>;
 
@@ -61,6 +62,10 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 		event: { type: 'input-pressed', cause: 'click' },
 		context: { openOnClick: true, disabled: true },
 	},
+	'input-pressed/open-on-click-read-only': {
+		event: { type: 'input-pressed', cause: 'click' },
+		context: { openOnClick: true, readOnly: true },
+	},
 	'arrow-down-pressed': { event: { type: 'arrow-down-pressed', cause: 'down' }, context: {} },
 	'arrow-down-pressed/read-only': {
 		event: { type: 'arrow-down-pressed', cause: 'down' },
@@ -73,6 +78,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'enter-pressed/invalid-over-a-value': { event: enter, context: { ...mayHeld, parse: () => ({ kind: 'invalid' }) } },
 	'enter-pressed/out-of-range': { event: enter, context: { inRange: () => false } },
 	'enter-pressed/out-of-range-accepted': { event: enter, context: { inRange: () => false, outOfRange: 'accept' } },
+	'enter-pressed/read-only': { event: enter, context: { readOnly: true } },
 	'enter-pressed/disabled': { event: enter, context: { disabled: true } },
 	'input-blurred': { event: blur, context: {} },
 	'input-blurred/over-a-value': { event: blur, context: mayHeld },
@@ -81,6 +87,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-blurred/invalid-over-a-value': { event: blur, context: { ...mayHeld, parse: () => ({ kind: 'invalid' }) } },
 	'input-blurred/out-of-range': { event: blur, context: { inRange: () => false } },
 	'input-blurred/out-of-range-accepted': { event: blur, context: { inRange: () => false, outOfRange: 'accept' } },
+	'input-blurred/read-only': { event: blur, context: { readOnly: true } },
 	'input-blurred/disabled': { event: blur, context: { disabled: true } },
 	'value-changed': { event: { type: 'value-changed' }, context: mayHeld },
 	'value-changed/cleared': { event: { type: 'value-changed' }, context: {} },
@@ -92,8 +99,13 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'clear-pressed': { event: { type: 'clear-pressed', cause: 'clear' }, context: { value: 'may' } },
 	'clear-pressed/over-nothing': { event: { type: 'clear-pressed', cause: 'clear' }, context: {} },
 	'clear-pressed/disabled': { event: { type: 'clear-pressed', cause: 'clear' }, context: { disabled: true } },
+	'clear-pressed/read-only': {
+		event: { type: 'clear-pressed', cause: 'clear' },
+		context: { ...mayHeld, readOnly: true },
+	},
 	'date-picked': { event: picked, context: {} },
 	'date-picked/none': { event: { ...picked, value: null }, context: { value: 'may' } },
+	'date-picked/disabled': { event: picked, context: { disabled: true } },
 	'date-picked/read-only': { event: picked, context: { readOnly: true } },
 	'pick-settled/taken': { event: { type: 'pick-settled', taken: true, cause: 'pick' }, context: {} },
 	'pick-settled/taken-closing': {
@@ -140,8 +152,9 @@ export function textRowOf(state: State): string {
 		case 'editing': {
 			return `editing "${state.text}"`;
 		}
-		case 'clearing': {
-			return `clearing "${state.text}"`;
+		case 'clearing':
+		case 'awaiting-owner': {
+			return `${state.kind} "${state.text}"`;
 		}
 		case 'rejected': {
 			return `rejected "${state.text}"`;

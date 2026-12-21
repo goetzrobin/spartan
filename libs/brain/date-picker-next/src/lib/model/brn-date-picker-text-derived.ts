@@ -17,6 +17,7 @@ export function brnDatePickerText<Value>(
 		}
 		case 'editing':
 		case 'clearing':
+		case 'awaiting-owner':
 		case 'rejected': {
 			return state.text;
 		}
