@@ -263,3 +263,17 @@ export function brnAutocompleteStepped<Key, Value, Cause>(
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return { state, commands, result };
 }
+
+export function brnAutocompleteBaseOf<Key, Value>(
+	state: BrnAutocompleteBase<Key, Value>,
+): BrnAutocompleteBase<Key, Value> {
+	return {
+		entries: state.entries,
+		value: state.value,
+		completion: state.completion,
+		typing: state.typing,
+		submit: state.submit,
+		inputPlacement: state.inputPlacement,
+		focus: state.focus,
+	};
+}
