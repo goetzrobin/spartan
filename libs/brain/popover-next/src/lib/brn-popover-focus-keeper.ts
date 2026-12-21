@@ -1,30 +1,54 @@
+import { brnProgram } from '@spartan-ng/brain/core';
 import { brnActiveFocus, brnFocusGone } from './brn-popover-active-focus';
+import { brnTabbables } from './brn-popover-tabbables';
+import {
+	BRN_NO_FOCUS_MEMORY,
+	type BrnFocusMemory,
+	type BrnFocusMemoryEvent,
+	nextBrnFocusMemory,
+} from './model/brn-popover-focus-memory';
+import type { BrnFocusRecovery } from './model/brn-popover-model';
 
 export function brnKeepFocusInside(
 	popup: HTMLElement,
 	isOpen: () => boolean,
 	holdsFocus: () => boolean,
-	focusLost: () => void,
+	recovery: () => BrnFocusRecovery,
+	focusLost: (lastTabbable: HTMLElement | null) => void,
 ): () => void {
 	const document = popup.ownerDocument;
 	let holding = false;
-	let last: HTMLElement | null = null;
+	const memory = brnProgram<BrnFocusMemory<HTMLElement>, BrnFocusMemoryEvent<HTMLElement>, never, null>({
+		initial: BRN_NO_FOCUS_MEMORY,
+		update: nextBrnFocusMemory,
+		run: () => undefined,
+	});
 	let waiting = false;
 	const track = () => {
 		let active = document.activeElement;
 		holding = popup.contains(active);
 		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-		if (holding && active instanceof HTMLElement) last = active;
+		if (!holding || !(active instanceof HTMLElement)) return;
+		memory.send({ type: 'focused-inside', element: active, tabbable: brnTabbables(popup).includes(active) });
 	};
 	const recover = () => {
 		if (!holding || !isOpen() || !brnFocusGone(brnActiveFocus(document, popup))) return;
-		popup.focus({ preventScroll: true });
-		focusLost();
+		switch (recovery()) {
+			case 'popup': {
+				popup.focus({ preventScroll: true });
+				break;
+			}
+			case 'tabbable': {
+				break;
+			}
+		}
+		focusLost(memory.state().lastTabbable);
 	};
 	const pressEnded = () => {
 		stopWaiting();
 		setTimeout(() => {
 			if (!popup.isConnected || !isOpen() || !holdsFocus() || !brnFocusGone(brnActiveFocus(document, popup))) return;
+			const last = memory.state().last;
 			(last?.isConnected ? last : popup).focus({ preventScroll: true });
 		});
 	};

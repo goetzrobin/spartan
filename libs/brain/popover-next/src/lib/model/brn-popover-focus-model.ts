@@ -50,4 +50,9 @@ export interface BrnPressedControlFocus {
 	control: BrnFocusable;
 }
 
+export interface BrnRecoveredFocus {
+	target: 'recovered';
+	lastTabbable: BrnFocusable | null;
+}
+
 export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;

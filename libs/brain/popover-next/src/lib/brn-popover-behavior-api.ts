@@ -5,6 +5,7 @@ import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
+	BrnFocusRecovery,
 	BrnHoverExitCommand,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
@@ -36,6 +37,7 @@ export interface BrnPopoverBehavior {
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	focusRecovery(): BrnFocusRecovery;
 	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;

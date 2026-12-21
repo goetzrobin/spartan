@@ -1,7 +1,7 @@
 import type { BrnMs, BrnPressInput, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
-import type { BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
@@ -80,6 +80,7 @@ export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
 
 export type {
 	BrnCloseExit,
+	BrnFocusRecovery,
 	BrnOwnerRemoved,
 	BrnPopoverPlacedBy,
 	BrnProgramPinRelease,
@@ -250,7 +251,7 @@ export type BrnPopoverEvent =
 	| { type: 'behavior-keep-changed'; keep: boolean }
 	| { type: 'behavior-placement-changed'; owned: boolean }
 	| { type: 'positioned' }
-	| { type: 'popup-focus-lost' }
+	| { type: 'popup-focus-lost'; lastTabbable: BrnFocusable | null }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<

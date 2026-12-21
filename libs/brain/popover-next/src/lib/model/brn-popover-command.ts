@@ -5,6 +5,7 @@ import type {
 	BrnFocusRing,
 	BrnPressedControl,
 	BrnPressedControlFocus,
+	BrnRecoveredFocus,
 	BrnTargetFocus,
 } from './brn-popover-focus-model';
 import type {
@@ -36,6 +37,7 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
+	| ({ type: 'focus' } & BrnRecoveredFocus)
 	| {
 			type: 'focus-final';
 			reason: BrnPopoverChangeReason;

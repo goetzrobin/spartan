@@ -52,6 +52,7 @@ export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-fo
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnFocusRecovery,
 	BrnFocusRing,
 	BrnFocusWhen,
 	BrnHoverExitCommand,

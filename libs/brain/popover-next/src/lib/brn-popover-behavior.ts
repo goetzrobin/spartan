@@ -10,6 +10,7 @@ import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
+	BrnFocusRecovery,
 	BrnHoverExitCommand,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
@@ -117,6 +118,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.focusLeaveElsewhere?.() ?? 'ends-hover';
 	}
 
+	public focusRecovery(): BrnFocusRecovery {
+		return this._source.focusRecovery?.() ?? 'popup';
+	}
+
 	public triggerFocus(): BrnTriggerFocused {
 		return this._source.triggerFocus?.() ?? 'ignored';
 	}
@@ -180,6 +185,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
+		| 'focusRecovery'
 		| 'triggerFocus'
 		| 'announces'
 		| 'bubbles'
@@ -190,6 +196,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			ownerRemoved: this.ownerRemoved(),
 			unlistedTriggerPress: this.unlistedTriggerPress(),
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),
+			focusRecovery: this.focusRecovery(),
 			triggerFocus: this.triggerFocus(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),

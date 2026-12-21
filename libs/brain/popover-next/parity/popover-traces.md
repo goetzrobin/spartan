@@ -838,7 +838,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    brn-popover-focus-frames.spec.ts: "$name". The re-check runs one frame after the focus loss, and a close or a teardown cancels it (the `cancel-focus-frame` command), so it cannot move focus in a popover that has opened again since: "drops the focus re-check of a popover that closed before its frame, also when it reopens".
    New for the popover in v1.10.0.
 2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed".
+   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed". That is the default `focusRecovery: 'popup'`, which Base UI's Popover, Dialog and Drawer pass as `restoreFocus: "popup"`. An overlay whose behavior says `'tabbable'` moves focus to the element that last had it if that is still tabbable, else to the last tabbable element, else to the popup, as Base UI's Menu and Select (`restoreFocus: true`, `utils/popups/focus/FloatingFocusManager.mjs:306-311` of the published @base-ui/react 1.10.0): brn-popover-focus-recovery.spec.ts.
    New for the popover in v1.10.0.
 
 ## Shared suite: portalConformanceTests

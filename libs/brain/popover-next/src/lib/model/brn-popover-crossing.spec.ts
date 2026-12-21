@@ -25,6 +25,7 @@ const context: BrnPopoverContext = {
 	triggerPress: new Map(),
 	unlistedTriggerPress: 'toggles',
 	focusLeaveElsewhere: 'ends-hover',
+	focusRecovery: 'popup',
 	triggerFocus: 'ignored',
 	ownerRemoved: 'keep',
 	announces: false,

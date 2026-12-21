@@ -2,7 +2,13 @@ import { afterNextRender, DestroyRef, type Injector, NgZone, untracked } from '@
 import { brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { type BrnActiveFocus, brnActiveFocus, brnDeepActiveElement, brnFocusFree } from './brn-popover-active-focus';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
-import { firstTabbable, popupElement, returnFocusOptions, sourceInput } from './brn-popover-focus-targets';
+import {
+	firstTabbable,
+	popupElement,
+	recoveredElement,
+	returnFocusOptions,
+	sourceInput,
+} from './brn-popover-focus-targets';
 import { brnTabbables } from './brn-popover-tabbables';
 import type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
@@ -80,6 +86,10 @@ export class BrnFocusMover {
 			this.moveToControl(command.control);
 			return;
 		}
+		if (command.target === 'recovered') {
+			this._recover(command.lastTabbable);
+			return;
+		}
 		this.move(command);
 	}
 
@@ -138,6 +148,11 @@ export class BrnFocusMover {
 			},
 			{ injector: this._host.injector },
 		);
+	}
+
+	private _recover(lastTabbable: BrnFocusable | null): void {
+		const content = this._host.content();
+		if (content !== null) recoveredElement(content, lastTabbable).focus({ preventScroll: true });
 	}
 
 	private _activeElement(): Element | null {
