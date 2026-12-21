@@ -114,6 +114,11 @@ the brain config they are skipped without a word.
 9. 4b, the required `press` on `item-press`: combobox round 5 is on main (99c9b30c), so it can start.
 10. Note 15 of helper29: the trigger cell has no event for a cancelled pointer, so a bare `click()` after a
     screen reader press without a click is swallowed. The menu's Enter case is ede05483.
+11. nav-128: a pointer that stops on another navigation menu trigger while the list is locked gets no event
+    when the lock lifts 40 ms later, so that trigger never opens. Base UI has no code for it either: its
+    safe polygon only restores `pointer-events` and starts the close (`hoverIntent.mjs:238-239` of the
+    published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
+    event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
 
 ## Gotchas
 
