@@ -1,0 +1,60 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnDatePickerTextState =
+	| { readonly kind: 'showing' }
+	| { readonly kind: 'focused' }
+	| { readonly kind: 'editing'; readonly text: string }
+	| { readonly kind: 'rejected'; readonly text: string };
+
+export type BrnDatePickerParsed<Value> =
+	{ readonly kind: 'empty' } | { readonly kind: 'parsed'; readonly value: Value } | { readonly kind: 'invalid' };
+
+export type BrnDatePickerOutOfRange = 'refuse' | 'accept';
+
+export type BrnDatePickerTextEvent<Value, Cause> =
+	| { readonly type: 'input-focused' }
+	| { readonly type: 'input-edited'; readonly text: string }
+	| { readonly type: 'input-pressed'; readonly cause: Cause }
+	| { readonly type: 'arrow-down-pressed'; readonly cause: Cause }
+	| { readonly type: 'enter-pressed'; readonly cause: Cause }
+	| { readonly type: 'input-blurred'; readonly cause: Cause }
+	| { readonly type: 'clear-pressed'; readonly cause: Cause }
+	| { readonly type: 'value-changed'; readonly value: Value | null }
+	| { readonly type: 'value-refused' }
+	| { readonly type: 'date-picked'; readonly value: Value | null; readonly cause: Cause };
+
+export type BrnDatePickerTextOutsideEvent = never;
+
+export type BrnDatePickerChangeReason = 'input-commit' | 'clear-press' | 'date-pick';
+
+export type BrnDatePickerTextCommand<Value, Cause> =
+	| {
+			readonly type: 'propose-value';
+			readonly value: Value | null;
+			readonly reason: BrnDatePickerChangeReason;
+			readonly cause: Cause;
+	  }
+	| { readonly type: 'open-popover'; readonly cause: Cause }
+	| { readonly type: 'close-popover'; readonly cause: Cause }
+	| { readonly type: 'prevent-default'; readonly cause: Cause };
+
+export interface BrnDatePickerTextContext<Value> {
+	readonly value: Value | null;
+	readonly outOfRange: BrnDatePickerOutOfRange;
+	readonly disabled: boolean;
+	readonly readOnly: boolean;
+	readonly openOnClick: boolean;
+	readonly closeOnSelect: boolean;
+	readonly parse: (text: string) => BrnDatePickerParsed<Value>;
+	readonly inRange: (value: Value) => boolean;
+	readonly displayText: (value: Value) => string;
+	readonly editText: (value: Value) => string;
+}
+
+export interface BrnDatePickerTextStep<Value, Cause> {
+	readonly state: BrnDatePickerTextState;
+	readonly commands: readonly BrnDatePickerTextCommand<Value, Cause>[];
+	readonly result: BrnDecision;
+}
+
+export const BRN_DATE_PICKER_TEXT_INITIAL: BrnDatePickerTextState = { kind: 'showing' };
