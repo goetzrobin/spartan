@@ -1,6 +1,6 @@
 # Handoff: spartan 2.0
 
-State on 21 December 2026, main at `db29ba80`. This file is for a team that takes the 2.x work over
+State on 21 December 2026, main at `263b506c`. This file is for a team that takes the 2.x work over
 with access to this GitHub repository and nothing else. Read `AGENTS.md` first: its rules are enforced
 by CI and by the ratchet, and this file does not repeat them.
 
@@ -25,34 +25,34 @@ Sonner stays as it is.
 
 ## Where things stand
 
-`pnpm parity --all` on main: 8,679 of 10,798 upstream tests covered (80.4%), Sonner not counted.
+`pnpm parity --all` on main: 8,712 of 10,800 upstream tests covered (80.7%), Sonner not counted.
 
 At 100% (22): field, resizable, checkbox, input OTP, tabs, radio group, switch, accordion, progress,
 avatar, toggle group, pagination, context menu, collapsible, button, input, label, toggle, sheet,
 textarea, carousel, separator.
 
-| Primitive              | Done / total | Open | Next                                                     |
-| ---------------------- | ------------ | ---- | -------------------------------------------------------- |
-| Navigation menu        | 219 / 221    | 2    | unassigned                                               |
-| Composite              | 202 / 204    | 2    | unassigned                                               |
-| Questionnaire          | 130 / 132    | 2    | unassigned                                               |
-| Command                | 62 / 63      | 1    | unassigned                                               |
-| Dialog                 | 416 / 431    | 15   | `claude/helper23-engine-round`                           |
-| Drawer                 | 274 / 286    | 12   | open bug `drw-247` (below), unassigned                   |
-| Tooltip                | 331 / 343    | 12   | `claude/helper23-engine-round`                           |
-| Menubar                | 42 / 44      | 2    | follows menu                                             |
-| Toast                  | 330 / 348    | 18   | `claude/helper22-firefox-webkit-ci` (11 placement tests) |
-| Alert dialog           | 18 / 19      | 1    | follows dialog                                           |
-| Slider                 | 424 / 451    | 27   | unassigned                                               |
-| Message scroller       | 122 / 131    | 9    | unassigned                                               |
-| Hover card             | 186 / 203    | 17   | `claude/helper23-engine-round`                           |
-| Scroll area            | 97 / 106     | 9    | 5 in PR 148; `sa-95`, `sa-87` need an owner decision     |
-| Popover                | 330 / 415    | 85   | `claude/helper23-engine-round`                           |
-| Autocomplete           | 100 / 145    | 45   | PR 164, then `claude/helper26-autocomplete`              |
-| Date picker + calendar | 626 / 1,038  | 412  | unassigned, the largest block without an owner           |
-| Menu                   | 655 / 1,089  | 434  | `claude/helper15-menu` (round 6)                         |
-| Select                 | 551 / 887    | 336  | `claude/helper27-select` (555 of 884)                    |
-| Combobox               | 449 / 1,127  | 678  | `claude/helper28-combobox`                               |
+| Primitive              | Done / total | Open | Next                                                                          |
+| ---------------------- | ------------ | ---- | ----------------------------------------------------------------------------- |
+| Navigation menu        | 219 / 221    | 2    | unassigned                                                                    |
+| Composite              | 202 / 204    | 2    | unassigned                                                                    |
+| Questionnaire          | 130 / 132    | 2    | unassigned                                                                    |
+| Command                | 62 / 63      | 1    | unassigned                                                                    |
+| Dialog                 | 416 / 431    | 15   | `claude/helper23-engine-round`                                                |
+| Drawer                 | 274 / 286    | 12   | `drw-247` fixed in PR 166, rest unassigned                                    |
+| Tooltip                | 331 / 343    | 12   | `claude/helper23-engine-round`                                                |
+| Menubar                | 42 / 44      | 2    | follows menu                                                                  |
+| Toast                  | 330 / 348    | 18   | `claude/helper22-firefox-webkit-ci`, stopped (11 placement tests not started) |
+| Alert dialog           | 18 / 19      | 1    | follows dialog                                                                |
+| Slider                 | 424 / 451    | 27   | unassigned                                                                    |
+| Message scroller       | 122 / 131    | 9    | unassigned                                                                    |
+| Hover card             | 186 / 203    | 17   | `claude/helper23-engine-round`                                                |
+| Scroll area            | 97 / 106     | 9    | 5 in PR 148; `sa-95`, `sa-87` need an owner decision                          |
+| Popover                | 330 / 415    | 85   | `claude/helper23-engine-round`                                                |
+| Autocomplete           | 127 / 150    | 23   | `claude/helper26-autocomplete` (inline mode, 92 of 112 Base UI)               |
+| Date picker + calendar | 626 / 1,038  | 412  | unassigned, the largest block without an owner                                |
+| Menu                   | 655 / 1,089  | 434  | `claude/helper15-menu` (round 6)                                              |
+| Select                 | 557 / 884    | 327  | `claude/helper27-select` (round 6)                                            |
+| Combobox               | 449 / 1,127  | 678  | `claude/helper28-combobox` (465 on the branch)                                |
 
 Dropdown menu has no inventory of its own: it is the menu with a button trigger and is scored under
 menu (`libs/brain/menu-next/parity/specs.json`).
@@ -63,11 +63,14 @@ test on public 1.x apps, stage 5. Migration rows are written with each change
 
 ## Open pull requests
 
-| PR  | Branch                              | Content                                         | State                                   |
-| --- | ----------------------------------- | ----------------------------------------------- | --------------------------------------- |
-| 164 | `claude/autocomplete-round-2`       | autocomplete round 2, one review finding open   | merge when CI is green                  |
-| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140 | red in Firefox and WebKit; do not merge |
-| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0   | open since 19 Dec; check against main   |
+| PR  | Branch                              | Content                                                      | State                                                        |
+| --- | ----------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| 166 | `claude/engine-round-4`             | engine round 4: the popover focus unit and the `drw-247` fix | merge when CI is green                                       |
+| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140              | red in Firefox and WebKit; do not merge; its session stopped |
+| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0                | open since 19 Dec; check against main                        |
+
+Merged on 21 December: 161 (engine round 3), 162 (select round 4), 164 (autocomplete round 2), 165
+(select round 5).
 
 The body of PR 148 starts with the running log of this work: every decision of the owner word for
 word, by date. It is long. This file is the summary; the log is the record.
@@ -76,14 +79,14 @@ word, by date. It is long. This file is the summary; the log is the record.
 
 Each is ahead of main and has its own handoff file once its owner has pushed it.
 
-| Branch                         | Unit                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| `claude/helper15-menu`         | menu round 6: recorded differences as tests, `initialFocus` on the menu |
-|                                | popup, `closeOnPointerReversal`, engine event `open-input-initial`      |
-| `claude/helper23-engine-round` | popover engine: focus unit, then the queue in its handoff file          |
-| `claude/helper26-autocomplete` | autocomplete: final round, then `inline` and the root-rendered inputs   |
-| `claude/helper27-select`       | select round 5 (555 of 884), the `equalProposal` setting                |
-| `claude/helper28-combobox`     | combobox round 5 (457) and the shared hidden input in form-control-next |
+| Branch                              | Unit                                                                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude/helper15-menu`              | menu round 6: recorded differences as tests, `initialFocus` on the menu popup. Four `menu-458` cases stay red until the engine has the event `open-input-initial`. Next: `closeOnPointerReversal` |
+| `claude/helper23-engine-round`      | popover engine. Next: cancel-focus-frame, then the `suspended` input (below), then the queue in its handoff file                                                                                  |
+| `claude/helper26-autocomplete`      | autocomplete `inline` mode, built. `pnpm ratchet` is red on it until the engine has `suspended`; no pull request before that                                                                      |
+| `claude/helper27-select`            | select round 6: the form control tells its component where a value came from (`source`) and when the form first wrote (`formWritten`); the select's three-kind initial value                      |
+| `claude/helper28-combobox`          | combobox round 5: the shared hidden input in form-control-next, the press cause in the model. Waits for a gated commit on top of main                                                             |
+| `claude/helper22-firefox-webkit-ci` | PR 148. Stopped when its usage ran out. Last fully gated commit `8100b2d31`; three later test fixes are pushed with lint, format and commitlint only                                              |
 
 The other `claude/*` branches (about 350) are merged or abandoned history. Nothing in them is needed.
 
@@ -120,8 +123,14 @@ Things that cost time:
   reviewed and reverted alone.
 - A failing browser test is a bug until its recording says otherwise:
   `node tools/verify/framesheet.mjs <video.webm or test name>`.
-- The verification comment on a pull request lists changed screenshots. The explorer's event log
-  prints the time of day, so those shots change on every run. Known noise, not fixed yet.
+- The verification comment on a pull request lists changed screenshots. Some change on every run and
+  are noise, not behaviour: the explorer's overview totals and its event log (it prints the time of
+  day), carousel `car-7`, `car-8` and `car-14`, button `btn-2` (the last frame is taken mid-load).
+  Not fixed yet.
+- Two navigation menu tests (`nav-89`) print "ResizeObserver loop completed with undelivered
+  notifications" in the vitest log. The tests pass and vitest counts no error; the notice is old.
+- If vitest ends with "Browser connection was closed while running tests", the browser ran out of
+  memory, no test failed. Run the group again in smaller parts.
 - The `release` workflow is disabled. Its `brain:test` step failed on all 32 runs and the cause is not
   found. It must be solved before stage 4.
 
@@ -169,6 +178,13 @@ Single components:
 - Autocomplete: `inline` is its own state kind; the hidden inputs are rendered by the root.
 - One shared hidden input for every form control lives in form-control-next, its grown or collapsed
   shape is model state.
+- A form control states `equalProposal`: `'announced'` for select and combobox, `'refused'` for the
+  rest. No shared constant sets it.
+- The popover engine gets an input `suspended` that the engine observes itself: while on, it closes
+  and refuses to open. Autocomplete binds its `inline` state to it. Not built yet.
+- Select under a form: the initial value is `unknown`, `written` (a later form write replaces it) or
+  `known` (frozen at the first user pick). A form write before the first pick moves it; Base UI keeps
+  the mount value. Recorded as a difference test.
 - Picking the value that is already selected still emits `valueChange`.
 - Toast keeps its own CSS placements and one way to dismiss; the 11 ng-primitives placement tests are
   recorded differences. `--toast-duration` and `data-paused` exist.
@@ -185,14 +201,20 @@ Single components:
 - `sa-95`, `sa-87`: the last two scroll area tests.
 - The toast placement tests for which no scenario can be set up (the list is in the handoff file of
   `claude/helper22-firefox-webkit-ci`).
-- How a dialog composes around an inline autocomplete (trace ids in the autocomplete handoff file).
+- `cbx-833`, `sel-509`: whether combobox and select get an opt-in root option that makes the hidden
+  form input focusable (the shared input supports it and is tested), or both are recorded differences.
+- `rrp-api-17`, `rdo-7`, `av-5`: Firefox and WebKit results in the handoff file of
+  `claude/helper22-firefox-webkit-ci`.
 - `ngnav-43` in navigation menu and `menu-402`: left untouched on purpose, the owner decides.
 - `ngmenu-233`: whether the port may focus the trigger later than it does now (engine handoff file).
 
 ## Open bugs
 
-- `drw-247`: a faithful port of the upstream test shows the drawer provider calling
-  `window.scrollTo` twice where the test forbids it. Unassigned.
+- `drw-247`: fixed in PR 166 (the keyboard provider's base scroll is settled after
+  the content renders); not on main yet.
+- 1.x select, `apps/ui-e2e/src/select/select.manual.spec.ts:184` "should be scrollable": failed once
+  in CI on PR 164 (zoneless) and passed on the re-run. In the recording the second mouse wheel has no
+  effect for five seconds. Cause not found.
 - WebKit, cold run: a toast ignores the second press once. Frames kept in PR 148.
 - Firefox: `drw-223`, `rrp-api-17` (a panel reports 99.9999984741211 instead of 100). WebKit:
   `drw-201`, `pc-4`.
@@ -201,7 +223,7 @@ Single components:
 
 ## Suggested order from here
 
-1. Merge PR 164 when green. Open pull requests for the work branches as each reaches a gated commit.
+1. Open pull requests for the work branches as each reaches a gated commit.
 2. Keep one owner each on combobox, menu, select and the popover engine. They hold most of the open tests, and the engine blocks traces in the other three.
 3. Put the next free hands on date picker and calendar (412), then one sweep over the eleven
    primitives between 91% and 99% (about 110 tests).

@@ -41,7 +41,7 @@ const HOST_SUFFIX = '-checkbox';
 	selector: '[brnCheckboxRoot]',
 	exportAs: 'brnCheckboxRoot',
 	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		{ provide: BRN_CHECKBOX, useExisting: forwardRef(() => BrnCheckboxRoot) },
 		BrnCheckboxMembership,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnCheckboxMembership },

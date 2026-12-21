@@ -20,6 +20,7 @@ import {
 	providers: [
 		provideBrnFormControl<string>({
 			idPrefix: 'brn-test-choice-',
+			equalProposal: 'refused',
 			empty: '',
 			parse: (raw) => (typeof raw === 'string' ? raw : ''),
 			equal: (a, b) => a === b,
@@ -70,6 +71,7 @@ const governorTold: string[] = [];
 	providers: [
 		provideBrnFormControl<string>({
 			idPrefix: 'brn-test-governed-',
+			equalProposal: 'refused',
 			empty: '',
 			parse: (raw) => (typeof raw === 'string' ? raw : ''),
 			equal: (a, b) => a === b,

@@ -108,12 +108,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'autocomplete-next/async': {
+		description: 'Items loaded after typing: a status shows while the request runs.',
+		notes: {
+			try: 'Type "test".',
+			expect: 'A loading status shows for a moment, then the list shows the five loaded results.',
+		},
+		args: [],
+	},
 	'autocomplete-next/default': {
 		description: 'An autocomplete that filters its list while typing.',
 		notes: {
 			try: 'Type "an", move with the arrow keys and press Enter.',
 			expect:
 				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'autocomplete-next/in-a-form': {
+		description: 'Inside a reactive form: the picked item becomes the value of the form control.',
+		notes: {
+			try: 'Clear the input, type "Doc" and click "Doc Brown". Type again and press Tab.',
+			expect:
+				'The input shows "Doc Brown" and the form value below it follows. Tab moves on to Save and closes the list without picking.',
 		},
 		args: [],
 	},

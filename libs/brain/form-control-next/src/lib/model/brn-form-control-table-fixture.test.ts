@@ -16,10 +16,12 @@ export const FIELD_LABEL = 'field-label';
 
 export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
+	equalProposal: 'refused',
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
+export const announcingEqual: BrnFormControlContext<boolean> = { ...context, equalProposal: 'announced' };
 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
@@ -220,6 +222,13 @@ export const columns = {
 	'form-touch-registered': { type: 'form-touch-registered', listener: TOUCH_LISTENER },
 	'change-proposed': { type: 'change-proposed', value: true, reason: 'input-change', cause: 'click', settle: null },
 	'change-proposed/same': { type: 'change-proposed', value: false, reason: 'none', cause: 'program', settle: null },
+	'change-proposed/same-announced': {
+		type: 'change-proposed',
+		value: false,
+		reason: 'none',
+		cause: 'program',
+		settle: null,
+	},
 	'change-proposed/item-press': {
 		type: 'change-proposed',
 		value: true,
@@ -339,13 +348,17 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
+const COLUMN_SETTINGS: Partial<Record<ColumnName, Pick<BrnFormControlContext<boolean>, 'equalProposal'>>> = {
+	'change-proposed/same-announced': { equalProposal: 'announced' },
+};
+
 export function outcomeOf(
 	row: Row,
 	column: ColumnName,
 	under: BrnFormControlContext<boolean> = context,
 	before: TestState = starts[row],
 ): string {
-	const step = nextBrnFormControlState(before, columns[column] as TestEvent, under);
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, { ...under, ...COLUMN_SETTINGS[column] });
 	return [
 		rowOf(step.state),
 		step.result.decision,

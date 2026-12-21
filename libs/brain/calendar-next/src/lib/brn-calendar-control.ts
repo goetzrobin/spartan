@@ -11,6 +11,7 @@ export const BRN_CALENDAR_NEVER = false;
 export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFormControlOptions<BrnCalendarValue<D>> {
 	return {
 		idPrefix: 'brn-calendar-',
+		equalProposal: 'refused',
 		empty: null,
 		filled: brnCalendarValueFilled,
 		parse: (raw) => (raw ?? null) as BrnCalendarValue<D>,

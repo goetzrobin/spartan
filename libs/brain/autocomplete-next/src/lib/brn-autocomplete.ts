@@ -13,10 +13,11 @@ import {
 	type BrnComboboxAutoHighlightInput,
 	type BrnComboboxFilter,
 	type BrnComboboxMatching,
+	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import { brnFilterContains } from '@spartan-ng/brain/filter-next';
+import { brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -34,6 +35,7 @@ export interface BrnAutocompleteHighlightDetails {
 	readonly value: unknown;
 	readonly index: number;
 	readonly reason: BrnHighlightReason;
+	readonly event: Event | null;
 }
 
 const MODES: readonly BrnAutocompleteMode[] = ['list', 'both', 'inline', 'none'];
@@ -78,8 +80,8 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue(), autocomplete.locale()),
 		itemToStringValue: autocomplete.itemToStringValue,
-		itemHighlighted: (value, index, reason) => {
-			autocomplete.itemHighlighted.emit({ value, index, reason });
+		itemHighlighted: (value, index, reason, event) => {
+			autocomplete.itemHighlighted.emit({ value, index, reason, event });
 		},
 	};
 }
@@ -93,6 +95,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 			provide: BRN_FORM_CONTROL_OPTIONS,
 			useValue: {
 				idPrefix: 'brn-autocomplete-',
+				equalProposal: 'refused',
 				empty: '',
 				labelTarget: false,
 				parse: (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw)),
@@ -118,7 +121,9 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 })
 export class BrnAutocomplete implements OnChanges {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
-	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput>(undefined);
+	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
+		transform: brnComboboxAutoHighlightInput,
+	});
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
