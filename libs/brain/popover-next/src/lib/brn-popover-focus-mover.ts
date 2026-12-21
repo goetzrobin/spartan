@@ -23,7 +23,6 @@ export interface BrnFocusHost {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
-	isOpen(): boolean;
 }
 
 type BrnTargetFocusCommand = Extract<BrnPopoverCommand, { type: 'focus'; target: BrnFocusTarget }>;
@@ -42,7 +41,7 @@ export class BrnFocusMover {
 			destroyRef: _host.injector.get(DestroyRef),
 			zone: _host.injector.get(NgZone),
 			finished: ({ token, outcome }) => {
-				if (outcome !== 'completed' || !_host.isOpen()) return;
+				if (outcome !== 'completed') return;
 				if (token.when === 'next-frame-if-dropped' && this._activeFocus() !== 'dropped') return;
 				this._focusNow(token);
 			},
@@ -68,6 +67,10 @@ export class BrnFocusMover {
 		this._returnTo.send({ type: 'focus-seen-at-press', element: outside ? active : body });
 	}
 
+	public cancelFrames(): void {
+		this._frames.cancelAll();
+	}
+
 	public beforeOpen(): HTMLElement | null {
 		return brnReturnElement(untracked(this._returnTo.state));
 	}
@@ -82,14 +85,14 @@ export class BrnFocusMover {
 
 	move(command: BrnTargetFocusCommand): void {
 		const when = command.when;
+		if (when === 'next-frame-if-dropped') {
+			this._frames.run({ type: 'after-frame', token: command });
+			return;
+		}
 		afterNextRender(
 			{
 				write: () => {
 					switch (when) {
-						case 'next-frame-if-dropped': {
-							this._frames.run({ type: 'after-frame', token: command });
-							return;
-						}
 						case 'lost': {
 							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
 							return;

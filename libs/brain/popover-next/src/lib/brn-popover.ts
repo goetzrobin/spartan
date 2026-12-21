@@ -178,7 +178,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
 		emit: (event, cause) => this._zone.run(() => this.send(event, cause)),
-		isOpen: () => this.isOpen(),
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},

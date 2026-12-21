@@ -698,6 +698,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -708,6 +709,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -717,6 +719,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -726,6 +729,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -736,6 +740,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -745,6 +750,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -754,6 +760,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -764,6 +771,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -773,6 +781,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -782,6 +791,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -791,6 +801,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -800,6 +811,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -809,6 +821,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -818,6 +831,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -830,6 +844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -841,6 +856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -853,6 +869,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -861,6 +878,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -870,6 +888,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -891,6 +910,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -901,6 +921,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -910,6 +931,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -951,6 +973,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -959,6 +982,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -969,6 +993,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -977,6 +1002,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -985,6 +1011,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -994,6 +1021,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1003,6 +1031,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1026,6 +1055,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -1042,6 +1072,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1056,6 +1087,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1066,6 +1098,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1075,6 +1108,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1085,6 +1119,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1094,6 +1129,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -1104,6 +1140,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -1165,6 +1202,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1231,6 +1269,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -1265,6 +1304,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1274,6 +1314,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1284,6 +1325,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1293,6 +1335,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1302,6 +1345,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1312,6 +1356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1321,6 +1366,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1330,6 +1376,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1340,6 +1387,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1349,6 +1397,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1358,6 +1407,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1367,6 +1417,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1376,6 +1427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1385,6 +1437,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1394,6 +1447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1406,6 +1460,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1417,6 +1472,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1429,6 +1485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1437,6 +1494,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1446,6 +1504,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1467,6 +1526,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1477,6 +1537,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1486,6 +1547,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1527,6 +1589,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1535,6 +1598,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1545,6 +1609,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1553,6 +1618,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1561,6 +1627,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1570,6 +1637,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1579,6 +1647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1602,6 +1671,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -1618,6 +1688,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1632,6 +1703,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1642,6 +1714,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1651,6 +1724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1661,6 +1735,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1670,6 +1745,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -1680,6 +1756,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -1699,6 +1776,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1710,6 +1788,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1720,6 +1799,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1730,6 +1810,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1741,6 +1822,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1751,6 +1833,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1761,6 +1844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1772,6 +1856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1782,6 +1867,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1792,6 +1878,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1802,6 +1889,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1812,6 +1900,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1822,6 +1911,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1832,6 +1922,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1845,6 +1936,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1857,6 +1949,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1870,6 +1963,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1879,6 +1973,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1889,6 +1984,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -1912,6 +2008,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1923,6 +2020,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1933,6 +2031,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -1996,6 +2095,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2005,6 +2105,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2016,6 +2117,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2025,6 +2127,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2034,6 +2137,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2044,6 +2148,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2054,6 +2159,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2078,6 +2184,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -2100,6 +2207,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2116,6 +2224,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2127,6 +2236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2137,6 +2247,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2148,6 +2259,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2158,6 +2270,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -2169,6 +2282,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -2190,6 +2304,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2202,6 +2317,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2213,6 +2329,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2224,6 +2341,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2236,6 +2354,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2247,6 +2366,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2258,6 +2378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2270,6 +2391,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2281,6 +2403,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2292,6 +2415,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2303,6 +2427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2314,6 +2439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2325,6 +2451,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2336,6 +2463,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2350,6 +2478,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2363,6 +2492,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2377,6 +2507,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2387,6 +2518,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2398,6 +2530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2423,6 +2556,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2435,6 +2569,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2446,6 +2581,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2534,6 +2670,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2544,6 +2681,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2564,6 +2702,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2574,6 +2713,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2584,6 +2724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2601,6 +2742,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2612,6 +2754,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2637,6 +2780,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -2656,6 +2800,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2674,6 +2819,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -2692,6 +2838,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2703,6 +2850,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2715,6 +2863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2726,6 +2875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -2738,6 +2888,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -2802,6 +2953,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -2886,6 +3038,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -2979,6 +3132,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3102,6 +3256,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -3147,6 +3302,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3157,6 +3313,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3168,6 +3325,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3178,6 +3336,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3188,6 +3347,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3199,6 +3359,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3209,6 +3370,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3219,6 +3381,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3230,6 +3393,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3240,6 +3404,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3250,6 +3415,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3260,6 +3426,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3270,6 +3437,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3280,6 +3448,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3290,6 +3459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3303,6 +3473,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3315,6 +3486,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3328,6 +3500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3337,6 +3510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3347,6 +3521,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3370,6 +3545,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3381,6 +3557,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3391,6 +3568,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3454,6 +3632,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3463,6 +3642,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3474,6 +3654,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3483,6 +3664,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3492,6 +3674,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3502,6 +3685,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3512,6 +3696,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3536,6 +3721,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -3558,6 +3744,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3574,6 +3761,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3585,6 +3773,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3595,6 +3784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3606,6 +3796,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3616,6 +3807,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -3627,6 +3819,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -3639,6 +3832,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3650,6 +3844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3662,6 +3857,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3673,6 +3869,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3684,6 +3881,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3696,6 +3894,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3707,6 +3906,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3718,6 +3918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3730,6 +3931,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3741,6 +3943,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3752,6 +3955,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3763,6 +3967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3774,6 +3979,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3785,6 +3991,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3796,6 +4003,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3810,6 +4018,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3823,6 +4032,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3837,6 +4047,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3847,6 +4058,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3858,6 +4070,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -3883,6 +4096,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3895,6 +4109,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3906,6 +4121,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -3990,6 +4206,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4000,6 +4217,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4020,6 +4238,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4030,6 +4249,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4040,6 +4260,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4057,6 +4278,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4068,6 +4290,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4093,6 +4316,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -4112,6 +4336,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4130,6 +4355,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4148,6 +4374,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4159,6 +4386,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4171,6 +4399,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4182,6 +4411,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -4194,6 +4424,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -4216,6 +4447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4226,6 +4458,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4235,6 +4468,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4244,6 +4478,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4254,6 +4489,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4263,6 +4499,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4272,6 +4509,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4282,6 +4520,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4291,6 +4530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4300,6 +4540,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4309,6 +4550,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4318,6 +4560,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4327,6 +4570,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4336,6 +4580,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4348,6 +4593,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4359,6 +4605,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4371,6 +4618,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4379,6 +4627,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4388,6 +4637,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4409,6 +4659,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4419,6 +4670,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4428,6 +4680,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4460,6 +4713,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4468,6 +4722,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4480,6 +4735,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4488,6 +4744,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4496,6 +4753,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4505,6 +4763,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4514,6 +4773,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4535,6 +4795,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -4544,6 +4805,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -4553,6 +4815,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -4565,6 +4828,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4579,6 +4843,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4589,6 +4854,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4598,6 +4864,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4608,6 +4875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4671,6 +4939,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4728,6 +4997,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -4759,6 +5029,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4768,6 +5039,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4778,6 +5050,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4787,6 +5060,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4796,6 +5070,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4806,6 +5081,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4815,6 +5091,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4824,6 +5101,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4834,6 +5112,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4843,6 +5122,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4852,6 +5132,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4861,6 +5142,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4870,6 +5152,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4879,6 +5162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4888,6 +5172,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4900,6 +5185,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4911,6 +5197,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4923,6 +5210,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4931,6 +5219,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4940,6 +5229,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -4961,6 +5251,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4971,6 +5262,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -4980,6 +5272,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5012,6 +5305,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5020,6 +5314,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5032,6 +5327,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5040,6 +5336,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5048,6 +5345,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5057,6 +5355,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5066,6 +5365,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5087,6 +5387,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -5096,6 +5397,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -5105,6 +5407,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -5117,6 +5420,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5131,6 +5435,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5141,6 +5446,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5150,6 +5456,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5160,6 +5467,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5178,6 +5486,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5188,6 +5497,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5197,6 +5507,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5206,6 +5517,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5216,6 +5528,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5225,6 +5538,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5234,6 +5548,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5244,6 +5559,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5253,6 +5569,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5262,6 +5579,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5271,6 +5589,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5280,6 +5599,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5289,6 +5609,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5298,6 +5619,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5310,6 +5632,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5321,6 +5644,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5333,6 +5657,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5341,6 +5666,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5350,6 +5676,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5371,6 +5698,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5381,6 +5709,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5390,6 +5719,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5431,6 +5761,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5439,6 +5770,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5449,6 +5781,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5457,6 +5790,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5465,6 +5799,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5474,6 +5809,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5483,6 +5819,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5506,6 +5843,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -5525,6 +5863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5535,6 +5874,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5544,6 +5884,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5554,6 +5895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5563,6 +5905,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -5573,6 +5916,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -5585,6 +5929,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5594,6 +5939,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5605,6 +5951,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5614,6 +5961,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5624,6 +5972,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5633,6 +5982,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -5642,6 +5992,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5651,6 +6002,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5661,6 +6013,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5670,6 +6023,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5679,6 +6033,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5689,6 +6044,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5698,6 +6054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5707,6 +6064,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5716,6 +6074,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -5726,6 +6085,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5735,6 +6095,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5744,6 +6105,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5754,6 +6116,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5766,6 +6129,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5774,6 +6138,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5783,6 +6148,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5807,6 +6173,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5816,6 +6183,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5868,6 +6236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5876,6 +6245,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5888,6 +6258,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5896,6 +6267,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5904,6 +6276,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5913,6 +6286,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5925,6 +6299,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -5936,6 +6311,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5945,6 +6321,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5955,6 +6332,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5965,6 +6343,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -5986,6 +6365,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -5995,6 +6375,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6015,6 +6396,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6024,6 +6406,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6035,6 +6418,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6044,6 +6428,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6054,6 +6439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6063,6 +6449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -6072,6 +6459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6081,6 +6469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6091,6 +6480,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6100,6 +6490,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6109,6 +6500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6119,6 +6511,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6128,6 +6521,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6137,6 +6531,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6146,6 +6541,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -6156,6 +6552,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6165,6 +6562,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6174,6 +6572,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6184,6 +6583,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6196,6 +6596,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6204,6 +6605,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6213,6 +6615,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6237,6 +6640,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6246,6 +6650,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6298,6 +6703,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6306,6 +6712,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6318,6 +6725,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6326,6 +6734,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6334,6 +6743,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6343,6 +6753,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6355,6 +6766,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6366,6 +6778,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6375,6 +6788,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6385,6 +6799,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6395,6 +6810,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6416,6 +6832,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -6425,6 +6842,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6445,6 +6863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6454,6 +6873,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6465,6 +6885,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6474,6 +6895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6484,6 +6906,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6493,6 +6916,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -6502,6 +6926,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6513,6 +6938,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6522,6 +6948,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6531,6 +6958,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6541,6 +6969,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6550,6 +6979,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6559,6 +6989,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6568,6 +6999,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -6578,6 +7010,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6587,6 +7020,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6596,6 +7030,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6606,6 +7041,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6618,6 +7054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6626,6 +7063,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6635,6 +7073,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6659,6 +7098,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6668,6 +7108,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6723,6 +7164,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6731,6 +7173,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6743,6 +7186,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6751,6 +7195,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6759,6 +7204,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6768,6 +7214,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6780,6 +7227,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6791,6 +7239,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6800,6 +7249,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6810,6 +7260,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6820,6 +7271,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6841,6 +7293,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -6850,6 +7303,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6870,6 +7324,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6879,6 +7334,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6897,6 +7353,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6907,6 +7364,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6916,6 +7374,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -6925,6 +7384,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -6936,6 +7396,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6945,6 +7406,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6954,6 +7416,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6964,6 +7427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6973,6 +7437,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6982,6 +7447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -6991,6 +7457,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -7001,6 +7468,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7010,6 +7478,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7019,6 +7488,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7029,6 +7499,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7041,6 +7512,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7049,6 +7521,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7058,6 +7531,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7079,6 +7553,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7088,6 +7563,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7140,6 +7616,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7148,6 +7625,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7160,6 +7638,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7168,6 +7647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7176,6 +7656,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7185,6 +7666,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7197,6 +7679,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7208,6 +7691,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7217,6 +7701,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7227,6 +7712,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7237,6 +7723,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7254,6 +7741,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -7263,6 +7751,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7283,6 +7772,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7292,6 +7782,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7310,6 +7801,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7320,6 +7812,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7329,6 +7822,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -7338,6 +7832,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7347,6 +7842,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7357,6 +7853,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7366,6 +7863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7375,6 +7873,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7385,6 +7884,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7394,6 +7894,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7403,6 +7904,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7412,6 +7914,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -7422,6 +7925,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7431,6 +7935,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7440,6 +7945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7450,6 +7956,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7462,6 +7969,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7470,6 +7978,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7479,6 +7988,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7500,6 +8010,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7509,6 +8020,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7557,6 +8069,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7565,6 +8078,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7577,6 +8091,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7585,6 +8100,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7593,6 +8109,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7602,6 +8119,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7614,6 +8132,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7625,6 +8144,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7634,6 +8154,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7644,6 +8165,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7654,6 +8176,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7671,6 +8194,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -7680,6 +8204,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7706,6 +8231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7716,6 +8242,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7725,6 +8252,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7736,6 +8264,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7745,6 +8274,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7754,6 +8284,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7764,6 +8295,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7773,6 +8305,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7782,6 +8315,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7791,6 +8325,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7800,6 +8335,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7809,6 +8345,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7818,6 +8355,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7830,6 +8368,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7841,6 +8380,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7853,6 +8393,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7861,6 +8402,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7870,6 +8412,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7891,6 +8434,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7901,6 +8445,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7910,6 +8455,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -7955,6 +8501,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7963,6 +8510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7973,6 +8521,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7981,6 +8530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7989,6 +8539,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -7998,6 +8549,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -8007,6 +8559,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -8030,6 +8583,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'cancel-timer',
@@ -8049,6 +8603,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -8059,6 +8614,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -8068,6 +8624,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -8078,6 +8635,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -8087,6 +8645,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -8097,6 +8656,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'cancel-timer',
@@ -8105,52 +8665,168 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 	},
 	'open/pinned/trigger-press/free/none/untracked': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/trigger-press/free/none/untracked'],
 		'area-press': ['open/pinned/trigger-press/free/none/untracked'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/untracked', 'remember-pressed', 'focus'],
 		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked'],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/trigger-press/free/none/untracked'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/trigger-press/free/none/untracked'],
 		'swipe-open/unlisted': ['open/pinned/trigger-press/free/none/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/trigger-press/free/none/untracked', 'focus'],
 		scroll: ['open/pinned/trigger-press/free/none/untracked'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-focus/closes': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-removed': ['open/pinned/trigger-press/free/none/untracked', 'owner-changed/unowned-open'],
-		'trigger-removed/close': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-removed/close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/trigger-press/free/none/untracked'],
-		'origin-removed/follow': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'origin-removed/follow': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-removed/follow': ['open/pinned/trigger-press/free/none/untracked', 'owner-changed/unowned-open'],
 		'program-open/follow': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-renamed': ['open/pinned/trigger-press/free/none/untracked', 'owner-changed/renamed'],
@@ -8158,10 +8834,31 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'payload-changed': ['open/pinned/trigger-press/free/none/untracked', 'payload-changed'],
 		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/trigger-press/free/none/untracked'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/trigger-press/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-id-input/none': [
@@ -8189,24 +8886,57 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/pinned/trigger-press/free/none/untracked'],
 		'timer-elapsed/patient-click': ['open/pinned/trigger-press/free/none/untracked'],
-		'trigger-disabled': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-disabled': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'program-unmount': ['open/pinned/trigger-press/free/none/untracked'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': ['open/pinned/trigger-press/free/none/untracked', 'remount-view', 'start-positioning', 'focus'],
 		'portal-registered': ['open/pinned/trigger-press/free/none/untracked', 'mount-view'],
 		'created-open': ['open/pinned/trigger-press/free/none/untracked'],
@@ -8221,30 +8951,70 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked'],
 		'popup-focus-lost': ['open/pinned/trigger-press/free/none/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/trigger-press/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/none/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/trigger-press/free/none/untracked'],
 		'timer-elapsed/hover-intent': ['open/pinned/trigger-press/free/none/untracked'],
 		'timer-elapsed/area-release': ['open/pinned/trigger-press/free/none/untracked'],
-		'trigger-unhighlighted': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
-		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/sibling': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling-delayed': [
 			'open/hovering/leaving/pinned-by-trigger-press/sibling-open',
 			'cancel-timer',
 			'start-timer',
 		],
-		'trigger-unhighlighted/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/trigger-press/free/none/untracked', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
@@ -8252,17 +9022,26 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
 	},
 	'open/pinned/trigger-press/trapped/none/untracked': {
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8271,6 +9050,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8280,6 +9060,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8288,6 +9069,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8298,6 +9080,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8306,6 +9089,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8314,6 +9098,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8323,6 +9108,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8331,6 +9117,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8339,6 +9126,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8347,6 +9135,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8355,6 +9144,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8363,6 +9153,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8371,6 +9162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8385,6 +9177,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8396,15 +9189,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/trigger-press/trapped/none/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8419,6 +9221,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8428,6 +9231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8436,6 +9240,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8472,6 +9277,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8479,6 +9285,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8488,14 +9295,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8503,6 +9319,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8510,6 +9327,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8518,6 +9336,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8545,6 +9364,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -8558,6 +9378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8566,6 +9387,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8580,6 +9402,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -8589,6 +9412,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8597,6 +9421,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8606,6 +9431,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8614,6 +9440,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -8623,6 +9450,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -8633,6 +9461,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8641,6 +9470,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8650,6 +9480,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8658,6 +9489,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8668,6 +9500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8676,6 +9509,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8684,6 +9518,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8693,6 +9528,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8701,6 +9537,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8709,6 +9546,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8717,6 +9555,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8725,6 +9564,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8733,6 +9573,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8741,6 +9582,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8748,10 +9590,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'swipe-open': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'swipe-open/unlisted': ['open/pinned/trigger-press/free/immediate/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'focus-out': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8762,6 +9612,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8773,15 +9624,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8796,6 +9656,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8805,6 +9666,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8813,6 +9675,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8849,6 +9712,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8856,6 +9720,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8865,14 +9730,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8880,6 +9754,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8887,6 +9762,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8895,6 +9771,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8919,7 +9796,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/immediate/untracked'],
 		positioned: ['open/pinned/trigger-press/free/immediate/untracked'],
 		'popup-focus-lost': ['open/pinned/trigger-press/free/immediate/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'unlock-scroll',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/immediate/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/trigger-press/free/immediate/untracked'],
@@ -8928,6 +9813,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8936,6 +9822,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8950,6 +9837,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -8959,6 +9847,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8967,6 +9856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8976,6 +9866,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8984,6 +9875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -8993,6 +9885,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -9003,6 +9896,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9012,6 +9906,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9022,6 +9917,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9031,6 +9927,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9042,6 +9939,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9051,6 +9949,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9060,6 +9959,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9070,6 +9970,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9079,6 +9980,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9088,6 +9990,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9097,6 +10000,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9106,6 +10010,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9115,6 +10020,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9124,6 +10030,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9139,6 +10046,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9151,6 +10059,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9159,6 +10068,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9168,6 +10078,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9183,6 +10094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9193,6 +10105,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9202,6 +10115,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9239,6 +10153,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9247,6 +10162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9257,6 +10173,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9265,6 +10182,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9273,6 +10191,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9281,6 +10200,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9289,6 +10209,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9298,6 +10219,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9326,6 +10248,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -9340,6 +10263,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9349,6 +10273,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9365,6 +10290,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9375,6 +10301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9384,6 +10311,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9394,6 +10322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9403,6 +10332,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9413,6 +10343,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -9424,6 +10355,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9433,6 +10365,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9443,6 +10376,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9452,6 +10386,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9463,6 +10398,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9472,6 +10408,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9481,6 +10418,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9491,6 +10429,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9500,6 +10439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9509,6 +10449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9518,6 +10459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9527,6 +10469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9536,6 +10479,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9545,6 +10489,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9556,6 +10501,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9564,6 +10510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9575,6 +10522,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9587,6 +10535,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9595,6 +10544,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9604,6 +10554,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9619,6 +10570,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9629,6 +10581,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9638,6 +10591,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9675,6 +10629,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9683,6 +10638,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9693,6 +10649,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9701,6 +10658,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9709,6 +10667,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9717,6 +10676,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9725,6 +10685,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9734,6 +10695,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9762,6 +10724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -9776,6 +10739,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9785,6 +10749,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9801,6 +10766,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9811,6 +10777,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9820,6 +10787,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9830,6 +10798,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9839,6 +10808,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9849,6 +10819,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9860,6 +10831,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9870,6 +10842,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9881,6 +10854,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9891,6 +10865,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9903,6 +10878,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9913,6 +10889,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9923,6 +10900,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9934,6 +10912,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9944,6 +10923,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9954,6 +10934,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9964,6 +10945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9974,6 +10956,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9984,6 +10967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -9994,6 +10978,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10010,6 +10995,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10023,6 +11009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10032,6 +11019,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10042,6 +11030,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10065,6 +11054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10076,6 +11066,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10086,6 +11077,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10127,6 +11119,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10136,6 +11129,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10147,6 +11141,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10156,6 +11151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10165,6 +11161,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10174,6 +11171,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10183,6 +11181,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10193,6 +11192,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10222,6 +11222,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -10237,6 +11238,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10247,6 +11249,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10265,6 +11268,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10276,6 +11280,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10286,6 +11291,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10297,6 +11303,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10307,6 +11314,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10318,6 +11326,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -10327,52 +11336,175 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 	},
 	'open/pinned/early-click/free/none/untracked': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/early-click/free/none/untracked'],
 		'area-press': ['open/pinned/early-click/free/none/untracked'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/early-click/free/none/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'press-released-outside': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'press-released-inside': ['open/pinned/early-click/free/none/untracked'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/early-click/free/none/untracked'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/early-click/free/none/untracked'],
 		'swipe-open/unlisted': ['open/pinned/early-click/free/none/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/early-click/free/none/untracked', 'focus'],
 		scroll: ['open/pinned/early-click/free/none/untracked'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-focus/closes': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-removed': ['open/pinned/early-click/free/none/untracked', 'owner-changed/unowned-open'],
-		'trigger-removed/close': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-removed/close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/early-click/free/none/untracked'],
-		'origin-removed/follow': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'origin-removed/follow': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-removed/follow': ['open/pinned/early-click/free/none/untracked', 'owner-changed/unowned-open'],
 		'program-open/follow': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-renamed': ['open/pinned/early-click/free/none/untracked', 'owner-changed/renamed'],
@@ -10380,10 +11512,31 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'payload-changed': ['open/pinned/early-click/free/none/untracked', 'payload-changed'],
 		'payload-changed/other-trigger': ['open/pinned/early-click/free/none/untracked'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/early-click/free/none/untracked'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/early-click/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-id-input/none': [
@@ -10411,24 +11564,57 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/pinned/early-click/free/none/untracked'],
 		'timer-elapsed/patient-click': ['open/pinned/early-click/free/none/untracked'],
-		'trigger-disabled': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-disabled': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'program-unmount': ['open/pinned/early-click/free/none/untracked'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': ['open/pinned/early-click/free/none/untracked', 'remount-view', 'start-positioning', 'focus'],
 		'portal-registered': ['open/pinned/early-click/free/none/untracked', 'mount-view'],
 		'created-open': ['open/pinned/early-click/free/none/untracked'],
@@ -10443,30 +11629,70 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/early-click/free/none/untracked'],
 		positioned: ['open/pinned/early-click/free/none/untracked'],
 		'popup-focus-lost': ['open/pinned/early-click/free/none/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/early-click/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/early-click/free/none/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/early-click/free/none/untracked'],
 		'timer-elapsed/hover-intent': ['open/pinned/early-click/free/none/untracked'],
 		'timer-elapsed/area-release': ['open/pinned/early-click/free/none/untracked'],
-		'trigger-unhighlighted': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/early-click/free/none/untracked'],
-		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/sibling': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/early-click/free/none/untracked'],
 		'trigger-unhighlighted/sibling-delayed': [
 			'open/hovering/leaving/pinned-by-early-click/sibling-open',
 			'cancel-timer',
 			'start-timer',
 		],
-		'trigger-unhighlighted/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-abandoned': ['open/pinned/early-click/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/early-click/free/none/untracked'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/early-click/free/none/untracked', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
@@ -10474,17 +11700,26 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
 	},
 	'open/pinned/early-click/trapped/none/untracked': {
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10493,6 +11728,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10502,6 +11738,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10510,6 +11747,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10518,6 +11756,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10527,6 +11766,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10535,6 +11775,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10543,6 +11784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10552,6 +11794,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10560,6 +11803,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10568,6 +11812,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10576,6 +11821,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10584,6 +11830,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10592,6 +11839,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10600,6 +11848,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10614,6 +11863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10625,15 +11875,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/early-click/trapped/none/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10648,6 +11907,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10657,6 +11917,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10665,6 +11926,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10697,6 +11959,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10704,6 +11967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10713,14 +11977,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10728,6 +12001,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10735,6 +12009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10743,6 +12018,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10770,6 +12046,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -10783,6 +12060,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10791,6 +12069,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10805,6 +12084,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -10814,6 +12094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10822,6 +12103,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10831,6 +12113,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10839,6 +12122,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -10848,6 +12132,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -10858,6 +12143,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10866,6 +12152,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -10875,6 +12162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10883,6 +12171,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -10891,6 +12180,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10900,6 +12190,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10908,6 +12199,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10916,6 +12208,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10925,6 +12218,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10933,6 +12227,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10941,6 +12236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10949,6 +12245,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10957,6 +12254,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10965,6 +12263,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10973,6 +12272,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10980,10 +12280,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'swipe-open': ['open/pinned/early-click/free/immediate/untracked'],
 		'swipe-open/unlisted': ['open/pinned/early-click/free/immediate/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'focus-out': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -10994,6 +12302,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11005,15 +12314,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/early-click/free/immediate/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11028,6 +12346,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11037,6 +12356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11045,6 +12365,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11081,6 +12402,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11088,6 +12410,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11097,14 +12420,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11112,6 +12444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11119,6 +12452,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11127,6 +12461,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11151,7 +12486,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/early-click/free/immediate/untracked'],
 		positioned: ['open/pinned/early-click/free/immediate/untracked'],
 		'popup-focus-lost': ['open/pinned/early-click/free/immediate/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'unlock-scroll',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/early-click/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/early-click/free/immediate/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/early-click/free/immediate/untracked'],
@@ -11160,6 +12503,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11168,6 +12512,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11182,6 +12527,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -11191,6 +12537,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11199,6 +12546,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11208,6 +12556,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11216,6 +12565,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -11225,6 +12575,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -11235,6 +12586,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11244,6 +12596,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11254,6 +12607,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11263,6 +12617,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11272,6 +12627,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11282,6 +12638,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11291,6 +12648,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11300,6 +12658,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11310,6 +12669,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11319,6 +12679,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11328,6 +12689,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11337,6 +12699,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11346,6 +12709,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11355,6 +12719,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11364,6 +12729,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11379,6 +12745,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11391,6 +12758,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11399,6 +12767,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11408,6 +12777,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11423,6 +12793,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11433,6 +12804,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11442,6 +12814,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11479,6 +12852,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11487,6 +12861,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11497,6 +12872,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11505,6 +12881,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11513,6 +12890,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11521,6 +12899,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11529,6 +12908,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11538,6 +12918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11566,6 +12947,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -11580,6 +12962,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11589,6 +12972,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11605,6 +12989,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11615,6 +13000,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11624,6 +13010,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11634,6 +13021,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11643,6 +13031,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11653,6 +13042,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -11664,6 +13054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11673,6 +13064,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11683,6 +13075,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11692,6 +13085,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11701,6 +13095,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11711,6 +13106,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11720,6 +13116,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11729,6 +13126,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11739,6 +13137,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11748,6 +13147,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11757,6 +13157,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11766,6 +13167,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11775,6 +13177,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11784,6 +13187,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11793,6 +13197,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11804,6 +13209,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11812,6 +13218,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11823,6 +13230,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11835,6 +13243,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11843,6 +13252,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11852,6 +13262,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11867,6 +13278,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11877,6 +13289,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11886,6 +13299,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11923,6 +13337,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11931,6 +13346,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11941,6 +13357,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11949,6 +13366,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11957,6 +13375,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11965,6 +13384,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11973,6 +13393,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -11982,6 +13403,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12010,6 +13432,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -12024,6 +13447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12033,6 +13457,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12049,6 +13474,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12059,6 +13485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12068,6 +13495,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12078,6 +13506,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12087,6 +13516,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12097,6 +13527,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12108,6 +13539,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12118,6 +13550,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12129,6 +13562,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12139,6 +13573,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12149,6 +13584,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12160,6 +13596,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12170,6 +13607,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12180,6 +13618,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12191,6 +13630,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12201,6 +13641,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12211,6 +13652,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12221,6 +13663,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12231,6 +13674,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12241,6 +13685,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12251,6 +13696,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12267,6 +13713,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12280,6 +13727,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12289,6 +13737,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12299,6 +13748,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12322,6 +13772,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12333,6 +13784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12343,6 +13795,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12381,6 +13834,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12390,6 +13844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12401,6 +13856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12410,6 +13866,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12419,6 +13876,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12428,6 +13886,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12437,6 +13896,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12447,6 +13907,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12476,6 +13937,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -12491,6 +13953,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12501,6 +13964,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12519,6 +13983,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12530,6 +13995,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12540,6 +14006,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12551,6 +14018,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12561,6 +14029,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12572,6 +14041,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -12581,52 +14051,175 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 	},
 	'open/pinned/popup-press/free/none/untracked': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/popup-press/free/none/untracked'],
 		'area-press': ['open/pinned/popup-press/free/none/untracked'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/popup-press/free/none/untracked', 'remember-pressed', 'focus'],
-		'press-released-outside': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'press-released-outside': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'press-released-inside': ['open/pinned/popup-press/free/none/untracked'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/popup-press/free/none/untracked'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/popup-press/free/none/untracked'],
 		'swipe-open/unlisted': ['open/pinned/popup-press/free/none/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/popup-press/free/none/untracked', 'focus'],
 		scroll: ['open/pinned/popup-press/free/none/untracked'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-focus/closes': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-removed': ['open/pinned/popup-press/free/none/untracked', 'owner-changed/unowned-open'],
-		'trigger-removed/close': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-removed/close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/popup-press/free/none/untracked'],
-		'origin-removed/follow': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'origin-removed/follow': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-removed/follow': ['open/pinned/popup-press/free/none/untracked', 'owner-changed/unowned-open'],
 		'program-open/follow': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-renamed': ['open/pinned/popup-press/free/none/untracked', 'owner-changed/renamed'],
@@ -12634,10 +14227,31 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'payload-changed': ['open/pinned/popup-press/free/none/untracked', 'payload-changed'],
 		'payload-changed/other-trigger': ['open/pinned/popup-press/free/none/untracked'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/popup-press/free/none/untracked'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/popup-press/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-id-input/none': [
@@ -12665,24 +14279,57 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/pinned/popup-press/free/none/untracked'],
 		'timer-elapsed/patient-click': ['open/pinned/popup-press/free/none/untracked'],
-		'trigger-disabled': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-disabled': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'program-unmount': ['open/pinned/popup-press/free/none/untracked'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': ['open/pinned/popup-press/free/none/untracked', 'remount-view', 'start-positioning', 'focus'],
 		'portal-registered': ['open/pinned/popup-press/free/none/untracked', 'mount-view'],
 		'created-open': ['open/pinned/popup-press/free/none/untracked'],
@@ -12697,30 +14344,70 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/popup-press/free/none/untracked'],
 		positioned: ['open/pinned/popup-press/free/none/untracked'],
 		'popup-focus-lost': ['open/pinned/popup-press/free/none/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/popup-press/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/popup-press/free/none/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/popup-press/free/none/untracked'],
 		'timer-elapsed/hover-intent': ['open/pinned/popup-press/free/none/untracked'],
 		'timer-elapsed/area-release': ['open/pinned/popup-press/free/none/untracked'],
-		'trigger-unhighlighted': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/popup-press/free/none/untracked'],
-		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/sibling': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/popup-press/free/none/untracked'],
 		'trigger-unhighlighted/sibling-delayed': [
 			'open/hovering/leaving/pinned-by-popup-press/sibling-open',
 			'cancel-timer',
 			'start-timer',
 		],
-		'trigger-unhighlighted/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-abandoned': ['open/pinned/popup-press/free/none/untracked', 'cancel-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/popup-press/free/none/untracked'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/popup-press/free/none/untracked', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
@@ -12728,17 +14415,26 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
 	},
 	'open/pinned/popup-press/trapped/none/untracked': {
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12747,6 +14443,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12756,6 +14453,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12764,6 +14462,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12772,6 +14471,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12781,6 +14481,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12789,6 +14490,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12797,6 +14499,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12806,6 +14509,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12814,6 +14518,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12822,6 +14527,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12830,6 +14536,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12838,6 +14545,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12846,6 +14554,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12854,6 +14563,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12868,6 +14578,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12879,15 +14590,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/popup-press/trapped/none/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12902,6 +14622,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12911,6 +14632,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12919,6 +14641,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -12951,6 +14674,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12958,6 +14682,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12967,14 +14692,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12982,6 +14716,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12989,6 +14724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -12997,6 +14733,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -13024,6 +14761,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -13037,6 +14775,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -13045,6 +14784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -13059,6 +14799,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -13068,6 +14809,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -13076,6 +14818,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -13085,6 +14828,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -13093,6 +14837,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -13102,6 +14847,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -13112,6 +14858,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13120,6 +14867,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13129,6 +14877,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13137,6 +14886,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13145,6 +14895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13154,6 +14905,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13162,6 +14914,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13170,6 +14923,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13179,6 +14933,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13187,6 +14942,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13195,6 +14951,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13203,6 +14960,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13211,6 +14969,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13219,6 +14978,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13227,6 +14987,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13234,10 +14995,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'swipe-open': ['open/pinned/popup-press/free/immediate/untracked'],
 		'swipe-open/unlisted': ['open/pinned/popup-press/free/immediate/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'focus-out': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13248,6 +15017,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13259,15 +15029,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/popup-press/free/immediate/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13282,6 +15061,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13291,6 +15071,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13299,6 +15080,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13335,6 +15117,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13342,6 +15125,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13351,14 +15135,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13366,6 +15159,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13373,6 +15167,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13381,6 +15176,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13405,7 +15201,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/popup-press/free/immediate/untracked'],
 		positioned: ['open/pinned/popup-press/free/immediate/untracked'],
 		'popup-focus-lost': ['open/pinned/popup-press/free/immediate/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'unlock-scroll',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/popup-press/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/popup-press/free/immediate/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/popup-press/free/immediate/untracked'],
@@ -13414,6 +15218,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13422,6 +15227,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13436,6 +15242,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -13445,6 +15252,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13453,6 +15261,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13462,6 +15271,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13470,6 +15280,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -13479,6 +15290,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -13489,6 +15301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13498,6 +15311,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13508,6 +15322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13517,6 +15332,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13526,6 +15342,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13536,6 +15353,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13545,6 +15363,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13554,6 +15373,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13564,6 +15384,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13573,6 +15394,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13582,6 +15404,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13591,6 +15414,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13600,6 +15424,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13609,6 +15434,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13618,6 +15444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13633,6 +15460,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13645,6 +15473,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13653,6 +15482,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13662,6 +15492,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13677,6 +15508,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13687,6 +15519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13696,6 +15529,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13733,6 +15567,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13741,6 +15576,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13751,6 +15587,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13759,6 +15596,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13767,6 +15605,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13775,6 +15614,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13783,6 +15623,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13792,6 +15633,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13820,6 +15662,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -13834,6 +15677,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13843,6 +15687,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13859,6 +15704,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13869,6 +15715,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13878,6 +15725,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13888,6 +15736,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13897,6 +15746,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13907,6 +15757,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -13918,6 +15769,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13927,6 +15779,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13937,6 +15790,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13946,6 +15800,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13955,6 +15810,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13965,6 +15821,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13974,6 +15831,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13983,6 +15841,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -13993,6 +15852,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14002,6 +15862,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14011,6 +15872,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14020,6 +15882,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14029,6 +15892,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14038,6 +15902,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14047,6 +15912,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14058,6 +15924,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14066,6 +15933,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14077,6 +15945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14089,6 +15958,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14097,6 +15967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14106,6 +15977,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14121,6 +15993,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14131,6 +16004,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14140,6 +16014,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14177,6 +16052,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14185,6 +16061,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14195,6 +16072,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14203,6 +16081,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14211,6 +16090,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14219,6 +16099,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14227,6 +16108,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14236,6 +16118,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14264,6 +16147,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -14278,6 +16162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14287,6 +16172,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14303,6 +16189,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14313,6 +16200,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14322,6 +16210,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14332,6 +16221,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14341,6 +16231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14351,6 +16242,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14362,6 +16254,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14372,6 +16265,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14383,6 +16277,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14393,6 +16288,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14403,6 +16299,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14414,6 +16311,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14424,6 +16322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14434,6 +16333,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14445,6 +16345,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14455,6 +16356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14465,6 +16367,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14475,6 +16378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14485,6 +16389,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14495,6 +16400,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14505,6 +16411,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14521,6 +16428,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14534,6 +16442,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14543,6 +16452,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14553,6 +16463,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14576,6 +16487,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14587,6 +16499,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14597,6 +16510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14635,6 +16549,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14644,6 +16559,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14655,6 +16571,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14664,6 +16581,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14673,6 +16591,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14682,6 +16601,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14691,6 +16611,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14701,6 +16622,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14730,6 +16652,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -14745,6 +16668,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14755,6 +16679,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14773,6 +16698,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14784,6 +16710,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14794,6 +16721,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14805,6 +16733,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14815,6 +16744,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14826,6 +16756,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -14835,52 +16766,168 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 	},
 	'open/pinned/program/free/none/untracked': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/program/free/none/untracked'],
 		'area-press': ['open/pinned/program/free/none/untracked'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/program/free/none/untracked', 'remember-pressed', 'focus'],
 		'press-released-outside': ['open/pinned/program/free/none/untracked'],
 		'press-released-inside': ['open/pinned/program/free/none/untracked'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/program/free/none/untracked'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/program/free/none/untracked'],
 		'swipe-open/unlisted': ['open/pinned/program/free/none/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/program/free/none/untracked', 'focus'],
 		scroll: ['open/pinned/program/free/none/untracked'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/program/free/none/untracked'],
 		'trigger-focus/closes': ['open/pinned/program/free/none/untracked'],
 		'trigger-removed': ['open/pinned/program/free/none/untracked', 'owner-changed/unowned-open'],
-		'trigger-removed/close': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-removed/close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/program/free/none/untracked'],
-		'origin-removed/follow': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'origin-removed/follow': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-removed/follow': ['open/pinned/program/free/none/untracked', 'owner-changed/unowned-open'],
 		'program-open/follow': ['open/pinned/program/free/none/untracked'],
 		'trigger-renamed': ['open/pinned/program/free/none/untracked', 'owner-changed/renamed'],
@@ -14888,10 +16935,31 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'payload-changed': ['open/pinned/program/free/none/untracked', 'payload-changed'],
 		'payload-changed/other-trigger': ['open/pinned/program/free/none/untracked'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/program/free/none/untracked'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/program/free/none/untracked'],
 		'trigger-id-input/none': [
@@ -14919,24 +16987,57 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/pinned/program/free/none/untracked'],
 		'timer-elapsed/patient-click': ['open/pinned/program/free/none/untracked'],
-		'trigger-disabled': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-disabled': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'program-unmount': ['open/pinned/program/free/none/untracked'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': ['open/pinned/program/free/none/untracked', 'remount-view', 'start-positioning', 'focus'],
 		'portal-registered': ['open/pinned/program/free/none/untracked', 'mount-view'],
 		'created-open': ['open/pinned/program/free/none/untracked'],
@@ -14951,30 +17052,70 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/program/free/none/untracked'],
 		positioned: ['open/pinned/program/free/none/untracked'],
 		'popup-focus-lost': ['open/pinned/program/free/none/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/program/free/none/untracked'],
 		'hover-aim/triangle': ['open/pinned/program/free/none/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/program/free/none/untracked'],
 		'timer-elapsed/hover-intent': ['open/pinned/program/free/none/untracked'],
 		'timer-elapsed/area-release': ['open/pinned/program/free/none/untracked'],
-		'trigger-unhighlighted': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/program/free/none/untracked'],
-		'trigger-unhighlighted/sibling': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/sibling': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/program/free/none/untracked'],
 		'trigger-unhighlighted/sibling-delayed': [
 			'open/hovering/leaving/pinned-by-program/sibling-open',
 			'cancel-timer',
 			'start-timer',
 		],
-		'trigger-unhighlighted/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-unhighlighted/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-abandoned': ['open/hovering/leaving/pinned-by-program', 'cancel-timer', 'start-timer'],
 		'trigger-abandoned/other-trigger': ['open/pinned/program/free/none/untracked'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/program/free/none/untracked', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
@@ -14982,17 +17123,26 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
 	},
 	'open/pinned/program/trapped/none/untracked': {
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15001,6 +17151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15010,6 +17161,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15018,6 +17170,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15028,6 +17181,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15036,6 +17190,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15044,6 +17199,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15053,6 +17209,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15061,6 +17218,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15069,6 +17227,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15077,6 +17236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15085,6 +17245,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15093,6 +17254,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15101,6 +17263,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15115,6 +17278,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15126,15 +17290,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/program/trapped/none/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15149,6 +17322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15158,6 +17332,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15166,6 +17341,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15213,6 +17389,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15220,6 +17397,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15229,14 +17407,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15244,6 +17431,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15251,6 +17439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15259,6 +17448,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15281,6 +17471,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -15294,6 +17485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15302,6 +17494,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15316,6 +17509,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -15325,6 +17519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15333,6 +17528,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15342,6 +17538,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15350,6 +17547,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -15359,6 +17557,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -15369,6 +17568,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15377,6 +17577,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15386,6 +17587,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15394,6 +17596,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15404,6 +17607,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15412,6 +17616,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15420,6 +17625,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15429,6 +17635,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15437,6 +17644,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15445,6 +17653,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15453,6 +17662,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15461,6 +17671,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15469,6 +17680,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15477,6 +17689,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15484,10 +17697,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'swipe-open': ['open/pinned/program/free/immediate/untracked'],
 		'swipe-open/unlisted': ['open/pinned/program/free/immediate/untracked'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'focus-out': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15498,6 +17719,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15509,15 +17731,24 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		'owner-gone': ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		'owner-gone': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'origin-removed': ['open/pinned/program/free/immediate/untracked'],
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15532,6 +17763,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15541,6 +17773,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15549,6 +17782,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15596,6 +17830,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15603,6 +17838,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15612,14 +17848,23 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
 		],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'unlock-scroll', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'unlock-scroll',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15627,6 +17872,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15634,6 +17880,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15642,6 +17889,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15661,7 +17909,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'behavior-placement-changed/off': ['open/pinned/program/free/immediate/untracked'],
 		positioned: ['open/pinned/program/free/immediate/untracked'],
 		'popup-focus-lost': ['open/pinned/program/free/immediate/untracked', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'unlock-scroll', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'unlock-scroll',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/program/free/immediate/untracked'],
 		'hover-aim/triangle': ['open/pinned/program/free/immediate/untracked'],
 		'hover-aim/triangle/slow': ['open/pinned/program/free/immediate/untracked'],
@@ -15670,6 +17926,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15678,6 +17935,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15692,6 +17950,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'owner-changed/closing',
@@ -15701,6 +17960,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15709,6 +17969,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15718,6 +17979,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15726,6 +17988,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -15735,6 +17998,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -15745,6 +18009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15754,6 +18019,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15764,6 +18030,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15773,6 +18040,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15784,6 +18052,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15793,6 +18062,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15802,6 +18072,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15812,6 +18083,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15821,6 +18093,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15830,6 +18103,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15839,6 +18113,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15848,6 +18123,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15857,6 +18133,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15866,6 +18143,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15881,6 +18159,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15893,6 +18172,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15901,6 +18181,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15910,6 +18191,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15925,6 +18207,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15935,6 +18218,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15944,6 +18228,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -15995,6 +18280,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16003,6 +18289,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16013,6 +18300,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16021,6 +18309,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16029,6 +18318,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16037,6 +18327,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16045,6 +18336,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16054,6 +18346,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16082,6 +18375,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -16096,6 +18390,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16105,6 +18400,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16121,6 +18417,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16137,6 +18434,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16146,6 +18444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16156,6 +18455,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16165,6 +18465,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16175,6 +18476,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -16186,6 +18488,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16195,6 +18498,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16205,6 +18509,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16214,6 +18519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16225,6 +18531,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16234,6 +18541,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16243,6 +18551,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16253,6 +18562,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16262,6 +18572,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16271,6 +18582,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16280,6 +18592,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16289,6 +18602,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16298,6 +18612,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16307,6 +18622,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16318,6 +18634,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16326,6 +18643,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16337,6 +18655,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16349,6 +18668,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16357,6 +18677,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16366,6 +18687,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16381,6 +18703,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16391,6 +18714,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16400,6 +18724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16455,6 +18780,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16463,6 +18789,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16473,6 +18800,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16481,6 +18809,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16489,6 +18818,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16497,6 +18827,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16505,6 +18836,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16514,6 +18846,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16542,6 +18875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -16556,6 +18890,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16565,6 +18900,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16581,6 +18917,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16597,6 +18934,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16606,6 +18944,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16616,6 +18955,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16625,6 +18965,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16635,6 +18976,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16646,6 +18988,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16656,6 +18999,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16667,6 +19011,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16677,6 +19022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16689,6 +19035,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16699,6 +19046,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16709,6 +19057,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16720,6 +19069,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16730,6 +19080,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16740,6 +19091,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16750,6 +19102,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16760,6 +19113,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16770,6 +19124,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16780,6 +19135,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16796,6 +19152,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16809,6 +19166,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16818,6 +19176,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16828,6 +19187,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16848,6 +19208,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16859,6 +19220,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16869,6 +19231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16928,6 +19291,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16937,6 +19301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16948,6 +19313,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16957,6 +19323,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16966,6 +19333,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16975,6 +19343,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16984,6 +19353,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -16994,6 +19364,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17023,6 +19394,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -17038,6 +19410,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17048,6 +19421,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17066,6 +19440,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17084,6 +19459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17094,6 +19470,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17105,6 +19482,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17115,6 +19493,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17126,6 +19505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -17138,6 +19518,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17146,6 +19527,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17155,6 +19537,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17163,6 +19546,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17173,6 +19557,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17181,6 +19566,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17189,6 +19575,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17198,6 +19585,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17206,6 +19594,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17214,6 +19603,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17222,6 +19612,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17230,6 +19621,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17238,6 +19630,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17246,6 +19639,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17256,6 +19650,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17263,6 +19658,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17273,6 +19669,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17284,6 +19681,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17291,6 +19689,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17299,6 +19698,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17318,6 +19718,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17327,6 +19728,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17335,6 +19737,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17367,6 +19770,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17374,6 +19778,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17383,6 +19788,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17390,6 +19796,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17397,6 +19804,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17404,6 +19812,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17411,6 +19820,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17419,6 +19829,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17441,6 +19852,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'stop-hover-exit-tracking',
@@ -17454,6 +19866,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17462,6 +19875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17475,6 +19889,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -17484,6 +19899,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17492,6 +19908,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17501,6 +19918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -17509,6 +19927,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -17518,6 +19937,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'stop-hover-exit-tracking',
@@ -17528,6 +19948,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17537,6 +19958,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17547,6 +19969,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17556,6 +19979,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17567,6 +19991,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17576,6 +20001,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17585,6 +20011,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17595,6 +20022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17604,6 +20032,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17613,6 +20042,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17622,6 +20052,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17631,6 +20062,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17640,6 +20072,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17649,6 +20082,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17664,6 +20098,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17676,6 +20111,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17684,6 +20120,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17693,6 +20130,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17713,6 +20151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17723,6 +20162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17732,6 +20172,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17765,6 +20206,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17773,6 +20215,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17783,6 +20226,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17791,6 +20235,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17799,6 +20244,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17807,6 +20253,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17815,6 +20262,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17824,6 +20272,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17852,6 +20301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -17866,6 +20316,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17875,6 +20326,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17890,6 +20342,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -17904,6 +20357,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17913,6 +20367,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17923,6 +20378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17932,6 +20388,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -17942,6 +20399,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -17953,6 +20411,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -17962,6 +20421,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -17972,6 +20432,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -17981,6 +20442,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -17992,6 +20454,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18001,6 +20464,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18010,6 +20474,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18020,6 +20485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18029,6 +20495,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18038,6 +20505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18047,6 +20515,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18056,6 +20525,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18065,6 +20535,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18074,6 +20545,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18085,6 +20557,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18093,6 +20566,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18104,6 +20578,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18116,6 +20591,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18124,6 +20600,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18133,6 +20610,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18153,6 +20631,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18163,6 +20642,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18172,6 +20652,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18209,6 +20690,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18217,6 +20699,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18227,6 +20710,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18235,6 +20719,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18243,6 +20728,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18251,6 +20737,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18259,6 +20746,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18268,6 +20756,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18296,6 +20785,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'stop-positioning',
 			'unmount-view',
@@ -18310,6 +20800,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18319,6 +20810,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18334,6 +20826,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -18348,6 +20841,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18357,6 +20851,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18367,6 +20862,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18376,6 +20872,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -18386,6 +20883,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -18397,6 +20895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18407,6 +20906,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18418,6 +20918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18428,6 +20929,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18440,6 +20942,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18450,6 +20953,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18460,6 +20964,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18471,6 +20976,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18481,6 +20987,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18491,6 +20998,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18501,6 +21009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18511,6 +21020,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18521,6 +21031,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18531,6 +21042,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18547,6 +21059,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18560,6 +21073,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18569,6 +21083,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18579,6 +21094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18600,6 +21116,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18611,6 +21128,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18621,6 +21139,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18663,6 +21182,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18672,6 +21192,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18683,6 +21204,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18692,6 +21214,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18701,6 +21224,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18710,6 +21234,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18719,6 +21244,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18729,6 +21255,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18758,6 +21285,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -18773,6 +21301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18783,6 +21312,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18800,6 +21330,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18815,6 +21346,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18825,6 +21357,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18836,6 +21369,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18846,6 +21380,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18857,6 +21392,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -18869,6 +21405,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18879,6 +21416,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18890,6 +21428,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18900,6 +21439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18912,6 +21452,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18922,6 +21463,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18932,6 +21474,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18943,6 +21486,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18953,6 +21497,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18963,6 +21508,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18973,6 +21519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18983,6 +21530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -18993,6 +21541,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19003,6 +21552,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19015,6 +21565,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19024,6 +21575,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19036,6 +21588,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19049,6 +21602,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19058,6 +21612,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19068,6 +21623,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19089,6 +21645,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19100,6 +21657,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19110,6 +21668,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19152,6 +21711,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19161,6 +21721,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19172,6 +21733,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19181,6 +21743,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19190,6 +21753,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19199,6 +21763,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19208,6 +21773,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19218,6 +21784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19247,6 +21814,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -19262,6 +21830,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19272,6 +21841,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19289,6 +21859,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19304,6 +21875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19314,6 +21886,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19325,6 +21898,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19335,6 +21909,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19346,6 +21921,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19358,6 +21934,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19369,6 +21946,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19381,6 +21959,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19392,6 +21971,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19405,6 +21985,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19416,6 +21997,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19427,6 +22009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19439,6 +22022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19450,6 +22034,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19461,6 +22046,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19472,6 +22058,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19483,6 +22070,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19494,6 +22082,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19505,6 +22094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19522,6 +22112,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19536,6 +22127,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19546,6 +22138,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19557,6 +22150,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19582,6 +22176,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19594,6 +22189,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19605,6 +22201,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19648,6 +22245,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19658,6 +22256,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19670,6 +22269,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19680,6 +22280,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19690,6 +22291,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19700,6 +22302,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19710,6 +22313,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19721,6 +22325,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19751,6 +22356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -19767,6 +22373,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19778,6 +22385,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19797,6 +22405,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19813,6 +22422,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19824,6 +22434,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19836,6 +22447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19847,6 +22459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19859,6 +22472,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -19872,6 +22486,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19880,6 +22495,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -19889,6 +22505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19897,6 +22514,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -19905,6 +22523,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19914,6 +22533,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19922,6 +22542,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19930,6 +22551,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19939,6 +22561,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19947,6 +22570,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19955,6 +22579,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19963,6 +22588,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19971,6 +22597,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19979,6 +22606,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19987,6 +22615,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -19997,6 +22626,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20004,6 +22634,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20014,6 +22645,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20025,6 +22657,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20032,6 +22665,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20040,6 +22674,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20059,6 +22694,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20068,6 +22704,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20076,6 +22713,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20108,6 +22746,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20115,6 +22754,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20124,6 +22764,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20131,6 +22772,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20138,6 +22780,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20145,6 +22788,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20152,6 +22796,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20160,6 +22805,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20182,6 +22828,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'stop-hover-exit-tracking',
@@ -20195,6 +22842,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20203,6 +22851,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20216,6 +22865,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -20225,6 +22875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20233,6 +22884,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20242,6 +22894,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -20250,6 +22903,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -20259,6 +22913,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'stop-hover-exit-tracking',
@@ -20269,6 +22924,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20278,6 +22934,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20288,6 +22945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20297,6 +22955,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20306,6 +22965,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20316,6 +22976,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20325,6 +22986,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20334,6 +22996,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20344,6 +23007,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20353,6 +23017,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20362,6 +23027,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20371,6 +23037,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20380,6 +23047,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20389,6 +23057,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20398,6 +23067,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20413,6 +23083,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20425,6 +23096,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20433,6 +23105,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20442,6 +23115,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20462,6 +23136,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20472,6 +23147,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20481,6 +23157,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20514,6 +23191,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20522,6 +23200,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20532,6 +23211,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20540,6 +23220,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20548,6 +23229,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20556,6 +23238,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20564,6 +23247,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20573,6 +23257,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20596,6 +23281,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -20610,6 +23296,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20619,6 +23306,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20634,6 +23322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -20644,6 +23333,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20653,6 +23343,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20663,6 +23354,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20672,6 +23364,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -20682,6 +23375,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -20693,6 +23387,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20702,6 +23397,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20712,6 +23408,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20721,6 +23418,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20730,6 +23428,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20740,6 +23439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20749,6 +23449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20758,6 +23459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20768,6 +23470,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20777,6 +23480,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20786,6 +23490,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20795,6 +23500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20804,6 +23510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20813,6 +23520,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20822,6 +23530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20833,6 +23542,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20841,6 +23551,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20852,6 +23563,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20864,6 +23576,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20872,6 +23585,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20881,6 +23595,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20901,6 +23616,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20911,6 +23627,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20920,6 +23637,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -20953,6 +23671,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20961,6 +23680,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20971,6 +23691,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20979,6 +23700,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20987,6 +23709,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -20995,6 +23718,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -21003,6 +23727,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -21012,6 +23737,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -21040,6 +23766,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'stop-positioning',
 			'unmount-view',
@@ -21054,6 +23781,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -21063,6 +23791,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -21078,6 +23807,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -21092,6 +23822,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -21101,6 +23832,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -21111,6 +23843,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -21120,6 +23853,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -21130,6 +23864,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -21141,6 +23876,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21151,6 +23887,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21162,6 +23899,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21172,6 +23910,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21182,6 +23921,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21193,6 +23933,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21203,6 +23944,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21213,6 +23955,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21224,6 +23967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21234,6 +23978,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21244,6 +23989,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21254,6 +24000,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21264,6 +24011,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21274,6 +24022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21284,6 +24033,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21300,6 +24050,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21313,6 +24064,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21322,6 +24074,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21332,6 +24085,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21353,6 +24107,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21364,6 +24119,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21374,6 +24130,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21412,6 +24169,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21421,6 +24179,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21432,6 +24191,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21441,6 +24201,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21450,6 +24211,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21459,6 +24221,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21468,6 +24231,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21478,6 +24242,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21507,6 +24272,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -21522,6 +24288,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21532,6 +24299,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21549,6 +24317,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21564,6 +24333,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21574,6 +24344,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21585,6 +24356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21595,6 +24367,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21606,6 +24379,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -21618,6 +24392,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21628,6 +24403,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21639,6 +24415,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21649,6 +24426,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21659,6 +24437,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21670,6 +24449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21680,6 +24460,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21690,6 +24471,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21701,6 +24483,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21711,6 +24494,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21721,6 +24505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21731,6 +24516,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21741,6 +24527,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21751,6 +24538,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21761,6 +24549,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21773,6 +24562,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21782,6 +24572,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21794,6 +24585,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21807,6 +24599,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21816,6 +24609,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21826,6 +24620,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21847,6 +24642,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21858,6 +24654,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21868,6 +24665,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21910,6 +24708,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21919,6 +24718,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21930,6 +24730,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21939,6 +24740,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21948,6 +24750,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21957,6 +24760,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21966,6 +24770,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -21976,6 +24781,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22005,6 +24811,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -22020,6 +24827,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22030,6 +24838,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22047,6 +24856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22062,6 +24872,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22072,6 +24883,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22083,6 +24895,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22093,6 +24906,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22104,6 +24918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22116,6 +24931,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22127,6 +24943,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22139,6 +24956,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22150,6 +24968,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22161,6 +24980,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22173,6 +24993,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22184,6 +25005,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22195,6 +25017,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22207,6 +25030,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22218,6 +25042,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22229,6 +25054,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22240,6 +25066,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22251,6 +25078,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22262,6 +25090,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22273,6 +25102,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22290,6 +25120,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22304,6 +25135,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22314,6 +25146,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22325,6 +25158,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22347,6 +25181,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22359,6 +25194,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22370,6 +25206,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22413,6 +25250,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22423,6 +25261,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22435,6 +25274,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22445,6 +25285,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22455,6 +25296,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22465,6 +25307,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22475,6 +25318,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22486,6 +25330,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22516,6 +25361,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -22532,6 +25378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22543,6 +25390,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22562,6 +25410,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22578,6 +25427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22589,6 +25439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22601,6 +25452,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22612,6 +25464,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22624,6 +25477,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -22637,6 +25491,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22645,6 +25500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22654,6 +25510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22662,6 +25519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22670,6 +25528,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22679,6 +25538,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22687,6 +25547,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22695,6 +25556,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22704,6 +25566,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22712,6 +25575,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22720,6 +25584,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22728,6 +25593,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22736,6 +25602,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22744,6 +25611,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22752,6 +25620,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22762,6 +25631,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22769,6 +25639,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22779,6 +25650,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22790,6 +25662,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22797,6 +25670,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22805,6 +25679,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22824,6 +25699,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22833,6 +25709,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22841,6 +25718,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22873,6 +25751,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22880,6 +25759,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22889,6 +25769,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22896,6 +25777,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22903,6 +25785,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22910,6 +25793,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22917,6 +25801,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22925,6 +25810,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22947,6 +25833,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'stop-hover-exit-tracking',
@@ -22960,6 +25847,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22968,6 +25856,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22981,6 +25870,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -22990,6 +25880,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -22998,6 +25889,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -23007,6 +25899,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -23015,6 +25908,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -23024,6 +25918,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'stop-hover-exit-tracking',
@@ -23034,6 +25929,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23043,6 +25939,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23053,6 +25950,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23062,6 +25960,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23071,6 +25970,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23081,6 +25981,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23090,6 +25991,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23099,6 +26001,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23109,6 +26012,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23118,6 +26022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23127,6 +26032,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23136,6 +26042,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23145,6 +26052,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23154,6 +26062,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23163,6 +26072,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23178,6 +26088,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23190,6 +26101,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23198,6 +26110,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23207,6 +26120,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23227,6 +26141,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23237,6 +26152,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23246,6 +26162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23279,6 +26196,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23287,6 +26205,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23297,6 +26216,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23305,6 +26225,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23313,6 +26234,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23321,6 +26243,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23329,6 +26252,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23338,6 +26262,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23361,6 +26286,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -23375,6 +26301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23384,6 +26311,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23399,6 +26327,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -23409,6 +26338,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23418,6 +26348,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23428,6 +26359,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23437,6 +26369,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -23447,6 +26380,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -23458,6 +26392,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23467,6 +26402,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23477,6 +26413,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23486,6 +26423,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23495,6 +26433,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23505,6 +26444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23514,6 +26454,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23523,6 +26464,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23533,6 +26475,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23542,6 +26485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23551,6 +26495,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23560,6 +26505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23569,6 +26515,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23578,6 +26525,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23587,6 +26535,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23598,6 +26547,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23606,6 +26556,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23617,6 +26568,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23629,6 +26581,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23637,6 +26590,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23646,6 +26600,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23666,6 +26621,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23676,6 +26632,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23685,6 +26642,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23718,6 +26676,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23726,6 +26685,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23736,6 +26696,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23744,6 +26705,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23752,6 +26714,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23760,6 +26723,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23768,6 +26732,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23777,6 +26742,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23805,6 +26771,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'stop-positioning',
 			'unmount-view',
@@ -23819,6 +26786,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23828,6 +26796,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23843,6 +26812,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -23857,6 +26827,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23866,6 +26837,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23876,6 +26848,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23885,6 +26858,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -23895,6 +26869,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -23906,6 +26881,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23916,6 +26892,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23927,6 +26904,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23937,6 +26915,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23947,6 +26926,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23958,6 +26938,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23968,6 +26949,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23978,6 +26960,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23989,6 +26972,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -23999,6 +26983,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24009,6 +26994,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24019,6 +27005,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24029,6 +27016,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24039,6 +27027,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24049,6 +27038,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24065,6 +27055,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24078,6 +27069,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24087,6 +27079,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24097,6 +27090,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24118,6 +27112,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24129,6 +27124,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24139,6 +27135,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24177,6 +27174,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24186,6 +27184,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24197,6 +27196,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24206,6 +27206,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24215,6 +27216,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24224,6 +27226,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24233,6 +27236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24243,6 +27247,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24272,6 +27277,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -24287,6 +27293,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24297,6 +27304,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24314,6 +27322,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24329,6 +27338,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24339,6 +27349,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24350,6 +27361,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24360,6 +27372,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24371,6 +27384,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -24383,6 +27397,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24393,6 +27408,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24404,6 +27420,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24414,6 +27431,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24424,6 +27442,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24435,6 +27454,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24445,6 +27465,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24455,6 +27476,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24466,6 +27488,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24476,6 +27499,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24486,6 +27510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24496,6 +27521,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24506,6 +27532,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24516,6 +27543,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24526,6 +27554,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24538,6 +27567,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24547,6 +27577,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24559,6 +27590,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24572,6 +27604,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24581,6 +27614,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24591,6 +27625,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24612,6 +27647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24623,6 +27659,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24633,6 +27670,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24675,6 +27713,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24684,6 +27723,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24695,6 +27735,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24704,6 +27745,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24713,6 +27755,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24722,6 +27765,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24731,6 +27775,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24741,6 +27786,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24770,6 +27816,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -24785,6 +27832,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24795,6 +27843,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24812,6 +27861,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24827,6 +27877,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24837,6 +27888,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24848,6 +27900,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24858,6 +27911,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24869,6 +27923,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24881,6 +27936,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24892,6 +27948,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24904,6 +27961,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24915,6 +27973,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24926,6 +27985,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24938,6 +27998,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24949,6 +28010,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24960,6 +28022,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24972,6 +28035,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24983,6 +28047,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -24994,6 +28059,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25005,6 +28071,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25016,6 +28083,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25027,6 +28095,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25038,6 +28107,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25055,6 +28125,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25069,6 +28140,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25079,6 +28151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25090,6 +28163,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25112,6 +28186,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25124,6 +28199,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25135,6 +28211,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25178,6 +28255,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25188,6 +28266,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25200,6 +28279,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25210,6 +28290,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25220,6 +28301,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25230,6 +28312,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25240,6 +28323,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25251,6 +28335,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25281,6 +28366,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -25297,6 +28383,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25308,6 +28395,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25327,6 +28415,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25343,6 +28432,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25354,6 +28444,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25366,6 +28457,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25377,6 +28469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25389,6 +28482,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -25402,6 +28496,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25410,6 +28505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25419,6 +28515,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25427,6 +28524,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25437,6 +28535,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25445,6 +28544,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25453,6 +28553,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25462,6 +28563,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25470,6 +28572,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25478,6 +28581,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25486,6 +28590,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25494,6 +28599,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25502,6 +28608,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25510,6 +28617,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25520,6 +28628,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25527,6 +28636,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25537,6 +28647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25548,6 +28659,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25555,6 +28667,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25563,6 +28676,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25582,6 +28696,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25591,6 +28706,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25599,6 +28715,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25631,6 +28748,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25638,6 +28756,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25647,6 +28766,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25654,6 +28774,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25661,6 +28782,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25668,6 +28790,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25675,6 +28798,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25683,6 +28807,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25705,6 +28830,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'stop-positioning',
 			'unmount-view',
 			'stop-hover-exit-tracking',
@@ -25718,6 +28844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25726,6 +28853,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25739,6 +28867,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
@@ -25753,6 +28882,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25761,6 +28891,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25770,6 +28901,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'stop-hover-exit-tracking',
@@ -25778,6 +28910,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
@@ -25787,6 +28920,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'bubble',
 			'stop-hover-exit-tracking',
@@ -25797,6 +28931,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25806,6 +28941,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -25816,6 +28952,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25825,6 +28962,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -25836,6 +28974,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25845,6 +28984,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25854,6 +28994,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25864,6 +29005,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25873,6 +29015,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25882,6 +29025,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25891,6 +29035,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25900,6 +29045,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25909,6 +29055,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25918,6 +29065,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25933,6 +29081,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25945,6 +29094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -25953,6 +29103,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -25962,6 +29113,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -25982,6 +29134,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -25992,6 +29145,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26001,6 +29155,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26049,6 +29204,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26057,6 +29213,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26067,6 +29224,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26075,6 +29233,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26083,6 +29242,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26091,6 +29251,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26099,6 +29260,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26108,6 +29270,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26131,6 +29294,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -26145,6 +29309,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26154,6 +29319,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26169,6 +29335,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'stop-hover-exit-tracking',
@@ -26185,6 +29352,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26194,6 +29362,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26204,6 +29373,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26213,6 +29383,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -26223,6 +29394,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -26234,6 +29406,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26243,6 +29416,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26253,6 +29427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26262,6 +29437,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26273,6 +29449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26282,6 +29459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26291,6 +29469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26301,6 +29480,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26310,6 +29490,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26319,6 +29500,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26328,6 +29510,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26337,6 +29520,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26346,6 +29530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26355,6 +29540,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26366,6 +29552,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26374,6 +29561,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26385,6 +29573,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26397,6 +29586,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26405,6 +29595,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26414,6 +29605,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26434,6 +29626,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26444,6 +29637,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26453,6 +29647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26501,6 +29696,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26509,6 +29705,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26519,6 +29716,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26527,6 +29725,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26535,6 +29734,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26543,6 +29743,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26551,6 +29752,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26560,6 +29762,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26583,6 +29786,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'stop-positioning',
 			'unmount-view',
@@ -26597,6 +29801,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26606,6 +29811,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26621,6 +29827,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'stop-hover-exit-tracking',
@@ -26637,6 +29844,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26646,6 +29854,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26656,6 +29865,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26665,6 +29875,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'focus',
@@ -26675,6 +29886,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'bubble',
@@ -26686,6 +29898,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26696,6 +29909,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26707,6 +29921,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26717,6 +29932,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26729,6 +29945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26739,6 +29956,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26749,6 +29967,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26760,6 +29979,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26770,6 +29990,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26780,6 +30001,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26790,6 +30012,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26800,6 +30023,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26810,6 +30034,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26820,6 +30045,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26836,6 +30062,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26849,6 +30076,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26858,6 +30086,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26868,6 +30097,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26889,6 +30119,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26900,6 +30131,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26910,6 +30142,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26962,6 +30195,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26971,6 +30205,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26982,6 +30217,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -26991,6 +30227,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27000,6 +30237,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27009,6 +30247,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27018,6 +30257,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27028,6 +30268,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27052,6 +30293,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'restore-outside',
 			'stop-positioning',
@@ -27067,6 +30309,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27077,6 +30320,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27094,6 +30338,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27112,6 +30357,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27122,6 +30368,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27133,6 +30380,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27143,6 +30391,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27154,6 +30403,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'restore-outside',
@@ -27166,6 +30416,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27176,6 +30427,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27187,6 +30439,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27197,6 +30450,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27209,6 +30463,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27219,6 +30474,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27229,6 +30485,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27240,6 +30497,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27250,6 +30508,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27260,6 +30519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27270,6 +30530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27280,6 +30541,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27290,6 +30552,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27300,6 +30563,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27312,6 +30576,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-out': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27321,6 +30586,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'focus-guard': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27333,6 +30599,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27346,6 +30613,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27355,6 +30623,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27365,6 +30634,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27386,6 +30656,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27397,6 +30668,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27407,6 +30679,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27459,6 +30732,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27468,6 +30742,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27479,6 +30754,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27488,6 +30764,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27497,6 +30774,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27506,6 +30784,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27515,6 +30794,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27525,6 +30805,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27554,6 +30835,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'stop-positioning',
@@ -27569,6 +30851,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27579,6 +30862,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27596,6 +30880,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27614,6 +30899,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27624,6 +30910,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27635,6 +30922,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27645,6 +30933,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27656,6 +30945,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27668,6 +30958,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27679,6 +30970,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27691,6 +30983,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27702,6 +30995,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27715,6 +31009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27726,6 +31021,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27737,6 +31033,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27749,6 +31046,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27760,6 +31058,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27771,6 +31070,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27782,6 +31082,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27793,6 +31094,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27804,6 +31106,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27815,6 +31118,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27832,6 +31136,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27846,6 +31151,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-removed/close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27856,6 +31162,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27867,6 +31174,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'origin-removed/follow': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27889,6 +31197,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27901,6 +31210,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27912,6 +31222,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27972,6 +31283,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27982,6 +31294,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -27994,6 +31307,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-disabled': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28004,6 +31318,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		dismiss: [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28014,6 +31329,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28024,6 +31340,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28034,6 +31351,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28045,6 +31363,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28075,6 +31394,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'unlock-scroll',
 			'hide-backdrop',
 			'restore-outside',
@@ -28091,6 +31411,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28102,6 +31423,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/sibling': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28121,6 +31443,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'trigger-unhighlighted/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28141,6 +31464,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28152,6 +31476,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28164,6 +31489,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28175,6 +31501,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -28187,6 +31514,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'unlock-scroll',
 			'hide-backdrop',
@@ -29021,6 +32349,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -29358,6 +32687,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -29534,6 +32864,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -29690,6 +33021,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -29834,6 +33166,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -29948,6 +33281,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null, ring: 'shown' },
 				{ type: 'stop-hover-exit-tracking' },
@@ -30333,6 +33667,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{
 					type: 'focus',
@@ -30513,6 +33848,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
+				{ type: 'cancel-focus-frame' },
 				{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null, ring: 'shown' },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
@@ -30589,45 +33925,143 @@ function areaRowOf(state: BrnPopoverState): AreaOutcomeRow {
 
 const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOutcome } } = {
 	'area/open/free': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'area-press': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'start-timer'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'remember-pressed', 'focus'],
 		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'swipe-open/unlisted': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'focus'],
 		scroll: ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-focus/closes': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-removed': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
@@ -30642,10 +34076,31 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'payload-changed': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/trigger-press/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-id-input/none': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
@@ -30672,24 +34127,51 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'timer-elapsed/patient-click': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-disabled': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'program-unmount': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': [
 			'open/pinned/trigger-press/free/none/untracked/area:waiting',
 			'remount-view',
@@ -30712,7 +34194,14 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'popup-focus-lost': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 		'hover-aim': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'hover-aim/triangle': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'hover-aim/triangle/slow': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
@@ -30726,12 +34215,27 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'trigger-unhighlighted/now': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:waiting'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
@@ -30739,62 +34243,183 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
 	},
 	'area/open/free/armed': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'area-press': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'start-timer'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/untracked/area:armed', 'remember-pressed', 'focus'],
-		'press-released-outside': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'press-released-outside': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'swipe-open/unlisted': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/trigger-press/free/none/untracked/area:armed', 'focus'],
 		scroll: ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-focus/closes': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-removed': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
@@ -30809,10 +34434,31 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'payload-changed': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/trigger-press/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-id-input/none': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
@@ -30839,12 +34485,14 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
@@ -30853,10 +34501,28 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'timer-elapsed/hover-intent': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'timer-elapsed/area-release': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-disabled': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-unhighlighted/sibling': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
@@ -30865,18 +34531,40 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/trigger-press/free/none/untracked/area:armed', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
 		'program-unmount': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': [
 			'open/pinned/trigger-press/free/none/untracked/area:armed',
 			'remount-view',
@@ -30896,57 +34584,170 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked/area:armed'],
 		'popup-focus-lost': ['open/pinned/trigger-press/free/none/untracked/area:armed', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 	},
 	'area/open/free/consumed': {
-		'trigger-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'trigger-press/closes': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'trigger-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'trigger-press/closes': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-press/ignored': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'area-press': ['open/pinned/trigger-press/free/none/untracked/area:waiting', 'start-timer'],
-		'item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'item-press/bubbles': ['closing/dismissed', 'leave-tree', 'release-children', 'bubble', 'owner-changed/closing'],
-		'parent-item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		'item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'item-press/bubbles': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'bubble',
+			'owner-changed/closing',
+		],
+		'parent-item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'anchor-pressed': ['open/pinned/trigger-press/free/none/untracked/area:consumed', 'remember-pressed', 'focus'],
 		'press-released-outside': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'press-released-inside': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'outside-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/control': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'outside-press/added': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'outside-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/control': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'outside-press/added': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'outside-press/added/ignored': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'escape-key': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'escape-key': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'bubble',
 			'owner-changed/closing',
 		],
-		'close-requested': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-requested': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
-		'close-press/item-press': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'swipe-dismiss': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'close-press/item-press': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'swipe-dismiss': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'swipe-open': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'swipe-open/unlisted': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'focus-out': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'focus-guard': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'focus-out': ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'focus-guard': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'focus-guard/after-popup/kept': ['open/pinned/trigger-press/free/none/untracked/area:consumed', 'focus'],
 		scroll: ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'window-resize': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'window-resize': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-focus': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-focus/closes': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-removed': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
@@ -30961,10 +34762,31 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'payload-changed': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'program-open': ['open/pinned/program/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
-		'program-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'program-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'owner-open': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'owner-close': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'open-input': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'owner-close': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'open-input': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'trigger-id-input': ['open/pinned/trigger-press/free/none/untracked', 'start-positioning', 'owner-changed/moved'],
 		'trigger-id-input/unmounted': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-id-input/none': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
@@ -30994,12 +34816,14 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'owner-changed/closing',
 		],
@@ -31008,10 +34832,28 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'timer-elapsed/hover-intent': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'timer-elapsed/area-release': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-disabled': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'dismiss/sibling-open': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
-		'parent-released/now': ['closing/dismissed', 'leave-tree', 'release-children', 'owner-changed/closing'],
+		dismiss: ['closing/dismissed', 'leave-tree', 'cancel-focus-frame', 'release-children', 'owner-changed/closing'],
+		'dismiss/sibling-open': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
+		'parent-released/now': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'owner-changed/closing',
+		],
 		'trigger-unhighlighted': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-unhighlighted/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-unhighlighted/sibling': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
@@ -31020,18 +34862,40 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'trigger-unhighlighted/sibling-other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-abandoned': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'trigger-abandoned/other-trigger': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'popup-tab': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
-		'popup-tab/backward': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'popup-tab': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
+		'popup-tab/backward': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'popup-tab/bubbles': ['open/pinned/trigger-press/free/none/untracked/area:consumed', 'bubble'],
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'owner-changed/closing',
 		],
 		'program-unmount': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
-		'content-removed': ['closing/dismissed', 'leave-tree', 'release-children', 'focus', 'owner-changed/closing'],
+		'content-removed': [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'focus',
+			'owner-changed/closing',
+		],
 		'content-replaced': [
 			'open/pinned/trigger-press/free/none/untracked/area:consumed',
 			'remount-view',
@@ -31054,12 +34918,20 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'behavior-placement-changed/off': ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		positioned: ['open/pinned/trigger-press/free/none/untracked/area:consumed'],
 		'popup-focus-lost': ['open/pinned/trigger-press/free/none/untracked/area:consumed', 'focus'],
-		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'owner-changed/closed'],
+		destroyed: [
+			'destroyed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'stop-positioning',
+			'unmount-view',
+			'owner-changed/closed',
+		],
 	},
 	'area/open/trapped': {
 		'trigger-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31068,6 +34940,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'trigger-press/closes': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31077,6 +34950,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31085,6 +34959,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'parent-item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31095,6 +34970,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'outside-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31103,6 +34979,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'outside-press/control': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31111,6 +34988,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'outside-press/added': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31120,6 +34998,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'escape-key': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31128,6 +35007,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'close-requested': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31136,6 +35016,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'close-requested/not-cancelable': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31144,6 +35025,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'close-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31152,6 +35034,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'close-press/list-navigation': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31160,6 +35043,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'close-press/item-press': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31168,6 +35052,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'swipe-dismiss': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31182,6 +35067,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'window-resize': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31204,6 +35090,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'program-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31213,6 +35100,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'owner-close': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31221,6 +35109,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'open-input': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31256,6 +35145,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31263,6 +35153,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'hover-leave/focus-elsewhere/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31270,10 +35161,18 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'timer-elapsed': ['open/pinned/trigger-press/trapped/none/untracked/area:waiting'],
 		'timer-elapsed/patient-click': ['open/pinned/trigger-press/trapped/none/untracked/area:waiting'],
 		'trigger-disabled': ['open/pinned/trigger-press/trapped/none/untracked/area:waiting'],
-		dismiss: ['closing/dismissed', 'leave-tree', 'release-children', 'restore-outside', 'owner-changed/closing'],
+		dismiss: [
+			'closing/dismissed',
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+			'restore-outside',
+			'owner-changed/closing',
+		],
 		'dismiss/sibling-open': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31281,6 +35180,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'parent-released': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31288,6 +35188,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'parent-released/now': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'owner-changed/closing',
@@ -31296,6 +35197,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'content-removed': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31326,6 +35228,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		destroyed: [
 			'destroyed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
@@ -31347,6 +35250,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'popup-tab': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31355,6 +35259,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'popup-tab/backward': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31364,6 +35269,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'popup-tab/backward-bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31372,6 +35278,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'escape-key/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'focus',
@@ -31381,6 +35288,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'item-press/bubbles': [
 			'closing/dismissed',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'restore-outside',
 			'bubble',
@@ -32191,6 +36099,7 @@ const REOPEN: readonly BrnPopoverCommand[] = [
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },
+	{ type: 'cancel-focus-frame' },
 	{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 	{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null, ring: 'shown' },
 ];
@@ -33141,6 +37050,7 @@ const releaseTable: { readonly [Key in ReleaseRow]: { readonly [Key in ReleaseCo
 		'press-released-outside': [
 			'closing/dismissed release=-',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'focus',
 			'cancel-timer',
@@ -33285,6 +37195,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33311,6 +37222,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33337,6 +37249,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33363,6 +37276,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33389,6 +37303,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33415,6 +37330,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33441,6 +37357,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33467,6 +37384,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33493,6 +37411,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33519,6 +37438,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33545,6 +37465,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
@@ -33571,6 +37492,7 @@ const pinLeaveTable: { readonly [Key in PinLeaveRow]: { readonly [Key in PinLeav
 		'sibling-delayed/hover-close': [
 			'closing/hover-ended',
 			'leave-tree',
+			'cancel-focus-frame',
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',

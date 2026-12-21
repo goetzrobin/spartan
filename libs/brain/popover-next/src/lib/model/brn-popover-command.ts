@@ -52,6 +52,7 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
+	| { type: 'cancel-focus-frame' }
 	| { type: 'release-children'; as: BrnChildRelease; release: BrnParentRelease }
 	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }

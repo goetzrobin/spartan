@@ -75,6 +75,7 @@ export function brnOriginRemoved(state: OpenState, context: BrnPopoverContext): 
 export function brnTeardown(state: OpenState): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
+		{ type: 'cancel-focus-frame' },
 		...leaveModeCommands(state),
 		{ type: 'stop-positioning' },
 		{ type: 'unmount-view' },

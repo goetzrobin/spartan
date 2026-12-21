@@ -725,6 +725,7 @@ describe('BrnPopover model', () => {
 			expect(itemAt(steps, 1, 'steps').request).toBeNull();
 			expect(itemAt(steps, 1, 'steps').commands.map((command) => command.type)).toEqual([
 				'leave-tree',
+				'cancel-focus-frame',
 				'stop-positioning',
 				'unmount-view',
 				'owner-changed',

@@ -229,6 +229,7 @@ export function closeFrom(
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
+		{ type: 'cancel-focus-frame' },
 		...releaseChildren(close, context),
 		...leaveModeCommands(state),
 	];

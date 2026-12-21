@@ -72,7 +72,6 @@ export class BrnPopoverRunner {
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
 			heldFocus: () => _host.tree.heldFocus(),
-			isOpen: () => _host.isOpen(),
 		});
 	}
 
@@ -179,6 +178,10 @@ export class BrnPopoverRunner {
 			}
 			case 'leave-tree': {
 				this._leave();
+				return;
+			}
+			case 'cancel-focus-frame': {
+				this._focus.cancelFrames();
 				return;
 			}
 			case 'release-children': {

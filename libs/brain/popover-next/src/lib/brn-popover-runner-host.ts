@@ -23,7 +23,6 @@ export interface BrnPopoverRunnerHost {
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
 	holdsFocus(): boolean;
-	isOpen(): boolean;
 	kind(): BrnOverlayKind;
 	mountView(): void;
 	unmountView(): void;
