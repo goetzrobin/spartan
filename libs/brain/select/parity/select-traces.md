@@ -752,9 +752,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Field › [data-focused] without a blur event
 
 1. `sel-273` **is removed when the focused trigger becomes disabled** (browser; missing feature)
-   No `data-focused` attribute.
+   Open: tried; the trigger and the field have `data-focused` now, and a port passes, but it still passes with both the form control's and the field's clearing of focus removed: Chromium itself blurs a focused button that becomes disabled or leaves the page, so the browser test cannot show the "without a blur event" path upstream covers (React gets no blur there). Needs a model-level test in form-control-next / field-next (outside this unit).
 2. `sel-274` **is removed when the focused trigger unmounts** (browser; missing feature)
-   No `data-focused` attribute.
+   Open: tried; the trigger and the field have `data-focused` now, and a port passes, but it still passes with both the form control's and the field's clearing of focus removed: Chromium itself blurs a focused button that becomes disabled or leaves the page, so the browser test cannot show the "without a blur event" path upstream covers (React gets no blur there). Needs a model-level test in form-control-next / field-next (outside this unit).
 
 ### Field
 
@@ -872,7 +872,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the highlight on an item deselected with the keyboard".
 16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; covered)
     rewrite brn-select-multiple-anchor.spec.ts: "anchors to the first selected item in rendered order across groups". Fails when the anchor is the last selected item instead of the first.
-17. `sel-329` **scrolls the first selected item into view on open** (browser; gap)
+17. `sel-329` **scrolls the first selected item into view on open** (browser; covered)
+    rewrite brn-select-root-gaps.spec.ts: "scrolls the first selected item into view on open". As upstream, the popup scrolls (alignItemWithTrigger off) and the first selected item is highlighted and inside it. Fails with the runner's scroll-into-view and focus scrolling turned off.
 18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should handle defaultValue as array in multiple mode".
 19. `sel-331` **should serialize multiple values correctly for form submission** (browser; covered)
@@ -897,8 +898,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: isItemEqualToValue
 
 1. `sel-339` **matches object values using the provided comparator** (browser)
-2. `sel-340` **matches object values when the popup is mounted on the initial render** (browser; gap)
-3. `sel-341` **passes item as the first comparator argument in multiple mode** (browser; gap)
+2. `sel-340` **matches object values when the popup is mounted on the initial render** (browser; covered)
+   rewrite brn-select-root-gaps.spec.ts: "matches object values when the popup is mounted on the initial render". Fails when single selection compares with `===` in place of isItemEqualToValue.
+3. `sel-341` **passes item as the first comparator argument in multiple mode** (browser; covered)
+   rewrite brn-select-root-gaps.spec.ts: "passes item as the first comparator argument in multiple mode". Fails with the comparator's arguments swapped in multiple mode.
 
 ### prop: onItemHighlighted
 
