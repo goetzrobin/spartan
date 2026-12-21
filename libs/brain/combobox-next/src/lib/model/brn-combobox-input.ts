@@ -27,6 +27,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxArrowOpened } from './brn-combobox-opening';
 import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxPickRequest, brnComboboxProposed } from './brn-combobox-selection';
@@ -200,10 +201,7 @@ function closedKey<Key, Value, Cause>(
 		}
 		case 'arrow-down':
 		case 'arrow-up': {
-			return brnComboboxStepped({ ...state, opening: key === 'arrow-down' ? 'first' : 'last' }, [], {
-				...BRN_COMBOBOX_HANDLED,
-				request: { kind: 'open', reason: 'list-navigation' },
-			});
+			return brnComboboxArrowOpened(state, key);
 		}
 		case 'enter':
 		case 'space':
@@ -230,7 +228,7 @@ function readOnlyArrow<Key, Value, Cause>(
 			return closedKey(state, key, cause);
 		}
 		case 'closing': {
-			return brnComboboxUnchanged(state);
+			return brnComboboxArrowOpened(state, key);
 		}
 	}
 }
@@ -289,7 +287,9 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 			return closedKey(state, key, cause);
 		}
 		case 'closing': {
-			return brnComboboxUnchanged(state);
+			return key === 'arrow-down' || key === 'arrow-up'
+				? brnComboboxArrowOpened(state, key)
+				: brnComboboxUnchanged(state);
 		}
 	}
 }

@@ -1,4 +1,12 @@
-import type { BrnComboboxEvent, BrnComboboxLive } from './brn-combobox-model';
+import {
+	BRN_COMBOBOX_HANDLED,
+	type BrnComboboxEvent,
+	type BrnComboboxLive,
+	type BrnComboboxStep,
+	brnComboboxStepped,
+} from './brn-combobox-model';
+
+type Reopenable<Key, Value> = Extract<BrnComboboxLive<Key, Value>, { readonly kind: 'closed' | 'closing' }>;
 
 function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
 	switch (event.type) {
@@ -45,6 +53,16 @@ export function brnComboboxOpeningAnswered<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value> {
-	if (state.kind !== 'closed' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
+	if (state.kind === 'open' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
 	return { ...state, opening: 'none' };
+}
+
+export function brnComboboxArrowOpened<Key, Value, Cause>(
+	state: Reopenable<Key, Value>,
+	key: 'arrow-down' | 'arrow-up',
+): BrnComboboxStep<Key, Value, Cause> {
+	return brnComboboxStepped({ ...state, opening: key === 'arrow-down' ? 'first' : 'last' }, [], {
+		...BRN_COMBOBOX_HANDLED,
+		request: { kind: 'open', reason: 'list-navigation' },
+	});
 }

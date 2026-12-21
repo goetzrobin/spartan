@@ -128,6 +128,7 @@ export interface BrnComboboxOpenFields<Key, Value> extends BrnComboboxBase<Key, 
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly closeQuery: string;
+	readonly opening: BrnOpenHighlight;
 }
 
 export type BrnComboboxState<Key, Value> =

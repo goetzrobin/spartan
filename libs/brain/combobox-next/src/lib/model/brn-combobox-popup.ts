@@ -56,12 +56,14 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
 					autofill: state.autofill,
-					highlight: state.highlight,
+					highlight: state.opening === 'none' ? state.highlight : BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
 				},
 				context,
-				BRN_COMBOBOX_LIST_SETTLE,
+				state.opening === 'none'
+					? BRN_COMBOBOX_LIST_SETTLE
+					: { cause: 'opened', opening: state.opening, clearedBy: 'none' },
 			);
 		}
 	}
@@ -89,6 +91,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 				autofill: state.autofill,
 				highlight: state.highlight,
 				closeQuery: brnComboboxFilterQuery(state, context),
+				opening: 'none',
 			});
 		}
 	}
