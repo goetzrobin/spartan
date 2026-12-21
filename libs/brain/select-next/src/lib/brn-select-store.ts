@@ -1,13 +1,6 @@
 import { DestroyRef, Injectable, Injector, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
 import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
-import {
-	BRN_FORM_CONTROL,
-	BRN_FORM_CONTROL_OWN,
-	type BrnFormControlChangeReason,
-	type BrnFormControlGovernor,
-	type BrnFormControlSettle,
-	type BrnFormControlValueSource,
-} from '@spartan-ng/brain/form-control-next';
+import { BRN_FORM_CONTROL } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
 import {
 	brnSelectSerializedFilled,
@@ -54,7 +47,6 @@ import {
 	type BrnSelectContext,
 	type BrnSelectResult,
 	type BrnSelectScrollDirection,
-	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './model/brn-select-model';
 import { nextBrnSelectState } from './model/brn-select-steps';
@@ -66,7 +58,7 @@ type State = BrnSelectProgramState;
 type Event = BrnSelectProgramEvent;
 
 @Injectable()
-export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
+export class BrnSelectStore {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
@@ -109,7 +101,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	});
 
-	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 	public readonly state = this._program.state;
 	private readonly _list = computed(() => brnSelectListOf(this._program.state()));
 	public readonly listbox = computed(() => brnSelectListboxPart(this._list()));
@@ -227,40 +218,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'item-removed', key: item });
 	}
 
-	public propose(
-		_value: unknown,
-		_reason: BrnFormControlChangeReason,
-		_cause: globalThis.Event,
-		settle: BrnFormControlSettle,
-	): void {
-		settle(false);
-	}
-
-	public valueChanged(value: unknown, source: BrnFormControlValueSource): void {
-		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)), source });
-	}
-
-	public formWritten(value: unknown): void {
-		this.send({ type: 'form-written', value: this._valueOf(value, untracked(this.multiple)) });
-	}
-	public readonly disabledChanged = (): undefined => undefined;
-
 	public itemEqualityChanged(): void {
 		this.send({ type: 'item-equality-input' });
 	}
 
 	public itemsMountedChanged(): void {
 		this.send({ type: 'items-mounted-input' });
-	}
-
-	public modeChanged(): void {
-		const value = untracked(this.control.value);
-		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
-	}
-
-	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
-		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
-		return { kind: 'single', value: value ?? null };
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
