@@ -962,10 +962,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-selected-index.spec.ts: "opens on the selected item after the controlled value changed while closed". Fails when a closed select ignores value-changed.
 4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; covered)
    rewrite brn-select-selected-index.spec.ts: "opens on the selected item when item values are new objects on every render". Fails when single selection ignores isItemEqualToValue.
-5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
-   Open: the popup now opens on the value set in `(openChange)` (open `phase: 'entering'` until the first render after opening; brn-select-open-change-value.spec.ts, fails with the phase forced to `settled`). Still open on the last assertion: Enter on that item proposes the value the select already holds, and form-control-next refuses an equal proposal (`brn-form-control-changes.ts:122`), so no valueChange is emitted for the string case; Base UI calls onValueChange. Question for the owner (form-control-next).
-6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
-   New upstream since c89b313. Open: the reopened popup now focuses and highlights the value set in `(openChange)` (brn-select-open-change-value.spec.ts); the last assertion (onValueChange with 'bob' on Enter) fails for the same reason as sel-566.
+5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; covered)
+   rewrite brn-select-open-change-value.spec.ts: "opens on the $name value that onOpenChange sets as the popup opens [sel-566]". The popup opens on the value set in `(openChange)` (open `phase: 'entering'` until the first render after opening), and Enter on that item emits it although the select already holds it. The string case fails with select-next's form control set to `equalProposal: 'refused'`. The object case emits either way, because the picked object is a new object the form control does not count as equal.
+6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; covered)
+   rewrite brn-select-open-change-value.spec.ts: "opens on the value that onOpenChange sets when reopened during the exit animation [sel-567]". New upstream since c89b313. Fails with select-next's form control set to `equalProposal: 'refused'` (no valueChange for 'bob').
 
 ## SelectScrollArrow.test.tsx
 
