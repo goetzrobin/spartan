@@ -196,12 +196,12 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'emit-change-complete': {
-				this._host.completeChange(command.open);
+				this._host.reports.complete(command.open);
 				return;
 			}
 			case 'complete-after-render':
 			case 'report-after-render': {
-				this._host.reportAfterRender(command);
+				this._host.reports.owe(command);
 				return;
 			}
 			case 'announce-mounted': {
@@ -277,6 +277,7 @@ export class BrnPopoverRunner {
 	}
 
 	public destroy(): void {
+		this._host.reports.destroy();
 		this._leave();
 		this._scroll.stop();
 		this._page.destroy();

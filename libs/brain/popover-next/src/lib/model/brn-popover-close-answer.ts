@@ -1,5 +1,6 @@
 import { brnUnaskedClose, finishAtOnce } from './brn-popover-close-exit';
 import type {
+	BrnCloseEnd,
 	BrnCloseExit,
 	BrnCloseRequest,
 	BrnPopoverContext,
@@ -10,22 +11,27 @@ import { closeFrom } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
-function finishedAtOnce(state: OpenState, requested: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverStep {
-	const closing = closeFrom(state, { ...requested, exit: 'unmount', end: 'closed' }, context, null);
+function finishedAtOnce(
+	state: OpenState,
+	requested: BrnCloseRequest,
+	end: BrnCloseEnd,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const closing = closeFrom(state, { ...requested, exit: 'unmount', end }, context, null);
 	if (closing.state.kind !== 'closing') return closing;
 	const finished = finishAtOnce(closing.state);
 	return { ...finished, commands: [...closing.commands, ...finished.commands] };
 }
 
-export function brnCloseAnswered(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+export function brnCloseAnswered(state: OpenState, end: BrnCloseEnd, context: BrnPopoverContext): BrnPopoverStep {
 	const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
 	switch (requested.exit) {
 		case 'unmount':
 		case 'hold': {
-			return closeFrom(state, { ...requested, exit: requested.exit, end: 'closed' }, context, null);
+			return closeFrom(state, { ...requested, exit: requested.exit, end }, context, null);
 		}
 		case 'at-once': {
-			return finishedAtOnce(state, requested, context);
+			return finishedAtOnce(state, requested, end, context);
 		}
 	}
 }

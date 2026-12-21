@@ -151,7 +151,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'open-input':
 		case 'open-input-initial': {
-			return event.open ? unchanged(state) : brnCloseAnswered(state, context);
+			return event.open ? unchanged(state) : brnCloseAnswered(state, 'closed', context);
 		}
 		case 'suspended-input': {
 			return brnSuspendedWhileOpen(state, event, context);

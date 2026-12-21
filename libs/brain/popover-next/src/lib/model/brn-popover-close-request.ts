@@ -72,7 +72,9 @@ export function closeWithoutAsking(
 ): BrnPopoverStep {
 	const { asking, number } = issueClose(state, staying(state));
 	const exit = brnCarriedExit(state.closeRequested);
-	return closeFrom(asking, { ...asked, exit, allowed: [...allowedSoFar(state), number] }, context, null);
+	const step = closeFrom(asking, { ...asked, exit, allowed: [...allowedSoFar(state), number] }, context, null);
+	const change: BrnPopoverChange = { open: false, reason: asked.reason, trigger: ownerTrigger(state.owner) };
+	return { ...step, commands: [...step.commands, { type: 'report-after-render', change, close: number }] };
 }
 
 export function staying(state: OpenState): BrnCloseStay {

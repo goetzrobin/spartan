@@ -39314,6 +39314,55 @@ describe('a held close against every event of the main table', () => {
 	);
 });
 
+function atOnce(state: BrnPopoverState): BrnPopoverState {
+	return state.kind === 'open' && state.closeRequested !== null
+		? { ...state, closeRequested: { ...state.closeRequested, exit: 'at-once' } }
+		: state;
+}
+
+describe('a released close request against every event of the main table', () => {
+	it('gives what the unreleased request gives, still released, except the listed columns', () => {
+		const released = heldStarts['open/close-requested/at-once'];
+		expect(differingColumns(released, heldStarts['open/close-requested'], atOnce)).toEqual([
+			'trigger-press',
+			'trigger-press/closes',
+			'item-press',
+			'item-press/bubbles',
+			'parent-item-press',
+			'outside-press',
+			'outside-press/control',
+			'outside-press/added',
+			'escape-key',
+			'escape-key/bubbles',
+			'close-requested',
+			'close-requested/not-cancelable',
+			'close-press',
+			'close-press/list-navigation',
+			'close-press/item-press',
+			'swipe-dismiss',
+			'focus-out',
+			'focus-guard',
+			'window-resize',
+			'trigger-focus/closes',
+			'program-close',
+			'owner-close',
+			'open-input',
+			'open-input-initial/false',
+			'suspended-input/parent-closed',
+			'hover-leave/focus-disabled-trigger/dismisses',
+			'hover-leave/focus-elsewhere/dismisses',
+			'dismiss',
+			'dismiss/sibling-open',
+			'parent-released',
+			'parent-released/now',
+			'popup-tab',
+			'popup-tab/backward',
+			'popup-tab/backward-bubbles',
+			'content-removed',
+		]);
+	});
+});
+
 type KeptRow = 'closed' | 'closed/kept';
 type KeptColumn =
 	| 'parts-settled'
@@ -39462,6 +39511,7 @@ describe('an unanswered close request against every event of the main table', ()
 		expect(differingColumns(requested, unasked, stillAsking(ESCAPE_REQUEST))).toEqual([
 			'open-input',
 			'open-input-initial/false',
+			'suspended-input/parent-closed',
 			'hold',
 			'program-unmount',
 		]);

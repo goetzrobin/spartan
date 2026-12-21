@@ -1,5 +1,6 @@
 import { brnDefaultContext } from './brn-popover-context';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import { brnPopoverReason } from './brn-popover-reason';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const controlled = brnDefaultContext(true);
@@ -57,6 +58,28 @@ describe('an unmount that is asked for before the parent has answered the close'
 	it('is dropped when the popover is suspended, which plays its exit', () => {
 		const suspended = run([open, close, unmount, { type: 'suspended-input', suspended: true, open: true }]);
 		expect(suspended.state).toMatchObject({ kind: 'closing', exit: 'unmount', end: 'suspended' });
+	});
+
+	it.each([
+		['a pending request', [open, escape], 'escape-key', 'closing'],
+		['a released request', [open, escape, unmount], 'escape-key', 'suspended'],
+		['no request', [open], 'none', 'closing'],
+	] as const)('closes for %s when the parent suspends it in the same render', (_name, events, reason, kind) => {
+		const step = run([...events, { type: 'suspended-input', suspended: true, open: false }]);
+		expect(step.state.kind).toBe(kind);
+		expect(brnPopoverReason(step.state)).toBe(reason);
+		expect(step.commands.some((command) => command.type === 'report-after-render')).toBe(false);
+	});
+
+	it('gives focus to the control an outside press asked for when the parent also suspends it', () => {
+		const control = {} as HTMLElement;
+		const press: BrnPopoverEvent = {
+			type: 'outside-press',
+			pressed: { kind: 'control', element: control },
+			target: 'page',
+		};
+		const step = run([open, press, { type: 'suspended-input', suspended: true, open: false }]);
+		expect(step.commands).toContainEqual({ type: 'focus', target: 'pressed-control', control });
 	});
 
 	it('unmounts the popup of a keepMounted popover too, as an unmount while it closes does', () => {

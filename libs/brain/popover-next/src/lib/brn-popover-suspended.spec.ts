@@ -231,6 +231,27 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(host.changes).toEqual([]);
 	});
 
+	it('reports its close before an open that comes in the same task, so the parent hears the open last', async () => {
+		const fixture = await create(SuspendedHost);
+		const host = fixture.componentInstance;
+		clickMouse(get('trigger'));
+		await until(fixture, () => find('popup') !== null);
+		host.changes.length = 0;
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.suspended.set(false);
+		fixture.detectChanges();
+		expect(host.changes).toEqual([]);
+		host.handle.open('suspended-trigger');
+		expect(reasons(host.changes)).toEqual([
+			{ open: false, reason: 'disabled' },
+			{ open: true, reason: 'imperative-action' },
+		]);
+		await settle(fixture);
+		expect(host.changes).toHaveLength(2);
+		expect(find('popup')).not.toBeNull();
+	});
+
 	it('is not left suspended by a suspension that ended before it was taken', async () => {
 		const fixture = await create(ControlledHost);
 		const host = fixture.componentInstance;

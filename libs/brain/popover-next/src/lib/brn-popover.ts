@@ -44,7 +44,7 @@ import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
-import { brnAfterRenderReporter } from './brn-popover-report';
+import { BrnPopoverReports } from './brn-popover-report';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
@@ -152,6 +152,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		injectBrnPopoverFloating(this.parts, this._state, (event) => this.send(event)),
 	);
 
+	private readonly _reports = new BrnPopoverReports(this);
 	private readonly _runner = new BrnPopoverRunner({
 		injector: this._injector,
 		document: inject(DOCUMENT),
@@ -181,10 +182,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
 		emit: (event, cause) => this._zone.run(() => this.send(event, cause)),
-		completeChange: (open) => {
-			this.openChangeComplete.emit(open);
-		},
-		reportAfterRender: brnAfterRenderReporter(this),
+		reports: this._reports,
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
 		hoverExit: (command) => {
@@ -249,6 +247,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	send(event: BrnPopoverEvent, cause: Event | null = null): BrnPopoverDecision {
 		const before = this._state();
 		const step = nextBrnPopoverState(before, event, this._context());
+		if (step.request !== null && this._reports.settle()) return this.send(event, cause);
 		const decision = brnStepDecided(this.openChangeDetails, step, cause, (close) => {
 			this.send({ type: 'hold', close });
 		});

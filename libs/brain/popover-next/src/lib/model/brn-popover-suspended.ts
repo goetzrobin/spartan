@@ -1,3 +1,4 @@
+import { brnCloseAnswered } from './brn-popover-close-answer';
 import { closeWithoutAsking } from './brn-popover-close-request';
 import { brnKeptGets } from './brn-popover-closed-keep';
 import type {
@@ -8,7 +9,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { BRN_BY_REQUEST } from './brn-popover-owner';
-import { ownerTrigger, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -38,18 +39,12 @@ export function brnSuspendedWhileOpen(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	if (!event.suspended) return unchanged(state);
-	const step = closeWithoutAsking(
+	if (event.open === false) return brnCloseAnswered(state, 'suspended', context);
+	return closeWithoutAsking(
 		state,
 		{ reason: 'disabled', focus: 'final', cause: 'dismissed', by: BRN_BY_REQUEST, end: 'suspended' },
 		context,
 	);
-	if (event.open === false) return step;
-	const report: BrnPopoverCommand = {
-		type: 'report-after-render',
-		change: { open: false, reason: 'disabled', trigger: ownerTrigger(state.owner) },
-		close: state.closes + 1,
-	};
-	return { ...step, commands: [...step.commands, report] };
 }
 
 export function brnSuspendedWhileClosing(state: ClosingState, suspended: boolean): BrnPopoverStep {
