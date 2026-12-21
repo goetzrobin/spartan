@@ -29,7 +29,7 @@ export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }
 	| { readonly type: 'focus-popup' }
-	| { readonly type: 'settle-opening' }
+	| { readonly type: 'settle-opening'; readonly opening: number }
 	| { readonly type: 'reconcile-items' }
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }

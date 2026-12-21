@@ -19,6 +19,7 @@ export interface BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly typeahead: BrnTypeaheadState;
 	readonly opening: BrnOpenHighlight;
 	readonly reconcile: BrnSelectReconcile;
+	readonly openings: number;
 }
 
 export type BrnSelectItemsPhase =

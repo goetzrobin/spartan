@@ -17,7 +17,7 @@ export function brnSelectValueWhileOpen<Key, Value, List, Mark, Part, Cause>(
 	value: BrnSelectedValue<Value>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	switch (state.phase) {
+	switch (state.phase.kind) {
 		case 'settled': {
 			return brnSelectStepped({ ...state, value });
 		}
@@ -36,6 +36,7 @@ export function brnSelectValueWhileOpen<Key, Value, List, Mark, Part, Cause>(
 
 export function brnSelectOpeningSettled<Key, Value, List, Mark, Part, Cause>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+	opening: number,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.kind) {
 		case 'closed':
@@ -43,9 +44,10 @@ export function brnSelectOpeningSettled<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			switch (state.phase) {
+			switch (state.phase.kind) {
 				case 'entering': {
-					return brnSelectStepped({ ...state, phase: 'settled' });
+					if (state.phase.opening !== opening) return brnSelectIgnored(state);
+					return brnSelectStepped({ ...state, phase: { kind: 'settled' } });
 				}
 				case 'settled': {
 					return brnSelectIgnored(state);

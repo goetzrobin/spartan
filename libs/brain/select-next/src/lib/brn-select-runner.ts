@@ -219,7 +219,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'settle-opening': {
 			afterRender(target, () => {
-				target.send({ type: 'opening-settled' });
+				target.send({ type: 'opening-settled', opening: command.opening });
 			});
 			return;
 		}

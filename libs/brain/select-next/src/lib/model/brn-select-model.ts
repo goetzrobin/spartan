@@ -153,7 +153,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-positioned' }
-	| { readonly type: 'opening-settled' }
+	| { readonly type: 'opening-settled'; readonly opening: number }
 	| { readonly type: 'items-settled' }
 	| { readonly type: 'initialised' }
 	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
@@ -210,6 +210,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		items: { kind: 'unwanted' },
 		opening: 'none',
 		reconcile: { kind: 'idle' },
+		openings: 0,
 	};
 }
 

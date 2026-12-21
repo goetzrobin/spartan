@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brnSelectHighlightedKey } from './brn-select-derived';
-import type { BrnSelectEvent } from './brn-select-model';
-import { added, after, type Context, entry, listed, single } from './brn-select-table-fixture.test';
-
-type Event = BrnSelectEvent<string, string, unknown, unknown, unknown, string>;
+import { added, after, type Context, entry, type Event, listed, single } from './brn-select-table-fixture.test';
 
 const ARROWS: Partial<Context> = { openInput: 'keyboard', openAction: 'list-navigation' };
 const ACTIVATE: Partial<Context> = { openInput: 'keyboard', openAction: 'activate' };

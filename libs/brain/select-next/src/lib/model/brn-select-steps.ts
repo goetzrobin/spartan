@@ -146,7 +146,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectOpened(state, context);
 		}
 		case 'opening-settled': {
-			return brnSelectOpeningSettled(state);
+			return brnSelectOpeningSettled(state, event.opening);
 		}
 		case 'items-settled': {
 			return brnSelectItemsSettled(state, context);

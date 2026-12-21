@@ -46,9 +46,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] | - | selection -b +c',
 		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] | - | selection -b +c',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -120,6 +120,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -173,9 +174,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] mounting="Apple" | - | selection -b +c',
 		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | selection -b +c',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -248,6 +249,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -300,9 +302,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closed v=[cherry] anchor=c [a b c d] wanted | - | selection -b +c',
 		'mode-changed/same-kind': 'closed v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -374,6 +376,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -518,6 +521,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=b',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled': 'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -679,6 +683,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -843,6 +848,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -1005,6 +1011,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -1168,6 +1175,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -1327,6 +1335,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -1491,6 +1500,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -1638,6 +1648,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=b',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled': 'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -1800,6 +1811,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored settled activating=c echo=c | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -1962,6 +1974,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored settled echo=c | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -2123,6 +2136,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored settled activating=c | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -2275,6 +2289,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=b',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -2427,6 +2442,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=none',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=none',
 		'opening-settled': 'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'open v=banana anchor=- [a c d] wanted aligned anchored | - | propose null none',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -2586,6 +2602,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=none',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=none',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'open v=banana anchor=- [a c d] wanted aligned anchored settled | - | propose null none',
 		initialised: 'same | ignored | -',
 		'alignment-measured':
@@ -2641,9 +2658,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closed v=[cherry] anchor=c [a c d] reconcile=items | - | selection +c',
 		'mode-changed/same-kind': 'closed v=cherry anchor=c [a c d] reconcile=items | - | selection +c',
 		'popup-opened':
-			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored | - | start selection-guard 400, settle opening',
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored | - | start selection-guard 400, settle opening 1',
 		'popup-opened/touch':
-			'open v=banana anchor=- [a c d] wanted reconcile=items by=touch anchored | - | start selection-guard 400, settle opening',
+			'open v=banana anchor=- [a c d] wanted reconcile=items by=touch anchored | - | start selection-guard 400, settle opening 1',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2715,6 +2732,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'closed v=banana anchor=- [a c d] | - | propose null none',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -2769,9 +2787,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closing v=[cherry] anchor=c [a c d] wanted reconcile=items | - | selection +c',
 		'mode-changed/same-kind': 'closing v=cherry anchor=c [a c d] wanted reconcile=items | - | selection +c',
 		'popup-opened':
-			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored | - | start selection-guard 400, settle opening',
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored | - | start selection-guard 400, settle opening 2',
 		'popup-opened/touch':
-			'open v=banana anchor=- [a c d] wanted reconcile=items by=touch anchored | - | start selection-guard 400, settle opening',
+			'open v=banana anchor=- [a c d] wanted reconcile=items by=touch anchored | - | start selection-guard 400, settle opening 2',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=- [a c d] wanted reconcile=items | - | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2844,6 +2862,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'closing v=banana anchor=- [a c d] wanted | - | propose null none',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -2905,9 +2924,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed/same-kind':
 			'closed v=cherry anchor=c [a b c d] marks= texts= value-part=none initial=unknown | - | -',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown by=touch lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown by=touch lit=b anchored | - | start selection-guard 400, settle opening 1, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -2984,6 +3003,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'closed v=banana anchor=b [a b c d] marks= texts= value-part=none | - | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3040,9 +3060,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closing v=[cherry] anchor=c [a b c d] wanted | - | selection -b +c',
 		'mode-changed/same-kind': 'closing v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | -',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -3114,6 +3134,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3238,6 +3259,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3400,6 +3422,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3562,6 +3585,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3615,9 +3639,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mode-changed': 'closing v=[cherry] anchor=c [a b c d] wanted | - | selection -b +c',
 		'mode-changed/same-kind': 'closing v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
 		'popup-opened':
-			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		'popup-opened/touch':
-			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, settle opening, lit b@1 none, focus b',
+			'open v=banana anchor=b [a b c d] wanted by=touch lit=b anchored | - | clear alignment popup overflow=xy, start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		'popup-closed': 'same | ignored | -',
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | clear alignment popup overflow=xy',
 		'selection-guard-elapsed': 'same | ignored | -',
@@ -3689,6 +3713,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | ignored | -',
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled': 'same | ignored | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -3847,6 +3872,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned/unaligned': 'same | ignored | -',
 		'opening-settled':
 			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
@@ -4005,6 +4031,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-positioned': 'same | - | reset popup origin, measure alignment text=b',
 		'popup-positioned/unaligned': 'same | - | reset popup origin, measure alignment text=b',
 		'opening-settled': 'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored settled | - | -',
+		'opening-settled/stale': 'same | ignored | -',
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'alignment-measured':

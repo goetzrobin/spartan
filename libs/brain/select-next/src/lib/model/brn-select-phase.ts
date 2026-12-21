@@ -1,4 +1,4 @@
-export type BrnSelectOpenPhase = 'entering' | 'settled';
+export type BrnSelectOpenPhase = { readonly kind: 'entering'; readonly opening: number } | { readonly kind: 'settled' };
 
 export type BrnSelectReconcile =
 	{ readonly kind: 'idle' } | { readonly kind: 'pending'; readonly from: 'empty' | 'items' };

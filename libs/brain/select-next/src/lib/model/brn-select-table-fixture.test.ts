@@ -187,7 +187,7 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 export function settled(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
-	return after(opened(value, context), [{ type: 'opening-settled' }], context);
+	return after(opened(value, context), [{ type: 'opening-settled', opening: 1 }], context);
 }
 
 function indicator(mark: string): Mark {
@@ -306,9 +306,9 @@ export const starts: Record<Row, State> = {
 	'open/echoing': echoing,
 	'open/echoing-released': after(echoing, [{ type: 'key-released', key: 'Enter' }]),
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
-	'open/settled': after(open, [{ type: 'opening-settled' }]),
+	'open/settled': after(open, [{ type: 'opening-settled', opening: 1 }]),
 	'open/reconciling': after(open, [removed('b')]),
-	'open/settled-reconciling': after(open, [{ type: 'opening-settled' }, removed('b')]),
+	'open/settled-reconciling': after(open, [{ type: 'opening-settled', opening: 1 }, removed('b')]),
 	'closed/reconciling': after(closed, [removed('b')]),
 	'closing/reconciling': after(open, [{ type: 'popup-closed' }, removed('b')]),
 	'closed/unknown-initial': unknownInitial(),
@@ -456,7 +456,8 @@ export const columns = {
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
 	'popup-positioned': sent({ type: 'popup-positioned' }),
 	'popup-positioned/unaligned': sent({ type: 'popup-positioned' }, { alignItemWithTrigger: false }),
-	'opening-settled': sent({ type: 'opening-settled' }),
+	'opening-settled': sent({ type: 'opening-settled', opening: 1 }),
+	'opening-settled/stale': sent({ type: 'opening-settled', opening: 0 }),
 	'items-settled': sent({ type: 'items-settled' }),
 	initialised: sent({ type: 'initialised' }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
@@ -557,7 +558,7 @@ export const columnsByType = {
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
-	'opening-settled': ['opening-settled'],
+	'opening-settled': ['opening-settled', 'opening-settled/stale'],
 	'items-settled': ['items-settled'],
 	initialised: ['initialised'],
 	'alignment-measured': ['alignment-measured'],
@@ -700,7 +701,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
 		[state.anchored, 'anchored'],
-		[state.phase === 'settled', 'settled'],
+		[state.phase.kind === 'settled', 'settled'],
 		[state.modality === 'keyboard', 'keys'],
 		[
 			state.activation.kind === 'echoing' || state.activation.kind === 'held',
@@ -731,7 +732,7 @@ export function describeCommand(command: Command): string {
 			return 'focus popup';
 		}
 		case 'settle-opening': {
-			return 'settle opening';
+			return `settle opening ${command.opening}`;
 		}
 		case 'reconcile-items': {
 			return 'reconcile items';
@@ -809,7 +810,7 @@ export function rowOf(state: State): Row {
 		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	}
 	if (state.kind !== 'open') return state.kind;
-	if (state.phase === 'settled')
+	if (state.phase.kind === 'settled')
 		return state.reconcile.kind === 'pending' ? 'open/settled-reconciling' : 'open/settled';
 	if (state.reconcile.kind === 'pending') return 'open/reconciling';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
