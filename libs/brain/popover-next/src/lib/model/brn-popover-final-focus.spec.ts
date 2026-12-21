@@ -32,11 +32,21 @@ describe('BrnPopover model, focus after close', () => {
 
 	it('hands a custom finalFocus the close reason, also after the trigger is removed [ngp-10, ngp-11, ngp-12]', () => {
 		expect(focusOf(run([press, { type: 'close-press', reason: 'close-press' }], custom)[1])).toEqual([
-			{ type: 'focus-final', reason: 'close-press', trigger: T1 },
+			{ type: 'focus-final', reason: 'close-press', closeType: null, trigger: T1 },
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], custom)[2])).toEqual([
-			{ type: 'focus-final', reason: 'escape-key', trigger: null },
+			{ type: 'focus-final', reason: 'escape-key', closeType: 'keyboard', trigger: null },
 		]);
+	});
+
+	it('hands a custom finalFocus how the close was made: the press input, keyboard for Escape, none otherwise', () => {
+		const closeTypeOf = (events: BrnPopoverEvent[]) =>
+			focusOf(run(events, custom).at(-1)).flatMap((command) =>
+				command.type === 'focus-final' ? [command.closeType] : [],
+			);
+		expect(closeTypeOf([press, escape])).toEqual(['keyboard']);
+		expect(closeTypeOf([press, { ...press, input: 'touch' }])).toEqual(['touch']);
+		expect(closeTypeOf([press, { type: 'program-close' }])).toEqual([null]);
 	});
 
 	it('moves no focus at all with finalFocus false [ngp-14]', () => {

@@ -1,4 +1,4 @@
-import { type BrnOrientation, type BrnPointerType, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnOrientation, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
 import { brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
 import type { BrnScrollAreaPosition } from './model/brn-scroll-area-model';
@@ -132,10 +132,6 @@ export function brnScrollAreaPointerOf(event: PointerEvent): BrnScrollAreaPointe
 		clientX: brnPx(event.clientX),
 		clientY: brnPx(event.clientY),
 	};
-}
-
-export function brnScrollAreaPointerTypeOf(event: PointerEvent): BrnPointerType {
-	return event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse';
 }
 
 export function brnScrollAreaPositionOf(viewport: HTMLElement): BrnScrollAreaPosition {

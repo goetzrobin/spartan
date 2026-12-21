@@ -12,7 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
+import { brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnComboboxGroup } from './brn-combobox-group';
@@ -20,11 +20,6 @@ import { BRN_COMBOBOX_OPTIONS, brnComboboxEqualityOf } from './brn-combobox-opti
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
-
-function pointerTypeOf(event: PointerEvent): BrnPointerType {
-	if (event.pointerType === 'touch') return 'touch';
-	return event.pointerType === 'pen' ? 'pen' : 'mouse';
-}
 
 function linkOf(target: EventTarget | null): string | null {
 	const href = target instanceof Element ? (target.closest('a')?.getAttribute('href') ?? null) : null;
@@ -132,7 +127,7 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 		this._store.send({
 			type: 'item-hovered',
 			key: this,
-			pointerType: pointerTypeOf(event),
+			pointerType: brnPointerTypeOf(event),
 			moved: event.movementX !== 0 || event.movementY !== 0,
 		});
 	}
@@ -142,7 +137,7 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 		const onItem = next instanceof Node && this._store.items().some((item) => item.element.contains(next));
 		this._store.send({
 			type: 'items-left',
-			pointerType: pointerTypeOf(event),
+			pointerType: brnPointerTypeOf(event),
 			to: onItem ? 'another-item' : 'outside',
 		});
 	}

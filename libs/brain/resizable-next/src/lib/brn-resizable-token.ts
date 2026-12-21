@@ -28,7 +28,10 @@ export interface BrnResizableHandleRef {
 
 export type BrnResizableOutcome = BrnProgramOutcome<BrnResizableResult>;
 
-export type BrnSetLayoutResult = { readonly kind: 'applied'; readonly layout: BrnLayout } | { readonly kind: 'queued' };
+export type BrnSetLayoutResult =
+	| { readonly kind: 'applied'; readonly layout: BrnLayout }
+	| { readonly kind: 'queued' }
+	| { readonly kind: 'disposed' };
 
 export interface BrnResizableGroupRef {
 	readonly groupId: Signal<string>;
@@ -42,7 +45,8 @@ export interface BrnResizableGroupRef {
 
 export function brnConsumed(outcome: BrnResizableOutcome): boolean {
 	switch (outcome.kind) {
-		case 'queued': {
+		case 'queued':
+		case 'disposed': {
 			return false;
 		}
 		case 'stepped': {

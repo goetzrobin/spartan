@@ -34,6 +34,7 @@ export function brnPopupCloseLeavesControl(reason: BrnPopoverChangeReason): bool
 		case 'trigger-hover':
 		case 'trigger-focus':
 		case 'escape-key':
+		case 'close-watcher':
 		case 'close-press':
 		case 'imperative-action':
 		case 'disabled':

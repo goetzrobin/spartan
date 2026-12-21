@@ -110,6 +110,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('swipe-area');
+	private readonly _requestedId = computed(() => toBrnTriggerId(this.id() ?? this._generatedId));
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this.disabled(),
@@ -118,7 +119,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
-	protected readonly _triggerId = computed(() => this._cell.id() ?? this.id() ?? this._generatedId);
+	protected readonly _triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _direction = computed(
 		() => this.swipeDirection() ?? brnDrawerOppositeDirection(this._drawer.swipeDirection()),
 	);
@@ -132,7 +133,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawerSwipeArea>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) {
-			this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
+			this._cell.rename(this._requestedId());
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange && this.disabled()) {
 			this._drawer.sendSwipeArea({ type: 'area-disabled', area: this._generatedId });
@@ -140,7 +141,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.register(this._popover.owner(), this._requestedId());
 	}
 
 	ngOnDestroy(): void {

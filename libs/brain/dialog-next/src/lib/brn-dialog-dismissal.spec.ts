@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inputBinding } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
@@ -46,7 +46,48 @@ class StickyOverlayHost {
 	public readonly changes: string[] = [];
 }
 
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDialog [modal]="false" [disablePointerDismissal]="disablePointerDismissal()">
+			<button brnDialogTrigger data-testid="trigger">Open</button>
+			<div brnDialogPopup *brnDialogPortal data-testid="dialog">
+				<button brnDialogClose data-testid="close">Close</button>
+			</div>
+		</div>
+		<button data-testid="after">After</button>
+	`,
+})
+class TabOutHost {
+	public readonly disablePointerDismissal = input.required<boolean>();
+}
+
 describe('BrnDialog dismissal', () => {
+	it.each([
+		{ disablePointerDismissal: true, expectDismissed: false, outcome: 'does not close' },
+		{ disablePointerDismissal: false, expectDismissed: true, outcome: 'closes' },
+	])(
+		'$outcome a non-modal dialog when Tab moves focus out of it if disablePointerDismissal=$disablePointerDismissal [dlg-211]',
+		async ({ disablePointerDismissal, expectDismissed }) => {
+			const fixture = TestBed.createComponent(TabOutHost, {
+				bindings: [inputBinding('disablePointerDismissal', () => disablePointerDismissal)],
+			});
+			await settle(fixture);
+			await userEvent.click(get('trigger'));
+			await settle(fixture);
+			get('close').focus();
+			expect(document.activeElement).toBe(get('close'));
+
+			await userEvent.tab();
+			await settle(fixture);
+
+			expect(document.activeElement).toBe(get('after'));
+			expect(find('dialog') === null).toBe(expectDismissed);
+			fixture.destroy();
+		},
+	);
+
 	it('asks about an Escape press while focus is inside a non-modal dialog, and stays open when refused [ngdlg-87]', async () => {
 		const fixture: ComponentFixture<GuardedDrawerHost> = TestBed.createComponent(GuardedDrawerHost);
 		await settle(fixture);

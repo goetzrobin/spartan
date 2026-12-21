@@ -190,6 +190,7 @@ export type BrnPopoverEvent =
 	| { type: 'press-released-inside' }
 	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
 	| { type: 'escape-key' }
+	| { type: 'close-requested'; cancelable: boolean }
 	| { type: 'close-press'; reason: BrnClosePressReason }
 	| { type: 'swipe-dismiss' }
 	| { type: 'swipe-open'; trigger: BrnTriggerId; input: BrnPressInput }
