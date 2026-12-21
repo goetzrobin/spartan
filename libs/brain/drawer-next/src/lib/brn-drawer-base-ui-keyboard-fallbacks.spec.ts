@@ -159,7 +159,7 @@ describe('BrnDrawerVirtualKeyboardProvider scroll containers and tap fallbacks, 
 			host.initialFocus.set(() => document.querySelector<HTMLElement>('[data-testid="input"]'));
 		});
 
-		expect(need('input')).toHaveFocus();
+		await vi.waitFor(() => expect(need('input')).toHaveFocus());
 		await vi.waitFor(() => expect(inset()).toBe('300px'));
 		expect(scrollToSpy).not.toHaveBeenCalled();
 	});
