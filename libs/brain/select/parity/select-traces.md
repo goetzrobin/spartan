@@ -1587,8 +1587,8 @@ Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `c
    rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name". New upstream since c89b313. The Angular form of a ref is a template reference variable, on an ancestor or a later sibling. Fails when the portal ignores its container.
 3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; covered)
    rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render". New upstream since c89b313. Fails when the portal ignores its container.
-4. `sel-607` **moves the popup when the container changes** (browser; gap)
-   New upstream since c89b313.
+4. `sel-607` **moves the popup when the container changes** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "moves the popup when the container changes [sel-607]". New upstream since c89b313. Zone and zoneless; fails with the portal ignoring container changes (`brn-popover-portal.ts` ngOnChanges returning early).
 5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    rewrite brn-select-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass". New upstream since c89b313. The Angular form of a ref attached in the same commit; zone and zoneless. Fails when the portal ignores its container.
 
