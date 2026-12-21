@@ -38,7 +38,7 @@ class ValidateHost {
 		<form brnForm [errors]="{ country: 'server error' }">
 			<div brnField name="country">
 				<div brnCombobox (valueChangeDetails)="cancel($event)">
-					<button brnComboboxTrigger data-testid="trigger"></button>
+					<button brnComboboxTrigger data-testid="trigger">Open</button>
 					<div brnComboboxPopup *brnComboboxPortal>
 						<input brnComboboxInput />
 						<div brnComboboxList>
@@ -64,7 +64,7 @@ class CanceledFormHost {
 	template: `
 		<div brnField>
 			<div brnCombobox name="country" (valueChangeDetails)="cancel($event)">
-				<button brnComboboxTrigger data-testid="trigger"></button>
+				<button brnComboboxTrigger data-testid="trigger">Open</button>
 				<div brnComboboxPopup *brnComboboxPortal>
 					<input brnComboboxInput />
 					<div brnComboboxList>
