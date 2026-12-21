@@ -42,21 +42,21 @@ describe('combobox input placement', () => {
 	});
 
 	it('starts inside the popup with an empty input value before any input registers', () => {
-		const state = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
+		const state = brnInitialComboboxState<string, string, string>(single('Banana'), null, CONTEXT);
 		expect(state.kind !== 'destroyed' && state.inputPlacement).toBe('in-popup');
 		expect(state.kind !== 'destroyed' && state.inputMode).toBe('hidden-in-popup');
 		expect(state.kind !== 'destroyed' && state.inputValue).toBe('');
 	});
 
 	it('changes nothing when the popup input registers into the initial placement', () => {
-		const initial = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
+		const initial = brnInitialComboboxState<string, string, string>(single('Banana'), null, CONTEXT);
 		const result = step(initial, IN_POPUP);
 		expect(result.commands.map(describeCommand)).toEqual([]);
 		expect(result.state.kind !== 'destroyed' && result.state.inputValue).toBe('');
 	});
 
 	it('moves beside the trigger and fills in the label when an input registers there', () => {
-		const initial = brnInitialComboboxState<string, string>(single('Banana'), null, CONTEXT);
+		const initial = brnInitialComboboxState<string, string, string>(single('Banana'), null, CONTEXT);
 		const result = step(initial, BESIDE);
 		expect(result.commands.map(describeCommand)).toEqual(['input "Banana" none', 'rename triggers']);
 		expect(result.state.kind !== 'destroyed' && result.state.inputPlacement).toBe('beside-trigger');
@@ -64,14 +64,14 @@ describe('combobox input placement', () => {
 	});
 
 	it('does not mirror a written value while no input has registered', () => {
-		const initial = brnInitialComboboxState<string, string>(single(null), null, CONTEXT);
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
 		const written = step(initial, { type: 'value-changed', value: single('Apple') });
 		expect(written.commands.map(describeCommand)).toEqual([]);
 		expect(written.state.kind !== 'destroyed' && written.state.inputValue).toBe('');
 	});
 
 	it('mirrors a value written before the input registers once it registers beside the trigger', () => {
-		const initial = brnInitialComboboxState<string, string>(single(null), null, CONTEXT);
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
 		const written = after(initial, [{ type: 'value-changed', value: single('Apple') }]);
 		const result = step(written, BESIDE);
 		expect(result.commands.map(describeCommand)).toEqual(['input "Apple" none', 'rename triggers']);
@@ -79,7 +79,7 @@ describe('combobox input placement', () => {
 	});
 
 	it('keeps a seeded input value when the input registers beside the trigger', () => {
-		const initial = brnInitialComboboxState<string, string>(single(null), 'ap', CONTEXT);
+		const initial = brnInitialComboboxState<string, string, string>(single(null), 'ap', CONTEXT);
 		const written = after(initial, [{ type: 'value-changed', value: single('Apple') }], { inputValueSeeded: true });
 		const result = step(written, BESIDE, { inputValueSeeded: true });
 		expect(result.commands.map(describeCommand)).toEqual(['rename triggers']);

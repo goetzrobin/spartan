@@ -11,6 +11,7 @@ import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-combobox-table-fixture.test';
 import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
+import { PICKING_ROWS } from './brn-combobox-table-picking.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_ROWS,
@@ -18,6 +19,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_POPUP_ROWS,
 	...OPEN_ROWS,
 	...OPEN_MULTIPLE_ROWS,
+	...PICKING_ROWS,
 	...AWAITING_ROWS,
 	...CLOSING_ROWS,
 	...CLOSING_ARROW_ROWS,
@@ -26,6 +28,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 
 const EXTRA_ROWS = [
 	'open/typed',
+	'open/picking',
 	'open/awaiting-items',
 	'closed/proposing',
 	'closed/arrow-opening',

@@ -6,7 +6,10 @@ import {
 	brnComboboxStepped,
 } from './brn-combobox-model';
 
-type Reopenable<Key, Value> = Extract<BrnComboboxLive<Key, Value>, { readonly kind: 'closed' | 'closing' }>;
+type Reopenable<Key, Value, Cause> = Extract<
+	BrnComboboxLive<Key, Value, Cause>,
+	{ readonly kind: 'closed' | 'closing' }
+>;
 
 function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
 	switch (event.type) {
@@ -51,15 +54,15 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 }
 
 export function brnComboboxOpeningAnswered<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
-): BrnComboboxLive<Key, Value> {
+): BrnComboboxLive<Key, Value, Cause> {
 	if (state.kind === 'open' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
 	return { ...state, opening: 'none' };
 }
 
 export function brnComboboxArrowOpened<Key, Value, Cause>(
-	state: Reopenable<Key, Value>,
+	state: Reopenable<Key, Value, Cause>,
 	key: 'arrow-down' | 'arrow-up',
 ): BrnComboboxStep<Key, Value, Cause> {
 	return brnComboboxStepped({ ...state, opening: key === 'arrow-down' ? 'first' : 'last' }, [], {

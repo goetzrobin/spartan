@@ -8,7 +8,7 @@ import type {
 	BrnComboboxStep,
 } from './brn-combobox-model';
 
-type Live<Key, Value> = BrnComboboxLive<Key, Value>;
+type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
 
 export type BrnComboboxAutofillMatch = 'serialized' | 'any';
@@ -36,14 +36,14 @@ export function brnComboboxAutofillEntry<Key, Value>(
 	}
 }
 
-export function brnComboboxForcedMounted<Key, Value>(state: BrnComboboxState<Key, Value>): boolean {
+export function brnComboboxForcedMounted<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>): boolean {
 	return state.kind !== 'destroyed' && state.mount === 'forced';
 }
 
-export function brnComboboxForced<Key, Value>(
-	state: Live<Key, Value>,
+export function brnComboboxForced<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 ): {
-	readonly state: Live<Key, Value>;
+	readonly state: Live<Key, Value, Cause>;
 	readonly commands: readonly BrnComboboxCommand<Key, Value, never>[];
 } {
 	switch (state.mount) {

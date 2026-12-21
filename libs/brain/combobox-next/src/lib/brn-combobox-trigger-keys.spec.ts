@@ -66,6 +66,26 @@ describe('ComboboxTrigger.test.tsx keyboard on the rewrite', () => {
 		expect(document.activeElement).toBe(input());
 	});
 
+	it('seeds the first item on ArrowDown and the last on ArrowUp, as the input does', async () => {
+		await mount();
+		const highlighted = (): string | undefined =>
+			document.querySelector('[role="option"][data-highlighted]')?.textContent.trim();
+		get('trigger').focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(highlighted()).toBe('a');
+		});
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => {
+			expect(listShown()).toBe(false);
+		});
+		get('trigger').focus();
+		await userEvent.keyboard('{ArrowUp}');
+		await until(fixture, () => {
+			expect(highlighted()).toBe('b');
+		});
+	});
+
 	it('closes a popup opened with an arrow key [cbx-685]', async () => {
 		await mount();
 		input().focus();
