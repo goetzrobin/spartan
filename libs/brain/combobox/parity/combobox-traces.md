@@ -1392,12 +1392,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item after typing (multiple mode) [cbx-530]".
     Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
 11. `cbx-531` **clears highlight after removing the highlighted chip while filtering (multiple mode)** (browser; gap)
-12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; gap)
-13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; gap)
-14. `cbx-534` **continues ArrowDown navigation from the Enter-selected item (multiple mode)** (browser; gap)
+12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "keeps the active item highlighted after clearing the last selected value [cbx-532]".
+    Proof: fails when the settle step drops a kept highlight (`kept` returns no highlight) and when ArrowDown starts from no index.
+13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "does not shift highlight to the previous selected item on Enter deselect [cbx-533]".
+    Proof: fails when the settle step drops a kept highlight (`kept` returns no highlight).
+14. `cbx-534` **continues ArrowDown navigation from the Enter-selected item (multiple mode)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "continues ArrowDown navigation from the Enter-selected item (multiple mode) [cbx-534]".
+    Proof: fails when the settle step drops a kept highlight and when ArrowDown starts from no index.
 15. `cbx-535` **clears active highlight when removing the highlighted chip item** (browser; gap)
-16. `cbx-536` **keeps highlight in sync after selecting then backspacing to a single match** (browser; gap)
-17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; gap)
+16. `cbx-536` **keeps highlight in sync after selecting then backspacing to a single match** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "keeps highlight in sync after selecting then backspacing to a single match [cbx-536]".
+    Proof: fails when a typed query does not highlight the first match under `autoHighlight`.
+17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "navigates on first ArrowDown after editing selection to a new matching query [cbx-537]".
+    Proof: fails when ArrowDown starts from no index instead of the auto-highlighted item.
 18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; missing feature)
     No `onItemHighlighted` output.
 19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; gap)
