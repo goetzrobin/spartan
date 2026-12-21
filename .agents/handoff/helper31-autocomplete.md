@@ -191,6 +191,11 @@ The private one-line `openModality` in `brn-autocomplete-store.ts` copies the pr
 4. The root-rendered hidden input (`brn-autocomplete-inputs`): done. The model now starts with the input in the popup, as Base UI and the combobox do; a visible input registers itself beside the trigger.
 5. Adopt the engine `suspended` input once it is on `main`, which turns the ratchet green. Only then can the inline work go into a PR.
 
+6. After helper33's next combobox batch is on `main` (the lead says when):
+   - adopt `brnFormControlAutofilled` from form-control-next, with tests that fail first;
+   - port `cbx-649` and `cbx-650` (`ComboboxRoot.test.tsx:15009` and `:15029`, Base UI `37df60d`) as autocomplete-next tests. helper33 keeps the trace rows: send it the spec path and the test names. `cbx-650` needs a fix: the store calls `form?.requestSubmit()`, which throws when the form has no `requestSubmit`; Base UI checks for the function first (`AriaCombobox.tsx:981`).
+7. Open question to the lead: a migration file `autocomplete-1x.json` (1.x `valueChange` is silent for an equal value).
+
 The remaining review notes 5 (context rewrite for the focus gate) and 9 (`_expanded` in the input directive) stay recorded.
 
 Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 test asserts it.
