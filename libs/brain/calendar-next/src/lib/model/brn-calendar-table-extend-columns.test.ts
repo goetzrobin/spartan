@@ -14,6 +14,13 @@ const shifted = (key: string) =>
 
 const press = { type: 'day-pressed', date: day('2026-05-20'), cause: 'click' } as const;
 
+const requiredOneDay = {
+	selection: brnCalendarSelectionOf(
+		{ mode: 'range', required: true, min: 0, max: null, excludeDisabled: false, resetOnSelect: false },
+		{ start: day('2026-05-20'), end: day('2026-05-20') },
+	),
+};
+
 const extending = (start: Date | null, end: Date | null, max: number | null = null) => ({
 	selection: brnCalendarSelectionOf(
 		{ mode: 'range', required: false, min: 0, max, excludeDisabled: false, resetOnSelect: false },
@@ -32,6 +39,21 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'day-pressed/range-extending-over-max': {
 		event: press,
 		context: extending(day('2026-05-15'), day('2026-05-16'), 3),
+	},
+	'day-pressed/range-extending-before': { event: press, context: extending(day('2026-05-25'), day('2026-05-28')) },
+	'day-pressed/range-extending-on-start': { event: press, context: extending(day('2026-05-20'), day('2026-05-28')) },
+	'day-pressed/range-extending-one-day-required': { event: press, context: requiredOneDay },
+	'month-picked/focusing-a-day': {
+		event: { type: 'month-picked', month: 7, position: 0 },
+		context: { monthPickFocus: 'day' },
+	},
+	'year-picked/focusing-a-day': {
+		event: { type: 'year-picked', year: 2027, position: 0 },
+		context: { monthPickFocus: 'day' },
+	},
+	'month-picked/focusing-a-day-month-held': {
+		event: { type: 'month-picked', month: 7, position: 0 },
+		context: { monthPickFocus: 'day', month: day('2026-05-01') },
 	},
 } satisfies Record<string, CalendarColumnCase>;
 

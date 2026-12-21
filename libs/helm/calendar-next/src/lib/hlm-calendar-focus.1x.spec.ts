@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmCalendarImports } from '../index';
 
 const imports = [...HlmCalendarImports];
@@ -6,13 +6,13 @@ const start = new Date(2026, 5, 15);
 
 type Mode = 'single' | 'range' | 'multiple';
 
-async function openFromFocusedInput(mode: Mode): Promise<HTMLInputElement> {
+async function openFromFocusedInput(mode: Mode, focus?: 'day'): Promise<HTMLInputElement> {
 	const rendered = await render(
 		`<input data-testid="input" />
 		@if (open) {
-			<hlm-calendar captionLayout="dropdown" [mode]="mode" [defaultFocusedDate]="start" [today]="start" />
+			<hlm-calendar captionLayout="dropdown" [mode]="mode" [defaultFocusedDate]="start" [today]="start" [monthPickFocus]="focus" />
 		}`,
-		{ imports, componentProperties: { open: false, mode, start } },
+		{ imports, componentProperties: { open: false, mode, start, focus } },
 	);
 	const input = screen.getByTestId<HTMLInputElement>('input');
 	input.focus();
@@ -29,6 +29,25 @@ describe.each<Mode>(['single', 'range', 'multiple'])(
 			expect(screen.getByRole('combobox', { name: 'Choose the Month' })).toBeInTheDocument();
 			await new Promise((resolve) => setTimeout(resolve));
 			expect(document.activeElement).toBe(input);
+		});
+
+		it('still updates the focused date when a month or year is picked, with monthPickFocus day [old-cal-49]', async () => {
+			await openFromFocusedInput(mode, 'day');
+			fireEvent.change(screen.getByRole('combobox', { name: 'Choose the Month' }), { target: { value: '2' } });
+			await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Sunday, March 15, 2026' })).toHaveFocus());
+			fireEvent.change(screen.getByRole('combobox', { name: 'Choose the Year' }), { target: { value: '2024' } });
+			await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Friday, March 15, 2024' })).toHaveFocus());
+		});
+
+		it('leaves focus on the select by default, as react-day-picker', async () => {
+			await openFromFocusedInput(mode);
+			const months = screen.getByRole('combobox', { name: 'Choose the Month' });
+			months.focus();
+			fireEvent.change(months, { target: { value: '2' } });
+			const day = await screen.findByRole('button', { name: 'Sunday, March 15, 2026' });
+			await vi.waitFor(() => expect(day).toHaveAttribute('tabindex', '0'));
+			await new Promise((resolve) => setTimeout(resolve));
+			expect(document.activeElement).toBe(months);
 		});
 	},
 );

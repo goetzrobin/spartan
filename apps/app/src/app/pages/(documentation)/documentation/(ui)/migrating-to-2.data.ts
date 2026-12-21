@@ -592,6 +592,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'Set tabStop="next-enabled-day" on the calendar, or tabStop: \'next-enabled-day\' in provideHlmCalendarConfig or provideBrnCalendarConfig, to keep the 1.x tab stop.',
 			},
 			{
+				id: 'calendar-month-pick-focus',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'a month or year picked in a select moves focus to a day of the new month',
+				to: 'focus stays on the select, as in react-day-picker',
+				by: 'notice',
+				note: 'Set monthPickFocus="day" on the calendar, or monthPickFocus: \'day\' in provideHlmCalendarConfig or provideBrnCalendarConfig, to move focus to the day as in 1.x.',
+			},
+			{
 				id: 'calendar-year-dropdown-bounds',
 				kind: 'behaviour',
 				lib: 'both',
