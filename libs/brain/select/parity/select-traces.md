@@ -1253,8 +1253,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
    rewrite brn-select-touch-tap.spec.ts: "opens on a tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch.
 2. `sel-571` **closes on another tap on the trigger** (browser; covered)
    rewrite brn-select-touch-tap.spec.ts: "closes on another tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch (the tap cannot open the popup it then closes).
-3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since c89b313. Open: tried; the upstream assertion (some `[role="presentation"]` element with `position: fixed`) also holds without any backdrop here, because the popover positioner is itself `role="presentation"` with `position: fixed` (`brn-popover-positioner.ts`); the ported test passed with the select made non-modal, so it proves nothing. Question for the owner: port with a narrower check (the internal backdrop), or keep open.
+3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "covers the page with a backdrop when a tap opens it". New upstream since c89b313. Narrowed (owner decision): the check looks only at the internal backdrop (`[role="presentation"][data-brn-popover-backdrop]`, computed `position: fixed`), because upstream's any-`[role="presentation"]` check also matches the popover positioner here. Fails with the select made non-modal (`BRN_POPOVER_MODAL` false).
 
 ## Shared suite: popupListConformanceTests
 
