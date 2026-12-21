@@ -147,4 +147,21 @@ describe('BrnAutocomplete highlight when items change', () => {
 
 		expect(highlighted(expected)).toBe(true);
 	});
+
+	it('reports once that an outside query moved the highlighted item, when the list has filtered', async () => {
+		const host = await create((component) => {
+			component.items.set(['Apple', 'Apricot']);
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await settle(fixture);
+		expect(highlighted('Apricot')).toBe(true);
+		host.highlights.length = 0;
+
+		host.value.set('apr');
+		await settle(fixture);
+
+		expect(highlighted('Apricot')).toBe(true);
+		expect(host.highlights).toEqual([{ value: 'Apricot', index: 0, reason: 'none', event: null }]);
+	});
 });

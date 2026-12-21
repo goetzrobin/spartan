@@ -21,11 +21,12 @@ import {
 } from './brn-autocomplete-model';
 import {
 	brnAutocompleteHighlightCommands,
+	brnAutocompleteOrdered,
 	brnAutocompleteReindexOf,
 	brnAutocompleteReindexed,
 } from './brn-autocomplete-reindex';
 
-export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'joined' | 'ordered';
+export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'joined' | 'ordered' | 'requeried';
 
 export interface BrnAutocompleteSettle {
 	readonly cause: BrnAutocompleteSettleCause;
@@ -125,7 +126,8 @@ function settledHighlight<Key, Value, Cause>(
 		}
 		case 'list':
 		case 'listed':
-		case 'joined': {
+		case 'joined':
+		case 'requeried': {
 			const held = kept(state.highlight, rendered);
 			return held.kind === 'item' ? held : first;
 		}
@@ -234,14 +236,6 @@ function placed<Key, Value>(
 	return index === -1 ? [...others, entry] : [...others.slice(0, index), entry, ...others.slice(index)];
 }
 
-function ordered<Key, Value>(entries: Entries<Key, Value>, order: readonly Key[]): Entries<Key, Value> {
-	const rank = (entry: BrnAutocompleteEntry<Key, Value>): number => {
-		const index = order.indexOf(entry.key);
-		return index === -1 ? order.length : index;
-	};
-	return [...entries].sort((a, b) => rank(a) - rank(b));
-}
-
 export type BrnAutocompleteListEvent<Key, Value, Cause> = Extract<
 	BrnAutocompleteEvent<Key, Value, Cause>,
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'items-ordered' | 'matching-changed' }
@@ -269,7 +263,7 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 			return brnAutocompleteSettled(state, { ...state, entries }, context, JOINED_SETTLE);
 		}
 		case 'items-ordered': {
-			const entries = ordered(state.entries, event.order);
+			const entries = brnAutocompleteOrdered(state.entries, event.order);
 			const pending = state.kind === 'open' && state.reindex.kind !== 'settled';
 			if (!pending && entries.every((entry, index) => entry === state.entries[index]))
 				return brnAutocompleteStepped(state);

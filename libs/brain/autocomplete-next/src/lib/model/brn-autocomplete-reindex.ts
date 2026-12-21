@@ -4,7 +4,7 @@ import type { BrnAutocompleteSettle, BrnAutocompleteSettleCause } from './brn-au
 import {
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 	type BrnAutocompleteCommand,
-	type BrnAutocompleteEvent,
+	type BrnAutocompleteEntry,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteReindex,
 } from './brn-autocomplete-model';
@@ -18,7 +18,8 @@ function listDriven(cause: BrnAutocompleteSettleCause): boolean {
 	switch (cause) {
 		case 'joined':
 		case 'listed':
-		case 'ordered': {
+		case 'ordered':
+		case 'requeried': {
 			return true;
 		}
 		case 'opened':
@@ -72,7 +73,6 @@ export function brnAutocompleteReindexed<Key>(
 	const owed = owedFrom(pending, from);
 	const settled = { reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED, reportFrom: owed };
 	if (to.kind !== 'item') return settled;
-	if (changed !== pending && changed.kind === 'requeried') return { reindex: changed, reportFrom: null };
 	switch (cause) {
 		case 'joined': {
 			if (pending.kind === 'requeried') return { reindex: pending, reportFrom: null };
@@ -83,6 +83,9 @@ export function brnAutocompleteReindexed<Key>(
 		}
 		case 'ordered': {
 			return settled;
+		}
+		case 'requeried': {
+			return changed.kind === 'requeried' ? { reindex: changed, reportFrom: null } : settled;
 		}
 		case 'opened':
 		case 'typed':
@@ -120,52 +123,13 @@ export function brnAutocompleteReindexFlushed<Key, Cause>(
 	}
 }
 
-function refreshes<Key, Value, Cause>(event: BrnAutocompleteEvent<Key, Value, Cause>): boolean {
-	switch (event.type) {
-		case 'item-added':
-		case 'item-removed':
-		case 'items-ordered':
-		case 'value-changed': {
-			return true;
-		}
-		case 'item-changed':
-		case 'matching-changed':
-		case 'mode-changed':
-		case 'read-only-changed':
-		case 'value-refused':
-		case 'input-edited':
-		case 'composition-ended':
-		case 'key-pressed':
-		case 'input-registered':
-		case 'input-pressed':
-		case 'trigger-pressed':
-		case 'item-hovered':
-		case 'items-left':
-		case 'item-pressed':
-		case 'item-link-pressed':
-		case 'list-enter-pressed':
-		case 'clear-pressed':
-		case 'popup-opened':
-		case 'popup-closed':
-		case 'popup-hidden':
-		case 'destroyed': {
-			return false;
-		}
-	}
-}
-
-export interface BrnAutocompleteRequeryResolution<Key, Value, Cause> {
-	readonly state: BrnAutocompleteLive<Key, Value, Cause>;
-	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
-}
-
-export function brnAutocompleteRequeryResolved<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value, Cause>,
-	event: BrnAutocompleteEvent<Key, Value, Cause>,
-): BrnAutocompleteRequeryResolution<Key, Value, Cause> {
-	if (state.kind !== 'open' || state.reindex.kind !== 'requeried' || refreshes(event)) return { state, commands: [] };
-	return {
-		state: { ...state, reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED },
-		commands: brnAutocompleteReindexFlushed(state.reindex, state.highlight),
+export function brnAutocompleteOrdered<Key, Value>(
+	entries: readonly BrnAutocompleteEntry<Key, Value>[],
+	order: readonly Key[],
+): readonly BrnAutocompleteEntry<Key, Value>[] {
+	const rank = (entry: BrnAutocompleteEntry<Key, Value>): number => {
+		const index = order.indexOf(entry.key);
+		return index === -1 ? order.length : index;
 	};
+	return [...entries].sort((a, b) => rank(a) - rank(b));
 }

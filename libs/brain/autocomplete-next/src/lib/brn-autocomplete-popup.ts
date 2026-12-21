@@ -82,7 +82,7 @@ export class BrnAutocompleteList {
 			const observer = new MutationObserver(() => {
 				this._store.send({ type: 'items-ordered', order: this._store.documentOrder() });
 			});
-			observer.observe(element, { childList: true, subtree: true });
+			observer.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 			destroyRef.onDestroy(() => {
 				observer.disconnect();
 			});

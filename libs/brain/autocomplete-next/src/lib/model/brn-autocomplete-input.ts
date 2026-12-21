@@ -123,7 +123,7 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 		state,
 		changed,
 		context,
-		{ cause: typed ? 'typed' : 'list', opening: 'none', clearedBy: 'none' },
+		{ cause: typed ? 'typed' : requeried ? 'requeried' : 'list', opening: 'none', clearedBy: 'none' },
 		[...scroll, ...submit],
 	);
 }
