@@ -2476,6 +2476,7 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 4. `ngcbx-77` **keeps focus on the input when an option is pressed** (browser; gap)
    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
 5. `ngcbx-78` **toggles a checkbox and stays open, with focus still on the input** (browser; gap)
+   Differs from ng-primitives, Base UI wins: Base UI's popup leaves a press on a checkbox outside the list alone, so the checkbox takes focus (`popup/ComboboxPopup.tsx:83`, focus returns to the input only from the list or the popup itself); ours does the same. No test, as the trace asserts that focus stays on the input.
    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
 6. `ngcbx-79` **lets a text field inside the dropdown take focus** (browser; gap)
    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
