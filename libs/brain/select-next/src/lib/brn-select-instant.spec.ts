@@ -11,7 +11,7 @@ const EXIT_STYLE = `
 		}
 	}
 	.select-instant-exit[data-ending-style] {
-		animation: select-instant-exit 10s linear;
+		animation: select-instant-exit 10s linear !important;
 	}
 `;
 
@@ -72,14 +72,6 @@ async function openWithKey(fixture: Fixture, key: string): Promise<void> {
 	});
 }
 
-async function closed(fixture: Fixture): Promise<HTMLElement> {
-	await until(fixture, () => {
-		expect(get('popup').hasAttribute('data-closed')).toBe(true);
-	});
-	expect(get('popup').hasAttribute('data-open')).toBe(false);
-	return get('popup');
-}
-
 async function closing(fixture: Fixture): Promise<HTMLElement> {
 	await until(fixture, () => {
 		expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
@@ -106,7 +98,7 @@ describe('SelectPopup.test.tsx › data-instant on the rewrite', () => {
 
 		await userEvent.keyboard('{Escape}');
 
-		expect((await closed(fixture)).getAttribute('data-instant')).toBe('dismiss');
+		expect((await closing(fixture)).getAttribute('data-instant')).toBe('dismiss');
 	});
 
 	it('is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup [sel-159]', async () => {
@@ -133,7 +125,7 @@ describe('SelectPopup.test.tsx › data-instant on the rewrite', () => {
 
 		await userEvent.click(option('a'));
 
-		const popup = await closed(fixture);
+		const popup = await closing(fixture);
 		expect(get('value').textContent?.trim()).toBe('a');
 		expect(popup.hasAttribute('data-instant')).toBe(false);
 	});
@@ -164,7 +156,7 @@ describe('SelectPopup.test.tsx › data-instant on the rewrite', () => {
 		const fixture = await render();
 		await openWithMouse(fixture);
 		await userEvent.keyboard('{Escape}');
-		await closed(fixture);
+		await closing(fixture);
 
 		get('open-externally').click();
 		await until(fixture, () => {
@@ -182,5 +174,29 @@ describe('SelectPopup.test.tsx › data-instant on the rewrite', () => {
 		fixture.componentInstance.open.set(false);
 
 		expect((await closing(fixture)).hasAttribute('data-instant')).toBe(false);
+	});
+
+	it('stays "dismiss" when the parent accepts an Escape close [sel-165]', async () => {
+		const fixture = await render();
+		await openWithKey(fixture, '{Enter}');
+
+		await userEvent.keyboard('{Escape}');
+
+		expect((await closing(fixture)).getAttribute('data-instant')).toBe('dismiss');
+		expect(fixture.componentInstance.open()).toBe(false);
+	});
+
+	it('is removed when the prop reopens the popup during a dismissal [sel-167]', async () => {
+		const fixture = await render();
+		await openWithKey(fixture, '{Enter}');
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+
+		fixture.componentInstance.open.set(true);
+		await until(fixture, () => {
+			expect(get('popup').hasAttribute('data-open')).toBe(true);
+		});
+
+		expect(get('popup').hasAttribute('data-instant')).toBe(false);
 	});
 });

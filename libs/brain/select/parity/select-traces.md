@@ -446,7 +446,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### data-instant
 
 1. `sel-158` **is "dismiss" when Escape closes the popup** (browser; covered)
-   rewrite brn-select-instant.spec.ts: "is "dismiss" when Escape closes the popup". Read on the closed popup: the Escape close runs no exit animation here (see sel-165), and the closed popup keeps the value it closed with. Fails with the popup's data-instant binding removed.
+   rewrite brn-select-instant.spec.ts: "is "dismiss" when Escape closes the popup". Read while the popup animates out (a 10s exit animation, `!important` because the test setup turns animations off). Fails with the popup's data-instant binding removed.
 2. `sel-159` **is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup** (browser; covered)
    rewrite brn-select-instant.spec.ts: "is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup". Fails with the popup's data-instant binding removed.
 3. `sel-160` **is "click" on the popup and the positioner when an arrow key opens the popup** (browser; covered)
@@ -454,7 +454,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 4. `sel-161` **is "click" when a keyboard press on an item closes the popup** (browser; missing feature)
    Open: the popover engine gives `item-press` no instant (`brn-popover-press-instant.ts`), so a keyboard press on an item closes without `click`. Needs an engine change; reported to the owner.
 5. `sel-162` **is absent when a mouse press on an item closes the popup** (browser; covered)
-   rewrite brn-select-instant.spec.ts: "is absent when a mouse press on an item closes the popup". Fails with the popup's data-instant forced to "click".
+   rewrite brn-select-instant.spec.ts: "is absent when a mouse press on an item closes the popup". Read while the popup animates out. Fails with the popup's data-instant forced to "click".
 6. `sel-163` **is absent when a drag from the trigger releases on an item** (browser; covered)
    rewrite brn-select-instant.spec.ts: "is absent when a drag from the trigger releases on an item". Fails with the popup's data-instant forced to "click".
 7. `sel-164` **is removed when a controlled `open` reopens the popup after a dismissal** (browser; covered)
@@ -462,17 +462,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### data-instant › controlled `open` prop
 
-1. `sel-165` **stays "dismiss" when the parent accepts an Escape close** (browser; missing feature)
-   Open: an Escape close of the select runs no exit animation in the rewrite (the popup gets `data-closed` without `data-ending-style` under a 10s exit animation), so the attribute cannot be read while the popup animates out. Reported to the owner.
+1. `sel-165` **stays "dismiss" when the parent accepts an Escape close** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "stays "dismiss" when the parent accepts an Escape close". Read while the popup animates out. Fails with the popup's data-instant binding removed.
 2. `sel-166` **is removed when the prop closes a popup that a keyboard press opened** (browser; covered)
    rewrite brn-select-instant.spec.ts: "is removed when the prop closes a popup that a keyboard press opened". Fails with the popup's data-instant forced to "click".
-3. `sel-167` **is removed when the prop reopens the popup during a dismissal** (browser; missing feature)
-   Open: needs the popup to animate out after Escape, see sel-165.
+3. `sel-167` **is removed when the prop reopens the popup during a dismissal** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is removed when the prop reopens the popup during a dismissal". Fails with the popup's data-instant forced to "click".
 
 ### tabbing during the exit animation
 
 1. `sel-558` **moves focus out of the closing popup when tabbing backward** (browser; gap)
-   New upstream since c89b313.
+   Open: tried. In the rewrite, an Escape close returns focus to the trigger when the close starts, so Shift+Tab during the exit animation moves on to the element before the trigger. Base UI keeps focus in the popup until the exit ends, so Shift+Tab lands on the trigger. The popover-next focus return decides this; reported.
 
 ## SelectPositioner.test.tsx
 
