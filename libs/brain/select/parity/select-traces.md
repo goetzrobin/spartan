@@ -1034,7 +1034,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours uses `isSingleValuePresent` for a custom empty value.
 3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser)
 4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser)
-5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; gap)
+5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "should not have the data-placeholder attribute when multiple mode has a default value". Fails with the value's data-placeholder forced on.
 
 ### style hooks
 
@@ -1102,15 +1103,18 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: multiple
 
-1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items object". The labels come from the root's `items`. Fails with the labels joined by ' | '.
+2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items array". The labels come from the root's `items`. Fails with the labels joined by ' | '.
 3. `sel-407` **supports ReactNode labels for multiple selections** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-408` **falls back to raw values when no items are provided** (browser; gap)
-5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; gap)
-6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; gap)
+4. `sel-408` **falls back to raw values when no items are provided** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "falls back to raw values when no items are provided". Fails with the labels joined by ' | '.
+5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays single value when only one value is selected in multiple mode". Fails with the first selected value dropped from the labels.
+6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays empty when no values are selected in multiple mode". Fails when no selected value shows 'none'.
 7. `sel-411` **children function receives array of values in multiple mode** (browser; gap)
    Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
 8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; missing feature)
@@ -1235,18 +1239,19 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### animations
 
-1. `sel-457` **removes the popup when there is no exit animation defined** (browser; gap)
+1. `sel-457` **removes the popup when there is no exit animation defined** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "removes the popup when there is no exit animation defined". Fails with the positioner always shown (`display: grid`).
 2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
 
 ### touch
 
-1. `sel-570` **opens on a tap on the trigger** (browser; gap)
-   New upstream since c89b313.
-2. `sel-571` **closes on another tap on the trigger** (browser; gap)
-   New upstream since c89b313.
+1. `sel-570` **opens on a tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "opens on a tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch.
+2. `sel-571` **closes on another tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "closes on another tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch (the tap cannot open the popup it then closes).
 3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; the upstream assertion (some `[role="presentation"]` element with `position: fixed`) also holds without any backdrop here, because the popover positioner is itself `role="presentation"` with `position: fixed` (`brn-popover-positioner.ts`); the ported test passed with the select made non-modal, so it proves nothing. Question for the owner: port with a narrower check (the internal backdrop), or keep open.
 
 ## Shared suite: popupListConformanceTests
 
@@ -1260,16 +1265,19 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Ours keeps the active option when the pointer leaves it.
 3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
 4. `sel-462` **activates the hovered item with Enter** (browser)
-5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
+5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "lets the pointer take the highlight back after keyboard navigation". Fails when a hovered item does not take the highlight.
 6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser)
 7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser)
 8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser)
    Ours keeps the active option when the pointer leaves it.
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
-10. `sel-468` **ignores right clicks on the trigger and on items** (browser; gap)
+10. `sel-468` **ignores right clicks on the trigger and on items** (browser; covered)
+    rewrite brn-select-list-conformance-keys.spec.ts: "ignores right clicks on the trigger and on items". Fails when the trigger opens on any mouse button (its `button !== 0` check removed); a right click never clicks an item in the browser.
 11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
-12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "does not scroll the list when hovering a partially visible item at either edge". Fails when a pointer highlight also scrolls the item into view (centred).
 
 ### opening
 
@@ -1279,12 +1287,15 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-473` **opens on the last item with ArrowUp** (browser)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
-5. `sel-475` **opens past a disabled first item** (browser; gap)
-6. `sel-476` **opens with %s without activating an item** (browser; gap)
+5. `sel-475` **opens past a disabled first item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor.
+6. `sel-476` **opens with %s without activating an item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens with %s without activating an item". Fails when an Enter or Space open highlights nothing.
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
 8. `sel-478` **opens on the selected item with %s** (browser)
 9. `sel-479` **marks only the selected item as selected** (browser)
-10. `sel-480` **reveals and highlights the selected item when opening** (browser; gap)
+10. `sel-480` **reveals and highlights the selected item when opening** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals and highlights the selected item when opening". Fails with the runner's scroll-into-view and focus scrolling turned off.
 
 ### keyboard
 
@@ -1293,16 +1304,21 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 3. `sel-483` **activates the highlighted item once with %s** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter". helm keyboard: "commits the active value and closes on Space".
-4. `sel-484` **does not submit a surrounding form** (browser; gap)
+4. `sel-484` **does not submit a surrounding form** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "does not submit a surrounding form". Fails with the trigger's `type` set to `submit`.
 5. `sel-485` **stops on a disabled item while navigating** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
-7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; gap)
-8. `sel-488` **moves to disabled ends with End and Home** (browser; gap)
-   Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
-9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
-10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
-11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
+7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the last and first items into view with End and Home". Fails with the runner's scroll-into-view and focus scrolling turned off.
+8. `sel-488` **moves to disabled ends with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "moves to disabled ends with End and Home". Fails when End and Home skip disabled items.
+9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the highlighted item into view in both directions, only as far as needed". Fails with `scrollIntoView({ block: 'center' })` in place of `'nearest'`.
+10. `sel-490` **reveals an item reached by typing its label** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals an item reached by typing its label". Fails with the runner's scroll-into-view and focus scrolling turned off.
+11. `sel-491` **starts a new typeahead search after a pause** (browser; covered)
+    rewrite brn-select-list-conformance-keys.spec.ts: "starts a new typeahead search after a pause". Fails with a 5s typeahead reset.
 12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
     rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
@@ -1315,8 +1331,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.
 4. `sel-496` **keeps a single item reachable** (browser)
-5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; gap)
-6. `sel-498` **does not activate anything when every item is disabled** (browser; gap)
+5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens and handles keys without losing focus when the list is empty". Fails with the popup's tabindex removed (focus falls out of the select).
+6. `sel-498` **does not activate anything when every item is disabled** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "does not activate anything when every item is disabled". Fails when the item's disabled state is ignored.
 
 ### dismissal
 
@@ -1328,10 +1346,11 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
-   Reading: the select is not modal, so the click reaches the page.
+   Open: tried; the ported test passes, but it also passes with the select made non-modal (`BRN_POPOVER_MODAL` false), where Base UI's page does receive the click, so no mutation shows it fails without the modal backdrop. Something in the engine keeps the click from the page either way; engine question, reported to the owner.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
-7. `sel-505` **closes only itself on Escape inside a dialog** (browser; gap)
+7. `sel-505` **closes only itself on Escape inside a dialog** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "closes only itself on Escape inside a dialog". Fails when the overlay tree gives Escape to the oldest open overlay (the dialog) in place of the newest.
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
 
@@ -1503,53 +1522,53 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 
 ### Escape key
 
-1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; gap)
-   New upstream since c89b313.
-2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; gap)
-   New upstream since c89b313.
-3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
-   New upstream since c89b313.
+1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "prevents the default action of the Escape key that closes it". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "passes the Escape keydown to onOpenChange". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "keeps the default action of an Escape key whose close is canceled". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 
 ### IME composition
 
-1. `sel-587` **dismisses on an Escape after the composition ends** (browser; gap)
-   New upstream since c89b313.
+1. `sel-587` **dismisses on an Escape after the composition ends** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
 
 ### outside press
 
-1. `sel-589` **closes on an outside click** (browser; gap)
-   New upstream since c89b313.
-2. `sel-590` **stays open on a click inside the popup** (browser; gap)
-   New upstream since c89b313.
-3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; gap)
-   New upstream since c89b313.
+1. `sel-589` **closes on an outside click** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside click". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
+2. `sel-590` **stays open on a click inside the popup** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "stays open on a click inside the popup". New upstream since c89b313. Fails when every click calls the outside press of every open overlay.
+3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
 4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New upstream since c89b313.
 5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
    New upstream since c89b313.
 6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
    New upstream since c89b313.
-7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; gap)
-   New upstream since c89b313.
+7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "does not cancel the default action of an outside touchmove". New upstream since c89b313. Fails with the overlay tree's touchmove listener registered non-passive and calling preventDefault.
 8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; a click on an element added to the page while the popup is open closes it (with and without `modal`). Base UI ignores it: its modal select marks the outside elements when it opens, and an element added later is not marked. Engine (overlay tree) question, reported to the owner.
 9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
    New upstream since c89b313.
 10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; the modal select does not close on an outside touch that moves more than 10px (it does with `[modal]="false"`). Base UI's select is modal and closes (`outsidePressEvent: { touch: 'sloppy' }`). Engine (overlay tree, modal press) question, reported to the owner.
 11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
     New upstream since c89b313.
 12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; as sel-598, the modal select never closes on the outside touch drag, so the second half fails (passes with `[modal]="false"`). Engine question, reported to the owner.
 13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
     New upstream since c89b313.
 14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
     New upstream since c89b313.
-15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; gap)
-    New upstream since c89b313.
+15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; covered)
+    rewrite brn-select-dismiss-conformance.spec.ts: "stays open when a touch that starts inside the popup moves away". New upstream since c89b313. Fails when a touch drag counts every open overlay as pressed outside.
 
 ## Shared suite: portalConformanceTests
 
