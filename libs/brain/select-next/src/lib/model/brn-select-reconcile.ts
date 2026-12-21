@@ -93,22 +93,26 @@ export function brnSelectInitialAfterValue<Value>(
 ): BrnSelectInitial<Value> {
 	switch (source) {
 		case 'proposed': {
-			switch (initial.kind) {
-				case 'unknown': {
-					return { kind: 'known', value: singleOf(before) };
-				}
-				case 'written': {
-					return { kind: 'known', value: initial.value };
-				}
-				case 'known': {
-					return initial;
-				}
-			}
+			return frozen(initial, before);
 		}
 		case 'written': {
 			if (initial.kind === 'known') return initial;
 			if (initial.kind === 'unknown' && context.valueOwner === 'self') return initial;
 			return { kind: 'written', value: singleOf(after) };
+		}
+	}
+}
+
+function frozen<Value>(initial: BrnSelectInitial<Value>, before: BrnSelectedValue<Value>): BrnSelectInitial<Value> {
+	switch (initial.kind) {
+		case 'unknown': {
+			return { kind: 'known', value: singleOf(before) };
+		}
+		case 'written': {
+			return { kind: 'known', value: initial.value };
+		}
+		case 'known': {
+			return initial;
 		}
 	}
 }

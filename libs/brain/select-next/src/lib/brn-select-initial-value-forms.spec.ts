@@ -5,20 +5,18 @@ import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
 import { find, get, settle, until } from './brn-select-testing.test';
 
-const ITEMS = `
-	<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
-	<div brnSelectPopup *brnSelectPortal>
-		@for (item of items(); track item) {
-			<div brnSelectItem [value]="item" [attr.data-testid]="'item-' + item">{{ item }}</div>
-		}
-	</div>
-`;
-
 @Component({
 	imports: [BrnSelectImports, FormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnSelect [alignItemWithTrigger]="false" [(ngModel)]="model">${ITEMS}</div>
+		<div brnSelect [alignItemWithTrigger]="false" [(ngModel)]="model">
+			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (item of items(); track item) {
+					<div brnSelectItem [value]="item" [attr.data-testid]="'item-' + item">{{ item }}</div>
+				}
+			</div>
+		</div>
 	`,
 })
 class NgModelHost {
@@ -30,7 +28,14 @@ class NgModelHost {
 	imports: [BrnSelectImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnSelect [alignItemWithTrigger]="false" [formControl]="control">${ITEMS}</div>
+		<div brnSelect [alignItemWithTrigger]="false" [formControl]="control">
+			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (item of items(); track item) {
+					<div brnSelectItem [value]="item" [attr.data-testid]="'item-' + item">{{ item }}</div>
+				}
+			</div>
+		</div>
 	`,
 })
 class ReactiveHost {
@@ -42,7 +47,14 @@ class ReactiveHost {
 	imports: [BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnSelect [alignItemWithTrigger]="false" [value]="value()" (valueChange)="changes.push($event)">${ITEMS}</div>
+		<div brnSelect [alignItemWithTrigger]="false" [value]="value()" (valueChange)="changes.push($event)">
+			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (item of items(); track item) {
+					<div brnSelectItem [value]="item" [attr.data-testid]="'item-' + item">{{ item }}</div>
+				}
+			</div>
+		</div>
 	`,
 })
 class ControlledHost {

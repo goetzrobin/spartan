@@ -33,7 +33,9 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - Commits after the gated sha:
   - `bad6e33f` `chore: wip` the three-kind initial rule in select-next (see Unfinished item 1).
     Not gated.
-  - the commit that updates this file.
+  - the commit that updates this file, and a `chore: wip` lint fix for `bad6e33f` (the spec hosts
+    inline their templates instead of a `${...}` template literal, and the freeze switch moved into a
+    helper); the eight initial-value tests pass after it and typecheck is clean.
 - The head sha is whatever `git log -1 origin/claude/helper27-select` shows.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
