@@ -3152,7 +3152,7 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdapter (like BrnJalaliDateAdapter) would implement.
 
 704. `rdp-704` **should return the correct end of the week date for a given date** (unit; missing feature)
-     Upstream test is a todo with no body; we have no Ethiopic date adapter (and no endOfWeek in BrnDateAdapter) to run it against. A `test.todo` upstream: no body.
+     Upstream never wrote this test: packages/ethiopic/src/ethiopic/lib/endOfWeek.test.ts:1 is a `test.todo` without a body. Open until the owner says how it counts; `pnpm parity` takes `skipped upstream` for Base UI and ng-primitives only.
 
 ## packages/ethiopic/src/ethiopic/lib/endOfYear.test.ts
 
@@ -3422,8 +3422,8 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 
 ### @daypicker/ethiopic
 
-773. `rdp-773` **exports the amET locale from the package entry point** (unit; missing feature)
-     We ship no Amharic (am-ET) locale or i18n preset from any entry point.
+773. `rdp-773` **exports the amET locale from the package entry point** (unit; not applicable; packages/ethiopic/src/index.test.ts:4, ours takes a locale string plus weekStartsOn and has no locale object to export)
+     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
 
 ## packages/ethiopic/src/locale/am-ET.test.ts
 
@@ -3431,16 +3431,16 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 
 ### am-ET locale
 
-774. `rdp-774` **has correct code** (unit; missing feature)
-     calendar-next: no locale objects ship. The helm locale is a plain BCP 47 string (default en-US) handed to Intl.DateTimeFormat, so there is no am-ET locale object with a `code` to assert.
+774. `rdp-774` **has correct code** (unit; not applicable; packages/ethiopic/src/locale/am-ET.test.ts:7, ours takes a locale string plus weekStartsOn and has no locale object to export)
+     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
 775. `rdp-775` **localizes month names via Intl** (unit; covered)
      hlm-calendar-locale.react-day-picker.spec.ts: "localizes month names via Intl". locale am-ET: the month name in the caption.
 776. `rdp-776` **localizes weekday names via Intl** (unit; covered)
      hlm-calendar-locale.react-day-picker.spec.ts: "localizes weekday names via Intl". locale am-ET with weekdayFormat short: the first weekday header.
 777. `rdp-777` **ordinalNumber falls back to numeric string** (unit; not applicable)
      ordinalNumber is part of the date-fns Locale object; our calendar i18n (BrnCalendarI18n) has no ordinal formatting hook and needs none.
-778. `rdp-778` **options are set (weekStartsOn, firstWeekContainsDate)** (unit; missing feature)
-     calendar-next: weekStartsOn is an input and config value of the root (default 0), not derived from the locale. No am-ET locale object carries week options, and there is no firstWeekContainsDate.
+778. `rdp-778` **options are set (weekStartsOn, firstWeekContainsDate)** (unit; not applicable; packages/ethiopic/src/locale/am-ET.test.ts:23, ours takes a locale string plus weekStartsOn and has no locale object to export)
+     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
 779. `rdp-779` **Ethiopic time formatting uses locale code** (unit; missing feature)
      calendar-next: no time formatting. Helm formats only month, weekday and full-date names with Intl from the locale string; there is no Ethiopic format(date, pattern) and no am-ET locale object.
 780. `rdp-780` **falls back to en-US structures for distance/relative/match** (unit; not applicable)
