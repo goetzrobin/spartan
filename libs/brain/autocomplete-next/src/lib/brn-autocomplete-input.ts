@@ -39,7 +39,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.aria-autocomplete]': '_store.control.readonly() ? "none" : _options.mode()',
 		'[id]': 'inputId()',
 		'[value]': '_store.inputValue()',
-		'[attr.name]': '_store.control.name()',
+		'[attr.name]': '_store.hiddenInputOwnsValue() ? null : _store.control.name()',
 		'[attr.form]': '_store.control.form()',
 		'[attr.aria-expanded]': '_expanded()',
 		'[attr.aria-controls]': '_expanded() ? _listId() : null',

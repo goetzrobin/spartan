@@ -2,7 +2,9 @@ import {
 	Directive,
 	Injector,
 	type OnChanges,
+	type OnInit,
 	type SimpleChanges,
+	ViewContainerRef,
 	booleanAttribute,
 	inject,
 	input,
@@ -27,6 +29,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
+import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
 import type { BrnAutocompleteOptions } from './brn-autocomplete-options';
 import { BrnAutocompleteStore, provideBrnAutocompleteStore } from './brn-autocomplete-store';
 import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
@@ -120,7 +123,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 	],
 })
-export class BrnAutocomplete implements OnChanges {
+export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
 	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
 		transform: brnComboboxAutoHighlightInput,
@@ -142,6 +145,7 @@ export class BrnAutocomplete implements OnChanges {
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	private readonly _injector = inject(Injector);
+	private readonly _container = inject(ViewContainerRef);
 
 	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
 		const store = this._injector.get(BrnAutocompleteStore);
@@ -150,6 +154,10 @@ export class BrnAutocomplete implements OnChanges {
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.modeChanged();
 		if (changes.inline) this._inlineChanged(store.inlineChanged(this.inline()).request);
+	}
+
+	ngOnInit(): void {
+		this._container.createComponent(BrnAutocompleteInputs, { injector: this._injector });
 	}
 
 	private _inlineChanged(request: BrnComboboxStepRequest<BrnComboboxItemRef>): void {

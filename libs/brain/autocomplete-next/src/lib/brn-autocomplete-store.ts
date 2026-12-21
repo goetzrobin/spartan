@@ -36,6 +36,7 @@ import {
 } from './brn-autocomplete-runner';
 import {
 	brnAutocompleteGroupHidden,
+	brnAutocompleteHiddenInputOwns,
 	brnAutocompleteHighlighted,
 	brnAutocompleteInputValue,
 	brnAutocompleteIsInline,
@@ -111,6 +112,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly highlighted = computed(() => brnAutocompleteHighlighted(this._program.state()));
 	public readonly empty = computed(() => brnAutocompleteListEmpty(this._program.state(), this.context()));
 	public readonly inline = computed(() => brnAutocompleteIsInline(this._program.state()));
+	public readonly hiddenInputOwnsValue = computed(() => brnAutocompleteHiddenInputOwns(this._program.state()));
 	public readonly inputInsidePopup = computed(() => {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
