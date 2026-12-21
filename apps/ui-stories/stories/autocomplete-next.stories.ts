@@ -1,6 +1,69 @@
+import { ChangeDetectionStrategy, Component, resource, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { type BrnAutocomplete } from '@spartan-ng/brain/autocomplete-next';
 import { HlmAutocomplete, HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
 import { defineStories, type Story } from '../src/story';
+
+@Component({
+	selector: 'spartan-autocomplete-next-form',
+	imports: [ReactiveFormsModule, HlmAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form [formGroup]="form" class="flex w-64 flex-col gap-2">
+			<div hlmAutocomplete formControlName="character">
+				<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
+				<div hlmAutocompleteContent *hlmAutocompletePortal>
+					<div hlmAutocompleteEmpty>No character found.</div>
+					<div hlmAutocompleteList aria-label="Characters">
+						@for (character of characters; track character) {
+							<div hlmAutocompleteItem [value]="character">{{ character }}</div>
+						}
+					</div>
+				</div>
+			</div>
+			<output data-testid="form-value">{{ form.value.character }}</output>
+			<button type="submit">Save</button>
+		</form>
+	`,
+})
+class AutocompleteNextFormStory {
+	public readonly characters = ['Marty McFly', 'Doc Brown', 'Biff Tannen', 'Emmett Brown'];
+	public readonly form = new FormGroup({ character: new FormControl('Marty McFly') });
+}
+
+@Component({
+	selector: 'spartan-autocomplete-next-async',
+	imports: [HlmAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmAutocomplete class="w-64" [(value)]="search">
+			<input hlmAutocompleteInput aria-label="Search" placeholder="Search" />
+			<div hlmAutocompleteContent *hlmAutocompletePortal>
+				@if (options.isLoading()) {
+					<div role="status" class="px-2 py-1.5 text-sm">Loading…</div>
+				}
+				<div hlmAutocompleteList aria-label="Results">
+					@for (option of options.value(); track option) {
+						<div hlmAutocompleteItem [value]="option">{{ option }}</div>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class AutocompleteNextAsyncStory {
+	public readonly search = signal('');
+	public readonly options = resource({
+		defaultValue: [],
+		params: () => ({ search: this.search() }),
+		loader: ({ params }) =>
+			params.search === ''
+				? Promise.resolve([])
+				: new Promise<string[]>((resolve) => {
+						setTimeout(() => resolve(Array.from({ length: 5 }, (_, i) => `${params.search}-${i + 1}`)), 500);
+					}),
+	});
+}
 
 export default defineStories<BrnAutocomplete>({
 	title: 'Autocomplete Next',
@@ -57,4 +120,29 @@ export const InlineCompletion: Story<BrnAutocomplete> = {
     </div>
        `,
 	}),
+};
+
+/** Inside a reactive form: the picked item becomes the value of the form control. */
+export const InAForm: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Clear the input, type "Doc" and click "Doc Brown". Type again and press Tab.',
+		expect:
+			'The input shows "Doc Brown" and the form value below it follows. Tab moves on to Save and closes the list without picking.',
+	},
+	render: () => ({
+		template: '<spartan-autocomplete-next-form />',
+	}),
+	imports: [AutocompleteNextFormStory],
+};
+
+/** Items loaded after typing: a status shows while the request runs. */
+export const Async: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Type "test".',
+		expect: 'A loading status shows for a moment, then the list shows the five loaded results.',
+	},
+	render: () => ({
+		template: '<spartan-autocomplete-next-async />',
+	}),
+	imports: [AutocompleteNextAsyncStory],
 };

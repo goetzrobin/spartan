@@ -8,7 +8,6 @@ import {
 	brnAutocompleteValueChanged,
 } from './brn-autocomplete-input';
 import {
-	BRN_AUTOCOMPLETE_LIST_SETTLE,
 	brnAutocompleteCompletes,
 	brnAutocompleteHighlightOf,
 	brnAutocompleteListed,
@@ -26,6 +25,7 @@ import {
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
+	brnAutocompleteHighlightWith,
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
@@ -41,14 +41,15 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
+import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
 
-type Live<Key, Value> = BrnAutocompleteLive<Key, Value>;
-type Open<Key, Value> = BrnAutocompleteOpen<Key, Value>;
+type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
+type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnAutocompleteStep<Key, Value, Cause>;
 type Context<Key, Value> = BrnAutocompleteContext<Key, Value>;
 type Of<Key, Value, Cause, Type> = Extract<BrnAutocompleteEvent<Key, Value, Cause>, { readonly type: Type }>;
 
-export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutocompleteState<Key, Value> {
+export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): BrnAutocompleteState<Key, Value, Cause> {
 	return {
 		kind: 'closed',
 		entries: [],
@@ -62,8 +63,8 @@ export function brnInitialAutocompleteState<Key, Value>(value: string): BrnAutoc
 }
 
 function whenOpen<Key, Value, Cause>(
-	state: Live<Key, Value>,
-	step: (open: Open<Key, Value>) => Step<Key, Value, Cause>,
+	state: Live<Key, Value, Cause>,
+	step: (open: Open<Key, Value, Cause>) => Step<Key, Value, Cause>,
 ): Step<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'open': {
@@ -77,16 +78,21 @@ function whenOpen<Key, Value, Cause>(
 }
 
 function hovered<Key, Value, Cause>(
-	state: Open<Key, Value>,
+	state: Open<Key, Value, Cause>,
 	event: Of<Key, Value, Cause, 'item-hovered'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!event.moved) return brnAutocompleteStepped(state);
-	const pointed: Open<Key, Value> = { ...state, modality: 'pointer' };
+	const pointed: Open<Key, Value, Cause> = { ...state, modality: 'pointer' };
 	if (!context.highlightItemOnHover) return brnAutocompleteStepped(pointed);
 	const highlight = brnListHighlightOf(brnAutocompleteRenderedOf(state, context), event.key, 'pointer');
 	if (highlight.kind === 'none') return brnAutocompleteStepped(pointed);
-	return brnAutocompleteSettled(state, { ...pointed, highlight }, context, BRN_AUTOCOMPLETE_LIST_SETTLE);
+	return brnAutocompleteSettled(
+		state,
+		{ ...pointed, highlight: brnAutocompleteHighlightWith(highlight, 'user') },
+		context,
+		BRN_AUTOCOMPLETE_LIST_SETTLE,
+	);
 }
 
 function pointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit): boolean {
@@ -94,7 +100,7 @@ function pointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit):
 }
 
 function left<Key, Value, Cause>(
-	state: Open<Key, Value>,
+	state: Open<Key, Value, Cause>,
 	event: Of<Key, Value, Cause, 'items-left'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -107,7 +113,7 @@ function left<Key, Value, Cause>(
 }
 
 function inputPressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (context.disabled) return brnAutocompleteStepped(state);
@@ -127,12 +133,15 @@ function inputPressed<Key, Value, Cause>(
 }
 
 function itemPressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	event: Of<Key, Value, Cause, 'item-pressed'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (state.kind === 'open' && state.pick.kind === 'clicking' && state.pick.key === event.key) {
-		return brnAutocompleteStepped({ ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING });
+		return brnAutocompleteRequesting(brnAutocompleteStepped({ ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING }), {
+			kind: 'close',
+			reason: 'item-press',
+		});
 	}
 	switch (state.kind) {
 		case 'open': {
@@ -145,15 +154,24 @@ function itemPressed<Key, Value, Cause>(
 	}
 }
 
+function pointed<Key, Value, Cause>(step: Step<Key, Value, Cause>, cause: Cause): Step<Key, Value, Cause> {
+	return {
+		...step,
+		commands: step.commands.map((command) =>
+			command.type === 'report-highlight' ? { ...command, type: 'report-pointer-highlight', cause } : command,
+		),
+	};
+}
+
 function clearPressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	event: Of<Key, Value, Cause, 'clear-pressed'>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!brnAutocompleteEditable(context)) return brnAutocompleteStepped(state);
 	const clear: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		state.value === '' ? [] : [{ type: 'propose-value', value: '', reason: 'clear-press', cause: event.cause }];
-	const cleared: Live<Key, Value> =
+	const cleared: Live<Key, Value, Cause> =
 		state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT, completion: '' } : state;
 	return brnAutocompleteStepped<Key, Value, Cause>({ ...cleared, typing: 'idle' }, [
 		...brnListHighlightCommands(brnAutocompleteHighlightOf(state), brnAutocompleteHighlightOf(cleared), 'none'),
@@ -163,7 +181,7 @@ function clearPressed<Key, Value, Cause>(
 }
 
 function live<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -171,6 +189,7 @@ function live<Key, Value, Cause>(
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
+		case 'items-ordered':
 		case 'matching-changed': {
 			return brnAutocompleteListed(state, event, context);
 		}
@@ -212,10 +231,16 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteStepped(state, [{ type: 'focus-input' }]);
 		}
 		case 'item-hovered': {
-			return whenOpen(state, (open) => hovered(open, event, context));
+			return pointed(
+				whenOpen(state, (open) => hovered(open, event, context)),
+				event.cause,
+			);
 		}
 		case 'items-left': {
-			return whenOpen(state, (open) => left(open, event, context));
+			return pointed(
+				whenOpen(state, (open) => left(open, event, context)),
+				event.cause,
+			);
 		}
 		case 'item-pressed': {
 			return itemPressed(state, event, context);
@@ -250,7 +275,7 @@ function live<Key, Value, Cause>(
 }
 
 export function nextBrnAutocompleteState<Key, Value, Cause>(
-	state: BrnAutocompleteState<Key, Value>,
+	state: BrnAutocompleteState<Key, Value, Cause>,
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
