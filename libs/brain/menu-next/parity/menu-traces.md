@@ -1673,10 +1673,10 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 11. `menu-571` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `menu-572` **is called when the `close` action is called while open** (model; shared conformance-13)
 13. `menu-573` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
-14. `menu-574` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    As for the hover card: the engine has no such option.
-15. `menu-575` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    As for the hover card: the engine has no such option.
+14. `menu-574` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; covered)
+    brn-menu-unmount.spec.ts: "cancels a pending hover open when the `close` action is called while the popup is still mounted". The engine keeps a closed popup mounted through preventUnmountOnClose() on the open change details.
+15. `menu-575` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; covered)
+    brn-menu-unmount.spec.ts: "reopens a popup that is still mounted once the hover delay ends without a `close` action". The engine keeps a closed popup mounted through preventUnmountOnClose() on the open change details.
 16. `menu-576` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brn-menu-trigger-hover.spec.ts: "is not called when the pointer leaves the trigger before the hover delay ends".
 17. `menu-577` **opens once the hover delay ends without a `close` action** (browser; covered)
@@ -2632,8 +2632,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    list: "does not focus a natively disabled item under the pointer" (a disabled item with `focusableWhenDisabled` off). An item that stays focusable when disabled is still highlighted by the pointer, as Base UI does (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
    hover: "does not focus an item a touch passes over".
-10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
-    Missing: no menu test for this yet.
+10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; covered)
+    hover: "keeps focus in an open submenu when the pointer goes back over its trigger". Base UI wins and the difference is recorded: ng-primitives keeps focus on the submenu item the pointer left (menu-item-hover.test.ts:216-227); Base UI resets the highlight when the pointer leaves an item for something outside the list and moves focus to the popup (useListNavigation.ts:692-723, resetOnPointerLeave defaults to true in MenuRoot.tsx:62), so focus stays in the open submenu, on its popup, and the trigger does not take it.
 11. `ngmenu-124` **focuses the hovered item of a context menu** (browser; covered)
     brn-menu-misc-focus.spec.ts: "focuses the item the pointer moves over".
 
@@ -3240,14 +3240,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model)
-   No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model)
-   No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
-3. `menu-780` **horizontal: %s** (model)
-   No filterable menu: no key mapping for a horizontal filterable list.
-4. `menu-781` **vertical without caret info (select): %s** (model)
-   No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
+1. `menu-778` **vertical: %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+3. `menu-780` **horizontal: %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+4. `menu-781` **vertical without caret info (select): %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
 
 ## internals/filter.test.ts
 
@@ -3257,8 +3257,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model)
-   No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; covered)
+   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
 
 ## internals/useItemRegistry.test.tsx
 
