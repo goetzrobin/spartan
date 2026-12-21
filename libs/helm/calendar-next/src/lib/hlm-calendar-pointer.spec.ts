@@ -41,5 +41,17 @@ describe('a mouse press on a day outside the shown month', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Saturday, July 4, 2026' }), { delay: 100 });
 		expect(picked).toHaveBeenCalledExactlyOnceWith(new Date(2026, 6, 4));
 		await screen.findByRole('grid', { name: 'July 2026' });
+		await vi.waitFor(() => expect(screen.getByRole('button', { name: /^Saturday, July 4, 2026/ })).toHaveFocus());
+	});
+
+	it('selects the day with Enter when the press on it was not finished, and keeps focus on it', async () => {
+		const picked = await calendar(1);
+		const first = screen.getByRole('button', { name: 'Wednesday, July 1, 2026' });
+		first.focus();
+		await screen.findByRole('grid', { name: 'June 2026' });
+		await userEvent.keyboard('{Enter}');
+		expect(picked).toHaveBeenCalledExactlyOnceWith(new Date(2026, 6, 1));
+		await screen.findByRole('grid', { name: 'July 2026' });
+		await vi.waitFor(() => expect(screen.getByRole('button', { name: /^Wednesday, July 1, 2026/ })).toHaveFocus());
 	});
 });

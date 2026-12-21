@@ -34,6 +34,17 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/shift-arrow-up': { event: shifted('ArrowUp'), context: {} },
 	'key-pressed/shift-arrow-down': { event: shifted('ArrowDown'), context: {} },
 	'key-pressed/shift-home': { event: shifted('Home'), context: {} },
+	'key-pressed/enter-on-a-day-beyond': {
+		event: {
+			type: 'key-pressed',
+			key: 'Enter',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-06-02'),
+			cause: 'key',
+		},
+		context: {},
+	},
 	'day-pressed/range-extending-none': { event: press, context: extending(null, null) },
 	'day-pressed/range-extending': { event: press, context: extending(day('2026-05-15'), day('2026-05-25')) },
 	'day-pressed/range-extending-over-max': {
