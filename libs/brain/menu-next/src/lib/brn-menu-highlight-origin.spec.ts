@@ -87,6 +87,8 @@ describe('BrnMenu highlight origin', () => {
 	it('releases and closes a submenu opened by program when the highlight of its parent moves to a sibling', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => expect(find('menu')).not.toBeNull());
+		get('recent').focus();
+		await until(fixture, () => expect(focused()).toBe('recent'));
 		getDebugNode(get('recent'))?.injector.get(BrnSubmenu).api.open();
 		await until(fixture, () => expect(find('recent-menu')).not.toBeNull());
 		const sent = vi.spyOn(storeAt('recent').popover, 'send');
@@ -97,6 +99,18 @@ describe('BrnMenu highlight origin', () => {
 		expect(get('menu').hasAttribute('data-open')).toBe(true);
 		const heard = sent.mock.calls.map(([event]) => event.type);
 		expect(heard).toContain('trigger-unhighlighted');
+	});
+
+	it('keeps a submenu opened by program open when its trigger was never highlighted and focus moves to a sibling', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => expect(find('menu')).not.toBeNull());
+		getDebugNode(get('recent'))?.injector.get(BrnSubmenu).api.open();
+		await until(fixture, () => expect(find('recent-menu')).not.toBeNull());
+
+		get('new').focus();
+		await until(fixture, () => expect(focused()).toBe('new'));
+		await settle(fixture);
+		expect(find('recent-menu')).not.toBeNull();
 	});
 
 	it('tells the menu model that the popover closed', async () => {
