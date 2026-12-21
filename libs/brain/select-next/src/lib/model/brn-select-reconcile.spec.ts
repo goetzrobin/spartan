@@ -6,6 +6,7 @@ import {
 	describeCommands,
 	entry,
 	listed,
+	listedWithoutInitial,
 	MEASURE,
 	multiple,
 	opened,
@@ -100,5 +101,29 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 		const result = step(scrolled, changed(entry('a', 'Apple')));
 		expect(result.state).toMatchObject({ arrows: { up: true, down: true } });
 		expect(result.commands).toEqual([]);
+	});
+});
+
+describe('what freezes the initial value of a select', () => {
+	const written = after(listedWithoutInitial(single('banana')), [{ type: 'form-written', value: single('banana') }]);
+
+	it('keeps the written value once a proposed change lands, also when the select itself proposed it', () => {
+		const repaired = after(written, [removed('b'), { type: 'items-settled' }]);
+		expect(repaired).toMatchObject({ initial: { kind: 'written', value: 'banana' } });
+		const landed = step(repaired, { type: 'value-changed', value: single(null), source: 'proposed' }).state;
+		expect(landed).toMatchObject({ initial: { kind: 'known', value: 'banana' } });
+		const later = step(landed, { type: 'value-changed', value: single('cherry'), source: 'written' }).state;
+		expect(later).toMatchObject({ initial: { kind: 'known', value: 'banana' } });
+	});
+
+	it('lets a form replace the value captured after the first render, and nothing else', () => {
+		const captured = after(listedWithoutInitial(single(null)), [{ type: 'initialised' }]);
+		expect(captured).toMatchObject({ initial: { kind: 'captured', value: null } });
+		const set = step(captured, { type: 'value-changed', value: single('cherry'), source: 'written' }).state;
+		expect(set).toMatchObject({ initial: { kind: 'captured', value: null } });
+		const byForm = step(captured, { type: 'form-written', value: single('apple') }).state;
+		expect(byForm).toMatchObject({ initial: { kind: 'written', value: 'apple' } });
+		const picked = step(captured, { type: 'value-changed', value: single('cherry'), source: 'proposed' }).state;
+		expect(picked).toMatchObject({ initial: { kind: 'known', value: null } });
 	});
 });

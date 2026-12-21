@@ -54,6 +54,7 @@ export function brnSelectCreated<Key, Value, List, Mark, Part, Cause>(
 		case 'unknown': {
 			return brnSelectStepped(state, [{ type: 'capture-initial' }]);
 		}
+		case 'captured':
 		case 'written':
 		case 'known': {
 			return brnSelectIgnored(state);
@@ -63,10 +64,17 @@ export function brnSelectCreated<Key, Value, List, Mark, Part, Cause>(
 
 export function brnSelectInitialised<Key, Value, List, Mark, Part, Cause>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
-	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	if (context.valueOwner === 'form' || state.initial.kind !== 'unknown') return brnSelectIgnored(state);
-	return withInitial(state, { kind: 'known', value: singleOf(state.value) });
+	switch (state.initial.kind) {
+		case 'unknown': {
+			return withInitial(state, { kind: 'captured', value: singleOf(state.value) });
+		}
+		case 'captured':
+		case 'written':
+		case 'known': {
+			return brnSelectIgnored(state);
+		}
+	}
 }
 
 export function brnSelectFormWritten<Key, Value, List, Mark, Part, Cause>(
@@ -75,6 +83,7 @@ export function brnSelectFormWritten<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.initial.kind) {
 		case 'unknown':
+		case 'captured':
 		case 'written': {
 			return withInitial(state, { kind: 'written', value: singleOf(value) });
 		}
@@ -89,16 +98,26 @@ export function brnSelectInitialAfterValue<Value>(
 	before: BrnSelectedValue<Value>,
 	after: BrnSelectedValue<Value>,
 	source: BrnFormControlValueSource,
-	context: BrnSelectContext<Value>,
 ): BrnSelectInitial<Value> {
 	switch (source) {
 		case 'proposed': {
 			return frozen(initial, before);
 		}
 		case 'written': {
-			if (initial.kind === 'known') return initial;
-			if (initial.kind === 'unknown' && context.valueOwner === 'self') return initial;
+			return rewritten(initial, after);
+		}
+	}
+}
+
+function rewritten<Value>(initial: BrnSelectInitial<Value>, after: BrnSelectedValue<Value>): BrnSelectInitial<Value> {
+	switch (initial.kind) {
+		case 'written': {
 			return { kind: 'written', value: singleOf(after) };
+		}
+		case 'unknown':
+		case 'captured':
+		case 'known': {
+			return initial;
 		}
 	}
 }
@@ -108,6 +127,7 @@ function frozen<Value>(initial: BrnSelectInitial<Value>, before: BrnSelectedValu
 		case 'unknown': {
 			return { kind: 'known', value: singleOf(before) };
 		}
+		case 'captured':
 		case 'written': {
 			return { kind: 'known', value: initial.value };
 		}

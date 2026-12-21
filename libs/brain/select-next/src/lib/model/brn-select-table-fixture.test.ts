@@ -76,11 +76,15 @@ export type Row =
 	| 'open/unknown-initial'
 	| 'closed/written-initial'
 	| 'open/written-initial'
+	| 'closing/unknown-initial'
+	| 'closing/written-initial'
+	| 'closed/captured-initial'
+	| 'open/captured-initial'
+	| 'closing/captured-initial'
 	| 'open/reconciling-from-empty';
 
 export const CONTEXT: Context = {
 	disabled: false,
-	valueOwner: 'self',
 	readOnly: false,
 	filterable: false,
 	highlightItemOnHover: true,
@@ -182,13 +186,21 @@ export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State
 	return after(empty, [...relisting(empty, entries), { type: 'items-settled' }]);
 }
 
-function unknownInitial(): State {
-	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana'), { kind: 'unknown' });
+export function listedWithoutInitial(value: BrnSelectedValue<Value>): State {
+	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(value, { kind: 'unknown' });
 	return after(empty, [...relisting(empty, ENTRIES), { type: 'items-settled' }]);
 }
 
+function unknownInitial(): State {
+	return listedWithoutInitial(single('banana'));
+}
+
 function writtenInitial(): State {
-	return after(unknownInitial(), [{ type: 'form-written', value: single('apple') }], { valueOwner: 'form' });
+	return after(unknownInitial(), [{ type: 'form-written', value: single('apple') }]);
+}
+
+function capturedInitial(): State {
+	return after(unknownInitial(), [{ type: 'initialised' }]);
 }
 
 function fromEmpty(): State {
@@ -302,6 +314,8 @@ const echoing = after(markedAndOpened(multiple('banana')), [
 	},
 ]);
 
+const CLOSING: readonly Event[] = [{ type: 'popup-opened' }, { type: 'popup-closed' }];
+
 export const starts: Record<Row, State> = {
 	closed,
 	'closed/mounting': after(closed, [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
@@ -330,7 +344,12 @@ export const starts: Record<Row, State> = {
 	'closed/unknown-initial': unknownInitial(),
 	'open/unknown-initial': after(unknownInitial(), [{ type: 'popup-opened' }]),
 	'closed/written-initial': writtenInitial(),
-	'open/written-initial': after(writtenInitial(), [{ type: 'popup-opened' }], { valueOwner: 'form' }),
+	'open/written-initial': after(writtenInitial(), [{ type: 'popup-opened' }]),
+	'closing/unknown-initial': after(unknownInitial(), CLOSING),
+	'closing/written-initial': after(writtenInitial(), CLOSING),
+	'closed/captured-initial': capturedInitial(),
+	'open/captured-initial': after(capturedInitial(), [{ type: 'popup-opened' }]),
+	'closing/captured-initial': after(capturedInitial(), CLOSING),
 	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
@@ -390,10 +409,6 @@ export const columns = {
 	'value-changed': sent({ type: 'value-changed', value: single('cherry'), source: 'written' }),
 	'value-changed/cleared': sent({ type: 'value-changed', value: single(null), source: 'written' }),
 	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry'), source: 'written' }),
-	'value-changed/form': sent(
-		{ type: 'value-changed', value: single('cherry'), source: 'written' },
-		{ valueOwner: 'form' },
-	),
 	'value-changed/proposed': sent({ type: 'value-changed', value: single('cherry'), source: 'proposed' }),
 	'value-changed/cleared-proposed': sent({ type: 'value-changed', value: single(null), source: 'proposed' }),
 	'value-changed/multiple-proposed': sent({ type: 'value-changed', value: multiple('cherry'), source: 'proposed' }),
@@ -487,7 +502,6 @@ export const columns = {
 	'opening-settled/stale': sent({ type: 'opening-settled', opening: 0 }),
 	'items-settled': sent({ type: 'items-settled' }),
 	initialised: sent({ type: 'initialised' }),
-	'initialised/form': sent({ type: 'initialised' }, { valueOwner: 'form' }),
 	created: sent({ type: 'created' }),
 	'form-written': sent({ type: 'form-written', value: single('cherry') }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
@@ -529,7 +543,6 @@ export const columnsByType = {
 		'value-changed',
 		'value-changed/cleared',
 		'value-changed/multiple',
-		'value-changed/form',
 		'value-changed/proposed',
 		'value-changed/cleared-proposed',
 		'value-changed/multiple-proposed',
@@ -598,7 +611,7 @@ export const columnsByType = {
 	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
 	'opening-settled': ['opening-settled', 'opening-settled/stale'],
 	'items-settled': ['items-settled'],
-	initialised: ['initialised', 'initialised/form'],
+	initialised: ['initialised'],
 	created: ['created'],
 	'form-written': ['form-written'],
 	'alignment-measured': ['alignment-measured'],
@@ -717,6 +730,10 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 			[state.initial.kind === 'unknown', 'initial=unknown'],
+			[
+				state.initial.kind === 'captured',
+				`initial=captured:${state.initial.kind === 'captured' ? (state.initial.value ?? 'null') : ''}`,
+			],
 			[
 				state.initial.kind === 'written',
 				`initial=written:${state.initial.kind === 'written' ? (state.initial.value ?? 'null') : ''}`,
@@ -849,16 +866,21 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') {
 		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
+		if (state.initial.kind === 'captured') return 'closed/captured-initial';
 		if (state.initial.kind === 'written') return 'closed/written-initial';
 		if (state.reconcile.kind === 'pending') return 'closed/reconciling';
 		return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	}
 	if (state.kind === 'closing') {
+		if (state.initial.kind === 'unknown') return 'closing/unknown-initial';
+		if (state.initial.kind === 'captured') return 'closing/captured-initial';
+		if (state.initial.kind === 'written') return 'closing/written-initial';
 		if (state.reconcile.kind === 'pending') return 'closing/reconciling';
 		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	}
 	if (state.kind !== 'open') return state.kind;
 	if (state.initial.kind === 'unknown') return 'open/unknown-initial';
+	if (state.initial.kind === 'captured') return 'open/captured-initial';
 	if (state.initial.kind === 'written') return 'open/written-initial';
 	if (state.reconcile.kind === 'pending' && state.reconcile.from === 'empty') return 'open/reconciling-from-empty';
 	if (state.phase.kind === 'settled')

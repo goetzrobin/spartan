@@ -28,7 +28,6 @@ import {
 	brnRunSelectCommand,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
-import { brnSelectValueOwner } from './brn-select-value-owner';
 import {
 	brnSelectArrowVisible,
 	brnSelectEntries,
@@ -160,7 +159,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		const equal = this._options.isItemEqualToValue() as ((item: unknown, value: unknown) => boolean) | undefined;
 		return {
 			disabled: this.control.disabled(),
-			valueOwner: brnSelectValueOwner(untracked(this.control.state)),
 			readOnly: this.control.readonly(),
 			filterable: false,
 			highlightItemOnHover: this._options.highlightItemOnHover(),

@@ -18,14 +18,15 @@ import {
 import { brnSelectKeyPressed } from './brn-select-keys';
 import { brnSelectListPartChanged, brnSelectListed } from './brn-select-list';
 import {
+	brnSelectIgnored,
+	brnSelectStepped,
 	type BrnSelectContext,
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
 	type BrnSelectState,
 	type BrnSelectStep,
-	brnSelectIgnored,
-	brnSelectStepped,
+	type BrnSelectedValue,
 } from './brn-select-model';
 import {
 	brnSelectAutofilled,
@@ -77,22 +78,22 @@ function valueChanged<Key, Value, List, Mark, Part, Cause>(
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
-	const initial = brnSelectInitialAfterValue(state.initial, state.value, event.value, event.source, context);
-	return valueApplied({ ...state, initial }, event, context);
+	const initial = brnSelectInitialAfterValue(state.initial, state.value, event.value, event.source);
+	return valueApplied({ ...state, initial }, event.value, context);
 }
 
 function valueApplied<Key, Value, List, Mark, Part, Cause>(
 	state: Live<Key, Value, List, Mark, Part>,
-	event: Extract<BrnSelectEvent<Key, Value, List, Mark, Part, Cause>, { readonly type: 'value-changed' }>,
+	value: BrnSelectedValue<Value>,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectValueWhileOpen(state, event.value, context);
+			return brnSelectValueWhileOpen(state, value, context);
 		}
 		case 'closed':
 		case 'closing': {
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value }, context));
 		}
 	}
 }
@@ -153,8 +154,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return valueChanged(state, event, context);
 		}
 		case 'mode-changed': {
-			if (event.value.kind === state.value.kind)
-				return valueChanged(state, { ...event, type: 'value-changed', source: 'written' }, context);
+			if (event.value.kind === state.value.kind) return valueApplied(state, event.value, context);
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 		case 'popup-opened': {
@@ -170,7 +170,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectCreated(state);
 		}
 		case 'initialised': {
-			return brnSelectInitialised(state, context);
+			return brnSelectInitialised(state);
 		}
 		case 'form-written': {
 			return brnSelectFormWritten(state, event.value);

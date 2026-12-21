@@ -52,11 +52,8 @@ export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
 	| { readonly kind: 'virtual'; readonly pointerData: boolean };
 
-export type BrnSelectValueOwner = 'form' | 'self';
-
 export interface BrnSelectContext<Value> {
 	readonly disabled: boolean;
-	readonly valueOwner: BrnSelectValueOwner;
 	readonly readOnly: boolean;
 	readonly filterable: boolean;
 	readonly highlightItemOnHover: boolean;
