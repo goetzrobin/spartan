@@ -5,6 +5,7 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteValueOwner } from './brn-autocomplete-hidden-input';
 import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
@@ -109,7 +110,9 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	const typed = state.typing === 'typed';
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		state.submit.kind === 'awaiting-value' && state.submit.value === value ? [{ type: 'request-submit', value }] : [];
+		state.submit.kind === 'awaiting-value' && state.submit.value === value
+			? [{ type: 'request-submit', value, through: brnAutocompleteValueOwner(state) }]
+			: [];
 	const reset: Live<Key, Value, Cause> = {
 		...state,
 		value,

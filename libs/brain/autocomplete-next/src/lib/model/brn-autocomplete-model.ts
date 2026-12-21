@@ -136,6 +136,8 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 
 export type BrnAutocompleteFocus = 'inside' | 'outside';
 
+export type BrnAutocompleteValueOwner = 'hidden-input' | 'visible-input';
+
 export type BrnAutocompleteLive<Key, Value, Cause> = Exclude<
 	BrnAutocompleteState<Key, Value, Cause>,
 	{ readonly kind: 'destroyed' | 'inline' }
@@ -233,7 +235,7 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget }
 	| { readonly type: 'reset-scroll' }
-	| { readonly type: 'request-submit'; readonly value: string }
+	| { readonly type: 'request-submit'; readonly value: string; readonly through: BrnAutocompleteValueOwner }
 	| { readonly type: 'await-list-render' };
 
 export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };

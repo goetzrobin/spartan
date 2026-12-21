@@ -1,5 +1,6 @@
 import {
 	DestroyRef,
+	ElementRef,
 	Injectable,
 	Injector,
 	type Provider,
@@ -27,6 +28,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
+import { brnAutocompleteFormBeside } from './brn-autocomplete-form-beside';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import {
 	type BrnAutocompleteProgramCommand,
@@ -65,6 +67,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
 	private readonly _injector = inject(Injector);
+	private readonly _host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
 			this.control.propose(value, reason, cause, (taken) => {
@@ -91,6 +94,15 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 			if (input === null) return;
 			input.value = value;
 			input.form?.requestSubmit();
+		},
+		submitRendered: () => {
+			afterNextRender(
+				() => {
+					const form = brnAutocompleteFormBeside(this._host, untracked(this.control.form)) ?? this.input()?.form;
+					form?.requestSubmit();
+				},
+				{ injector: this._injector },
+			);
 		},
 	};
 	private readonly _program = brnProgram<

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, untracked } from '@angular/core';
 import { BRN_VISUALLY_HIDDEN_INPUT } from '@spartan-ng/brain/form-control-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
 
@@ -46,5 +46,6 @@ export class BrnAutocompleteInputs {
 		const field = event.target;
 		if (!(field instanceof HTMLInputElement)) return;
 		this._store.send({ type: 'hidden-input-autofilled', value: field.value, cause: event });
+		field.value = untracked(this._store.inputValue);
 	}
 }

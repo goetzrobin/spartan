@@ -31,7 +31,7 @@ export function describeCommand(command: Command): string {
 			return 'await render';
 		}
 		case 'request-submit': {
-			return `submit "${command.value}"`;
+			return `submit "${command.value}"${command.through === 'hidden-input' ? ' through hidden input' : ''}`;
 		}
 	}
 }

@@ -10,7 +10,7 @@ import { input, option, settle } from './brn-autocomplete-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAutocomplete inline autoHighlight [disabled]="disabled()">
-			<input brnAutocompleteInput data-testid="input" />
+			<input brnAutocompleteInput [disabled]="inputDisabled()" data-testid="input" />
 			<div brnAutocompleteList>
 				@for (item of items(); track item) {
 					<div brnAutocompleteItem [value]="item">{{ item }}</div>
@@ -21,6 +21,7 @@ import { input, option, settle } from './brn-autocomplete-testing.test';
 })
 class DisabledHost {
 	public readonly disabled = signal(false);
+	public readonly inputDisabled = signal(false);
 	public readonly items = signal<readonly string[]>([]);
 }
 
@@ -36,20 +37,26 @@ describe('BrnAutocomplete inline input disabled while focused', () => {
 		fixture.destroy();
 	});
 
-	it('stops highlighting late results once disabling took the focus, even when the browser sends no blur', async () => {
-		fixture = TestBed.createComponent(DisabledHost);
-		await settle(fixture);
-		await userEvent.type(input(), '32');
-		window.addEventListener('blur', swallowBlur, { capture: true });
-		fixture.componentInstance.disabled.set(true);
-		await settle(fixture);
-		fixture.componentInstance.disabled.set(false);
-		await settle(fixture);
-		expect(document.activeElement).not.toBe(input());
+	it.each([
+		{ part: 'control', key: 'disabled' },
+		{ part: 'input', key: 'inputDisabled' },
+	] as const)(
+		'stops highlighting late results once disabling the $part took the focus, even when the browser sends no blur',
+		async ({ key }) => {
+			fixture = TestBed.createComponent(DisabledHost);
+			await settle(fixture);
+			await userEvent.type(input(), '32');
+			window.addEventListener('blur', swallowBlur, { capture: true });
+			fixture.componentInstance[key].set(true);
+			await settle(fixture);
+			fixture.componentInstance[key].set(false);
+			await settle(fixture);
+			expect(document.activeElement).not.toBe(input());
 
-		fixture.componentInstance.items.set(['32']);
-		await settle(fixture);
+			fixture.componentInstance.items.set(['32']);
+			await settle(fixture);
 
-		expect(option('32').hasAttribute('data-highlighted')).toBe(false);
-	});
+			expect(option('32').hasAttribute('data-highlighted')).toBe(false);
+		},
+	);
 });

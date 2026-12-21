@@ -18,7 +18,13 @@ function searchOf(event: SubmitEvent): FormDataEntryValue | null {
 	template: `
 		<form brnForm (submit)="submissions.push(search($event))">
 			<div brnField name="search">
-				<div brnAutocomplete [defaultValue]="defaultValue()">
+				<div
+					brnAutocomplete
+					[defaultValue]="defaultValue()"
+					[readOnly]="readOnly()"
+					[submitOnItemClick]="submitOnItemClick()"
+					[form]="form()"
+				>
 					<button brnAutocompleteTrigger data-testid="trigger"><brn-autocomplete-value /></button>
 					<div brnAutocompletePopup *brnAutocompletePortal>
 						<input brnInput brnAutocompleteInput data-testid="input" />
@@ -32,9 +38,14 @@ function searchOf(event: SubmitEvent): FormDataEntryValue | null {
 			</div>
 			<button type="submit" data-testid="submit">Submit</button>
 		</form>
+		<form id="external-form" (submit)="external.push(search($event))"></form>
 	`,
 })
 class PopupInputFormHost {
+	public readonly readOnly = signal(false);
+	public readonly submitOnItemClick = signal(false);
+	public readonly form = signal<string | undefined>(undefined);
+	public readonly external: (FormDataEntryValue | null)[] = [];
 	public readonly defaultValue = signal<string | undefined>(undefined);
 	public readonly items = ['alpha', 'alpine'];
 	public readonly submissions: (FormDataEntryValue | null)[] = [];
@@ -115,6 +126,55 @@ describe('BrnAutocomplete hidden input in a form', () => {
 			component.defaultValue.set('alpha');
 		});
 
+		await userEvent.click(get('submit'));
+
+		expect(host.submissions).toEqual(['alpha']);
+	});
+
+	it.each([
+		{ from: 'an empty value', value: undefined },
+		{ from: 'another value', value: 'alpine' },
+		{ from: 'the same value', value: 'alpha' },
+	])('submits the picked value once when the input sits in the popup, from $from', async ({ value }) => {
+		const host = await create(PopupInputFormHost, (component) => {
+			component.submitOnItemClick.set(true);
+			component.defaultValue.set(value);
+		});
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('input')).not.toBeNull();
+		});
+		await userEvent.fill(input(), 'al');
+		await userEvent.click(option('alpha'));
+		await settle(fixture);
+
+		expect(host.submissions).toEqual(['alpha']);
+	});
+
+	it('submits the picked value to the external form named by `form` when the input sits in the popup', async () => {
+		const host = await create(PopupInputFormHost, (component) => {
+			component.submitOnItemClick.set(true);
+			component.form.set('external-form');
+		});
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(find('input')).not.toBeNull();
+		});
+		await userEvent.click(option('alpha'));
+		await settle(fixture);
+
+		expect(host.external).toEqual(['alpha']);
+		expect(host.submissions).toEqual([]);
+	});
+
+	it('does not submit autofilled text the control refused', async () => {
+		const host = await create(PopupInputFormHost, (component) => {
+			component.defaultValue.set('alpha');
+			component.readOnly.set(true);
+		});
+		hiddenInput().value = 'alpine';
+		hiddenInput().dispatchEvent(new Event('input', { bubbles: true }));
+		await settle(fixture);
 		await userEvent.click(get('submit'));
 
 		expect(host.submissions).toEqual(['alpha']);

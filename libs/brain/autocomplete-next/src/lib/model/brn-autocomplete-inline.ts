@@ -214,8 +214,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		}
 		case 'popup-opened':
 		case 'popup-closed':
-		case 'popup-hidden':
-		case 'input-pressed': {
+		case 'popup-hidden': {
 			return inlineStepped(state);
 		}
 		case 'destroyed': {
@@ -237,6 +236,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'items-left':
 		case 'item-pressed':
 		case 'item-link-pressed':
+		case 'input-pressed':
 		case 'key-pressed':
 		case 'list-enter-pressed':
 		case 'trigger-pressed':

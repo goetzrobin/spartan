@@ -3,6 +3,7 @@ import {
 	type BrnAutocompleteInline,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteStep,
+	type BrnAutocompleteValueOwner,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 
@@ -10,6 +11,12 @@ type Owner<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause> | BrnAuto
 
 export function brnAutocompleteHiddenInputOwnsValue<Key, Value, Cause>(state: Owner<Key, Value, Cause>): boolean {
 	return state.kind !== 'inline' && state.inputPlacement === 'in-popup';
+}
+
+export function brnAutocompleteValueOwner<Key, Value, Cause>(
+	state: Owner<Key, Value, Cause>,
+): BrnAutocompleteValueOwner {
+	return brnAutocompleteHiddenInputOwnsValue(state) ? 'hidden-input' : 'visible-input';
 }
 
 export function brnAutocompleteHiddenInputAutofilled<Key, Value, Cause>(

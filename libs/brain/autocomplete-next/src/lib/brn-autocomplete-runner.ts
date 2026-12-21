@@ -17,6 +17,7 @@ export interface BrnAutocompleteRunTarget {
 	trigger(): HTMLElement | null;
 	list(): HTMLElement | null;
 	submit(value: string): void;
+	submitRendered(): void;
 	awaitRender(): void;
 }
 
@@ -66,8 +67,16 @@ export function brnRunAutocompleteCommand(
 			return;
 		}
 		case 'request-submit': {
-			target.submit(command.value);
-			return;
+			switch (command.through) {
+				case 'visible-input': {
+					target.submit(command.value);
+					return;
+				}
+				case 'hidden-input': {
+					target.submitRendered();
+					return;
+				}
+			}
 		}
 		case 'await-list-render': {
 			target.awaitRender();

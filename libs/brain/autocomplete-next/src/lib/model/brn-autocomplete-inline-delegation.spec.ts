@@ -13,7 +13,6 @@ const KEPT_BY_INLINE: readonly string[] = [
 	'popup-opened',
 	'popup-closed',
 	'popup-hidden',
-	'input-pressed',
 	'destroyed',
 ];
 

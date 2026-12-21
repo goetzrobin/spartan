@@ -2,8 +2,10 @@ import {
 	Directive,
 	ElementRef,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -69,7 +71,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'(blur)': 'onBlur()',
 	},
 })
-export class BrnAutocompleteInput implements OnInit, OnDestroy {
+export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
@@ -106,6 +108,10 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		const highlighted = this._store.highlighted();
 		return highlighted === null || highlighted.element.id === '' ? null : highlighted.element.id;
 	});
+
+	ngOnChanges(changes: SimpleChanges<BrnAutocompleteInput>): void {
+		if (changes.disabled) this._store.send({ type: 'disabled-changed', disabled: this.disabled() });
+	}
 
 	ngOnInit(): void {
 		this._store.send({ type: 'input-registered', placement: this._placement });

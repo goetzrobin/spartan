@@ -1,3 +1,4 @@
+import { brnAutocompleteValueOwner } from './brn-autocomplete-hidden-input';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
@@ -34,7 +35,9 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 		? [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }]
 		: [];
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		context.submitOnItemClick && !proposes ? [{ type: 'request-submit', value: entry.label }] : [];
+		context.submitOnItemClick && !proposes
+			? [{ type: 'request-submit', value: entry.label, through: brnAutocompleteValueOwner(state) }]
+			: [];
 	const picked: BrnAutocompleteOpen<Key, Value, Cause> = {
 		...state,
 		completion: proposes ? state.completion : '',
