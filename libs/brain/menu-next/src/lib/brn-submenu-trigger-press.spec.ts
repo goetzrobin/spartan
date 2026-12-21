@@ -112,6 +112,16 @@ describe('BrnSubmenuTrigger presses', () => {
 		});
 	});
 
+	it('opens a submenu on a tap without giving its popup the focus, as a submenu popup takes no initial focus', async () => {
+		get('more').focus();
+		tap(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await settle(fixture);
+		expect(get('submenu').contains(document.activeElement)).toBe(false);
+	});
+
 	it('names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press [menu-521]', async () => {
 		pressWithScreenReader(get('icon'));
 		await until(fixture, () => {
