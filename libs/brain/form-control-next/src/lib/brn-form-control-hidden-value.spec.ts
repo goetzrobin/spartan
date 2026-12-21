@@ -105,20 +105,20 @@ class VisibleBesideHiddenHost {
 
 @Directive({
 	selector: '[brnTestOuterControl]',
-	hostDirectives: [BrnFormControl],
 	providers: [
 		provideBrnFormControl<boolean>({ idPrefix: 'outer-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
 	],
+	hostDirectives: [BrnFormControl],
 })
 class OuterControl {}
 
 @Directive({
 	selector: '[brnTestNestedControl]',
-	hostDirectives: [BrnFormControl],
 	providers: [
 		provideBrnFormControl<boolean>({ idPrefix: 'nested-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 	],
+	hostDirectives: [BrnFormControl],
 })
 class NestedControl {}
 
