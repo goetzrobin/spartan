@@ -67,7 +67,7 @@ export function brnSelectInitialised<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.initial.kind) {
 		case 'unknown': {
-			return withInitial(state, { kind: 'captured', value: singleOf(state.value) });
+			return withInitial(state, { kind: 'captured', value: state.value });
 		}
 		case 'captured':
 		case 'written':
@@ -85,7 +85,7 @@ export function brnSelectFormWritten<Key, Value, List, Mark, Part, Cause>(
 		case 'unknown':
 		case 'captured':
 		case 'written': {
-			return withInitial(state, { kind: 'written', value: singleOf(value) });
+			return withInitial(state, { kind: 'written', value: value });
 		}
 		case 'known': {
 			return brnSelectIgnored(state);
@@ -104,15 +104,18 @@ export function brnSelectInitialAfterValue<Value>(
 			return frozen(initial, before);
 		}
 		case 'written': {
-			return rewritten(initial, after);
+			return brnSelectInitialRewritten(initial, after);
 		}
 	}
 }
 
-function rewritten<Value>(initial: BrnSelectInitial<Value>, after: BrnSelectedValue<Value>): BrnSelectInitial<Value> {
+export function brnSelectInitialRewritten<Value>(
+	initial: BrnSelectInitial<Value>,
+	after: BrnSelectedValue<Value>,
+): BrnSelectInitial<Value> {
 	switch (initial.kind) {
 		case 'written': {
-			return { kind: 'written', value: singleOf(after) };
+			return { kind: 'written', value: after };
 		}
 		case 'unknown':
 		case 'captured':
@@ -125,7 +128,7 @@ function rewritten<Value>(initial: BrnSelectInitial<Value>, after: BrnSelectedVa
 function frozen<Value>(initial: BrnSelectInitial<Value>, before: BrnSelectedValue<Value>): BrnSelectInitial<Value> {
 	switch (initial.kind) {
 		case 'unknown': {
-			return { kind: 'known', value: singleOf(before) };
+			return { kind: 'known', value: before };
 		}
 		case 'captured':
 		case 'written': {
@@ -135,10 +138,6 @@ function frozen<Value>(initial: BrnSelectInitial<Value>, before: BrnSelectedValu
 			return initial;
 		}
 	}
-}
-
-function singleOf<Value>(value: BrnSelectedValue<Value>): Value | null {
-	return value.kind === 'single' ? value.value : null;
 }
 
 function withInitial<Key, Value, List, Mark, Part, Cause>(

@@ -1,3 +1,5 @@
+import type { BrnSelectedValue } from './brn-select-model';
+
 export type BrnSelectOpenPhase = { readonly kind: 'entering'; readonly opening: number } | { readonly kind: 'settled' };
 
 export type BrnSelectReconcile =
@@ -5,11 +7,11 @@ export type BrnSelectReconcile =
 
 export type BrnSelectInitial<Value> =
 	| { readonly kind: 'unknown' }
-	| { readonly kind: 'captured'; readonly value: Value | null }
-	| { readonly kind: 'written'; readonly value: Value | null }
-	| { readonly kind: 'known'; readonly value: Value | null };
+	| { readonly kind: 'captured'; readonly value: BrnSelectedValue<Value> }
+	| { readonly kind: 'written'; readonly value: BrnSelectedValue<Value> }
+	| { readonly kind: 'known'; readonly value: BrnSelectedValue<Value> };
 
-export function brnSelectInitialValue<Value>(initial: BrnSelectInitial<Value>): Value | null {
+export function brnSelectInitialSingle<Value>(initial: BrnSelectInitial<Value>): Value | null {
 	switch (initial.kind) {
 		case 'unknown': {
 			return null;
@@ -17,7 +19,7 @@ export function brnSelectInitialValue<Value>(initial: BrnSelectInitial<Value>): 
 		case 'captured':
 		case 'written':
 		case 'known': {
-			return initial.value;
+			return initial.value.kind === 'single' ? initial.value.value : null;
 		}
 	}
 }

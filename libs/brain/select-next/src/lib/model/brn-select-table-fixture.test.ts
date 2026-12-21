@@ -81,6 +81,8 @@ export type Row =
 	| 'closed/captured-initial'
 	| 'open/captured-initial'
 	| 'closing/captured-initial'
+	| 'closed/multiple-captured-initial'
+	| 'closed/multiple-written-initial'
 	| 'open/reconciling-from-empty';
 
 export const CONTEXT: Context = {
@@ -350,6 +352,10 @@ export const starts: Record<Row, State> = {
 	'closed/captured-initial': capturedInitial(),
 	'open/captured-initial': after(capturedInitial(), [{ type: 'popup-opened' }]),
 	'closing/captured-initial': after(capturedInitial(), CLOSING),
+	'closed/multiple-captured-initial': after(listedWithoutInitial(multiple('banana')), [{ type: 'initialised' }]),
+	'closed/multiple-written-initial': after(listedWithoutInitial(multiple('banana')), [
+		{ type: 'form-written', value: multiple('apple') },
+	]),
 	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
@@ -504,6 +510,7 @@ export const columns = {
 	initialised: sent({ type: 'initialised' }),
 	created: sent({ type: 'created' }),
 	'form-written': sent({ type: 'form-written', value: single('cherry') }),
+	'form-written/multiple': sent({ type: 'form-written', value: multiple('cherry') }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
 	'alignment-sized': sent(SIZED),
 	'alignment-unmeasurable': sent({ type: 'alignment-unmeasurable' }),
@@ -613,7 +620,7 @@ export const columnsByType = {
 	'items-settled': ['items-settled'],
 	initialised: ['initialised'],
 	created: ['created'],
-	'form-written': ['form-written'],
+	'form-written': ['form-written', 'form-written/multiple'],
 	'alignment-measured': ['alignment-measured'],
 	'alignment-sized': ['alignment-sized'],
 	'alignment-unmeasurable': ['alignment-unmeasurable'],
@@ -732,11 +739,11 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
 				state.initial.kind === 'captured',
-				`initial=captured:${state.initial.kind === 'captured' ? (state.initial.value ?? 'null') : ''}`,
+				`initial=captured:${state.initial.kind === 'captured' ? valueOf(state.initial.value) : ''}`,
 			],
 			[
 				state.initial.kind === 'written',
-				`initial=written:${state.initial.kind === 'written' ? (state.initial.value ?? 'null') : ''}`,
+				`initial=written:${state.initial.kind === 'written' ? valueOf(state.initial.value) : ''}`,
 			],
 			[
 				state.reconcile.kind === 'pending',
@@ -866,8 +873,9 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') {
 		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
-		if (state.initial.kind === 'captured') return 'closed/captured-initial';
-		if (state.initial.kind === 'written') return 'closed/written-initial';
+		const multiple = state.value.kind === 'multiple' ? 'multiple-' : '';
+		if (state.initial.kind === 'captured') return `closed/${multiple}captured-initial`;
+		if (state.initial.kind === 'written') return `closed/${multiple}written-initial`;
 		if (state.reconcile.kind === 'pending') return 'closed/reconciling';
 		return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	}

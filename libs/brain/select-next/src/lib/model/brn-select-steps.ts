@@ -48,6 +48,7 @@ import {
 	brnSelectCreated,
 	brnSelectFormWritten,
 	brnSelectInitialAfterValue,
+	brnSelectInitialRewritten,
 	brnSelectInitialised,
 	brnSelectItemsSettled,
 } from './brn-select-reconcile';
@@ -155,7 +156,8 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'mode-changed': {
 			if (event.value.kind === state.value.kind) return valueApplied(state, event.value, context);
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
+			const initial = brnSelectInitialRewritten(state.initial, event.value);
+			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value, initial }, context));
 		}
 		case 'popup-opened': {
 			return brnSelectOpened(state, context);

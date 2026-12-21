@@ -203,7 +203,7 @@ export interface BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 
 export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 	value: BrnSelectedValue<Value>,
-	initial: BrnSelectInitial<Value> = { kind: 'known', value: value.kind === 'single' ? value.value : null },
+	initial: BrnSelectInitial<Value> = { kind: 'known', value },
 ): BrnSelectState<Key, Value, List, Mark, Part> {
 	return {
 		kind: 'closed',
