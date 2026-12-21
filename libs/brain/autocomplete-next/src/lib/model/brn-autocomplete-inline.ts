@@ -1,4 +1,5 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteInlineArmed, brnAutocompleteInlineFocused } from './brn-autocomplete-focus';
 import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
@@ -60,6 +61,7 @@ function asOpen<Key, Value, Cause>(state: Inline<Key, Value, Cause>): Open<Key, 
 	return {
 		kind: 'open',
 		...brnAutocompleteBaseOf(state),
+		inputPlacement: 'beside-trigger',
 		highlight: state.highlight,
 		modality: state.modality,
 		pick: state.pick,
@@ -92,7 +94,9 @@ function backInline<Key, Value, Cause>(
 			const state: Inline<Key, Value, Cause> = {
 				kind: 'inline',
 				...brnAutocompleteBaseOf(open),
+				inputPlacement: before.inputPlacement,
 				highlight: open.highlight,
+				left: before.left,
 				modality: open.modality,
 				pick: open.pick,
 				reindex: open.reindex,
@@ -114,11 +118,8 @@ function delegated<Key, Value, Cause>(
 	context: Context<Key, Value>,
 	open: BrnAutocompleteOpenPath<Key, Value, Cause>,
 ): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	return backInline(state, open(asOpen(state), event, context));
-}
-
-function disarmed<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	return inlineStepped(state.typing === 'idle' ? state : { ...state, typing: 'idle' });
+	const armed = brnAutocompleteInlineArmed(state, context);
+	return backInline(armed, open(asOpen(armed), event, context));
 }
 
 function leftInline<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
@@ -146,6 +147,7 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 				kind: 'inline',
 				...brnAutocompleteBaseOf(state),
 				highlight,
+				left: BRN_LIST_NO_HIGHLIGHT,
 				modality: carried.modality,
 				pick: carried.pick,
 				reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
@@ -196,12 +198,15 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 			const step = brnAutocompleteHiddenInputFocused(state);
 			return inlineStepped(step.state, step.commands);
 		}
+		case 'input-focused':
 		case 'input-blurred':
-		case 'input-removed': {
-			return disarmed(state);
-		}
+		case 'input-removed':
 		case 'disabled-changed': {
-			return event.disabled ? disarmed(state) : inlineStepped(state);
+			const step = brnAutocompleteInlineFocused(state, event, context);
+			return inlineStepped(step.state, step.commands);
+		}
+		case 'input-registered': {
+			return inlineStepped({ ...state, inputPlacement: event.placement });
 		}
 		case 'popup-opened':
 		case 'popup-closed':
@@ -223,7 +228,6 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'value-refused':
 		case 'input-edited':
 		case 'composition-ended':
-		case 'input-registered':
 		case 'item-hovered':
 		case 'items-left':
 		case 'item-pressed':

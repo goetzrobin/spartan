@@ -1,5 +1,6 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import { brnAutocompleteInputValue } from './brn-autocomplete-derived';
+import { brnAutocompleteFocusAfter } from './brn-autocomplete-focus';
 import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
@@ -11,6 +12,7 @@ import {
 	brnAutocompleteInputEditedToSame,
 	brnAutocompleteKeyPressed,
 	brnAutocompleteValueChanged,
+	brnAutocompleteValueTaken,
 } from './brn-autocomplete-input';
 import { brnAutocompleteCompletes, brnAutocompleteHighlightOf, brnAutocompleteListed } from './brn-autocomplete-list';
 import {
@@ -40,7 +42,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
-import { brnAutocompleteSubmitRendered, brnAutocompleteValueTaken } from './brn-autocomplete-submit';
+import { brnAutocompleteSubmitRendered } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -57,6 +59,7 @@ export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): B
 		typing: 'idle',
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 		inputPlacement: 'in-popup',
+		focus: 'outside',
 		opening: 'none',
 	};
 }
@@ -159,7 +162,7 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteValueChanged(state, event.value, context);
 		}
 		case 'value-taken': {
-			return brnAutocompleteValueTaken(state, event.value);
+			return brnAutocompleteValueTaken(state, event.value, context);
 		}
 		case 'value-refused': {
 			return brnAutocompleteStepped({
@@ -241,10 +244,12 @@ function live<Key, Value, Cause>(
 		case 'submit-rendered': {
 			return brnAutocompleteSubmitRendered(state);
 		}
+		case 'input-focused':
 		case 'input-blurred':
 		case 'input-removed':
 		case 'disabled-changed': {
-			return brnAutocompleteStepped(state);
+			const focus = brnAutocompleteFocusAfter(state.focus, event);
+			return brnAutocompleteStepped(state.focus === focus ? state : { ...state, focus });
 		}
 		case 'destroyed': {
 			return brnAutocompleteStepped({ kind: 'destroyed' });

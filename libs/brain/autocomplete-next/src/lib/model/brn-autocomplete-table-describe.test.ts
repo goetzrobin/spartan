@@ -1,4 +1,7 @@
+import { brnAutocompleteVisibleEntries } from './brn-autocomplete-derived';
+import { brnAutocompleteHighlightOf } from './brn-autocomplete-list';
 import type { BrnAutocompleteCommand, BrnAutocompleteStep } from './brn-autocomplete-model';
+import { CONTEXT, type Context, type State } from './brn-autocomplete-table-fixture.test';
 
 type Command = BrnAutocompleteCommand<string, string>;
 type Step = BrnAutocompleteStep<string, string, string>;
@@ -60,4 +63,49 @@ export function describeResult(result: Step['result']): string {
 	if (result.preventDefault && result.stopPropagation) return 'consumed';
 	if (result.preventDefault) return 'handled';
 	return result.stopPropagation ? 'stopped' : '-';
+}
+
+export function describeState(state: State, context: Partial<Context>): string {
+	if (state.kind === 'destroyed') return 'destroyed';
+	const highlight = brnAutocompleteHighlightOf(state);
+	const origin = highlight.kind === 'item' && highlight.origin === 'auto' ? '~auto' : '';
+	const visible = brnAutocompleteVisibleEntries(state, { ...CONTEXT, ...context })
+		.map((item, index) =>
+			highlight.kind === 'item' && highlight.key === item.key
+				? `${item.key}*@${index}/${highlight.reason}${origin}`
+				: item.key,
+		)
+		.join(' ');
+	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
+	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
+	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
+	if (state.submit.kind === 'awaiting-value') parts.push(`submits="${state.submit.value}"`);
+	if (state.submit.kind === 'awaiting-render') parts.push(`submits-rendered="${state.submit.value}"`);
+	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
+	if (state.kind !== 'inline' && state.focus === 'inside') parts.push('focused');
+	switch (state.kind) {
+		case 'closed': {
+			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
+			break;
+		}
+		case 'open': {
+			parts.push(state.modality);
+			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
+			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
+			break;
+		}
+		case 'closing': {
+			break;
+		}
+		case 'inline': {
+			parts.push(state.modality);
+			if (state.focus === 'outside') parts.push('unfocused');
+			if (state.left.kind === 'item') parts.push(`left=${state.left.index}/${state.left.reason}`);
+			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
+			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
+			break;
+		}
+	}
+	return parts.join(' ');
 }

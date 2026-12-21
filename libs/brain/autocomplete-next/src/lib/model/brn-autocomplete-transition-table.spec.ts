@@ -6,6 +6,7 @@ import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-co
 import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
 import { IN_POPUP_ROWS } from './brn-autocomplete-table-in-popup.test';
 import { INLINE_COMPLETING_ROWS } from './brn-autocomplete-table-inline-completing.test';
+import { INLINE_FOCUS_ROWS } from './brn-autocomplete-table-inline-focus.test';
 import { INLINE_MORE_ROWS } from './brn-autocomplete-table-inline-more.test';
 import { INLINE_PICK_ROWS } from './brn-autocomplete-table-inline-pick.test';
 import { INLINE_REINDEX_ROWS } from './brn-autocomplete-table-inline-reindex.test';
@@ -28,6 +29,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...RENDER_ROWS,
 	...REINDEX_ROWS,
 	...INLINE_ROWS,
+	...INLINE_FOCUS_ROWS,
 	...INLINE_PICK_ROWS,
 	...INLINE_TYPING_ROWS,
 	...INLINE_REINDEX_ROWS,
@@ -55,6 +57,9 @@ const EXTRA_ROWS = [
 	'closing/awaiting-render',
 	'closed/awaiting-render',
 	'inline/highlighted',
+	'inline/focused',
+	'inline/left',
+	'inline/awaiting-render',
 	'inline/hovered',
 	'inline/typing',
 	'inline/queried',

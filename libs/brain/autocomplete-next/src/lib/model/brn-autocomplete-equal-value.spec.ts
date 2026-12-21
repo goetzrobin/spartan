@@ -33,6 +33,13 @@ describe('autocomplete value equal to the current one', () => {
 		expect(filled.commands).toEqual([]);
 	});
 
+	it('treats an equal typed value the control took like any typed value', () => {
+		const ended = step(equal, { type: 'composition-ended', value: 'Apple', cause: 'composition' });
+		const taken = step(ended.state, { type: 'value-taken', value: 'Apple' }).state;
+		expect(ended.state.kind === 'open' && ended.state.typing).toBe('typed');
+		expect(taken.kind === 'open' && taken.typing).toBe('queried');
+	});
+
 	it('proposes the text of a composition that ends as it began, as Base UI does', () => {
 		const ended = step(equal, { type: 'composition-ended', value: 'Apple', cause: 'composition' });
 		expect(ended.commands).toEqual([

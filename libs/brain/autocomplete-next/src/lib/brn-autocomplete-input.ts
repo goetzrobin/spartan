@@ -67,6 +67,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(click)': 'onClick($event)',
+		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
 	},
 })
@@ -144,9 +145,12 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		this._requested(result, event);
 	}
 
+	protected onFocus(): void {
+		this._store.send({ type: 'input-focused' });
+	}
+
 	protected onBlur(): void {
-		if (this._isActive()) return;
-		this._store.send({ type: 'input-blurred' });
+		this._store.send({ type: 'input-blurred', to: this._isActive() ? 'window' : 'page' });
 	}
 
 	protected onClick(event: MouseEvent): void {

@@ -148,6 +148,17 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	);
 }
 
+export function brnAutocompleteValueTaken<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	value: string,
+	context: BrnAutocompleteContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	const pending = state.typing === 'typed' || state.submit.kind === 'awaiting-value';
+	return pending && state.value === value
+		? brnAutocompleteValueChanged(state, value, context)
+		: brnAutocompleteStepped(state);
+}
+
 function moved<Key, Value, Cause>(
 	state: Open<Key, Value, Cause>,
 	key: 'ArrowDown' | 'ArrowUp',

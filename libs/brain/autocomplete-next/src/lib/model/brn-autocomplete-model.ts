@@ -105,6 +105,7 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
 	readonly inputPlacement: BrnComboboxInputPlacement;
+	readonly focus: BrnAutocompleteFocus;
 }
 
 export type BrnAutocompleteOpening =
@@ -129,11 +130,16 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 	| ({
 			readonly kind: 'inline';
 			readonly highlight: BrnAutocompleteHighlight<Key>;
+			readonly left: BrnAutocompleteHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
 			readonly reindex: BrnAutocompleteReindex;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
+
+export type BrnAutocompleteFocus = 'inside' | 'outside';
+
+export type BrnAutocompleteBlurredTo = 'page' | 'window';
 
 export type BrnAutocompleteValueOwner = 'hidden-input' | 'visible-input';
 
@@ -184,7 +190,8 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'inline-changed'; readonly inline: boolean }
-	| { readonly type: 'input-blurred' }
+	| { readonly type: 'input-focused' }
+	| { readonly type: 'input-blurred'; readonly to: BrnAutocompleteBlurredTo }
 	| { readonly type: 'input-removed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
@@ -283,5 +290,6 @@ export function brnAutocompleteBaseOf<Key, Value>(
 		typing: state.typing,
 		submit: state.submit,
 		inputPlacement: state.inputPlacement,
+		focus: state.focus,
 	};
 }

@@ -49,17 +49,6 @@ export function brnAutocompleteSubmitAfter<Key, Value, Cause>(
 	}
 }
 
-export function brnAutocompleteValueTaken<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value, Cause>,
-	value: string,
-): BrnAutocompleteStep<Key, Value, Cause> {
-	if (state.value !== value) return brnAutocompleteStepped(state);
-	const submitting = brnAutocompleteSubmitAfter<Key, Value, Cause>(state, value);
-	return submitting.submit === state.submit && submitting.commands.length === 0
-		? brnAutocompleteStepped(state)
-		: brnAutocompleteStepped({ ...state, submit: submitting.submit }, submitting.commands);
-}
-
 export function brnAutocompleteSubmitRendered<Key, Value, Cause>(
 	state: BrnAutocompleteLive<Key, Value, Cause>,
 ): BrnAutocompleteStep<Key, Value, Cause> {

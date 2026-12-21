@@ -1,5 +1,3 @@
-import { brnAutocompleteVisibleEntries } from './brn-autocomplete-derived';
-import { brnAutocompleteHighlightOf } from './brn-autocomplete-list';
 import type {
 	BrnAutocompleteCommand,
 	BrnAutocompleteContext,
@@ -39,6 +37,9 @@ export type Row =
 	| 'closing/awaiting-render'
 	| 'closed/awaiting-render'
 	| 'inline/highlighted'
+	| 'inline/focused'
+	| 'inline/left'
+	| 'inline/awaiting-render'
 	| 'inline/hovered'
 	| 'inline/typing'
 	| 'inline/queried'
@@ -116,6 +117,7 @@ export const OPENED: Event = { type: 'popup-opened', modality: 'pointer' };
 
 const open = after(listed('a'), [OPENED]);
 const inline = after(listed('a'), [{ type: 'inline-changed', inline: true }]);
+const focusedInline = after(inline, [{ type: 'input-focused' }]);
 const awaitingRender = after(
 	listed('a'),
 	[
@@ -174,31 +176,41 @@ export const starts: Record<Row, State> = {
 	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
 	'closed/in-popup': after(listed('a'), [{ type: 'input-registered', placement: 'in-popup' }]),
 	inline,
+	'inline/focused': focusedInline,
+	'inline/left': after(focusedInline, [press('ArrowDown'), { type: 'input-blurred', to: 'page' }]),
+	'inline/awaiting-render': after(awaitingRender, [{ type: 'inline-changed', inline: true }]),
 	'open/awaiting-render': awaitingRender,
 	'closing/awaiting-render': after(awaitingRender, [{ type: 'popup-closed' }]),
 	'closed/awaiting-render': after(awaitingRender, [{ type: 'popup-closed' }, { type: 'popup-hidden' }]),
-	'inline/highlighted': after(inline, [press('ArrowDown')]),
-	'inline/hovered': after(inline, [
+	'inline/highlighted': after(focusedInline, [press('ArrowDown')]),
+	'inline/hovered': after(focusedInline, [
 		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true, cause: 'pointer' },
 	]),
-	'inline/typing': after(inline, [
+	'inline/typing': after(focusedInline, [
 		{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
 	]),
 	'inline/queried': after(
-		inline,
+		focusedInline,
 		[
 			{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
 			{ type: 'value-changed', value: 'an' },
 		],
 		{ autoHighlight: 'when-filtered' },
 	),
-	'inline/picking': after(inline, [press('ArrowDown'), press('Enter')]),
-	'inline/requeried': after(inline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
-	'inline/reordering': after(inline, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
-	'inline/awaiting-submit': after(inline, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
+	'inline/picking': after(focusedInline, [press('ArrowDown'), press('Enter')]),
+	'inline/requeried': after(focusedInline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
+	'inline/reordering': after(focusedInline, [
+		press('ArrowDown'),
+		added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd']),
+	]),
+	'inline/awaiting-submit': after(focusedInline, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
 		submitOnItemClick: true,
 	}),
-	'inline/completing': after(listed('a', BOTH), [{ type: 'inline-changed', inline: true }, press('ArrowDown')], BOTH),
+	'inline/completing': after(
+		listed('a', BOTH),
+		[{ type: 'inline-changed', inline: true }, { type: 'input-focused' }, press('ArrowDown')],
+		BOTH,
+	),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -211,51 +223,9 @@ export const stateKinds = [
 ] as const satisfies readonly State['kind'][];
 export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
 
-export function describeState(state: State, context: Partial<Context>): string {
-	if (state.kind === 'destroyed') return 'destroyed';
-	const highlight = brnAutocompleteHighlightOf(state);
-	const origin = highlight.kind === 'item' && highlight.origin === 'auto' ? '~auto' : '';
-	const visible = brnAutocompleteVisibleEntries(state, { ...CONTEXT, ...context })
-		.map((item, index) =>
-			highlight.kind === 'item' && highlight.key === item.key
-				? `${item.key}*@${index}/${highlight.reason}${origin}`
-				: item.key,
-		)
-		.join(' ');
-	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
-	if (state.completion !== '') parts.push(`completes="${state.completion}"`);
-	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
-	if (state.submit.kind === 'awaiting-value') parts.push(`submits="${state.submit.value}"`);
-	if (state.submit.kind === 'awaiting-render') parts.push(`submits-rendered="${state.submit.value}"`);
-	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
-	switch (state.kind) {
-		case 'closed': {
-			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
-			break;
-		}
-		case 'open': {
-			parts.push(state.modality);
-			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
-			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
-			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
-			break;
-		}
-		case 'closing': {
-			break;
-		}
-		case 'inline': {
-			parts.push(state.modality);
-			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
-			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
-			break;
-		}
-	}
-	return parts.join(' ');
-}
-
 export function rowOf(state: State): Row {
 	if (state.kind === 'destroyed') return 'destroyed';
-	if (state.kind !== 'inline' && state.submit.kind === 'awaiting-render') return `${state.kind}/awaiting-render`;
+	if (state.submit.kind === 'awaiting-render') return `${state.kind}/awaiting-render`;
 	const awaiting = state.submit.kind === 'awaiting-value';
 	if (state.kind === 'closed') {
 		if (awaiting) return 'closed/awaiting-submit';
@@ -286,5 +256,6 @@ function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
 	if (state.completion !== '') return 'inline/completing';
 	if (state.highlight.kind === 'item')
 		return state.highlight.reason === 'pointer' ? 'inline/hovered' : 'inline/highlighted';
-	return 'inline';
+	if (state.left.kind === 'item') return 'inline/left';
+	return state.focus === 'inside' ? 'inline/focused' : 'inline';
 }

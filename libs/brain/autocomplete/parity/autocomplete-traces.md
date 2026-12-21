@@ -150,7 +150,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 8. `ac-38` **highlights the first item immediately when behavior is "always"** (browser; covered)
    brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights the first item immediately when behavior is "always"".
 9. `ac-39` **keeps the latest pointer highlight on outside blur when behavior is "always"** (browser; covered)
-   brain next `brn-autocomplete-inline.spec.ts`: "keeps the latest pointer highlight on outside blur when behavior is "always"". An inline list is its own model state; blur only records that focus left. Fails when blur clears the inline highlight.
+   brain next `brn-autocomplete-inline.spec.ts`: "keeps the latest pointer highlight on outside blur when behavior is "always"". An inline list is its own model state; blur clears its highlight only when `autoHighlight` is not `'always'`. Fails when blur clears it with `'always'` too.
 
 ### prop: autoHighlight › asynchronous items
 

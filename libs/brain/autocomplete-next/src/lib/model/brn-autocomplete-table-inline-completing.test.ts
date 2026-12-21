@@ -22,6 +22,7 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnNa
 		'value-changed/same': 'inline "a" [a*@0/keyboard b d] keyboard | - | -',
 		'value-changed/empty': 'inline "" [a*@0/keyboard b c d] keyboard requeried@0 | - | await render',
 		'value-taken': 'same | - | -',
+		'value-taken/same': 'same | - | -',
 		'value-refused': 'same | - | -',
 		'input-edited': 'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'same | - | propose "ch" input-change',
@@ -31,6 +32,10 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnNa
 			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "" input-change',
 		'input-edited/composing': 'inline "a" [a b d] keyboard | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
+		'input-edited/same':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "a" input-change',
+		'composition-ended/same':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "a" input-change',
 		'composition-ended':
 			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "ch" input-change',
 		'key-pressed':
@@ -85,11 +90,14 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnNa
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		'inline-changed/on': 'same | - | -',
-		'inline-changed/off': 'closed "a" [a b d] | - | report none@-1 none',
+		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
 		'submit-rendered': 'same | - | -',
-		'input-blurred': 'same | - | -',
-		'input-removed': 'same | - | -',
-		'disabled-changed/on': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'inline "a" [a b d] keyboard unfocused left=0/keyboard | - | report none@-1 none',
+		'input-blurred/always': 'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard unfocused | - | -',
+		'input-blurred/window': 'inline "a" [a b d] keyboard left=0/keyboard | - | report none@-1 none',
+		'input-removed': 'inline "a" [a b d] keyboard unfocused left=0/keyboard | - | report none@-1 none',
+		'disabled-changed/on': 'inline "a" [a b d] keyboard unfocused left=0/keyboard | - | report none@-1 none',
 		'disabled-changed/off': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-autofilled/read-only': 'same | - | -',
