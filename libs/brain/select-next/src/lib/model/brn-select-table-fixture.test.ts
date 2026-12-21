@@ -182,6 +182,13 @@ function unknownInitial(): State {
 	return after(empty, [...relisting(empty, ENTRIES), { type: 'items-settled' }]);
 }
 
+function fromEmpty(): State {
+	const empty = after(brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana')), [
+		{ type: 'popup-opened' },
+	]);
+	return after(empty, relisting(empty, ENTRIES));
+}
+
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
 	return after(listed(value), [{ type: 'popup-opened' }], context);
 }
@@ -312,6 +319,8 @@ export const starts: Record<Row, State> = {
 	'closed/reconciling': after(closed, [removed('b')]),
 	'closing/reconciling': after(open, [{ type: 'popup-closed' }, removed('b')]),
 	'closed/unknown-initial': unknownInitial(),
+	'open/unknown-initial': after(unknownInitial(), [{ type: 'popup-opened' }]),
+	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -810,6 +819,8 @@ export function rowOf(state: State): Row {
 		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	}
 	if (state.kind !== 'open') return state.kind;
+	if (state.initial.kind === 'unknown') return 'open/unknown-initial';
+	if (state.reconcile.kind === 'pending' && state.reconcile.from === 'empty') return 'open/reconciling-from-empty';
 	if (state.phase.kind === 'settled')
 		return state.reconcile.kind === 'pending' ? 'open/settled-reconciling' : 'open/settled';
 	if (state.reconcile.kind === 'pending') return 'open/reconciling';

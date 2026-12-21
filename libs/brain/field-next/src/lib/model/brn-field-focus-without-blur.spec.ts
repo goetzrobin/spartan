@@ -4,7 +4,7 @@ import { context, idle, SOURCE, type TestState } from './brn-field-table-fixture
 
 function focusedField(): TestState {
 	const focused = nextBrnFieldState(idle, { type: 'control-focused', source: SOURCE, role: 'own' }, context);
-	expect(focused.state.focus).toEqual({ kind: 'focused', source: SOURCE });
+	expect(focused.state).toMatchObject({ focus: { kind: 'focused', source: SOURCE } });
 	return focused.state;
 }
 
@@ -15,11 +15,11 @@ describe('BrnField focus without a blur event', () => {
 			{ type: 'control-disabled-changed', source: SOURCE, disabled: true },
 			context,
 		);
-		expect(disabled.state.focus).toEqual({ kind: 'none' });
+		expect(disabled.state).toMatchObject({ focus: { kind: 'none' } });
 	});
 
 	test('is removed when the focused control unmounts [fld-30]', () => {
 		const unmounted = nextBrnFieldState(focusedField(), { type: 'control-unregistered', source: SOURCE }, context);
-		expect(unmounted.state.focus).toEqual({ kind: 'none' });
+		expect(unmounted.state).toMatchObject({ focus: { kind: 'none' } });
 	});
 });

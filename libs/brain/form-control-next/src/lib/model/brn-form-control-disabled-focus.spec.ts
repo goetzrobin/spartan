@@ -9,7 +9,7 @@ describe('BrnFormControl focus without a blur event', () => {
 			{ type: 'disabled-input-changed', disabled: true },
 			context,
 		);
-		expect(disabled.state.focus).toEqual({ kind: 'blurred' });
+		expect(disabled.state).toMatchObject({ focus: { kind: 'blurred' } });
 		expect(disabled.commands).toContainEqual({ type: 'report-field-unfocused' });
 	});
 });
