@@ -52,7 +52,7 @@ export function sourceInput(source: BrnInputSource | null): BrnPopoverInput | nu
 }
 
 export function recoveredElement(content: HTMLElement, lastTabbable: BrnFocusable | null): HTMLElement {
-	const inside = brnTabbables(content);
+	const inside = brnTabbables(content).filter((element) => element.checkVisibility({ visibilityProperty: true }));
 	return inside.find((element) => element === lastTabbable) ?? inside.at(-1) ?? content;
 }
 

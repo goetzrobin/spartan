@@ -7,13 +7,11 @@ import {
 	type BrnFocusMemoryEvent,
 	nextBrnFocusMemory,
 } from './model/brn-popover-focus-memory';
-import type { BrnFocusRecovery } from './model/brn-popover-model';
 
 export function brnKeepFocusInside(
 	popup: HTMLElement,
 	isOpen: () => boolean,
 	holdsFocus: () => boolean,
-	recovery: () => BrnFocusRecovery,
 	focusLost: (lastTabbable: HTMLElement | null) => void,
 ): () => void {
 	const document = popup.ownerDocument;
@@ -33,15 +31,6 @@ export function brnKeepFocusInside(
 	};
 	const recover = () => {
 		if (!holding || !isOpen() || !brnFocusGone(brnActiveFocus(document, popup))) return;
-		switch (recovery()) {
-			case 'popup': {
-				popup.focus({ preventScroll: true });
-				break;
-			}
-			case 'tabbable': {
-				break;
-			}
-		}
 		focusLost(memory.state().lastTabbable);
 	};
 	const pressEnded = () => {

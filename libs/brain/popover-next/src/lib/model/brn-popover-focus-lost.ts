@@ -2,6 +2,8 @@ import type { BrnFocusable } from './brn-popover-focus-model';
 import type { BrnPopoverCommand, BrnPopoverContext, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { ownerSource, ownerTrigger } from './brn-popover-owner';
 
+const POPUP_NOW: BrnPopoverCommand = { type: 'focus', target: 'popup-now' };
+
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 function recoveryOf(
@@ -32,7 +34,7 @@ export function brnPopupFocusLost(
 ): BrnPopoverStep {
 	switch (state.kind) {
 		case 'open': {
-			return { state, commands: [recoveryOf(state, lastTabbable, context)], request: null };
+			return { state, commands: [POPUP_NOW, recoveryOf(state, lastTabbable, context)], request: null };
 		}
 		case 'closed':
 		case 'closing':

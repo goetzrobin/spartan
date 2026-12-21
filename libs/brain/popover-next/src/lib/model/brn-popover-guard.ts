@@ -7,7 +7,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { ownerTrigger, unchanged } from './brn-popover-steps';
+import { brnHoldsFocus, ownerTrigger, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -28,19 +28,13 @@ function triggerGuard(
 	guard: Extract<Guard, 'after-trigger' | 'before-trigger'>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	switch (state.mode.kind) {
-		case 'hovering': {
-			return unchanged(state);
+	if (!brnHoldsFocus(state, context)) return unchanged(state);
+	switch (guard) {
+		case 'after-trigger': {
+			return focusStep(state, 'popup-first');
 		}
-		case 'pinned': {
-			switch (guard) {
-				case 'after-trigger': {
-					return focusStep(state, 'popup-first');
-				}
-				case 'before-trigger': {
-					return requestClose(state, 'focus-out', 'before-trigger', context);
-				}
-			}
+		case 'before-trigger': {
+			return requestClose(state, 'focus-out', 'before-trigger', context);
 		}
 	}
 }

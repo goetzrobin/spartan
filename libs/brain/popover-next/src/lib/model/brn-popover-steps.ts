@@ -203,6 +203,17 @@ function hoverOpenFocus(owner: BrnPopoverOwner, context: BrnPopoverContext): Brn
 	}
 }
 
+export function brnHoldsFocus(state: OpenState, context: BrnPopoverContext): boolean {
+	switch (state.mode.kind) {
+		case 'pinned': {
+			return true;
+		}
+		case 'hovering': {
+			return hoverOpenFocus(state.owner, context).length > 0;
+		}
+	}
+}
+
 export function openingCommands(
 	state: OpenState,
 	view: 'mount-view' | 'show-view' | null,

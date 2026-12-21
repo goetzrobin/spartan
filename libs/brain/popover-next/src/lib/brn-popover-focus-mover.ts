@@ -86,6 +86,10 @@ export class BrnFocusMover {
 			this.moveToControl(command.control);
 			return;
 		}
+		if (command.target === 'popup-now') {
+			this._host.content()?.focus({ preventScroll: true });
+			return;
+		}
 		if (command.target === 'recovered') {
 			this._recover(command.lastTabbable);
 			return;

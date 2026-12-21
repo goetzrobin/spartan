@@ -41,6 +41,13 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus of a hover open (%s)', 
 		expect(document.activeElement).not.toBe(get('trigger'));
 	});
 
+	it('closes when focus moves out of the popup while the pointer still rests on the trigger', async () => {
+		const fixture = await hover('initial');
+		get('outside').focus();
+		await until(fixture, () => find('popup') === null);
+		expect(document.activeElement).toBe(get('outside'));
+	});
+
 	it('leaves focus where it is by default', async () => {
 		await hover('none');
 		expect(document.activeElement).toBe(document.body);

@@ -59,7 +59,6 @@ export class BrnPopoverPopup implements OnDestroy {
 						this._element,
 						() => this._popover.isOpen(),
 						() => this._popover.activeModal() !== false,
-						() => this._popover.behavior.focusRecovery(),
 						(lastTabbable) => {
 							this._zone.run(() => this._popover.send({ type: 'popup-focus-lost', lastTabbable }));
 						},

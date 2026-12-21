@@ -18,8 +18,8 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 					<button data-testid="removed" [attr.tabindex]="tabindex()">Removed</button>
 				}
 				@if (tabbables()) {
-					<button data-testid="middle">Middle</button>
-					<button data-testid="last">Last</button>
+					<button data-testid="middle" [style.display]="middleHidden() ? 'none' : null">Middle</button>
+					<button data-testid="last" [style.display]="lastHidden() ? 'none' : null">Last</button>
 				}
 			</div>
 		</div>
@@ -29,6 +29,8 @@ class RecoveryHost {
 	public readonly popover = viewChild.required(BrnPopover);
 	public readonly removable = signal(true);
 	public readonly tabbables = signal(true);
+	public readonly middleHidden = signal(false);
+	public readonly lastHidden = signal(false);
 	public readonly tabindex = signal<string | null>(null);
 }
 
@@ -57,6 +59,23 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus recovery (%s)', (_mode,
 		await settle(fixture);
 		get('middle').focus();
 		get('removed').focus();
+		fixture.componentInstance.removable.set(false);
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('middle'));
+	});
+
+	it('moves focus on when the focused element is hidden instead of removed', async () => {
+		const fixture = await open('tabbable');
+		get('middle').focus();
+		fixture.componentInstance.middleHidden.set(true);
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('last'));
+	});
+
+	it('passes over a tabbable element that is hidden', async () => {
+		const fixture = await open('tabbable');
+		get('removed').focus();
+		fixture.componentInstance.lastHidden.set(true);
 		fixture.componentInstance.removable.set(false);
 		await settle(fixture);
 		expect(document.activeElement).toBe(get('middle'));

@@ -3,6 +3,7 @@ import type { BrnAimPoint } from './brn-popover-aim';
 import type { BrnCloseType } from './brn-popover-close-type';
 import type {
 	BrnFocusRing,
+	BrnPopupFocusNow,
 	BrnPressedControl,
 	BrnPressedControlFocus,
 	BrnRecoveredFocus,
@@ -37,6 +38,7 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
+	| ({ type: 'focus' } & BrnPopupFocusNow)
 	| ({ type: 'focus' } & BrnRecoveredFocus)
 	| {
 			type: 'focus-final';

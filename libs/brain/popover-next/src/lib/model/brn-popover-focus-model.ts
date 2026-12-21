@@ -55,4 +55,8 @@ export interface BrnRecoveredFocus {
 	lastTabbable: BrnFocusable | null;
 }
 
+export interface BrnPopupFocusNow {
+	target: 'popup-now';
+}
+
 export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;

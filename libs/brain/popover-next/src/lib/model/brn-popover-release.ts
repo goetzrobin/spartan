@@ -11,30 +11,19 @@ import type {
 	BrnReleaseTiming,
 } from './brn-popover-model';
 import { BRN_BY_REQUEST, brnHoverEndReason } from './brn-popover-owner';
-import { unchanged } from './brn-popover-steps';
+import { brnHoldsFocus, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;
 
-function focusOutWhilePinned(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	if (!context.closeOnFocusOut) return unchanged(state);
+export function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	if (!context.closeOnFocusOut || !brnHoldsFocus(state, context)) return unchanged(state);
 	switch (state.modality.focus) {
 		case 'trapped': {
 			return unchanged(state);
 		}
 		case 'free': {
 			return requestClose(state, 'focus-out', null, context);
-		}
-	}
-}
-
-export function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	switch (state.mode.kind) {
-		case 'hovering': {
-			return unchanged(state);
-		}
-		case 'pinned': {
-			return focusOutWhilePinned(state, context);
 		}
 	}
 }
