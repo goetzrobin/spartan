@@ -20,81 +20,97 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Shas
 
-- Last fully gated sha: `4ffc9e43`. It contains main db29ba80 (select round 4 merged), the
-  `equalProposal` unit (`8a8f6366`) and the sel-566/567 ports.
-  - Checks, all passing: lint, `nx format:check --base=origin/main`, typecheck,
+- Last fully gated sha: `ef4ef624`. Main 263b506c (select round 5, which holds `4ffc9e43`) is NOT
+  merged into this branch yet; merge it first.
+  - Checks at `ef4ef624`, all passing: lint, `nx format:check --base=origin/main`, typecheck,
     `nx build brain --skip-nx-cache`, ratchet, `parity --all --check`, `parity --map --check`,
     commitlint, the fence and ratchet node tests, the eslint-rules vitest (384), `nx test tools`.
-  - Vitest: select-next 4572, combobox-next 2060, autocomplete-next 1231,
-    form-control-next + field-next 6510, helm select-next 36.
-  - Explicit-state review of 049b096c..4ffc9e43: pass, with notes (see Open review notes).
-- The head sha is whatever `git log -1 origin/claude/helper27-select` shows; commits after the gated
-  sha are listed in the next report.
+  - Vitest at `ef4ef624`: select-next 4573, combobox-next 2060, autocomplete-next 1459,
+    form-control-next + field-next 6623, helm select-next 36. The other governor libraries were run
+    at `81052cf0`: checkbox + radio-group 1540, input-otp + slider 1785, toggle + toggle-group +
+    pagination 535.
+  - Explicit-state review of c2a9c10b..ef4ef624: pass, with the notes below.
+- Commits after the gated sha:
+  - `bad6e33f` `chore: wip` the three-kind initial rule in select-next (see Unfinished item 1).
+    Not gated.
+  - the commit that updates this file.
+- The head sha is whatever `git log -1 origin/claude/helper27-select` shows.
 
-## Done since select round 4 (PR 162 holds d24739a3)
+## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
-- Engine round 2 and 3 merges, combobox round 4 merge.
-- Ported: sel-506, sel-507 (hidden input type), sel-607 (portal container change),
-  sel-575 (keepMounted close type).
-- Recorded engine findings: sel-521, 579, 580, 581, 582, 583.
-- sel-609/610/611 react-only (owner decision).
-- Form-control-next: required `equalProposal: 'refused' | 'announced'` in `BrnFormControlOptions` and
-  the model context. Select and combobox set `'announced'`; every other options provider sets
-  `'refused'`. New table column `change-proposed/same-announced`.
-- Select parity: 555 done of 884.
+- Ported: sel-506, sel-507 (hidden input type), sel-607 (portal container change), sel-575
+  (keepMounted close type), sel-566 and sel-567 (equal-value pick emits). Select parity 557 of 884.
+- Recorded engine findings: sel-521, 579, 580, 581, 582, 583. sel-609/610/611 react-only (owner).
+- `8a8f6366`: required `equalProposal: 'refused' | 'announced'` in `BrnFormControlOptions` and the
+  model context; select and combobox `'announced'`, every other provider `'refused'`.
+- `9cbc31c9`: the canceled and governed drain cases, the named column override `columnContext`, and
+  the shared pagination / toggle-group constants no longer set `equalProposal` (every provider does).
+- `8fd7c5ba`: select test pinning that an autofill equal to the current value emits `valueChange`.
+- `81052cf0` + `318027de`: form-control-next tells the governor the source of a relayed value
+  (`relay-value.source`, `valueChanged(value, source)`, `'written' | 'proposed'`) and the first value a
+  form writes (state `formWrite: awaited | seen`, command `relay-form-written`, required governor
+  method `formWritten(value)`; 11 governors, no-ops except select). `318027de` keeps the select store
+  under 300 lines. helper28 must take both commits together.
 
 ## Unfinished, with the next concrete step
 
-1. sel-566/567 are done (`4ffc9e43`, select 557 of 884).
-2. Review note 2: the select's `initial` value.
-   - Probe: ngModel 'b', pick 'c', remove 'c' falls back to `null` (Base UI: 'b',
-     `SelectPositioner.tsx:199-222`). An ngModel-bound control is NOT dirty after the first render:
-     for a form owner, dirty comes from Angular forms (`brn-form-control-signals.ts:43-44`).
-   - Lead decision: option (a). The form-control-next part is done in `81052cf0`:
-     - `relay-value` and `BrnFormControlGovernor.valueChanged(value, source)` carry a required
-       `source: 'written' | 'proposed'` (`model/brn-form-control-source.ts`).
-     - The one-time `relay-form-written` command and the required governor method
-       `formWritten(value)`, with state `formWrite: awaited | seen`. All 11 governors implement it;
-       only select will do something with it.
-   - Next step, select-next in its own commits:
-     - the store's `formWritten(value)` sends a true event `form-written`, which sets `initial` once;
-     - a runner-run `capture-initial` command replaces the store constructor's `afterNextRender`;
-       `initialised` sets `initial` only when no form owns the value (context reads the form
-       control's owner kind and `formWrite`);
-     - `value-changed` gets the required `source`;
-     - table column `form-written`;
-     - three tests: ngModel 'b' then removal falls back to 'b'; ngModel null, pick c, pick d,
-       remove d falls back to null; the no-form case.
-3. The seven components still `'refused'` without a check against Base UI. Each owner should check:
-   - toggle-group: `toggle-group/ToggleGroup.tsx`
-   - checkbox-group: `checkbox-group/CheckboxGroup.tsx`
-   - slider: `slider/root/SliderRoot.tsx`
-   - autocomplete: `autocomplete/root/AutocompleteRoot.tsx`
-   - calendar: no Base UI component; check the ng-primitives date picker
-   - pagination: no Base UI component; check ng-primitives pagination
-   - input-otp: `otp-field/root/OTPFieldRoot.tsx`
-4. The remaining Base UI select gaps, then the ng-primitives traces (`ngsel-*`, `nglb-*`).
-5. Proposal 8 (low priority): make sel-153 "ignores a pinch-zoomed visual viewport outside WebKit"
+1. The three-kind initial rule (`bad6e33f`, wip). Approved design and conditions, as received:
+   - "three-kind rule approved (unknown | written | known). Not (a): an ngModel select whose fallback
+     is null is a bug for every template-driven user. Not (b): timing."
+   - "`initial` union without optional fields, exhaustive switches; the new rows
+     closed/written-initial and open/written-initial get a cell for every column; value-changed gets
+     its source variants as explicit columns."
+   - "Tests: the three approved ones (ngModel 'b' -> fallback 'b'; ngModel null, pick c, pick d,
+     remove d -> null; no-form through capture-initial) plus reactive forms (one sync write) and the
+     freeze: a form write AFTER the first user pick does not move the initial value. Mutation proof for
+     the freeze and for "written replaces written"."
+   - "The Base UI difference (a programmatic form write before the first pick moves the initial
+     value; SelectRoot.tsx:148 initialValueRef keeps the mount value) is written as a
+     recorded-difference TEST in the usual pattern (upstream scenario, asserts what ours does,
+     difference + upstream file:line in the note), not only prose. No trace is reclassified for it."
+   - "Does form.reset() count as a 'written' value-changed? State what happens after reset (before
+     and after a pick) in a test either way; if it moves a 'known' initial, stop and ask."
+   - "Own commits, select-next only."
+   - The rule as built: under a form owner, `form-written` and every `value-changed` with source
+     `'written'` set or replace a `written` initial; the first `'proposed'` value-changed freezes it to
+     `known` (an unknown initial freezes to the value held before the pick). With no form owner,
+     `created` -> command `capture-initial` (run after the first render) -> `initialised` -> `known`.
+   - State of `bad6e33f`: all eight tests in `brn-select-initial-value-forms.spec.ts` pass (the three
+     approved, reactive forms, the freeze, the recorded difference, reset() before a pick moves a
+     written initial to null, reset() after a pick leaves the known initial alone). Mutation proofs
+     run: freeze (2 fail), written replaces written (4 fail).
+   - Next steps: a mutation proof for the no-form test (ignore `initialised`); run the full
+     select-next suite, lint, the ratchet and the whole gate; a fresh explicit-state review; then
+     split the wip commit into its own commits if the lead wants (the run-dom move is a separate
+     refactor) and report.
+2. Review note 1 (approved): the steps that change the value return their source
+   (`brnChangeAnnounced` / `brnChangeGoverned` and the write steps); the separate switch over event
+   types in `model/brn-form-control-source.ts` goes. One isolated form-control-next commit; the table
+   output must not change (prove it with a cell-by-cell compare).
+3. Review note 3 (approved): split `brn-select-store.ts` by responsibility (the governor members are
+   a natural file) instead of squeezing; own commit, no behaviour change. Order: 1, then 2, then 3.
+4. The seven components still `'refused'` without a check against Base UI (each owner checks):
+   toggle-group `toggle-group/ToggleGroup.tsx`, checkbox-group `checkbox-group/CheckboxGroup.tsx`,
+   slider `slider/root/SliderRoot.tsx`, autocomplete `autocomplete/root/AutocompleteRoot.tsx`,
+   calendar (no Base UI component; ng-primitives date picker), pagination (no Base UI component;
+   ng-primitives pagination), input-otp `otp-field/root/OTPFieldRoot.tsx`.
+5. The remaining Base UI select gaps (sel-576 finalFocus to the first tabbable inside a non-focusable
+   target, and the plain-work list from `pnpm parity select --report`), then the ng-primitives traces
+   (`ngsel-*`, `nglb-*`).
+6. Proposal 8 (low priority): make sel-153 "ignores a pinch-zoomed visual viewport outside WebKit"
    test the same thing in all three browsers, one commit with before/after.
 
 ## Red tests
 
-None known at the last gated sha or at `8a8f6366`.
+None known at `ef4ef624`. At `bad6e33f` no test is known to fail, but the full select-next suite
+has not run there.
 
 ## Open review notes
 
-- Review of the equalProposal unit (notes, not blockers):
-  - the canceled and governed queue drains under 'announced' have no spec yet (add two cases to
-    `brn-form-control-equal-proposal.spec.ts`);
-  - with 'announced', an autofill that matches the current value now emits `valueChange` for select
-    and combobox. Base UI's autofill also calls `setValue` with no equality check
-    (`SelectRoot.tsx:590-593`); a pinning test is still missing;
-  - `BRN_CHECKED_CONTROL` / `BRN_VALUES_CONTROL` leave `equalProposal` to the caller, while the
-    pagination and toggle-group constants set it inside: pick one convention.
-
-- Note 2 (`initialised` sent from `afterNextRender`, outside the runner): see Unfinished item 2.
+- From the review of c2a9c10b..ef4ef624: note 1 and note 3 are Unfinished items 2 and 3; note 2 (no
+  governor uses `formWritten` / `source` yet) resolves with item 1.
 - The "popup shown" helper (`brn-select-trigger.ts:97-99` derives it as `isOpen() || endingStyle()`):
-  this is an engine item on the engine unit's list. Leave the select code as it is.
+  an engine item on the engine unit's list. Leave the select code as it is.
 
 ## Engine findings (traces stay open)
 
@@ -134,8 +150,7 @@ None known at the last gated sha or at `8a8f6366`.
 ## Open select traces by blocker
 
 - Engine: sel-161, 503, 521, 558, 579, 580, 581, 582, 583, 596, 598, 600.
-- Form-control-next / shared hidden input: sel-508, 509, 510 (another unit), and sel-566, 567 (unblocked
-  by `8a8f6366`, port next).
+- Shared hidden input (helper28): sel-508, 509, 510.
 - Owner: sel-273, 274 (layer), sel-313 (mounted items).
 - Plain work: the rest. `pnpm parity select --report` lists them; most are ng-primitives (`ngsel-*`,
   `nglb-*`) and the early Base UI root/trigger traces.
@@ -157,3 +172,11 @@ None known at the last gated sha or at `8a8f6366`.
   conflict by taking main's copy and regenerating.
 - The pre-commit hook regenerates CLI templates; leave those out of commits.
 - `pnpm nx test tools` holds a docs snapshot. Run `pnpm update-ui-docs-snapshot` when an input is added.
+- ngModel writes twice: `setUpControl` writes the still-empty FormControl value (`null`)
+  synchronously (`node_modules/@angular/forms/fesm2022/forms.mjs:1637`), and `NgModel._updateValue`
+  sets the model value in a resolved promise after the first render (`forms.mjs:2446-2452`). So "the
+  first form write" is not the model value; that is why the initial rule follows written values
+  until the first pick.
+- A test host whose value must change from the test should hold it in a signal: setting a plain field
+  and calling `fixture.changeDetectorRef.markForCheck()` does not reach an OnPush host.
+- A command chain ending in `| tail` hides the exit code: the ratchet once failed unnoticed that way.
