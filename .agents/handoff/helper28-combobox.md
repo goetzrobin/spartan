@@ -13,7 +13,7 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 ## State
 
 - Combobox round 4 is merged on main (PR 160). This branch carries round 5 on top of main
-  (`db29ba80` merged). Parity at writing: combobox 465/1127 (Base UI 386/843); select gained
+  (`fb17c1b1` merged). Parity at writing: combobox 465/1127 (Base UI 386/843); select gained
   sel-508 and sel-510.
 - Full gate on `7d1b5136`'s parent tree (the merge of main `db29ba80` plus the shared hidden input):
   lint, format:check, typecheck, `nx build brain --skip-nx-cache`, ratchet, parity `--all --check`
@@ -23,6 +23,10 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   select-next + helm select-next 83 files / 4567 tests; form-control-next + checkbox-next +
   switch-next + calendar-next + field-next 163 files / 10596 tests. The last commit (`7d1b5136`, one
   model line plus its test) was re-run with combobox-next: 102 files / 2079 tests.
+- Since then: main `fb17c1b1` merged; helper27's `equalProposal` option cherry-picked (combobox
+  uses 'announced'); the press cause moved into the model (below). Full gate re-run on the press-cause commit:
+  all green; vitest brain combobox-next + autocomplete-next + form-control-next + select-next
+  10637 tests, helm combobox-next + autocomplete-next + select-next 53 tests.
 - No red tests.
 
 ## Done in round 5 (since main's round 4)
@@ -41,6 +45,23 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   request instead of dropping it.
 - Traces closed in round 5: cbx-578, 579, 580, 581, 582, 586, 587, 589, 392, 398, 399, 400, 401,
   402 (and earlier on this branch: cbx-354, 355, 365, 366, 369, 378, 532-539 except 535, 84).
+
+## Press cause in the model (built)
+
+- `BrnComboboxStepRequest<Key, Cause>` adds `{ kind: 'item-press-close'; cause: Cause }`.
+- `item-link-pressed` is `{ type; target: 'hash' | 'page'; key; cause }`.
+- `item-pressed` of the picked key closes with the pick's cause (the key event); any other press
+  closes with the observed click; a hash link press uses the pick's cause only for the picked key.
+- The item directive always sends the click it observed and runs `item-press-close` as
+  `popover.send({ type: 'item-press' }, request.cause)`; the input directive has the same case.
+  `store.pressCause`, `brnComboboxPressCause` and `brnComboboxPickedEvent` are gone.
+- Changed assertion: `brn-combobox-commit.spec.ts` expected `{ kind: 'close', reason: 'item-press' }`,
+  now `{ kind: 'item-press-close', cause: 'click' }`; 21 table cells print `item-press-close key` or
+  `item-press-close click`.
+- The input directive cannot get `item-press-close` (only item events return it); its arm throws a
+  `RangeError` rather than tell the popover about a press that did not happen.
+- Not done: narrowing `BrnComboboxCloseReason` to the owner reasons breaks the autocomplete-next
+  compile (it still emits `close` / `item-press`); to be sequenced with the autocomplete work.
 
 ## The shared hidden input (built)
 
@@ -93,8 +114,6 @@ Built as designed (form-control-next commits, then combobox, then select):
 - Re-entrant send result (open core question): `brnProgram` cannot return the result of a send made
   inside a running command, so the click is a `press-highlighted` request run by the directive after
   `send` returns, not a runner command.
-- The press cause is resolved twice (the item reads `pressCause`, `update` rewrites the event);
-  a follow-up could return the used cause in the step result.
 - Notes from the hidden-input review, not acted on: the collection autofill match compares only the
   serialised value while a mounted item also matches its label (Base UI matches the serialised value
   from the collection); the member model holds one input (the last to register wins), by design;
