@@ -69,6 +69,7 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'item-changed':
 		case 'item-removed':
 		case 'items-ordered':
+		case 'list-rendered':
 		case 'matching-changed':
 		case 'mode-changed':
 		case 'read-only-changed':
@@ -109,6 +110,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'item-changed':
 		case 'item-removed':
 		case 'items-ordered':
+		case 'list-rendered':
 		case 'matching-changed':
 		case 'mode-changed':
 		case 'read-only-changed':

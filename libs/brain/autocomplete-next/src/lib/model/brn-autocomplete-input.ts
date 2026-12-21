@@ -5,12 +5,7 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
-import {
-	BRN_AUTOCOMPLETE_LIST_SETTLE,
-	type BrnAutocompleteSettleCause,
-	brnAutocompleteRenderedOf,
-	brnAutocompleteSettled,
-} from './brn-autocomplete-list';
+import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_HANDLED,
@@ -31,6 +26,7 @@ import {
 } from './brn-autocomplete-model';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
+import { BRN_AUTOCOMPLETE_LIST_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -133,7 +129,7 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 			cause: valueChangeCause(typed, requeried),
 			opening: 'none',
 			clearedBy: 'none',
-			movedBy: requeried && !typed ? 'list' : 'user',
+			movedBy: requeried ? 'list' : 'user',
 		},
 		[...scroll, ...submit],
 	);

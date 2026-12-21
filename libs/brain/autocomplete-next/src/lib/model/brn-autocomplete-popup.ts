@@ -1,6 +1,6 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE, brnAutocompleteSettled } from './brn-autocomplete-list';
+import { brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
@@ -11,6 +11,7 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
+import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
 
 function base<Key, Value, Cause>(state: BrnAutocompleteLive<Key, Value, Cause>) {
 	return {

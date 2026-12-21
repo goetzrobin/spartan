@@ -124,6 +124,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'items-ordered'; readonly order: readonly Key[] }
+	| { readonly type: 'list-rendered'; readonly order: readonly Key[] }
 	| { readonly type: 'matching-changed' }
 	| { readonly type: 'mode-changed' }
 	| { readonly type: 'read-only-changed' }
@@ -183,7 +184,10 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'reset-scroll' }
-	| { readonly type: 'request-submit'; readonly value: string };
+	| { readonly type: 'request-submit'; readonly value: string }
+	| { readonly type: 'await-list-render' };
+
+export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };
 
 export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none' };
 

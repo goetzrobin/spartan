@@ -1,6 +1,5 @@
 import type { BrnListHighlight } from '@spartan-ng/brain/core';
 import { brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
-import type { BrnAutocompleteSettle, BrnAutocompleteSettleCause } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 	type BrnAutocompleteCommand,
@@ -8,6 +7,7 @@ import {
 	type BrnAutocompleteLive,
 	type BrnAutocompleteReindex,
 } from './brn-autocomplete-model';
+import type { BrnAutocompleteSettle, BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
 
 export interface BrnAutocompleteReindexed<Key> {
 	readonly reindex: BrnAutocompleteReindex;

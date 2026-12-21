@@ -8,7 +8,6 @@ import {
 	brnAutocompleteValueChanged,
 } from './brn-autocomplete-input';
 import {
-	BRN_AUTOCOMPLETE_LIST_SETTLE,
 	brnAutocompleteCompletes,
 	brnAutocompleteHighlightOf,
 	brnAutocompleteListed,
@@ -41,6 +40,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
+import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -188,6 +188,7 @@ function live<Key, Value, Cause>(
 		case 'item-changed':
 		case 'item-removed':
 		case 'items-ordered':
+		case 'list-rendered':
 		case 'matching-changed': {
 			return brnAutocompleteListed(state, event, context);
 		}

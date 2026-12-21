@@ -7,6 +7,7 @@ import {
 	brnListOpenHighlight,
 } from '@spartan-ng/brain/core/pure';
 import {
+	BRN_AUTOCOMPLETE_AWAIT_RENDER,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
@@ -26,27 +27,13 @@ import {
 	brnAutocompleteReindexOf,
 	brnAutocompleteReindexed,
 } from './brn-autocomplete-reindex';
-
-export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'joined' | 'ordered' | 'requeried';
-
-export interface BrnAutocompleteSettle {
-	readonly cause: BrnAutocompleteSettleCause;
-	readonly opening: BrnOpenHighlight;
-	readonly clearedBy: BrnHighlightReason;
-	readonly movedBy: BrnAutocompleteMovedBy;
-}
-
-export type BrnAutocompleteMovedBy = 'user' | 'list';
-
-export const BRN_AUTOCOMPLETE_LIST_SETTLE: BrnAutocompleteSettle = {
-	cause: 'list',
-	opening: 'none',
-	clearedBy: 'none',
-	movedBy: 'user',
-};
-const LISTED_SETTLE: BrnAutocompleteSettle = { cause: 'listed', opening: 'none', clearedBy: 'none', movedBy: 'list' };
-const ORDERED_SETTLE: BrnAutocompleteSettle = { cause: 'ordered', opening: 'none', clearedBy: 'none', movedBy: 'list' };
-const JOINED_SETTLE: BrnAutocompleteSettle = { cause: 'joined', opening: 'none', clearedBy: 'none', movedBy: 'list' };
+import {
+	BRN_AUTOCOMPLETE_JOINED_SETTLE,
+	BRN_AUTOCOMPLETE_LISTED_SETTLE,
+	BRN_AUTOCOMPLETE_ORDERED_SETTLE,
+	type BrnAutocompleteSettle,
+	type BrnAutocompleteSettleCause,
+} from './brn-autocomplete-settle';
 
 type Entries<Key, Value> = readonly BrnAutocompleteEntry<Key, Value>[];
 
@@ -227,8 +214,10 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 			}
 		}
 	})();
+	const awaits = settle.cause === 'requeried' && brnAutocompleteReindexOf(settled.state).kind === 'requeried';
 	return brnAutocompleteStepped(settled.state, [
 		...commands,
+		...(awaits ? [BRN_AUTOCOMPLETE_AWAIT_RENDER] : []),
 		...brnAutocompleteHighlightCommands<Key, Cause>(
 			settled.reportFrom,
 			brnAutocompleteHighlightOf(settled.state),
@@ -249,7 +238,10 @@ function placed<Key, Value>(
 
 export type BrnAutocompleteListEvent<Key, Value, Cause> = Extract<
 	BrnAutocompleteEvent<Key, Value, Cause>,
-	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'items-ordered' | 'matching-changed' }
+	{
+		readonly type:
+			'item-added' | 'item-changed' | 'item-removed' | 'items-ordered' | 'list-rendered' | 'matching-changed';
+	}
 >;
 
 export function brnAutocompleteListed<Key, Value, Cause>(
@@ -260,28 +252,29 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 	switch (event.type) {
 		case 'item-added': {
 			const entries = placed(state.entries, event.entry, event.follows);
-			return brnAutocompleteSettled(state, { ...state, entries }, context, JOINED_SETTLE);
+			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_JOINED_SETTLE);
 		}
 		case 'item-changed': {
 			if (!state.entries.some((entry) => entry.key === event.entry.key)) return brnAutocompleteStepped(state);
 			const entries = placed(state.entries, event.entry, event.follows);
 			const relabelled = brnAutocompleteRelabelled({ ...state, entries }, event.entry, context);
-			return brnAutocompleteSettled(state, relabelled, context, LISTED_SETTLE);
+			return brnAutocompleteSettled(state, relabelled, context, BRN_AUTOCOMPLETE_LISTED_SETTLE);
 		}
 		case 'item-removed': {
 			if (!state.entries.some((entry) => entry.key === event.key)) return brnAutocompleteStepped(state);
 			const entries = state.entries.filter((entry) => entry.key !== event.key);
-			return brnAutocompleteSettled(state, { ...state, entries }, context, JOINED_SETTLE);
+			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_JOINED_SETTLE);
 		}
-		case 'items-ordered': {
+		case 'items-ordered':
+		case 'list-rendered': {
 			const entries = brnAutocompleteOrdered(state.entries, event.order);
 			const pending = state.kind === 'open' && state.reindex.kind !== 'settled';
 			if (!pending && entries.every((entry, index) => entry === state.entries[index]))
 				return brnAutocompleteStepped(state);
-			return brnAutocompleteSettled(state, { ...state, entries }, context, ORDERED_SETTLE);
+			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_ORDERED_SETTLE);
 		}
 		case 'matching-changed': {
-			return brnAutocompleteSettled(state, state, context, LISTED_SETTLE);
+			return brnAutocompleteSettled(state, state, context, BRN_AUTOCOMPLETE_LISTED_SETTLE);
 		}
 	}
 }

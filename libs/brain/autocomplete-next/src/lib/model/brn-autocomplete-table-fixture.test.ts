@@ -204,6 +204,9 @@ export function describeCommand(command: Command): string {
 		case 'reset-scroll': {
 			return 'reset scroll';
 		}
+		case 'await-list-render': {
+			return 'await render';
+		}
 		case 'request-submit': {
 			return `submit "${command.value}"`;
 		}
