@@ -5,10 +5,13 @@ export type BrnMenuListEvent<List> =
 
 export type BrnMenuListOutsideEvent = never;
 
+/** `refused`: the popup holds another list already, and only one element can have its menu role. */
+export type BrnMenuListAnswer = 'accepted' | 'refused';
+
 export interface BrnMenuListStep<List> {
 	readonly state: BrnMenuListState<List>;
 	readonly commands: readonly never[];
-	readonly result: null;
+	readonly result: BrnMenuListAnswer;
 }
 
 export const BRN_NO_MENU_LIST: BrnMenuListState<never> = { kind: 'none' };
@@ -24,16 +27,27 @@ function afterRemoval<List>(state: BrnMenuListState<List>, list: List): BrnMenuL
 	}
 }
 
+function afterRendered<List>(state: BrnMenuListState<List>, list: List): BrnMenuListStep<List> {
+	switch (state.kind) {
+		case 'none': {
+			return { state: { kind: 'rendered', list }, commands: [], result: 'accepted' };
+		}
+		case 'rendered': {
+			return { state, commands: [], result: state.list === list ? 'accepted' : 'refused' };
+		}
+	}
+}
+
 export function nextBrnMenuListState<List>(
 	state: BrnMenuListState<List>,
 	event: BrnMenuListEvent<List>,
 ): BrnMenuListStep<List> {
 	switch (event.type) {
 		case 'list-rendered': {
-			return { state: { kind: 'rendered', list: event.list }, commands: [], result: null };
+			return afterRendered(state, event.list);
 		}
 		case 'list-removed': {
-			return { state: afterRemoval(state, event.list), commands: [], result: null };
+			return { state: afterRemoval(state, event.list), commands: [], result: 'accepted' };
 		}
 	}
 }

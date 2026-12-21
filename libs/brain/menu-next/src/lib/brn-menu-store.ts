@@ -30,6 +30,7 @@ import {
 } from './brn-menu-runner';
 import {
 	BRN_NO_MENU_LIST,
+	type BrnMenuListAnswer,
 	type BrnMenuListEvent,
 	type BrnMenuListState,
 	brnMenuListOf,
@@ -147,7 +148,7 @@ export class BrnMenuStore {
 		BrnMenuListState<BrnMenuListRef>,
 		BrnMenuListEvent<BrnMenuListRef>,
 		never,
-		null
+		BrnMenuListAnswer
 	>({
 		initial: BRN_NO_MENU_LIST,
 		update: nextBrnMenuListState,
@@ -190,8 +191,9 @@ export class BrnMenuStore {
 		return outcome.result;
 	}
 
-	public listRendered(list: BrnMenuListRef): void {
-		this._listProgram.send({ type: 'list-rendered', list });
+	public listRendered(list: BrnMenuListRef): BrnMenuListAnswer {
+		const outcome = this._listProgram.send({ type: 'list-rendered', list });
+		return outcome.kind === 'stepped' ? outcome.result : 'accepted';
 	}
 
 	public listRemoved(list: BrnMenuListRef): void {

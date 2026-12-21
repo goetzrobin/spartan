@@ -3,6 +3,11 @@ import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { type BrnMenuListRef, BrnMenuStore } from './brn-menu-store';
 
+const SECOND_LIST =
+	'BrnMenu: a popup can hold only one brnMenuList. ' +
+	'The list takes the menu role from the popup, and the trigger names it as the menu it controls. ' +
+	'Fix: keep one `brnMenuList` in the popup and put all items in it.';
+
 /** Holds the items of a menu whose popup has other content too: it takes the menu role from the popup. */
 @Directive({
 	selector: '[brnMenuList]',
@@ -28,7 +33,7 @@ export class BrnMenuList implements OnDestroy {
 	};
 
 	constructor() {
-		this._menu.listRendered(this._ref);
+		if (this._menu.listRendered(this._ref) === 'refused') throw new Error(SECOND_LIST);
 	}
 
 	ngOnDestroy(): void {

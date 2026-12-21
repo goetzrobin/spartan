@@ -21,7 +21,7 @@ const columns = {
 
 const table: Record<keyof typeof starts, Record<keyof typeof columns, string | null>> = {
 	none: { 'list-rendered': 'a', 'list-rendered/other': 'b', 'list-removed': null, 'list-removed/other': null },
-	rendered: { 'list-rendered': 'a', 'list-rendered/other': 'b', 'list-removed': null, 'list-removed/other': 'a' },
+	rendered: { 'list-rendered': 'a', 'list-rendered/other': 'a', 'list-removed': null, 'list-removed/other': 'a' },
 };
 
 describe('menu list transition table', () => {
@@ -31,6 +31,7 @@ describe('menu list transition table', () => {
 				const step = nextBrnMenuListState<string>(starts[row], columns[column]);
 				expect(brnMenuListOf(step.state)).toBe(table[row][column]);
 				expect(step.commands).toEqual([]);
+				expect(step.result).toBe(row === 'rendered' && column === 'list-rendered/other' ? 'refused' : 'accepted');
 			});
 		}
 	}
