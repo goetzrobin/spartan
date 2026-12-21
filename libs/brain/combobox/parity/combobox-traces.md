@@ -1042,8 +1042,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 12. `cbx-391` **shows all items when opening after browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
-13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "does not open or filter the popup on browser autofill with insertReplacementText [cbx-392]".
+    Proof: fails when every input event counts as typed (`insertReplacementText` then opens the list and filters it).
 14. `cbx-851` **shows all options on open when the selected label has $name** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "shows all options on open when the selected label has ${name} [cbx-851]".
     Proof: fails when the filter query is the raw input value, so the mirrored label filters on open.
@@ -1058,10 +1059,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label [cbx-396]".
 20. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label [cbx-397]".
-21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "matches browser autofill against an item rendered label when using the items prop [cbx-398]".
+    Proof: fails when autofill matches neither `itemToStringLabel` nor the rendered label of a registered item.
+22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "does not force-mount the list when autofill matches a serialized value with the items prop [cbx-399]".
+    Proof: fails when autofill does not match a serialised value against the items collection (the list is then force-mounted). Fixed in this round: the model's context carries the collection values.
 23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 24. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
