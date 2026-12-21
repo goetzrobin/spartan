@@ -365,6 +365,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 17. `acng-17` **renders on the server without touching the DOM** (server; covered)
     brain next `brn-autocomplete.server.spec.ts`: "renders on the server without touching the DOM".
 
+Own test changed on purpose: `brn-autocomplete-keyboard.spec.ts:146`, "takes a real press on an item whose keyboard pick click never arrived". Before: after Enter with the item's click swallowed by a capture listener, the popup closed (`aria-expanded="false"`). After: it stays open (`aria-expanded="true"`). The close comes from the item's click, as in Base UI: the item's `onClick` commits the selection (`combobox/item/ComboboxItem.tsx:183-188`), and `handleSelection` closes the popup with reason `item-press` (`combobox/root/AriaCombobox.tsx:973`). Enter clicks the highlighted item (`combobox/utils/parts.ts:46-58`); when that click never reaches the item, nothing closes.
+
 ## 1.x
 
 Every 1.x test of the autocomplete, once, under its spec file, with its title word for word. A trace here is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration. The 1.x library is untouched.
