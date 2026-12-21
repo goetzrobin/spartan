@@ -1175,12 +1175,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-446` **shows every item when a controlled reopen interrupts a canceled mirrored-selection clear** (browser; missing feature)
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
-2. `cbx-447` **keeps the typed filter when items change afterwards (input outside popup)** (browser; gap)
-   Ours has no close animation of its own; the CDK overlay detaches at once.
-3. `cbx-448` **keeps filtering when typing reopens the popup (input outside popup)** (browser; gap)
-   Ours has no close animation of its own; the CDK overlay detaches at once.
-4. `cbx-449` **does not re-emit a clear when closing again without typing (multiple, input outside popup)** (browser; gap)
-   Ours has no close animation of its own; the CDK overlay detaches at once.
+2. `cbx-447` **keeps the typed filter when items change afterwards (input outside popup)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "keeps the typed filter when items change afterwards (input outside popup) [cbx-447]".
+   Proof: fails when a relabel (new `items`) always writes the selected label into the input, even over a typed query.
+3. `cbx-448` **keeps filtering when typing reopens the popup (input outside popup)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "keeps filtering when typing reopens the popup (input outside popup) [cbx-448]".
+   Proof: fails when a typed query that equals the selected label stops filtering (treated like a mirrored label).
+4. `cbx-449` **does not re-emit a clear when closing again without typing (multiple, input outside popup)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "does not re-emit a clear when closing again without typing (multiple, input outside popup) [cbx-449]".
+   Proof: fails when a multiple close with the input beside the trigger defers the clear until the popup is hidden (the rule before this port).
 5. `cbx-450` **keeps a keystroke typed into an empty input when items refresh synchronously** (browser; gap)
    Ours has no close animation of its own; the CDK overlay detaches at once.
 6. `cbx-451` **releases the frozen query when controlled open reopens the popup** (browser; missing feature)
@@ -1191,8 +1194,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Ours has no close animation of its own; the CDK overlay detaches at once.
 9. `cbx-454` **keeps an input value set in the same batch as a controlled reopen (input inside popup)** (browser; missing feature)
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
-10. `cbx-455` **shows every item when selection reopens the popup** (browser; gap)
-    Ours has no close animation of its own; the CDK overlay detaches at once.
+10. `cbx-455` **shows every item when selection reopens the popup** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "shows every item when selection reopens the popup [cbx-455]".
+    Proof: fails when a mirrored selected label filters the list (the label match no longer empties the query).
 11. `cbx-854` **highlights the first item when ArrowDown reopens the popup** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "highlights the first item when ArrowDown reopens the popup [cbx-854]".
     Proof: fails when an arrow key during the close animation is ignored (the rule before this port: the closing state did not handle keys).

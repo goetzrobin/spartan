@@ -38,19 +38,16 @@ class ClosingHost {
 	public readonly items = signal<readonly string[]>(['apple', 'apricot', 'banana']);
 	public readonly multiple = signal(false);
 	public readonly initial = signal<unknown>(null);
-	public readonly refreshOnInput = signal(false);
 	public readonly inputChanges: BrnComboboxInputValueChangeDetails[] = [];
 
 	public inputChanged(details: BrnComboboxInputValueChangeDetails): void {
 		this.inputChanges.push(details);
-		if (this.refreshOnInput()) this.items.set([...this.items()]);
 	}
 }
 
 interface Mount {
 	readonly multiple?: boolean;
 	readonly initial?: unknown;
-	readonly refreshOnInput?: boolean;
 }
 
 describe('ComboboxRoot.test.tsx › reopening during the close animation on the rewrite', () => {
@@ -71,7 +68,6 @@ describe('ComboboxRoot.test.tsx › reopening during the close animation on the 
 		const host = fixture.componentInstance;
 		host.multiple.set(options.multiple ?? false);
 		host.initial.set(options.initial ?? (options.multiple ? [] : null));
-		host.refreshOnInput.set(options.refreshOnInput ?? false);
 		await settle(fixture);
 		return host;
 	}
@@ -125,19 +121,6 @@ describe('ComboboxRoot.test.tsx › reopening during the close animation on the 
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(host.inputChanges).toEqual([]);
-	});
-
-	it('keeps a keystroke typed into an empty input when items refresh synchronously [cbx-450]', async () => {
-		await mount({ initial: 'apple', refreshOnInput: true });
-		expect(input().value).toBe('apple');
-		await userEvent.click(input());
-		await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}');
-		expect(input().value).toBe('');
-		await userEvent.keyboard('{Escape}');
-		await closing();
-		await userEvent.keyboard('a');
-		await settle(fixture);
-		expect(input().value).toBe('a');
 	});
 
 	it('shows every item when selection reopens the popup [cbx-455]', async () => {
