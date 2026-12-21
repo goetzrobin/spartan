@@ -1,0 +1,246 @@
+# Reviews of the autocomplete branch
+
+The explicit-state reviews of `claude/helper31-autocomplete`, word for word. Each came from a fresh agent that saw only the diff from `4563d276`.
+
+## Review 1, on `963358ed`
+
+explicit-state: changes needed
+
+Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
+
+**Findings**
+
+1. `brn-autocomplete-input.ts:115-118` (item 3), **blocker**
+   - `ngOnDestroy` always sends `input-blurred`, whether or not this input had focus.
+   - Hidden state: "the input was removed", reported as "the input lost focus".
+   - The event is false for an input that never had focus. If two inputs exist and the unfocused one is destroyed, the model goes to `focus: 'outside'` while the other still has focus, which turns inline auto highlight off (`model/brn-autocomplete-inline.ts:113-114`).
+   - `brn-autocomplete-inline.spec.ts` ("even when the browser sends no blur") relies on this stand-in.
+   - Explicit form: a separate `input-unregistered` event, the counterpart of `input-registered`, with its own table column. The model decides what it does to `focus` and `inputPlacement`. To cover two inputs, it should say which input it concerns.
+
+2. `model/brn-autocomplete-inline.ts:209-214` and `:127-135` (items 1, 5), **should fix**
+   - Hidden state: "the engine's popover is open while the list is inline".
+   - `popup-opened`, `popup-closed` and `popup-hidden` are dropped in `inline`, and `leftInline` always goes to `closed`.
+   - The popover can still be open: a controlled `[open]="true"` that does not follow the `owner-close`, `defaultOpen` with `inline`, or `api.open()`. The trigger is guarded, but these paths are not.
+   - After `inline` turns off, the model says `closed` over an open popup and no new `popup-opened` arrives. Hover, item press and Enter then behave as closed.
+   - Explicit form: a field on the inline state such as `popup: 'closed' | 'open' | 'closing'`, updated by the three popup events and used to choose the state on leaving. Alternatively an engine setting that refuses to open while inline ("engine change needed"). Add an "inline with open popup" row.
+
+3. `model/brn-autocomplete-inline.ts:127-135` (items 1, 5), **should fix**
+   - Hidden state: "the user typed a query in an earlier inline session".
+   - `leftInline` resets `completion` but keeps `typing`. The normal way out of `open` resets `typing` to `idle` (`model/brn-autocomplete-popup.ts:71`).
+   - The table records it: `inline/queried` with `inline-changed/off` gives `closed ... queried` (`model/brn-autocomplete-table-inline-pick.test.ts:172`).
+   - With `autoHighlight: 'when-filtered'`, a much later open from the trigger highlights the first item as if the user had just typed.
+   - Explicit form: set `typing: 'idle'` when leaving inline, and correct that table cell.
+
+4. `model/brn-autocomplete-model.ts:106,137` with `brn-autocomplete-input.ts:142-148` (item 1), **should fix**
+   - Hidden state: "does the control have focus", now held in two models. The form control has its own `focused` / `blurred`, and `data-focused` reads that one.
+   - They disagree when the control is disabled while focused. The form control moves to `blurred` itself (`libs/brain/form-control-next/src/lib/model/brn-form-control-steps.ts:117`). The autocomplete's `disabledChanged()` does nothing (`brn-autocomplete-store.ts`), so if the browser sends no blur, `focus` stays `inside` and late items are still auto-highlighted.
+   - Explicit form: pass focus in through the context from the form control. If input-only focus is needed, add a `disabled-changed` event that sets `focus: 'outside'`.
+
+5. `model/brn-autocomplete-hidden-input.ts:11-13` with `model/brn-autocomplete-steps.ts:43-55` (item 2), **should fix**
+   - Hidden state: "which input owns the form value", worked out as `state.kind !== 'inline' && state.inputPlacement === 'in-popup'`. Under it sits a second one, "no input has registered yet", which is spelled as the initial `inputPlacement: 'in-popup'`.
+   - An inline list with no input rendered counts as "the visible input owns it", so no element carries the name and the value is not submitted. A `beside-trigger` input that is removed has the same result, because the placement is never cleared.
+   - Explicit form: add a third placement, such as `'unregistered'`, as the initial value and the result of `input-unregistered`. Decide the owner in one exhaustive switch over placement.
+
+6. `brn-autocomplete-trigger.ts:81` (item 6), **should fix**
+   - Hidden state: "a trigger press does nothing to the popup while the list is inline". It is decided by an `if (!this._store.inline())` in the directive, which withholds a true `trigger-press` from the engine, while the trigger's cell still declares `press: 'toggles'`.
+   - Explicit form: always send the event and set the cell to `press: () => (this._store.inline() ? 'ignored' : 'toggles')`. The engine already has `'ignored'`.
+
+7. `brn-autocomplete-store.ts:174-176`, used by `brn-autocomplete-runner.ts:58-62` (item 1), **should fix**
+   - Hidden state: "which registered element is the trigger", guessed as the first registered element that is not an `<input>`.
+   - `BrnAutocompleteClear` registers a trigger cell too (`brn-autocomplete-parts.ts`). With the clear button before the trigger in the template, `forward-focus` goes to the clear button, which is `tabindex="-1"` and hidden while the value is empty.
+   - Explicit form: name the trigger part explicitly, as combobox-next does with `this._options.trigger()`.
+
+8. `model/brn-autocomplete-inline.ts:137-188` (item 5), **note**
+   - Entering inline takes no context, so `autoHighlight: 'always'` highlights nothing on entry from `closed` until the next list event. `popup-opened/always` does highlight.
+   - The table has only `inline-changed/on` with auto highlight off, so this outcome is undecided. Add an `inline-changed/on-always` column and settle on entry, or record why not.
+
+9. `model/brn-autocomplete-table-fixture.test.ts` (`inlineRowOf`) (item 5), **note**
+   - There is no `inline/typing` row, although `open/typing` exists. An inline state with `typing: 'typed'` would be classified as `inline/focused` or another row, so "typed, waiting for its value" while inline is not in the table.
+
+10. `model/brn-autocomplete-inline.ts:63-105` and `brn-autocomplete.ts:164-175` (item 2), **note**
+    - Inline runs as a pretend `open` state. If that path ever returned another kind, `backInline` would silently restore the old state and drop the commands. Only `brn-autocomplete-inline-delegation.spec.ts` guards this.
+    - `_inlineChanged` similarly ignores requests the model never makes for this event.
+    - Explicit form: a shared "list showing" step whose return type cannot be another kind, and a narrower result type for `inline-changed`.
+
+11. `model/brn-autocomplete-derived.ts:13-18` (item 2), **note**
+    - `brnAutocompletePressCause` only knows `open`, so `inline/picking` returns `null` and the click replaces the key event as `cause`. I found no visible effect, because the value was already proposed with the key event. Add the `inline` case so the pick's cause stays true.
+
+**Checklist**
+
+1. Stored state outside the model: no new mutable fields, module containers, timers or effects. Popover openness while inline (finding 2), leftover `typing` (3), a second copy of focus (4) and a trigger guessed from the tag name (7).
+2. Re-derived modes: `model/brn-autocomplete-hidden-input.ts:12` (finding 5); smaller cases in findings 10 and 11.
+3. Untrue events: `brn-autocomplete-input.ts:117`, `input-blurred` sent on destroy (finding 1). The `owner-close` in `brn-autocomplete.ts:171` goes to its own popover and is true.
+4. Intercepted outputs: none found. The store uses the engine's `announced` hook, with no subscribe, cancel or re-emit.
+5. Undecided pairs: every new kind (`inline`) and event type has a row or column, with no `default:` branch and no optional state field. Gaps: inline with an open popup (2), entry with auto highlight on (8), `inline/typing` (9). One cell records the wrong outcome (3).
+6. Coordination outside a model: the trigger directive decides whether the popover hears a press (finding 6). Nothing new is decided across instances.
+7. Ratchet: none found.
+   - `baseline.json`: only `classesOnlyInShadcn` changed, down from 214 to 213.
+   - `a11y-baseline.json`: three autocomplete-next pages were added at 0.
+   - No allowlist, rule or `eslint-disable` change.
+   - autocomplete-next has no `explicitState` entries, but `startAtZero` in `ratchet.mjs` appears to hold it at 0.
+   - By reading I cannot confirm the current counts, or whether the baselines were written by `--update`.
+
+## Review 2, on `e2802cad`
+
+explicit-state: changes needed
+
+Everything below comes from reading the code. No test, build or ratchet run was made. Paths are under `libs/brain/autocomplete-next/src/lib/` unless given in full.
+
+**Findings**
+
+1. **blocker**, items 1 and 5: `model/brn-autocomplete-inline.ts:130-138` and `:215-219`
+   - **Hidden state:** whether the popover is open while the list is inline.
+   - **Evidence:**
+     - The inline state ignores `popup-opened`, `popup-closed` and `popup-hidden`. `leftInline` then always returns `closed`.
+     - Only the engine remembers that the popup is open. It announces `announce-opened` only on a transition (`libs/brain/popover-next/src/lib/model/brn-popover-announce.ts:48-52`), so nothing corrects the model afterwards.
+   - **How it is reached:**
+     - `inline` with a controlled `[open]="true"`. Base UI documents this combination (`AriaCombobox.tsx:1919-1920`).
+     - `api.open()` called while inline.
+     - Entering inline from an open popup whose `owner-close` is refused. A controlled `open` stays open (`brn-popover-close-request.ts:56-58`).
+   - **Effect:** once `inline` turns off, the popup is open and the model says `closed`. Highlighting, Enter and Escape take the closed paths, and ArrowDown requests an open that the engine ignores.
+   - **Explicit form:** a field on the inline state, such as `popup: 'closed' | 'open' | 'closing'`, driven by the three popup events. `leftInline` then goes to the matching kind. Add table rows for `inline/popup-open`.
+
+2. **blocker**, item 1: `brn-autocomplete-store.ts:89-94`, with `brn-autocomplete-inputs.ts:17,20` and `brn-autocomplete-input.ts:42`
+   - **Hidden state:** which DOM input holds the form value, and whether its `[value]` binding has rendered.
+   - **Evidence:**
+     - This change moves `name` to the hidden input while the input sits in the popup.
+     - `request-submit` still writes the picked text only to the visible input, then calls `requestSubmit()` in the same turn. The hidden input's `[value]` has not been updated yet.
+   - **Effect:** with `submitOnItemClick` and the input in the popup, a form reached through `form="id"`, or through a portal container inside the form, submits the old value. If the popup is portaled out of the form, `input.form` is null and nothing is submitted.
+   - **Upstream:** Base UI takes the hidden input's form first (`AriaCombobox.tsx:978-984`).
+   - **Tests:** I found no test that combines `submitOnItemClick` with an input in the popup.
+   - **Explicit form:** have the command name the owner, for example `{ type: 'request-submit', value, through: 'hidden-input' | 'visible-input' }`, decided by `brnAutocompleteHiddenInputOwnsValue`. The runner then writes to and submits through that input.
+
+3. **should fix**, item 1: `brn-autocomplete-inputs.ts:20,45-49` and `model/brn-autocomplete-hidden-input.ts:21-24`
+   - **Hidden state:** an autofilled value the model refused, still held in the hidden input's DOM `value`.
+   - **Evidence:** when autofill is refused (read-only, or a cancelled value change), `inputValue()` does not change, so Angular never rewrites `[value]`. The hidden input carries the `name`, so the form submits text the model does not hold.
+   - **Tests:** the refusal tests (`brn-autocomplete-hidden-input.spec.ts`) check only the emitted changes and the trigger text, not the hidden input or `FormData`.
+   - **Explicit form:** a `restore-hidden-input` command carrying the model's value, returned on refusal and on `value-refused`.
+   - `combobox-next` uses the same hidden-input component pattern on main.
+
+4. **should fix**, item 1: `brn-autocomplete-input.ts:96` with `model/brn-autocomplete-inline.ts:212-214`
+   - **Hidden state:** whether the input lost focus because its own `disabled` input was set.
+   - **Evidence:** `disabled-changed` comes only from the form control (`brn-autocomplete-store.ts:240`). `<input brnAutocompleteInput [disabled]="true">` also disables the element, but the model is not told. If the browser sends no blur, which is the case `brn-autocomplete-inline-disabled.spec.ts` covers for the root, `focus` stays `'inside'` and late results are still highlighted.
+   - **Explicit form:** the input directive reports its own disabling with a true event, for example `input-disabled-changed`, with a column in the table.
+
+5. **should fix**, items 2 and 6: `brn-autocomplete-trigger.ts:81`
+   - **Hidden state:** what a trigger press means while inline.
+   - **Evidence:** the directive reads `_store.inline()` and decides whether to send `trigger-press` to the popover. The model's `trigger-pressed` outcome says nothing about it, so the transition table cannot show the rule.
+   - **Explicit form:** `trigger-pressed` returns a request (`toggle-popup` or `none`) and the directive carries it out, as `brn-autocomplete-input.ts:154-174` already does.
+
+6. **should fix**, item 5: `model/brn-autocomplete-inline.ts:218-220`
+   - **Hidden state:** whether a pending pick or submit survives a press on the input.
+   - **Evidence:**
+     - `input-pressed` returns the inline state unchanged and skips `brnAutocompleteDisarmed` and `brnAutocompletePickEnded`.
+     - In the open state the same press disarms the submit and ends the pick (`model/brn-autocomplete-pick.ts:63,110`).
+     - The table records `same` for `inline/awaiting-submit` (`brn-autocomplete-table-inline-more.test.ts:144`) and for `inline/picking`.
+   - **Effect:** an inline submit stays armed after the user has gone back to the input. A later controlled value equal to the picked label submits the form.
+   - **Explicit form:** apply the two pre-steps to `input-pressed` in inline too, or delegate the event and drop its open request. Update the rows.
+
+7. **note**, item 5: `model/brn-autocomplete-table-fixture.test.ts:115-190`
+   - `focus` was added to every live state, but every closed, open and closing start state has it `'outside'`. In those rows `input-blurred`, `input-removed` and `disabled-changed/on` are only ever checked as `same`.
+   - Add one focused row for each of the three kinds.
+
+8. **note**, item 5: `model/brn-autocomplete-inline.ts:103-108`
+   - If the open path ever leaves `open`, `backInline` silently returns the old state and drops the commands. `brn-autocomplete-inline-delegation.spec.ts` guards this today.
+   - Narrowing the delegated path's return type to `open` would let the compiler prove it.
+
+**Checklist**
+
+1. **Stored state outside the model:** found, findings 1 to 4. No new mutable field, module container, timer or effect.
+2. **Re-derived modes:** finding 5. The `focus === 'outside' && autoHighlight !== 'always'` gate (`model/brn-autocomplete-inline.ts:118-119`) and `brnAutocompleteHiddenInputOwnsValue` are each defined once inside the model, so they are not findings.
+3. **Untrue events:** none found. `input-removed`, `disabled-changed`, `hidden-input-*` and `owner-close` (`brn-autocomplete.ts:177`) come from their observer and go to the component's own popover. `BrnAutocompleteOutsideEvent` stays `never`.
+4. **Intercepted outputs:** none found in library code. The change uses `behavior.use` announcements and does not subscribe to, cancel or re-emit an engine output.
+5. **Undecided pairs:** every new kind and event has rows and columns, with no `default:` and no optional state field. The gaps are the missing popup-open substate (1), the inconsistent `input-pressed` outcome (6), the missing focused rows (7) and the silent fallback (8).
+6. **Coordination outside a model:** finding 5. The `forward-focus` target is decided by the model. The runner's fallback from input to trigger matches the target's name, `input-or-trigger`.
+7. **Ratchet:**
+   - No number went up. `classesOnlyInShadcn` went from 214 to 213, and three new autocomplete pages enter `a11y-baseline.json` at 0. I cannot tell by reading whether those were written by the tool.
+   - `autocomplete-next` has no entry in `baseline.json`, before or after this change. `tools/ratchet/ratchet.mjs` imports a `startAtZero` helper for new components, but I did not read it or confirm the counts.
+   - The explicit-state config and rule sources are unchanged, and there is no new `eslint-disable`.
+   - In the ac-28 test, the "exactly one input is named search" assertion was replaced by checks that the visible input has the name and the hidden one does not. I do not count that as weakened.
+
+## Review 3, on `f81dc948`
+
+explicit-state: changes needed
+
+Reviewed 4563d276..f81dc948 by reading only. I ran no tests, no ratchet and no browser, so the scenarios below are traced through the code, not reproduced. Paths are under `libs/brain/autocomplete-next/src/lib/` unless noted.
+
+## Findings
+
+**1. `model/brn-autocomplete-inline.ts:215-219` and `:130-138` (items 1, 5) - blocker**
+
+- **Hidden state:** "whether the popup is still open while the list is inline".
+- **Cause:** The `inline` state drops `popup-opened`, `popup-closed` and `popup-hidden`. `leftInline` then always returns `closed`, whatever the engine shows. The table pins this (`model/brn-autocomplete-table-inline.test.ts:76,82`).
+- **How to reach it:**
+  - Entering inline only requests a close. With a controlled `[open]="true"`, the engine records the request and stays open (`libs/brain/popover-next/src/lib/model/brn-popover-close-request.ts:56-57`). A cancelled close should end the same way.
+  - `api.open()` while inline also opens the popup, and the model ignores it.
+- **Effect:** After `inline` goes back to false, the model says `closed` over an open popup. The engine only announces changes, so nothing corrects it.
+  - Pressing an item is consumed and picks nothing (`model/brn-autocomplete-steps.ts:120-122`).
+  - ArrowDown arms `opening` and asks for an open that the engine treats as unchanged.
+- **Explicit form:** Give `inline` a field `popup: 'closed' | 'open' | 'closing'`, set by the three popup events and by the state it was entered from. `leftInline` then goes to the matching kind. Add table rows for inline with the popup still open.
+- **Test gap:** The specs only cover entering inline from an uncontrolled popup.
+
+**2. `brn-autocomplete-store.ts:98-106`, `brn-autocomplete-runner.ts:24-37` (item 1) - blocker by the skill's definition, narrow in practice**
+
+- **Hidden state:** "a submit is waiting for the hidden input to render".
+- **Cause:** On the `hidden-input` path the model has already set `submit` to `idle`, but the submit is still pending in an `afterNextRender` closure.
+- **Effect:**
+  - An edit, a clear or a disable before that render can no longer disarm the submit. `brnAutocompleteDisarmed` exists for exactly that.
+  - The command's `value` is dropped on this path, so the form submits whatever the hidden input holds by then.
+- **Explicit form:** Add a submit kind `{ kind: 'awaiting-render'; value }`, a command `await-submit-render`, and an event `submit-rendered`. The model answers that event with `request-submit`. `await-list-render` / `items-ordered` in the same store already work this way.
+
+**3. `model/brn-autocomplete-inline.ts:118-119` (item 2) - should fix**
+
+- **Hidden state:** "whether auto-highlight is armed".
+- **Cause:** It is worked out from `state.focus === 'outside' && context.autoHighlight !== 'always'`, then expressed by rewriting the consumer's setting to `'off'` for every delegated event.
+- **Effect:** `autoHighlight` also drives other decisions, which silently change too: `allowEscape` in `moved` (`model/brn-autocomplete-input.ts:154`), `keeps` in composing (`:81`), and the `typed` branch of `settledHighlight` (`model/brn-autocomplete-list.ts:128`).
+- **Explicit form:** Leave the context alone. Either disarm the queried highlight on blur as a transition, or use one named model function, `autoHighlightArmed(state, context)`, read only where the automatic highlight is chosen.
+
+**4. `brn-autocomplete-trigger.ts:81` (items 2, 6) - should fix**
+
+- **Hidden state:** "whether a trigger press toggles the popup".
+- **Cause:** The directive decides it with `if (!this._store.inline())`. The model gets `trigger-pressed` afterwards and has no say. Every other open or close goes through the step's `request`.
+- **Effect:** A popup left open while inline (finding 1) cannot be closed from its trigger.
+- **Explicit form:** Send `trigger-pressed` first and let the model return a request such as `{ kind: 'toggle' }`, or none when inline. The directive only carries it out.
+
+**5. `model/brn-autocomplete-steps.ts:57` and `:244-246` (item 2) - note**
+
+- **Hidden state:** "whether any input is registered".
+- **Cause:** `inputPlacement: 'in-popup'` means both "the input is in the popup" and "no input has registered yet". `input-removed` changes only `focus`, so a removed beside-trigger input keeps owning the form value.
+- **Effect:** The hidden input then has no name, and the form submits nothing for the control.
+- **Upstream:** Base UI behaves the same (`AriaCombobox.tsx:417`, `ComboboxInput.tsx`), so this is about naming the state, not a regression.
+- **Explicit form:** `input: { kind: 'none' } | { kind: 'registered'; placement }`.
+
+**6. `brn-autocomplete-input.ts:71,152` (item 1) - note**
+
+- **Hidden state:** "the window lost focus" versus "focus left the input".
+- **Cause:** `blur` also fires when the user switches tab or window, and the model then records `outside`.
+- **Effect:** Inline results that arrive in the background are not auto-highlighted. Base UI checks `activeElement(document) !== input` (`AriaCombobox.tsx`, `syncHighlight`), which stays true to the input in that case.
+- **Explicit form:** Carry the distinction on the event, for example `input-blurred` with `to: 'page' | 'window'`, or record the difference in the parity file.
+
+**7. `brn-autocomplete-inputs.ts:49` (item 1) - note**
+
+- **Hidden state:** "the hidden input shows text the control did not take".
+- **Cause:** The directive repairs this by writing `field.value` after every autofill, whatever the model decided.
+- **Explicit form:** A `restore-hidden-input` command, returned when autofill is ignored or `value-refused` arrives.
+
+**8. `brn-autocomplete-store.ts:101`, `brn-autocomplete-form-beside.ts:1-5` (item 2) - note**
+
+- **Hidden state:** "which form owns the hidden input".
+- **Cause:** It is re-derived from the host's parent or a `form` id, then falls back to the visible input's form. That fallback can pick a form inside the popup that does not contain the submitted value.
+- **Explicit form:** Read `.form` from the hidden input element itself, as Base UI does first in `requestSubmit`.
+
+## Checklist
+
+1. **Stored state outside the model:** findings 1, 2, 6 and 7. No new mutable fields, module containers, raw timers, effects, `linkedSignal` or writable signal fields found.
+2. **Re-derived modes:** finding 3 (`model/brn-autocomplete-inline.ts:118-119`), plus findings 4, 5 and 8.
+3. **Untrue events:** none found. New events come from the directive or governor that observed them, and popover events go only to the component's own popover. `BrnAutocompleteOutsideEvent` is still `never`.
+4. **Intercepted outputs:** none found. `inlineRequest` drops the model's own requests, not engine outputs.
+5. **Undecided pairs:** no missing pairs found by reading. The new `inline` kind and seven new event types have rows and columns, the coverage test checks both, and there is no `default:` or optional state field. The explicit "same" for popup events while inline is the wrong outcome (finding 1).
+6. **Coordination outside a model:** finding 4 (`brn-autocomplete-trigger.ts:81`). Focus forwarding is chosen by the model through `forward-focus`; the runner only falls back to the trigger when no input exists.
+7. **Ratchet:** none found, by reading only.
+   - In `baseline.json` the only change is `classesOnlyInShadcn.helm`, 214 to 213.
+   - `a11y-baseline.json` gains four autocomplete-next pages, all at 0.
+   - The parity `done` count goes from 127 to 149, which matches the 22 traces changed to covered.
+   - `eslint.explicit-state.config.cjs` and `tools/eslint-rules` are unchanged, there is no new `eslint-disable`, and the edited `ac-28` test is stricter.
+   - `autocomplete-next` has no `explicitState` entry in `baseline.json`, before or after. `startAtZero` in `tools/ratchet/lib/explicit-state.mjs` looks written to hold such components at 0.
+   - I could not tell from the diff whether the baselines were edited by hand. `pnpm ratchet --only explicitState --report` still needs to be run.

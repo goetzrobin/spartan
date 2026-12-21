@@ -98,8 +98,9 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
 - Its two others wait for `suspended`: the popup open while inline (blocker, reachable through a controlled `open` or `api.open()`), and the gate in the trigger directive. The inline work must not go into a pull request before that.
 
 - Third fresh review (verdict on `f81dc948`: changes needed). Fixed: a submit that waits for the hidden input to render is the submit kind `awaiting-render`, answered by `submit-rendered`, so an edit or a clear still ends it; the focus gate is gone. Leaving the input of an inline list now ends the typed query (Base UI drops the pending highlight request there), so the `focus` field and the event `input-focused` were removed.
-- Waits for `suspended`: findings 1 and 4, the same two as before. Notes left: "no input registered" is spelled `in-popup` as in Base UI; a blur of the whole window also ends the typed query; the hidden input's form is derived from the host.
-- Equal value: pressing an item equal to the input value emits nothing, Base UI emits. A design note went to the lead; wait for the answer.
+- Waits for `suspended`: findings 1 and 4, the same two as before. Notes left: "no input registered" is spelled `in-popup` as in Base UI; the hidden input's form is derived from the host.
+- Equal value: done with the lead's go-ahead. A pick always proposes, the form control announces equal proposals, and `value-taken` lets an equal pick submit. The same text typed or autofilled stays silent.
+- The full review texts are in `helper31-autocomplete-reviews.md`.
 
 ## Open review notes
 
