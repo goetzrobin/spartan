@@ -75,6 +75,14 @@ export function brnPendingRefused<Value, Cause, Change, Touch>(
 	}
 }
 
+function refusedAsEqual<Value, Cause>(
+	value: Value,
+	proposal: BrnFormControlProposal<Value, Cause>,
+	context: BrnFormControlContext<Value>,
+): boolean {
+	return context.equalProposal === 'refused' && context.equal(value, proposal.value);
+}
+
 function announced<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	queue: readonly BrnFormControlProposal<Value, Cause>[],
@@ -82,7 +90,7 @@ function announced<Value, Cause, Change, Touch>(
 	before: readonly Command<Value, Cause, Change, Touch>[],
 ): Step<Value, Cause, Change, Touch> {
 	const value = current(state, context);
-	const index = locked(state, context) ? -1 : queue.findIndex((proposal) => !context.equal(value, proposal.value));
+	const index = locked(state, context) ? -1 : queue.findIndex((proposal) => !refusedAsEqual(value, proposal, context));
 	const next = queue[index];
 	const dropped = (next === undefined ? queue : queue.slice(0, index)).flatMap((proposal) =>
 		settled<Value, Cause, Change, Touch>(proposal.settle, false),
@@ -119,7 +127,7 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 	if (locked(state, context)) return refused;
 	switch (state.pending.kind) {
 		case 'none': {
-			if (context.equal(current(state, context), proposal.value)) return refused;
+			if (refusedAsEqual(current(state, context), proposal, context)) return refused;
 			return announced(state, [proposal], context, []);
 		}
 		case 'announcing':

@@ -37,7 +37,7 @@ const ID_PREFIX = 'brn-toggle-';
 	selector: 'button[brnToggle]',
 	exportAs: 'brnToggle',
 	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useFactory: () => inject(BrnToggle).governor },
 	],
 	hostDirectives: [

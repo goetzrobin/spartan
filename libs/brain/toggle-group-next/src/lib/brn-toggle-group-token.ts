@@ -11,6 +11,7 @@ export type BrnToggleGroupCompare<T> = (a: T, b: T) => boolean;
 
 export const BRN_TOGGLE_GROUP_CONTROL: Omit<BrnFormControlOptions<readonly unknown[]>, 'idPrefix'> = {
 	empty: BRN_TOGGLE_GROUP_NO_VALUE,
+	equalProposal: 'refused',
 	parse: brnParseToggleGroupValue,
 	equal: brnToggleGroupValuesEqual,
 };

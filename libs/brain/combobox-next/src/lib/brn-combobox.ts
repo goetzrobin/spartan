@@ -161,6 +161,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			provide: BRN_FORM_CONTROL_OPTIONS,
 			useValue: {
 				idPrefix: 'brn-combobox-',
+				equalProposal: 'announced',
 				empty: null,
 				labelTarget: false,
 				parse: (raw: unknown) => raw ?? null,

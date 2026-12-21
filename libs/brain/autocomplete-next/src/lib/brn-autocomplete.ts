@@ -93,6 +93,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 			provide: BRN_FORM_CONTROL_OPTIONS,
 			useValue: {
 				idPrefix: 'brn-autocomplete-',
+				equalProposal: 'refused',
 				empty: '',
 				labelTarget: false,
 				parse: (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw)),

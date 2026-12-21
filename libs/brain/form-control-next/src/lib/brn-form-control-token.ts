@@ -2,6 +2,7 @@ import { booleanAttribute, InjectionToken, type Provider, type Signal } from '@a
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import type { BrnFormControlRegions } from './brn-form-control-regions';
 import type {
+	BrnEqualProposal,
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
 	BrnFormControlEvent,
@@ -51,6 +52,7 @@ export interface BrnFormControlFieldState {
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
+	readonly equalProposal: BrnEqualProposal;
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
 	filled?(value: Value): boolean;
@@ -128,7 +130,7 @@ export function brnParseChecked(raw: unknown): boolean {
 	return booleanAttribute(raw);
 }
 
-export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix'> = {
+export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix' | 'equalProposal'> = {
 	empty: false,
 	parse: brnParseChecked,
 	parseInput: brnOptionalBoolean,
@@ -153,7 +155,7 @@ export function brnValuesEqual(a: readonly string[], b: readonly string[]): bool
 	return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
-export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 'idPrefix'> = {
+export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 'idPrefix' | 'equalProposal'> = {
 	empty: NO_VALUES,
 	parse: brnParseValues,
 	equal: brnValuesEqual,
