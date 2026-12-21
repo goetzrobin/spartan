@@ -38,12 +38,14 @@ export function textContext(
 const enter = { type: 'enter-pressed', cause: 'enter' } as const;
 const blur = { type: 'input-blurred', cause: 'blur' } as const;
 const mayHeld = { value: 'may' } as const;
-const picked = { type: 'date-picked', value: 'july', cause: 'pick' } as const;
+const settle = (): void => undefined;
+const picked = { type: 'date-picked', value: 'july', cause: 'pick', settle } as const;
 
 export const BRN_DATE_PICKER_TEXT_STARTS = {
 	showing: { kind: 'showing' },
 	focused: { kind: 'focused' },
 	editing: { kind: 'editing', text: 'june' },
+	clearing: { kind: 'clearing', text: 'nope' },
 	rejected: { kind: 'rejected', text: 'nope' },
 } satisfies Record<string, State>;
 
@@ -83,7 +85,11 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'value-changed': { event: { type: 'value-changed', value: 'may' }, context: mayHeld },
 	'value-changed/cleared': { event: { type: 'value-changed', value: null }, context: {} },
 	'value-refused': { event: { type: 'value-refused' }, context: mayHeld },
+	'value-refused/over-nothing': { event: { type: 'value-refused' }, context: {} },
+	'owner-answered/kept': { event: { type: 'owner-answered', value: 'may' }, context: mayHeld },
+	'owner-answered/cleared': { event: { type: 'owner-answered', value: null }, context: {} },
 	'clear-pressed': { event: { type: 'clear-pressed', cause: 'clear' }, context: { value: 'may' } },
+	'clear-pressed/over-nothing': { event: { type: 'clear-pressed', cause: 'clear' }, context: {} },
 	'clear-pressed/disabled': { event: { type: 'clear-pressed', cause: 'clear' }, context: { disabled: true } },
 	'date-picked': { event: picked, context: {} },
 	'date-picked/closing': { event: picked, context: { closeOnSelect: true } },
@@ -99,8 +105,16 @@ function told(command: BrnDatePickerTextCommand<string, string>): string {
 		case 'propose-value': {
 			return `propose ${command.value ?? 'none'} by ${command.reason}`;
 		}
-		case 'open-popover':
+		case 'propose-pick': {
+			return `propose picked ${command.value ?? 'none'}`;
+		}
+		case 'open-popover': {
+			return `open by ${command.reason}`;
+		}
+		case 'refuse-pick':
 		case 'close-popover':
+		case 'close-after-pick':
+		case 'focus-input':
 		case 'prevent-default': {
 			return command.type;
 		}
@@ -115,6 +129,9 @@ export function textRowOf(state: State): string {
 		}
 		case 'editing': {
 			return `editing "${state.text}"`;
+		}
+		case 'clearing': {
+			return `clearing "${state.text}"`;
 		}
 		case 'rejected': {
 			return `rejected "${state.text}"`;

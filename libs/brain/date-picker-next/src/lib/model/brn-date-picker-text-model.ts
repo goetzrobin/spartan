@@ -1,9 +1,12 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnFormControlChangeReason, BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
+import type { BrnPopoverOwnerOpenReason } from '@spartan-ng/brain/popover-next';
 
 export type BrnDatePickerTextState =
 	| { readonly kind: 'showing' }
 	| { readonly kind: 'focused' }
 	| { readonly kind: 'editing'; readonly text: string }
+	| { readonly kind: 'clearing'; readonly text: string }
 	| { readonly kind: 'rejected'; readonly text: string };
 
 export type BrnDatePickerParsed<Value> =
@@ -21,11 +24,19 @@ export type BrnDatePickerTextEvent<Value, Cause> =
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'value-changed'; readonly value: Value | null }
 	| { readonly type: 'value-refused' }
-	| { readonly type: 'date-picked'; readonly value: Value | null; readonly cause: Cause };
+	| { readonly type: 'owner-answered'; readonly value: Value | null }
+	| {
+			readonly type: 'date-picked';
+			readonly value: Value | null;
+			readonly cause: Cause;
+			readonly settle: BrnFormControlSettle;
+	  };
 
 export type BrnDatePickerTextOutsideEvent = never;
 
-export type BrnDatePickerChangeReason = 'input-commit' | 'clear-press' | 'date-pick';
+export type BrnDatePickerChangeReason = Extract<BrnFormControlChangeReason, 'input-change' | 'clear-press'>;
+
+export type BrnDatePickerOpenReason = Extract<BrnPopoverOwnerOpenReason, 'input-press' | 'list-navigation'>;
 
 export type BrnDatePickerTextCommand<Value, Cause> =
 	| {
@@ -34,8 +45,17 @@ export type BrnDatePickerTextCommand<Value, Cause> =
 			readonly reason: BrnDatePickerChangeReason;
 			readonly cause: Cause;
 	  }
-	| { readonly type: 'open-popover'; readonly cause: Cause }
+	| {
+			readonly type: 'propose-pick';
+			readonly value: Value | null;
+			readonly cause: Cause;
+			readonly settle: BrnFormControlSettle;
+	  }
+	| { readonly type: 'refuse-pick'; readonly settle: BrnFormControlSettle }
+	| { readonly type: 'open-popover'; readonly reason: BrnDatePickerOpenReason; readonly cause: Cause }
 	| { readonly type: 'close-popover'; readonly cause: Cause }
+	| { readonly type: 'close-after-pick'; readonly cause: Cause }
+	| { readonly type: 'focus-input' }
 	| { readonly type: 'prevent-default'; readonly cause: Cause };
 
 export interface BrnDatePickerTextContext<Value> {
