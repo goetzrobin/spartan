@@ -1,4 +1,6 @@
-# Handoff: select-next (helper27, branch `claude/helper27-select`)
+# Handoff: select-next (helper32, branch `claude/helper32-select`)
+
+Continues helper27 (`claude/helper27-select`, head 1fb2dbcb).
 
 This file records the state of the select work for whoever continues it. `pnpm parity select`
 (and `--report`) is the authoritative list of open traces; this file explains why they are open.
@@ -20,23 +22,16 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Shas
 
-- Last fully gated sha: `ef4ef624`. Main 263b506c (select round 5, which holds `4ffc9e43`) is NOT
-  merged into this branch yet; merge it first.
-  - Checks at `ef4ef624`, all passing: lint, `nx format:check --base=origin/main`, typecheck,
-    `nx build brain --skip-nx-cache`, ratchet, `parity --all --check`, `parity --map --check`,
-    commitlint, the fence and ratchet node tests, the eslint-rules vitest (384), `nx test tools`.
-  - Vitest at `ef4ef624`: select-next 4573, combobox-next 2060, autocomplete-next 1459,
-    form-control-next + field-next 6623, helm select-next 36. The other governor libraries were run
-    at `81052cf0`: checkbox + radio-group 1540, input-otp + slider 1785, toggle + toggle-group +
-    pagination 535.
-  - Explicit-state review of c2a9c10b..ef4ef624: pass, with the notes below.
-- Commits after the gated sha:
-  - `bad6e33f` `chore: wip` the three-kind initial rule in select-next (see Unfinished item 1).
-    Not gated.
-  - the commit that updates this file, and a `chore: wip` lint fix for `bad6e33f` (the spec hosts
-    inline their templates instead of a `${...}` template literal, and the freeze switch moved into a
-    helper); the eight initial-value tests pass after it and typecheck is clean.
-- The head sha is whatever `git log -1 origin/claude/helper27-select` shows.
+- Last fully gated sha: `ef4ef624` (helper27). The gate of select round 6 is the next step; its sha
+  replaces this one when every check has passed.
+- Main 6d31fa79 is merged (55b75fb5).
+- Commits of round 6, after `ef4ef624`:
+  - `bad6e33f`, `1fb2dbcb` `chore: wip`: the initial value of the select under a form.
+  - `4c103041`: the cells of the new columns and rows in column order, the recorded difference in the
+    note of sel-296.
+  - `942ffaeb`: fourth kind `captured`; `ngModel` inside a `<form>` binds after the first render.
+  - `64abd455`: what Base UI does for an autofill and for the reset of a removed item.
+  - the commit after it: the initial value keeps its shape (single or multiple).
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
@@ -56,46 +51,33 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Unfinished, with the next concrete step
 
-1. The three-kind initial rule (`bad6e33f`, wip). Approved design and conditions, as received:
-   - "three-kind rule approved (unknown | written | known). Not (a): an ngModel select whose fallback
-     is null is a bug for every template-driven user. Not (b): timing."
-   - "`initial` union without optional fields, exhaustive switches; the new rows
-     closed/written-initial and open/written-initial get a cell for every column; value-changed gets
-     its source variants as explicit columns."
-   - "Tests: the three approved ones (ngModel 'b' -> fallback 'b'; ngModel null, pick c, pick d,
-     remove d -> null; no-form through capture-initial) plus reactive forms (one sync write) and the
-     freeze: a form write AFTER the first user pick does not move the initial value. Mutation proof for
-     the freeze and for "written replaces written"."
-   - "The Base UI difference (a programmatic form write before the first pick moves the initial
-     value; SelectRoot.tsx:148 initialValueRef keeps the mount value) is written as a
-     recorded-difference TEST in the usual pattern (upstream scenario, asserts what ours does,
-     difference + upstream file:line in the note), not only prose. No trace is reclassified for it."
-   - "Does form.reset() count as a 'written' value-changed? State what happens after reset (before
-     and after a pick) in a test either way; if it moves a 'known' initial, stop and ask."
-   - "Own commits, select-next only."
-   - The rule as built: under a form owner, `form-written` and every `value-changed` with source
-     `'written'` set or replace a `written` initial; the first `'proposed'` value-changed freezes it to
-     `known` (an unknown initial freezes to the value held before the pick). With no form owner,
-     `created` -> command `capture-initial` (run after the first render) -> `initialised` -> `known`.
-   - State of `bad6e33f`: all eight tests in `brn-select-initial-value-forms.spec.ts` pass (the three
-     approved, reactive forms, the freeze, the recorded difference, reset() before a pick moves a
-     written initial to null, reset() after a pick leaves the known initial alone). Mutation proofs
-     run: freeze (2 fail), written replaces written (4 fail).
-   - Next steps: a mutation proof for the no-form test (ignore `initialised`); run the full
-     select-next suite, lint, the ratchet and the whole gate; a fresh explicit-state review; then
-     split the wip commit into its own commits if the lead wants (the run-dom move is a separate
-     refactor) and report.
+1. Select round 6, the initial value (built, being gated). The rule: `unknown | captured | written |
+known`.
+   - `captured` is the value held after the first render. A first form write replaces it, any other
+     written value does not.
+   - `written` comes from the form and follows every later written value and a mode change.
+   - The first proposed change that changes the value (a pick, an autofill, the reset of a removed
+     item) makes it `known`; after that it never changes. The lead confirmed this wording.
+   - Tests: `brn-select-initial-value-forms.spec.ts`, `brn-select-initial-value-late-form.spec.ts`,
+     the last `describe` of `model/brn-select-reconcile.spec.ts`.
 2. Review note 1 (approved): the steps that change the value return their source
    (`brnChangeAnnounced` / `brnChangeGoverned` and the write steps); the separate switch over event
    types in `model/brn-form-control-source.ts` goes. One isolated form-control-next commit; the table
    output must not change (prove it with a cell-by-cell compare).
 3. Review note 3 (approved): split `brn-select-store.ts` by responsibility (the governor members are
    a natural file) instead of squeezing; own commit, no behaviour change. Order: 1, then 2, then 3.
-4. The seven components still `'refused'` without a check against Base UI (each owner checks):
-   toggle-group `toggle-group/ToggleGroup.tsx`, checkbox-group `checkbox-group/CheckboxGroup.tsx`,
-   slider `slider/root/SliderRoot.tsx`, autocomplete `autocomplete/root/AutocompleteRoot.tsx`,
-   calendar (no Base UI component; ng-primitives date picker), pagination (no Base UI component;
-   ng-primitives pagination), input-otp `otp-field/root/OTPFieldRoot.tsx`.
+4. The seven components set to `'refused'`: upstream is read, the pinning tests are not written. The
+   lead allows ONE new spec file, tests only, in slider, input-otp, pagination, toggle-group, checkbox
+   and calendar; a test of a difference says "differs from upstream" in its title. helper31 takes
+   autocomplete. Upstream:
+   - slider refuses (`slider/root/SliderRoot.tsx:187`); input-otp refuses
+     (`otp-field/root/OTPFieldRoot.tsx:268`) but completes on a full equal paste (check ours);
+     pagination refuses (ng-primitives `state/src/index.ts:451`).
+   - toggle-group has no check, but a press always changes the value (`toggle/Toggle.tsx:84`).
+   - checkbox-group announces an unchanged value when the parent is pressed and every child is disabled
+     (`checkbox-group/useCheckboxGroupParent.ts`): a difference.
+   - calendar: ng-primitives compares with `===`, so pressing the selected day emits a new date
+     (`date-picker/src/date-picker/date-picker-state.ts:286`): a probable difference.
 5. The remaining Base UI select gaps (sel-576 finalFocus to the first tabbable inside a non-focusable
    target, and the plain-work list from `pnpm parity select --report`), then the ng-primitives traces
    (`ngsel-*`, `nglb-*`).
@@ -104,13 +86,14 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Red tests
 
-None known at `ef4ef624`. At `bad6e33f` no test is known to fail, but the full select-next suite
-has not run there.
+None known.
 
 ## Open review notes
 
-- From the review of c2a9c10b..ef4ef624: note 1 and note 3 are Unfinished items 2 and 3; note 2 (no
-  governor uses `formWritten` / `source` yet) resolves with item 1.
+- From the review of c2a9c10b..ef4ef624: note 1 and note 3 are Unfinished items 2 and 3.
+- From the reviews of round 6: `source: 'written'` also covers a `[value]` binding and `setValue()`, so
+  on a select with a form and a second writer that write moves a `written` initial value too. Recorded
+  in the note of sel-296. Naming the writer needs a form-control-next change.
 - The "popup shown" helper (`brn-select-trigger.ts:97-99` derives it as `isOpen() || endingStyle()`):
   an engine item on the engine unit's list. Leave the select code as it is.
 
@@ -182,3 +165,12 @@ has not run there.
 - A test host whose value must change from the test should hold it in a signal: setting a plain field
   and calling `fixture.changeDetectorRef.markForCheck()` does not reach an OnPush host.
 - A command chain ending in `| tail` hides the exit code: the ratchet once failed unnoticed that way.
+- The container's Chromium (build 1243) is older than the one Playwright 1.65.1 asks for (1255). Point
+  `PLAYWRIGHT_BROWSERS_PATH` at a directory of links with the expected names; do not install browsers.
+- Vitest needs up to 6 GB. Lint, ratchet or a push (its hook lints) beside it gets a process killed.
+- The model table can be generated in Node: bundle the fixture with esbuild and print `outcomeOf`.
+- `combobox-next` imports `select-next`: do not edit the select while the combobox suite runs.
+- helper30 makes `press` a required field of the engine's `item-press`; its commit touches the senders in
+  brn-select-item.ts and adds an accessor to the store. Leave those lines until it is on main. Then
+  `focusRecovery: 'tabbable'` closes sel-582 and sel-583, when the lead says so.
+- sel-179 waits for the engine (helper30).
