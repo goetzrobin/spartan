@@ -197,3 +197,7 @@ export function brnPortalMountContainer<C, R, V, P, O>(state: State<C, R, V, P, 
 		}
 	}
 }
+
+export function brnPortalMountStarts<C, R, V, P, O>(state: State<C, R, V, P, O>): boolean {
+	return state.kind === 'unmounted';
+}
