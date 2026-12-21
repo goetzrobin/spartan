@@ -81,6 +81,7 @@ export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
 export type {
 	BrnCloseExit,
 	BrnFocusRecovery,
+	BrnHoverOpenFocus,
 	BrnOwnerRemoved,
 	BrnPopoverPlacedBy,
 	BrnProgramPinRelease,

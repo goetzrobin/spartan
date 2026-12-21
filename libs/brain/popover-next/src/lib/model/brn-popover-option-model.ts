@@ -2,6 +2,8 @@ export type BrnCloseExit = 'unmount' | 'hold';
 
 export type BrnFocusRecovery = 'popup' | 'tabbable';
 
+export type BrnHoverOpenFocus = 'none' | 'initial';
+
 export type BrnPopoverPlacedBy = 'engine' | 'behavior';
 
 export type BrnScrollBehavior = 'reposition' | 'block' | 'close';

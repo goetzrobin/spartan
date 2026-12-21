@@ -12,6 +12,7 @@ import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusRecovery,
 	BrnHoverExitCommand,
+	BrnHoverOpenFocus,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
@@ -122,6 +123,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.focusRecovery?.() ?? 'popup';
 	}
 
+	public hoverOpenFocus(): BrnHoverOpenFocus {
+		return this._source.hoverOpenFocus?.() ?? 'none';
+	}
+
 	public triggerFocus(): BrnTriggerFocused {
 		return this._source.triggerFocus?.() ?? 'ignored';
 	}
@@ -186,6 +191,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
 		| 'focusRecovery'
+		| 'hoverOpenFocus'
 		| 'triggerFocus'
 		| 'announces'
 		| 'bubbles'
@@ -197,6 +203,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			unlistedTriggerPress: this.unlistedTriggerPress(),
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),
 			focusRecovery: this.focusRecovery(),
+			hoverOpenFocus: this.hoverOpenFocus(),
 			triggerFocus: this.triggerFocus(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),

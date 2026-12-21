@@ -56,6 +56,7 @@ export type {
 	BrnFocusRing,
 	BrnFocusWhen,
 	BrnHoverExitCommand,
+	BrnHoverOpenFocus,
 	BrnHoverVia,
 	BrnOwnerRemoved,
 	BrnPopoverChangeReason,

@@ -1,6 +1,6 @@
 import type { BrnPopoverOwner, BrnPopoverState } from './brn-popover-model';
 
-function openedByPointerHover(owner: BrnPopoverOwner): boolean {
+export function brnOpenedByPointerHover(owner: BrnPopoverOwner): boolean {
 	switch (owner.kind) {
 		case 'trigger': {
 			return owner.gesture.kind === 'hover' && owner.gesture.via === 'hover';
@@ -16,7 +16,7 @@ function openedByPointerHover(owner: BrnPopoverOwner): boolean {
 export function brnPopoverChangedByHover(state: BrnPopoverState): boolean {
 	switch (state.kind) {
 		case 'open': {
-			return openedByPointerHover(state.owner);
+			return brnOpenedByPointerHover(state.owner);
 		}
 		case 'closing': {
 			return state.reason === 'trigger-hover';

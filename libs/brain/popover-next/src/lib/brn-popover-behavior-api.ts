@@ -7,6 +7,7 @@ import type {
 	BrnFocusLeaveElsewhere,
 	BrnFocusRecovery,
 	BrnHoverExitCommand,
+	BrnHoverOpenFocus,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverCommand,
@@ -38,6 +39,7 @@ export interface BrnPopoverBehavior {
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
 	focusRecovery(): BrnFocusRecovery;
+	hoverOpenFocus(): BrnHoverOpenFocus;
 	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
