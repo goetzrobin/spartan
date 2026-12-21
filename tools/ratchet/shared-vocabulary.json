@@ -88,5 +88,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/list-auto-highlight\\.ts$",
 		"members": ["off", "when-filtered", "always"]
+	},
+	{
+		"name": "BrnFilterKeyAction",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/filter-types\\.ts$",
+		"members": ["edit", "navigate", "enter-list", "submenu", "activate", "block", "close", "ignore"]
 	}
 ]
