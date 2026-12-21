@@ -18,7 +18,7 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
 ## Shas
 
 - **Last fully gated sha:** `4563d276`, the FINAL-2 that became PR 164, which is now merged into `main`.
-- **Head:** the last commit on `claude/helper31-autocomplete`. It is merged with `main` `59698a8d` (PR 165) in `fcebf791`.
+- **Head:** the last commit on `claude/helper31-autocomplete`. It is merged with `main` `f6574b27` (PR 166) in `19d14e73`.
 - **State of the checks at `fcebf791`:** format, commitlint, fence, ratchet node tests, eslint-rules, both parity checks, typecheck, lint, `nx build brain` and helm-baseline are green. Red:
   - `pnpm ratchet` (see "Red checks");
   - `pnpm nx test tools`: the generate-ui-docs snapshot lacked the entry `BrnAutocompleteInputs`. Fixed after it with the lead's permission.
@@ -92,7 +92,9 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
 - Fixed: an input that is removed now reports `input-removed`, not a blur; leaving inline clears `typing`; `disabled-changed` ends the focus; the trigger is found by its directive, not by its tag; an inline pick names its key event; the table has the row `inline/typing`.
 - Waits for the engine's `suspended`: a popup opened from outside while inline (finding 2) and the gate in the trigger directive (finding 6).
 - Not changed: which input owns the form value (finding 5). It is Base UI's own rule, `inline || !inputInsidePopup` (`AriaCombobox.tsx:1561`), and Base UI starts with `inputInsidePopup: true` (`AriaCombobox.tsx:417`).
-- Notes left open: a runtime switch to inline with `autoHighlight: 'always'` highlights only at the next list event (finding 8); inline runs through the open path (finding 10). The input's own `disabled` (not the root's) is not reported to the model.
+- Notes left open: a runtime switch to inline with `autoHighlight: 'always'` highlights only at the next list event (finding 8); inline runs through the open path (finding 10).
+- Second fresh review (verdict on `e2802cad`: changes needed). Fixed: `submitOnItemClick` with the input in the popup submitted nothing or an old value; refused autofill stayed in the hidden input and was submitted; the input's own `disabled` now reaches the model; a press on the input ends a pending pick or submit while inline, as it does while open; focus is tested in every live state.
+- Its two others wait for `suspended`: the popup open while inline (blocker, reachable through a controlled `open` or `api.open()`), and the gate in the trigger directive. The inline work must not go into a pull request before that.
 
 ## Open review notes
 
@@ -188,7 +190,7 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 ## Gotchas
 
 - **Mutation proofs:** run vitest once in watch mode and edit the source under it. A rerun takes about 6 seconds, a fresh start about 50. If the run is killed, check `git diff`: the last mutation can still be in the source.
-- **Three browser shards at once** run out of memory on a 16 GB machine.
+- **One heavy thing at a time:** on a 16 GB machine a browser suite next to lint, typecheck or another suite is killed for lack of memory. Run the gate in series, and push (the hook runs lint and typecheck) only when nothing else runs.
 
 - **A private copy to share later:** the private one-line `openModality` in `brn-autocomplete-store.ts` copies the combobox store's private `modalityOf`. It is a candidate for a shared helper, owned by the combobox work.
 
