@@ -1,0 +1,91 @@
+# autocomplete-next
+
+[All checks](README.md)
+
+## ✅ autocomplete-next default › should render autocomplete input [old-ac-15]
+
+<img width="480" alt="screenshot" src="971eec63f3c23cb3.png">
+
+## ✅ autocomplete-next default › should pass accessibility checks [old-ac-18]
+
+<img width="480" alt="screenshot" src="8b83c31dce55478f.png">
+
+## ✅ autocomplete-next default › should pass accessibility checks when opened [old-ac-19]
+
+<img width="480" alt="screenshot" src="6f4f10ab855ff11f.png">
+
+## ✅ autocomplete-next default › wires the input to the list it controls while open
+
+<img width="480" alt="screenshot" src="bbe05e0ca33d66b4.png">
+
+## ✅ autocomplete-next default › should show options when typing [old-ac-16]
+
+<img width="480" alt="screenshot" src="d2166a2baa83e034.png">
+
+## ✅ autocomplete-next default › should select an option [old-ac-17]
+
+<img width="480" alt="screenshot" src="0f71e598b9ff13bc.png">
+
+## ✅ autocomplete-next default › should select highlighted option on enter [old-ac-14]
+
+<img width="480" alt="screenshot" src="80928156d5d13521.png">
+
+## ✅ autocomplete-next default › shows the empty part when nothing matches
+
+<img width="480" alt="screenshot" src="8150879c767dadc3.png">
+
+## ✅ autocomplete-next default › closes with Escape, keeps the typed text and clears it with the clear button
+
+<img width="480" alt="screenshot" src="f5a52ceeebd92b83.png">
+
+## ✅ autocomplete-next inline completion › is accessible closed and open
+
+<img width="480" alt="screenshot" src="50e139055f3544c2.png">
+
+## ✅ autocomplete-next inline completion › shows the highlighted item in the input and keeps the list filtered by the typed text
+
+<img width="480" alt="screenshot" src="b37ffffec4c93b53.png">
+
+## ✅ autocomplete-next default › should render autocomplete input [old-ac-15]
+
+<img width="480" alt="screenshot" src="c00a838a3fac2e67.png">
+
+## ✅ autocomplete-next default › should pass accessibility checks [old-ac-18]
+
+<img width="480" alt="screenshot" src="74f9e8416112fe37.png">
+
+## ✅ autocomplete-next default › should pass accessibility checks when opened [old-ac-19]
+
+<img width="480" alt="screenshot" src="c561a0c449a69f4c.png">
+
+## ✅ autocomplete-next default › wires the input to the list it controls while open
+
+<img width="480" alt="screenshot" src="30ccd194134d534f.png">
+
+## ✅ autocomplete-next default › should show options when typing [old-ac-16]
+
+<img width="480" alt="screenshot" src="8c8a852ec1340476.png">
+
+## ✅ autocomplete-next default › should select an option [old-ac-17]
+
+<img width="480" alt="screenshot" src="7e508b6648e27e12.png">
+
+## ✅ autocomplete-next default › should select highlighted option on enter [old-ac-14]
+
+<img width="480" alt="screenshot" src="58f46ac49c62f81b.png">
+
+## ✅ autocomplete-next default › shows the empty part when nothing matches
+
+<img width="480" alt="screenshot" src="bbe475f4b2081052.png">
+
+## ✅ autocomplete-next default › closes with Escape, keeps the typed text and clears it with the clear button
+
+<img width="480" alt="screenshot" src="7987bdcb555879b8.png">
+
+## ✅ autocomplete-next inline completion › is accessible closed and open
+
+<img width="480" alt="screenshot" src="518fb36e7129c562.png">
+
+## ✅ autocomplete-next inline completion › shows the highlighted item in the input and keeps the list filtered by the typed text
+
+<img width="480" alt="screenshot" src="7f81e7828d0133db.png">
