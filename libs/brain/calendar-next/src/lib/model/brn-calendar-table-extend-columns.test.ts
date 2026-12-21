@@ -21,9 +21,9 @@ const requiredOneDay = {
 	),
 };
 
-const extending = (start: Date | null, end: Date | null, max: number | null = null) => ({
+const extending = (start: Date | null, end: Date | null, max: number | null = null, min = 0) => ({
 	selection: brnCalendarSelectionOf(
-		{ mode: 'range', required: false, min: 0, max, excludeDisabled: false, resetOnSelect: false },
+		{ mode: 'range', required: false, min, max, excludeDisabled: false, resetOnSelect: false },
 		{ start, end },
 	),
 });
@@ -42,6 +42,11 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	},
 	'day-pressed/range-extending-before': { event: press, context: extending(day('2026-05-25'), day('2026-05-28')) },
 	'day-pressed/range-extending-on-start': { event: press, context: extending(day('2026-05-20'), day('2026-05-28')) },
+	'day-pressed/range-extending-on-end': { event: press, context: extending(day('2026-05-12'), day('2026-05-20')) },
+	'day-pressed/range-extending-on-start-with-min': {
+		event: press,
+		context: extending(day('2026-05-20'), day('2026-05-28'), null, 1),
+	},
 	'day-pressed/range-extending-one-day-required': { event: press, context: requiredOneDay },
 	'month-picked/focusing-a-day': {
 		event: { type: 'month-picked', month: 7, position: 0 },

@@ -20,7 +20,7 @@ import type {
 } from './brn-calendar-model';
 import { brnCalendarMonthPicked, brnCalendarMonthStepped } from './brn-calendar-month-steps';
 import { type BrnCalendarPlace, brnCalendarPlace, brnCalendarReach, brnCalendarWindow } from './brn-calendar-place';
-import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
+import { brnCalendarPicking, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import { brnCalendarDayDisabled } from './brn-calendar-views';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
@@ -160,8 +160,8 @@ function selecting<D, Cause>(
 	cause: Cause,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	if (context.readOnly) return [];
-	const picked = brnCalendarPickedDate(context, context.selection, context.preserveTime, date);
-	const selection = brnCalendarSelect(context, context.selection, picked);
+	const picked = brnCalendarPicking(context.dates, context.preserveTime, date);
+	const selection = brnCalendarSelect(context, context.selection, date, picked);
 	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
 }
 

@@ -11,7 +11,7 @@ import {
 	ymd,
 } from './brn-calendar-host.test';
 import type { BrnCalendarRange } from './model/brn-calendar-range';
-import { brnCalendarPickedDate, brnCalendarSelectionOf, type BrnCalendarValue } from './model/brn-calendar-selection';
+import { brnCalendarPicking, type BrnCalendarValue } from './model/brn-calendar-selection';
 
 function rangeCalendar(more: (host: BrnTestCalendar) => void = () => undefined) {
 	return renderCalendar((h) => {
@@ -135,23 +135,11 @@ describe('BrnCalendarRoot in range mode (ng-primitives NgpDateRangePicker)', () 
 			const range = host.changes.at(-1) as BrnCalendarRange<Date>;
 			expect(timeOf(range.start)).toEqual([2025, 7, 5, 0, 0, 0, 0]);
 			expect(range.end).toBeNull();
-			const afternoon = brnCalendarPickedDate(
-				{
-					dates: new BrnNativeDateAdapter(),
-					min: null,
-					max: null,
-					navStart: null,
-					navEnd: null,
-					dateDisabled: false,
-					dateHidden: false,
-				},
-				brnCalendarSelectionOf(
-					{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false, resetOnSelect: true },
-					{ start: new Date(2025, 7, 1, 0, 0, 0, 0), end: new Date(2025, 7, 10) },
-				),
+			const afternoon = brnCalendarPicking(
+				new BrnNativeDateAdapter(),
 				true,
 				new Date(2025, 7, 5, 12, 30),
-			);
+			)(new Date(2025, 7, 1, 0, 0, 0, 0));
 			expect(timeOf(afternoon)).toEqual([2025, 7, 5, 0, 0, 0, 0]);
 		});
 

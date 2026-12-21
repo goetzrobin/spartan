@@ -22,6 +22,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"}]',
+		'day-pressed/range-extending-on-end':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"}]',
 		'day-pressed/range-extending-one-day-required':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"}]',
 		'month-picked/focusing-a-day':
@@ -51,6 +55,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -80,6 +88,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -109,6 +121,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -138,6 +154,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -167,6 +187,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -196,6 +220,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-15 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -225,6 +253,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'arriving 2026-05-20 in 2026-05-01 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -254,6 +286,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-28"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-on-start':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-end':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"complete","start":"2026-05-20","end":"2026-05-20"},"required":false,"min":0,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
+		'day-pressed/range-extending-on-start-with-min':
+			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"propose-change","selection":{"mode":"range","value":{"kind":"started","start":"2026-05-20"},"required":false,"min":1,"max":null,"excludeDisabled":false,"resetOnSelect":false},"reason":"day-press","cause":"click"},{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'day-pressed/range-extending-one-day-required':
 			'moving 2026-05-20 in 2026-05-01 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-20","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-20"}]',
 		'month-picked/focusing-a-day':
@@ -274,6 +310,8 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 		'day-pressed/range-extending-over-max': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-before': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-on-start': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-end': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-start-with-min': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-one-day-required': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'month-picked/focusing-a-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'year-picked/focusing-a-day': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -290,6 +328,8 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 		'day-pressed/range-extending-over-max': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-before': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-on-start': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-end': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-start-with-min': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-one-day-required': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'month-picked/focusing-a-day': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'year-picked/focusing-a-day': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -313,6 +353,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 		'day-pressed/range-extending-before':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-on-start':
+			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-end':
+			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-start-with-min':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-one-day-required':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
@@ -338,6 +382,10 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<CalendarRow, Record<CalendarExten
 		'day-pressed/range-extending-before':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-on-start':
+			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-end':
+			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+		'day-pressed/range-extending-on-start-with-min':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'day-pressed/range-extending-one-day-required':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
