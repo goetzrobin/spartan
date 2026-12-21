@@ -1594,12 +1594,12 @@ Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `c
 
 ### event propagation
 
-1. `sel-609` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
-   New upstream since c89b313.
-2. `sel-610` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New upstream since c89b313.
-3. `sel-611` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
-   New upstream since c89b313.
+1. `sel-609` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248-276, counts React synthetic click handlers on a nested portal, the outer portal and a React-tree ancestor; React delivers events through a portal to its React-tree ancestors. Angular has no synthetic event tree: a DOM event in a portalled popup bubbles only through its DOM ancestors)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
+2. `sel-610` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278-285, a React `onClick` on a React-tree ancestor outside the portal receives the popup click once; Angular has no equivalent of React-tree propagation through a portal)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
+3. `sel-611` **dispatches a bubbling event from the popup to the portal element once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:287-294, a React `onClick` on the portal element (Select.Portal renders a div) receives the popup click once; the Angular portal is a structural directive with no portal div element, and no React double dispatch to guard against)
+   New upstream since c89b313. Closed as react-only, by the owner's decision.
 
 # ng-primitives select tests
 
