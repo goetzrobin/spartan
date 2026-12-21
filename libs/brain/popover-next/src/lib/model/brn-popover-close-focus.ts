@@ -1,5 +1,5 @@
 import { brnCloseType, brnFocusRing } from './brn-popover-close-type';
-import type { BrnFocusRing, BrnFocusWhen } from './brn-popover-focus-model';
+import { type BrnFocusRing, type BrnFocusWhen, brnTargetFocus } from './brn-popover-focus-model';
 import type {
 	BrnCloseBy,
 	BrnCloseRequest,
@@ -64,6 +64,6 @@ export function brnCloseFocusCommands(
 	if (typeof focus === 'object') {
 		return [{ type: 'focus', ...focus }];
 	}
-	const source = ownerSource(owner);
-	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source, ring: 'browser' }];
+	const move = { when: 'always' as const, trigger: ownerTrigger(owner), source: ownerSource(owner) };
+	return [{ type: 'focus', ...brnTargetFocus(focus, move, 'browser') }];
 }

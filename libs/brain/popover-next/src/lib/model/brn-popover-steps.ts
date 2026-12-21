@@ -208,7 +208,6 @@ export function openingCommands(
 				when: 'next-frame',
 				trigger: ownerTrigger(owner),
 				source: ownerSource(owner),
-				ring: 'browser',
 			});
 			return commands;
 		}

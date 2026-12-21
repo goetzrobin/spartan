@@ -190,7 +190,6 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
-				ring: 'browser',
 			});
 		});
 
@@ -206,7 +205,6 @@ describe('BrnPopover model', () => {
 					when: 'always',
 					trigger: T1,
 					source: { kind: 'tab' },
-					ring: 'browser',
 				},
 			]);
 		});
@@ -232,7 +230,6 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },
-				ring: 'browser',
 			});
 		});
 
@@ -245,7 +242,6 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
-				ring: 'browser',
 			});
 		});
 

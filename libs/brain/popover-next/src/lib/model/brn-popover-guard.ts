@@ -16,7 +16,7 @@ const TAB: BrnInputSource = { kind: 'tab' };
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
 	return {
 		state,
-		commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB, ring: 'browser' }],
+		commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB }],
 		request: null,
 	};
 }
@@ -72,7 +72,6 @@ function popupGuard(
 						when: 'always',
 						trigger: ownerTrigger(state.owner),
 						source: TAB,
-						ring: 'browser',
 					};
 					return { state, commands: [after], request: null };
 				}

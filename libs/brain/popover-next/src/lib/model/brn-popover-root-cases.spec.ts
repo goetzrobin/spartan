@@ -189,7 +189,6 @@ describe('reopening a kept-mounted popover', () => {
 			when: 'next-frame',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
-			ring: 'browser',
 		});
 	});
 });
@@ -221,7 +220,6 @@ describe('content-replaced', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
-				ring: 'browser',
 			},
 		]);
 	});

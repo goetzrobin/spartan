@@ -159,7 +159,6 @@ describe('area-press', () => {
 			when: 'next-frame',
 			trigger: null,
 			source: { kind: 'area', input: 'mouse' },
-			ring: 'browser',
 		});
 		expect(brnPopoverActiveTrigger(state)).toBeNull();
 	});
@@ -172,7 +171,6 @@ describe('area-press', () => {
 			when: 'next-frame',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
-			ring: 'browser',
 		});
 	});
 
@@ -279,7 +277,6 @@ describe('a controlled reopen asked for while closing', () => {
 			when: 'next-frame',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
-			ring: 'browser',
 		});
 	});
 
@@ -295,7 +292,6 @@ describe('a controlled reopen asked for while closing', () => {
 			when: 'next-frame',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard', action: 'activate' } },
-			ring: 'browser',
 		});
 	});
 

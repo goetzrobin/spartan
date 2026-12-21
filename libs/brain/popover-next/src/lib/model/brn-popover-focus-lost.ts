@@ -14,7 +14,6 @@ export function brnPopupFocusLost(state: BrnPopoverState): BrnPopoverStep {
 						when: 'next-frame-if-dropped',
 						trigger: ownerTrigger(owner),
 						source: ownerSource(owner),
-						ring: 'browser',
 					},
 				],
 				request: null,

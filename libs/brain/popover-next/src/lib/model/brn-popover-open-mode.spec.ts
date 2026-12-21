@@ -328,10 +328,10 @@ describe('BrnPopover model, focus in each open mode', () => {
 		const { steps } = run(trapping, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
 		expect(types(steps[1])).not.toContain('make-outside-inert');
 		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-last', when: 'always', trigger: null, source: { kind: 'tab' }, ring: 'browser' },
+			{ type: 'focus', target: 'popup-last', when: 'always', trigger: null, source: { kind: 'tab' } },
 		]);
 		expect(steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-first', when: 'always', trigger: null, source: { kind: 'tab' }, ring: 'browser' },
+			{ type: 'focus', target: 'popup-first', when: 'always', trigger: null, source: { kind: 'tab' } },
 		]);
 	});
 
@@ -347,7 +347,6 @@ describe('BrnPopover model, focus in each open mode', () => {
 			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
-			ring: 'browser',
 		});
 	});
 
@@ -360,7 +359,6 @@ describe('BrnPopover model, focus in each open mode', () => {
 				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },
-				ring: 'browser',
 			},
 		]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
@@ -395,7 +393,7 @@ describe('BrnPopover model, close parts that come and go while open', () => {
 		const { steps } = run(blocking, [enter(), openTimer(), [closeParts, dialog], [guard('before-popup'), dialog]]);
 		expect(steps[2]?.commands).toEqual([]);
 		expect(steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-last', when: 'always', trigger: null, source: { kind: 'tab' }, ring: 'browser' },
+			{ type: 'focus', target: 'popup-last', when: 'always', trigger: null, source: { kind: 'tab' } },
 		]);
 		const pinned = nextBrnPopoverState(steps[3]?.state ?? { kind: 'destroyed' }, popupPress, dialog);
 		expect(types(pinned)).toContain('make-outside-inert');
@@ -414,7 +412,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		const { steps } = run(dialog, [press(), [focusOut, plain], [guard('after-popup'), plain], [escape, plain]]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-first', when: 'always', trigger: null, source: { kind: 'tab' }, ring: 'browser' },
+			{ type: 'focus', target: 'popup-first', when: 'always', trigger: null, source: { kind: 'tab' } },
 		]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
 		expect(types(steps[3])).toEqual([

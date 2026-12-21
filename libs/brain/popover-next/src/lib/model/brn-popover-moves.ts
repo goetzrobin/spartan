@@ -96,7 +96,6 @@ export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 				when: 'always',
 				trigger: anchor,
 				source: ownerSource(state.owner),
-				ring: 'browser',
 			});
 			return { state, commands, request: null };
 		}
@@ -202,7 +201,6 @@ export function brnAnchorPressed(state: OpenState, pressed: BrnPressedControl): 
 			when: 'lost',
 			trigger,
 			source: ownerSource(state.owner),
-			ring: 'browser',
 		});
 	}
 	return { state, commands, request: null };

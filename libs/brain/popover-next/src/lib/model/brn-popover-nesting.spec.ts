@@ -136,7 +136,6 @@ describe('a Tab out of the popup', () => {
 				when: 'always',
 				trigger: T1,
 				source: expect.anything(),
-				ring: 'browser',
 			},
 		]);
 	});

@@ -4,22 +4,43 @@ export interface BrnFocusable {
 	focus(): void;
 }
 
-type BrnPopupFocus = 'popup' | 'popup-initial' | 'popup-first' | 'popup-last';
+export type BrnPopupFocus = 'popup' | 'popup-initial' | 'popup-first' | 'popup-last';
 
-type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
+export type BrnReturnFocus = 'trigger' | 'before-open';
 
-export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
+type BrnBesideFocus = 'after-trigger' | 'before-trigger';
+
+export type BrnFocusTarget = BrnPopupFocus | BrnReturnFocus | BrnBesideFocus;
 
 export type BrnFocusWhen = 'always' | 'lost' | 'next-frame' | 'next-frame-if-dropped';
 
 export type BrnFocusRing = 'shown' | 'browser';
 
-export interface BrnTargetFocus {
-	target: BrnFocusTarget;
+export interface BrnFocusMove {
 	when: BrnFocusWhen;
 	trigger: BrnTriggerId | null;
 	source: BrnInputSource | null;
-	ring: BrnFocusRing;
+}
+
+export type BrnTargetFocus =
+	| (BrnFocusMove & { target: BrnPopupFocus | BrnBesideFocus })
+	| (BrnFocusMove & { target: BrnReturnFocus; ring: BrnFocusRing });
+
+export function brnTargetFocus(target: BrnFocusTarget, move: BrnFocusMove, ring: BrnFocusRing): BrnTargetFocus {
+	switch (target) {
+		case 'trigger':
+		case 'before-open': {
+			return { ...move, target, ring };
+		}
+		case 'popup':
+		case 'popup-initial':
+		case 'popup-first':
+		case 'popup-last':
+		case 'after-trigger':
+		case 'before-trigger': {
+			return { ...move, target };
+		}
+	}
 }
 
 export type BrnPressedControl = { kind: 'control'; element: BrnFocusable } | { kind: 'none' };
