@@ -50,19 +50,21 @@ This file records the state of the select work for whoever continues it. `pnpm p
    - Probe: ngModel 'b', pick 'c', remove 'c' falls back to `null` (Base UI: 'b',
      `SelectPositioner.tsx:199-222`). An ngModel-bound control is NOT dirty after the first render:
      for a form owner, dirty comes from Angular forms (`brn-form-control-signals.ts:43-44`).
-   - Lead decision: option (a). form-control-next tells the governor the source, since only it
-     observed it. Design sent, waiting for approval:
-     - `relay-value` and `BrnFormControlGovernor.valueChanged` get a required
-       `source: 'written' | 'proposed'`, taken from the event that caused the step.
-     - A one-time `relay-form-written` command and a required governor method `formWritten(value)`,
-       with a `formWrite: awaited | seen` state field. It also fires when the first form write
-       equals the current value.
-     - Select: `initial` stays unknown until `form-written` (form owner) or a runner-run
-       `capture-initial` (no form owner).
-     - Three tests: ngModel 'b' falls back to 'b'; ngModel null, pick c, pick d, remove d falls back
-       to null; the no-form case.
-   - One isolated form-control-next commit when approved. Coordinate with the shared hidden input
-     unit, which also touches the form-control model, token, runner and fixture.
+   - Lead decision: option (a). The form-control-next part is done in `81052cf0`:
+     - `relay-value` and `BrnFormControlGovernor.valueChanged(value, source)` carry a required
+       `source: 'written' | 'proposed'` (`model/brn-form-control-source.ts`).
+     - The one-time `relay-form-written` command and the required governor method
+       `formWritten(value)`, with state `formWrite: awaited | seen`. All 11 governors implement it;
+       only select will do something with it.
+   - Next step, select-next in its own commits:
+     - the store's `formWritten(value)` sends a true event `form-written`, which sets `initial` once;
+     - a runner-run `capture-initial` command replaces the store constructor's `afterNextRender`;
+       `initialised` sets `initial` only when no form owns the value (context reads the form
+       control's owner kind and `formWrite`);
+     - `value-changed` gets the required `source`;
+     - table column `form-written`;
+     - three tests: ngModel 'b' then removal falls back to 'b'; ngModel null, pick c, pick d,
+       remove d falls back to null; the no-form case.
 3. The seven components still `'refused'` without a check against Base UI. Each owner should check:
    - toggle-group: `toggle-group/ToggleGroup.tsx`
    - checkbox-group: `checkbox-group/CheckboxGroup.tsx`
