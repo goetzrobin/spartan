@@ -86,7 +86,6 @@ export class BrnFocusMover {
 			{
 				write: () => {
 					switch (when) {
-						case 'next-frame':
 						case 'next-frame-if-dropped': {
 							this._frames.run({ type: 'after-frame', token: command });
 							return;

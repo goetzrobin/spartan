@@ -186,7 +186,7 @@ describe('reopening a kept-mounted popover', () => {
 		expect(steps[3]?.commands.at(-2)).toEqual({
 			type: 'focus',
 			target: 'popup-initial',
-			when: 'next-frame',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
 		});

@@ -32187,7 +32187,7 @@ const UNMOUNT: readonly BrnPopoverCommand[] = [
 const REOPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'start-positioning', anchor: null },
 	{ type: 'enter-tree' },
-	{ type: 'focus', target: 'popup-initial', when: 'next-frame', trigger: null, source: null },
+	{ type: 'focus', target: 'popup-initial', when: 'always', trigger: null, source: null },
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },

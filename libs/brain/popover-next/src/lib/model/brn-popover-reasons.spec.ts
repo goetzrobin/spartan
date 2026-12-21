@@ -156,7 +156,7 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
-			when: 'next-frame',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'mouse' },
 		});
@@ -168,7 +168,7 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
-			when: 'next-frame',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
 		});
@@ -274,7 +274,7 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(opened.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
-			when: 'next-frame',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
 		});
@@ -289,7 +289,7 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(opened.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
-			when: 'next-frame',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard', action: 'activate' } },
 		});

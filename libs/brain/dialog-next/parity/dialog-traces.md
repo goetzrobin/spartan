@@ -554,7 +554,7 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
    brn-dialog-focus-props.spec.ts: "focuses an element with autoFocus by default".
    New for the dialog in v1.10.0.
 4. `dlg-222` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
-   brn-dialog-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it".
+   brn-dialog-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the dialog in v1.10.0.
 5. `dlg-223` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
    brn-dialog-focus-props.spec.ts: "focuses the popup instead of its first input when a tap opens it".

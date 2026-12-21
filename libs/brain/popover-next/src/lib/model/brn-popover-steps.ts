@@ -205,7 +205,7 @@ export function openingCommands(
 			commands.push({
 				type: 'focus',
 				target: 'popup-initial',
-				when: 'next-frame',
+				when: 'always',
 				trigger: ownerTrigger(owner),
 				source: ownerSource(owner),
 			});

@@ -765,7 +765,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; gap)
    New for the popover in v1.10.0.
 4. `focus-conformance-5` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it".
+   brn-popover-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the popover in v1.10.0.
 5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
    New for the popover in v1.10.0.

@@ -91,7 +91,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus frames (%s)', (_mode, p
 		fixture.detectChanges();
 		await pause(50);
 		expect(find('inside-1')).not.toBeNull();
-		expect(document.activeElement).not.toBe(get('remove'));
+		expect(document.activeElement).toBe(get('remove'));
 
 		runFrames();
 		expect(document.activeElement).toBe(get('remove'));
