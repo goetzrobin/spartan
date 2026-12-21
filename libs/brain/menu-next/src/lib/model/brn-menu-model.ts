@@ -51,7 +51,7 @@ export interface BrnMenuBase<Item> {
 	readonly highlighted: Item | null;
 	readonly entry: Item | null;
 	readonly highlightedBy: BrnMenuHighlightOrigin;
-	/** The focus a pointer move or a key asked for, until an item reports a focus. */
+	/** The focus a step asked for, until an item reports a focus or a blur answers it. */
 	readonly focusing: BrnMenuFocusRequest<Item> | null;
 	/** Why `highlighted` last changed, recorded by the step that changed it. */
 	readonly highlightReason: BrnHighlightReason;

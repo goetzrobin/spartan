@@ -17,18 +17,20 @@ function requestAfter<Item>(
 	focusing: BrnMenuFocusRequest<Item> | null,
 	event: BrnMenuEvent<Item>,
 	step: BrnMenuStep<Item>,
-	highlighted: Item | null,
+	highlighted: { readonly before: Item | null; readonly after: Item | null },
 ): BrnMenuFocusRequest<Item> | null {
 	const command = step.commands.find(
 		(candidate): candidate is FocusCommand<Item> => candidate.type === 'focus-item' || candidate.type === 'focus-popup',
 	);
-	if (command !== undefined) return commandRequest(command, event, highlighted);
+	if (command !== undefined)
+		return step.state.kind === 'idle' ? null : commandRequest(command, event, highlighted.after);
 	switch (event.type) {
 		case 'item-blurred': {
 			return focusing?.item === null || focusing?.item === event.item ? null : focusing;
 		}
 		case 'item-unregistered': {
-			return focusing?.item === event.item ? null : focusing;
+			const popupLost = focusing?.item === null && highlighted.before === event.item;
+			return popupLost || focusing?.item === event.item ? null : focusing;
 		}
 		case 'pointer-left-item': {
 			return focusing?.reason === 'pointer' && focusing.item === event.item ? null : focusing;
@@ -64,9 +66,10 @@ function requestAfter<Item>(
  *
  * A step that sends a focus command asks for that focus, with the reason of its event, unless the
  * event has none or the target has the highlight already (no focus or blur would answer). The request
- * ends when the item it names blurs or goes away, a popup request when any item blurs, and a pointer
- * request when the pointer leaves that item or the popup. The steps end it on any item's focus, on a
- * pointer move that asks for no focus, and on open and close.
+ * ends when the item it names blurs or goes away, a popup request when any item blurs or the
+ * highlighted item goes away, and a pointer request when the pointer leaves that item or the popup.
+ * A closed menu asks for none. The steps end it on any item's focus, on a pointer move that asks for
+ * no focus, and on open and close.
  */
 export function brnMenuFocusRecorded<Item>(
 	before: BrnMenuLive<Item>,
@@ -75,7 +78,8 @@ export function brnMenuFocusRecorded<Item>(
 ): BrnMenuStep<Item> {
 	const state = step.state;
 	if (state.kind === 'destroyed') return step;
-	const focusing = requestAfter(state.focusing, event, step, state.highlighted);
+	const highlighted = { before: before.highlighted, after: state.highlighted };
+	const focusing = requestAfter(state.focusing, event, step, highlighted);
 	const moved = state.highlighted !== before.highlighted;
 	const highlightReason = moved ? brnMenuHighlightReason(before.focusing, event) : state.highlightReason;
 	if (focusing === state.focusing && highlightReason === state.highlightReason) return step;

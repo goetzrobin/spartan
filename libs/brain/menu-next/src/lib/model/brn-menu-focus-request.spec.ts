@@ -76,6 +76,20 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 		});
 	});
 
+	it('ends a popup request when the highlighted item goes away before its blur', () => {
+		const left = send(after(...browsing), { type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false });
+		expect(focusingOf(send(left.state, { type: 'item-unregistered', item: 'c' }).state)).toBeNull();
+		expect(focusingOf(send(left.state, { type: 'item-unregistered', item: 'a' }).state)).toEqual({
+			item: null,
+			reason: 'pointer',
+		});
+	});
+
+	it('keeps no request in a closed menu', () => {
+		const closed = after(...browsing, { type: 'closed' });
+		expect(focusingOf(send(closed, keyNext).state)).toBeNull();
+	});
+
 	it('ends the request when the menu closes', () => {
 		expect(focusingOf(send(keyed(), { type: 'closed' }).state)).toBeNull();
 	});
