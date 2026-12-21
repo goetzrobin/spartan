@@ -3258,7 +3258,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
 3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; covered)
-   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
+   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
 
 ## internals/useItemRegistry.test.tsx
 
