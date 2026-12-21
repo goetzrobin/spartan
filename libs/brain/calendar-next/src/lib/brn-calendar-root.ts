@@ -156,6 +156,10 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly excludeDisabled = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly resetOnSelectInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'resetOnSelect',
+		transform: brnOptionalBoolean,
+	});
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});
@@ -174,6 +178,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		preserveTime: this.preserveTimeInput,
 		homeEndScope: this.homeEndScopeInput,
 		tabStop: this.tabStopInput,
+		resetOnSelect: this.resetOnSelectInput,
 	});
 
 	private readonly _program = brnProgram<
