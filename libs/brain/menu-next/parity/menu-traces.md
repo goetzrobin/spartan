@@ -1673,10 +1673,10 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 11. `menu-571` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `menu-572` **is called when the `close` action is called while open** (model; shared conformance-13)
 13. `menu-573` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
-14. `menu-574` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    As for the hover card: the engine has no such option.
-15. `menu-575` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    As for the hover card: the engine has no such option.
+14. `menu-574` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; covered)
+    brn-menu-unmount.spec.ts: "cancels a pending hover open when the `close` action is called while the popup is still mounted". The engine keeps a closed popup mounted through preventUnmountOnClose() on the open change details.
+15. `menu-575` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; covered)
+    brn-menu-unmount.spec.ts: "reopens a popup that is still mounted once the hover delay ends without a `close` action". The engine keeps a closed popup mounted through preventUnmountOnClose() on the open change details.
 16. `menu-576` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brn-menu-trigger-hover.spec.ts: "is not called when the pointer leaves the trigger before the hover delay ends".
 17. `menu-577` **opens once the hover delay ends without a `close` action** (browser; covered)
