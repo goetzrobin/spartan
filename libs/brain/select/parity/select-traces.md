@@ -1034,7 +1034,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours uses `isSingleValuePresent` for a custom empty value.
 3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser)
 4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser)
-5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; gap)
+5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "should not have the data-placeholder attribute when multiple mode has a default value". Fails with the value's data-placeholder forced on.
 
 ### style hooks
 
@@ -1102,15 +1103,18 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: multiple
 
-1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items object". The labels come from the root's `items`. Fails with the labels joined by ' | '.
+2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items array". The labels come from the root's `items`. Fails with the labels joined by ' | '.
 3. `sel-407` **supports ReactNode labels for multiple selections** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-408` **falls back to raw values when no items are provided** (browser; gap)
-5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; gap)
-6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; gap)
+4. `sel-408` **falls back to raw values when no items are provided** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "falls back to raw values when no items are provided". Fails with the labels joined by ' | '.
+5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays single value when only one value is selected in multiple mode". Fails with the first selected value dropped from the labels.
+6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays empty when no values are selected in multiple mode". Fails when no selected value shows 'none'.
 7. `sel-411` **children function receives array of values in multiple mode** (browser; gap)
    Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
 8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; missing feature)
