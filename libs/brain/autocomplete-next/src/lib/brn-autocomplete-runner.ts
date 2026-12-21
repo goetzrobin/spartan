@@ -21,6 +21,22 @@ export interface BrnAutocompleteRunTarget {
 	awaitRender(): void;
 }
 
+function submitThrough(
+	command: Extract<BrnAutocompleteProgramCommand, { readonly type: 'request-submit' }>,
+	target: BrnAutocompleteRunTarget,
+): void {
+	switch (command.through) {
+		case 'visible-input': {
+			target.submit(command.value);
+			return;
+		}
+		case 'hidden-input': {
+			target.submitRendered();
+			return;
+		}
+	}
+}
+
 export function brnRunAutocompleteCommand(
 	command: BrnAutocompleteProgramCommand,
 	target: BrnAutocompleteRunTarget,
@@ -67,16 +83,8 @@ export function brnRunAutocompleteCommand(
 			return;
 		}
 		case 'request-submit': {
-			switch (command.through) {
-				case 'visible-input': {
-					target.submit(command.value);
-					return;
-				}
-				case 'hidden-input': {
-					target.submitRendered();
-					return;
-				}
-			}
+			submitThrough(command, target);
+			return;
 		}
 		case 'await-list-render': {
 			target.awaitRender();
