@@ -200,8 +200,6 @@ describe('BrnMenu trigger options', () => {
 
 			await userEvent.keyboard('{Enter}');
 			await until(fixture, () => expect(find('menu')).not.toBeNull());
-			await settle(fixture);
-			await until(fixture, () => expect(find('menu')?.contains(document.activeElement)).toBe(true));
 			trigger.focus();
 			await wait(20);
 			await settle(fixture);

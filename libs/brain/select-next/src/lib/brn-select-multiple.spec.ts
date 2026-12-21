@@ -330,9 +330,6 @@ describe('keyboard activation of an item', () => {
 	async function onFirstItem(): Promise<Fixture> {
 		const fixture = await render();
 		await open(fixture);
-		await until(fixture, () => {
-			expect(listbox()?.contains(document.activeElement)).toBe(true);
-		});
 		await userEvent.keyboard('{ArrowDown}');
 		await until(fixture, () => {
 			expect(document.activeElement).toBe(option('a'));

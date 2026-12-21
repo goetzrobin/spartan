@@ -62,6 +62,7 @@ async function openDialogWithToast(): Promise<DialogTest> {
 	);
 	if (providerDebug === undefined) throw new Error('dialog host: no provider element');
 	const provider = providerDebug.injector.get(BrnToastProvider);
+	await settle(16);
 	const dialogButton = byTestId('dialog-button');
 	dialogButton.focus();
 	const id = provider.add({ title: 'toast', timeout: 0 });
