@@ -551,6 +551,9 @@
 			"v3-1c2aeefbeb060a46": ["luma"],
 			"v3-2f313d9c0e4ad350": ["lyra"],
 			"v3-3d20a04fb6d54cbb": ["mira", "vega"],
+			"v3-4088b7a29a926fdf": ["lyra"],
+			"v3-60346433ee38c008": ["nova"],
+			"v3-77e2c5c386b96f63": ["mira", "vega"],
 			"v3-803d73d9eba271c5": ["luma"],
 			"v3-81f17145324ea841": ["lyra"],
 			"v3-8b462ef3aa2f5972": ["maia"],
@@ -560,7 +563,9 @@
 			"v3-def0dcca7fe8938a": ["mira", "vega"],
 			"v3-e347ce1a83df6b74": ["luma"],
 			"v3-e96c457f738bb386": ["maia"],
+			"v3-eaded9fff47c0204": ["luma"],
 			"v3-eff515137abbb556": ["mira", "vega"],
+			"v3-f1afe805bde49978": ["maia"],
 			"v3-feb3c2b95eacf9a8": ["nova"]
 		},
 		"button/index.ts": { "v3-3037a5a75cc9aed7": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
@@ -723,15 +728,19 @@
 			"v3-94cbdbfff8cc916d": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"carousel/lib/hlm-carousel-next.ts": {
+			"v3-26d40a22b3a4b395": ["luma", "maia", "mira", "nova", "vega"],
 			"v3-647488e41a193ddd": ["luma", "maia", "mira", "nova", "vega"],
 			"v3-a28af5ba6e3062d2": ["luma", "maia", "mira", "nova", "vega"],
+			"v3-ba732ff07b2f3564": ["lyra"],
 			"v3-df1ba1d84bd44262": ["lyra"],
 			"v3-f195fab3fa6458a7": ["lyra"]
 		},
 		"carousel/lib/hlm-carousel-previous.ts": {
 			"v3-3212ad94b96c9b73": ["luma", "maia", "mira", "nova", "vega"],
+			"v3-3355eee7f3822ace": ["luma", "maia", "mira", "nova", "vega"],
 			"v3-b5056df229b74fb6": ["lyra"],
 			"v3-bdf13fdcbdd350ce": ["luma", "maia", "mira", "nova", "vega"],
+			"v3-e171dfe9ba7a6d3b": ["lyra"],
 			"v3-fc56d151a64f4fc6": ["lyra"]
 		},
 		"carousel/lib/hlm-carousel-slide-display.ts": {
@@ -741,6 +750,7 @@
 		},
 		"carousel/lib/hlm-carousel.ts": {
 			"v3-0db57ed4af890981": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-898bcac28c612e2a": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-9723424f38141fcf": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"chart/index.ts": { "v3-459139cf3b71dae9": ["luma", "lyra", "maia", "mira", "nova", "vega"] },
@@ -796,6 +806,8 @@
 		},
 		"code-block/lib/hlm-code-block-copy-button.ts": {
 			"v3-0560914ac0b2964c": ["lyra", "maia", "mira", "nova", "vega"],
+			"v3-172a9d547be5ca10": ["lyra", "maia", "mira", "nova", "vega"],
+			"v3-4e3fb156b2f15e2e": ["luma"],
 			"v3-b03f704e1406d868": ["luma"]
 		},
 		"code-block/lib/hlm-code-block-footer.ts": {
@@ -1179,10 +1191,12 @@
 		},
 		"date-picker/lib/hlm-date-range-picker.token.ts": {
 			"v3-6e117839adafc799": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-bb0e2368cfdc6c27": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-c5611c836e4ee89d": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-df201fea8484f844": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"date-picker/lib/hlm-date-range-picker.ts": {
+			"v3-10559f1ac398b7f3": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-12fda81374f1e225": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-24fb9176d49232b0": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-6589d8f6c581aa5e": ["luma", "lyra", "maia", "mira", "nova", "vega"],
@@ -1463,9 +1477,12 @@
 			"v3-a1e5020131dd02fb": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"dropdown-menu/lib/hlm-dropdown-menu-sub.ts": {
+			"v3-1a16908bfa42d905": ["mira"],
 			"v3-22586499053da159": ["vega"],
 			"v3-3a89c6ca62250388": ["maia"],
 			"v3-58398a1dcd6cd596": ["lyra"],
+			"v3-5b6caa4a97da697a": ["nova"],
+			"v3-5cff7acd74e4fe32": ["vega"],
 			"v3-5f2a43f2d1974178": ["nova"],
 			"v3-6ca665959b58e4cc": ["lyra"],
 			"v3-6cd42f2c25f82156": ["luma"],
@@ -1473,8 +1490,11 @@
 			"v3-9dfdf3bab6bfb0e7": ["luma"],
 			"v3-9fb722fb9291ba13": ["mira"],
 			"v3-a27a916da2fb4db5": ["maia"],
+			"v3-aa7de729cae12c46": ["lyra"],
 			"v3-b6311a440328040a": ["mira"],
-			"v3-cd0f9ed130828d56": ["nova"]
+			"v3-c40ec3e435c4191f": ["maia"],
+			"v3-cd0f9ed130828d56": ["nova"],
+			"v3-f08f41857ca83398": ["luma"]
 		},
 		"dropdown-menu/lib/hlm-dropdown-menu-token.ts": {
 			"v3-deaff67ed45d5316": ["luma", "lyra", "maia", "mira", "nova", "vega"]
@@ -1488,11 +1508,16 @@
 			"v3-1807d907b7773cb5": ["vega"],
 			"v3-1fab2f57ad80f2e5": ["mira", "nova"],
 			"v3-2a16098b3b38043d": ["lyra"],
+			"v3-36b63daf37e63d2b": ["lyra"],
+			"v3-37057d31a771ea12": ["mira", "nova"],
 			"v3-3713bf233be40a71": ["luma"],
 			"v3-4ac44c695d2a6189": ["lyra"],
 			"v3-5d3869c9c40aa89d": ["vega"],
 			"v3-6f997a44f3c535fc": ["luma"],
+			"v3-90ff1a624e92ea36": ["vega"],
 			"v3-a9cc3596509d19be": ["maia"],
+			"v3-a9f3fcc823230752": ["luma"],
+			"v3-bdcbe2273f49e295": ["maia"],
 			"v3-d3dd5cd3804c03ce": ["mira", "nova"],
 			"v3-d723c5708a3f55c4": ["maia"]
 		},
@@ -1560,15 +1585,20 @@
 			"v3-430775897ecf1f2a": ["luma", "maia", "nova", "vega"],
 			"v3-524e4360dc77b2d0": ["lyra", "mira"],
 			"v3-9ca49774b9021760": ["luma", "maia", "nova", "vega"],
-			"v3-bc9a36a6b2660de6": ["lyra", "mira"]
+			"v3-b4b85ee7fdcd0877": ["lyra", "mira"],
+			"v3-bc9a36a6b2660de6": ["lyra", "mira"],
+			"v3-beb0d3a0de7c6ed7": ["luma", "maia", "nova", "vega"]
 		},
 		"field/lib/hlm-field-error.ts": {
 			"v3-0ca5439bf22c1752": ["lyra"],
 			"v3-3c5a135d9ced4692": ["luma", "maia", "nova", "vega"],
 			"v3-63e5bfb6305a738c": ["luma", "maia", "nova", "vega"],
 			"v3-71a808f56fe2cb65": ["lyra"],
+			"v3-9f080307327ce628": ["luma", "maia", "nova", "vega"],
+			"v3-b02b5450e928d8c2": ["lyra"],
 			"v3-c0bd21321f0a0bef": ["mira"],
-			"v3-ce5128c3ea642bf4": ["mira"]
+			"v3-ce5128c3ea642bf4": ["mira"],
+			"v3-f95def3b79015cda": ["mira"]
 		},
 		"field/lib/hlm-field-group.ts": {
 			"v3-0354a382199b276c": ["lyra", "nova"],
@@ -2172,12 +2202,14 @@
 			"v3-1447fd52048f138d": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-3a08426c596f27cc": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-91b371ea711eb744": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-93f3614de3a3a561": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-bf601b1a596b4ea0": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"pagination/lib/hlm-numbered-pagination.ts": {
 			"v3-022ea353b9d59ca5": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-31d0b38c01a3e800": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-62475e1bc2a56d86": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-7de06886cbfcde9f": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-976613d3a80615b2": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
 		"pagination/lib/hlm-pagination-content.ts": {
@@ -2731,14 +2763,19 @@
 			"v3-dcc5a7831900c7bc": ["luma"]
 		},
 		"sidebar/lib/hlm-sidebar-menu-button.ts": {
+			"v3-0727631dcf7e044a": ["maia"],
 			"v3-0dd51de49d90d6d5": ["nova", "vega"],
 			"v3-383a58ca7c98873b": ["lyra"],
 			"v3-3e44c1d3daea2161": ["lyra"],
 			"v3-45f5470be4714d69": ["mira"],
+			"v3-5bcbdd8d49c2a72c": ["mira"],
 			"v3-7ac6257b417b96b4": ["maia"],
 			"v3-7cb6dff1832428e9": ["luma"],
 			"v3-87c44ac032e45159": ["mira"],
+			"v3-92d363c55f95243f": ["luma"],
+			"v3-a3a000ab98a5de02": ["lyra"],
 			"v3-b5d6935696d6e12b": ["nova", "vega"],
+			"v3-bb7a4f08b7276396": ["nova", "vega"],
 			"v3-f8303d5ebb963299": ["luma"],
 			"v3-fa5fc57f33dd8055": ["maia"]
 		},
@@ -2801,6 +2838,7 @@
 		},
 		"sidebar/lib/hlm-sidebar.service.ts": {
 			"v3-169b33c523f603f8": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-5cecee2f5a596a16": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-972878168e7e1b13": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-f5708d1d904cc1c7": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
@@ -2948,6 +2986,7 @@
 			"v3-01df7f6c254d5195": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-2c11ca7f65300c46": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-549c8e364568299c": ["luma", "lyra", "maia", "mira", "nova", "vega"],
+			"v3-6dc6a0699d24bb95": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-7c1a7ff23b44fef5": ["luma", "lyra", "maia", "mira", "nova", "vega"],
 			"v3-b231377a924c6afa": ["luma", "lyra", "maia", "mira", "nova", "vega"]
 		},
