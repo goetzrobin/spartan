@@ -26,15 +26,31 @@ type BrnIndicatorTimeCommand =
 	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: number };
 
 export type BrnIndicatorSurface =
-	| { readonly kind: 'slot'; readonly template: TemplateRef<unknown>; readonly container: ViewContainerRef }
+	| {
+			readonly kind: 'slot';
+			readonly template: TemplateRef<unknown>;
+			readonly container: ViewContainerRef;
+			keepMounted(): boolean;
+	  }
 	| { readonly kind: 'host'; readonly element: HTMLElement };
 
 export interface BrnIndicatorPresence {
 	readonly state: Signal<BrnIndicatorPresenceState>;
-	attached(shown: boolean, keepMounted: boolean): void;
-	keepMountedChanged(keepMounted: boolean): void;
+	attached(shown: boolean): void;
+	keepMountedChanged(): void;
 	displayChanged(shown: boolean): void;
 	destroyed(): void;
+}
+
+function keepsMounted(surface: BrnIndicatorSurface): boolean {
+	switch (surface.kind) {
+		case 'host': {
+			return true;
+		}
+		case 'slot': {
+			return surface.keepMounted();
+		}
+	}
 }
 
 function elementOf(surface: BrnIndicatorSurface): HTMLElement | null {
@@ -103,11 +119,11 @@ export function brnIndicatorPresence(surface: BrnIndicatorSurface): BrnIndicator
 	});
 	return {
 		state: program.state,
-		attached: (shown, keepMounted) => {
-			program.send({ type: 'attached', shown, keepMounted });
+		attached: (shown) => {
+			program.send({ type: 'attached', shown, keepMounted: keepsMounted(surface) });
 		},
-		keepMountedChanged: (keepMounted) => {
-			program.send({ type: 'keep-mounted-input-changed', keepMounted });
+		keepMountedChanged: () => {
+			program.send({ type: 'keep-mounted-input-changed', keepMounted: keepsMounted(surface) });
 		},
 		displayChanged: (shown) => {
 			program.send({ type: 'display-changed', shown });

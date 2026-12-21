@@ -21,8 +21,13 @@ import {
 	brnMenuIndicatorPresence,
 } from './brn-menu-indicator-owner';
 
-function injectSlot(): BrnIndicatorSurface {
-	return { kind: 'slot', template: inject<TemplateRef<unknown>>(TemplateRef), container: inject(ViewContainerRef) };
+function injectSlot(keepMounted: () => boolean): BrnIndicatorSurface {
+	return {
+		kind: 'slot',
+		template: inject<TemplateRef<unknown>>(TemplateRef),
+		container: inject(ViewContainerRef),
+		keepMounted,
+	};
 }
 
 function injectHost(): BrnIndicatorSurface {
@@ -38,7 +43,11 @@ function injectHost(): BrnIndicatorSurface {
 })
 export class BrnMenuCheckboxItemIndicatorPresence implements BrnMenuIndicatorPresenceRef, OnChanges, OnInit {
 	private readonly _item = inject(BrnMenuCheckboxItem);
-	private readonly _presence = brnMenuIndicatorPresence(this._item.indicators, this._item.checked, injectSlot());
+	private readonly _presence = brnMenuIndicatorPresence(
+		this._item.indicators,
+		this._item.checked,
+		injectSlot(() => this.keepMounted()),
+	);
 
 	public readonly keepMounted = input<boolean, unknown>(false, {
 		alias: 'brnMenuCheckboxItemIndicatorPresenceKeepMounted',
@@ -47,12 +56,12 @@ export class BrnMenuCheckboxItemIndicatorPresence implements BrnMenuIndicatorPre
 	public readonly state = this._presence.state;
 
 	ngOnInit(): void {
-		this._presence.attached(untracked(this._item.checked), this.keepMounted());
+		this._presence.attached(untracked(this._item.checked));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuCheckboxItemIndicatorPresence>): void {
 		if (changes.keepMounted === undefined || changes.keepMounted.firstChange) return;
-		this._presence.keepMountedChanged(this.keepMounted());
+		this._presence.keepMountedChanged();
 	}
 }
 
@@ -78,7 +87,7 @@ export class BrnMenuCheckboxItemIndicator implements OnInit {
 	protected readonly _state = computed(() => (this._outer ?? this._own)?.state() ?? BRN_INITIAL_INDICATOR_PRESENCE);
 
 	ngOnInit(): void {
-		this._own?.attached(untracked(this._item.checked), true);
+		this._own?.attached(untracked(this._item.checked));
 	}
 }
 
@@ -91,7 +100,11 @@ export class BrnMenuCheckboxItemIndicator implements OnInit {
 })
 export class BrnMenuRadioItemIndicatorPresence implements BrnMenuIndicatorPresenceRef, OnChanges, OnInit {
 	private readonly _item = inject(BrnMenuRadioItem);
-	private readonly _presence = brnMenuIndicatorPresence(this._item.indicators, this._item.checked, injectSlot());
+	private readonly _presence = brnMenuIndicatorPresence(
+		this._item.indicators,
+		this._item.checked,
+		injectSlot(() => this.keepMounted()),
+	);
 
 	public readonly keepMounted = input<boolean, unknown>(false, {
 		alias: 'brnMenuRadioItemIndicatorPresenceKeepMounted',
@@ -100,12 +113,12 @@ export class BrnMenuRadioItemIndicatorPresence implements BrnMenuIndicatorPresen
 	public readonly state = this._presence.state;
 
 	ngOnInit(): void {
-		this._presence.attached(untracked(this._item.checked), this.keepMounted());
+		this._presence.attached(untracked(this._item.checked));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuRadioItemIndicatorPresence>): void {
 		if (changes.keepMounted === undefined || changes.keepMounted.firstChange) return;
-		this._presence.keepMountedChanged(this.keepMounted());
+		this._presence.keepMountedChanged();
 	}
 }
 
@@ -131,6 +144,6 @@ export class BrnMenuRadioItemIndicator implements OnInit {
 	protected readonly _state = computed(() => (this._outer ?? this._own)?.state() ?? BRN_INITIAL_INDICATOR_PRESENCE);
 
 	ngOnInit(): void {
-		this._own?.attached(untracked(this._item.checked), true);
+		this._own?.attached(untracked(this._item.checked));
 	}
 }

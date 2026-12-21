@@ -31,6 +31,7 @@ export class BrnCheckboxIndicatorPresence implements BrnCheckboxIndicatorPresenc
 		kind: 'slot',
 		template: inject<TemplateRef<unknown>>(TemplateRef),
 		container: inject(ViewContainerRef),
+		keepMounted: () => this.keepMounted(),
 	});
 
 	public readonly keepMounted = input<boolean, unknown>(false, {
@@ -41,14 +42,11 @@ export class BrnCheckboxIndicatorPresence implements BrnCheckboxIndicatorPresenc
 	public readonly state = this._program.state;
 
 	ngOnInit(): void {
-		this._program.attached(
-			untracked(() => this._checkbox.shown()),
-			this.keepMounted(),
-		);
+		this._program.attached(untracked(() => this._checkbox.shown()));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCheckboxIndicatorPresence>): void {
 		if (changes.keepMounted === undefined || changes.keepMounted.firstChange) return;
-		this._program.keepMountedChanged(this.keepMounted());
+		this._program.keepMountedChanged();
 	}
 }

@@ -29,9 +29,6 @@ export class BrnCheckboxIndicator implements OnInit {
 	protected readonly _ending = computed(() => this._state !== null && brnIndicatorPresenceEnding(this._state()));
 
 	ngOnInit(): void {
-		this._own?.attached(
-			untracked(() => this._checkbox.shown()),
-			true,
-		);
+		this._own?.attached(untracked(() => this._checkbox.shown()));
 	}
 }
