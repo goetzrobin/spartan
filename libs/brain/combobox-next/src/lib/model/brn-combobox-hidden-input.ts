@@ -11,7 +11,9 @@ export function brnComboboxHiddenInputAutofilled<Key, Value, Cause>(
 ): BrnComboboxStep<Key, Value, Cause> {
 	if (context.disabled || context.readOnly || state.value.kind === 'multiple') return brnComboboxUnchanged(state);
 	const wanted = value.toLowerCase();
-	const known = context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted);
+	const known =
+		context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
+		context.collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
 	const listed = brnComboboxAutofillEntry(state.entries, value, context);
 	if (listed === null && known !== undefined) {
 		const settled: BrnComboboxLive<Key, Value, Cause> = { ...state, autofill: { kind: 'none' } };

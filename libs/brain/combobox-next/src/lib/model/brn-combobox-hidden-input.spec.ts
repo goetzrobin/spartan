@@ -43,4 +43,15 @@ describe('combobox hidden input autofill against the collection', () => {
 		);
 		expect(describeState(result.state)).not.toContain('autofill=');
 	});
+
+	it('falls back to a collection label when no serialised value matches, after every value is tried', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const beside = step(initial, BESIDE).state;
+		const labels: Readonly<Record<string, string>> = { '1': '2', '2': 'Bob' };
+		const context = { collection: ['1', '2'], itemToStringLabel: (value: string) => labels[value] ?? value };
+		const byLabel = step(beside, { type: 'hidden-input-autofilled', value: 'bob', cause: 'input' }, context);
+		expect(byLabel.commands.map(describeCommand)).toEqual(['propose 2 none by input']);
+		const byValue = step(beside, { type: 'hidden-input-autofilled', value: '2', cause: 'input' }, context);
+		expect(byValue.commands.map(describeCommand)).toEqual(['propose 2 none by input']);
+	});
 });
