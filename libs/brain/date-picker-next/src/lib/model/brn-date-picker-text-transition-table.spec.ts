@@ -42,17 +42,20 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/disabled': 'showing | ignored |',
 		'value-changed': 'showing | ignored |',
 		'value-changed/cleared': 'showing | ignored |',
-		'value-refused': 'showing | ignored |',
-		'value-refused/over-nothing': 'showing | ignored |',
-		'owner-answered/kept': 'showing | ignored |',
-		'owner-answered/cleared': 'showing | ignored |',
+		'proposal-settled/taken': 'showing | ignored |',
+		'proposal-settled/refused': 'showing | ignored |',
+		'proposal-settled/refused-over-nothing': 'showing | ignored |',
+		'owner-rendered/kept': 'showing | ignored |',
+		'owner-rendered/cleared': 'showing | ignored |',
 		'clear-pressed': 'showing | accepted | propose none by clear-press, focus-input',
 		'clear-pressed/over-nothing': 'showing | accepted | focus-input',
 		'clear-pressed/disabled': 'showing | ignored |',
 		'date-picked': 'showing | accepted | propose picked july',
-		'date-picked/closing': 'showing | accepted | propose picked july, close-after-pick',
 		'date-picked/none': 'showing | accepted | propose picked none',
 		'date-picked/read-only': 'showing | ignored | refuse-pick',
+		'pick-settled/taken': 'showing | accepted |',
+		'pick-settled/taken-closing': 'showing | accepted | close-after-pick',
+		'pick-settled/refused': 'showing | ignored |',
 	},
 	focused: {
 		'input-focused': 'focused | ignored |',
@@ -83,17 +86,20 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/disabled': 'showing | accepted |',
 		'value-changed': 'focused | ignored |',
 		'value-changed/cleared': 'focused | ignored |',
-		'value-refused': 'focused | ignored |',
-		'value-refused/over-nothing': 'focused | ignored |',
-		'owner-answered/kept': 'focused | ignored |',
-		'owner-answered/cleared': 'focused | ignored |',
+		'proposal-settled/taken': 'focused | ignored |',
+		'proposal-settled/refused': 'focused | ignored |',
+		'proposal-settled/refused-over-nothing': 'focused | ignored |',
+		'owner-rendered/kept': 'focused | ignored |',
+		'owner-rendered/cleared': 'focused | ignored |',
 		'clear-pressed': 'focused | accepted | propose none by clear-press, focus-input',
 		'clear-pressed/over-nothing': 'focused | accepted | focus-input',
 		'clear-pressed/disabled': 'focused | ignored |',
 		'date-picked': 'focused | accepted | propose picked july',
-		'date-picked/closing': 'focused | accepted | propose picked july, close-after-pick',
 		'date-picked/none': 'focused | accepted | propose picked none',
 		'date-picked/read-only': 'focused | ignored | refuse-pick',
+		'pick-settled/taken': 'focused | accepted |',
+		'pick-settled/taken-closing': 'focused | accepted | close-after-pick',
+		'pick-settled/refused': 'focused | ignored |',
 	},
 	editing: {
 		'input-focused': 'editing "june" | ignored |',
@@ -127,17 +133,20 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/disabled': 'showing | accepted |',
 		'value-changed': 'focused | accepted |',
 		'value-changed/cleared': 'editing "june" | ignored |',
-		'value-refused': 'editing "june" | ignored |',
-		'value-refused/over-nothing': 'editing "june" | ignored |',
-		'owner-answered/kept': 'editing "june" | ignored |',
-		'owner-answered/cleared': 'editing "june" | ignored |',
+		'proposal-settled/taken': 'editing "june" | ignored |',
+		'proposal-settled/refused': 'editing "june" | ignored |',
+		'proposal-settled/refused-over-nothing': 'editing "june" | ignored |',
+		'owner-rendered/kept': 'editing "june" | ignored |',
+		'owner-rendered/cleared': 'editing "june" | ignored |',
 		'clear-pressed': 'focused | accepted | propose none by clear-press, focus-input',
 		'clear-pressed/over-nothing': 'focused | accepted | focus-input',
 		'clear-pressed/disabled': 'editing "june" | ignored |',
-		'date-picked': 'focused | accepted | propose picked july',
-		'date-picked/closing': 'focused | accepted | propose picked july, close-after-pick',
-		'date-picked/none': 'focused | accepted | propose picked none',
+		'date-picked': 'editing "june" | accepted | propose picked july',
+		'date-picked/none': 'editing "june" | accepted | propose picked none',
 		'date-picked/read-only': 'editing "june" | ignored | refuse-pick',
+		'pick-settled/taken': 'focused | accepted |',
+		'pick-settled/taken-closing': 'focused | accepted | close-after-pick',
+		'pick-settled/refused': 'editing "june" | ignored |',
 	},
 	clearing: {
 		'input-focused': 'editing "nope" | accepted |',
@@ -168,17 +177,20 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/disabled': 'clearing "nope" | ignored |',
 		'value-changed': 'showing | accepted |',
 		'value-changed/cleared': 'rejected "nope" | accepted |',
-		'value-refused': 'showing | accepted |',
-		'value-refused/over-nothing': 'rejected "nope" | accepted |',
-		'owner-answered/kept': 'showing | accepted |',
-		'owner-answered/cleared': 'rejected "nope" | accepted |',
+		'proposal-settled/taken': 'clearing "nope" | accepted | await-owner',
+		'proposal-settled/refused': 'showing | accepted |',
+		'proposal-settled/refused-over-nothing': 'rejected "nope" | accepted |',
+		'owner-rendered/kept': 'showing | accepted |',
+		'owner-rendered/cleared': 'rejected "nope" | accepted |',
 		'clear-pressed': 'showing | accepted | propose none by clear-press, focus-input',
 		'clear-pressed/over-nothing': 'showing | accepted | focus-input',
 		'clear-pressed/disabled': 'clearing "nope" | ignored |',
-		'date-picked': 'showing | accepted | propose picked july',
-		'date-picked/closing': 'showing | accepted | propose picked july, close-after-pick',
-		'date-picked/none': 'showing | accepted | propose picked none',
+		'date-picked': 'clearing "nope" | accepted | propose picked july',
+		'date-picked/none': 'clearing "nope" | accepted | propose picked none',
 		'date-picked/read-only': 'clearing "nope" | ignored | refuse-pick',
+		'pick-settled/taken': 'showing | accepted |',
+		'pick-settled/taken-closing': 'showing | accepted | close-after-pick',
+		'pick-settled/refused': 'clearing "nope" | ignored |',
 	},
 	rejected: {
 		'input-focused': 'editing "nope" | accepted |',
@@ -209,17 +221,20 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/disabled': 'rejected "nope" | ignored |',
 		'value-changed': 'showing | accepted |',
 		'value-changed/cleared': 'rejected "nope" | ignored |',
-		'value-refused': 'rejected "nope" | ignored |',
-		'value-refused/over-nothing': 'rejected "nope" | ignored |',
-		'owner-answered/kept': 'rejected "nope" | ignored |',
-		'owner-answered/cleared': 'rejected "nope" | ignored |',
+		'proposal-settled/taken': 'rejected "nope" | ignored |',
+		'proposal-settled/refused': 'rejected "nope" | ignored |',
+		'proposal-settled/refused-over-nothing': 'rejected "nope" | ignored |',
+		'owner-rendered/kept': 'rejected "nope" | ignored |',
+		'owner-rendered/cleared': 'rejected "nope" | ignored |',
 		'clear-pressed': 'showing | accepted | propose none by clear-press, focus-input',
 		'clear-pressed/over-nothing': 'showing | accepted | focus-input',
 		'clear-pressed/disabled': 'rejected "nope" | ignored |',
-		'date-picked': 'showing | accepted | propose picked july',
-		'date-picked/closing': 'showing | accepted | propose picked july, close-after-pick',
-		'date-picked/none': 'showing | accepted | propose picked none',
+		'date-picked': 'rejected "nope" | accepted | propose picked july',
+		'date-picked/none': 'rejected "nope" | accepted | propose picked none',
 		'date-picked/read-only': 'rejected "nope" | ignored | refuse-pick',
+		'pick-settled/taken': 'showing | accepted |',
+		'pick-settled/taken-closing': 'showing | accepted | close-after-pick',
+		'pick-settled/refused': 'rejected "nope" | ignored |',
 	},
 };
 
@@ -273,27 +288,28 @@ const focus = { type: 'input-focused' } as const;
 const type = (text: string) => ({ type: 'input-edited', text }) as const;
 const enter = { type: 'enter-pressed', cause: 'enter' } as const;
 const blur = { type: 'input-blurred', cause: 'blur' } as const;
-const changed = (value: string | null) => ({ type: 'value-changed', value }) as const;
-const refusal = { type: 'value-refused' } as const;
-const answered = (value: string | null) => ({ type: 'owner-answered', value }) as const;
+const changed = { type: 'value-changed' } as const;
+const refusal = { type: 'proposal-settled', taken: false } as const;
+const taken = { type: 'proposal-settled', taken: true } as const;
+const rendered = { type: 'owner-rendered' } as const;
 
 describe('the text of the date picker field', () => {
 	it('is the display format of the value, and the edit format while the field is focused', () => {
-		expect(after([changed('may'), 'may'])).toBe('display may');
+		expect(after([changed, 'may'])).toBe('display may');
 		expect(after([focus, 'may'])).toBe('edit may');
 		expect(after([focus, 'may'], [blur, 'may'])).toBe('display may');
 		expect(after([focus, null])).toBe('');
 	});
 
 	it('keeps the edit format after Enter and shows the display format after the blur that follows', () => {
-		expect(after([focus, null], [type('june'), null], [enter, null], [changed('june'), 'june'])).toBe('edit june');
-		expect(after([focus, null], [type('june'), null], [enter, null], [changed('june'), 'june'], [blur, 'june'])).toBe(
+		expect(after([focus, null], [type('june'), null], [enter, null], [changed, 'june'])).toBe('edit june');
+		expect(after([focus, null], [type('june'), null], [enter, null], [changed, 'june'], [blur, 'june'])).toBe(
 			'display june',
 		);
 	});
 
 	it('keeps a text that is not a date when the value is emptied for it', () => {
-		expect(after([focus, 'may'], [type('nope'), 'may'], [blur, 'may'], [changed(null), null])).toBe('nope');
+		expect(after([focus, 'may'], [type('nope'), 'may'], [blur, 'may'], [changed, null])).toBe('nope');
 		expect(after([focus, null], [type('nope'), null], [blur, null])).toBe('nope');
 	});
 
@@ -308,8 +324,19 @@ describe('the text of the date picker field', () => {
 			[blur, 'may'],
 		];
 		expect(after(...left)).toBe('nope');
-		expect(after(...left, [answered('may'), 'may'])).toBe('display may');
-		expect(after(...left, [answered(null), null])).toBe('nope');
+		expect(after(...left, [taken, 'may'])).toBe('nope');
+		expect(after(...left, [taken, 'may'], [rendered, 'may'])).toBe('display may');
+	});
+
+	it('keeps the text when the owner writes the clear back after it was settled, before or after the next render', () => {
+		const left: readonly Seen[] = [
+			[focus, 'may'],
+			[type('nope'), 'may'],
+			[blur, 'may'],
+			[taken, 'may'],
+		];
+		expect(after(...left, [changed, null], [rendered, null])).toBe('nope');
+		expect(after(...left, [rendered, null], [changed, null])).toBe('nope');
 	});
 
 	it('leaves the text to be corrected when Enter is refused', () => {
@@ -322,12 +349,12 @@ describe('the text of the date picker field', () => {
 			[type('nope'), null],
 			[blur, null],
 		];
-		expect(after(...rejected, [changed('june'), 'june'], [changed(null), null])).toBe('');
+		expect(after(...rejected, [changed, 'june'], [changed, null])).toBe('');
 		const editing: readonly Seen[] = [
 			[focus, 'may'],
 			[type('nope'), 'may'],
 		];
-		expect(after(...editing, [changed('june'), 'june'], [changed('may'), 'may'])).toBe('edit may');
+		expect(after(...editing, [changed, 'june'], [changed, 'may'])).toBe('edit may');
 	});
 
 	it('keeps a rejected text while a read-only field is visited', () => {

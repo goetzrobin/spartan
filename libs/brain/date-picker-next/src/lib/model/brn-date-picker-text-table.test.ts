@@ -82,19 +82,28 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-blurred/out-of-range': { event: blur, context: { inRange: () => false } },
 	'input-blurred/out-of-range-accepted': { event: blur, context: { inRange: () => false, outOfRange: 'accept' } },
 	'input-blurred/disabled': { event: blur, context: { disabled: true } },
-	'value-changed': { event: { type: 'value-changed', value: 'may' }, context: mayHeld },
-	'value-changed/cleared': { event: { type: 'value-changed', value: null }, context: {} },
-	'value-refused': { event: { type: 'value-refused' }, context: mayHeld },
-	'value-refused/over-nothing': { event: { type: 'value-refused' }, context: {} },
-	'owner-answered/kept': { event: { type: 'owner-answered', value: 'may' }, context: mayHeld },
-	'owner-answered/cleared': { event: { type: 'owner-answered', value: null }, context: {} },
+	'value-changed': { event: { type: 'value-changed' }, context: mayHeld },
+	'value-changed/cleared': { event: { type: 'value-changed' }, context: {} },
+	'proposal-settled/taken': { event: { type: 'proposal-settled', taken: true }, context: mayHeld },
+	'proposal-settled/refused': { event: { type: 'proposal-settled', taken: false }, context: mayHeld },
+	'proposal-settled/refused-over-nothing': { event: { type: 'proposal-settled', taken: false }, context: {} },
+	'owner-rendered/kept': { event: { type: 'owner-rendered' }, context: mayHeld },
+	'owner-rendered/cleared': { event: { type: 'owner-rendered' }, context: {} },
 	'clear-pressed': { event: { type: 'clear-pressed', cause: 'clear' }, context: { value: 'may' } },
 	'clear-pressed/over-nothing': { event: { type: 'clear-pressed', cause: 'clear' }, context: {} },
 	'clear-pressed/disabled': { event: { type: 'clear-pressed', cause: 'clear' }, context: { disabled: true } },
 	'date-picked': { event: picked, context: {} },
-	'date-picked/closing': { event: picked, context: { closeOnSelect: true } },
 	'date-picked/none': { event: { ...picked, value: null }, context: { value: 'may' } },
 	'date-picked/read-only': { event: picked, context: { readOnly: true } },
+	'pick-settled/taken': { event: { type: 'pick-settled', taken: true, cause: 'pick' }, context: {} },
+	'pick-settled/taken-closing': {
+		event: { type: 'pick-settled', taken: true, cause: 'pick' },
+		context: { closeOnSelect: true },
+	},
+	'pick-settled/refused': {
+		event: { type: 'pick-settled', taken: false, cause: 'pick' },
+		context: { closeOnSelect: true },
+	},
 } satisfies Record<string, Column>;
 
 export type TextRow = keyof typeof BRN_DATE_PICKER_TEXT_STARTS;
@@ -112,6 +121,7 @@ function told(command: BrnDatePickerTextCommand<string, string>): string {
 			return `open by ${command.reason}`;
 		}
 		case 'refuse-pick':
+		case 'await-owner':
 		case 'close-popover':
 		case 'close-after-pick':
 		case 'focus-input':

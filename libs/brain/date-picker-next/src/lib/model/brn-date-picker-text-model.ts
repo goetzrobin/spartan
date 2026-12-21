@@ -22,15 +22,16 @@ export type BrnDatePickerTextEvent<Value, Cause> =
 	| { readonly type: 'enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'input-blurred'; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
-	| { readonly type: 'value-changed'; readonly value: Value | null }
-	| { readonly type: 'value-refused' }
-	| { readonly type: 'owner-answered'; readonly value: Value | null }
+	| { readonly type: 'value-changed' }
+	| { readonly type: 'proposal-settled'; readonly taken: boolean }
+	| { readonly type: 'owner-rendered' }
 	| {
 			readonly type: 'date-picked';
 			readonly value: Value | null;
 			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle;
-	  };
+	  }
+	| { readonly type: 'pick-settled'; readonly taken: boolean; readonly cause: Cause };
 
 export type BrnDatePickerTextOutsideEvent = never;
 
@@ -52,6 +53,7 @@ export type BrnDatePickerTextCommand<Value, Cause> =
 			readonly settle: BrnFormControlSettle;
 	  }
 	| { readonly type: 'refuse-pick'; readonly settle: BrnFormControlSettle }
+	| { readonly type: 'await-owner' }
 	| { readonly type: 'open-popover'; readonly reason: BrnDatePickerOpenReason; readonly cause: Cause }
 	| { readonly type: 'close-popover'; readonly cause: Cause }
 	| { readonly type: 'close-after-pick'; readonly cause: Cause }

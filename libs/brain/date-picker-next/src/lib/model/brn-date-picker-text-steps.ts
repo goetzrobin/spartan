@@ -150,6 +150,14 @@ function held<Value, Cause>(state: BrnDatePickerTextState, value: Value | null):
 	}
 }
 
+function settled<Value, Cause>(
+	state: BrnDatePickerTextState,
+	value: Value | null,
+	taken: boolean,
+): BrnDatePickerTextStep<Value, Cause> {
+	return state.kind === 'clearing' && taken ? accepted(state, [{ type: 'await-owner' }]) : held(state, value);
+}
+
 function valueChanged<Value, Cause>(
 	state: BrnDatePickerTextState,
 	value: Value | null,
@@ -192,13 +200,13 @@ export function nextBrnDatePickerText<Value, Cause>(
 			return locked ? left(state) : blurred(state, context, event.cause);
 		}
 		case 'value-changed': {
-			return valueChanged(state, event.value);
+			return valueChanged(state, context.value);
 		}
-		case 'value-refused': {
+		case 'proposal-settled': {
+			return settled(state, context.value, event.taken);
+		}
+		case 'owner-rendered': {
 			return held(state, context.value);
-		}
-		case 'owner-answered': {
-			return held(state, event.value);
 		}
 		case 'clear-pressed': {
 			if (locked) return ignored(state);
@@ -212,11 +220,11 @@ export function nextBrnDatePickerText<Value, Cause>(
 		case 'date-picked': {
 			const { value, cause, settle } = event;
 			if (locked) return { state, commands: [{ type: 'refuse-pick', settle }], result: 'ignored' };
-			const propose = { type: 'propose-pick', value, cause, settle } as const;
-			return accepted(
-				replaced(state),
-				context.closeOnSelect ? [propose, { type: 'close-after-pick', cause }] : [propose],
-			);
+			return accepted(state, [{ type: 'propose-pick', value, cause, settle }]);
+		}
+		case 'pick-settled': {
+			if (!event.taken) return ignored(state);
+			return accepted(replaced(state), context.closeOnSelect ? [{ type: 'close-after-pick', cause: event.cause }] : []);
 		}
 	}
 }
