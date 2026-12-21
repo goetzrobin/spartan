@@ -50,6 +50,7 @@ export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): B
 		typing: 'idle',
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 		inputPlacement: 'beside-trigger',
+		focus: 'outside',
 		opening: 'none',
 	};
 }
@@ -219,9 +220,11 @@ function live<Key, Value, Cause>(
 		case 'inline-changed': {
 			return brnAutocompleteInlineEntered(state, event.inline);
 		}
-		case 'input-focused':
+		case 'input-focused': {
+			return brnAutocompleteStepped(state.focus === 'inside' ? state : { ...state, focus: 'inside' });
+		}
 		case 'input-blurred': {
-			return brnAutocompleteStepped(state);
+			return brnAutocompleteStepped(state.focus === 'outside' ? state : { ...state, focus: 'outside' });
 		}
 		case 'destroyed': {
 			return brnAutocompleteStepped({ kind: 'destroyed' });

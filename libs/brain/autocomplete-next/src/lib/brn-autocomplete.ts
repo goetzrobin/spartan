@@ -12,7 +12,9 @@ import {
 	BRN_COMBOBOX_CONTAINS,
 	type BrnComboboxAutoHighlightInput,
 	type BrnComboboxFilter,
+	type BrnComboboxItemRef,
 	type BrnComboboxMatching,
+	type BrnComboboxStepRequest,
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
@@ -147,6 +149,12 @@ export class BrnAutocomplete implements OnChanges {
 		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.modeChanged();
-		if (changes.inline) store.inlineChanged(this.inline());
+		if (changes.inline) this._inlineChanged(store.inlineChanged(this.inline()).request);
+	}
+
+	private _inlineChanged(request: BrnComboboxStepRequest<BrnComboboxItemRef>): void {
+		if (request.kind === 'close' && request.reason !== 'item-press') {
+			this._popover.send({ type: 'owner-close', reason: request.reason }, null);
+		}
 	}
 }

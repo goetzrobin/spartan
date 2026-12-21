@@ -38,6 +38,55 @@ class InlineHost {
 	public readonly openChanges: BrnPopoverChangeDetails[] = [];
 }
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete [inline]="inline()" autoHighlight (openChangeDetails)="openChanges.push($event)">
+			<input brnAutocompleteInput data-testid="input" />
+			@if (inline()) {
+				<div brnAutocompleteList data-testid="list">
+					@for (item of items(); track item) {
+						<div brnAutocompleteItem [value]="item">{{ item }}</div>
+					}
+				</div>
+			} @else {
+				<div brnAutocompletePopup *brnAutocompletePortal>
+					<div brnAutocompleteList data-testid="list">
+						@for (item of items(); track item) {
+							<div brnAutocompleteItem [value]="item">{{ item }}</div>
+						}
+					</div>
+				</div>
+			}
+		</div>
+	`,
+})
+class ToggleHost {
+	public readonly inline = signal(false);
+	public readonly items = signal<readonly string[]>(['apple', 'banana']);
+	public readonly openChanges: BrnPopoverChangeDetails[] = [];
+}
+
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete [inline]="inline()" (openChangeDetails)="openChanges.push($event)">
+			<input brnAutocompleteInput data-testid="input" />
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteList>
+					<div brnAutocompleteItem value="apple">apple</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class PopupHost {
+	public readonly inline = signal(false);
+	public readonly openChanges: BrnPopoverChangeDetails[] = [];
+}
+
 describe('BrnAutocomplete inline', () => {
 	let fixture: ComponentFixture<InlineHost>;
 
@@ -131,5 +180,55 @@ describe('BrnAutocomplete inline', () => {
 		expect(input().getAttribute('aria-expanded')).toBe('true');
 		expect(input().getAttribute('aria-controls')).toBe(listbox.id);
 		expect(host.openChanges).toEqual([]);
+	});
+});
+
+describe('BrnAutocomplete switching inline on at runtime', () => {
+	let fixture: ComponentFixture<ToggleHost>;
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('keeps the focus it saw before the list became inline', async () => {
+		fixture = TestBed.createComponent(ToggleHost);
+		fixture.componentInstance.items.set([]);
+		await settle(fixture);
+		input().focus();
+		await settle(fixture);
+
+		fixture.componentInstance.inline.set(true);
+		await settle(fixture);
+		await userEvent.keyboard('32');
+		fixture.componentInstance.items.set(['32']);
+
+		await until(fixture, () => {
+			expect(option('32').hasAttribute('data-highlighted')).toBe(true);
+		});
+	});
+});
+
+describe('BrnAutocomplete entering inline from an open popup', () => {
+	let popup: ComponentFixture<PopupHost>;
+
+	afterEach(() => {
+		popup.destroy();
+	});
+
+	it('closes an open popup when the list becomes inline', async () => {
+		popup = TestBed.createComponent(PopupHost);
+		await settle(popup);
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}');
+		await until(popup, () => {
+			expect(popup.componentInstance.openChanges.at(-1)?.open).toBe(true);
+		});
+
+		popup.componentInstance.inline.set(true);
+		await settle(popup);
+
+		expect(popup.componentInstance.openChanges.at(-1)?.open).toBe(false);
+		expect(popup.componentInstance.openChanges.at(-1)?.reason).toBe('none');
+		expect(input().getAttribute('aria-expanded')).toBe('true');
 	});
 });

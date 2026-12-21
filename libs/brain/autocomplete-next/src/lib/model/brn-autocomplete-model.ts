@@ -102,6 +102,7 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
 	readonly inputPlacement: BrnComboboxInputPlacement;
+	readonly focus: BrnAutocompleteFocus;
 }
 
 export type BrnAutocompleteOpening =
@@ -129,7 +130,6 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 			readonly modality: BrnFilterModality;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
 			readonly reindex: BrnAutocompleteReindex;
-			readonly focus: BrnAutocompleteFocus;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
 

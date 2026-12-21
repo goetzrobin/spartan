@@ -15,6 +15,7 @@ import {
 	type BrnAutocompleteStep,
 	type BrnAutocompleteStepRequest,
 	type BrnAutocompleteStepResult,
+	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
@@ -52,6 +53,7 @@ function baseOf<Key, Value>(state: BrnAutocompleteBase<Key, Value>): BrnAutocomp
 		typing: state.typing,
 		submit: state.submit,
 		inputPlacement: state.inputPlacement,
+		focus: state.focus,
 	};
 }
 
@@ -103,7 +105,6 @@ function backInline<Key, Value, Cause>(
 				modality: open.modality,
 				pick: open.pick,
 				reindex: open.reindex,
-				focus: before.focus,
 			};
 			return { state, commands: step.commands, result };
 		}
@@ -111,7 +112,7 @@ function backInline<Key, Value, Cause>(
 		case 'closing':
 		case 'inline':
 		case 'destroyed': {
-			return { state: before, commands: [], result: { ...result, request: NO_REQUEST } };
+			return { state: before, commands: step.commands, result };
 		}
 	}
 }
@@ -158,19 +159,22 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 				modality: 'pointer',
 				pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 				reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
-				focus: 'outside',
 			},
 			commands,
 		);
+	const closing = (step: BrnAutocompleteStep<Key, Value, Cause>): BrnAutocompleteStep<Key, Value, Cause> =>
+		brnAutocompleteRequesting(step, { kind: 'close', reason: 'none' });
 	switch (state.kind) {
 		case 'closed': {
 			return entered(BRN_LIST_NO_HIGHLIGHT, []);
 		}
 		case 'open': {
-			return entered(state.highlight, brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight));
+			return closing(
+				entered(state.highlight, brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight)),
+			);
 		}
 		case 'closing': {
-			return entered(state.highlight, []);
+			return closing(entered(state.highlight, []));
 		}
 	}
 }

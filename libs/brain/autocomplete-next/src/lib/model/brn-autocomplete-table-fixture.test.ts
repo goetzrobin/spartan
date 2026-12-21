@@ -194,6 +194,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 	if (state.typing !== 'idle') parts.push(state.typing === 'typed' ? 'typing' : 'queried');
 	if (state.submit.kind === 'awaiting-value') parts.push(`submits="${state.submit.value}"`);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
+	if (state.kind !== 'inline' && state.focus === 'inside') parts.push('focused');
 	switch (state.kind) {
 		case 'closed': {
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);

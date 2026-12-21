@@ -252,8 +252,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.send({ type: 'read-only-changed' });
 	}
 
-	public inlineChanged(inline: boolean): void {
-		this.send({ type: 'inline-changed', inline });
+	public inlineChanged(inline: boolean): BrnAutocompleteStepResult<Item> {
+		return this.send({ type: 'inline-changed', inline });
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
