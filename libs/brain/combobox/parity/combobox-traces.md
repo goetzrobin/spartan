@@ -995,7 +995,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No inline list: the list always sits in the popover content.
 8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
 9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
-10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; gap)
+10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "selects the item highlighted by opening with ArrowUp after it moves [cbx-850]".
+    Proof: fails when a list change drops the highlight instead of following the item (`kept`).
 
 ### aria attributes
 
@@ -1025,7 +1027,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
 13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-14. `cbx-851` **shows all options on open when the selected label has $name** (browser; gap)
+14. `cbx-851` **shows all options on open when the selected label has $name** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "shows all options on open when the selected label has ${name} [cbx-851]".
+    Proof: fails when the filter query is the raw input value, so the mirrored label filters on open.
 15. `cbx-852` **shows all options on reopen after selecting an object item whose label has surrounding spaces** (browser; gap)
 16. `cbx-393` **should handle browser autofill with object values** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "should handle browser autofill with object values [cbx-393]".
@@ -1189,10 +1193,16 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
 10. `cbx-455` **shows every item when selection reopens the popup** (browser; gap)
     Ours has no close animation of its own; the CDK overlay detaches at once.
-11. `cbx-854` **highlights the first item when ArrowDown reopens the popup** (browser; gap)
-12. `cbx-855` **selects the first enabled item after Enter closes and ArrowDown reopens the popup** (browser; gap)
+11. `cbx-854` **highlights the first item when ArrowDown reopens the popup** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "highlights the first item when ArrowDown reopens the popup [cbx-854]".
+    Proof: fails when an arrow key during the close animation is ignored (the rule before this port: the closing state did not handle keys).
+12. `cbx-855` **selects the first enabled item after Enter closes and ArrowDown reopens the popup** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "selects the first enabled item after Enter closes and ArrowDown reopens the popup [cbx-855]".
+    Proof: fails when an arrow key during the close animation is ignored (the rule before this port: the closing state did not handle keys).
 
-13. `cbx-456` **does not render aria-orientation on the listbox role** (browser; gap)
+13. `cbx-456` **does not render aria-orientation on the listbox role** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "does not render aria-orientation on the listbox role [cbx-456]".
+    Proof: fails when the list gets an `aria-orientation` host attribute.
 
 ### prop: grid
 
