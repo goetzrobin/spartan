@@ -1360,16 +1360,16 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 
 Called from SelectRoot.test.tsx.
 
-1. `sel-506` **is hidden when the control takes no part in a form** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `sel-507` **is a text input when $name is set** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `sel-508` **is a text input inside Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `sel-509` **stays focusable through inputRef** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `sel-506` **is hidden when the control takes no part in a form** (browser; covered)
+   rewrite brn-select-hidden-input-type.spec.ts: "is hidden when the control takes no part in a form [sel-506]". Fails with the hidden input's type always null.
+2. `sel-507` **is a text input when $name is set** (browser; covered)
+   rewrite brn-select-hidden-input-type.spec.ts: "is a text input when $name is set [sel-507]". Fails with the hidden input's type always `hidden`.
+3. `sel-508` **is a text input inside Field.Root** (browser; gap)
+   Open: the hidden input exists, but its type does not look at a surrounding field: Base UI passes `inField` (`internals/getHiddenInputType.ts:16`, `select/root/SelectRoot.tsx:604`), and the form control does not tell select-next whether it is inside a field. Every control with a hidden input needs it, so it belongs to form-control-next; question for the owner.
+4. `sel-509` **stays focusable through inputRef** (browser; gap)
+   Open: there is no `inputRef`; Base UI makes the input a text input when one is given (`internals/getHiddenInputType.ts:16`) so a form library can focus it. Needs a decision on the Angular equivalent; question for the owner.
+5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; gap)
+   Open: the hidden input uses the 1px `BRN_VISUALLY_HIDDEN_INPUT` style from form-control-next. Base UI pins an unnamed input at zero size and grows it to 1px on `invalid` (`utils/src/visuallyHidden.ts:30-35`, `internals/handleHiddenInputInvalid.ts`, used by checkbox, radio, switch, number field, OTP field, select and combobox), so it is one concept for every hidden input and belongs to form-control-next; question for the owner.
 
 ## Shared suite: popupFocusConformanceTests
 
