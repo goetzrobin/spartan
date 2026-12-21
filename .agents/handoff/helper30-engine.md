@@ -52,7 +52,7 @@ apply. This file holds what changed since.
 
 ## Unit 4: `pointerReversal`
 
-- Behaviour member, `'ignored'` by default. The crossing stores `side` and `lastOnPath`; the rule is
+- Behaviour member, `'ignored'` by default. The crossing stores `side` and `turnsFrom`; the rule is
   `brnPointerReversed` in core/pure. A crossing from the popup has no side and is never judged.
 - The points are stored only under `'closes'`, so the default does not write the state on every move.
 
@@ -60,8 +60,11 @@ apply. This file holds what changed since.
 
 - The focus keeper only reports a lost focus. The model answers with `popup-now` and then with
   `next-frame-if-dropped` or `recovered`.
-- `hoverOpenFocus: 'initial'` makes a hover-opened popup hold focus (`brnHoldsFocus`): focus-out closes it
-  and the trigger's guards work.
+- `hoverFocus: 'none' | 'taken'` on the open state says whether a hover open took the focus (behaviour
+  member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
+  it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
+- A close by a suspension keeps the owner (`by: { kind: 'suspension', keeps }`), so a hovered popover
+  opens again as hovered. The parent's `open=false` ends that memory.
 
 ## Open bug
 
@@ -70,6 +73,11 @@ child popovers in the same step, and they emit `openChange` in the middle of tha
 popover's own report waits. Red test, not run in a gate: `helper30-engine-tests/brn-popover-released-child.spec.ts`
 (copy it to `libs/brain/popover-next/src/lib/`). Agreed fix: `parent-released` says whether outputs wait
 for the render. Its own unit, after round 6.
+
+## Gate
+
+The helm specs need their own config: `vitest run -c libs/helm/vite.config.mts libs/helm/<name>-next`. With
+the brain config they are skipped without a word.
 
 ## Queue
 
