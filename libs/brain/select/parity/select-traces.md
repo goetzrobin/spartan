@@ -1400,8 +1400,8 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
     Open: tried; `finalFocus` exists and its function receives the close type, but a mouse click on an item closes with close type `''` instead of `'mouse'`: the engine's `item-press` event carries no press (`brn-popover-model.ts:186`, `brn-popover-close-type.ts:27` returns null), so `brnCloseType` has no input. The keyboard half (Escape -> `'keyboard'`) works. Engine question, reported to the owner.
 12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; covered)
     rewrite brn-select-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
-13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
-    New upstream since c89b313.
+13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+    rewrite brn-select-keep-mounted-close-type.spec.ts: "clears the keyboard close type before a programmatic close in the next keepMounted session [sel-575]". New upstream since c89b313. Fails with a programmatic close (reason `none`) given the keyboard close type in `brn-popover-close-type.ts`.
 14. `sel-576` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
     New upstream since c89b313.
 15. `sel-577` **does not move focus when a function returns $name** (browser; covered)
