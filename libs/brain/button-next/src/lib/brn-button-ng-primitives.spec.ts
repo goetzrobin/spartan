@@ -20,7 +20,7 @@ async function button(template: string): Promise<HTMLElement> {
 }
 
 async function focusByKeyboard(element: HTMLElement): Promise<void> {
-	await userEvent.keyboard('{Shift}');
+	await userEvent.keyboard('{Tab}');
 	element.focus();
 }
 
