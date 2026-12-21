@@ -1606,13 +1606,19 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
 9. `cbx-614` **prop: validationMode=onBlur** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-10. `cbx-615` **Field.Label** (browser; gap)
+10. `cbx-615` **Field.Label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-field-labels.spec.ts`: "Field.Label [cbx-615]".
+    Proof: fails when the input ignores the field's label id.
 11. `cbx-616` **Combobox.Label does not label Combobox.Input and warns when input is the form control** (browser; gap)
     Reading: `brnComboboxLabel` labels a group, not the input.
-12. `cbx-617` **does not set fallback aria-labelledby when no label is rendered** (browser; gap)
+12. `cbx-617` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-field-labels.spec.ts`: "does not set fallback aria-labelledby when no label is rendered [cbx-617]".
+    Proof: fails when the input falls back to a generated `aria-labelledby` when nothing labels it.
 13. `cbx-618` **updates Combobox.Label linkage when root id changes** (browser; gap)
     Reading: `brnComboboxLabel` labels a group, not the input.
-14. `cbx-619` **Field.Description** (browser; gap)
+14. `cbx-619` **Field.Description** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-field-labels.spec.ts`: "Field.Description [cbx-619]".
+    Proof: fails when the input ignores the field's description ids.
 
 ### prop: isItemEqualToValue
 
