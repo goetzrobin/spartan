@@ -112,6 +112,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | -',
+		'list-removed': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-closed': 'same | - | -',
@@ -240,6 +242,9 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) list-rendered close-query="" | - | -',
+		'list-removed': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) keyboard | - | -',
 		'popup-closed': 'same | - | -',

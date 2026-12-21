@@ -171,6 +171,7 @@ export function describeState(state: State): string {
 	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	if (state.mount === 'forced') parts.push('forced');
+	if (state.list === 'rendered') parts.push('list-rendered');
 	if (state.autofill.kind === 'awaiting') parts.push(`autofill="${state.autofill.value}"`);
 	switch (state.kind) {
 		case 'closed': {

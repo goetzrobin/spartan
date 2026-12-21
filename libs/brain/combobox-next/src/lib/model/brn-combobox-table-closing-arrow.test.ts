@@ -119,6 +119,9 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | focus input',
 		'chip-key-pressed/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'list-rendered':
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" opening=first | - | -',
+		'list-removed': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

@@ -96,6 +96,8 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'chip-key-pressed/open': 'same | - | -',
 		'chip-key-pressed/character': 'same | - | -',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'same | - | -',
+		'list-removed': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'same | - | -',

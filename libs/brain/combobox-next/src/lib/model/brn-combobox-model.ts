@@ -100,6 +100,8 @@ export type BrnComboboxPending<Value> =
 			readonly written: BrnSelectedValue<Value>;
 	  };
 
+export type BrnComboboxListPresence = 'absent' | 'rendered';
+
 export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
 	readonly value: BrnSelectedValue<Value>;
@@ -108,6 +110,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly pending: BrnComboboxPending<Value>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 	readonly mount: BrnComboboxMount;
+	readonly list: BrnComboboxListPresence;
 	readonly autofill: BrnComboboxAutofill;
 }
 
@@ -233,6 +236,8 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 			readonly disabled: boolean;
 			readonly cause: Cause;
 	  }
+	| { readonly type: 'list-rendered' }
+	| { readonly type: 'list-removed' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }

@@ -3,6 +3,7 @@ import { brnInitialComboboxState } from './brn-combobox-steps';
 import {
 	BESIDE,
 	CONTEXT,
+	type State,
 	added,
 	after,
 	describeCommand,
@@ -54,5 +55,41 @@ describe('combobox forced mount', () => {
 		expect(describeState(written.state)).not.toContain('autofill=');
 		const later = step(written.state, added(entry('ca', 'Canada')));
 		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none by none');
+	});
+});
+
+describe('combobox autofill while the list renders', () => {
+	const labels: Readonly<Record<string, string>> = { a: 'b', b: 'Bob' };
+	const context = { itemToStringLabel: (value: string) => labels[value] ?? value };
+	const first = added({ ...entry('a', 'b'), value: 'a' });
+	const second = added({ ...entry('b', 'Bob'), value: 'b' });
+	const autofilled = (value: string): State =>
+		step(
+			brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT),
+			{ type: 'hidden-input-autofilled', value, cause: 'input' },
+			context,
+		).state;
+
+	it('leaves a label match waiting until the list has rendered', () => {
+		const waiting = step(autofilled('b'), first, context);
+		expect(waiting.commands).toEqual([]);
+		expect(step(waiting.state, second, context).commands.map(describeCommand)).toEqual(['propose b none by none']);
+	});
+
+	it('tries the labels once the list has rendered', () => {
+		const registered = after(autofilled('bob'), [first, second], context);
+		expect(step(registered, { type: 'list-rendered' }, context).commands.map(describeCommand)).toEqual([
+			'propose b none by none',
+		]);
+	});
+
+	it('matches a label of an item added to a rendered list', () => {
+		const rendered = after(autofilled('bob'), [{ type: 'list-rendered' }, first], context);
+		expect(step(rendered, second, context).commands.map(describeCommand)).toEqual(['propose b none by none']);
+	});
+
+	it('waits for the next render once the list was removed', () => {
+		const removed = after(autofilled('bob'), [{ type: 'list-rendered' }, { type: 'list-removed' }], context);
+		expect(step(removed, second, context).commands).toEqual([]);
 	});
 });
