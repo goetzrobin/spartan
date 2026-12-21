@@ -23643,6 +23643,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnSelectItemText]",
       },
+      "BrnSelectLabel": {
+        "exportAs": "brnSelectLabel",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectLabel]",
+      },
       "BrnSelectList": {
         "exportAs": "brnSelectList",
         "inputs": [
