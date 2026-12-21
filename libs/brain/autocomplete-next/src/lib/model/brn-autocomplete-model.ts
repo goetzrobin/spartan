@@ -20,6 +20,11 @@ import type {
 import { BRN_LIST_NO_HIGHLIGHT, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
+import type {
+	BrnAutocompleteBlurredTo,
+	BrnAutocompleteFocus,
+	BrnAutocompleteInlineFocus,
+} from './brn-autocomplete-focus-state';
 
 export type BrnAutocompleteMode = 'list' | 'both' | 'inline' | 'none';
 
@@ -105,7 +110,6 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
 	readonly inputPlacement: BrnComboboxInputPlacement;
-	readonly focus: BrnAutocompleteFocus;
 }
 
 export type BrnAutocompleteOpening =
@@ -114,9 +118,14 @@ export type BrnAutocompleteOpening =
 export const BRN_AUTOCOMPLETE_OPENING_SETTLED: BrnAutocompleteOpening = { kind: 'settled' };
 
 export type BrnAutocompleteState<Key, Value, Cause> =
-	| ({ readonly kind: 'closed'; readonly opening: BrnOpenHighlight } & BrnAutocompleteBase<Key, Value>)
+	| ({
+			readonly kind: 'closed';
+			readonly focus: BrnAutocompleteFocus;
+			readonly opening: BrnOpenHighlight;
+	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'open';
+			readonly focus: BrnAutocompleteFocus;
 			readonly highlight: BrnAutocompleteHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
@@ -125,21 +134,18 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'closing';
+			readonly focus: BrnAutocompleteFocus;
 			readonly highlight: BrnAutocompleteHighlight<Key>;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'inline';
 			readonly highlight: BrnAutocompleteHighlight<Key>;
-			readonly left: BrnAutocompleteHighlight<Key>;
+			readonly focus: BrnAutocompleteInlineFocus<Key>;
 			readonly modality: BrnFilterModality;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
 			readonly reindex: BrnAutocompleteReindex;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
-
-export type BrnAutocompleteFocus = 'inside' | 'outside';
-
-export type BrnAutocompleteBlurredTo = 'page' | 'window';
 
 export type BrnAutocompleteValueOwner = 'hidden-input' | 'visible-input';
 
@@ -290,6 +296,5 @@ export function brnAutocompleteBaseOf<Key, Value>(
 		typing: state.typing,
 		submit: state.submit,
 		inputPlacement: state.inputPlacement,
-		focus: state.focus,
 	};
 }

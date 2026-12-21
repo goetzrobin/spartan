@@ -29,6 +29,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 				{
 					kind: 'open',
 					...brnAutocompleteBaseOf(state),
+					focus: state.focus,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
@@ -45,6 +46,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 				{
 					kind: 'open',
 					...brnAutocompleteBaseOf(state),
+					focus: state.focus,
 					highlight: state.highlight,
 					modality,
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
@@ -68,7 +70,13 @@ export function brnAutocompletePopupClosed<Key, Value, Cause>(
 		}
 		case 'open': {
 			return brnAutocompleteStepped(
-				{ kind: 'closing', ...brnAutocompleteBaseOf(state), typing: 'idle', highlight: state.highlight },
+				{
+					kind: 'closing',
+					...brnAutocompleteBaseOf(state),
+					focus: state.focus,
+					typing: 'idle',
+					highlight: state.highlight,
+				},
 				brnAutocompleteReindexFlushed(state.reindex, state.highlight),
 			);
 		}
@@ -85,7 +93,7 @@ export function brnAutocompletePopupHidden<Key, Value, Cause>(
 		}
 		case 'closing': {
 			return brnAutocompleteStepped(
-				{ kind: 'closed', ...brnAutocompleteBaseOf(state), completion: '', opening: 'none' },
+				{ kind: 'closed', ...brnAutocompleteBaseOf(state), focus: state.focus, completion: '', opening: 'none' },
 				brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
 			);
 		}

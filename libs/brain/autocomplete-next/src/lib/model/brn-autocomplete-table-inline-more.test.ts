@@ -42,7 +42,7 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'key-pressed/enter':
 			'inline "a" [e a*@1/keyboard b d] keyboard clicking=a reordering@0 | consumed | propose "Apple" item-press, press highlighted',
 		'key-pressed/space': 'same | - | -',
-		'key-pressed/escape': 'same | - | -',
+		'key-pressed/escape': 'same | - | propose "" escape-key',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -93,7 +93,8 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'input-blurred':
 			'inline "a" [e a b d] keyboard unfocused left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'input-blurred/always': 'inline "a" [e a*@1/keyboard b d] keyboard unfocused reordering@0 | - | -',
-		'input-blurred/window': 'inline "a" [e a b d] keyboard left=1/keyboard | - | report a@1 none, report none@-1 none',
+		'input-blurred/window':
+			'inline "a" [e a b d] keyboard window-away left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'input-removed':
 			'inline "a" [e a b d] keyboard unfocused left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'disabled-changed/on':
@@ -141,7 +142,7 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'key-pressed/up-auto': 'inline "a" [a b d*@2/keyboard] keyboard | handled | report d@2 keyboard, scroll d',
 		'key-pressed/enter': 'inline "a" [a b d] pointer | - | -',
 		'key-pressed/space': 'inline "a" [a b d] pointer | - | -',
-		'key-pressed/escape': 'inline "a" [a b d] pointer | - | -',
+		'key-pressed/escape': 'inline "a" [a b d] pointer | - | propose "" escape-key',
 		'key-pressed/home': 'inline "a" [a b d] pointer | consumed | caret start',
 		'key-pressed/end': 'inline "a" [a b d] pointer | consumed | caret end',
 		'key-pressed/character': 'inline "a" [a b d] pointer | - | -',
@@ -188,7 +189,7 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | -',
 		'input-blurred/always': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | -',
-		'input-blurred/window': 'same | - | -',
+		'input-blurred/window': 'inline "a" [a b d] submits="Cherry" pointer window-away | - | -',
 		'input-removed': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | -',
 		'disabled-changed/on': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | -',
 		'disabled-changed/off': 'same | - | -',

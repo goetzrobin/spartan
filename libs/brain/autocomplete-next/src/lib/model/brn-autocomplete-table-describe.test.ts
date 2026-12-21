@@ -100,8 +100,10 @@ export function describeState(state: State, context: Partial<Context>): string {
 		}
 		case 'inline': {
 			parts.push(state.modality);
-			if (state.focus === 'outside') parts.push('unfocused');
-			if (state.left.kind === 'item') parts.push(`left=${state.left.index}/${state.left.reason}`);
+			if (state.focus.kind !== 'inside') {
+				parts.push(state.focus.kind === 'outside' ? 'unfocused' : 'window-away');
+				if (state.focus.left.kind === 'item') parts.push(`left=${state.focus.left.index}/${state.focus.left.reason}`);
+			}
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
 			break;

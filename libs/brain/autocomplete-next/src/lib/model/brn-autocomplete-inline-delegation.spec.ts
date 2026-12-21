@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brnAutocompleteFocusOf } from './brn-autocomplete-focus';
 import { BRN_AUTOCOMPLETE_OPENING_SETTLED, type BrnAutocompleteOpen } from './brn-autocomplete-model';
 import { nextBrnAutocompleteState } from './brn-autocomplete-steps';
 import { type ColumnName, columns } from './brn-autocomplete-table-columns.test';
@@ -26,8 +27,8 @@ function openViewOf(state: State): BrnAutocompleteOpen<string, string, string> |
 		completion: state.completion,
 		typing: state.typing,
 		submit: state.submit,
-		inputPlacement: state.inputPlacement,
-		focus: state.focus,
+		inputPlacement: 'beside-trigger',
+		focus: brnAutocompleteFocusOf(state.focus),
 		highlight: state.highlight,
 		modality: state.modality,
 		pick: state.pick,

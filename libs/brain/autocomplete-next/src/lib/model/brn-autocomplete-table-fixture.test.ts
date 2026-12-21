@@ -39,6 +39,7 @@ export type Row =
 	| 'inline/highlighted'
 	| 'inline/focused'
 	| 'inline/left'
+	| 'inline/window-away'
 	| 'inline/queried-unfocused'
 	| 'inline/awaiting-render'
 	| 'inline/hovered'
@@ -188,6 +189,7 @@ export const starts: Record<Row, State> = {
 	inline,
 	'inline/focused': focusedInline,
 	'inline/left': after(focusedInline, [press('ArrowDown'), { type: 'input-blurred', to: 'page' }]),
+	'inline/window-away': after(focusedInline, [press('ArrowDown'), { type: 'input-blurred', to: 'window' }]),
 	'inline/awaiting-render': after(awaitingRender, [{ type: 'inline-changed', inline: true }]),
 	'open/awaiting-render': awaitingRender,
 	'closing/awaiting-render': after(awaitingRender, [{ type: 'popup-closed' }]),
@@ -256,10 +258,11 @@ function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
 	if (state.reindex.kind === 'requeried') return 'inline/requeried';
 	if (state.submit.kind === 'awaiting-value') return 'inline/awaiting-submit';
 	if (state.typing === 'typed') return 'inline/typing';
-	if (state.typing === 'queried') return state.focus === 'inside' ? 'inline/queried' : 'inline/queried-unfocused';
+	if (state.typing === 'queried') return state.focus.kind !== 'outside' ? 'inline/queried' : 'inline/queried-unfocused';
 	if (state.completion !== '') return 'inline/completing';
 	if (state.highlight.kind === 'item')
 		return state.highlight.reason === 'pointer' ? 'inline/hovered' : 'inline/highlighted';
-	if (state.left.kind === 'item') return 'inline/left';
-	return state.focus === 'inside' ? 'inline/focused' : 'inline';
+	if (state.focus.kind === 'inside') return 'inline/focused';
+	if (state.focus.kind === 'window-away') return 'inline/window-away';
+	return state.focus.left.kind === 'item' ? 'inline/left' : 'inline';
 }

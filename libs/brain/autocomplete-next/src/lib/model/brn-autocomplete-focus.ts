@@ -1,10 +1,11 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightAt, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
+import type { BrnAutocompleteFocus, BrnAutocompleteInlineFocus } from './brn-autocomplete-focus-state';
 import { brnAutocompleteCompletes, brnAutocompleteRenderedOf } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
-	type BrnAutocompleteFocus,
+	type BrnAutocompleteHighlight,
 	type BrnAutocompleteInline,
 	type BrnAutocompleteStep,
 	brnAutocompleteHighlightWith,
@@ -38,40 +39,76 @@ export function brnAutocompleteFocusAfter<Key, Value, Cause>(
 	}
 }
 
-function highlightLeft<Key, Value, Cause>(
+export function brnAutocompleteFocusOf<Key>(focus: BrnAutocompleteInlineFocus<Key>): BrnAutocompleteFocus {
+	switch (focus.kind) {
+		case 'inside':
+		case 'window-away': {
+			return 'inside';
+		}
+		case 'outside': {
+			return 'outside';
+		}
+	}
+}
+
+export function brnAutocompleteInlineFocusFrom<Key>(focus: BrnAutocompleteFocus): BrnAutocompleteInlineFocus<Key> {
+	return focus === 'inside' ? { kind: 'inside' } : { kind: 'outside', left: BRN_LIST_NO_HIGHLIGHT };
+}
+
+function leftOf<Key>(focus: BrnAutocompleteInlineFocus<Key>): BrnAutocompleteHighlight<Key> {
+	switch (focus.kind) {
+		case 'inside': {
+			return BRN_LIST_NO_HIGHLIGHT;
+		}
+		case 'window-away':
+		case 'outside': {
+			return focus.left;
+		}
+	}
+}
+
+function away<Key, Value, Cause>(
 	state: Inline<Key, Value, Cause>,
+	kind: 'window-away' | 'outside',
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
-	if (state.highlight.kind === 'none' || context.autoHighlight === 'always') return brnAutocompleteStepped(state);
+	const highlight = state.highlight;
+	if (highlight.kind === 'none' || context.autoHighlight === 'always') {
+		return brnAutocompleteStepped(
+			state.focus.kind === kind ? state : { ...state, focus: { kind, left: leftOf(state.focus) } },
+		);
+	}
 	return brnAutocompleteStepped<Key, Value, Cause>(
 		{
 			...state,
+			focus: { kind, left: highlight },
 			highlight: BRN_LIST_NO_HIGHLIGHT,
-			left: state.highlight,
-			completion: state.highlight.reason === 'pointer' ? state.completion : '',
+			completion: highlight.reason === 'pointer' ? state.completion : '',
 			reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 		},
 		[
-			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
-			...brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
+			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, highlight),
+			...brnListHighlightCommands(highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
 		],
 	);
 }
 
-function highlightRestored<Key, Value, Cause>(
+function returned<Key, Value, Cause>(
 	state: Inline<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
-	if (state.left.kind === 'none') return brnAutocompleteStepped(state);
+	if (state.focus.kind === 'inside') return brnAutocompleteStepped(state);
+	const left = state.focus.left;
+	const back: Inline<Key, Value, Cause> = { ...state, focus: { kind: 'inside' } };
+	if (left.kind === 'none') return brnAutocompleteStepped(back);
 	const rendered = brnAutocompleteRenderedOf(state, context);
-	const at = brnListHighlightAt(rendered, state.left.index, state.left.reason);
-	const back = { ...state, left: BRN_LIST_NO_HIGHLIGHT };
+	const at = brnListHighlightAt(rendered, left.index, left.reason);
 	if (at.kind === 'none') return brnAutocompleteStepped(back);
 	const completes = brnAutocompleteCompletes(context) && at.reason !== 'pointer';
 	return brnAutocompleteStepped<Key, Value, Cause>(
 		{
 			...back,
-			highlight: brnAutocompleteHighlightWith(at, state.left.origin),
+			highlight: brnAutocompleteHighlightWith(at, left.origin),
 			completion: completes ? (rendered[at.index]?.label ?? state.completion) : state.completion,
 		},
 		brnListHighlightCommands(state.highlight, { ...at, reason: 'none' }, 'none'),
@@ -83,18 +120,18 @@ export function brnAutocompleteInlineFocused<Key, Value, Cause>(
 	event: FocusEvent<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
-	const focus = brnAutocompleteFocusAfter(state.focus, event);
-	const moved = state.focus === focus ? state : { ...state, focus };
 	switch (event.type) {
 		case 'input-focused': {
-			return highlightRestored(moved, context);
+			return returned(state, context);
 		}
-		case 'input-blurred':
+		case 'input-blurred': {
+			return away(state, event.to === 'window' ? 'window-away' : 'outside', context);
+		}
 		case 'input-removed': {
-			return highlightLeft(moved, context);
+			return away(state, 'outside', context);
 		}
 		case 'disabled-changed': {
-			return event.disabled ? highlightLeft(moved, context) : brnAutocompleteStepped(moved);
+			return event.disabled ? away(state, 'outside', context) : brnAutocompleteStepped(state);
 		}
 	}
 }
@@ -104,7 +141,7 @@ export function brnAutocompleteInlineArmed<Key, Value, Cause>(
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Inline<Key, Value, Cause> {
-	if (state.focus === 'inside' || context.autoHighlight === 'always' || state.typing === 'idle') return state;
+	if (state.focus.kind !== 'outside' || context.autoHighlight === 'always' || state.typing === 'idle') return state;
 	switch (event.type) {
 		case 'item-added':
 		case 'item-changed':

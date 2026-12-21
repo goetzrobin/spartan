@@ -174,6 +174,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'inline/highlighted': {},
 	'inline/focused': {},
 	'inline/left': {},
+	'inline/window-away': {},
 	'inline/awaiting-render': { submitOnItemClick: true },
 	'inline/hovered': {},
 	'inline/typing': {},

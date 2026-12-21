@@ -76,4 +76,20 @@ describe('BrnAutocomplete inline input losing and regaining focus', () => {
 
 		expect(highlighted('32')).toBe(true);
 	});
+
+	it('clears the text on Escape and lets the key bubble, as Base UI does without a popup', async () => {
+		await create();
+		const keys: string[] = [];
+		const listen = (event: KeyboardEvent): void => {
+			keys.push(event.key);
+		};
+		document.addEventListener('keydown', listen);
+		await userEvent.type(input(), 'app');
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		document.removeEventListener('keydown', listen);
+
+		expect(input().value).toBe('');
+		expect(keys.at(-1)).toBe('Escape');
+	});
 });

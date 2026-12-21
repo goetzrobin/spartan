@@ -1,5 +1,10 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
-import { brnAutocompleteInlineArmed, brnAutocompleteInlineFocused } from './brn-autocomplete-focus';
+import {
+	brnAutocompleteFocusOf,
+	brnAutocompleteInlineArmed,
+	brnAutocompleteInlineFocused,
+	brnAutocompleteInlineFocusFrom,
+} from './brn-autocomplete-focus';
 import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
@@ -8,6 +13,9 @@ import {
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
+	brnAutocompleteBaseOf,
+	brnAutocompleteRequesting,
+	brnAutocompleteStepped,
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
@@ -18,9 +26,6 @@ import {
 	type BrnAutocompleteStep,
 	type BrnAutocompleteStepRequest,
 	type BrnAutocompleteStepResult,
-	brnAutocompleteBaseOf,
-	brnAutocompleteRequesting,
-	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
 
@@ -62,6 +67,7 @@ function asOpen<Key, Value, Cause>(state: Inline<Key, Value, Cause>): Open<Key, 
 		kind: 'open',
 		...brnAutocompleteBaseOf(state),
 		inputPlacement: 'beside-trigger',
+		focus: brnAutocompleteFocusOf(state.focus),
 		highlight: state.highlight,
 		modality: state.modality,
 		pick: state.pick,
@@ -96,7 +102,7 @@ function backInline<Key, Value, Cause>(
 				...brnAutocompleteBaseOf(open),
 				inputPlacement: before.inputPlacement,
 				highlight: open.highlight,
-				left: before.left,
+				focus: before.focus,
 				modality: open.modality,
 				pick: open.pick,
 				reindex: open.reindex,
@@ -124,12 +130,37 @@ function delegated<Key, Value, Cause>(
 
 function leftInline<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
 	return inlineStepped<Key, Value, Cause>(
-		{ kind: 'closed', ...brnAutocompleteBaseOf(state), typing: 'idle', completion: '', opening: 'none' },
+		{
+			kind: 'closed',
+			...brnAutocompleteBaseOf(state),
+			focus: brnAutocompleteFocusOf(state.focus),
+			typing: 'idle',
+			completion: '',
+			opening: 'none',
+		},
 		[
 			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
 			...brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
 		],
 	);
+}
+
+function keyPressed<Key, Value, Cause>(
+	state: Inline<Key, Value, Cause>,
+	event: Extract<Event<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
+	context: Context<Key, Value>,
+	path: BrnAutocompleteOpenPath<Key, Value, Cause>,
+): BrnAutocompleteInlineStep<Key, Value, Cause> {
+	const step = delegated(state, event, context, path);
+	const escapes = event.press.key === 'Escape' && event.press.modifiers.length === 0 && !event.press.composing;
+	if (!escapes || context.disabled || context.readOnly || state.value === '') return step;
+	const clear: BrnAutocompleteCommand<Key, Cause> = {
+		type: 'propose-value',
+		value: '',
+		reason: 'escape-key',
+		cause: event.cause,
+	};
+	return { ...step, commands: [...step.commands, clear] };
 }
 
 export function brnAutocompleteInlineEntered<Key, Value, Cause>(
@@ -147,7 +178,7 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 				kind: 'inline',
 				...brnAutocompleteBaseOf(state),
 				highlight,
-				left: BRN_LIST_NO_HIGHLIGHT,
+				focus: brnAutocompleteInlineFocusFrom(state.focus),
 				modality: carried.modality,
 				pick: carried.pick,
 				reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
@@ -208,6 +239,9 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'input-registered': {
 			return inlineStepped({ ...state, inputPlacement: event.placement });
 		}
+		case 'key-pressed': {
+			return keyPressed(state, event, context, open);
+		}
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden': {
@@ -234,7 +268,6 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'item-link-pressed':
 		case 'input-pressed':
 		case 'submit-rendered':
-		case 'key-pressed':
 		case 'list-enter-pressed':
 		case 'trigger-pressed':
 		case 'clear-pressed': {

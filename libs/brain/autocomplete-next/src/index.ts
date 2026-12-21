@@ -22,6 +22,7 @@ export * from './lib/brn-autocomplete-popup';
 export * from './lib/brn-autocomplete-runner';
 export * from './lib/brn-autocomplete-trigger';
 export * from './lib/model/brn-autocomplete-derived';
+export * from './lib/model/brn-autocomplete-focus-state';
 export * from './lib/model/brn-autocomplete-input';
 export * from './lib/model/brn-autocomplete-list';
 export * from './lib/model/brn-autocomplete-model';
