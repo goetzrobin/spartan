@@ -1360,12 +1360,14 @@ Called from SelectRoot.test.tsx.
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 2. `sel-507` **is a text input when $name is set** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `sel-508` **is a text input inside Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `sel-509` **stays focusable through inputRef** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `sel-508` **is a text input inside Field.Root** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [sel-508]".
+   Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before select used the shared part (internals/getHiddenInputType.ts:16).
+4. `sel-509` **stays focusable through inputRef** (browser; gap)
+   Gap: the shared hidden input supports it (`focusable` on `BrnFormControlInput`, opt-in, tested in form-control-next's `brn-form-control-hidden-value.spec.ts`), but the select has no root option that turns it on; Angular has no `inputRef` (Base UI internals/getHiddenInputType.ts:16). Closing it needs an owner decision on a root input.
+5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-hidden-input-shape.spec.ts`: "grows from zero size to an on-screen 1px box when reported invalid [sel-510]".
+   Proof: fails when the select's input drops `hiddenValue` (no pinned 0x0 style, no 1px grow from the member model's `shape`); failed first. Mechanism differs from Base UI (a model `shape` changed by `invalid-reported` instead of a style write), behaviour identical.
 
 ## Shared suite: popupFocusConformanceTests
 
