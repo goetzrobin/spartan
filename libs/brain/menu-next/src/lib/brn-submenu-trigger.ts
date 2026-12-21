@@ -120,6 +120,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
 
+	constructor() {
+		this._element.addEventListener(
+			'keydown',
+			() => {
+				this._cell.keyDown();
+			},
+			true,
+		);
+	}
+
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
 		this._cell.rename(this._requestedId());
@@ -223,7 +233,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		this._cell.keyDown();
 		if (event.defaultPrevented || event.target !== this._element || this._item.isDisabled()) return;
 		const parent = this._parent;
 		const action = brnMenuKeyAction(event.key, true, {
