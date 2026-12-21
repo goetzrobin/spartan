@@ -441,7 +441,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    Title changed upstream in v1.10.0: "does not relay composite keys from the popup to the toolbar when $name".
 8. `popup-9` **inside a toolbar, arrow keys still work inside an input in the popup** (browser; waits for the toolbar rewrite)
 
-9. `popup-10` **keeps the generated id when undefined** (browser; gap)
+9. `popup-10` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
 10. `popup-11` **shows the focus ring of the trigger after a keyboard close when a keepMounted popup reopens before focus returns** (browser; gap)
     New upstream since 315eba7. (focus return)
@@ -477,32 +478,40 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 ### PopoverTitle.test.tsx
 
-1. `title-4` **keeps the generated id when undefined** (browser; gap)
+1. `title-4` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `title-5` **labels the popup element with a custom id** (browser; gap)
+1. `title-5` **labels the popup element with a custom id** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
 1. `title-6` **does not reference a missing id when the render element removes it** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
 1. `title-7` **labels the popup with the id of the render element** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; gap)
+1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (with two titles)
-1. `title-9` **does not let an older title without an id clear the newer title** (browser; gap)
+1. `title-9` **does not let an older title without an id clear the newer title** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. Upstream takes the id off the older title through its `render` prop. Ours has no `render`: the test clears the `id` input, which brings the generated id back.
    New upstream since 315eba7. (with two titles)
 
 ### PopoverDescription.test.tsx
 
-1. `description-1` **describes the popup element with a custom id** (browser; gap)
+1. `description-1` **describes the popup element with a custom id** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `description-2` **keeps the generated id when undefined** (browser; gap)
+1. `description-2` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
 1. `description-3` **describes the popup with the id of the render element** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
 1. `description-4` **does not reference a missing id when the render element removes it** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; gap)
+1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (with two descriptions)
-1. `description-6` **does not let an older description without an id clear the newer description** (browser; gap)
+1. `description-6` **does not let an older description without an id clear the newer description** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. Upstream takes the id off the older description through its `render` prop. Ours has no `render`: the test clears the `id` input, which brings the generated id back.
    New upstream since 315eba7. (with two descriptions)
 
 ## PopoverViewport.test.tsx
