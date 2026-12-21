@@ -1,5 +1,5 @@
 import type { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxResult } from './model/brn-combobox-model';
+import type { BrnComboboxStepResult } from './model/brn-combobox-model';
 
 const BRN_COMBOBOX_INTERACTIVE =
 	'button,a[href],[role="button"],select,[tabindex]:not([tabindex="-1"]),' +
@@ -14,7 +14,7 @@ export function brnComboboxInputAreaTarget(event: MouseEvent, area: HTMLElement,
 	return interactive === null || interactive === area || !area.contains(interactive);
 }
 
-export function brnComboboxSendInputAreaPress(store: BrnComboboxStore, event: MouseEvent): BrnComboboxResult {
+export function brnComboboxSendInputAreaPress(store: BrnComboboxStore, event: MouseEvent): BrnComboboxStepResult {
 	const result = store.send({ type: 'input-area-pressed', cause: event });
 	if (result.preventDefault) event.preventDefault();
 	return result;

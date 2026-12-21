@@ -79,6 +79,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
+		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',

@@ -11,7 +11,7 @@ import {
 import { brnComboboxKeyOf } from './brn-combobox-query';
 
 export function brnComboboxInputAreaPressed<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	if (context.disabled) return brnComboboxStepped(state, [], BRN_COMBOBOX_HANDLED);
@@ -21,7 +21,7 @@ export function brnComboboxInputAreaPressed<Key, Value, Cause>(
 }
 
 export function brnComboboxTriggerKeyPressed<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	key: string,
 	triggerDisabled: boolean,
 	context: BrnComboboxContext<Key, Value>,

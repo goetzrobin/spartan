@@ -70,16 +70,17 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 
 	constructor() {
 		const pressed = (event: MouseEvent): void => {
+			const cause = this._store.pressCause(this) ?? event;
 			const href = linkOf(event.target);
 			if (href !== null) {
 				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
-				if (link.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+				if (link.request.kind === 'close') this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
 			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
-			if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+			if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, cause);
 		};
 		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', pressed, { capture: true }));
 	}

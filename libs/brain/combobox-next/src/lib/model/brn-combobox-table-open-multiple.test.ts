@@ -47,8 +47,10 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
 			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | consumed | click b',
-		'key-pressed/space': 'same | consumed | click b',
+		'key-pressed/enter':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/key | consumed | press highlighted',
+		'key-pressed/space':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/key | consumed | press highlighted',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace':
 			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Banana] none',
@@ -95,12 +97,15 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) user-query pointer | - | propose [Banana] item-press',
+		'item-pressed/highlighted':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) user-query pointer | - | propose [Cherry] item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
-		'list-enter-pressed': 'same | consumed | click b',
+		'list-enter-pressed':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
@@ -222,6 +227,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | propose [Banana] item-press, close item-press',
+		'item-pressed/highlighted':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | propose [Cherry] item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',

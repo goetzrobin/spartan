@@ -19,8 +19,8 @@ export type BrnComboboxSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'c
 
 type Rendered<Key, Value> = readonly BrnComboboxEntry<Key, Value>[];
 
-function selectedHighlight<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+function selectedHighlight<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	rendered: Rendered<Key, Value>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnListHighlight<Key> {
@@ -28,7 +28,10 @@ function selectedHighlight<Key, Value>(
 	return selected === undefined ? BRN_LIST_NO_HIGHLIGHT : brnListHighlightOf(rendered, selected, 'none');
 }
 
-function autoHighlights<Key, Value>(state: BrnComboboxOpen<Key, Value>, context: BrnComboboxContext<Key, Value>) {
+function autoHighlights<Key, Value, Cause>(
+	state: BrnComboboxOpen<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+) {
 	return brnListAutoHighlights(context.autoHighlight, brnComboboxFilterQuery(state, context));
 }
 
@@ -43,8 +46,8 @@ function kept<Key, Value>(highlight: BrnListHighlight<Key>, rendered: Rendered<K
 	}
 }
 
-export function brnComboboxSettledHighlight<Key, Value>(
-	state: BrnComboboxOpen<Key, Value>,
+export function brnComboboxSettledHighlight<Key, Value, Cause>(
+	state: BrnComboboxOpen<Key, Value, Cause>,
 	rendered: Rendered<Key, Value>,
 	cause: BrnComboboxSettleCause,
 	opening: BrnOpenHighlight,

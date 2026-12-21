@@ -27,7 +27,7 @@ describe('combobox opening highlight', () => {
 	});
 
 	it('keeps the arrow key opening through the items that mount before the popup announces its open', () => {
-		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
 			...ENTRIES.map((item) => added(item)),
 			{ type: 'popup-opened', modality: 'keyboard' },
@@ -49,7 +49,7 @@ describe('combobox items that register after the popup opened', () => {
 	const late = ENTRIES.map((item) => added(item));
 
 	it('highlights the first item an arrow key asked for once the items register', () => {
-		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
 			{ type: 'popup-opened', modality: 'keyboard' },
 			...late,
@@ -58,7 +58,7 @@ describe('combobox items that register after the popup opened', () => {
 	});
 
 	it('highlights the selected item once the items register', () => {
-		const state = after(brnInitialComboboxState<string, string>(single('Cherry'), null, CONTEXT), [
+		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
 			{ type: 'popup-opened', modality: 'pointer' },
 			...late,
 		]);
@@ -66,7 +66,7 @@ describe('combobox items that register after the popup opened', () => {
 	});
 
 	it('leaves a pointer opening without a selection unhighlighted once the items register', () => {
-		const state = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [
+		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			{ type: 'popup-opened', modality: 'pointer' },
 			...late,
 		]);
@@ -74,7 +74,7 @@ describe('combobox items that register after the popup opened', () => {
 	});
 
 	it('does not move a highlight the user placed after the first items registered', () => {
-		const state = after(brnInitialComboboxState<string, string>(single('Cherry'), null, CONTEXT), [
+		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
 			{ type: 'popup-opened', modality: 'pointer' },
 			added(ENTRIES[0] ?? entry('a', 'Apple')),
 			{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true },

@@ -42,7 +42,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | consumed | click b, close item-press',
+		'key-pressed/enter':
+			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/key | consumed | press highlighted',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
@@ -87,12 +88,15 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Cherry item-press, close item-press',
+		'item-pressed/highlighted':
+			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Banana item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
-		'list-enter-pressed': 'same | consumed | click b',
+		'list-enter-pressed':
+			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced pointer | - | keep mounted true, propose Cherry none',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
@@ -197,6 +201,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "an" value=Banana [b] pending=item-press(close) user-query pointer | - | propose Cherry item-press, close item-press',
+		'item-pressed/highlighted':
+			'open "an" value=Banana [b] pending=item-press(close) user-query pointer | - | propose Banana item-press, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',

@@ -5,7 +5,7 @@ import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxResult } from './model/brn-combobox-model';
+import type { BrnComboboxStepResult } from './model/brn-combobox-model';
 
 @Directive({
 	selector: '[brnComboboxChips]',
@@ -63,7 +63,7 @@ export class BrnComboboxChip {
 		this._requested(result, event);
 	}
 
-	private _requested(result: BrnComboboxResult, cause: Event): void {
+	private _requested(result: BrnComboboxStepResult, cause: Event): void {
 		const request = result.request;
 		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
 	}

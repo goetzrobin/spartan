@@ -81,6 +81,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
+		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | -',

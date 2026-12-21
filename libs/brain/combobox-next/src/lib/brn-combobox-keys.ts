@@ -32,7 +32,10 @@ export function brnComboboxKeyPress(event: KeyboardEvent, input: BrnComboboxText
 	};
 }
 
-export function brnComboboxKeyHandled(result: BrnComboboxResult, event: Event): void {
+export function brnComboboxKeyHandled(
+	result: Pick<BrnComboboxResult, 'preventDefault' | 'stopPropagation'>,
+	event: Event,
+): void {
 	if (result.preventDefault) event.preventDefault();
 	if (result.stopPropagation) event.stopPropagation();
 }

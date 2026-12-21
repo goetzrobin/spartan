@@ -91,6 +91,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'items-left': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'items-left/touch': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'item-pressed/highlighted': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-pressed/disabled-item': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | -',
 		'item-pressed/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-link-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
