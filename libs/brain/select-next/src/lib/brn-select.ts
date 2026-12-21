@@ -45,6 +45,7 @@ function brnSelectOptions(): BrnSelectOptions {
 	return {
 		itemsMounted: () => select.itemsMounted() ?? config.itemsMounted,
 		autoComplete: select.autoComplete,
+		hiddenInputFocusable: select.hiddenInputFocusable,
 		multiple: select.multiple,
 		highlightItemOnHover: select.highlightItemOnHover,
 		alignItemWithTrigger: select.alignItemWithTrigger,
@@ -110,6 +111,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly hiddenInputFocusable = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly alignItemWithTrigger = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });

@@ -16,6 +16,7 @@ import { BrnSelectStore } from './brn-select-store';
 			brnFormControlInput
 			hiddenValue
 			[brnFormControlInputNamed]="!_select.multiple()"
+			[focusable]="_options.hiddenInputFocusable()"
 			[autoComplete]="_options.autoComplete()"
 			[valueElsewhere]="_select.multiple() && _select.selectedValues().length > 0"
 			[attr.id]="_id()"
