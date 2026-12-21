@@ -20,8 +20,11 @@ const rows: Record<'none' | 'registered' | 'registered/grown', State> = {
 };
 
 const columns: Record<string, Event> = {
-	'member-registered': { type: 'member-registered', input: 'a' },
-	'member-registered/other': { type: 'member-registered', input: 'b' },
+	'member-registered': { type: 'member-registered', input: 'a', role: 'hidden-value', owner: 'own-control' },
+	'member-registered/other': { type: 'member-registered', input: 'b', role: 'hidden-value', owner: 'own-control' },
+	'member-registered/native': { type: 'member-registered', input: 'b', role: 'native', owner: 'own-control' },
+	'member-registered/nested': { type: 'member-registered', input: 'b', role: 'hidden-value', owner: 'nested-control' },
+	'member-registered/nested-native': { type: 'member-registered', input: 'b', role: 'native', owner: 'nested-control' },
 	'member-unregistered': { type: 'member-unregistered', input: 'a' },
 	'member-unregistered/other': { type: 'member-unregistered', input: 'b' },
 	'invalid-reported': { type: 'invalid-reported', input: 'a' },
@@ -36,6 +39,9 @@ const table: Record<keyof typeof rows, Record<keyof typeof columns, string>> = {
 	none: {
 		'member-registered': 'registered a collapsed',
 		'member-registered/other': 'registered b collapsed',
+		'member-registered/native': 'same',
+		'member-registered/nested': 'same',
+		'member-registered/nested-native': 'same',
 		'member-unregistered': 'same',
 		'member-unregistered/other': 'same',
 		'invalid-reported': 'same',
@@ -44,6 +50,9 @@ const table: Record<keyof typeof rows, Record<keyof typeof columns, string>> = {
 	registered: {
 		'member-registered': 'registered a collapsed',
 		'member-registered/other': 'registered b collapsed',
+		'member-registered/native': 'same',
+		'member-registered/nested': 'same',
+		'member-registered/nested-native': 'same',
 		'member-unregistered': 'none',
 		'member-unregistered/other': 'same',
 		'invalid-reported': 'registered a grown',
@@ -52,6 +61,9 @@ const table: Record<keyof typeof rows, Record<keyof typeof columns, string>> = {
 	'registered/grown': {
 		'member-registered': 'registered a collapsed',
 		'member-registered/other': 'registered b collapsed',
+		'member-registered/native': 'same',
+		'member-registered/nested': 'same',
+		'member-registered/nested-native': 'same',
 		'member-unregistered': 'none',
 		'member-unregistered/other': 'same',
 		'invalid-reported': 'registered a grown',

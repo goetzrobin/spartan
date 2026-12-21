@@ -77,7 +77,12 @@ export class BrnFormControlInput implements OnInit {
 	}
 
 	ngOnInit(): void {
-		this._registry?.send({ type: 'member-registered', input: this._element });
+		this._registry?.send({
+			type: 'member-registered',
+			input: this._element,
+			role: this.hiddenValue() ? 'hidden-value' : 'native',
+			owner: this._registry.ownerOf(this._control),
+		});
 	}
 
 	protected onInvalid(): void {

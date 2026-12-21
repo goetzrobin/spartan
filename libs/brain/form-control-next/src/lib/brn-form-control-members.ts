@@ -1,8 +1,14 @@
-import { Injectable, type Provider, inject, untracked } from '@angular/core';
+import { Injectable, Injector, type Provider, inject, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
-import { BRN_FORM_CONTROL_MEMBERS, type BrnFormControlMembers } from './brn-form-control-token';
+import {
+	BRN_FORM_CONTROL,
+	BRN_FORM_CONTROL_MEMBERS,
+	type BrnFormControlMembers,
+	type BrnFormControlRef,
+} from './brn-form-control-token';
 import {
 	BRN_FORM_CONTROL_NO_MEMBER,
+	type BrnFormControlInputOwner,
 	type BrnFormControlMemberEvent,
 	type BrnFormControlMemberState,
 	type BrnHiddenInputShape,
@@ -20,6 +26,7 @@ export interface BrnFormControlMembersConfig {
 
 @Injectable()
 export class BrnFormControlMembersRegistry {
+	private readonly _injector = inject(Injector);
 	private readonly _program = brnProgram<
 		BrnFormControlMemberState<HTMLInputElement>,
 		BrnFormControlMemberEvent<HTMLInputElement>,
@@ -35,6 +42,11 @@ export class BrnFormControlMembersRegistry {
 
 	public send(event: BrnFormControlMemberEvent<HTMLInputElement>): void {
 		this._program.send(event);
+	}
+
+	public ownerOf(control: BrnFormControlRef<unknown>): BrnFormControlInputOwner {
+		const own = this._injector.get(BRN_FORM_CONTROL, null, { self: true });
+		return own === null || own === control ? 'own-control' : 'nested-control';
 	}
 
 	public input(): HTMLInputElement | null {
