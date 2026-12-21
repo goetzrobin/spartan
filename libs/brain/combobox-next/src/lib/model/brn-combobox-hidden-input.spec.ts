@@ -30,4 +30,17 @@ describe('combobox hidden input autofill against the collection', () => {
 		expect(describeState(result.state)).not.toContain('forced');
 		expect(describeState(result.state)).not.toContain('autofill=');
 	});
+
+	it('drops an earlier awaiting autofill when a later one matches the collection', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const beside = step(initial, BESIDE).state;
+		const awaiting = step(beside, { type: 'hidden-input-autofilled', value: 'zz', cause: 'input' }).state;
+		expect(describeState(awaiting)).toContain('autofill="zz"');
+		const result = step(
+			awaiting,
+			{ type: 'hidden-input-autofilled', value: 'ca', cause: 'input' },
+			{ collection: ['CA'] },
+		);
+		expect(describeState(result.state)).not.toContain('autofill=');
+	});
 });

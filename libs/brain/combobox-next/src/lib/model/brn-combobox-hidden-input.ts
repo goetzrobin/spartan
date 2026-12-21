@@ -14,7 +14,8 @@ export function brnComboboxHiddenInputAutofilled<Key, Value, Cause>(
 	const known = context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted);
 	const listed = brnComboboxAutofillEntry(state.entries, value, context);
 	if (listed === null && known !== undefined) {
-		return brnComboboxProposed(state, { kind: 'single', value: known }, { reason: 'none' }, cause);
+		const settled: BrnComboboxLive<Key, Value, Cause> = { ...state, autofill: { kind: 'none' } };
+		return brnComboboxProposed(settled, { kind: 'single', value: known }, { reason: 'none' }, cause);
 	}
 	const forced = brnComboboxForced(state);
 	const matched = listed;
