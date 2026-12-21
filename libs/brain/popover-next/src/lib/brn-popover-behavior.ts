@@ -22,6 +22,7 @@ import type {
 	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
+import type { BrnComponentOutsidePress } from './model/brn-popover-outside-press';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 import {
@@ -65,6 +66,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public closeOnOutsidePress(): boolean {
 		return (this._source.closeOnOutsidePress?.() ?? true) && brnSwipeGuardAllowsOutsidePress(this._swipeGuard.state());
+	}
+
+	public outsidePress(): BrnComponentOutsidePress {
+		return this._source.outsidePress?.() ?? 'by-backdrop';
 	}
 
 	public guardSwipe(event: BrnPopoverSwipeGuardOutsideEvent): void {

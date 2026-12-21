@@ -24,7 +24,7 @@ import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnInitialOpenInput, brnObservedInputEvents, brnSuspendedInput } from './brn-popover-input-events';
+import { brnObservedInputEvents, brnSendInitialOpen, brnSuspendedInput } from './brn-popover-input-events';
 import {
 	brnAlignInput,
 	brnAlignOffsetInput,
@@ -33,6 +33,7 @@ import {
 	brnFinalFocusMode,
 	brnModalInput,
 	brnPartsSettled,
+	brnPolicyInput,
 	brnPositivePixels,
 	brnSideInput,
 	brnSideOffsetInput,
@@ -97,6 +98,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
+	public readonly outsidePress = input<Setting<'outsidePress'>, unknown>(undefined, {
+		transform: brnPolicyInput,
+	});
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<BrnAnchor | null | undefined>(undefined);
 	public readonly disableAnchorTracking = input<boolean, unknown>(false, { transform: booleanAttribute });
@@ -208,12 +212,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		reason: computed(() => brnPopoverReason(this._state())),
 		settings: this._settings,
 		placement: this._positioning.placement,
-		open: () => {
-			this.send({ type: 'program-open', trigger: null });
-		},
-		close: () => {
-			this.send({ type: 'program-close' });
-		},
+		open: () => this.send({ type: 'program-open', trigger: null }),
+		close: () => this.send({ type: 'program-close' }),
 		unmount: () => this.send({ type: 'program-unmount' }),
 	};
 	public readonly behaviorKeepChanged = (keep: boolean) => this.send({ type: 'behavior-keep-changed', keep });
@@ -231,8 +231,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._relations.link(this, this.handle());
 		if (this.suspended()) this.send(brnSuspendedInput(this));
 		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
-		if (this.open() === true && this.suspended()) this.send(brnInitialOpenInput(this)());
-		else if (this.open() === true) this._runner.defer(brnInitialOpenInput(this));
+		if (this.open() === true) brnSendInitialOpen(this, this._runner);
 		else if (opensByDefault) this.send({ type: 'created-open' });
 		if (this.open() === true || opensByDefault) this._runner.defer(brnPartsSettled(this));
 		this._runner.defer(() => brnKeepInput(this));

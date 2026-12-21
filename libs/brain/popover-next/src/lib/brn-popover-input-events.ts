@@ -18,16 +18,19 @@ interface BrnObservedChanges {
 	readonly triggerId?: SimpleChange;
 }
 
-interface BrnCreatedInputs {
-	open(): boolean | undefined;
+interface BrnCreatedInputs extends BrnOpenInputs {
+	send(event: BrnPopoverEvent): void;
 	readonly behavior: { initialEntry(): BrnInitialEntry };
 }
 
-export function brnInitialOpenInput(
+export function brnSendInitialOpen(
 	popover: BrnCreatedInputs,
-): () => Extract<BrnPopoverEvent, { type: 'open-input-initial' }> {
+	later: { defer(event: () => BrnPopoverEvent): void },
+): void {
 	const entry = popover.behavior.initialEntry();
-	return () => ({ type: 'open-input-initial', open: popover.open() === true, entry });
+	const initial = (): BrnPopoverEvent => ({ type: 'open-input-initial', open: popover.open() === true, entry });
+	if (popover.suspended()) popover.send(initial());
+	else later.defer(initial);
 }
 
 export type BrnObservedInputEvent = Extract<

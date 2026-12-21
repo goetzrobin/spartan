@@ -15,6 +15,7 @@ import type {
 	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
+import type { BrnComponentOutsidePress } from './model/brn-popover-outside-press';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
@@ -26,6 +27,7 @@ export type BrnPopoverAnnouncement = Extract<
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	outsidePress(): BrnComponentOutsidePress;
 	closeWatcher(): boolean;
 	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
