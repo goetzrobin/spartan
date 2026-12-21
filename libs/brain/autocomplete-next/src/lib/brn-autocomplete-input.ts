@@ -145,11 +145,17 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onBlur(): void {
+		if (this._isActive()) return;
 		this._store.send({ type: 'input-blurred' });
 	}
 
 	protected onClick(event: MouseEvent): void {
 		this._requested(this._store.send({ type: 'input-pressed' }), event);
+	}
+
+	private _isActive(): boolean {
+		const root = this._element.getRootNode();
+		return (root instanceof Document || root instanceof ShadowRoot) && root.activeElement === this._element;
 	}
 
 	private _requested(result: BrnAutocompleteStepResult<BrnComboboxItemRef>, cause: Event): void {

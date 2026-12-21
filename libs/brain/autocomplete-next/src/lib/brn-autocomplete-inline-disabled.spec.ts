@@ -37,6 +37,19 @@ describe('BrnAutocomplete inline input disabled while focused', () => {
 		fixture.destroy();
 	});
 
+	it('keeps highlighting late results when only the window lost the focus', async () => {
+		fixture = TestBed.createComponent(DisabledHost);
+		await settle(fixture);
+		await userEvent.type(input(), '32');
+		input().dispatchEvent(new FocusEvent('blur'));
+		expect(document.activeElement).toBe(input());
+
+		fixture.componentInstance.items.set(['32']);
+		await settle(fixture);
+
+		expect(option('32').hasAttribute('data-highlighted')).toBe(true);
+	});
+
 	it.each([
 		{ part: 'control', key: 'disabled' },
 		{ part: 'input', key: 'inputDisabled' },
