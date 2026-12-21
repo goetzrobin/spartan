@@ -13,6 +13,7 @@ import {
 	type BrnComboboxAutoHighlightInput,
 	type BrnComboboxFilter,
 	type BrnComboboxMatching,
+	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
@@ -119,7 +120,9 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 })
 export class BrnAutocomplete implements OnChanges {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
-	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput>(undefined);
+	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
+		transform: brnComboboxAutoHighlightInput,
+	});
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
