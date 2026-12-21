@@ -14,7 +14,7 @@ import { find, get, input, settle } from './brn-combobox-testing.test';
 			<div brnComboboxChips>
 				@for (chip of ['a', 'b']; track chip) {
 					<div brnComboboxChip [attr.data-testid]="'chip-' + chip">
-						<button brnComboboxChipRemove [attr.data-testid]="'remove-' + chip"></button>
+						<button brnComboboxChipRemove [attr.data-testid]="'remove-' + chip">×</button>
 					</div>
 				}
 			</div>
