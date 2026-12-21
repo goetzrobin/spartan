@@ -2,8 +2,9 @@
 
 ## State
 
-- The goal is NOT met yet: neither of the two public apps has been cloned, built or migrated. Reading them
-  needs the owner's OK to attach them read-only to the session.
+- The goal is NOT met: neither of the two public apps has been cloned, built or migrated. The lead approved
+  attaching both read-only. `add_repo` was then refused for both by the permission check of the session
+  ("Unauthorized Access"). The user has to approve it or add a permission rule. Not retried.
 - Done instead, in a scratch directory: a rehearsal on a generated app. It does not replace the apps.
 - One fix is on the branch: `fix(cli): keep the 1.x rename fixes off generated helm copies and 2.0 code`.
 
@@ -27,6 +28,18 @@ Reserve: Verdin-CMS/verdin (^1.5.0, Angular 22.2).
 - Limits: only compile errors were checked. No page was opened, so behaviour changes were not looked at. The
   previews are our own code, so they use more APIs than an app and none of an app's wrappers. An error in a
   helm library can cause errors in code that uses it, so the counts are not a count of separate causes.
+
+## How the rehearsal differs from stage 5
+
+Stage 5 gives every `-next` library the plain name and deletes the 1.x library. The rehearsal does not:
+
+- Brain 1.x is still in the package under `<name>-1x`, and the `-next` entry points still exist beside the plain
+  ones. Code that imports a `-next` name builds here and would not after stage 5.
+- `forms`, `label`, `overlay` and the 1.x date picker of brain are still there. If stage 5 deletes them, more breaks.
+- Brain was changed after its build, by its export map. Its source was not renamed or compiled again.
+- Helm libraries without a `-next` version are the 1.x ones, not adapted.
+- In the CLI only import targets were made plain. The checks still look for `-next` imports, and their texts,
+  examples and specs were not changed or run.
 
 ## Results
 
@@ -68,6 +81,55 @@ them; the other 102 files (232 errors) break without a finding.
 | collapsible                          | `expanded` read from the directive                                                   | row (agent), not reported                             |
 
 "No row" was read: the name was searched in the maps. "Breaks" was seen in the build.
+
+## The maps
+
+READ from the code. "Read by" names the health checks that import the map. `none` does not mean that no check
+exists: `pagination-page` changes `currentPage` without reading the pagination map. A map that is read is not
+fully covered either: a check can use only some of its rows.
+
+| Map              | Rows | script | agent | notice | nothing | Read by                     |
+| ---------------- | ---- | ------ | ----- | ------ | ------- | --------------------------- |
+| accordion        | 20   | 3      | 6     | 9      | 2       | accordion-2, brain-parts-2  |
+| avatar           | 6    | 0      | 1     | 5      | 0       | none                        |
+| button           | 19   | 0      | 4     | 8      | 7       | none                        |
+| calendar         | 9    | 0      | 0     | 8      | 1       | none                        |
+| carousel         | 10   | 2      | 1     | 3      | 4       | none                        |
+| checkbox         | 17   | 3      | 4     | 10     | 0       | none                        |
+| collapsible      | 11   | 2      | 5     | 4      | 0       | brain-parts-2               |
+| combobox         | 6    | 0      | 4     | 2      | 0       | none                        |
+| command          | 12   | 2      | 3     | 4      | 3       | none                        |
+| context-menu     | 45   | 0      | 32    | 9      | 4       | menus-2                     |
+| dialog           | 16   | 3      | 8     | 4      | 1       | brain-parts-2               |
+| drawer           | 6    | 1      | 4     | 1      | 0       | none                        |
+| dropdown-menu    | 49   | 0      | 33    | 8      | 8       | menus-2                     |
+| field            | 29   | 4      | 13    | 6      | 6       | field-2                     |
+| forms            | 7    | 3      | 2     | 0      | 2       | field-2                     |
+| hover-card       | 31   | 9      | 10    | 10     | 2       | brain-parts-2, hover-card-2 |
+| input            | 13   | 1      | 3     | 6      | 3       | field-2                     |
+| input-otp        | 9    | 1      | 5     | 3      | 0       | none                        |
+| label            | 7    | 2      | 0     | 2      | 3       | field-2                     |
+| menubar          | 46   | 0      | 32    | 9      | 5       | menus-2                     |
+| message-scroller | 1    | 0      | 0     | 1      | 0       | none                        |
+| navigation-menu  | 7    | 0      | 4     | 3      | 0       | none                        |
+| pagination       | 16   | 2      | 2     | 5      | 7       | none                        |
+| popover          | 47   | 13     | 23    | 4      | 7       | brain-parts-2, popover-2    |
+| progress         | 12   | 0      | 2     | 7      | 3       | none                        |
+| questionnaire    | 2    | 0      | 0     | 2      | 0       | none                        |
+| radio-group      | 22   | 3      | 6     | 11     | 2       | none                        |
+| resizable        | 16   | 3      | 3     | 10     | 0       | resizable-2                 |
+| scroll-area      | 4    | 0      | 2     | 2      | 0       | none                        |
+| select           | 3    | 0      | 1     | 2      | 0       | none                        |
+| separator        | 6    | 1      | 1     | 4      | 0       | none                        |
+| sheet            | 16   | 4      | 4     | 5      | 3       | brain-parts-2, sheet-2      |
+| slider           | 11   | 3      | 5     | 2      | 1       | none                        |
+| switch           | 15   | 3      | 3     | 9      | 0       | none                        |
+| tabs             | 30   | 4      | 10    | 11     | 5       | brain-parts-2               |
+| textarea         | 14   | 1      | 4     | 6      | 3       | field-2                     |
+| toggle           | 11   | 0      | 4     | 3      | 4       | none                        |
+| toggle-group     | 21   | 1      | 7     | 7      | 6       | none                        |
+| tooltip          | 12   | 0      | 5     | 7      | 0       | none                        |
+| all 39           | 634  | 74     | 256   | 212    | 92      | 23 maps are read by none    |
 
 ## Gaps, most important first
 
