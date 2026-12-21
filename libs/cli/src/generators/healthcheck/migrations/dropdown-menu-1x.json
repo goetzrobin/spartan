@@ -511,7 +511,7 @@
 			"kind": "behaviour",
 			"lib": "helm",
 			"from": "a mouse click on a submenu trigger opened its submenu, and a second click closed it",
-			"to": "a submenu opens on hover; a mouse click on its trigger neither opens nor closes it. A touch tap, the keyboard, and a click while hover opening is off still toggle it",
+			"to": "a submenu opens on hover, and a mouse click on its trigger neither opens nor closes it, while a touch tap, the keyboard or a click with hover opening off still toggles it",
 			"by": "notice",
 			"note": "As in Base UI, whose submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open. A test or flow that opens a submenu with a mouse click now hovers its trigger first, or presses Enter, Space or ArrowRight on it."
 		}
