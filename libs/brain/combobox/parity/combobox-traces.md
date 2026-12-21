@@ -1619,20 +1619,27 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: highlightItemOnHover
 
-1. `cbx-626` **highlights an item on mouse move by default** (browser; gap)
-2. `cbx-627` **does not highlight items from mouse movement when disabled** (browser; missing feature)
-   No `highlightItemOnHover` option: hovering an item always highlights it.
+1. `cbx-626` **highlights an item on mouse move by default** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "highlights an item on mouse move by default [cbx-626]".
+   Proof: fails when the store passes `highlightItemOnHover: false` whatever the input says.
+2. `cbx-627` **does not highlight items from mouse movement when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "does not highlight items from mouse movement when disabled [cbx-627]".
+   Proof: fails when the store passes `highlightItemOnHover: true` whatever the input says.
 
 ### prop: loopFocus
 
-1. `cbx-628` **loops focus from last to first item with ArrowDown by default** (browser; missing feature)
-   No `loopFocus` option: the active option always wraps (`withWrap()`).
-2. `cbx-629` **loops focus from first to last item with ArrowUp by default** (browser; missing feature)
-   No `loopFocus` option: the active option always wraps (`withWrap()`).
-3. `cbx-630` **does not loop focus from last to first with ArrowDown when loopFocus={false}** (browser; missing feature)
-   No `loopFocus` option: the active option always wraps (`withWrap()`).
-4. `cbx-631` **does not loop focus from first to last with ArrowUp when loopFocus={false}** (browser; missing feature)
-   No `loopFocus` option: the active option always wraps (`withWrap()`).
+1. `cbx-628` **loops focus from last to first item with ArrowDown by default** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "loops focus from last to first item with ArrowDown by default [cbx-628]".
+   Proof: fails when the store passes `loopFocus: false` whatever the input says.
+2. `cbx-629` **loops focus from first to last item with ArrowUp by default** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "loops focus from first to last item with ArrowUp by default [cbx-629]".
+   Proof: fails when the store passes `loopFocus: false` whatever the input says.
+3. `cbx-630` **does not loop focus from last to first with ArrowDown when loopFocus={false}** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "does not loop focus from last to first with ArrowDown when loopFocus={false} [cbx-630]".
+   Proof: fails when the store passes `loopFocus: true` whatever the input says.
+4. `cbx-631` **does not loop focus from first to last with ArrowUp when loopFocus={false}** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-loop-hover.spec.ts`: "does not loop focus from first to last with ArrowUp when loopFocus={false} [cbx-631]".
+   Proof: fails when the store passes `loopFocus: true` whatever the input says.
 
 ### coverage edge cases
 
