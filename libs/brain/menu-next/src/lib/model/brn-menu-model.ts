@@ -91,7 +91,7 @@ export type BrnMenuEvent<Item> =
 	| {
 			readonly type: 'rendered';
 			readonly open: boolean;
-			/** Where focus is once the popup rendered: `inside` when its `initialFocus` has moved it there. */
+			/** Where focus is once the popup rendered: `inside` the popup, as after its `initialFocus`, or not. */
 			readonly focus: BrnMenuRenderedFocus;
 			readonly entries: readonly BrnMenuEntry<Item>[];
 	  }

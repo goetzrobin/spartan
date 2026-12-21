@@ -141,6 +141,8 @@ export const columns = {
 	'popup-mounted/no-direction': sent({ type: 'popup-mounted', direction: null }),
 	rendered: sent(rendered),
 	'rendered/closed': sent({ type: 'rendered', open: false, focus: 'outside', entries: ENTRIES }),
+	'rendered/focus-inside': sent({ type: 'rendered', open: true, focus: 'inside', entries: ENTRIES }),
+	'rendered/closed-focus-inside': sent({ type: 'rendered', open: false, focus: 'inside', entries: ENTRIES }),
 	'rendered/unreachable': sent({ type: 'rendered', open: true, focus: 'outside', entries: UNREACHABLE }),
 	'rendered/unreachable-focus-inside': sent({
 		type: 'rendered',
