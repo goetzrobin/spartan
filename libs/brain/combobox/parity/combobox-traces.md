@@ -1550,12 +1550,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Form › serialization for object values
 
-1. `cbx-578` **serializes {value,label} objects using their value field** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `cbx-579` **serializes multiple {value,label} objects into multiple hidden inputs** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `cbx-580` **falls back to itemToStringValue when object lacks value** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `cbx-578` **serializes {value,label} objects using their value field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "serializes {value,label} objects using their value field [cbx-578]".
+   Proof: fails when the root's hidden input carries no serialised single value. The value comes from the root-owned hidden input (`BrnComboboxInputs`), as Base UI's root renders it.
+2. `cbx-579` **serializes multiple {value,label} objects into multiple hidden inputs** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "serializes multiple {value,label} objects into multiple hidden inputs [cbx-579]".
+   Proof: fails when the root renders no hidden input per selected value.
+3. `cbx-580` **falls back to itemToStringValue when object lacks value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "falls back to itemToStringValue when object lacks value [cbx-580]".
+   Proof: fails when the single hidden input ignores `itemToStringValue`.
 
 ### Form
 
