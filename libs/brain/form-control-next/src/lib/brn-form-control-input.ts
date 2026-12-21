@@ -57,7 +57,7 @@ export class BrnFormControlInput implements OnInit {
 		if (!this.hiddenValue()) return this._staticType;
 		return brnHiddenInputType({
 			inField: this._control.inField,
-			named: this._named(),
+			named: this._control.name() !== null,
 			autoCompleted: (this.autoComplete() ?? '') !== '',
 			required: this._control.required(),
 			focusable: this.focusable(),
