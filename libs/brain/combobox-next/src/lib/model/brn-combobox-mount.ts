@@ -13,18 +13,21 @@ type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
 
 export type BrnComboboxAutofillMatch = 'serialized' | 'any';
 
-export function brnComboboxAutofillEntry<Key, Value>(
+export type BrnComboboxAutofillSource<Value> =
+	| { readonly kind: 'in-collection'; readonly value: Value }
+	| { readonly kind: 'in-list'; readonly value: Value }
+	| { readonly kind: 'unknown' };
+
+function listedEntry<Key, Value>(
 	entries: readonly BrnComboboxEntry<Key, Value>[],
 	value: string,
 	context: BrnComboboxContext<Key, Value>,
-	match: BrnComboboxAutofillMatch = 'any',
+	match: BrnComboboxAutofillMatch,
 ): BrnComboboxEntry<Key, Value> | null {
 	const wanted = value.toLowerCase();
-	const serialized = entries.find(
-		(entry) =>
-			context.itemToStringValue(entry.value).toLowerCase() === wanted ||
-			context.itemToStringLabel(entry.value).toLowerCase() === wanted,
-	);
+	const serialized =
+		entries.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted) ??
+		entries.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
 	if (serialized !== undefined) return serialized;
 	switch (match) {
 		case 'serialized': {
@@ -34,6 +37,21 @@ export function brnComboboxAutofillEntry<Key, Value>(
 			return entries.find((entry) => entry.label.toLowerCase() === wanted) ?? null;
 		}
 	}
+}
+
+export function brnComboboxAutofillSourceOf<Key, Value>(
+	entries: readonly BrnComboboxEntry<Key, Value>[],
+	value: string,
+	context: BrnComboboxContext<Key, Value>,
+	match: BrnComboboxAutofillMatch,
+): BrnComboboxAutofillSource<Value> {
+	const wanted = value.toLowerCase();
+	const known =
+		context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
+		context.collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
+	if (known !== undefined) return { kind: 'in-collection', value: known };
+	const listed = listedEntry(entries, value, context, match);
+	return listed === null ? { kind: 'unknown' } : { kind: 'in-list', value: listed.value };
 }
 
 export function brnComboboxForcedMounted<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>): boolean {
@@ -63,9 +81,9 @@ function settled<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const state = step.state;
 	if (state.kind === 'destroyed' || state.autofill.kind === 'none' || state.value.kind !== 'single') return step;
-	const matched = brnComboboxAutofillEntry(state.entries, state.autofill.value, context, match);
-	if (matched === null) return step;
-	const value = { kind: 'single', value: matched.value } as const;
+	const source = brnComboboxAutofillSourceOf(state.entries, state.autofill.value, context, match);
+	if (source.kind === 'unknown') return step;
+	const value = { kind: 'single', value: source.value } as const;
 	return {
 		...step,
 		state: { ...state, autofill: { kind: 'none' }, pending: { kind: 'proposed', proposal: { reason: 'none' }, value } },
