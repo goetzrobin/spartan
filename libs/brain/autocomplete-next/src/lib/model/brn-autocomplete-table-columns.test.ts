@@ -56,6 +56,7 @@ export const columns = {
 	'item-removed/unknown': column({ type: 'item-removed', key: 'z' }),
 	'items-ordered': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }),
 	'items-ordered/same': column({ type: 'items-ordered', order: ['a', 'b', 'd'] }),
+	'items-ordered/always': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }, { autoHighlight: 'always' }),
 	'matching-changed': column({ type: 'matching-changed' }, { rendered: (entries) => entries.slice(1) }),
 	'mode-changed': column({ type: 'mode-changed' }, { mode: 'none' }),
 	'mode-changed/completing': column({ type: 'mode-changed' }, { mode: 'inline' }),
