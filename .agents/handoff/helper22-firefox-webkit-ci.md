@@ -45,7 +45,7 @@ fixed in 8100b2d31; the rest are notes. 413bd09ac..e88a93c00 have NOT been revie
 
 ## Waiting for the lead or owner
 
-1. Proposal 6 BLOCKED: tools/parity/parity.mjs has no "recorded difference" status that counts as done (only
+1. Proposal 6 (superseded, see Decisions): tools/parity/parity.mjs has no "recorded difference" status that counts as done (only
    `breaking` and `shared`). The 11 toast placement traces need a tool change or real tests.
 2. Proposal 8: toast-60 x4 (trusted CDP touch; upstream uses synthetic TouchA pointers) and sld-64 (upstream is
    Blink-only itself, SliderRoot.test.tsx:909) can't be made engine-neutral without changing their meaning.
@@ -118,6 +118,82 @@ index e8db4c20f..5a58ce2b4 100644
  			observer.observe(document, { subtree: true, childList: true });
  		});
 ```
+
+## Last fully gated sha
+
+8100b2d31. Every pre-push check passed on its tree: lint, format:check, typecheck (12 projects), ratchet ok,
+parity --all/--map, helm-baseline --check, fence 538/0, ratchet tests 86/0, eslint-rules 19 files/384 tests,
+nx test tools 50 passed + 1 skipped, cli 74 files/1098 tests, commitlint. Chromium vitest: scroll-area-next
+978 passed + 5 skipped (the WebKit-only file), tabs-next 2977, server project 101.
+Head with this file: see `git log` (the commits after 8100b2d31 are partly gated, see above).
+Main has moved since the last merge (90e1ae8d); merge the current main at the next gate.
+
+## Decisions given (the owner's wording as relayed by the lead)
+
+- Proposal 6, toast placement traces: owner "yes" to "A (recommended): recorded differences. They stay in the
+  total, count as done, and appear in the release list." Lead's correction: no parity tool change. A recorded
+  difference that counts as done is a TEST: the upstream title kept, the upstream scenario set up as far as it
+  exists here, asserting what ours does, tagged with the id, with the difference and the upstream file:line in
+  the note (pattern: button-traces.md:309, checkbox-next-traces.md:782), each with a fail proof. Traces whose
+  scenario cannot be set up at all stay open, listed with the reason for the owner. NOT STARTED (the "BLOCKED"
+  item above is superseded by this).
+- Proposal 8: owner "yes" to "A (recommended): rewrite each so it tests the same thing in all three browsers,
+  one commit each with before and after, assertions unchanged in meaning." Done: tabs (2d42455f1, accepted),
+  button x2, radio x1.
+- Proposal 10: owner "yes" to "A (recommended): port them with the same WebKit-only condition upstream uses,
+  noted in the trace." Done: ae6fcb5f2.
+- Proposal 13: owner "yes" to "they stay Chromium-only with the reason and upstream line recorded, and toast
+  gains Base UI's simulated-touch test for all three browsers". To do, NOT STARTED:
+  (1) one commit: sld-64, toast-60 x4 and the five dialog multi-finger tests (dlg-44..47 plus "closes on a tap
+  with one finger, the case the tests below differ from") run in Chromium only under ONE shared, named
+  condition (style of `describe.skipIf(server.browser !== ...)`), each noting the reason (Playwright produces
+  real touch only in Chromium) and the upstream file:line, assertions unchanged, exactly these ten. In the
+  dialog files touch only the condition and the note, and list the files (helper23's territory).
+  (2) one commit: port Base UI's simulated-touch swipe test (ToastRoot.test.tsx:813-866, user.pointer with
+  TouchA) so it runs in all three browsers, upstream assertions, with a mutation proof.
+- Proposal 14 was decided B (initial focus on open stays immediate). helper23 reworks the focus unit: do not
+  chase ng-2, tt-96, old-tip-3, tt-32 or the dialog focus reds.
+- rrp-api-17: measure first and send the numbers plus what react-resizable-panels asserts at that point
+  (file:line) before any change. No loosening.
+- Routing: ngmenu-226 to helper15; ng-2/tt-96/old-tip-3/tt-32 to helper23; sel-153 low priority, helper27.
+  Button, radio and nav are this branch's. For each fix, say whether it is a test fix (assertion meaning
+  unchanged, before/after) or a library fix (failing-first test).
+- Review note: the install-once DOM marker check in the scroll-area constructor goes in the PR body as open,
+  with no change.
+
+## Queue, in order
+
+1. Run the full check list on the head, plus the explicit-state review of 413bd09ac..e88a93c00.
+2. Merge the current main.
+3. Proposal 13 (1) and (2).
+4. av-5 (patch above).
+5. Proposal 6 tests, with the list of traces that have nothing to set up.
+6. nav-101..104 WK and the nav size-frames e2e; rdo-7 decision; rrp-api-17 numbers; sheet top slide WK;
+   checkbox/switch native form FF; the open-bug list.
+
+## Reading CI
+
+- Unit: jobs `unit (<browser>, <machine>/3)` run two shards each; their junit is in the artifacts
+  `unit-brain-junit-<browser>-<machine>` (files junit-<part>.xml). Download with
+  `gh api repos/<owner>/<repo>/actions/runs/<run>/artifacts`, then `.../artifacts/<id>/zip`. Count testcase
+  elements with a failure or error child per browser; a full browser set is about 62,100 tests.
+- E2E: jobs `verify (firefox|webkit)`, artifact `results-<browser>-1`. Each failed test folder holds
+  error-context.md and video.webm. Read the frames with `node tools/verify/framesheet.mjs <video.webm>`
+  before calling anything flaky (AGENTS.md).
+- Locally: `BRN_TEST_BROWSER=firefox|webkit pnpm exec vitest run --config libs/brain/vite.config.mts
+--project browser <lib>/` (one library per run); e2e against a built app with
+  `BRN_TEST_BROWSER=... TEST_BASE_URL=http://localhost:4300 pnpm exec playwright test -c
+apps/ui-e2e/playwright.config.ts <spec> --trace off`.
+
+## Gotchas
+
+- `git add` with a deleted path in the list can fail silently if stderr is hidden; check `git status` before
+  committing.
+- After moving files, run `pnpm nx reset` before trusting @nx/dependency-checks results.
+- `pnpm nx format:write` reformats new html snapshots unless they are named `*-hydration.html` (that pattern
+  is in .prettierignore).
+- In brain specs the global `describe` has no `skipIf`; import describe from 'vitest'.
+- A local `main` branch is needed for the pre-push hook: `git branch -f main origin/main`.
 
 ## Pre-push list (CI runs all of these)
 
