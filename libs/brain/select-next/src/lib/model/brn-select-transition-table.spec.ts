@@ -128,6 +128,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -144,8 +146,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'closed v=banana anchor=b [a b c d] wanted | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closed/mounting': {
 		'item-added': 'closed v=banana anchor=b [a b c d e] mounting="Apple" reconcile=items | - | reconcile items',
@@ -264,6 +264,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -279,8 +281,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closed/wanted': {
 		'item-added': 'closed v=banana anchor=b [a b c d e] wanted reconcile=items | - | reconcile items',
@@ -398,6 +398,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -413,8 +415,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	open: {
 		'item-added':
@@ -552,6 +552,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -569,8 +571,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/ready': {
 		'item-added':
@@ -724,6 +724,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -742,8 +744,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/listed': {
 		'item-added':
@@ -899,6 +899,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned sizing selected-ok unselected-ok lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -916,8 +918,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/sizing': {
 		'item-added':
@@ -1072,6 +1072,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | place popup bottom scroll 0 origin 7.5, measure popup',
@@ -1090,8 +1092,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/placed': {
 		'item-added':
@@ -1246,6 +1246,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -1262,8 +1264,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/touched': {
 		'item-added':
@@ -1416,6 +1416,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok pointer=touch lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -1434,8 +1436,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/scrolling': {
 		'item-added':
@@ -1591,6 +1591,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok scrolling=down | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -1609,8 +1611,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard, cancel scroll-tick',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/multiple': {
 		'item-added':
@@ -1747,6 +1747,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -1764,8 +1766,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/echoing': {
 		'item-added':
@@ -1918,6 +1918,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=c echo=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -1936,8 +1938,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/echoing-released': {
 		'item-added':
@@ -2089,6 +2089,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored echo=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -2107,8 +2109,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/activating': {
 		'item-added':
@@ -2259,6 +2259,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=[banana] anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=c | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -2277,8 +2279,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/settled': {
 		'item-added':
@@ -2422,6 +2422,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing lit=b anchored settled | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -2439,8 +2441,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/reconciling': {
 		'item-added': 'open v=banana anchor=- [a c d e] wanted reconcile=items aligned anchored | - | reset aligned height',
@@ -2584,6 +2584,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'open v=banana anchor=- [a c d] wanted aligned anchored | - | propose null none',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned sizing anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -2601,8 +2603,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/settled-reconciling': {
 		'item-added':
@@ -2754,6 +2754,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'open v=banana anchor=- [a c d] wanted aligned anchored settled | - | propose null none',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned sizing anchored settled | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -2772,8 +2774,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closed/reconciling': {
 		'item-added': 'closed v=banana anchor=- [a c d e] reconcile=items | - | -',
@@ -2891,6 +2891,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'closed v=banana anchor=- [a c d] | - | propose null none',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -2907,8 +2909,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'closed v=banana anchor=- [a c d] wanted reconcile=items | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closing/reconciling': {
 		'item-added': 'closing v=banana anchor=- [a c d e] wanted reconcile=items | - | -',
@@ -3028,6 +3028,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'closing v=banana anchor=- [a c d] wanted | - | propose null none',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3043,8 +3045,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closed/unknown-initial': {
 		'item-added':
@@ -3177,6 +3177,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'closed v=banana anchor=b [a b c d] marks= texts= value-part=none | - | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | - | capture initial',
+		'form-written': 'closed v=banana anchor=b [a b c d] marks= texts= value-part=none initial=written:cherry | - | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3196,8 +3198,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | - | capture initial',
-		'form-written': 'closed v=banana anchor=b [a b c d] marks= texts= value-part=none initial=written:cherry | - | -',
 	},
 	closing: {
 		'item-added': 'closing v=banana anchor=b [a b c d e] wanted reconcile=items | - | reconcile items',
@@ -3315,6 +3315,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3330,8 +3332,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	destroyed: {
 		'item-added': 'same | ignored | -',
@@ -3447,6 +3447,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3462,8 +3464,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | ignored | -',
 		'hidden-input-focused': 'same | ignored | -',
 		destroyed: 'same | ignored | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/placed-fixed': {
 		'item-added':
@@ -3620,6 +3620,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3636,8 +3638,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/refused': {
 		'item-added':
@@ -3793,6 +3793,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3809,8 +3811,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closing/placed': {
 		'item-added': 'closing v=banana anchor=b [a b c d e] wanted reconcile=items | - | reconcile items',
@@ -3928,6 +3928,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -3943,8 +3945,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/anchored': {
 		'item-added':
@@ -4097,6 +4097,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured': 'same | ignored | -',
 		'alignment-sized': 'same | ignored | -',
 		'alignment-unmeasurable': 'same | ignored | -',
@@ -4113,8 +4115,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/dragged': {
 		'item-added':
@@ -4266,6 +4266,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing unselected-ok lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -4284,8 +4286,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'open/unknown-initial': {
 		'item-added':
@@ -4443,6 +4443,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-settled': 'same | ignored | -',
 		initialised: 'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted aligned lit=b anchored | - | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | - | capture initial',
+		'form-written':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:cherry aligned lit=b anchored | - | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -4461,9 +4464,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | - | capture initial',
-		'form-written':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:cherry aligned lit=b anchored | - | -',
 	},
 	'open/reconciling-from-empty': {
 		'item-added':
@@ -4622,6 +4622,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted aligned lit=b anchored | - | -',
 		initialised: 'same | ignored | -',
 		'initialised/form': 'same | ignored | -',
+		created: 'same | ignored | -',
+		'form-written': 'same | ignored | -',
 		'alignment-measured':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned sizing lit=b anchored | - | size left 10 height 410 margins 10 10',
 		'alignment-sized': 'same | ignored | -',
@@ -4640,8 +4642,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
-		created: 'same | ignored | -',
-		'form-written': 'same | ignored | -',
 	},
 	'closed/written-initial': {
 		'item-added':
@@ -4703,8 +4703,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused':
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple | - | keep items mounted',
-		'trigger-focused/on-open':
-			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple | - | -',
 		'window-resized': 'same | ignored | -',
 		'focus-left': 'same | - | -',
 		'key-pressed':
@@ -4797,6 +4795,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-mounted-input': 'same | - | stop keeping items mounted',
 		'items-mounted-input/always': 'same | - | keep items mounted',
 		'items-mounted-input/on-open': 'same | - | stop keeping items mounted',
+		'trigger-focused/on-open':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | -',
 	},
@@ -4865,7 +4865,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-focused/on-open': 'same | - | -',
 		'window-resized': 'same | closes | -',
 		'focus-left': 'same | - | -',
 		'key-pressed':
@@ -4975,6 +4974,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-mounted-input': 'same | - | keep items mounted',
 		'items-mounted-input/always': 'same | - | keep items mounted',
 		'items-mounted-input/on-open': 'same | - | stop keeping items mounted',
+		'trigger-focused/on-open': 'same | - | -',
 		'hidden-input-focused': 'same | handled | focus trigger',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
@@ -5054,7 +5054,7 @@ describe('select transition table', () => {
 			expect(referenced(source, 'BrnSelectEvent')).toEqual([]);
 		});
 
-		it('has a row for every state kind, for each phase of mounting the items, for an unguarded popup, for a popup dragged into from the trigger, for a touch on an item, for auto-scrolling, for multiple selection, for the echoed click of a key activation, for an echo that outlasts its key, for a held activation key, for a popup with a list part, for an alignment being sized, placed and growing, placed and fixed, and refused, for a popup that opened anchored, for a closing popup that was placed, for an open popup whose opening has settled, for an open, settled, closed and closing popup whose items wait to be reconciled, and for a select that has not taken its initial value yet', () => {
+		it('has a row for every state kind, for each phase of mounting the items, for an unguarded popup, for a popup dragged into from the trigger, for a touch on an item, for auto-scrolling, for multiple selection, for the echoed click of a key activation, for an echo that outlasts its key, for a held activation key, for a popup with a list part, for an alignment being sized, placed and growing, placed and fixed, and refused, for a popup that opened anchored, for a closing popup that was placed, for an open popup whose opening has settled, for an open, settled, closed and closing popup whose items wait to be reconciled, for a select that has not taken its initial value yet, and for one whose initial value a form wrote and may still replace', () => {
 			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnSelectState', 'kind'));
 			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});
