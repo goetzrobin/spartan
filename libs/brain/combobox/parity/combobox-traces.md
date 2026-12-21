@@ -72,6 +72,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 5. `cbx-10` **should prevent event propagation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should prevent event propagation [cbx-10]".
 6. `cbx-11` **allows click and keyboard events to propagate when requested** (browser; gap)
+   Needs engine change: allowPropagation on form control change details.
 7. `cbx-12` **ignores click and keyboard activation on a non-native button: %o** (browser; not applicable)
    Not applicable: the remove part is always a native `button` (`button[brnComboboxChipRemove]`).
 8. `cbx-13` **removes a chip with Space but ignores unrelated keys** (browser; covered)
