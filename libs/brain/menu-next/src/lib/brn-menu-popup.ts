@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
+	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverArrow,
 	BrnPopoverPopupBase,
@@ -49,6 +50,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 })
 export class BrnMenuPopup implements OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
+	public readonly initialFocus = input<BrnInitialFocus | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
 	protected readonly _menu = inject(BrnMenuStore);
@@ -74,6 +76,9 @@ export class BrnMenuPopup implements OnDestroy {
 	});
 
 	constructor() {
+		this._popover.behavior.use({
+			initialFocus: () => this.initialFocus() ?? (this._menu.parent === null ? this._element : false),
+		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 	}
 
