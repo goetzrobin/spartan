@@ -751,10 +751,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### Field › [data-focused] without a blur event
 
-1. `sel-273` **is removed when the focused trigger becomes disabled** (browser; missing feature)
-   Open: tried; the trigger and the field have `data-focused` now, and a port passes, but it still passes with both the form control's and the field's clearing of focus removed: Chromium itself blurs a focused button that becomes disabled or leaves the page, so the browser test cannot show the "without a blur event" path upstream covers (React gets no blur there). Needs a model-level test in form-control-next / field-next (outside this unit).
-2. `sel-274` **is removed when the focused trigger unmounts** (browser; missing feature)
-   Open: tried; the trigger and the field have `data-focused` now, and a port passes, but it still passes with both the form control's and the field's clearing of focus removed: Chromium itself blurs a focused button that becomes disabled or leaves the page, so the browser test cannot show the "without a blur event" path upstream covers (React gets no blur there). Needs a model-level test in form-control-next / field-next (outside this unit).
+1. `sel-273` **is removed when the focused trigger becomes disabled** (browser; gap)
+   Open: Chromium blurs a disabled button itself, so a browser port cannot show the path without a blur, and the trace needs the browser layer. The model-level test brn-form-control-disabled-focus.spec.ts (form-control-next) carries the tag; it fails when the form control keeps its focus on disable.
+2. `sel-274` **is removed when the focused trigger unmounts** (browser; gap)
+   Open: Chromium blurs a removed button itself, so a browser port cannot show the path without a blur. The model-level test is brn-field-focus-without-blur.spec.ts in field-next (fails when the field's unregister step keeps the leaving control's focus), but a `sel-` tag there is refused by the field-next inventory, so it carries `fld-30`.
 
 ### Field
 
@@ -842,7 +842,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: multiple
 
 1. `sel-313` **removes selections that no longer exist** (browser; gap)
-   Open: tried; the port passes without any reconciling: the items unmount when the popup closes, so removals while closed are not seen, and the reopened popup marks nothing for a value without items. Base UI keeps the items mounted after the first open, so its value really changes; ours keeps `[a, c]`.
+   Open: tried; the port passes without any reconciling: the items unmount when the popup closes, so removals while closed are not seen, and the reopened popup marks nothing for a value without items. Base UI keeps the items mounted after the first open (`positioner/SelectPositioner.tsx:118`, `keepMounted: true`) and drops removed values when the mounted list changes (`:199-222`), so its value really changes; ours keeps `[a, c]`. On the owner list as a difference to decide.
 2. `sel-314` **removes selections replaced without changing the item count** (browser; covered)
    rewrite brn-select-dynamic-items.spec.ts: "removes selections replaced without changing the item count". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
