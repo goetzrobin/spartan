@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 	ViewContainerRef,
 } from '@angular/core';
-import { brnBooleanOrTrue, type BrnHighlightReason } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -45,7 +45,7 @@ function brnSelectOptions(): BrnSelectOptions {
 	return {
 		itemsMounted: () => select.itemsMounted() ?? config.itemsMounted,
 		autoComplete: select.autoComplete,
-		hiddenInputFocusable: select.hiddenInputFocusable,
+		hiddenInputFocusable: () => select.hiddenInputFocusable() ?? config.hiddenInputFocusable,
 		multiple: select.multiple,
 		highlightItemOnHover: select.highlightItemOnHover,
 		alignItemWithTrigger: select.alignItemWithTrigger,
@@ -111,7 +111,9 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
-	public readonly hiddenInputFocusable = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly alignItemWithTrigger = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
