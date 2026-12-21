@@ -1408,9 +1408,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "navigates on first ArrowDown after editing selection to a new matching query [cbx-537]".
     Proof: fails when ArrowDown starts from no index instead of the auto-highlighted item.
-18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; missing feature)
-    No `onItemHighlighted` output.
-19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; gap)
+18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-callback.spec.ts`: "updates highlighted callback with newly filtered first item [cbx-538]".
+    Proof: fails when a typed query does not highlight the first match under `autoHighlight`.
+19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-callback.spec.ts`: "fires a single clearing highlight on Enter selection [cbx-539]".
+    Proof: fails when every settle without a highlight reports a clear (the same-highlight guard of `brnComboboxHighlightCommands` removed). The one clear comes from the highlighted item unmounting while the popup closes.
 
 ### prop: onItemHighlighted
 
