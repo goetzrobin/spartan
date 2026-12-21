@@ -2297,9 +2297,9 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### event propagation
 
-1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
-2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
 3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "dispatches a bubbling event from the popup to the portal element once".

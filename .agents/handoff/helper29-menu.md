@@ -68,7 +68,14 @@ mount and unmount the indicator (`menu-130` to `132`, `488` to `490`).
 - Shared vocabulary, decided: core/pure holds `BrnSide`, `BrnPoint` and `BrnCloseReaction`. helper30 adds
   their entries when it switches popover-next's own declarations. `resizable-next` also declares a
   `BrnPoint` (`model/brn-resizable-hit-regions.ts:11`); not touched, reported.
-- `menu-884` and `menu-885` test React's synthetic event tree; an Angular portal has only the DOM tree.
+- `menu-884` and `menu-885`: out of the total as React portal bubbling, by the owner's decision (relayed by
+  the lead), like `dlg-277` and `dlg-278`.
+
+### Lint gap, for the owner
+
+From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects methods named `send`, so it
+cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
+about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
 ### Gotchas (helper29)
 
