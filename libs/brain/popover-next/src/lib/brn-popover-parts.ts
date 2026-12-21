@@ -11,6 +11,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import type { BrnInitialFocus } from './brn-popover-api';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
@@ -44,11 +45,13 @@ export class BrnPopoverPopup implements OnDestroy {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverPopup');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
+	public readonly initialFocus = input<BrnInitialFocus | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
 		id: this.id,
 		instant: computed(() => this._instant()),
 		positionerClass: this.positionerClass,
+		initialFocus: this.initialFocus,
 	});
 	private readonly _zone = inject(NgZone);
 	private readonly _release =

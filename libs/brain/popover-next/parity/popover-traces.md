@@ -770,15 +770,20 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
    New for the popover in v1.10.0.
-6. `focus-conformance-7` **focuses the element of a ref** (browser; gap)
+6. `focus-conformance-7` **focuses the element of a ref** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the element of a ref". The element is given as a template reference.
    New for the popover in v1.10.0.
-7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; gap)
+7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the right element when a function returns $name".
    New for the popover in v1.10.0.
-8. `focus-conformance-9` **does not move focus when `false`** (browser; gap)
+8. `focus-conformance-9` **does not move focus when `false`** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "does not move focus when false".
    New for the popover in v1.10.0.
-9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; gap)
+9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "passes the interaction type to a function, and does nothing when it returns undefined". Ours passes null for an open from code.
    New for the popover in v1.10.0.
-10. `focus-conformance-11` **is not called again when the popup closes** (browser; gap)
+10. `focus-conformance-11` **is not called again when the popup closes** (browser; covered)
+    brn-popover-initial-focus.spec.ts: "is not called again when the popup closes".
     New for the popover in v1.10.0.
 
 ### prop: finalFocus

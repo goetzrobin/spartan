@@ -1,9 +1,11 @@
 import type { Signal } from '@angular/core';
+import type { BrnInitialFocus } from './brn-popover-api';
 
 export interface BrnPopoverPopupRegistration {
 	readonly id: Signal<string | undefined>;
 	readonly instant: Signal<string | null>;
 	readonly positionerClass: Signal<string>;
+	readonly initialFocus: Signal<BrnInitialFocus | undefined> | null;
 }
 
 type BrnPopoverPopupPart =

@@ -67,6 +67,7 @@ export class BrnPopoverRegistry {
 	public readonly placed = computed(() => this.positioner() ?? this.content());
 	public readonly hoverArea = computed(() => this.content() ?? brnLatestHoverArea(this._hoverAreas.state()));
 	public readonly ownContentId = computed(() => popupRegistration(surfacePopup(this._surface()))?.id());
+	public readonly initialFocus = computed(() => popupRegistration(surfacePopup(this._surface()))?.initialFocus?.());
 	public readonly popupInstant = computed(() => popupRegistration(surfacePopup(this._surface()))?.instant() ?? null);
 	public readonly positionerClass = computed(
 		() => popupRegistration(surfacePopup(this._surface()))?.positionerClass() ?? '',
