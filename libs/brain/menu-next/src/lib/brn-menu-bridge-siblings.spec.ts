@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 interface Point {
 	readonly x: number;
@@ -113,11 +113,16 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		await openSubmenuA();
 		const b = get('trigger-b').getBoundingClientRect();
 
-		await moveTo({ x: b.left + 50, y: b.top + 16 });
-		await wait(50);
-		await settle(fixture);
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			await moveTo({ x: b.left + 50, y: b.top + 16 });
+			await vi.advanceTimersByTimeAsync(50);
+			await settle(fixture);
 
-		expect(find('submenu-b')).toBeNull();
+			expect(find('submenu-b')).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('still opens the submenu the pointer landed on once the corridor ends [ngmenu-74]', async () => {

@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
-import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 interface Point {
 	readonly x: number;
@@ -75,10 +75,16 @@ describe('BrnSubmenu corridor', () => {
 		const trigger = await leaveDownward();
 		const row = get('item-1').getBoundingClientRect();
 
-		await moveTo({ x: trigger.left + 140, y: row.top + row.height / 2 });
-		await wait(BRN_SAFE_POLYGON_REST_MS / 2);
-		await settle(fixture);
-		expect(find('submenu')).not.toBeNull();
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			await moveTo({ x: trigger.left + 140, y: row.top + row.height / 2 });
+			await vi.advanceTimersByTimeAsync(BRN_SAFE_POLYGON_REST_MS / 2);
+			await settle(fixture);
+			expect(find('submenu')).not.toBeNull();
+			await vi.advanceTimersByTimeAsync(BRN_SAFE_POLYGON_REST_MS);
+		} finally {
+			vi.useRealTimers();
+		}
 
 		await until(fixture, () => expect(find('submenu')).toBeNull());
 		expect(focused()).toBe('item-1');
