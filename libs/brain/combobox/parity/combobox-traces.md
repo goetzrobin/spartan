@@ -2490,17 +2490,36 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ## combobox-forms.test.ts
 
-1. `ngcbx-84` **reflects the initial [(ngModel)] value** (browser; gap)
-2. `ngcbx-85` **binds with [(ngModel)] two-way on selection** (browser; gap)
-3. `ngcbx-86` **reflects the initial form control value** (browser; gap)
-4. `ngcbx-87` **updates the form control on selection and the DOM on setValue** (browser; gap)
-5. `ngcbx-88` **reflects the disabled state from the form control** (browser; gap)
-6. `ngcbx-89` **marks the control as touched on blur** (browser; gap)
-   Ours marks the control touched when focus leaves the combobox and its content.
-7. `ngcbx-90` **clears the value when the control is reset** (browser; gap)
-8. `ngcbx-91` **clears the form control when the input is emptied then closed** (browser; gap)
-9. `ngcbx-92` **does not mark the control dirty when opened and closed without a change** (browser; gap)
-10. `ngcbx-93` **does not loop writeValue back through onChange (regression)** (browser; gap)
+1. `ngcbx-84` **reflects the initial [(ngModel)] value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "reflects the initial [(ngModel)] value [ngcbx-84]".
+   Proof: fails when neither the registered input nor a value change writes the selected label into the input.
+2. `ngcbx-85` **binds with [(ngModel)] two-way on selection** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "binds with [(ngModel)] two-way on selection [ngcbx-85]".
+   Proof: fails when neither the registered input nor a value change writes the selected label into the input.
+3. `ngcbx-86` **reflects the initial form control value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "reflects the initial form control value [ngcbx-86]".
+   Proof: fails when neither the registered input nor a value change writes the selected label into the input.
+4. `ngcbx-87` **updates the form control on selection and the DOM on setValue** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "updates the form control on selection and the DOM on setValue [ngcbx-87]".
+   Proof: fails when neither the registered input nor a value change writes the selected label into the input.
+5. `ngcbx-88` **reflects the disabled state from the form control** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "reflects the disabled state from the form control [ngcbx-88]".
+   Proof: fails when the root's `data-disabled` and the input's `[disabled]` bindings are removed.
+6. `ngcbx-89` **marks the control as touched on blur** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "marks the control as touched on blur [ngcbx-89]".
+   Proof: fails when the form control's `(focusout)` listener is removed (a temporary mutation of form-control-next).
+7. `ngcbx-90` **clears the value when the control is reset** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "clears the value when the control is reset [ngcbx-90]".
+   Proof: fails when neither the registered input nor a value change writes the selected label into the input.
+8. `ngcbx-91` **clears the form control when the input is emptied then closed** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "clears the form control when the input is emptied then closed [ngcbx-91]".
+   Proof: fails when emptying the input no longer proposes a null value.
+9. `ngcbx-92` **does not mark the control dirty when opened and closed without a change** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "does not mark the control dirty when opened and closed without a change [ngcbx-92]".
+   Proof: fails when the hidden popup writes an empty value.
+10. `ngcbx-93` **does not loop writeValue back through onChange (regression)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-forms.spec.ts`: "does not loop writeValue back through onChange (regression) [ngcbx-93]".
+    Proof: fails when an outside write is answered by a write of another value.
 
 ## combobox-primitive.test.ts
 
