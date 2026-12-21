@@ -257,8 +257,21 @@ export function brnPropReopen(by: BrnCloseBy): BrnPopoverOwner | null {
 		case 'request': {
 			return null;
 		}
-		case 'prop': {
+		case 'prop':
+		case 'suspension': {
 			return keptHover(by.keeps);
+		}
+	}
+}
+
+export function brnForgetSuspended(by: BrnCloseBy): BrnCloseBy {
+	switch (by.kind) {
+		case 'request':
+		case 'prop': {
+			return by;
+		}
+		case 'suspension': {
+			return BRN_BY_REQUEST;
 		}
 	}
 }

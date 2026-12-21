@@ -5,6 +5,7 @@ import { brnOpenedByPointerHover } from './brn-popover-hover-change';
 import type {
 	BrnCloseRequest,
 	BrnFocusScope,
+	BrnHoverFocus,
 	BrnInputSource,
 	BrnParentRelease,
 	BrnPatienceAtOpen,
@@ -125,6 +126,17 @@ function modeAtOpen(owner: BrnPopoverOwner, patience: BrnPatienceAtOpen): BrnPop
 	}
 }
 
+function hoverFocusAtOpen(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnHoverFocus {
+	switch (context.hoverOpenFocus) {
+		case 'none': {
+			return 'none';
+		}
+		case 'initial': {
+			return brnOpenedByPointerHover(owner) ? 'taken' : 'none';
+		}
+	}
+}
+
 export function openState(
 	owner: BrnPopoverOwner,
 	entering: boolean,
@@ -142,6 +154,7 @@ export function openState(
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context, placedBy),
+		hoverFocus: hoverFocusAtOpen(owner, context),
 		mode,
 		placedBy,
 		closes,
@@ -182,7 +195,7 @@ function followOrigin(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPo
 	return context.ownerRemoved === 'follow-origin' && anchorTrigger(owner) !== null ? [{ type: 'follow-origin' }] : [];
 }
 
-function initialFocus(owner: BrnPopoverOwner): BrnPopoverCommand {
+export function initialFocus(owner: BrnPopoverOwner): BrnPopoverCommand {
 	return {
 		type: 'focus',
 		target: 'popup-initial',
@@ -192,24 +205,13 @@ function initialFocus(owner: BrnPopoverOwner): BrnPopoverCommand {
 	};
 }
 
-function hoverOpenFocus(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverCommand[] {
-	switch (context.hoverOpenFocus) {
-		case 'none': {
-			return [];
-		}
-		case 'initial': {
-			return brnOpenedByPointerHover(owner) ? [initialFocus(owner)] : [];
-		}
-	}
-}
-
-export function brnHoldsFocus(state: OpenState, context: BrnPopoverContext): boolean {
+export function brnHoldsFocus(state: OpenState): boolean {
 	switch (state.mode.kind) {
 		case 'pinned': {
 			return true;
 		}
 		case 'hovering': {
-			return hoverOpenFocus(state.owner, context).length > 0;
+			return state.hoverFocus === 'taken';
 		}
 	}
 }
@@ -232,7 +234,8 @@ export function openingCommands(
 	if (owner.kind === 'area') commands.push(brnAreaReleaseTimer(owner.releaseDelay));
 	switch (mode.kind) {
 		case 'hovering': {
-			return [...commands, ...brnPatienceCommands(mode), ...hoverOpenFocus(owner, context)];
+			commands.push(...brnPatienceCommands(mode));
+			return brnHoldsFocus(state) ? [...commands, initialFocus(owner)] : commands;
 		}
 		case 'pinned': {
 			commands.push(...pinCommands(state.modality, owner, mode.source));

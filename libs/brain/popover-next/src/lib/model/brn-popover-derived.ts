@@ -17,7 +17,7 @@ import {
 	brnPressOpenInstant,
 	type BrnPopoverInstant,
 } from './brn-popover-press-instant';
-import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
+import { anchorTrigger, brnHoldsFocus, ownerTrigger } from './brn-popover-steps';
 
 export type { BrnPopoverInstant } from './brn-popover-press-instant';
 
@@ -57,6 +57,10 @@ function pinnedStatus(since: BrnPinnedSince): BrnTriggerStatus {
 			return 'open';
 		}
 	}
+}
+
+export function brnPopoverTakesTab(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && brnHoldsFocus(state);
 }
 
 export function brnPopoverFollowsHover(state: BrnPopoverState): boolean {

@@ -48,6 +48,17 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus of a hover open (%s)', 
 		expect(document.activeElement).toBe(get('outside'));
 	});
 
+	it('takes Tab on its trigger back into the popup after Shift+Tab, as for a pressed trigger', async () => {
+		const fixture = await hover('initial');
+		await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('trigger'));
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('inside'));
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
+	});
+
 	it('leaves focus where it is by default', async () => {
 		await hover('none');
 		expect(document.activeElement).toBe(document.body);

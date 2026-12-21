@@ -44,7 +44,7 @@ function crossingFrom(patience: BrnHoverPatience, event: CrossEvent): BrnCrossin
 		aim: 'trough',
 		last: { kind: 'unseen' },
 		side: event.side,
-		lastOnPath: event.exit,
+		turnsFrom: event.exit,
 		closeDelay: event.closeDelay,
 	};
 }

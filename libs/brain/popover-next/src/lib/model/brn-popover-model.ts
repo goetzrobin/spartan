@@ -2,7 +2,7 @@ import type { BrnCloseReaction, BrnMs, BrnPressInput, BrnUnhighlightCause } from
 import type { BrnAimSample, BrnCrossingAim, BrnCrossingMode, BrnHoverCrossing } from './brn-popover-aim';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
-import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
+import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
@@ -13,7 +13,7 @@ import type {
 	BrnPopoverOwnerCloseReason,
 	BrnPopoverOwnerOpenReason,
 } from './brn-popover-reason-model';
-import type { BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';
+import type { BrnCloseBy, BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -39,8 +39,6 @@ export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnCloseEnd = 'closed' | 'suspended';
-
-export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
 
 export type BrnPatienceAtOpen = 'impatient' | 'held';
 
@@ -81,20 +79,16 @@ export type BrnModalScrollLock = Exclude<BrnScrollLock, 'none'>;
 export type {
 	BrnCloseExit,
 	BrnFocusRecovery,
+	BrnHoverFocus,
 	BrnHoverOpenFocus,
 	BrnOwnerRemoved,
+	BrnPopoverModality,
 	BrnPopoverPlacedBy,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnScrollLockTiming,
 	BrnTriggerFocused,
 } from './brn-popover-option-model';
-
-export interface BrnPopoverModality {
-	focus: BrnFocusScope;
-	blocksPage: boolean;
-	scrollLock: BrnScrollLock;
-}
 
 export type {
 	BrnClosePressReason,
@@ -154,6 +148,7 @@ export type BrnPopoverState =
 			switchedFrom: BrnTriggerId | null;
 			pendingTrigger: BrnTriggerId | null;
 			modality: BrnPopoverModality;
+			hoverFocus: BrnHoverFocus;
 			mode: BrnPopoverMode;
 			placedBy: BrnPopoverPlacedBy;
 			closes: number;
@@ -296,4 +291,10 @@ export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
 
 export type { BrnCloseFocus, BrnFocusRing, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';
 
-export type { BrnCloseRequest, BrnLastClose, BrnPendingOpen, BrnRequestedExit } from './brn-popover-request-model';
+export type {
+	BrnCloseBy,
+	BrnCloseRequest,
+	BrnLastClose,
+	BrnPendingOpen,
+	BrnRequestedExit,
+} from './brn-popover-request-model';

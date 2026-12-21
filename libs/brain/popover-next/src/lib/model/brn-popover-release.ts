@@ -17,7 +17,7 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;
 
 export function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	if (!context.closeOnFocusOut || !brnHoldsFocus(state, context)) return unchanged(state);
+	if (!context.closeOnFocusOut || !brnHoldsFocus(state)) return unchanged(state);
 	switch (state.modality.focus) {
 		case 'trapped': {
 			return unchanged(state);

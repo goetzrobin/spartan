@@ -28,7 +28,7 @@ import {
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
-import { brnSuspendedWhileClosing } from './brn-popover-suspended';
+import { brnCloseInputAnswered, brnSuspendedWhileClosing } from './brn-popover-suspended';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
@@ -246,7 +246,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		}
 		case 'open-input':
 		case 'open-input-initial': {
-			return event.open ? reopenByInput(state, context) : unchanged(brnWithoutRequest(state));
+			return event.open ? reopenByInput(state, context) : unchanged(brnCloseInputAnswered(state));
 		}
 		case 'suspended-input': {
 			return brnSuspendedWhileClosing(state, event.suspended);

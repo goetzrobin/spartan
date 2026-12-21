@@ -28,7 +28,7 @@ function triggerGuard(
 	guard: Extract<Guard, 'after-trigger' | 'before-trigger'>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	if (!brnHoldsFocus(state, context)) return unchanged(state);
+	if (!brnHoldsFocus(state)) return unchanged(state);
 	switch (guard) {
 		case 'after-trigger': {
 			return focusStep(state, 'popup-first');

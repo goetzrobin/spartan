@@ -142,6 +142,9 @@ export function brnPressCloseInstant(
 		case 'request': {
 			return requestInstant(reason, by.press, rule);
 		}
+		case 'suspension': {
+			return requestInstant(reason, null, rule);
+		}
 		case 'prop': {
 			return null;
 		}

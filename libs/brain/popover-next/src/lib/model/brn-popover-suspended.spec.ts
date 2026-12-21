@@ -20,7 +20,18 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
-const DISABLED = { reason: 'disabled', by: { kind: 'request', press: null } };
+const DISABLED = {
+	reason: 'disabled',
+	by: {
+		kind: 'suspension',
+		keeps: {
+			kind: 'trigger',
+			trigger: T1,
+			gesture: { kind: 'press', input: 'mouse', action: 'activate' },
+			release: 'consumed',
+		},
+	},
+};
 const suspend: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: null };
 const resume: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: null };
 const resumeOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
@@ -369,5 +380,45 @@ describe('the suspension of a popover, from every stage of its life', () => {
 		it.each(Object.keys(suspensionColumns) as SuspensionColumn[])('%s gives the listed state and request', (column) => {
 			expect(suspensionOutcome(row, column)).toEqual(suspensionTable[row][column]);
 		});
+	});
+});
+
+describe('who owns a popover that opens again when its suspension ends', () => {
+	const hovered = [enter, hoverOpen, openInput(true)];
+
+	it.each([
+		['after its exit', [suspend, exit, resumeOpen]],
+		['during its exit', [suspend, resumeOpen]],
+		['after a second suspension in the same exit', [suspend, resume, suspend, exit, resumeOpen]],
+	] as const)('is the trigger that was hovered, %s', (name, events) => {
+		const state = after(controlled, ...hovered, ...events);
+		expect(state).toMatchObject(
+			name === 'after a second suspension in the same exit'
+				? { kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } }
+				: { kind: 'open', owner: { kind: 'trigger', trigger: T1 }, mode: { kind: 'hovering', phase: 'held' } },
+		);
+	});
+
+	it('does not take the focus or lock the page of a hovered popover', () => {
+		const modal: BrnPopoverContext = { ...controlled, modal: true };
+		const types = step(modal, ...hovered, suspend, exit, resumeOpen).commands.map((command) => command.type);
+		expect(types).toContain('mount-view');
+		expect(types).not.toContain('focus');
+		expect(types).not.toContain('lock-scroll');
+	});
+
+	it('is the program when a press had opened it', () => {
+		const state = after(controlled, press, openInput(true), suspend, exit, resumeOpen);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } });
+	});
+
+	it.each([
+		['while it was suspended', [suspend, exit, openInput(false), resumeOpen]],
+		['during its exit', [suspend, openInput(false), exit, resumeOpen]],
+		['when the suspension ended', [suspend, exit, resumeClosed, openInput(true)]],
+		['when the suspension ended during its exit', [suspend, resumeClosed, openInput(true)]],
+	] as const)('is the program once the parent took the close %s', (_when, events) => {
+		const state = after(controlled, ...hovered, ...events);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } });
 	});
 });
