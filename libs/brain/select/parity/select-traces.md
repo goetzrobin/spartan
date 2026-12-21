@@ -1488,8 +1488,8 @@ Called from SelectFilterRoot.test.tsx.
 
 Called from SelectPositioner.test.tsx with `stableState: false` and no Viewport.
 
-1. `sel-573` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
-   New upstream since c89b313.
+1. `sel-573` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   rewrite brn-select-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it". New upstream since c89b313. Fails when the hide middleware's `referenceHidden` is read inverted.
 
 ### prop: $prop
 
