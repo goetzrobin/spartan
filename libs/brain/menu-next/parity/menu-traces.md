@@ -329,12 +329,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: onItemHighlighted › reporting after the callback or the list changes
 
-104. `menu-104` **does not report a stale highlight reason for a later list change** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
-105. `menu-105` **reports highlights correctly after onItemHighlighted is removed and added back** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
-106. `menu-106` **reports clearing a highlight made before onItemHighlighted was added** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
+104. `menu-104` **does not report a stale highlight reason for a later list change** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4192, a recorded difference decided by the owner)
+     Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432: lastHighlightIndexRef, and `if (!onItemHighlightedProp) return`); ours keys the highlight by the item element and the `itemHighlighted` output is always bound, so the highlight follows the `@for` track key (documented on the output).
+105. `menu-105` **reports highlights correctly after onItemHighlighted is removed and added back** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4214, a recorded difference decided by the owner)
+     Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432: lastHighlightIndexRef, and `if (!onItemHighlightedProp) return`); ours keys the highlight by the item element and the `itemHighlighted` output is always bound, so the highlight follows the `@for` track key (documented on the output).
+106. `menu-106` **reports clearing a highlight made before onItemHighlighted was added** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4241, a recorded difference decided by the owner)
+     Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432: lastHighlightIndexRef, and `if (!onItemHighlightedProp) return`); ours keys the highlight by the item element and the `itemHighlighted` output is always bound, so the highlight follows the `@for` track key (documented on the output).
 
 ### submenu parent store subscription
 
@@ -357,12 +357,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### open change requests
 
-112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; gap)
-     Missing: a controlled root whose parent declines a hover open stays closed in the engine, so leaving the trigger has nothing to close and reports nothing. Base UI reports the close only because its store cannot tell a declined open from a late one (its test says so). Owner decision.
+112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4565, a recorded difference decided by the owner)
+     Base UI reports the close because its store cannot tell a declined open from one the parent applies after React's deferred commit (its own comment at MenuRoot.test.tsx:4565-4566). Ours decides synchronously: a controlled root whose parent declines a hover open stays closed, so leaving the trigger has nothing to close and reports nothing.
 113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
      brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
-114. `menu-114` **reports two identical requests made in one tick twice** (browser; gap)
-     Missing: our handle commits the first `open('trigger-b')` at once, so the second is identical to the committed state and is ignored (as `menu-117` requires); Base UI reports both because React has not committed the first. Owner decision: whether a synchronous engine should report a repeated request.
+114. `menu-114` **reports two identical requests made in one tick twice** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4646, a recorded difference decided by the owner)
+     Base UI reports both `handle.open('trigger-b')` calls (MenuRoot.test.tsx:4646-4650) because React has not committed the first when the second runs. Ours commits the first at once, so the second equals the committed state and is ignored, which the covered `menu-117` requires.
 115. `menu-115` **ignores a request made before the root has mounted** (browser; covered)
      brn-menu-root-b-handle-requests.spec.ts: "ignores a request made before the root has mounted". A directive inside the root calls `handle.open()` from its constructor, before `brnMenu` attaches to the handle.
 116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; covered)
@@ -377,10 +377,10 @@ A family (`describe.for`, `it.each`) is one line.
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
 121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
      Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has the same fact as model state: the pointer motion of a browsing menu (`BrnMenuPointerMotion`: unmoved, entry-deferred, moved), which starts unmoved each time the menu starts browsing, so it is reset by the next open rather than read after unmount. What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
-122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
-     Missing: no menu test for this yet.
-123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
-     Missing: with `delay` 0 the engine opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees the menu; Base UI commits after the event. Owner decision: whether the mount should wait for the event to finish.
+122. `menu-122` **marks a close without a reason as a dismissal** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:4921, decided by the owner)
+     The test closes through Base UI's internal `handle.store.setOpen` with an undefined reason and expects `data-instant="dismiss"`. No public close in Base UI or ours closes without a reason.
+123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; not applicable; packages/react/src/menu/root/MenuRoot.test.tsx:4953, a recorded difference decided by the owner)
+     Base UI commits the open after the event because React schedules the commit on its own (MenuRoot.test.tsx:4953-4955). Ours opens and mounts the popup inside the `pointerenter` handler with `delay` 0, so a later listener of the same event already sees the menu.
 124. `menu-124` **reopens immediately when re-hovering the trigger during its close transition** (browser; covered)
      brn-menu-root-b-hover-commit.spec.ts: "reopens immediately when re-hovering the trigger during its close transition".
 125. `menu-125` **leaves focus outside the menu when a keepMounted submenu reopens on hover** (browser; covered)
@@ -2620,7 +2620,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; not applicable: Base UI wins, packages/react/src/utils/popups/interactions/useListNavigation.ts:682)
+4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; not applicable; packages/react/src/utils/popups/interactions/useListNavigation.ts:682, Base UI wins)
    A recorded difference. ng-primitives drops any pointermove with zero movement. Base UI drops one only on WebKit (useListNavigation.ts:682-689 and 778-782, isStationaryWebKitPointer in utils/popups/event.ts:65-70, mui/base-ui#4002) and takes every other move, so a first move with no earlier point counts: Firefox and WebKit report zero movement for the first move after the pointer enters the document (old-menu-9). The menu holds the last point instead and ignores a move to it ("keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]").
 5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; covered)
    hover: "leaves focus in the text field %s of the menu".
