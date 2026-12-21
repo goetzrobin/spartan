@@ -21,6 +21,9 @@ apply. This file holds what changed since.
 - **a9ed8f12 is the round 5 head.** The lead gets its gate and its four review verdicts.
 - Round 6 follows it: 09f25b7d (open again after a suspension when the controlled `open` is still true),
   9c2eec0e (`focusRecovery`), 09bbbeba (`hoverOpenFocus`), 2e6c53e0 (withdraw an owed close report).
+- 7e28ded0 `feat(popover)`: the `outsidePress` setting (input, configuration, behaviour member). Nothing
+  reads it yet: `brnOutsidePressPolicies` in `model/brn-popover-outside-press.ts` is for the overlay tree,
+  which helper35 changes. Do not release it before that change. The helm library does not forward it yet.
 
 ## Unit 2: `suspended`
 
