@@ -120,7 +120,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		if (action === 'open-first' || action === 'open-last') {
 			event.preventDefault();
 			const move = action === 'open-first' ? 'first' : 'last';
-			if (this._popover.isOpen()) this._menu.send({ type: 'key-moved', move, entries: this._menu.entries() });
+			if (this._popover.isOpen()) this._menu.send({ type: 'key-moved', move, entries: this._menu.entries() }, event);
 			else this._press('keyboard', move, 'list-navigation', event);
 			return;
 		}

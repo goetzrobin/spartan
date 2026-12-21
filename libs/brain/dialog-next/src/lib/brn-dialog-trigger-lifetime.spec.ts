@@ -170,7 +170,8 @@ describe.each(brnDialogChangeDetectionModes)(
 			await settle(fixture);
 			await userEvent.click(get('menu-trigger'));
 			await settle(fixture);
-			await userEvent.click(get('submenu-trigger'));
+			await userEvent.hover(get('submenu-trigger'));
+			await expect.poll(() => find('submenu-item')).not.toBeNull();
 			await settle(fixture);
 			await userEvent.click(get('submenu-item'));
 			await settle(fixture);
