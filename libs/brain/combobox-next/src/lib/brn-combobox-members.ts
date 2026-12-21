@@ -2,15 +2,17 @@ import { Injector, type Provider, inject, untracked } from '@angular/core';
 import { type BrnFormControlMembersConfig, provideBrnFormControlMembers } from '@spartan-ng/brain/form-control-next';
 import { brnSelectStringValue } from '@spartan-ng/brain/select-next';
 import { BRN_COMBOBOX_OPTIONS } from './brn-combobox-options';
+import { brnComboboxFocusElement } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
+import { brnComboboxFocusTargetOf } from './model/brn-combobox-hidden-input';
 
 function brnComboboxMembersConfig(): BrnFormControlMembersConfig {
 	const injector = inject(Injector);
 	const options = inject(BRN_COMBOBOX_OPTIONS);
 	const target = (): HTMLElement | null => {
 		const store = injector.get(BrnComboboxStore);
-		const input = untracked(store.inputInsidePopup) ? null : store.input();
-		return input ?? store.trigger();
+		const placement = untracked(store.inputInsidePopup) ? 'in-popup' : 'beside-trigger';
+		return brnComboboxFocusElement(brnComboboxFocusTargetOf(placement), store);
 	};
 	return {
 		formValue: () => {

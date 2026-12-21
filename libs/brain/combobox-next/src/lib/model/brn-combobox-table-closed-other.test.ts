@@ -84,6 +84,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'list-enter-pressed': 'closed "" value=null [a b c d] | - | -',
 		'hidden-input-autofilled':
 			'closed "" value=null [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "" value=null [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'closed "" value=null [a b c d] | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -198,6 +200,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/in-collection': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press user-query | - | input "" clear-press, propose [] clear-press by click, focus input',

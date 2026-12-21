@@ -100,6 +100,8 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'list-enter-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Elderberry none by input',
 		'hidden-input-focused':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | forward focus input-or-trigger',
 		'clear-pressed':

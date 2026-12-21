@@ -124,7 +124,8 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	switch (event.type) {
 		case 'item-added':
-		case 'item-changed': {
+		case 'item-changed':
+		case 'labels-changed': {
 			return settledByItem(step, context);
 		}
 		case 'list-rendered': {
@@ -141,7 +142,6 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'item-removed':
 		case 'list-removed':
 		case 'matching-changed':
-		case 'labels-changed':
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':

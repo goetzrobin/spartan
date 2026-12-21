@@ -100,6 +100,8 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced pointer | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'open "Banana" value=Banana [a b*@1/none c d] pending=none pointer | - | propose Elderberry none by input',
 		'hidden-input-focused': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',

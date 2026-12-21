@@ -82,6 +82,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/in-collection': 'same | - | -',
 		'hidden-input-focused': 'same | - | -',
 		'clear-pressed': 'same | - | -',
 		'clear-pressed/disabled': 'same | - | -',

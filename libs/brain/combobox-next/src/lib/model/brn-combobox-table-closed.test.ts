@@ -89,6 +89,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closed "Banana" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "Banana" value=Banana [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -207,6 +209,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closed "" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "" value=Banana [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',

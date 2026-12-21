@@ -168,6 +168,10 @@ export const columns = {
 	'item-link-pressed/skips-item-pressed': sent({ type: 'item-link-pressed', target: 'hash', key: 'c', cause: 'click' }),
 	'list-enter-pressed': sent({ type: 'list-enter-pressed', cause: 'enter' }),
 	'hidden-input-autofilled': sent({ type: 'hidden-input-autofilled', value: 'cherry', cause: 'input' }),
+	'hidden-input-autofilled/in-collection': sent(
+		{ type: 'hidden-input-autofilled', value: 'elderberry', cause: 'input' },
+		{ collection: ['Elderberry'] },
+	),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	'clear-pressed': sent({ type: 'clear-pressed', cause: 'click' }),
 	'clear-pressed/disabled': sent({ type: 'clear-pressed', cause: 'click' }, { disabled: true }),
