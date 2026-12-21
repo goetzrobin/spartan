@@ -171,8 +171,8 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 ## Queue, in order
 
 1. Gate and review the batch above, report it to the lead.
-2. Ports of cbx-390 and cbx-584. cbx-584 needs no field-next change: `brnComboboxInput` provides
-   `BRN_FIELD` as null for its own element when it sits inside the popup.
+2. Combobox config (`provideBrnComboboxConfig`, helm config) for the root's options: design note to the
+   lead first (which options, names). The select has one (`brn-select-config.ts`, `hlm-select.token.ts`).
 3. (Held until the engine helper's `press` commit is on main.) Review note 5: `brn-combobox-item.ts` must not work out a link press from `href`; the directive sends
    the click with the facts as event data and the model's result says what kind of press it was.
 4. cbx-649 and 650 test Autocomplete; file, line and assertion were sent to the lead for its helper.

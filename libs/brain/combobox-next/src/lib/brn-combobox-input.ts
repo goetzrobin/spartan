@@ -10,6 +10,7 @@ import {
 	input,
 } from '@angular/core';
 import { type BrnUnset, brnOptional, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { BRN_FIELD, type BrnFieldRef } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -39,9 +40,15 @@ function typedInput(event: Event): boolean {
 	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
 }
 
+function brnComboboxInputField(): BrnFieldRef | null {
+	if (inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) !== null) return null;
+	return inject(BRN_FIELD, { optional: true, skipSelf: true });
+}
+
 @Directive({
 	selector: 'input[brnComboboxInput],textarea[brnComboboxInput]',
 	exportAs: 'brnComboboxInput',
+	providers: [{ provide: BRN_FIELD, useFactory: brnComboboxInputField }],
 	host: {
 		role: 'combobox',
 		autocomplete: 'off',

@@ -1042,8 +1042,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 10. `cbx-389` **should handle browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input.spec.ts`: "should handle browser autofill [cbx-389]".
-11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-locked.spec.ts`: "ignores hidden-input autofill when $lock $label [cbx-390]", four cases.
+    Proof: all four fail when `brnFormControlAutofilled` does not put the kept value back in the hidden input. The value itself is guarded twice, by the combobox model and by the form control's own lock, so dropping one of those does not fail it.
 12. `cbx-391` **shows all items when opening after browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
 13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; covered)
@@ -1582,8 +1583,10 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 3. `cbx-583` **submits when input renders a field-aware input** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input renders a field-aware input [cbx-583]".
    Proof: fails when the combobox input stops writing the picked label into its text (`[value]` bound to `''`): the field-aware input then submits `''`. Base UI's field-aware `Input` is `brnFieldControl` on the same element, which takes the field's `name`.
-4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input inside popup renders a field-aware input [cbx-584]".
+   The input provides an empty field for its own element inside the popup, as Base UI wraps it in the default field context (ComboboxInput.tsx:421-424).
+   Proof: fails (the input takes the field's name) when `brnComboboxInput` does not provide `BRN_FIELD`; failed first.
 5. `cbx-585` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; covered)
