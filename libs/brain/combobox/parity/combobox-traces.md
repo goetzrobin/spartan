@@ -977,7 +977,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should create multiple hidden inputs for form submission [cbx-367]".
 24. `cbx-368` **does not submit multiple values when disabled** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "does not submit multiple values when disabled [cbx-368]".
-25. `cbx-369` **should handle disabled state with chips** (browser; gap)
+25. `cbx-369` **should handle disabled state with chips** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-root-misc.spec.ts`: "should handle disabled state with chips [cbx-369]".
+    Proof: fails when the chip remove button drops its `aria-disabled` binding. The click is forced: Playwright refuses to click an `aria-disabled` button.
 26. `cbx-370` **should handle readOnly state with chips** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "should handle readOnly state with chips [cbx-370]".
     The test dispatches the click: Playwright refuses to click an `aria-disabled` button. The assertion follows v1.10.0: no `aria-readonly` on the chip, `aria-readonly` on the input.
@@ -999,8 +1001,11 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No inline list: the list always sits in the popover content.
 7. `cbx-377` **keeps input value on Enter when inline and no item is highlighted** (browser; missing feature)
    No inline list: the list always sits in the popover content.
-8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
+8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-misc.spec.ts`: "bubbles Escape key when list is empty and popup hidden with CSS [cbx-378]".
+   Proof: fails when the input stops the propagation of Escape.
 9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
+   Blocked (engine): Escape on an open popup is the popover engine's `escape-key`, which a combobox model may not handle, and ours lets the key bubble to ancestors whether or not `brnComboboxEmpty` shows; Base UI stops it at the input when the popup is shown (ComboboxRoot.test.tsx:4343). Needs the engine to stop the Escape it consumes.
 10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "selects the item highlighted by opening with ArrowUp after it moves [cbx-850]".
     Proof: fails when a list change drops the highlight instead of following the item (`kept`).
@@ -1156,6 +1161,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "inputValue overrides derivation when provided [cbx-434]".
    Proof: fails when the root ignores `inputValue` and `defaultInputValue` on init.
 6. `cbx-435` **multiple mode initial input remains empty** (browser; gap)
+   Left open: a port passes, but no mutation makes it fail (nothing seeds the input of a multiple selection, and a seeded text is reset when the items register), so it proves nothing yet.
 7. `cbx-436` **does not set input value for input-inside-popup pattern** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-placement.spec.ts`: "does not set input value for input-inside-popup pattern [cbx-436]".
 

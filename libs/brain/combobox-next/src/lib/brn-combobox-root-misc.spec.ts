@@ -52,22 +52,6 @@ class EmptyEscapeHost {
 	}
 }
 
-@Component({
-	imports: [BrnComboboxImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnCombobox multiple [items]="items">
-			<input brnComboboxInput data-testid="input" />
-		</div>
-	`,
-})
-class MultipleInitialHost {
-	public readonly items = [
-		{ value: 'a', label: 'A' },
-		{ value: 'b', label: 'B' },
-	];
-}
-
 describe('ComboboxRoot.test.tsx root cases on the rewrite', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -95,11 +79,5 @@ describe('ComboboxRoot.test.tsx root cases on the rewrite', () => {
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(created.componentInstance.escapes.length).toBe(1);
-	});
-
-	it('multiple mode initial input remains empty [cbx-435]', async () => {
-		fixture = TestBed.createComponent(MultipleInitialHost);
-		await settle(fixture);
-		expect(input().value).toBe('');
 	});
 });
