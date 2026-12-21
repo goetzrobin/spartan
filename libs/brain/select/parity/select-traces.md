@@ -2304,7 +2304,8 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 
 ### libs/brain/select/src/lib/brn-select-trigger.spec.ts
 
-1. `old-sel-1` **focuses itself when clicked, so keyboard navigation reaches it** (browser)
+1. `old-sel-1` **focuses itself when clicked, so keyboard navigation reaches it** (browser; breaking select-1x:focus-model)
+   A click on the trigger opens the popup and focus moves into it (owner decision, proposal 11); keyboard navigation happens in the popup, and focus returns to the trigger on close.
 
 ### libs/brain/select/src/lib/brn-select.spec.ts
 
@@ -2338,12 +2339,14 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 9. `old-sel-16` **does not toggle when Space extends type-ahead in a multiple select** (browser)
 10. `old-sel-17` **closes without committing on Tab** (browser)
 11. `old-sel-18` **closes on Escape without committing** (browser)
-12. `old-sel-19` **keeps focus on the trigger while navigating (aria-activedescendant model)** (browser)
+12. `old-sel-19` **keeps focus on the trigger while navigating (aria-activedescendant model)** (browser; breaking select-1x:focus-model)
+    The highlighted option takes DOM focus and the trigger has no aria-activedescendant (owner decision, proposal 11).
 13. `old-sel-20` **toggles the active value on Space without closing when multiple** (browser)
 14. `old-sel-21` **closes without toggling on Tab when multiple** (browser)
 15. `old-sel-22` **does not commit a disabled active option on Enter** (browser)
 16. `old-sel-23` **does not toggle a disabled active option on Enter when multiple** (browser)
-17. `old-sel-24` **prevents the default of mousedown on an option** (browser)
+17. `old-sel-24` **prevents the default of mousedown on an option** (browser; breaking select-1x:focus-model)
+    Options take focus, so their mousedown is not prevented to keep focus on the trigger (owner decision, proposal 11).
 
 <!-- prettier-ignore -->
 ### libs/helm/select/src/lib/__tests__/hlm-select-placeholder.spec.ts
