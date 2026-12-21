@@ -231,7 +231,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._relations.link(this, this.handle());
 		if (this.suspended()) this.send(brnSuspendedInput(this));
 		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
-		if (this.open() === true) this._runner.defer(brnInitialOpenInput(this));
+		if (this.open() === true && this.suspended()) this.send(brnInitialOpenInput(this)());
+		else if (this.open() === true) this._runner.defer(brnInitialOpenInput(this));
 		else if (opensByDefault) this.send({ type: 'created-open' });
 		if (this.open() === true || opensByDefault) this._runner.defer(brnPartsSettled(this));
 		this._runner.defer(() => brnKeepInput(this));

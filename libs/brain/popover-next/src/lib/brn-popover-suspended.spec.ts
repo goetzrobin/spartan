@@ -58,6 +58,34 @@ class ControlledHost {
 	}
 }
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnPopover
+			[suspended]="suspended()"
+			[handle]="handle"
+			(openChangeDetails)="detailed($event)"
+			(openChange)="heard.push('change ' + $event)"
+		>
+			<button brnPopoverTrigger id="reopening-trigger" data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">Content</div>
+		</div>
+	`,
+})
+class ReopeningHost {
+	public readonly suspended = signal(false);
+	public readonly reopens = signal(false);
+	public readonly handle = createBrnPopoverHandle();
+	public readonly heard: string[] = [];
+
+	public detailed(details: BrnPopoverChangeDetails): void {
+		this.heard.push(`details ${details.open}`);
+		if (this.reopens() && !details.open) this.handle.open('reopening-trigger');
+	}
+}
+
 describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, providers) => {
 	beforeEach(() => {
 		SuspendedHost.createdOpen = false;
@@ -249,6 +277,33 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		]);
 		await settle(fixture);
 		expect(host.changes).toHaveLength(2);
+		expect(find('popup')).not.toBeNull();
+	});
+
+	it('stays closed when it is resumed in the task that created it suspended and open', async () => {
+		ControlledHost.createdOpen = true;
+		const fixture = TestBed.createComponent(ControlledHost);
+		fixture.detectChanges();
+		fixture.componentInstance.suspended.set(false);
+		fixture.detectChanges();
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it('finishes the report of its close before an open that a listener of that report asks for', async () => {
+		const fixture = await create(ReopeningHost);
+		const host = fixture.componentInstance;
+		clickMouse(get('trigger'));
+		await until(fixture, () => find('popup') !== null);
+		host.heard.length = 0;
+		host.reopens.set(true);
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.suspended.set(false);
+		fixture.detectChanges();
+		await settle(fixture);
+		expect(host.heard).toEqual(['details false', 'change false', 'details true', 'change true']);
 		expect(find('popup')).not.toBeNull();
 	});
 

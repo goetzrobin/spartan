@@ -3,6 +3,7 @@ import { brnOwnEvent, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 import type { BrnPopoverEvent } from './model/brn-popover-model';
 import {
+	type BrnOwedOutput,
 	type BrnOwedReport,
 	type BrnOwedReportsCommand,
 	type BrnOwedReportsEvent,
@@ -18,11 +19,18 @@ interface BrnReportingPopover {
 }
 
 export class BrnPopoverReports {
-	private readonly _program = brnProgram<BrnOwedReportsState, BrnOwedReportsEvent, BrnOwedReportsCommand, null>({
+	private readonly _program = brnProgram<
+		BrnOwedReportsState,
+		BrnOwedReportsEvent,
+		BrnOwedReportsCommand,
+		BrnOwedOutput | null
+	>({
 		initial: { kind: 'settled' },
 		update: nextBrnOwedReports,
-		run: (command) => {
-			this._run(command);
+		run: () => {
+			queueMicrotask(() => {
+				this.settle();
+			});
 		},
 	});
 
@@ -33,9 +41,11 @@ export class BrnPopoverReports {
 	}
 
 	public settle(): boolean {
-		const owed = this._program.state().kind === 'owing';
-		this._program.send({ type: 'output-next' });
-		return owed;
+		const output = this._next();
+		if (output === null) return false;
+		this._emit(output);
+		this.settle();
+		return true;
 	}
 
 	public complete(open: boolean): void {
@@ -47,29 +57,23 @@ export class BrnPopoverReports {
 		this._program.send({ type: 'destroyed' });
 	}
 
-	private _run(command: BrnOwedReportsCommand): void {
-		switch (command.type) {
-			case 'await-render-end': {
-				queueMicrotask(() => {
-					this._program.send({ type: 'render-ended' });
-				});
-				return;
-			}
-			case 'emit-report': {
-				this._emit(command.report);
-				return;
-			}
-		}
+	private _next(): BrnOwedOutput | null {
+		const outcome = this._program.send({ type: 'next-output-taken' });
+		return outcome.kind === 'stepped' ? outcome.result : null;
 	}
 
-	private _emit(report: BrnOwedReport): void {
-		switch (report.type) {
-			case 'complete-after-render': {
-				this._popover.openChangeComplete.emit(report.open);
+	private _emit(output: BrnOwedOutput): void {
+		switch (output.type) {
+			case 'complete': {
+				this._popover.openChangeComplete.emit(output.open);
 				return;
 			}
-			case 'report-after-render': {
-				const { change, close } = report;
+			case 'change': {
+				this._popover.openChange.emit(output.open);
+				return;
+			}
+			case 'change-details': {
+				const { change, close } = output;
 				this._popover.openChangeDetails.emit({
 					open: change.open,
 					reason: change.reason,
@@ -81,7 +85,6 @@ export class BrnPopoverReports {
 						this._popover.send({ type: 'hold', close });
 					},
 				});
-				this._popover.openChange.emit(change.open);
 				return;
 			}
 		}
