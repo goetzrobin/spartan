@@ -354,7 +354,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
     viewport: "places by a transform without a viewport and by top and left with one, centred again each time". As in Base UI, the portal's positioner is placed with a transform when there is no viewport and switches to `left`/`top` when one mounts, and back.
 
-11. `pc-143` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+11. `pc-143` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+    brain (`brn-hover-card-shadow.spec.ts`): the same title.
     New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: popupDismissConformanceTests
@@ -396,7 +397,8 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
    New for the hover card in v1.10.0. Upstream skips it for the hover card (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
 5. `pc-154` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the hover card in v1.10.0.
-6. `pc-155` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+6. `pc-155` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   brain (`brn-hover-card-shadow.spec.ts`): the same title.
    New for the hover card in v1.10.0.
 7. `pc-156` **registers its document touch listeners as passive** (browser; gap)
    New for the hover card in v1.10.0.
@@ -441,7 +443,8 @@ Called from PreviewCardPortal.test.tsx since v1.10.0 (#6488), without `exhaustiv
    New for the hover card in v1.10.0.
 3. `pc-170` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the hover card in v1.10.0.
-4. `pc-171` **moves the popup when the container changes** (browser; gap)
+4. `pc-171` **moves the popup when the container changes** (browser; covered)
+   brain (`brn-hover-card-portal-conformance.spec.ts`): the same title.
    New for the hover card in v1.10.0.
 5. `pc-172` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the hover card in v1.10.0.
