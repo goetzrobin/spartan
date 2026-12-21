@@ -22,6 +22,40 @@ describe('BrnAutocomplete highlight when items change', () => {
 		fixture.destroy();
 	});
 
+	it.each([
+		{ mode: 'inline', keepHighlight: false },
+		{ mode: 'both', keepHighlight: false },
+	] as const)(
+		'keeps the typed input and reports the new index with reason none when a hovered item moves in $mode mode',
+		async ({ mode, keepHighlight }) => {
+			const host = await create((component) => {
+				component.items.set(['Apple', 'Apricot', 'Avocado']);
+				component.mode.set(mode);
+				component.keepHighlight.set(keepHighlight);
+			});
+			await userEvent.type(input(), 'a');
+			const avocado = option('Avocado');
+			await userEvent.hover(avocado);
+			await settle(fixture);
+			expect(highlighted('Avocado')).toBe(true);
+			expect(input().value).toBe('a');
+			host.highlights.length = 0;
+
+			host.items.set(keepHighlight ? ['Avocado'] : ['Avocado', 'Apple', 'Apricot']);
+			await settle(fixture);
+			if (keepHighlight) await userEvent.unhover(avocado);
+			await settle(fixture);
+
+			expect(highlighted('Avocado')).toBe(true);
+			expect(input().value).toBe('a');
+			expect(host.highlights).toEqual([{ value: 'Avocado', index: 0, reason: 'none' }]);
+
+			await userEvent.keyboard('{Enter}');
+			await settle(fixture);
+			expect(input().value).toBe('Avocado');
+		},
+	);
+
 	it.each([{ mode: 'inline' as const }, { mode: 'both' as const }])(
 		'updates the $mode keyboard completion when a moved item changes its label [ac-113]',
 		async ({ mode }) => {
@@ -43,4 +77,50 @@ describe('BrnAutocomplete highlight when items change', () => {
 			expect(input().value).toBe('Ripe apricot');
 		},
 	);
+
+	it.each([
+		{ name: 'autoHighlight after typing', autoHighlight: true, defaultValue: 'a' },
+		{ name: 'autoHighlight="always" on open', autoHighlight: 'always' as const, defaultValue: 'ap' },
+	])('accepts the first async result with $name [ac-114]', async ({ autoHighlight, defaultValue }) => {
+		const host = await create((component) => {
+			component.items.set(['Apple', 'Avocado', 'Apricot']);
+			component.defaultValue.set(defaultValue);
+			component.autoHighlight.set(autoHighlight);
+			component.filter.set(null);
+		});
+		await userEvent.click(input());
+		if (defaultValue === 'a') await userEvent.keyboard('p');
+		await settle(fixture);
+		expect(input().value).toBe('ap');
+		expect(highlighted('Apple')).toBe(true);
+
+		host.items.set(['Apricot', 'Apple']);
+		await settle(fixture);
+
+		expect(highlighted('Apricot')).toBe(true);
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(input().value).toBe('Apricot');
+	});
+
+	it('resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query [ac-115]', async () => {
+		const host = await create((component) => {
+			component.items.set(['Apple', 'Apricot']);
+			component.autoHighlight.set(true);
+			component.filter.set(null);
+		});
+		await userEvent.type(input(), 'ap');
+		await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+		await settle(fixture);
+		expect(highlighted('Apple')).toBe(true);
+
+		await userEvent.keyboard(' ');
+		await settle(fixture);
+		expect(input().value).toBe('ap ');
+		expect(highlighted('Apple')).toBe(true);
+		host.items.set(['Apricot', 'Apple']);
+		await settle(fixture);
+
+		expect(highlighted('Apricot')).toBe(true);
+	});
 });

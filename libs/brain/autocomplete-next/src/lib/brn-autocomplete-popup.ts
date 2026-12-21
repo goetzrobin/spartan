@@ -1,4 +1,13 @@
-import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	afterNextRender,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import { brnComboboxKeyHandled, brnComboboxListId } from '@spartan-ng/brain/combobox-next';
 import { brnClickFromKey } from '@spartan-ng/brain/core';
 import {
@@ -66,6 +75,20 @@ export class BrnAutocompleteList {
 	protected readonly _store = inject(BrnAutocompleteStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
+
+	constructor() {
+		const element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		const destroyRef = inject(DestroyRef);
+		afterNextRender(() => {
+			const observer = new MutationObserver(() => {
+				this._store.send({ type: 'items-ordered', order: this._store.documentOrder() });
+			});
+			observer.observe(element, { childList: true, subtree: true });
+			destroyRef.onDestroy(() => {
+				observer.disconnect();
+			});
+		});
+	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter') return;

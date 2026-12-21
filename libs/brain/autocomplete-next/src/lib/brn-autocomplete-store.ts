@@ -156,6 +156,12 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		).map((entry) => entry.key);
 	}
 
+	public documentOrder(): readonly Item[] {
+		const state = untracked(this._program.state);
+		if (state.kind === 'destroyed') return [];
+		return state.entries.map((entry) => entry.key).sort((a, b) => (brnComboboxFollows(a, b) ? 1 : -1));
+	}
+
 	public visible(item: Item): boolean {
 		return brnAutocompleteVisibleEntries(this._program.state(), this.context()).some((entry) => entry.key === item);
 	}

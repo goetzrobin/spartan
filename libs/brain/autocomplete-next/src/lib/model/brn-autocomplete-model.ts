@@ -97,6 +97,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 			readonly follows: (other: Key) => boolean;
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
+	| { readonly type: 'items-ordered'; readonly order: readonly Key[] }
 	| { readonly type: 'matching-changed' }
 	| { readonly type: 'mode-changed' }
 	| { readonly type: 'read-only-changed' }

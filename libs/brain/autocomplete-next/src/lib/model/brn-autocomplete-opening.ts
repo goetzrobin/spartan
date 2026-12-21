@@ -11,6 +11,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
+		case 'items-ordered':
 		case 'matching-changed':
 		case 'mode-changed': {
 			return state;
