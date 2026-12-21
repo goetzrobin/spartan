@@ -2364,7 +2364,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAutocompletePortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -2717,7 +2717,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAutocompletePortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -7278,7 +7278,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnComboboxPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -7672,7 +7672,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnComboboxPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],

@@ -1767,7 +1767,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 10. `menu-604` **ignores right clicks on the trigger and on items** (browser; covered)
     brain: "ignores a right click on the trigger and on an item".
 11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; covered)
-    list: "keeps the keyboard highlight while the list scrolls under a resting pointer".
+    list: "keeps the keyboard highlight while the list scrolls under a resting pointer". The menu ignores a pointer move to the point it holds (model/brn-menu-pointer.ts). A recorded difference: a WebKit list scrolling under a pointer that never moved since the menu opened holds no point, so that first stationary move counts; Base UI drops it by platform (isStationaryWebKitPointer, utils/popups/event.ts:65-70).
 12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
     list: "does not scroll the list when hovering a partially visible item at either edge".
 
@@ -1813,7 +1813,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 30. `menu-624` **moves to disabled ends with End and Home** (browser; covered)
     list: "moves to disabled ends with End and Home".
 31. `menu-625` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
-    list: "scrolls the highlighted item into view in both directions, only as far as needed".
+    list: "scrolls the highlighted item into view in both directions, only as far as needed". Arrow moves and typeahead matches focus with preventScroll and scroll the popup list to the nearest edge (focus-item `reveal`), as Base UI does (useListNavigation.ts:316-351: focus with preventScroll, then scrollIntoView block and inline nearest outside pointer modality); a plain focus() scrolled 60px in Firefox. A recorded difference: Base UI's scrollIntoView also scrolls the ancestors of the popup, while brnRevealInList scrolls only the popup list, which is the scroll container.
 32. `menu-626` **reveals an item reached by typing its label** (browser; covered)
     list: "reveals an item reached by typing its label".
 33. `menu-627` **starts a new typeahead search after a pause** (unit; covered)
@@ -2620,8 +2620,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; covered)
-   hover: "does not focus an item under a pointer that has not moved".
+4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; not applicable: Base UI wins, packages/react/src/utils/popups/interactions/useListNavigation.ts:682)
+   A recorded difference. ng-primitives drops any pointermove with zero movement. Base UI drops one only on WebKit (useListNavigation.ts:682-689 and 778-782, isStationaryWebKitPointer in utils/popups/event.ts:65-70, mui/base-ui#4002) and takes every other move, so a first move with no earlier point counts: Firefox and WebKit report zero movement for the first move after the pointer enters the document (old-menu-9). The menu holds the last point instead and ignores a move to it ("keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]").
 5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; covered)
    hover: "leaves focus in the text field %s of the menu".
 6. `ngmenu-119` **takes focus from a control of the menu that is not a text field** (browser; covered)
@@ -3099,7 +3099,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 12. `ngmenu-285` **should keep a hover-opened submenu open when its trigger is clicked with a mouse** (browser; covered)
     brn-menu-position-click.spec.ts: "should keep a hover-opened submenu open when its trigger is clicked with a mouse".
 13. `ngmenu-286` **should open the submenu on a mouse click and keep it open on a second click** (browser; covered)
-    brn-menu-position-click.spec.ts: "opens the submenu on a mouse click with hover opening off, and closes it on a second click, as Base UI useClick toggles" and "keeps a submenu the pointer opened open through two mouse clicks on its trigger". Base UI wins and the difference is recorded: ng-primitives opens a submenu on a mouse click and keeps it open on a second one (submenu-trigger.test.ts:697); Base UI's submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open, and with hover opening off a repeated click toggles it closed (MenuSubmenuTrigger.tsx:176-187, useClick `toggle`, `ignoreMouse` and `stickIfOpen`). A click with no hover before it leaves the submenu closed (`menu-522`). 1.x (CdkMenuTrigger `_handleClick` toggles) opened and closed a submenu on every click; that change needs a migration row.
+    brn-menu-position-click.spec.ts: "opens the submenu on a mouse click with hover opening off, and closes it on a second click, as Base UI useClick toggles" and "keeps a submenu the pointer opened open through two mouse clicks on its trigger". Base UI wins and the difference is recorded: ng-primitives opens a submenu on a mouse click and keeps it open on a second one (submenu-trigger.test.ts:697); Base UI's submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open, and with hover opening off a repeated click toggles it closed (MenuSubmenuTrigger.tsx:176-187, useClick `toggle`, `ignoreMouse` and `stickIfOpen`). A click with no hover before it leaves the submenu closed (`menu-522`). 1.x (CdkMenuTrigger `_handleClick` toggles) opened and closed a submenu on every click; the migration row `submenu-trigger-click` (tools/migration/menu-rows.json, in the maps of all three menus) records the change.
 14. `ngmenu-287` **should open the submenu on a touch tap and close it on a second tap** (browser; covered)
     brn-menu-position-click.spec.ts: "should open the submenu on a touch tap and close it on a second tap".
 15. `ngmenu-288` **should toggle on a click without a pointerdown after a mouse press that %s** (browser; gap)
