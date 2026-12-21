@@ -51,3 +51,27 @@ describe.each<Mode>(['single', 'range', 'multiple'])(
 		});
 	},
 );
+
+describe('focus on the selects of the caption, by default', () => {
+	it('stays on the year select when a year is picked', async () => {
+		await openFromFocusedInput('single');
+		const years = screen.getByRole('combobox', { name: 'Choose the Year' });
+		years.focus();
+		fireEvent.change(years, { target: { value: '2024' } });
+		await screen.findByRole('grid', { name: 'June 2024' });
+		expect(years).toHaveFocus();
+	});
+
+	it('stays on the month select of the second month when a month is picked there', async () => {
+		await render(
+			`<hlm-calendar captionLayout="dropdown" [numberOfMonths]="2" [defaultFocusedDate]="start" [today]="start" />`,
+			{ imports, componentProperties: { start } },
+		);
+		const second = screen.getAllByRole('combobox', { name: 'Choose the Month' })[1];
+		if (second === undefined) throw new Error('the second month has no select');
+		second.focus();
+		fireEvent.change(second, { target: { value: '9' } });
+		await screen.findByRole('grid', { name: 'October 2026' });
+		expect(second).toHaveFocus();
+	});
+});

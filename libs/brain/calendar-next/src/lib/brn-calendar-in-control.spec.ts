@@ -145,6 +145,7 @@ describe('a field around a form control that holds a calendar cut off from the f
 		await picker(true);
 		const label = one<HTMLElement>('[brnFieldLabel]');
 		expect(screen.getByTestId('calendar')).not.toHaveAttribute('aria-labelledby');
+		expect(label.getAttribute('for')).toMatch(/^brn-test-picker-/);
 		expect(label.getAttribute('for')).not.toBe(screen.getByTestId('calendar').id);
 	});
 
@@ -166,6 +167,7 @@ describe('a field around a form control that holds a calendar cut off from the f
 		};
 		const label = one<HTMLElement>('[brnFieldLabel]');
 		const target = label.getAttribute('for');
+		expect(target).toMatch(/^brn-test-picker-/);
 		await show(true);
 		expect(screen.getByTestId('calendar')).toBeInTheDocument();
 		expect(fieldElement()).not.toHaveAttribute('data-filled');
