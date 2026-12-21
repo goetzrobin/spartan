@@ -20,20 +20,16 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Shas
 
-- Last fully gated sha: `e53e5dc9`. Every check below passed there.
-  - Checks: lint, `nx format:check --base=origin/main`, typecheck, `nx build brain --skip-nx-cache`,
-    ratchet, `parity --all --check`, `parity --map --check`, commitlint, the fence and ratchet node
-    tests, the eslint-rules vitest, `nx test tools`.
-  - Vitest at that sha: select-next 4572, combobox-next 2060, autocomplete-next 1231,
-    form-control-next + field-next 6464, helm select-next 36.
-- After it (not run through the full gate yet):
-  - `049b096c`: sel-609/610/611 marked react-only.
-  - the merge of main 4590f2d2.
-  - `8a8f6366`: the `equalProposal` form-control unit. At that commit: form-control-next model specs
-    2673 passed, select-next 4572 passed, combobox-next + autocomplete-next 3291 passed, typecheck
-    clean.
-  - this handoff file.
-- The head sha is whatever `git log -1 origin/claude/helper27-select` shows.
+- Last fully gated sha: `4ffc9e43`. It contains main db29ba80 (select round 4 merged), the
+  `equalProposal` unit (`8a8f6366`) and the sel-566/567 ports.
+  - Checks, all passing: lint, `nx format:check --base=origin/main`, typecheck,
+    `nx build brain --skip-nx-cache`, ratchet, `parity --all --check`, `parity --map --check`,
+    commitlint, the fence and ratchet node tests, the eslint-rules vitest (384), `nx test tools`.
+  - Vitest: select-next 4572, combobox-next 2060, autocomplete-next 1231,
+    form-control-next + field-next 6510, helm select-next 36.
+  - Explicit-state review of 049b096c..4ffc9e43: pass, with notes (see Open review notes).
+- The head sha is whatever `git log -1 origin/claude/helper27-select` shows; commits after the gated
+  sha are listed in the next report.
 
 ## Done since select round 4 (PR 162 holds d24739a3)
 
@@ -49,26 +45,24 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Unfinished, with the next concrete step
 
-1. sel-566/567: port the select tests now that the form control can announce an equal proposal.
-   - Next step: take the two upstream tests in `SelectRoot.test.tsx` (onValueChange for the value the
-     select already holds; the open-change-value case in `brn-select-open-change-value.spec.ts`),
-     add the `[sel-566]` / `[sel-567]` tags, and prove each by setting select back to
-     `equalProposal: 'refused'`.
+1. sel-566/567 are done (`4ffc9e43`, select 557 of 884).
 2. Review note 2: the select's `initial` value.
-   - Today it is captured in `afterNextRender` from the store constructor.
-   - The probe: with `[(ngModel)]` starting at `'b'`, the user picks `'c'`, then `'c'` is removed.
-     Ours falls back to `null`; Base UI falls back to `'b'` (`SelectPositioner.tsx:199-222`,
-     `initialValueRef`).
-   - The form control also reports `initialValue: null` there, because ngModel writes after the
-     control is ready.
-   - Pending lead decision. Before choosing, the lead asked for one more probe: is an ngModel-bound
-     control `dirty` right after the first stable render with no user action (select and one simple
-     control), and what does Base UI's Field report as dirty for a controlled value equal to its
-     mount value (file:line)?
-     - If ours is dirty: fix it in form-control-next (initialValue on the first form write after
-       ready), and select reads it.
-     - If not: a select-local `source: 'written' | 'proposed'` on `value-changed`, a `capture-initial`
-       command run by the runner, and an ngModel test.
+   - Probe: ngModel 'b', pick 'c', remove 'c' falls back to `null` (Base UI: 'b',
+     `SelectPositioner.tsx:199-222`). An ngModel-bound control is NOT dirty after the first render:
+     for a form owner, dirty comes from Angular forms (`brn-form-control-signals.ts:43-44`).
+   - Lead decision: option (a). form-control-next tells the governor the source, since only it
+     observed it. Design sent, waiting for approval:
+     - `relay-value` and `BrnFormControlGovernor.valueChanged` get a required
+       `source: 'written' | 'proposed'`, taken from the event that caused the step.
+     - A one-time `relay-form-written` command and a required governor method `formWritten(value)`,
+       with a `formWrite: awaited | seen` state field. It also fires when the first form write
+       equals the current value.
+     - Select: `initial` stays unknown until `form-written` (form owner) or a runner-run
+       `capture-initial` (no form owner).
+     - Three tests: ngModel 'b' falls back to 'b'; ngModel null, pick c, pick d, remove d falls back
+       to null; the no-form case.
+   - One isolated form-control-next commit when approved. Coordinate with the shared hidden input
+     unit, which also touches the form-control model, token, runner and fixture.
 3. The seven components still `'refused'` without a check against Base UI. Each owner should check:
    - toggle-group: `toggle-group/ToggleGroup.tsx`
    - checkbox-group: `checkbox-group/CheckboxGroup.tsx`
@@ -86,6 +80,15 @@ This file records the state of the select work for whoever continues it. `pnpm p
 None known at the last gated sha or at `8a8f6366`.
 
 ## Open review notes
+
+- Review of the equalProposal unit (notes, not blockers):
+  - the canceled and governed queue drains under 'announced' have no spec yet (add two cases to
+    `brn-form-control-equal-proposal.spec.ts`);
+  - with 'announced', an autofill that matches the current value now emits `valueChange` for select
+    and combobox. Base UI's autofill also calls `setValue` with no equality check
+    (`SelectRoot.tsx:590-593`); a pinning test is still missing;
+  - `BRN_CHECKED_CONTROL` / `BRN_VALUES_CONTROL` leave `equalProposal` to the caller, while the
+    pagination and toggle-group constants set it inside: pick one convention.
 
 - Note 2 (`initialised` sent from `afterNextRender`, outside the runner): see Unfinished item 2.
 - The "popup shown" helper (`brn-select-trigger.ts:97-99` derives it as `isOpen() || endingStyle()`):
