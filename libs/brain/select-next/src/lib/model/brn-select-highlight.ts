@@ -100,7 +100,7 @@ export function brnSelectAnchoredHighlight<Key, Value, List, Mark, Part>(
 	current: BrnListHighlight<Key>,
 	context: BrnSelectContext<Value>,
 ): BrnListHighlight<Key> {
-	return brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, false);
+	return brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, true);
 }
 
 export function brnSelectRelistedHighlight<Key, Value, List, Mark, Part>(

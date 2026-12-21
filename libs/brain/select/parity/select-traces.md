@@ -1264,14 +1264,16 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Ours keeps the active option when the pointer leaves it.
 3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
 4. `sel-462` **activates the hovered item with Enter** (browser)
-5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
+5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "lets the pointer take the highlight back after keyboard navigation". Fails when a hovered item does not take the highlight.
 6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser)
 7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser)
 8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser)
    Ours keeps the active option when the pointer leaves it.
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
-10. `sel-468` **ignores right clicks on the trigger and on items** (browser; gap)
+10. `sel-468` **ignores right clicks on the trigger and on items** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "ignores right clicks on the trigger and on items". Fails when the trigger opens on any mouse button (its `button !== 0` check removed); a right click never clicks an item in the browser.
 11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
 12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
 
@@ -1283,8 +1285,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-473` **opens on the last item with ArrowUp** (browser)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
-5. `sel-475` **opens past a disabled first item** (browser; gap)
-6. `sel-476` **opens with %s without activating an item** (browser; gap)
+5. `sel-475` **opens past a disabled first item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor.
+6. `sel-476` **opens with %s without activating an item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens with %s without activating an item". Fails when an Enter or Space open highlights nothing.
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
 8. `sel-478` **opens on the selected item with %s** (browser)
 9. `sel-479` **marks only the selected item as selected** (browser)
@@ -1302,11 +1306,12 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
 7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; gap)
-8. `sel-488` **moves to disabled ends with End and Home** (browser; gap)
-   Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
+8. `sel-488` **moves to disabled ends with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "moves to disabled ends with End and Home". Fails when End and Home skip disabled items.
 9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
 10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
-11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
+11. `sel-491` **starts a new typeahead search after a pause** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "starts a new typeahead search after a pause". Fails with a 5s typeahead reset.
 12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
     rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
@@ -1319,8 +1324,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.
 4. `sel-496` **keeps a single item reachable** (browser)
-5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; gap)
-6. `sel-498` **does not activate anything when every item is disabled** (browser; gap)
+5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens and handles keys without losing focus when the list is empty". Fails with the popup's tabindex removed (focus falls out of the select).
+6. `sel-498` **does not activate anything when every item is disabled** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "does not activate anything when every item is disabled". Fails when the item's disabled state is ignored.
 
 ### dismissal
 
