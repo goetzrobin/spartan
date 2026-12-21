@@ -150,7 +150,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			openOnInputClick: options.openOnInputClick(),
 			inputValueGiven: options.inputValue() !== undefined,
 			inputValueSeeded: (options.inputValue() ?? options.defaultInputValue()) !== undefined,
-			limit: options.limit(),
+			limit: options.items() === null ? null : options.limit(),
 			normalizeQuery: (text) => text.trim(),
 			textEquals: brnComboboxTextEquals,
 			match: (entries, query) => brnComboboxMatch(entries, query, matching),
