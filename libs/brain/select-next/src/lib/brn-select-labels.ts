@@ -63,6 +63,14 @@ export function brnSelectFilled(value: unknown): boolean {
 	return !Array.isArray(value) || value.length > 0;
 }
 
+export function brnSelectSerializedFilled(
+	value: unknown,
+	itemToStringValue: BrnSelectItemToString | undefined,
+): boolean {
+	if (Array.isArray(value)) return value.length > 0;
+	return brnSelectStringValue(value, itemToStringValue) !== '';
+}
+
 export function brnSelectValueLabels(
 	values: readonly unknown[],
 	items: BrnSelectItems | undefined,

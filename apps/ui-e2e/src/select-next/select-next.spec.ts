@@ -203,6 +203,9 @@ test.describe('select-next parts', () => {
 	});
 });
 
+const CLOCK_START = new Date('2026-01-01T00:00:00Z');
+const CLOCK_PAUSED = new Date('2026-01-01T01:00:00Z');
+
 async function hoverScrollDown(page: Page): Promise<void> {
 	const down = page.locator('#zone-list [data-slot="select-scroll-down-button"]');
 	const box = await down.boundingBox();
@@ -214,12 +217,13 @@ async function hoverScrollDown(page: Page): Promise<void> {
 
 test.describe('select-next scroll arrows', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.clock.install();
+		await page.clock.install({ time: CLOCK_START });
 		await gotoStory(page, 'select-next--scrollable');
 		await page.locator('#zone').click();
 		await page.clock.runFor(500);
 		await expect(page.locator('#zone-list')).toBeVisible();
 		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+		await page.clock.pauseAt(CLOCK_PAUSED);
 	});
 
 	test.afterEach(async ({ page }) => {
