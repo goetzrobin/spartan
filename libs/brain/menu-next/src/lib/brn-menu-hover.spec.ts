@@ -82,14 +82,27 @@ describe('BrnMenu items under the pointer', () => {
 		expect(get('duplicate').matches(':focus-visible')).toBe(false);
 	});
 
-	it('does not focus an item under a pointer that has not moved [ngmenu-117]', async () => {
+	it('focuses an item on the first pointer move after a keyboard open, even without movement [old-menu-9]', async () => {
 		get('trigger').focus();
 		await userEvent.keyboard('{Enter}');
 		await settle(fixture);
 		expect(focused()).toBe('share');
 		move(get('duplicate'), 'mouse', 0);
 		await settle(fixture);
-		expect(focused()).toBe('share');
+		expect(focused()).toBe('duplicate');
+	});
+
+	it('keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]', async () => {
+		await openWithClick();
+		move(get('duplicate'), 'mouse', 4);
+		await settle(fixture);
+		expect(focused()).toBe('duplicate');
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		expect(focused()).toBe('rename');
+		move(get('duplicate'), 'mouse', 0);
+		await settle(fixture);
+		expect(focused()).toBe('rename');
 	});
 
 	it.each(['filter', 'note', 'comment'])('leaves focus in the text field %s of the menu [ngmenu-118]', async (id) => {
