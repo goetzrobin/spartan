@@ -1,6 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, gotoStory, test } from '../support';
 
+const CLOCK_START = new Date('2026-01-01T00:00:00Z');
+const CLOCK_PAUSED = new Date('2026-01-01T01:00:00Z');
+
 async function centreY(locator: Locator): Promise<number> {
 	const box = await locator.boundingBox();
 	if (!box) throw new Error('No box to take the centre of');
@@ -56,9 +59,19 @@ test.describe('select-next aligned with the trigger', () => {
 });
 
 test.describe('select-next scroll arrows around the list', () => {
+	test.afterEach(async ({ page }) => {
+		await page.mouse.move(0, 0);
+		await page.clock.resume();
+	});
+
 	test('the list scrolls under the arrows, which stay at the edges of the popup', async ({ page }) => {
+		await page.clock.install({ time: CLOCK_START });
 		await gotoStory(page, 'select-next--scrollable');
 		await page.locator('#zone').click();
+		await page.clock.runFor(500);
+		await expect(page.locator('#zone-list')).toBeVisible();
+		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+		await page.clock.pauseAt(CLOCK_PAUSED);
 		const popup = page.locator('#zone-list');
 		const list = popup.getByRole('listbox');
 		const up = popup.locator('[data-slot="select-scroll-up-button"]');
@@ -70,6 +83,7 @@ test.describe('select-next scroll arrows around the list', () => {
 		if (!box) throw new Error('No box for the scroll down button');
 		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 1);
 		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 });
+		await page.clock.runFor(400);
 
 		await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 		await expect(up).toHaveAttribute('data-visible', '');

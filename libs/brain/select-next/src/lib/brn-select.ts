@@ -97,6 +97,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'fallbackAxisSide',
 				'modal',
 				'keepMounted',
 				'finalFocus',
