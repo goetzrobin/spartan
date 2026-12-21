@@ -83,7 +83,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
 		'[attr.aria-expanded]': '_open()',
-		'[attr.aria-controls]': '_open() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_open() ? _submenu.controlledId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -102,7 +102,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	});
 	private readonly _settings = injectBrnMenuSettings(this);
 
-	private readonly _submenu = inject(BrnMenuStore);
+	protected readonly _submenu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _item = inject(BrnMenuItem);
 	private readonly _parent = this._item.menu;

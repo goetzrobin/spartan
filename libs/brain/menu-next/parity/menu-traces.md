@@ -1209,20 +1209,20 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### <Menu.List /> in a plain menu
 
-14. `menu-423` **takes the menu role and label from the popup** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-15. `menu-424` **updates the trigger when the open list changes its id** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-16. `menu-425` **renders the orientation on the list** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-17. `menu-426` **navigates the items with the keyboard** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-18. `menu-427` **focuses the list rather than the presentational popup on a pointer open** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-19. `menu-428` **does not point an inactive trigger at the list** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-20. `menu-429` **enters the list from the end with ArrowUp after a pointer open without looping** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
+14. `menu-423` **takes the menu role and label from the popup** (browser; covered)
+    brn-menu-list-part.spec.ts: "takes the menu role and label from the popup".
+15. `menu-424` **updates the trigger when the open list changes its id** (browser; covered)
+    brn-menu-list-part.spec.ts: "updates the trigger when the open list changes its id".
+16. `menu-425` **renders the orientation on the list** (browser; covered)
+    brn-menu-list-part.spec.ts: "renders the orientation on the list".
+17. `menu-426` **navigates the items with the keyboard** (browser; covered)
+    brn-menu-list-part.spec.ts: "navigates the items with the keyboard".
+18. `menu-427` **focuses the list rather than the presentational popup on a pointer open** (browser; covered)
+    brn-menu-list-part.spec.ts: "focuses the list rather than the presentational popup on a pointer open".
+19. `menu-428` **does not point an inactive trigger at the list** (browser; covered)
+    brn-menu-list-part.spec.ts: "does not point an inactive trigger at the list".
+20. `menu-429` **enters the list from the end with ArrowUp after a pointer open without looping** (browser; covered)
+    brn-menu-list-part.spec.ts: "enters the list from the end with ArrowUp after a pointer open without looping".
 
 ## MenuPopup.test.tsx
 

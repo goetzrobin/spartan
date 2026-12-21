@@ -10,6 +10,7 @@ import {
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 import { BrnMenuItem } from './lib/brn-menu-item';
 import { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
+import { BrnMenuList } from './lib/brn-menu-list';
 import { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal } from './lib/brn-menu-popup';
 import { BrnMenuTrigger } from './lib/brn-menu-trigger';
 import { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport';
@@ -41,6 +42,7 @@ export {
 	type BrnMenuItemRole,
 } from './lib/brn-menu-item';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
+export { BrnMenuList } from './lib/brn-menu-list';
 export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal, provideBrnMenuPortalOwner } from './lib/brn-menu-popup';
 export {
 	BRN_MENU_KEY_RELAY,
@@ -65,6 +67,7 @@ export const BrnMenuImports = [
 	BrnSubmenuTrigger,
 	BrnMenuPortal,
 	BrnMenuPopup,
+	BrnMenuList,
 	BrnMenuArrow,
 	BrnMenuViewport,
 	BrnMenuViewportContent,

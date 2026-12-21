@@ -15,7 +15,7 @@
     traces name the engine change each waits for.
   - The next two commits: the review fixes (`focus-popup` says when it moves focus; two table cells
     changed, `opening/first` and `opening/last` x `rendered/unreachable`), and `ngmenu-70`, `72`, `82`, `95`.
-- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 676 of 1,088 (Base UI 415 with `menu-859`, `862`, `863` on engine round 4).
+- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 683 of 1,088 (Base UI 422, with `brnMenuList` for `menu-423` to `429`, and with `menu-859`, `862`, `863` on engine round 4).
 - Red: the 4 `menu-458` cases only (`brn-menu-transition-cycles.spec.ts`).
 
 ### Engine changes the menu waits for (design notes for helper30, through the lead)
@@ -53,6 +53,12 @@ change are committed; these are the red ones.
   upstream mounts and unmounts them with an exit animation. The checkbox library has the model
   (`checkbox-next/src/lib/model/brn-checkbox-indicator-model.ts`), private to that library.
 - Filterable menu, slices 1 to 3 (below).
+
+### Duplicate candidates (reported, not touched)
+
+- `radio-group-next`: `brn-radio-indicator-presence.ts` could use the shared indicator presence model.
+- `select-next`: `model/brn-select-indicator-steps.ts` is a variant of that model with extra events.
+- `resizable-next`: `model/brn-resizable-hit-regions.ts:11` declares its own `BrnPoint`.
 
 ### Questions sent to the lead
 
