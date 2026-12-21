@@ -24,6 +24,7 @@ import {
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
+	type BrnComboboxPick,
 	type BrnComboboxState,
 	type BrnComboboxStep,
 	brnComboboxRequesting,
@@ -32,7 +33,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxAutofillSettled, brnComboboxForced } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
-import { brnComboboxPickDisarmed, brnComboboxPickedEvent } from './brn-combobox-pick';
+import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
@@ -149,6 +150,7 @@ function inputPressed<Key, Value, Cause>(
 function live<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
+	pick: BrnComboboxPick<Key, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	switch (event.type) {
@@ -216,13 +218,14 @@ function live<Key, Value, Cause>(
 		case 'item-pressed': {
 			if (brnComboboxItemBlocked(state, event.key, context))
 				return brnComboboxStepped(state, [], BRN_COMBOBOX_CONSUMED);
-			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, event.cause, context));
+			const cause = brnComboboxPressedCause(pick, event.key, event.cause);
+			return whenOpen(state, (open) => brnComboboxItemPressed(open, event.key, cause, context));
 		}
 		case 'item-link-pressed': {
 			if (event.target === 'page' || state.kind !== 'open') return brnComboboxUnchanged(state);
 			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
-				kind: 'close',
-				reason: 'item-press',
+				kind: 'item-press-close',
+				cause: brnComboboxPressedCause(pick, event.key, event.cause),
 			});
 		}
 		case 'list-enter-pressed': {
@@ -289,7 +292,7 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'open':
 		case 'closing': {
 			const answered = brnComboboxPickDisarmed(brnComboboxOpeningAnswered(state, event));
-			const step = live(answered, brnComboboxPickedEvent(state, event), context);
+			const step = live(answered, event, brnComboboxPickOf(state), context);
 			return inputApplied(brnComboboxAutofillSettled(step, event, context), context);
 		}
 	}

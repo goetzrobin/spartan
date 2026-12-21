@@ -14,8 +14,8 @@ import {
 	type BrnComboboxPending,
 	type BrnComboboxPickOutcome,
 	type BrnComboboxProposal,
-	type BrnComboboxRequest,
 	type BrnComboboxStep,
+	type BrnComboboxStepRequest,
 	brnComboboxRequesting,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
@@ -122,8 +122,8 @@ export function brnComboboxItemBlocked<Key, Value, Cause>(
 	return context.disabled || state.entries.some((candidate) => candidate.key === key && candidate.disabled);
 }
 
-function requestAfter(outcome: BrnComboboxPickOutcome): BrnComboboxRequest {
-	return outcome === 'close' ? { kind: 'close', reason: 'item-press' } : BRN_COMBOBOX_NO_REQUEST;
+function requestAfter<Key, Cause>(outcome: BrnComboboxPickOutcome, cause: Cause): BrnComboboxStepRequest<Key, Cause> {
+	return outcome === 'close' ? { kind: 'item-press-close', cause } : BRN_COMBOBOX_NO_REQUEST;
 }
 
 function proposedOf<Value>(
@@ -233,7 +233,7 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 	if (entry === null) return brnComboboxUnchanged(state);
 	const outcome = brnComboboxPickOutcome(state, context);
 	const proposal: BrnComboboxProposal = { reason: 'item-press', outcome };
-	const request = requestAfter(outcome);
+	const request = requestAfter<Key, Cause>(outcome, cause);
 	switch (state.value.kind) {
 		case 'single': {
 			const step = brnComboboxProposed(state, { kind: 'single', value: entry.value }, proposal, cause);

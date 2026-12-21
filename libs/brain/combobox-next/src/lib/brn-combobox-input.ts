@@ -175,7 +175,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 
-	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef>, cause: Event): void {
+	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef, Event>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -193,6 +193,13 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 			case 'press-highlighted': {
 				brnComboboxPressHighlighted(result);
 				return;
+			}
+			case 'item-press-close': {
+				throw new RangeError(
+					'BrnComboboxInput: an input event asked to close for an item press. ' +
+						'Only item events press items, so the popover would hear a press that did not happen. ' +
+						'Fix: return item-press-close only from item-pressed or item-link-pressed.',
+				);
 			}
 		}
 	}

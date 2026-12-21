@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { brnComboboxPressCause } from './brn-combobox-pick';
 import { brnComboboxPlainResult } from './brn-combobox-step';
 import {
 	type Event,
@@ -56,20 +55,13 @@ describe('combobox keyboard pick', () => {
 		expect(result.result.request).toEqual({ kind: 'press-highlighted', key: 'b' });
 	});
 
-	it('names the item being pressed and the key event that pressed it', () => {
-		expect(pickOf(picking)).toEqual({ kind: 'clicking', key: 'b', cause: 'enter-key' });
-		expect(brnComboboxPressCause(picking, 'b')).toBe('enter-key');
-		expect(brnComboboxPressCause(picking, 'c')).toBeNull();
-		expect(pickOf(open)).toEqual({ kind: 'none' });
-	});
-
 	it('answers the press of the picked item with the key event as the cause, and ends the pick', () => {
 		const result = step(picking, { type: 'item-pressed', key: 'b', cause: 'click' });
 		expect(pickOf(result.state)).toEqual({ kind: 'none' });
 		expect(result.commands).toEqual([
 			{ type: 'propose-value', value: single('Banana'), reason: 'item-press', cause: 'enter-key' },
 		]);
-		expect(result.result.request).toEqual({ kind: 'close', reason: 'item-press' });
+		expect(result.result.request).toEqual({ kind: 'item-press-close', cause: 'enter-key' });
 	});
 
 	it('answers the press of another item with its own cause, and ends the pick', () => {
@@ -78,6 +70,16 @@ describe('combobox keyboard pick', () => {
 		expect(result.commands).toEqual([
 			{ type: 'propose-value', value: single('Cherry'), reason: 'item-press', cause: 'click' },
 		]);
+		expect(result.result.request).toEqual({ kind: 'item-press-close', cause: 'click' });
+	});
+
+	it('closes a hash link press of the picked item with the key event, and any other with its own', () => {
+		const picked = step(picking, { type: 'item-link-pressed', target: 'hash', key: 'b', cause: 'click' });
+		expect(picked.result.request).toEqual({ kind: 'item-press-close', cause: 'enter-key' });
+		const other = step(picking, { type: 'item-link-pressed', target: 'hash', key: 'c', cause: 'click' });
+		expect(other.result.request).toEqual({ kind: 'item-press-close', cause: 'click' });
+		const page = step(picking, { type: 'item-link-pressed', target: 'page', key: 'b', cause: 'click' });
+		expect(page.result.request).toEqual({ kind: 'none' });
 	});
 
 	it('ends the pick on an edit, a key, a clear, a press, a hover, a link press, a close and its removal', () => {
@@ -89,7 +91,7 @@ describe('combobox keyboard pick', () => {
 			{ type: 'trigger-pressed', cause: 'click' },
 			{ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true },
 			{ type: 'popup-hidden' },
-			{ type: 'item-link-pressed', target: 'page' },
+			{ type: 'item-link-pressed', target: 'page', key: 'b', cause: 'click' },
 			{ type: 'item-removed', key: 'b' },
 		];
 		for (const event of ending) expect(pickOf(step(picking, event).state)).toEqual({ kind: 'none' });

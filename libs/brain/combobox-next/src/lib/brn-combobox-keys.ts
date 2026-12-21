@@ -41,6 +41,6 @@ export function brnComboboxKeyHandled(
 	if (result.stopPropagation) event.stopPropagation();
 }
 
-export function brnComboboxPressHighlighted(result: BrnComboboxStepResult<BrnComboboxItemRef>): void {
+export function brnComboboxPressHighlighted(result: BrnComboboxStepResult<BrnComboboxItemRef, Event>): void {
 	if (result.request.kind === 'press-highlighted') result.request.key.element.click();
 }
