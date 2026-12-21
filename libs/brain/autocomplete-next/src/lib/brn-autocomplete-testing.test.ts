@@ -109,6 +109,12 @@ export function input(id = 'input'): HTMLInputElement {
 	return element;
 }
 
+export function hiddenInput(): HTMLInputElement {
+	const element = document.querySelector<HTMLInputElement>('input[aria-hidden="true"]');
+	if (element === null) throw new Error('no hidden input');
+	return element;
+}
+
 export function listbox(): HTMLElement | null {
 	return document.querySelector<HTMLElement>('[role="listbox"]');
 }

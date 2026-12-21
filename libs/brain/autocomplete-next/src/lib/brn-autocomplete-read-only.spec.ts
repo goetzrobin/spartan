@@ -1,7 +1,16 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { AutocompleteHost, get, input, listbox, option, settle, until } from './brn-autocomplete-testing.test';
+import {
+	AutocompleteHost,
+	get,
+	hiddenInput,
+	input,
+	listbox,
+	option,
+	settle,
+	until,
+} from './brn-autocomplete-testing.test';
 
 describe('BrnAutocomplete read-only and attributes', () => {
 	let fixture: ComponentFixture<AutocompleteHost>;
@@ -92,7 +101,10 @@ describe('BrnAutocomplete read-only and attributes', () => {
 
 		expect(input().getAttribute('name')).toBe('search');
 		expect(input().getAttribute('autocomplete')).toBe('on');
-		expect(document.querySelectorAll('input[name="search"]').length).toBe(1);
+		expect(hiddenInput().type).toBe('text');
+		expect(hiddenInput().hasAttribute('name')).toBe(false);
+		expect(hiddenInput().id).not.toBe('');
+		expect(hiddenInput().hasAttribute('autocomplete')).toBe(false);
 	});
 
 	it('leaves the type attribute of the input to the consumer', async () => {

@@ -53,7 +53,7 @@ export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): B
 		completion: '',
 		typing: 'idle',
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
-		inputPlacement: 'beside-trigger',
+		inputPlacement: 'in-popup',
 		focus: 'outside',
 		opening: 'none',
 	};

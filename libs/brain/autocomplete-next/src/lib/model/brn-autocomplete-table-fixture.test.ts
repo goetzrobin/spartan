@@ -99,10 +99,12 @@ export function added(item: Entry, order: readonly Key[] = []): Event {
 	return { type: 'item-added', entry: item, follows: (other) => position === -1 || order.indexOf(other) < position };
 }
 
+export const BESIDE_TRIGGER: Event = { type: 'input-registered', placement: 'beside-trigger' };
+
 export function listed(value: string, context: Partial<Context> = {}): State {
 	return after(
 		brnInitialAutocompleteState<Key, Value, Cause>(value),
-		ENTRIES.map((item) => added(item)),
+		[BESIDE_TRIGGER, ...ENTRIES.map((item) => added(item))],
 		context,
 	);
 }
@@ -147,9 +149,13 @@ export const starts: Record<Row, State> = {
 		],
 		{ autoHighlight: 'when-filtered' },
 	),
-	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value, Cause>('a'), [press('ArrowDown'), OPENED], {
-		autoHighlight: 'when-filtered',
-	}),
+	'open/awaiting-items': after(
+		brnInitialAutocompleteState<Key, Value, Cause>('a'),
+		[BESIDE_TRIGGER, press('ArrowDown'), OPENED],
+		{
+			autoHighlight: 'when-filtered',
+		},
+	),
 	'open/completing': after(listed('a', BOTH), [OPENED, press('ArrowDown')], BOTH),
 	'open/reordering': after(open, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
 	'open/requeried': after(open, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
