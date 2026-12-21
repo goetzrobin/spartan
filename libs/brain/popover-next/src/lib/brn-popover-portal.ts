@@ -35,7 +35,9 @@ import {
 	type BrnPortalMountResult,
 	type BrnPortalMountState,
 	type BrnPortalRequest,
+	type BrnPortalRequested,
 	brnPortalMountContainer,
+	brnPortalMountStarts,
 	nextBrnPortalMount,
 } from './model/brn-popover-portal-mount';
 
@@ -102,16 +104,6 @@ function brnRunMountCommand<TContext>(command: BrnPortalCommandOf<TContext>): vo
 			command.to.appendChild(command.positioner.location.nativeElement);
 			return;
 		}
-		case 'report-other-root': {
-			if (isDevMode()) {
-				console.warn(
-					'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
-						'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
-						'Fix: change `container` while the popover is closed, or keep it within one shadow root.',
-				);
-			}
-			return;
-		}
 	}
 }
 
@@ -163,8 +155,15 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 
 	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
 		const container = changes.container;
-		if (container !== undefined && !container.firstChange) {
-			this._mount.send({ type: 'container-changed', ...this._request() });
+		if (container === undefined || container.firstChange) return;
+		if (brnPortalMountContainer(untracked(this._mount.state)) === null) return;
+		const outcome = this._mount.send({ type: 'container-changed', ...this._request() });
+		if (outcome.kind === 'stepped' && outcome.result === 'kept' && isDevMode()) {
+			console.warn(
+				'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
+					'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
+					'Fix: change `container` while the popover is closed, or keep it within one shadow root.',
+			);
 		}
 	}
 
@@ -175,14 +174,15 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	mount(close: () => void): void {
-		if (untracked(this._mount.state).kind !== 'unmounted') return;
+		if (!brnPortalMountStarts(untracked(this._mount.state))) return;
+		const outcome = this._mount.send({ type: 'mount-started', ...this._request() });
+		if (outcome.kind !== 'stepped' || outcome.result !== 'started') return;
 		const handle = this.handle();
 		const payload = {
 			get payload() {
 				return handle?.payload() ?? null;
 			},
 		};
-		this._mount.send({ type: 'mount-started', ...this._request() });
 		const container = brnPortalMountContainer(untracked(this._mount.state)) ?? this._document.body;
 		if (this._popover.surface !== null) {
 			const view = this._embed(Object.assign(payload, this.context(), { close }), null);
@@ -252,16 +252,20 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	private _request(): BrnPortalRequest<BrnPortalContainer, Node> {
-		const given = this.container();
-		const requested = given === null ? this._document.body : this._resolved(given);
-		const fallback = this._parentPortal?.mountedIn() ?? this._resolved(this._defaultContainer) ?? this._document.body;
+		const body = this._document.body;
+		const fallback = this._parentPortal?.mountedIn() ?? this._resolved(this._defaultContainer) ?? body;
 		return {
-			requested:
-				requested === null
-					? null
-					: { container: requested, root: requested.getRootNode(), connected: requested.isConnected },
+			requested: this._requested(this.container()),
 			fallback: { container: fallback, root: fallback.getRootNode() },
+			body: { container: body, root: body.getRootNode() },
 		};
+	}
+
+	private _requested(given: BrnPopoverContainer | undefined): BrnPortalRequested<BrnPortalContainer, Node> {
+		if (given === null) return { kind: 'body' };
+		const element = this._resolved(given);
+		if (element === null) return { kind: 'inherit' };
+		return { kind: 'element', container: element, root: element.getRootNode(), connected: element.isConnected };
 	}
 
 	private _resolved(container: BrnPopoverContainer | undefined): HTMLElement | ShadowRoot | null {

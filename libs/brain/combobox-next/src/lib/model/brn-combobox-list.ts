@@ -6,7 +6,6 @@ import {
 	brnComboboxSettledHighlight,
 } from './brn-combobox-highlight';
 import {
-	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
@@ -19,9 +18,12 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxPicking } from './brn-combobox-pick';
 import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
 
-export function brnComboboxHighlightOf<Key, Value>(state: BrnComboboxState<Key, Value>): BrnListHighlight<Key> {
+export function brnComboboxHighlightOf<Key, Value, Cause>(
+	state: BrnComboboxState<Key, Value, Cause>,
+): BrnListHighlight<Key> {
 	switch (state.kind) {
 		case 'open':
 		case 'closing': {
@@ -60,14 +62,14 @@ function awaitedOpening<Key>(
 }
 
 export function brnComboboxSettled<Key, Value, Cause>(
-	before: BrnComboboxLive<Key, Value>,
-	changed: BrnComboboxLive<Key, Value>,
+	before: BrnComboboxLive<Key, Value, Cause>,
+	changed: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 	settle: BrnComboboxSettle,
 	commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = [],
 ): BrnComboboxStep<Key, Value, Cause> {
 	const rendered = brnComboboxRenderedOf(changed, context);
-	const settled = ((): BrnComboboxLive<Key, Value> => {
+	const settled = ((): BrnComboboxLive<Key, Value, Cause> => {
 		switch (changed.kind) {
 			case 'closed': {
 				return changed;
@@ -118,7 +120,7 @@ export type BrnComboboxListEvent<Key, Value, Cause> = Extract<
 >;
 
 export function brnComboboxListed<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxListEvent<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
@@ -153,7 +155,7 @@ export function brnComboboxListed<Key, Value, Cause>(
 				(entry) => event.entries.find((relabelled) => relabelled.key === entry.key) ?? entry,
 			);
 			const target = state.inputMode === 'mirrors-label' ? brnComboboxLabelOf(state.value, context) : state.inputValue;
-			const relabelled: BrnComboboxLive<Key, Value> = { ...state, entries, inputValue: target };
+			const relabelled: BrnComboboxLive<Key, Value, Cause> = { ...state, entries, inputValue: target };
 			const commands: readonly BrnComboboxCommand<Key, Value, Cause>[] =
 				target === state.inputValue
 					? []
@@ -164,11 +166,12 @@ export function brnComboboxListed<Key, Value, Cause>(
 }
 
 export function brnComboboxListEnterPressed<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
+	cause: Cause,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	if (context.disabled || context.readOnly || state.kind !== 'open' || state.highlight.kind !== 'item') {
 		return brnComboboxUnchanged(state);
 	}
-	return brnComboboxStepped(state, [], { ...BRN_COMBOBOX_CONSUMED, request: { kind: 'press-highlighted' } });
+	return brnComboboxPicking(state, state.highlight.key, cause);
 }

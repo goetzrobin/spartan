@@ -30,7 +30,7 @@ export type BrnComboboxValueReason = Extract<
 >;
 
 export type BrnComboboxOpenReason = BrnPopoverOwnerOpenReason;
-export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason;
+export type BrnComboboxCloseReason = BrnPopoverOwnerCloseReason | Extract<BrnPopoverChangeReason, 'item-press'>;
 export type BrnComboboxCaretTarget = 'start' | 'end';
 export type BrnComboboxAutoHighlight = BrnListAutoHighlight;
 export type BrnComboboxInputMode = 'mirrors-label' | 'seeded' | 'user-query' | 'hidden-in-popup';
@@ -119,10 +119,16 @@ export type BrnComboboxOpening =
 
 export const BRN_COMBOBOX_OPENING_SETTLED: BrnComboboxOpening = { kind: 'settled' };
 
-export interface BrnComboboxOpenFields<Key, Value> extends BrnComboboxBase<Key, Value> {
+export type BrnComboboxPick<Key, Cause> =
+	{ readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key; readonly cause: Cause };
+
+export const BRN_COMBOBOX_NOT_PICKING: { readonly kind: 'none' } = { kind: 'none' };
+
+export interface BrnComboboxOpenFields<Key, Value, Cause> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly modality: BrnFilterModality;
 	readonly opening: BrnComboboxOpening;
+	readonly pick: BrnComboboxPick<Key, Cause>;
 }
 
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
@@ -131,15 +137,24 @@ export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Ke
 	readonly opening: BrnOpenHighlight;
 }
 
-export type BrnComboboxState<Key, Value> =
+export type BrnComboboxState<Key, Value, Cause> =
 	| ({ readonly kind: 'closed' } & BrnComboboxClosedFields<Key, Value>)
-	| ({ readonly kind: 'open' } & BrnComboboxOpenFields<Key, Value>)
+	| ({ readonly kind: 'open' } & BrnComboboxOpenFields<Key, Value, Cause>)
 	| ({ readonly kind: 'closing' } & BrnComboboxClosingFields<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
-export type BrnComboboxLive<Key, Value> = Exclude<BrnComboboxState<Key, Value>, { readonly kind: 'destroyed' }>;
-export type BrnComboboxOpen<Key, Value> = Extract<BrnComboboxState<Key, Value>, { readonly kind: 'open' }>;
-export type BrnComboboxClosed<Key, Value> = Extract<BrnComboboxState<Key, Value>, { readonly kind: 'closed' }>;
+export type BrnComboboxLive<Key, Value, Cause> = Exclude<
+	BrnComboboxState<Key, Value, Cause>,
+	{ readonly kind: 'destroyed' }
+>;
+export type BrnComboboxOpen<Key, Value, Cause> = Extract<
+	BrnComboboxState<Key, Value, Cause>,
+	{ readonly kind: 'open' }
+>;
+export type BrnComboboxClosed<Key, Value, Cause> = Extract<
+	BrnComboboxState<Key, Value, Cause>,
+	{ readonly kind: 'closed' }
+>;
 
 export type BrnComboboxEvent<Key, Value, Cause> =
 	| {
@@ -201,7 +216,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
-	| { readonly type: 'list-enter-pressed' }
+	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
@@ -240,7 +255,6 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 			readonly reason: BrnHighlightReason;
 	  }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
-	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
@@ -248,53 +262,4 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
-export type BrnComboboxRequest =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'open'; readonly reason: BrnComboboxOpenReason }
-	| { readonly kind: 'close'; readonly reason: BrnComboboxCloseReason }
-	| { readonly kind: 'close-on-item-press' }
-	| { readonly kind: 'press-highlighted' };
-
-export const BRN_COMBOBOX_NO_REQUEST: BrnComboboxRequest = { kind: 'none' };
-
-export interface BrnComboboxResult {
-	readonly preventDefault: boolean;
-	readonly stopPropagation: boolean;
-	readonly request: BrnComboboxRequest;
-}
-
-export interface BrnComboboxStep<Key, Value, Cause> {
-	readonly state: BrnComboboxState<Key, Value>;
-	readonly commands: readonly BrnComboboxCommand<Key, Value, Cause>[];
-	readonly result: BrnComboboxResult;
-}
-
-export const BRN_COMBOBOX_PASSED: BrnComboboxResult = {
-	preventDefault: false,
-	stopPropagation: false,
-	request: BRN_COMBOBOX_NO_REQUEST,
-};
-export const BRN_COMBOBOX_HANDLED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED, preventDefault: true };
-export const BRN_COMBOBOX_CONSUMED: BrnComboboxResult = { ...BRN_COMBOBOX_HANDLED, stopPropagation: true };
-export const BRN_COMBOBOX_STOPPED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED, stopPropagation: true };
-
-export function brnComboboxRequesting<Key, Value, Cause>(
-	step: BrnComboboxStep<Key, Value, Cause>,
-	request: BrnComboboxRequest,
-): BrnComboboxStep<Key, Value, Cause> {
-	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
-}
-
-export function brnComboboxUnchanged<Key, Value, Cause>(
-	state: BrnComboboxState<Key, Value>,
-): BrnComboboxStep<Key, Value, Cause> {
-	return { state, commands: [], result: BRN_COMBOBOX_PASSED };
-}
-
-export function brnComboboxStepped<Key, Value, Cause>(
-	state: BrnComboboxState<Key, Value>,
-	commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = [],
-	result: BrnComboboxResult = BRN_COMBOBOX_PASSED,
-): BrnComboboxStep<Key, Value, Cause> {
-	return { state, commands, result };
-}
+export * from './brn-combobox-step';

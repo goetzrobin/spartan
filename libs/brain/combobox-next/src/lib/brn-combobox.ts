@@ -72,6 +72,11 @@ function brnComboboxCheckItems(items: BrnComboboxItemsInput): void {
 	throw new Error(BRN_COMBOBOX_ITEMS_NOT_A_COLLECTION);
 }
 
+export function brnComboboxAutoHighlightInput(value: unknown): BrnComboboxAutoHighlightInput {
+	if (value === 'always' || value === null || value === undefined) return value;
+	return booleanAttribute(value);
+}
+
 export function brnComboboxAutoHighlightOf(value: BrnComboboxAutoHighlightInput): BrnComboboxAutoHighlight {
 	if (value === 'always') return 'always';
 	return value === true ? 'when-filtered' : 'off';
@@ -187,7 +192,9 @@ export class BrnCombobox implements OnChanges, OnInit {
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inputValue = input<string | undefined>(undefined);
 	public readonly defaultInputValue = input<string | undefined>(undefined);
-	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput>(undefined);
+	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
+		transform: brnComboboxAutoHighlightInput,
+	});
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });

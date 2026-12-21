@@ -31,7 +31,7 @@ The rewrite follows Base UI's `AriaCombobox`, the root that its combobox, autoco
 
 - **Model** (`src/lib/model/`, pure, state in `brnProgram`). `BrnComboboxState` is `closed` (with the `opening` highlight an arrow key asked for), `open` (`highlight`, `modality`, `queryChanged`), `closing` (`highlight` and the `closeQuery` frozen for the exit animation, Base UI's `closeQuery`) or `destroyed`. Every live kind holds the registered `entries` (key, value, label, disabled, group), the selection (`BrnSelectedValue` from select-next: `single` or `multiple`), the `inputValue`, the match `result` (`BrnFilterResult` from filter-next) and `pending`, the value and reason of a proposal not yet settled by the form control (a different value that arrives meanwhile is an outside write, not the answer). Multiple selection is in the model: a pick toggles, Backspace in an empty input and a chip remove press drop a value, and `mode-changed` swaps single and multiple.
 - **Events** are what a directive saw: item registration, `value-changed` / `value-settled` from the form control, `input-value-changed` (an accepted input proposal) and `input-value-input-changed` (a controlled `inputValue`), `input-edited`, `composition-ended`, `key-pressed` (filter-next's key press with the caret), `input-pressed`, `item-hovered`, `items-left`, `item-pressed`, `clear-pressed`, `chip-remove-pressed`, `mode-changed`, the popover announcements `popup-opened` / `popup-closed` / `popup-hidden`, and `destroyed`. `BrnComboboxOutsideEvent` is `never`.
-- **Commands** carry their reason: `propose-value` and `propose-input-value` (`BrnComboboxChangeReason`: the popover reasons plus `input-change`, `input-clear`, `input-press`, `clear-press`, `list-navigation`, `chip-remove-press`), `request-open` / `request-close` with an open or close reason, `report-highlight`, `scroll-into-view`, `click-item`, `move-caret` (Home/End edit the text) and `focus-input`.
+- **Commands** carry their reason: `propose-value` and `propose-input-value` (`BrnComboboxChangeReason`: the popover reasons plus `input-change`, `input-clear`, `input-press`, `clear-press`, `list-navigation`, `chip-remove-press`), `request-open` / `request-close` with an open or close reason, `report-highlight`, `scroll-into-view`, `move-caret` (Home/End edit the text) and `focus-input`. A keyboard pick (Enter, or Space with an empty input) holds `pick: { kind: 'clicking', key, cause }` in the open state and asks for the highlighted item to be pressed; the item reads the key event from the model when its click arrives.
 - **The highlight is derived in the same update as the query**: every change of entries, input value, selection or open state goes through one settle step that re-matches and then places the highlight (selected item on open, first or last after an arrow key, first with `autoHighlight`, kept while its item stays visible).
 - **Matching** is passed in through the context (`match`), built by the directive from filter-next's `brnFilterMatches` with a predicate, a scorer or off, and `normalizeQuery` (trim by default) is a replaceable context function. A model may not import filter-next's values, so the matcher is injected instead of copied.
 - **Shared, not copied**: list highlight and next-index rules come from `@spartan-ng/brain/core/pure`; the selection union is select-next's `BrnSelectedValue` and should move to `core/pure` (that needs a select-next change, so it is left for the owner); the key press, match result, modality and pointer exit are filter-next's types. filter-next's own update is not reused: it is the menu's filter engine and clears its value on every close, which a single combobox with the input outside the popup must not do.
@@ -68,6 +68,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 2. `cbx-7` **should focus input after removing chip** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should focus input after removing chip [cbx-7]".
 3. `cbx-8` **should keep the popup open while removing a chip** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 4. `cbx-9` **keeps a popup input focused when removing a chip rendered outside the popup** (browser; gap)
 5. `cbx-10` **should prevent event propagation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should prevent event propagation [cbx-10]".
@@ -79,8 +80,11 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "removes a chip with Space, while ArrowDown removes nothing and the chip handles it [cbx-13]".
    Upstream asserts only that ArrowDown removes nothing (ComboboxChipRemove.test.tsx:369). Ours also asserts `defaultPrevented`: the key bubbles to the chip, which stops it and opens the list, as ComboboxChip.tsx:69-70 does.
 9. `cbx-14` **keeps a different active item highlighted when removing a chip** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 10. `cbx-15` **removes a filtered-out chip without clearing the visible highlight** (browser; gap)
+    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 11. `cbx-16` **records pointer-origin removal when clearing the highlighted item** (browser; gap)
+    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 12. `cbx-17` **should handle keyboard activation** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "should handle keyboard activation [cbx-17]".
 13. `cbx-18` **should have proper tab index** (browser; covered)
@@ -123,6 +127,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ### interaction behavior
 
 1. `cbx-28` **does not dismiss the popup when clicking a chip (outsidePress is blocked)** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 2. `cbx-29` **closes the popup when a chip receives focus** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "closes the popup when a chip receives focus [cbx-29]".
 3. `cbx-30` **should handle keyboard navigation when enabled** (browser; covered)
@@ -279,8 +284,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxInputGroup.test.tsx
 
-1. `cbx-84` **should not dismiss the popup when clicking inside the input group** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
+1. `cbx-84` **should not dismiss the popup when clicking inside the input group** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "should not dismiss the popup when clicking inside the input group [cbx-84]".
+   Proof: fails when `brnComboboxInputGroup` does not register as an inside element of the popover (`parts.registerInside`).
 2. `cbx-85` **focuses the input and opens when clicking input-group padding around chips** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-group.spec.ts`: "focuses the input and opens when clicking input-group padding around chips [cbx-85]".
    Proof: fails when the `(mousedown)` binding of `brnComboboxInputGroup` is removed.
@@ -943,10 +949,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-anchor.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list [cbx-352]".
 9. `cbx-353` **keeps the toggled item highlighted when selecting with the keyboard while filtering** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "keeps the toggled item highlighted when selecting with the keyboard while filtering [cbx-353]".
-10. `cbx-354` **moves the anchor when the anchor item value changes** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
-11. `cbx-355` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
+10. `cbx-354` **moves the anchor when the anchor item value changes** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "moves the anchor when the anchor item value changes [cbx-354]".
+    Proof: fails when the open highlight ignores the selected anchor. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
+11. `cbx-355` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "moves the anchor to the next selected item when the anchor item leaves the list [cbx-355]".
+    Proof: fails when the open highlight ignores the selected anchor. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
 12. `cbx-356` **restores the anchor rather than the toggled item when deselecting while filtering** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "restores the anchor rather than the toggled item when deselecting while filtering [cbx-356]".
 13. `cbx-357` **restores the highlight to the first selected item when clearing (input inside popup)** (browser; covered)
@@ -965,15 +973,19 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-multiple-toggle.spec.ts`: "restores the highlight when clearing with the input outside the popup [cbx-363]".
 20. `cbx-364` **resets selectedIndex when clearing all selections while open** (browser; gap)
     Reading: ours does not make the selected option active when the list opens.
-21. `cbx-365` **re-syncs selectedIndex after an external controlled update when closing** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
-22. `cbx-366` **clears selectedIndex when all values are removed externally while closed (no items prop)** (browser; gap)
-    Reading: ours does not make the selected option active when the list opens.
+21. `cbx-365` **re-syncs selectedIndex after an external controlled update when closing** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "re-syncs selectedIndex after an external controlled update when closing [cbx-365]".
+    Proof: fails when the open highlight ignores the selected anchor and when `value-changed` is ignored. Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
+22. `cbx-366` **clears selectedIndex when all values are removed externally while closed (no items prop)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-selected-anchor.spec.ts`: "clears selectedIndex when all values are removed externally while closed (no items prop) [cbx-366]".
+    Proof: fails when `value-changed` is ignored (the cleared selection still anchors `apple`). Upstream reads its internal `selectedIndex` through a probe; ours derives the anchor from the value, so the port asserts the item the list opens on, which that index drives.
 23. `cbx-367` **should create multiple hidden inputs for form submission** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should create multiple hidden inputs for form submission [cbx-367]".
 24. `cbx-368` **does not submit multiple values when disabled** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "does not submit multiple values when disabled [cbx-368]".
-25. `cbx-369` **should handle disabled state with chips** (browser; gap)
+25. `cbx-369` **should handle disabled state with chips** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-root-misc.spec.ts`: "should handle disabled state with chips [cbx-369]".
+    Proof: fails when the chip remove button drops its `aria-disabled` binding. The click is forced: Playwright refuses to click an `aria-disabled` button.
 26. `cbx-370` **should handle readOnly state with chips** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "should handle readOnly state with chips [cbx-370]".
     The test dispatches the click: Playwright refuses to click an `aria-disabled` button. The assertion follows v1.10.0: no `aria-readonly` on the chip, `aria-readonly` on the input.
@@ -995,8 +1007,11 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No inline list: the list always sits in the popover content.
 7. `cbx-377` **keeps input value on Enter when inline and no item is highlighted** (browser; missing feature)
    No inline list: the list always sits in the popover content.
-8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
+8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-root-misc.spec.ts`: "bubbles Escape key when list is empty and popup hidden with CSS [cbx-378]".
+   Proof: fails when the input stops the propagation of Escape.
 9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
+   Blocked (engine): Escape on an open popup is the popover engine's `escape-key`, which a combobox model may not handle, and ours lets the key bubble to ancestors whether or not `brnComboboxEmpty` shows; Base UI stops it at the input when the popup is shown (ComboboxRoot.test.tsx:4343). Needs the engine to stop the Escape it consumes.
 10. `cbx-850` **selects the item highlighted by opening with ArrowUp after it moves** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "selects the item highlighted by opening with ArrowUp after it moves [cbx-850]".
     Proof: fails when a list change drops the highlight instead of following the item (`kept`).
@@ -1152,6 +1167,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-root-initial.spec.ts`: "inputValue overrides derivation when provided [cbx-434]".
    Proof: fails when the root ignores `inputValue` and `defaultInputValue` on init.
 6. `cbx-435` **multiple mode initial input remains empty** (browser; gap)
+   Left open: a port passes, but no mutation makes it fail (nothing seeds the input of a multiple selection, and a seeded text is reset when the items register), so it proves nothing yet.
 7. `cbx-436` **does not set input value for input-inside-popup pattern** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-input-placement.spec.ts`: "does not set input value for input-inside-popup pattern [cbx-436]".
 
@@ -1392,15 +1408,28 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-auto-highlight.spec.ts`: "highlights the first matching item after typing (multiple mode) [cbx-530]".
     Proof: fails when the model never auto-highlights (`autoHighlights` uses 'off').
 11. `cbx-531` **clears highlight after removing the highlighted chip while filtering (multiple mode)** (browser; gap)
-12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; gap)
-13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; gap)
-14. `cbx-534` **continues ArrowDown navigation from the Enter-selected item (multiple mode)** (browser; gap)
+12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "keeps the active item highlighted after clearing the last selected value [cbx-532]".
+    Proof: fails when the settle step drops a kept highlight (`kept` returns no highlight) and when ArrowDown starts from no index.
+13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "does not shift highlight to the previous selected item on Enter deselect [cbx-533]".
+    Proof: fails when the settle step drops a kept highlight (`kept` returns no highlight).
+14. `cbx-534` **continues ArrowDown navigation from the Enter-selected item (multiple mode)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "continues ArrowDown navigation from the Enter-selected item (multiple mode) [cbx-534]".
+    Proof: fails when the settle step drops a kept highlight and when ArrowDown starts from no index.
 15. `cbx-535` **clears active highlight when removing the highlighted chip item** (browser; gap)
-16. `cbx-536` **keeps highlight in sync after selecting then backspacing to a single match** (browser; gap)
-17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; gap)
-18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; missing feature)
-    No `onItemHighlighted` output.
-19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; gap)
+16. `cbx-536` **keeps highlight in sync after selecting then backspacing to a single match** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "keeps highlight in sync after selecting then backspacing to a single match [cbx-536]".
+    Proof: fails when a typed query does not highlight the first match under `autoHighlight`.
+17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-selection.spec.ts`: "navigates on first ArrowDown after editing selection to a new matching query [cbx-537]".
+    Proof: fails when ArrowDown starts from no index instead of the auto-highlighted item.
+18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-callback.spec.ts`: "updates highlighted callback with newly filtered first item [cbx-538]".
+    Proof: fails when a typed query does not highlight the first match under `autoHighlight`.
+19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-callback.spec.ts`: "fires a single clearing highlight on Enter selection [cbx-539]".
+    Proof: fails when every settle without a highlight reports a clear (the same-highlight guard of `brnComboboxHighlightCommands` removed). The one clear comes from the highlighted item unmounting while the popup closes.
 
 ### prop: onItemHighlighted
 

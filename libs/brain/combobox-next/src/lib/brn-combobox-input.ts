@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnUnset, brnClickFromKey, brnOptional, brnTextDirectionOf, brnTypedInput } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -18,14 +18,25 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnComboboxChips } from './brn-combobox-chips';
-import { type BrnComboboxTextField, brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
+import {
+	type BrnComboboxTextField,
+	brnComboboxKeyHandled,
+	brnComboboxKeyPress,
+	brnComboboxPressHighlighted,
+} from './brn-combobox-keys';
+import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxInputPlacement, BrnComboboxResult } from './model/brn-combobox-model';
+import type { BrnComboboxInputPlacement, BrnComboboxStepResult } from './model/brn-combobox-model';
 
 export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopup');
 
 export function brnComboboxListId(contentId: string): string {
 	return `${contentId}-list`;
+}
+
+function typedInput(event: Event): boolean {
+	if (!(event instanceof InputEvent)) return false;
+	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
 }
 
 @Directive({
@@ -128,7 +139,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		const result = this._store.send({
 			type: 'input-edited',
 			value: this._element.value,
-			typed: brnTypedInput(event),
+			typed: typedInput(event),
 			composing: event instanceof InputEvent && event.isComposing,
 			cause: event,
 		});
@@ -157,11 +168,10 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 
-	private _requested(result: BrnComboboxResult, cause: Event): void {
+	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
-			case 'none':
-			case 'close-on-item-press': {
+			case 'none': {
 				return;
 			}
 			case 'open': {
@@ -169,12 +179,12 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'close': {
-				this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
+				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
 				return;
 			}
 			case 'press-highlighted': {
-				const highlighted = this._store.highlighted();
-				if (highlighted !== null) brnClickFromKey(highlighted.element, cause);
+				brnComboboxPressHighlighted(result);
 				return;
 			}
 		}

@@ -16,7 +16,7 @@ import { brnInitialComboboxState, nextBrnComboboxState } from './brn-combobox-st
 export type Key = string;
 export type Value = string;
 export type Cause = string;
-export type State = BrnComboboxState<Key, Value>;
+export type State = BrnComboboxState<Key, Value, Cause>;
 export type Event = BrnComboboxEvent<Key, Value, Cause>;
 export type Step = BrnComboboxStep<Key, Value, Cause>;
 export type Command = BrnComboboxCommand<Key, Value, Cause>;
@@ -25,6 +25,7 @@ export type Entry = BrnComboboxEntry<Key, Value>;
 export type Row =
 	| State['kind']
 	| 'open/typed'
+	| 'open/picking'
 	| 'open/awaiting-items'
 	| 'closed/proposing'
 	| 'closed/arrow-opening'
@@ -96,7 +97,7 @@ export function added(item: Entry, order: readonly Key[] = []): Event {
 }
 
 export function listed(value: BrnSelectedValue<Value>, context: Partial<Context> = {}, entries = ENTRIES): State {
-	const initial = brnInitialComboboxState<Key, Value>(value, null, { ...CONTEXT, ...context });
+	const initial = brnInitialComboboxState<Key, Value, Cause>(value, null, { ...CONTEXT, ...context });
 	return after(initial, [BESIDE, ...entries.map((item) => added(item))], context);
 }
 
@@ -112,6 +113,8 @@ const ARROW_DOWN: Event = {
 	cause: 'key',
 };
 
+const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter' } };
+
 const open = opened(single('Banana'));
 const openMultiple = opened(multiple('Banana', 'Cherry'));
 
@@ -119,10 +122,11 @@ export const starts: Record<Row, State> = {
 	closed: listed(single('Banana')),
 	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
 	open,
-	'open/awaiting-items': after(brnInitialComboboxState<Key, Value>(single('Banana'), null, CONTEXT), [
+	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
 		BESIDE,
 		{ type: 'popup-opened', modality: 'pointer' },
 	]),
+	'open/picking': after(open, [ENTER]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
 	'open/multiple': openMultiple,
 	'open/multiple-picking': after(openMultiple, [
@@ -132,7 +136,7 @@ export const starts: Record<Row, State> = {
 	'closed/arrow-opening': after(listed(single(null)), [ARROW_DOWN]),
 	'closed/multiple': listed(multiple('Banana', 'Cherry')),
 	'closed/in-popup': after(
-		brnInitialComboboxState<Key, Value>(single('Banana'), null, CONTEXT),
+		brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT),
 		ENTRIES.map((item) => added(item)),
 	),
 	closing: after(open, [{ type: 'popup-closed' }]),
@@ -174,6 +178,7 @@ export function describeState(state: State): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
+			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}/${state.pick.cause}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
 			break;
 		}
@@ -189,7 +194,7 @@ export function describeState(state: State): string {
 export function describeCommand(command: Command): string {
 	switch (command.type) {
 		case 'propose-value': {
-			return `propose ${valueOf(command.value)} ${command.reason}`;
+			return `propose ${valueOf(command.value)} ${command.reason} by ${command.cause ?? 'none'}`;
 		}
 		case 'propose-input-value': {
 			return `input "${command.value}" ${command.reason}`;
@@ -199,9 +204,6 @@ export function describeCommand(command: Command): string {
 		}
 		case 'scroll-into-view': {
 			return `scroll ${command.key}`;
-		}
-		case 'click-item': {
-			return `click ${command.key}`;
 		}
 		case 'move-caret': {
 			return `caret ${command.to}`;
@@ -235,9 +237,6 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		case 'close': {
 			return [`close ${result.request.reason}`];
 		}
-		case 'close-on-item-press': {
-			return ['close item-press'];
-		}
 		case 'press-highlighted': {
 			return ['press highlighted'];
 		}
@@ -251,6 +250,7 @@ export function describeResult(result: Step['result']): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'open' && state.pick.kind === 'clicking') return 'open/picking';
 	if (state.kind === 'open' && state.value.kind === 'multiple') {
 		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
 	}

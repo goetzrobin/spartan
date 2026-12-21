@@ -12,7 +12,7 @@ import {
 	step,
 } from './brn-combobox-table-fixture.test';
 
-const unlisted = after(brnInitialComboboxState<string, string>(single(null), null, CONTEXT), [BESIDE]);
+const unlisted = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [BESIDE]);
 
 describe('combobox forced mount', () => {
 	it('stays on demand until something forces the list to mount', () => {
@@ -28,9 +28,10 @@ describe('combobox forced mount', () => {
 	});
 
 	it('does not force the mount for autofill in multiple mode', () => {
-		const multi = after(brnInitialComboboxState<string, string>({ kind: 'multiple', values: [] }, null, CONTEXT), [
-			BESIDE,
-		]);
+		const multi = after(
+			brnInitialComboboxState<string, string, string>({ kind: 'multiple', values: [] }, null, CONTEXT),
+			[BESIDE],
+		);
 		const filled = step(multi, { type: 'hidden-input-autofilled', value: 'x', cause: 'input' });
 		expect(filled.commands.map(describeCommand)).toEqual([]);
 		expect(describeState(filled.state)).not.toContain('forced');
@@ -41,9 +42,9 @@ describe('combobox forced mount', () => {
 		expect(filled.commands.map(describeCommand)).toEqual(['keep mounted true']);
 		expect(describeState(filled.state)).toContain('autofill="canada"');
 		const other = step(filled.state, added(entry('us', 'United States')));
-		expect(other.commands.map(describeCommand)).not.toContain('propose Canada none');
+		expect(other.commands.map(describeCommand)).not.toContain('propose Canada none by none');
 		const matched = step(other.state, added(entry('ca', 'Canada')));
-		expect(matched.commands.map(describeCommand)).toContain('propose Canada none');
+		expect(matched.commands.map(describeCommand)).toContain('propose Canada none by none');
 		expect(describeState(matched.state)).not.toContain('autofill=');
 	});
 
@@ -52,6 +53,6 @@ describe('combobox forced mount', () => {
 		const written = step(filled, { type: 'value-changed', value: single('United States') });
 		expect(describeState(written.state)).not.toContain('autofill=');
 		const later = step(written.state, added(entry('ca', 'Canada')));
-		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none');
+		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none by none');
 	});
 });
