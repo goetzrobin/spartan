@@ -24,10 +24,15 @@ function replaced<Key>(
 }
 
 function ordered<Key>(entries: readonly BrnFilterEntry<Key>[], keys: readonly Key[]): readonly BrnFilterEntry<Key>[] {
-	const listed = keys
-		.filter((key, index) => keys.indexOf(key) === index)
-		.flatMap((key) => entries.filter((entry) => entry.key === key));
-	return [...listed, ...entries.filter((entry) => !keys.includes(entry.key))];
+	const listedKeys = new Set(keys);
+	const byKey = new Map<Key, BrnFilterEntry<Key>[]>();
+	for (const entry of entries) {
+		const same = byKey.get(entry.key);
+		if (same === undefined) byKey.set(entry.key, [entry]);
+		else same.push(entry);
+	}
+	const listed = [...listedKeys].flatMap((key) => byKey.get(key) ?? []);
+	return [...listed, ...entries.filter((entry) => !listedKeys.has(entry.key))];
 }
 
 function withGroup(groups: readonly BrnFilterGroup[], group: BrnFilterGroup): readonly BrnFilterGroup[] {
