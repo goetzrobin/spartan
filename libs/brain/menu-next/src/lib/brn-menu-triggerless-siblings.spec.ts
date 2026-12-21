@@ -26,6 +26,7 @@ function changeOf(details: BrnPopoverChangeDetails): string {
 			(openChangeDetails)="changes.push(_changeOf($event))"
 		>
 			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="min-width: 120px">
+				<div brnMenuItem data-testid="plain">Plain</div>
 				<ng-container brnSubmenu (openChangeDetails)="firstChanges.push(_changeOf($event))">
 					<div brnSubmenuTrigger data-testid="first" [openOnHover]="hover()" [delay]="0">First</div>
 					<div brnMenuPopup *brnMenuPortal style="min-width: 120px">
@@ -79,4 +80,34 @@ describe('BrnMenu without a trigger, with sibling submenus', () => {
 			fixture.destroy();
 		},
 	);
+
+	it('closes an open submenu as sibling-open, not focus-out, when the pointer moves onto another row', async () => {
+		const fixture = TestBed.createComponent(SiblingSubmenusHost);
+		const host = fixture.componentInstance;
+		await settle(fixture);
+		await userEvent.click(get('first'));
+		await until(fixture, () => {
+			expect(shown(find('first-item'))).toBe(true);
+		});
+		host.firstChanges.length = 0;
+
+		const plain = get('plain');
+		const box = plain.getBoundingClientRect();
+		plain.dispatchEvent(
+			new PointerEvent('pointermove', {
+				bubbles: true,
+				pointerType: 'mouse',
+				clientX: box.left + box.width / 2,
+				clientY: box.top + box.height / 2,
+				movementX: 1,
+			}),
+		);
+		await until(fixture, () => {
+			expect(shown(find('first-item'))).toBe(false);
+		});
+		expect(document.activeElement).toBe(plain);
+		expect(host.firstChanges).toEqual(['false:sibling-open']);
+		expect(host.changes).toEqual([]);
+		fixture.destroy();
+	});
 });

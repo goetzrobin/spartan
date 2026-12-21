@@ -241,8 +241,20 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('keeps a submenu that opens on hover open on a second pen press, as for a mouse', async () => {
+		it('ignores a pen press on a submenu trigger that opens on hover, and keeps the submenu a pen hover opened open, as for a mouse (Base UI event.ts:50-58, useClick.ts:146-149)', async () => {
 			await openRoot();
+			await tap(get('recent'), 'pen');
+			expect(find('recent-menu')?.hasAttribute('data-open') ?? false).toBe(false);
+
+			const box = get('recent').getBoundingClientRect();
+			const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
+			get('recent').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'pen', ...at }));
+			get('recent').dispatchEvent(
+				new PointerEvent('pointermove', { pointerType: 'pen', bubbles: true, movementX: 1, ...at }),
+			);
+			await settle(fixture, 70);
+			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
+
 			await tap(get('recent'), 'pen');
 			expect(get('recent-menu').hasAttribute('data-open')).toBe(true);
 			await tap(get('recent'), 'pen');
