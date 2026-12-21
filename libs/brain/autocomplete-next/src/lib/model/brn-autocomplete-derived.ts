@@ -1,4 +1,4 @@
-import type { BrnFilterGroupKey } from '@spartan-ng/brain/filter-next';
+import type { BrnFilterGroupKey } from '@spartan-ng/brain/core/pure';
 import { brnAutocompleteHighlightOf, brnAutocompleteRenderedOf } from './brn-autocomplete-list';
 import type { BrnAutocompleteContext, BrnAutocompleteEntry, BrnAutocompleteState } from './brn-autocomplete-model';
 

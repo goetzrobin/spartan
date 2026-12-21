@@ -14,8 +14,8 @@ import type {
 	BrnOpenHighlight,
 	BrnPointerType,
 } from '@spartan-ng/brain/core';
-import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterKeyPress, BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import { BRN_LIST_NO_HIGHLIGHT, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 
 export type BrnAutocompleteMode = 'list' | 'both' | 'inline' | 'none';

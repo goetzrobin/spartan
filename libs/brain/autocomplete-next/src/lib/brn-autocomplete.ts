@@ -16,7 +16,7 @@ import {
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
-import { brnFilterContains } from '@spartan-ng/brain/filter-next';
+import { brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
