@@ -1,6 +1,6 @@
 # Handoff: spartan 2.0
 
-State on 21 December 2026, main at `f7bdabbf`. This file is for a team that takes the 2.x work over
+State on 21 December 2026, main at `db29ba80`. This file is for a team that takes the 2.x work over
 with access to this GitHub repository and nothing else. Read `AGENTS.md` first: its rules are enforced
 by CI and by the ratchet, and this file does not repeat them.
 
@@ -25,7 +25,7 @@ Sonner stays as it is.
 
 ## Where things stand
 
-`pnpm parity --all` on main: 8,640 of 10,802 upstream tests covered (80.0%), Sonner not counted.
+`pnpm parity --all` on main: 8,679 of 10,798 upstream tests covered (80.4%), Sonner not counted.
 
 At 100% (22): field, resizable, checkbox, input OTP, tabs, radio group, switch, accordion, progress,
 avatar, toggle group, pagination, context menu, collapsible, button, input, label, toggle, sheet,
@@ -37,9 +37,9 @@ textarea, carousel, separator.
 | Composite              | 202 / 204    | 2    | unassigned                                               |
 | Questionnaire          | 130 / 132    | 2    | unassigned                                               |
 | Command                | 62 / 63      | 1    | unassigned                                               |
-| Dialog                 | 415 / 433    | 18   | PR 161, then `claude/helper23-engine-round`              |
+| Dialog                 | 416 / 431    | 15   | `claude/helper23-engine-round`                           |
 | Drawer                 | 274 / 286    | 12   | open bug `drw-247` (below), unassigned                   |
-| Tooltip                | 330 / 345    | 15   | PR 161, then `claude/helper23-engine-round`              |
+| Tooltip                | 331 / 343    | 12   | `claude/helper23-engine-round`                           |
 | Menubar                | 42 / 44      | 2    | follows menu                                             |
 | Toast                  | 330 / 348    | 18   | `claude/helper22-firefox-webkit-ci` (11 placement tests) |
 | Alert dialog           | 18 / 19      | 1    | follows dialog                                           |
@@ -48,10 +48,10 @@ textarea, carousel, separator.
 | Hover card             | 186 / 203    | 17   | `claude/helper23-engine-round`                           |
 | Scroll area            | 97 / 106     | 9    | 5 in PR 148; `sa-95`, `sa-87` need an owner decision     |
 | Popover                | 330 / 415    | 85   | `claude/helper23-engine-round`                           |
-| Autocomplete           | 100 / 145    | 45   | `claude/helper26-autocomplete`, no PR yet                |
+| Autocomplete           | 100 / 145    | 45   | PR 164, then `claude/helper26-autocomplete`              |
 | Date picker + calendar | 626 / 1,038  | 412  | unassigned, the largest block without an owner           |
 | Menu                   | 655 / 1,089  | 434  | `claude/helper15-menu` (round 6)                         |
-| Select                 | 514 / 887    | 373  | PR 162 (551), then `claude/helper27-select`              |
+| Select                 | 551 / 887    | 336  | `claude/helper27-select` (555 of 884)                    |
 | Combobox               | 449 / 1,127  | 678  | `claude/helper28-combobox`                               |
 
 Dropdown menu has no inventory of its own: it is the menu with a button trigger and is scored under
@@ -63,12 +63,11 @@ test on public 1.x apps, stage 5. Migration rows are written with each change
 
 ## Open pull requests
 
-| PR  | Branch                              | Content                                                    | State                                   |
-| --- | ----------------------------------- | ---------------------------------------------------------- | --------------------------------------- |
-| 161 | `claude/engine-round-3`             | popover animation spec made deterministic, parity notes    | merge when CI is green                  |
-| 162 | `claude/select-round-4`             | select 514 to 551, `fallbackAxisSide`, fixed-clock stories | merge when CI is green                  |
-| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140            | red in Firefox and WebKit; do not merge |
-| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0              | open since 19 Dec; check against main   |
+| PR  | Branch                              | Content                                         | State                                   |
+| --- | ----------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| 164 | `claude/autocomplete-round-2`       | autocomplete round 2, one review finding open   | merge when CI is green                  |
+| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140 | red in Firefox and WebKit; do not merge |
+| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0   | open since 19 Dec; check against main   |
 
 The body of PR 148 starts with the running log of this work: every decision of the owner word for
 word, by date. It is long. This file is the summary; the log is the record.
@@ -83,7 +82,7 @@ Each is ahead of main and has its own handoff file once its owner has pushed it.
 |                                | popup, `closeOnPointerReversal`, engine event `open-input-initial`      |
 | `claude/helper23-engine-round` | popover engine: focus unit, then the queue in its handoff file          |
 | `claude/helper26-autocomplete` | autocomplete: final round, then `inline` and the root-rendered inputs   |
-| `claude/helper27-select`       | select round 5 (554)                                                    |
+| `claude/helper27-select`       | select round 5 (555 of 884), the `equalProposal` setting                |
 | `claude/helper28-combobox`     | combobox round 5 (457) and the shared hidden input in form-control-next |
 
 The other `claude/*` branches (about 350) are merged or abandoned history. Nothing in them is needed.
@@ -202,10 +201,8 @@ Single components:
 
 ## Suggested order from here
 
-1. Merge PR 161 and PR 162. Open pull requests for the five work branches as each reaches a gated
-   commit, autocomplete first.
-2. Keep one owner each on combobox, menu, select and the popover engine. They hold 1,570 of the 2,162
-   open tests, and the engine blocks traces in the other three.
+1. Merge PR 164 when green. Open pull requests for the work branches as each reaches a gated commit.
+2. Keep one owner each on combobox, menu, select and the popover engine. They hold most of the open tests, and the engine blocks traces in the other three.
 3. Put the next free hands on date picker and calendar (412), then one sweep over the eleven
    primitives between 91% and 99% (about 110 tests).
 4. Finish PR 148 so Firefox and WebKit gate every pull request before stage 5.
