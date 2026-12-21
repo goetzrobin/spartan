@@ -242,7 +242,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':
-			'closing "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query close-query="a" | - | -',
+			'closing "" value=[Banana Cherry] [a b d] pending=item-press(close) user-query close-query="a" | - | input "" input-clear',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},

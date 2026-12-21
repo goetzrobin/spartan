@@ -14,12 +14,13 @@ const typedA: Event = { type: 'input-value-changed', value: 'a', reason: 'input-
 const hoverC: Event = { type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true };
 
 describe('combobox multiple selection', () => {
-	it('keeps the typed filter through the close and clears it only once the popup is hidden', () => {
+	it('clears the typed filter when the close starts and keeps it as the close query until the popup is hidden', () => {
 		const typing = after(opened(multiple('Banana')), [typedA]);
 		const closed = step(typing, { type: 'popup-closed' });
-		expect(closed.commands.map(describeCommand)).toEqual([]);
+		expect(closed.commands.map(describeCommand)).toEqual(['input "" input-clear']);
+		expect(closed.state.kind === 'closing' ? closed.state.closeQuery : null).toBe('a');
 		const hidden = step(closed.state, { type: 'popup-hidden' });
-		expect(hidden.commands.map(describeCommand)).toContain('input "" input-clear');
+		expect(hidden.commands.map(describeCommand)).not.toContain('input "" input-clear');
 	});
 
 	it('clears the highlight with the pointer reason when a chip of the highlighted item is removed', () => {
