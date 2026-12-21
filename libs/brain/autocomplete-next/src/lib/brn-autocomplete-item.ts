@@ -13,15 +13,10 @@ import {
 	input,
 } from '@angular/core';
 import type { BrnComboboxItemRef } from '@spartan-ng/brain/combobox-next';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
+import { brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteGroup } from './brn-autocomplete-group';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-
-function pointerTypeOf(event: PointerEvent): BrnPointerType {
-	if (event.pointerType === 'touch') return 'touch';
-	return event.pointerType === 'pen' ? 'pen' : 'mouse';
-}
 
 function linkOf(target: EventTarget | null): string | null {
 	const href = target instanceof Element ? (target.closest('a')?.getAttribute('href') ?? null) : null;
@@ -117,7 +112,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 		this._store.send({
 			type: 'item-hovered',
 			key: this,
-			pointerType: pointerTypeOf(event),
+			pointerType: brnPointerTypeOf(event),
 			moved: event.movementX !== 0 || event.movementY !== 0,
 		});
 	}
@@ -127,7 +122,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 		const onItem = next instanceof Node && this._store.items().some((item) => item.element.contains(next));
 		this._store.send({
 			type: 'items-left',
-			pointerType: pointerTypeOf(event),
+			pointerType: brnPointerTypeOf(event),
 			to: onItem ? 'another-item' : 'outside',
 		});
 	}

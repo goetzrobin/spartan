@@ -1079,7 +1079,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAlertDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -1326,7 +1326,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmAlertDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -2364,7 +2364,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAutocompletePortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -2717,7 +2717,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAutocompletePortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -7300,7 +7300,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnComboboxPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -7694,7 +7694,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnComboboxPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -9068,7 +9068,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmContextMenuPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -10578,7 +10578,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -10811,7 +10811,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -11481,7 +11481,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnDrawerPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -11793,7 +11793,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmDrawerPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -12359,7 +12359,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmDropdownMenuPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -13720,7 +13720,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnHoverCardPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -13920,7 +13920,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmHoverCardPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -15558,7 +15558,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnMenuPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -16267,7 +16267,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmMenubarPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -17667,7 +17667,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnNavigationMenuPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -17906,7 +17906,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmNavigationMenuPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -19533,7 +19533,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnPopoverPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -19870,7 +19870,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmPopoverPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -23675,7 +23675,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnSelectPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -24039,7 +24039,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmSelectPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -24784,7 +24784,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnSheetPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -25009,7 +25009,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmSheetPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -28883,7 +28883,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnTooltipPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],
@@ -29148,7 +29148,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmTooltipPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer",
+            "type": "BrnPopoverContainer | undefined",
           },
         ],
         "models": [],

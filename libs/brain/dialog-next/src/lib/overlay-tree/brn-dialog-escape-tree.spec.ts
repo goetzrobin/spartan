@@ -20,6 +20,7 @@ function dialog(tree: BrnOverlayTree, log: string[], name: string): { popup: HTM
 		holdsFocus: () => false,
 		kind: () => 'popup',
 		takesOutsidePress: () => true,
+		watchesCloseRequests: () => false,
 		onOutsidePress: () => undefined,
 		onEscape: () => {
 			log.push(name);

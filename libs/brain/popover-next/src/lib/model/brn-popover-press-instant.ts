@@ -60,6 +60,7 @@ function pressPopupRequestInstant(
 			return 'focus';
 		}
 		case 'escape-key':
+		case 'close-watcher':
 		case 'list-navigation': {
 			return 'dismiss';
 		}
@@ -96,6 +97,7 @@ function menubarRequestInstant(reason: BrnPopoverChangeReason, press: BrnPressIn
 			return 'group';
 		}
 		case 'escape-key':
+		case 'close-watcher':
 		case 'trigger-press':
 		case 'outside-press':
 		case 'close-press':

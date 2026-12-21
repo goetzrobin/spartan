@@ -62,7 +62,7 @@ if (flag('--all')) {
 			...result.pages,
 		]);
 		const pageCount = testPages().filter((page) => selected.has(page.id.split('--')[0])).length;
-		console.log(JSON.stringify({ ...result, pageCount }, null, 2));
+		await printed(JSON.stringify({ ...result, pageCount }, null, 2));
 		process.exit(0);
 	}
 } else {
@@ -79,7 +79,7 @@ if (flag('--all')) {
 }
 
 if (flag('--list')) {
-	console.log(JSON.stringify({ components, pages: pageOnly }, null, 2));
+	await printed(JSON.stringify({ components, pages: pageOnly }, null, 2));
 	process.exit(0);
 }
 if (components.length === 0 && pageOnly.length === 0) {
@@ -181,6 +181,11 @@ if (resultFiles.length > 0) {
 }
 run('Proof', node, ['tools/verify/proof.mjs']);
 process.exit(testsPassed ? 0 : 1);
+
+/** Resolves once the text has left the process: `process.exit` right after `console.log` cuts a pipe at 64 KiB. */
+function printed(text) {
+	return new Promise((resolve) => process.stdout.write(`${text}\n`, resolve));
+}
 
 function testPages() {
 	const file = path.join(ROOT, 'apps/ui-e2e/test-pages.json');

@@ -29,6 +29,7 @@ import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPageEventWhileOpen } from './brn-popover-page-events';
 import { brnPlacementStep } from './brn-popover-placed-by';
 import { brnPressWhileOpen } from './brn-popover-press';
+import { brnRefusalSettled } from './brn-popover-refusal';
 import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
@@ -68,21 +69,9 @@ export function nextBrnPopoverState(
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const settled = brnSettled(state, stepFor(state, event, context), context);
+	const settled = brnSettled(state, event, stepFor(state, event, context), context);
 	const step = { ...settled, commands: brnWithOwnerChange(state, settled.state, event, settled.commands) };
-	if (step.request === null) return step;
-	switch (step.refused.kind) {
-		case 'unchanged': {
-			return step;
-		}
-		case 'step': {
-			const refused = brnSettled(state, step.refused, context);
-			return {
-				...step,
-				refused: { ...refused, commands: brnWithOwnerChange(state, refused.state, event, refused.commands) },
-			};
-		}
-	}
+	return brnRefusalSettled(state, event, step, context);
 }
 
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -101,6 +90,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return requestClose(state, 'swipe', 'final', context);
 		}
 		case 'escape-key':
+		case 'close-requested':
 		case 'item-press':
 		case 'popup-tab':
 		case 'trigger-unhighlighted': {

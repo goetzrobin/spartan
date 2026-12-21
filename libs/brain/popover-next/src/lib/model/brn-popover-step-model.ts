@@ -71,7 +71,9 @@ export type BrnPopoverStep =
 	  };
 
 export type BrnPopoverRefusal =
-	{ kind: 'unchanged' } | { kind: 'step'; state: BrnPopoverState; commands: readonly BrnPopoverCommand[] };
+	| { kind: 'unchanged' }
+	| { kind: 'not-cancelable' }
+	| { kind: 'step'; state: BrnPopoverState; commands: readonly BrnPopoverCommand[] };
 
 export function isBrnTriggerId(value: string): value is BrnTriggerId {
 	return value.length > 0 && !/\s/.test(value);

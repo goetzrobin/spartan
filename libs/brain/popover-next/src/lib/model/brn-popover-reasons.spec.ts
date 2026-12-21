@@ -61,6 +61,40 @@ describe('item-press', () => {
 	});
 });
 
+describe('close-press with the reason item-press, as an owner reports a pick from its list', () => {
+	const pick: BrnPopoverEvent = { type: 'close-press', reason: 'item-press' };
+	const nested: BrnPopoverContext = { ...plain, bubbles: { ...plain.bubbles, itemPress: true } };
+
+	it('closes with the reason item-press and gives focus back to the trigger', () => {
+		const { state, steps } = run(plain, [press, pick]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'item-press', cause: 'dismissed' });
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'item-press', trigger: T1 });
+		expect(steps[1]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'trigger',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+		});
+		expect(brnPopoverReason(state)).toBe('item-press');
+	});
+
+	it('closes only its own popover: unlike an item press inside a nested menu, it never bubbles', () => {
+		const { state, steps } = run(nested, [press, pick]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'item-press' });
+		expect(steps[1]?.commands.map((command) => command.type)).not.toContain('bubble');
+		expect(run(nested, [press, itemPress]).steps[1]?.commands.map((command) => command.type)).toContain('bubble');
+	});
+
+	it('only asks to close while controlled, and closes with that reason once the parent agrees', () => {
+		const opened = run(controlled, [press, { type: 'open-input', open: true }, pick]);
+		expect(opened.steps[2]?.request).toEqual({ open: false, reason: 'item-press', trigger: T1 });
+		expect(opened.state).toMatchObject({ kind: 'open' });
+		const closed = nextBrnPopoverState(opened.state, { type: 'open-input', open: false }, controlled);
+		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'item-press' });
+	});
+});
+
 describe('program-close', () => {
 	it('names the trigger the popup is open from, as Base UI fills in the active trigger', () => {
 		const { steps } = run(plain, [press, { type: 'program-close' }]);
