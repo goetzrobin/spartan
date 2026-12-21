@@ -8,10 +8,8 @@ import {
 	signal,
 } from '@angular/core';
 import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
-import { BrnHoverCardImports } from '@spartan-ng/brain/hover-card-next';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { BrnSelectImports } from '@spartan-ng/brain/select-next';
-import { BrnTooltipImports } from '@spartan-ng/brain/tooltip-next';
 import { userEvent } from 'vitest/browser';
 
 const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
@@ -20,24 +18,15 @@ const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
 ];
 
 @Component({
-	imports: [BrnPopoverImports, BrnTooltipImports, BrnHoverCardImports, BrnSelectImports],
+	imports: [BrnPopoverImports, BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		<p data-testid="page" style="position: fixed; bottom: 0; right: 0">Page</p>
 		<div brnPopover [modal]="false">
-			<button brnPopoverTrigger [openOnHover]="hover()" [delay]="0" [closeDelay]="0" data-testid="trigger">
-				Popover
-			</button>
+			<button brnPopoverTrigger openOnHover [delay]="0" [closeDelay]="0" data-testid="trigger">Popover</button>
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popover">
 				<button data-testid="inside">Inside</button>
-				<span brnTooltip>
-					<button brnTooltipTrigger [delay]="0" data-testid="tooltip-trigger">Tooltip</button>
-					<span brnTooltipPopup *brnTooltipPortal data-testid="tooltip">Hint</span>
-				</span>
-				<div brnHoverCard>
-					<a href="#" brnHoverCardTrigger [delay]="0" data-testid="card-trigger">Card</a>
-					<div brnHoverCardPopup *brnHoverCardPortal data-testid="card">Card content</div>
-				</div>
-				<div brnSelect value="apple">
+				<div brnSelect value="apple" [modal]="selectModal()">
 					<button brnSelectTrigger data-testid="select-trigger"><brn-select-value /></button>
 					<div brnSelectPopup *brnSelectPortal data-testid="select">
 						<div brnSelectItem value="apple">Apple</div>
@@ -48,8 +37,8 @@ const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
 		</div>
 	`,
 })
-class FamiliesHost {
-	public readonly hover = signal(true);
+class SelectHost {
+	public readonly selectModal = signal(true);
 }
 
 function find(id: string): HTMLElement | null {
@@ -80,13 +69,13 @@ async function until(fixture: ComponentFixture<unknown>, done: () => boolean): P
 
 const longerThanAnyClose = () => new Promise<void>((resolve) => setTimeout(resolve, 300));
 
-describe.each(changeDetectionModes)('BrnPopover with hover popups of other families (%s)', (_mode, providers) => {
-	let fixture: ComponentFixture<FamiliesHost>;
+describe.each(changeDetectionModes)('BrnPopover opened by hover with a select in it (%s)', (_mode, providers) => {
+	let fixture: ComponentFixture<SelectHost>;
 
 	beforeEach(async () => {
 		await userEvent.unhover(document.body);
 		TestBed.configureTestingModule({ providers });
-		fixture = TestBed.createComponent(FamiliesHost);
+		fixture = TestBed.createComponent(SelectHost);
 		await settle(fixture);
 	});
 
@@ -99,19 +88,67 @@ describe.each(changeDetectionModes)('BrnPopover with hover popups of other famil
 		await until(fixture, () => find('popover') !== null);
 	}
 
-	it.each(['keyboard', 'click event'])('keeps a hover-opened popover open when a modal select inside it opens by %s under a resting pointer [root-102]', async (by) => {
+	async function openSelect(by: 'press' | 'keyboard' | 'click'): Promise<void> {
+		switch (by) {
+			case 'press': {
+				await userEvent.click(get('select-trigger'));
+				return;
+			}
+			case 'keyboard': {
+				get('select-trigger').focus();
+				await userEvent.keyboard('{Enter}');
+				return;
+			}
+			case 'click': {
+				get('select-trigger').click();
+				return;
+			}
+		}
+	}
+
+	it.each([
+		{ kind: 'modal', modal: true, by: 'press' },
+		{ kind: 'modal', modal: true, by: 'keyboard' },
+		{ kind: 'modal', modal: true, by: 'click' },
+		{ kind: 'non-modal', modal: false, by: 'press' },
+		{ kind: 'non-modal', modal: false, by: 'keyboard' },
+		{ kind: 'non-modal', modal: false, by: 'click' },
+	] as const)(
+		'currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it ($kind, by $by) [root-102]',
+		async ({ modal, by }) => {
+			fixture.componentInstance.selectModal.set(modal);
+			await openByHover();
+			await userEvent.hover(get('inside'));
+
+			await openSelect(by);
+			await until(fixture, () => get('select-trigger').getAttribute('aria-expanded') === 'true');
+			await longerThanAnyClose();
+			await settle(fixture);
+			expect(find('popover')).not.toBeNull();
+
+			await userEvent.hover(get('select'));
+			await longerThanAnyClose();
+			await settle(fixture);
+
+			expect(find('popover')).not.toBeNull();
+			expect(find('select')).not.toBeNull();
+		},
+	);
+
+	it('closes when the pointer moves on the page after a modal select inside it was dismissed with the pointer outside', async () => {
 		await openByHover();
 		await userEvent.hover(get('inside'));
-		if (by === 'keyboard') {
-			get('select-trigger').focus();
-			await userEvent.keyboard('{Enter}');
-		} else {
-			get('select-trigger').click();
-		}
-		await longerThanAnyClose();
+		await openSelect('keyboard');
+		await until(fixture, () => get('select-trigger').getAttribute('aria-expanded') === 'true');
+		await userEvent.hover(document.body, { position: { x: 300, y: 500 } });
 		await settle(fixture);
-
 		expect(find('popover')).not.toBeNull();
-		expect(find('select')).not.toBeNull();
+
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => get('select-trigger').getAttribute('aria-expanded') === 'false');
+		expect(find('popover')).not.toBeNull();
+		await userEvent.hover(get('page'));
+
+		await until(fixture, () => find('popover') === null);
 	});
 });

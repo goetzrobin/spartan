@@ -29,6 +29,7 @@ function overlay(
 	name = 'overlay',
 	openedIn: Element = document.body,
 	kind: BrnOverlayKind = 'popup',
+	backdrop: Element | null = null,
 ): TestOverlay {
 	const popup = element();
 	const trigger = element('button', openedIn);
@@ -45,6 +46,7 @@ function overlay(
 	const membership = tree.register({
 		elements: () => [popup, trigger],
 		popup: () => popup,
+		backdrop: () => backdrop,
 		opener: () => trigger,
 		roots: () => [],
 		origin: () => result.origin,
@@ -735,6 +737,19 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(tree.within(menu.popup, leaf)).toBe(true);
 			expect(tree.within(submenu.popup, leaf)).toBe(true);
 			expect(tree.within(third.popup, element('span', menu.popup))).toBe(false);
+		});
+
+		it('the backdrop of an overlay opened from within a popup counts as within that popup, and only while it is open', () => {
+			const outer = overlay(tree);
+			const backdrop = element();
+			const nested = overlay(tree, [], 'nested', outer.popup, 'popup', backdrop);
+			const unrelated = element();
+			overlay(tree, [], 'unrelated', document.body, 'popup', unrelated);
+			expect(tree.within(outer.popup, backdrop)).toBe(true);
+			expect(tree.within(outer.popup, unrelated)).toBe(false);
+			expect(tree.within(nested.popup, backdrop)).toBe(false);
+			nested.unregister();
+			expect(tree.within(outer.popup, backdrop)).toBe(false);
 		});
 
 		it('an overlay opened later from elsewhere on the page is not within the popup', () => {

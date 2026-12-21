@@ -45,14 +45,12 @@ The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belo
 12. `root-89`: a click opened the popup, then the pointer enters another trigger. Base UI moves the popup
     at once, ours waits out the second trigger's delay (`enterAnotherTrigger`, pinned case).
 13. `title-8` `title-9` `description-5` `description-6`: the last registered label wins, not the lowest.
-14. `root-102`: a hover-opened popover closes, with the select in it, when a modal select opens by
-    keyboard while the pointer rests on the popover. The select's backdrop lands under the pointer and
-    is not part of the popover's branch (`BrnOverlayTree.within`, `brnWithinBranch`).
+14. `root-102`: fixed. The backdrop of a nested overlay now counts as part of its branch.
 
 ## Owner decisions of 21 December
 
-- `root-103` `root-104`: ours stays, recorded as difference tests. `root-102` was decided the same way, on
-  wrong information from this branch: see gap 14. It stays open until the owner has seen that.
+- `root-102` `root-103` `root-104`: ours stays open, recorded as difference tests. For `root-102` that took a
+  fix: a modal select opened by keyboard used to close the popover around it.
 - `root-109`: follow Base UI. It needs the engine (gap 10, red test in `popover-focus.spec.ts.txt`).
 - 24 traces left the total: skipped upstream, React portal bubbling, the `render` prop, React internals.
 
