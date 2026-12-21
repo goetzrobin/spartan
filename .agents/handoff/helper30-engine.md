@@ -15,7 +15,12 @@ apply. This file holds what changed since.
 - 54304b38 `fix(popover)`: unit 2 again, after the review: the suspension is sent at once and only its
   report waits for the render.
 - f506d8cd `fix(popover)`: unit 3b, close and unmount in one batch.
-- 5a6f5cbf merges main 6d31fa79. The full gate and the second review run on it.
+- 5a6f5cbf merges main 6d31fa79.
+- 61e4fc91 and a9ed8f12 `fix(popover)`: unit 2 after the second and third review: the owed-reports model
+  (`model/brn-popover-owed-reports.ts`), the answered close, the open refused at creation.
+- **a9ed8f12 is the round 5 head.** The lead gets its gate and its four review verdicts.
+- Round 6 follows it: 09f25b7d (open again after a suspension when the controlled `open` is still true),
+  9c2eec0e (`focusRecovery`), 09bbbeba (`hoverOpenFocus`), 2e6c53e0 (withdraw an owed close report).
 
 ## Unit 2: `suspended`
 
@@ -26,8 +31,8 @@ apply. This file holds what changed since.
 - The event carries the open input: a parent that closed the popover in the same render hears nothing.
 - Reason `disabled`, cannot be cancelled, does not wait for a controlled parent, focus returns as for any
   close.
-- Leaving never reopens, also when `open` stayed true. Base UI's disabled tooltip root does show again
-  there (`open = !disabled && openState`); ours follows the lead's brief.
+- Leaving opens the popover again only when its controlled `open` is still true, as Base UI's disabled
+  tooltip root (09f25b7d, round 6). In round 5 leaving never reopens.
 - Autocomplete adopts it with the host directive mapping `suspended: inline`.
 
 ## Unit 3: `open-input-initial`
@@ -41,6 +46,14 @@ apply. This file holds what changed since.
 - `closeRequested.exit` is a `BrnRequestedExit`: `unmount`, `hold` or `at-once`. `program-unmount` with a
   request pending records `at-once`; the parent's `open=false` then closes and unmounts in one step.
 - The next close request drops it. A late hold does not take it back.
+
+## Open bug
+
+A popover that closes during its parent's render (`open` going false, or a suspension) releases its open
+child popovers in the same step, and they emit `openChange` in the middle of that render. Only the
+popover's own report waits. Red test, not run in a gate: `helper30-engine-tests/brn-popover-released-child.spec.ts`
+(copy it to `libs/brain/popover-next/src/lib/`). Agreed fix: `parent-released` says whether outputs wait
+for the render. Its own unit, after round 6.
 
 ## Queue
 
