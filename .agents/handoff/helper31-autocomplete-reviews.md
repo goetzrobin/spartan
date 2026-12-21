@@ -338,3 +338,71 @@ I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plu
    - Three `autocomplete-next` pages were added to `a11y-baseline.json` at 0.
    - No allowlist, rule or `eslint-disable` change found.
    - `autocomplete-next` has no `explicitState` entry in `baseline.json`. That was already so before this change, and `startAtZero` treats it as 0.
+
+## Review 5, on `b41335b7`
+
+explicit-state: changes needed
+
+I read the full diff and the changed files. I also bundled only the pure model into my scratchpad and replayed event sequences through it. No vitest, Playwright, ratchet or build was run. Findings 1, 2 and 3 were reproduced in that replay; the popover side of finding 1 comes from reading the popover-next code.
+
+All paths are under `libs/brain/autocomplete-next/src/lib/` unless stated.
+
+## Findings
+
+**1. `model/brn-autocomplete-inline.ts:211` (`popup-opened`/`popup-closed`/`popup-hidden`), with `:127` (`leftInline`) and `:166` (`inline-changed` from `closed`). Items 1 and 2. Severity: blocker**
+
+- **Hidden state:** whether the popover is open while the list is inline.
+- **What happens:** the inline state discards `popup-opened`, and leaving inline always goes to `closed`. The popover can still be open in several ways:
+  - `[open]="true"` together with `inline`. The popover defers `open-input`, so the announcement can arrive after inline was entered.
+  - `api.open()` while inline.
+  - A controlled `open` that ignores the `owner-close` request.
+- **Replay:** inline, then `popup-opened`, `inline-changed: false`, ArrowDown, ArrowDown. The model stays `closed opening=first` and requests `open` on every key. The popover answers `owner-open` with "unchanged" while it is open (`popover-next/src/lib/model/brn-popover-transition.ts`) and does not announce the opening again. The popup stays visible with no working highlight.
+- **Related:** line 166 uses `opening === 'none'` to stand for "no open request is outstanding". That is false for opens requested by typing or by pressing the input.
+- **Explicit form:** a field on the inline state, such as `popup: 'open' | 'closing' | 'closed'`, set by the three popup events and seeded from the state being left.
+  - `leftInline` then goes to `open`, `closing` or `closed` from that field.
+  - A `popup-opened` while inline either returns a `close` request or is recorded. Add table rows for both.
+
+**2. `model/brn-autocomplete-focus.ts:104` (`brnAutocompleteInlineArmed`, applied to every delegated event at `model/brn-autocomplete-inline.ts:121`). Item 2. Severity: should fix**
+
+- **Hidden state:** whether the typed query may still auto-highlight late results.
+- **What happens:** it is worked out from `focus`, `autoHighlight` and `typing`. It is then written back as `typing: 'idle'` by whichever delegated event comes next, related or not.
+- **Replay with `autoHighlight: 'when-filtered'`:**
+  - Type "av", blur, focus, late item: the item is highlighted.
+  - The same sequence with one `item-hovered` (even `moved: false`) or `items-left` between blur and focus: the item is not highlighted.
+- **Base UI:** it drops the pending request only inside `syncHighlight` (`AriaCombobox.tsx`, about 1109-1117). From reading, a hover does not go through that.
+- **Test gap:** every typing and queried inline row starts focused, so "queried and unfocused" has no table row.
+- **Explicit form:** make the claim its own field, for example `autoHighlight: 'none' | 'pending'`. Only the events that can resolve it (list and value events) should decide it. Alternatively, disarm only for those events. Add an `inline/queried-unfocused` row.
+
+**3. `model/brn-autocomplete-focus.ts:45-56` (`highlightLeft`). Item 1. Severity: should fix**
+
+- **Hidden state:** whether the owed index report was already delivered.
+- **What happens:** the step flushes the reindex report but keeps `reindex` as `reordering` or `requeried` through `...state`. The other two callers of `brnAutocompleteReindexFlushed` that end the highlight (`popup-closed`, `leftInline`) drop it.
+- **Replay:** `item-added` at the front, blur, focus, `items-ordered` reports `a@1` three times: the flush, the restore, and the stale debt. The last two are identical and also scroll twice. Without the blur there is one report. It needs blur and focus before the next render, so it is narrow.
+- **Test gap:** the table records the stale value as expected: `'input-blurred': '... left=0/keyboard requeried@0'` in `model/brn-autocomplete-table-inline-reindex.test.ts`.
+- **Explicit form:** set `reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED` in the same step that flushes, and correct those rows.
+
+**4. `model/brn-autocomplete-model.ts` (`inline.left`) and `model/brn-autocomplete-focus.ts:59-77`. Item 5. Severity: note**
+
+- **Hidden state:** a remembered highlight and a current highlight existing together.
+- **What happens:** hovering or pressing an arrow in `inline/left` keeps `left`. The next `input-focused` then overwrites the current highlight: `b@1/pointer` becomes `a@0`. Base UI's `lastActiveIndexRef` looks the same, so this may be intended.
+- **Test gap:** no row starts from that combination, so the outcome is undecided in the table.
+- **Explicit form:** add an `inline/left-hovered` row, or make the two exclusive with one union (`highlight: none | item | left`).
+
+**5. `brn-autocomplete-input.ts:113` and `brn-autocomplete-store.ts:253`. Item 3. Severity: note**
+
+- **Hidden state:** which of two sources is disabled, the input's own `disabled` or the control's.
+- **What happens:** both send the same `disabled-changed`. The input sends only its own value, so it can say `disabled: false` while the control is still disabled. Today `false` changes nothing, so there is no visible effect.
+- **Explicit form:** add `source: 'input' | 'control'` to the event, or send the effective value.
+
+## Checklist
+
+1. **Stored state outside the model:** no mutable fields, module containers, timers, `linkedSignal`, signal fields or effects found. `focus`, `left` and `submit` live in the model. Two facts are lost or stale: finding 1 (`model/brn-autocomplete-inline.ts:211`, `:127`) and finding 3 (`model/brn-autocomplete-focus.ts:45-56`).
+2. **Re-derived modes:** finding 2 (`model/brn-autocomplete-focus.ts:104`) and the `opening === 'none'` stand-in in finding 1 (`model/brn-autocomplete-inline.ts:166`).
+3. **Untrue events:** no engine-observed event is sent and none goes to another popover; `owner-close` at `brn-autocomplete.ts:177` is true. Finding 5 is a note only.
+4. **Intercepted outputs:** none found. The store uses `behavior.announced`, and `cancel()` appears only in consumer-side test code.
+5. **Undecided pairs:** the table covers every state kind and event type, with no `default:` and no optional state fields. Missing combinations: "queried and unfocused" (finding 2), "left plus a current highlight" (finding 4), and "popover open while inline" (finding 1).
+6. **Coordination outside a model:** none found across instances. `finalFocus` and `forward-focus` are decided from model state.
+7. **Ratchet (by reading only):** nothing went up.
+   - `classesOnlyInShadcn` went from 214 to 213, in its own commit. The `a11y-baseline.json` change is three new autocomplete stories at 0, and parity `done` rose from 127 to 149.
+   - I found no new `eslint-disable`, `@ts-*` or `any` type, and no allowlist or rule file in the diff. I could not confirm that the baselines were written by `pnpm ratchet --update`.
+   - One assertion was replaced: the read-only spec's count of named inputs became four checks on the hidden input. I do not count that as weakening.
