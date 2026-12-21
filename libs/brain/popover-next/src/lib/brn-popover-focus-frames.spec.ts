@@ -97,6 +97,18 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus frames (%s)', (_mode, p
 		expect(document.activeElement).toBe(get('remove'));
 	});
 
+	it('keeps a focus moved inside the popup before the frame of the initial focus', async () => {
+		const runFrames = holdFrames();
+
+		pressTrigger(get('trigger'));
+		fixture.detectChanges();
+		await pause(50);
+		get('inside-1').focus();
+		runFrames();
+
+		expect(document.activeElement).toBe(get('inside-1'));
+	});
+
 	it('focuses the first tabbable element inside a target that is not focusable [focus-conformance-17]', async () => {
 		host.finalFocus.set(get('wrapper'));
 		await openAndFocusInside();
