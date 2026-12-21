@@ -834,7 +834,7 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 ### focus recovery
 
 1. `focus-conformance-33` **$name** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "$name".
+   brn-popover-focus-frames.spec.ts: "$name". The re-check runs one frame after the focus loss, and a close or a teardown cancels it (the `cancel-focus-frame` command), so it cannot move focus in a popover that has opened again since: "drops the focus re-check of a popover that closed before its frame, also when it reopens".
    New for the popover in v1.10.0.
 2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
    brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed".
