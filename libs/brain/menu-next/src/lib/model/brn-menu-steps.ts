@@ -12,13 +12,13 @@ import {
 } from './brn-menu-grace';
 import { brnMenuClosed, brnMenuOpened, brnMenuRendered, brnMenuStepOf as stepOf } from './brn-menu-lifecycle';
 import {
-	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuFocusAsk,
 	type BrnMenuGrace,
 	type BrnMenuLive,
-	type BrnMenuStep,
+	type BrnMenuStepped,
 } from './brn-menu-model';
 import {
 	brnMenuEntered,
@@ -37,18 +37,20 @@ function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null
 	return item === null ? -1 : entries.findIndex((entry) => entry.item === item);
 }
 
-function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): readonly BrnMenuCommand<Item>[] {
+function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): BrnMenuFocusAsk<Item> | null {
 	const entry = entries[index];
-	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'reveal' }];
+	return entry === undefined
+		? null
+		: { command: { type: 'focus-item', item: entry.item, scroll: 'reveal' }, reason: 'keyboard' };
 }
 
-function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
+function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStepped<Item> {
 	const next = brnMenuUnregistered(state, item);
 	if (next.kind !== 'browsing' || next.grace.kind === 'none' || next.grace.trigger !== item) return stepOf(next);
 	return stepOf({ ...next, grace: { kind: 'none' } }, brnMenuGraceStopped(next.grace));
 }
 
-function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
+function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStepped<Item> {
 	if (state.highlightedBy !== 'move' && state.entry === item) {
 		return stepOf({ ...state, highlighted: item, highlightedBy: 'open' });
 	}
@@ -71,7 +73,7 @@ function moved<Item>(
 	move: BrnMenuMove,
 	entries: readonly BrnMenuEntry<Item>[],
 	context: BrnMenuContext,
-): BrnMenuStep<Item> {
+): BrnMenuStepped<Item> {
 	if (context.disabled) return stepOf(state);
 	const via = context.skipDisabled ? 'arrow-skipping-disabled' : 'arrow';
 	const index = brnMenuNextFocusable(
@@ -80,37 +82,42 @@ function moved<Item>(
 		move,
 		context.loopFocus,
 	);
-	return stepOf(state, focusAt(entries, index));
+	return stepOf(state, [], focusAt(entries, index));
 }
 
 function typed<Item>(
 	state: BrnMenuLive<Item>,
 	event: Extract<BrnMenuEvent<Item>, { type: 'typed' }>,
 	context: BrnMenuContext,
-): BrnMenuStep<Item> {
+): BrnMenuStepped<Item> {
 	if (state.kind !== 'browsing' || context.disabled) return stepOf(state);
 	const labels = event.entries.map((entry) => (brnMenuReachable(entry.focusability, 'typeahead') ? entry.label : null));
 	const step = brnTypeahead(state.typeahead, event.key, event.at, labels, indexOf(event.entries, state.highlighted));
-	return stepOf({ ...state, typeahead: step.state }, focusAt(event.entries, step.match));
+	return stepOf({ ...state, typeahead: step.state }, [], focusAt(event.entries, step.match));
 }
 
 function leftItem<Item>(
 	state: BrnMenuLive<Item>,
 	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-left-item' }>,
-): BrnMenuStep<Item> {
+): BrnMenuStepped<Item> {
 	const left = graced(state, (grace) => brnMenuGraceLeftItem(grace, event.item));
 	if (state.highlighted !== event.item || event.toItem || event.submenuOpen) return left;
-	return { ...left, commands: [...left.commands, { type: 'focus-popup' }] };
+	return { ...left, focus: { command: { type: 'focus-popup' }, reason: 'pointer' } };
 }
 
 function timed<Item>(
 	state: BrnMenuLive<Item>,
 	elapsed: (grace: BrnMenuGrace<Item>) => BrnMenuRest<Item> | null,
-): BrnMenuStep<Item> {
+): BrnMenuStepped<Item> {
 	if (state.kind !== 'browsing') return stepOf(state);
 	const rest = elapsed(state.grace);
 	if (rest === null) return stepOf(state);
-	return stepOf({ ...state, grace: rest.grace }, rest.commands);
+	const focus = rest.focus === null ? null : { type: 'focus-item' as const, item: rest.focus, scroll: 'none' as const };
+	return stepOf(
+		{ ...state, grace: rest.grace },
+		rest.commands,
+		focus === null ? null : { command: focus, reason: 'pointer' },
+	);
 }
 
 /** One step of a live menu; `nextBrnMenuState` (brn-menu-update.ts) wraps it. */
@@ -118,7 +125,7 @@ export function brnMenuStepped<Item>(
 	state: BrnMenuLive<Item>,
 	event: BrnMenuEvent<Item>,
 	context: BrnMenuContext,
-): BrnMenuStep<Item> {
+): BrnMenuStepped<Item> {
 	switch (event.type) {
 		case 'item-registered': {
 			return stepOf({ ...state, items: [...state.items, event.item] });
