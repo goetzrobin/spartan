@@ -1,0 +1,30 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '../index';
+import { find, get, until } from './brn-popover-dismiss-testing.test';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false" [open]="true">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+				@if (true) {
+					<h2 brnPopoverTitle id="upper">Upper</h2>
+				}
+				<h2 brnPopoverTitle id="lower">Lower</h2>
+			</div>
+		</div>
+	`,
+})
+class TwoTitlesHost {}
+
+it('labels the popup with the lower of two titles when the upper one sits in a control flow block', async () => {
+	const fixture = TestBed.createComponent(TwoTitlesHost);
+	await until(fixture, () => find('popup') !== null);
+
+	const label = get('popup').getAttribute('aria-labelledby');
+	fixture.destroy();
+
+	expect(label).toBe('lower');
+});

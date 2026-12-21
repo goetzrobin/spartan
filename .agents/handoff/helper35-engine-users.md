@@ -1,0 +1,62 @@
+# Handoff: libraries that use the popover engine (helper35)
+
+Branch `claude/helper35-engine-users`, from main 6d31fa79. Scope: dialog, alert dialog, tooltip, hover
+card, and the popover tests that need no engine change. Popover source is off limits here.
+
+## Shas
+
+- Last fully gated sha: none yet.
+
+## Sort of the open traces (at main f6574b27, 119 open)
+
+| Kind                                      | Alert | Dialog | Tooltip | Hover card | Popover |
+| ----------------------------------------- | ----- | ------ | ------- | ---------- | ------- |
+| Plain port                                | 0     | 0      | 0       | 3          | 43      |
+| Needs an engine change                    | 1     | 6      | 8       | 9          | 22      |
+| New difference, owner decides             | 0     | 0      | 0       | 0          | 3       |
+| Candidate to leave the total, owner calls | 0     | 4      | 4       | 5          | 11      |
+
+## Next unit: outside press and touch
+
+By the lead's change of scope this branch owns `overlay-tree/*`, `model/brn-overlay-press.ts`,
+`model/brn-overlay-press-ignores.ts` and `model/brn-overlay-touch.ts` in popover-next, with gaps 1 to 7
+below. helper30 owns every `model/brn-popover-*.ts`, the runner and the root. Order: the per-pointer
+policy without a behaviour change, the scrollbar rule, then the policies of popover, dialog, tooltip and
+hover card. Gaps 4, 5 and 7 follow, each with a design note to the lead first.
+
+## Engine gaps
+
+The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belong to helper30.
+
+1. Outside-press policy per component, `touchend` and the mouse event after a tap: `tt-229` `tt-231`
+   `tt-233` `tt-234`, `pc-161` `pc-163` `pc-165` `pc-166`, `dismiss-conformance-30` `-32` `-33`.
+2. Passive `touchend` listener: `dlg-254`, `tt-224`, `pc-156`, `dismiss-conformance-13`.
+3. Touch ownership of two instances, the `touchend` half: `pc-160`, `dismiss-conformance-17`.
+4. `compositionend` right before the Escape: `dlg-247`, `tt-217`, `pc-149`, `dismiss-conformance-6`,
+   `adlg-15`. The other tests of `adlg-15` are ported without its id in
+   `brn-alert-dialog-dismiss-conformance.spec.ts`; add the id once `dlg-247` works.
+5. An outside click stopped by another capture listener: `dlg-251`, `dismiss-conformance-10`.
+6. Scrollbar presses: `tt-222`, `pc-154`, `dismiss-conformance-11`.
+7. Elements added while open, for the popover: `dismiss-conformance-15`.
+8. Close type of the close part: `dlg-231`, `focus-conformance-23` `-24`.
+9. `initialFocus` input on the popover: `focus-conformance-7` to `-11`.
+10. Focus: `dlg-213` `dlg-214`, `popup-11`, `popup-13`, `root-99`, `root-109`.
+11. Fixed positioner with a transition: `tt-210`, `pc-142`, `viewport-conformance-7`.
+12. `root-89`: a click opened the popup, then the pointer enters another trigger. Base UI moves the popup
+    at once, ours waits out the second trigger's delay (`enterAnotherTrigger`, pinned case).
+
+## Waiting for an answer
+
+- `root-102` `root-103` `root-104`: ours keeps the popover open where Base UI documents a limitation.
+- `root-109`: focus moved by code out of a non-modal popup closes it.
+- The 24 candidates.
+
+## Open bug
+
+With two titles in one popup, the one registered last labels it. A title in an `@if` registers after a
+static one below it, so the upper title wins. Test: `popover-two-titles.spec.ts.txt`.
+
+## Gotchas
+
+- A spec in brain popover-next cannot import menu-next (import cycle): such tests live in helm.
+- `root-93` and `root-94`: re-run on engine round 5 (`origin/claude/helper30-engine`).
