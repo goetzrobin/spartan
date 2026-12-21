@@ -115,7 +115,7 @@ describe('BrnMenu hover bridge from a root trigger', () => {
 		await until(fixture, () => expect(open('menu-b')).toBe(true));
 	});
 
-	it('leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test) [ngmenu-72]', async () => {
+	it('leaves the crossed sibling row hit-testable but closed and unfocused while the corridor is active, unlike ng-primitives [ngmenu-72]', async () => {
 		await render(NestedHost);
 		await onto('trigger-a');
 		await until(fixture, () => expect(open('menu-a')).toBe(true));

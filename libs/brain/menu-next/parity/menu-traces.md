@@ -358,11 +358,11 @@ A family (`describe.for`, `it.each`) is one line.
 ### open change requests
 
 112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; covered)
-     brn-menu-trigger-hover.spec.ts: "reports a close after the parent declined a hover open without canceling it [menu-112]". A recorded difference from Base UI, decided by the owner: a controlled root whose parent declines a hover open stays closed, so leaving the trigger reports nothing; Base UI reports a close because its store cannot tell a declined open from one applied after React's deferred commit (MenuRoot.test.tsx:4565-4566).
+     brn-menu-trigger-hover.spec.ts: "reports no close after the parent declined a hover open without canceling it, unlike Base UI [menu-112]". A recorded difference from Base UI, decided by the owner: a controlled root whose parent declines a hover open stays closed, so leaving the trigger reports nothing; Base UI reports a close because its store cannot tell a declined open from one applied after React's deferred commit (MenuRoot.test.tsx:4565-4566).
 113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
      brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
 114. `menu-114` **reports two identical requests made in one tick twice** (browser; covered)
-     brn-menu-root-b-handle-requests.spec.ts: "reports two identical requests made in one tick twice [menu-114]". A recorded difference from Base UI, decided by the owner: the first `handle.open('trigger-b')` commits at once, so the second equals the committed state and is not reported (as the covered menu-117 requires); Base UI reports both because React has not committed the first (MenuRoot.test.tsx:4646-4650).
+     brn-menu-root-b-handle-requests.spec.ts: "reports two identical requests made in one tick once, unlike Base UI [menu-114]". A recorded difference from Base UI, decided by the owner: the first `handle.open('trigger-b')` commits at once, so the second equals the committed state and is not reported (as the covered menu-117 requires); Base UI reports both because React has not committed the first (MenuRoot.test.tsx:4646-4650).
 115. `menu-115` **ignores a request made before the root has mounted** (browser; covered)
      brn-menu-root-b-handle-requests.spec.ts: "ignores a request made before the root has mounted". A directive inside the root calls `handle.open()` from its constructor, before `brnMenu` attaches to the handle.
 116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; covered)
@@ -380,7 +380,7 @@ A family (`describe.for`, `it.each`) is one line.
 122. `menu-122` **marks a close without a reason as a dismissal** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:4921, decided by the owner)
      The test closes through Base UI's internal `handle.store.setOpen` with an undefined reason and expects `data-instant="dismiss"`. No public close in Base UI or ours closes without a reason.
 123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; covered)
-     brn-menu-root-b-hover-commit.spec.ts: "commits a hover open after the hover event has been dispatched [menu-123]". A recorded difference from Base UI, decided by the owner: with `delay` 0 ours opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees it; Base UI commits after the event because React schedules the commit (MenuRoot.test.tsx:4953-4955).
+     brn-menu-root-b-hover-commit.spec.ts: "commits a hover open while the hover event is dispatched, unlike Base UI [menu-123]". A recorded difference from Base UI, decided by the owner: with `delay` 0 ours opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees it; Base UI commits after the event because React schedules the commit (MenuRoot.test.tsx:4953-4955).
 124. `menu-124` **reopens immediately when re-hovering the trigger during its close transition** (browser; covered)
      brn-menu-root-b-hover-commit.spec.ts: "reopens immediately when re-hovering the trigger during its close transition".
 125. `menu-125` **leaves focus outside the menu when a keepMounted submenu reopens on hover** (browser; covered)
@@ -2297,9 +2297,9 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### event propagation
 
-1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, decided by the owner; counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
-2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, decided by the owner; counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
 3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "dispatches a bubbling event from the popup to the portal element once".
@@ -2534,7 +2534,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu trigger while the pointer transits toward the open submenu".
 2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; covered)
-   brn-menu-bridge-root.spec.ts: "leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)". Recorded difference: ng-primitives sets `pointer-events: none` on the parent menu during the corridor, so the crossed row cannot be hit (menu-hover-bridge-sibling-triggers.test.ts, same title; `internal/src/hover-bridge/hover-bridge-controller.ts`, suppressSiblingPointerEvents). Ours leaves the row hit-testable and holds the corridor in the model: the test asserts that the row is hit and neither opens nor takes focus.
+   brn-menu-bridge-root.spec.ts: "leaves the crossed sibling row hit-testable but closed and unfocused while the corridor is active, unlike ng-primitives". Recorded difference: ng-primitives sets `pointer-events: none` on the parent menu during the corridor, so the crossed row cannot be hit (menu-hover-bridge-sibling-triggers.test.ts, same title; `internal/src/hover-bridge/hover-bridge-controller.ts`, suppressSiblingPointerEvents). Ours leaves the row hit-testable and holds the corridor in the model: the test asserts that the row is hit and neither opens nor takes focus.
 3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
 4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)

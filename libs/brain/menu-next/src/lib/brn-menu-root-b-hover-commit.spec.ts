@@ -99,7 +99,7 @@ describe('BrnMenu root hover commits', () => {
 		fixture.destroy();
 	});
 
-	it('commits a hover open after the hover event has been dispatched [menu-123]', async () => {
+	it('commits a hover open while the hover event is dispatched, unlike Base UI [menu-123]', async () => {
 		const fixture = TestBed.createComponent(ZeroDelayHost);
 		await settle(fixture);
 		const trigger = get('trigger');
