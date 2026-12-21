@@ -1,0 +1,66 @@
+import { Injectable, type Provider, inject, untracked } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
+import { BRN_FORM_CONTROL_MEMBERS, type BrnFormControlMembers } from './brn-form-control-token';
+import {
+	BRN_FORM_CONTROL_NO_MEMBER,
+	type BrnFormControlMemberEvent,
+	type BrnFormControlMemberState,
+	type BrnHiddenInputShape,
+	brnFormControlMemberInput,
+	brnFormControlMemberShape,
+	nextBrnFormControlMember,
+} from './model/brn-form-control-member';
+
+const MEMBER_KEY = 'member';
+
+export interface BrnFormControlMembersConfig {
+	formValue(): unknown;
+	focusTarget(): HTMLElement | null;
+}
+
+@Injectable()
+export class BrnFormControlMembersRegistry {
+	private readonly _program = brnProgram<
+		BrnFormControlMemberState<HTMLInputElement>,
+		BrnFormControlMemberEvent<HTMLInputElement>,
+		never,
+		null
+	>({
+		initial: BRN_FORM_CONTROL_NO_MEMBER,
+		update: nextBrnFormControlMember,
+		run: () => undefined,
+	});
+
+	public readonly state = this._program.state;
+
+	public send(event: BrnFormControlMemberEvent<HTMLInputElement>): void {
+		this._program.send(event);
+	}
+
+	public input(): HTMLInputElement | null {
+		return brnFormControlMemberInput(untracked(this._program.state));
+	}
+
+	public shape(input: HTMLInputElement): BrnHiddenInputShape {
+		return brnFormControlMemberShape(this._program.state(), input);
+	}
+}
+
+function brnFormControlMembers(config: BrnFormControlMembersConfig): BrnFormControlMembers {
+	const registry = inject(BrnFormControlMembersRegistry);
+	return {
+		memberInputs: () => {
+			const input = registry.input();
+			return input === null ? [] : [{ key: MEMBER_KEY, input, target: config.focusTarget() }];
+		},
+		formValue: () => untracked(() => config.formValue()),
+		focusTarget: () => config.focusTarget(),
+	};
+}
+
+export function provideBrnFormControlMembers(config: () => BrnFormControlMembersConfig): Provider[] {
+	return [
+		BrnFormControlMembersRegistry,
+		{ provide: BRN_FORM_CONTROL_MEMBERS, useFactory: () => brnFormControlMembers(config()) },
+	];
+}
