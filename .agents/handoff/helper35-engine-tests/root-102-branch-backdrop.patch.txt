@@ -1,0 +1,54 @@
+diff --git a/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts b/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts
+index 8eb9bfa63..b2849f412 100644
+--- a/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts
++++ b/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts
+@@ -8,7 +8,8 @@ export function brnWithinBranch(overlays: readonly BrnOverlayRegistration[], pop
+ 	for (const overlay of overlays.slice(start + 1)) {
+ 		const elements = overlay.elements();
+ 		if (!elements.some((element) => branch.some((member) => member.contains(element)))) continue;
+-		if (elements.some((element) => element.contains(node))) return true;
++		if (elements.some((element) => element.contains(node)) || overlay.backdrop?.()?.contains(node) === true)
++			return true;
+ 		const own = overlay.popup?.() ?? null;
+ 		if (own !== null) branch.push(own);
+ 	}
+diff --git a/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts b/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts
+index fa1a8c7a0..69155a38e 100644
+--- a/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts
++++ b/libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts
+@@ -29,6 +29,7 @@ function overlay(
+ 	name = 'overlay',
+ 	openedIn: Element = document.body,
+ 	kind: BrnOverlayKind = 'popup',
++	backdrop: Element | null = null,
+ ): TestOverlay {
+ 	const popup = element();
+ 	const trigger = element('button', openedIn);
+@@ -45,6 +46,7 @@ function overlay(
+ 	const membership = tree.register({
+ 		elements: () => [popup, trigger],
+ 		popup: () => popup,
++		backdrop: () => backdrop,
+ 		opener: () => trigger,
+ 		roots: () => [],
+ 		origin: () => result.origin,
+@@ -737,6 +739,19 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
+ 			expect(tree.within(third.popup, element('span', menu.popup))).toBe(false);
+ 		});
+ 
++		it('the backdrop of an overlay opened from within a popup counts as within that popup, and only while it is open', () => {
++			const outer = overlay(tree);
++			const backdrop = element();
++			const nested = overlay(tree, [], 'nested', outer.popup, 'popup', backdrop);
++			const unrelated = element();
++			overlay(tree, [], 'unrelated', document.body, 'popup', unrelated);
++			expect(tree.within(outer.popup, backdrop)).toBe(true);
++			expect(tree.within(outer.popup, unrelated)).toBe(false);
++			expect(tree.within(nested.popup, backdrop)).toBe(false);
++			nested.unregister();
++			expect(tree.within(outer.popup, backdrop)).toBe(false);
++		});
++
+ 		it('an overlay opened later from elsewhere on the page is not within the popup', () => {
+ 			const first = overlay(tree);
+ 			const unrelated = overlay(tree);

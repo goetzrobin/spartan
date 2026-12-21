@@ -300,9 +300,8 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; covered)
    helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
-1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; covered)
-   helm (`hlm-popover-select-hover.spec.ts`): the same title, with a real mouse, for a modal and a non-modal select opened by a press, by keyboard and by a click event. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3802) and its test calls that a known limitation. Ours stays open: the select popup and its backdrop count as part of the popover it was opened in.
-   New upstream since 315eba7.
+1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; gap)
+   By the owner's decision ours stays open, where Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3802). Not true yet: a modal select opened by keyboard or by a click event closes the popover and the select, because the select's backdrop counts as leaving. Open until the engine is fixed.
    New upstream since 315eba7.
 1. `root-103` **currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it** (browser; covered)
    helm (`hlm-popover-hover-families.spec.ts`): the same title. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3756) and its test calls that current behaviour, not the desired one. It stays open: the tooltip popup counts as part of the popover it was opened in.

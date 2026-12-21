@@ -135,6 +135,23 @@ describe.each(changeDetectionModes)('BrnPopover opened by hover with a select in
 		},
 	);
 
+	it('closes when the pointer moves on the page after a modal select was dismissed, with the pointer resting on the trigger before', async () => {
+		await openByHover();
+		await openSelect('keyboard');
+		await longerThanAnyClose();
+		await settle(fixture);
+		const { left, top } = get('trigger').getBoundingClientRect();
+		expect(document.elementFromPoint(left + 5, top + 5)?.hasAttribute('data-brn-popover-backdrop')).toBe(true);
+		await userEvent.hover(document.body, { position: { x: 300, y: 500 } });
+		await settle(fixture);
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => get('select-trigger').getAttribute('aria-expanded') === 'false');
+		await userEvent.hover(get('page'));
+		await longerThanAnyClose();
+		await settle(fixture);
+		expect(find('popover')).toBeNull();
+	});
+
 	it('closes when the pointer moves on the page after a modal select inside it was dismissed with the pointer outside', async () => {
 		await openByHover();
 		await userEvent.hover(get('inside'));
