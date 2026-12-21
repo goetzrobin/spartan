@@ -71,6 +71,18 @@ describe('BrnSubmenuTrigger presses', () => {
 		expect(opened?.triggerId).toBe(get('more').id);
 	});
 
+	it('ignores an ordinary mouse press with the default openOnHover [menu-522]', async () => {
+		const more = get('more');
+		const pointerInit = { bubbles: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };
+		more.dispatchEvent(new PointerEvent('pointerdown', { ...pointerInit, detail: 0, buttons: 1 }));
+		more.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		more.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+		await settle(fixture);
+
+		expect(find('submenu')).toBeNull();
+	});
+
 	it('toggles the submenu on repeated screen reader activation with the default openOnHover [menu-518]', async () => {
 		const settleFrames = async (): Promise<void> => {
 			await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -94,6 +106,35 @@ describe('BrnSubmenuTrigger presses', () => {
 		});
 		await settleFrames();
 		expect(find('parent-menu')).not.toBeNull();
+	});
+
+	it('keeps a submenu the pointer opened open, with focus on its trigger, when the trigger is clicked [ngmenu-291]', async () => {
+		await userEvent.hover(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+
+		await userEvent.click(get('more'));
+		await settle(fixture);
+
+		expect(find('submenu')).not.toBeNull();
+		expect(focused()).toBe('more');
+	});
+
+	it('closes only the submenu on Escape after a click on a submenu the pointer opened [ngmenu-292]', async () => {
+		await userEvent.hover(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await userEvent.click(get('more'));
+		await settle(fixture);
+
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+		expect(find('parent-menu')).not.toBeNull();
+		expect(focused()).toBe('more');
 	});
 
 	it.each([

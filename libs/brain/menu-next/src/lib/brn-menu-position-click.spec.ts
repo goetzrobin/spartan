@@ -16,7 +16,7 @@ const SETTLE_MS = 50;
 				<div brnMenuPopup *brnMenuPortal data-testid="root-menu">
 					<button brnMenuItem data-testid="item-1">Item 1</button>
 					<ng-container brnSubmenu>
-						<button brnSubmenuTrigger data-testid="submenu-trigger">Open Submenu</button>
+						<button brnSubmenuTrigger data-testid="submenu-trigger" [openOnHover]="openOnHover()">Open Submenu</button>
 						<div brnMenuPopup *brnMenuPortal data-testid="submenu">
 							<button brnMenuItem data-testid="submenu-item-1">Submenu Item 1</button>
 							<button brnMenuItem data-testid="submenu-item-2">Submenu Item 2</button>
@@ -29,6 +29,7 @@ const SETTLE_MS = 50;
 })
 class SubmenuHost {
 	public readonly dir = signal<'ltr' | 'rtl'>('ltr');
+	public readonly openOnHover = signal(true);
 }
 
 function press(target: HTMLElement, pointerType: 'mouse' | 'touch'): void {
@@ -81,7 +82,8 @@ describe('BrnSubmenuTrigger click activation', () => {
 		expect(trigger.getAttribute('aria-expanded')).toBe('true');
 	});
 
-	it('should open the submenu on a mouse click and keep it open on a second click [ngmenu-286]', async () => {
+	it('opens the submenu on a mouse click with hover opening off, and closes it on a second click, as Base UI useClick toggles [ngmenu-286]', async () => {
+		fixture.componentInstance.openOnHover.set(false);
 		const trigger = await openRootMenu();
 
 		press(trigger, 'mouse');
@@ -90,7 +92,27 @@ describe('BrnSubmenuTrigger click activation', () => {
 		});
 
 		press(trigger, 'mouse');
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+	});
+
+	it('keeps a submenu the pointer opened open through two mouse clicks on its trigger [ngmenu-286]', async () => {
+		const trigger = await hoverOpenSubmenu();
+
+		press(trigger, 'mouse');
 		await expectSubmenuOpenAfterSettling();
+
+		press(trigger, 'mouse');
+		await expectSubmenuOpenAfterSettling();
+	});
+
+	it('leaves the submenu closed on a mouse click with no hover before it, with hover opening on [menu-522]', async () => {
+		const trigger = await openRootMenu();
+
+		press(trigger, 'mouse');
+		await settle(fixture, SETTLE_MS);
+		expect(find('submenu')).toBeNull();
 	});
 
 	it('should open the submenu on a touch tap and close it on a second tap [ngmenu-287]', async () => {

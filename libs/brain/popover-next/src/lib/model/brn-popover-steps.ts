@@ -1,3 +1,4 @@
+import { brnAreaReleaseTimer } from './brn-popover-area-timer';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseFocus,
@@ -87,8 +88,8 @@ export function brnModality(context: BrnPopoverContext, placedBy: BrnPopoverPlac
 	};
 }
 
-export function pinned(since: BrnPinnedSince): PinnedMode {
-	return { kind: 'pinned', since, pendingOpen: null, exit: 'untracked' };
+export function pinned(since: BrnPinnedSince, source: BrnInputSource | null): PinnedMode {
+	return { kind: 'pinned', since, pendingOpen: null, exit: 'untracked', source };
 }
 
 function gestureModeAtOpen(gesture: BrnTriggerGesture, patience: BrnPatienceAtOpen): BrnPopoverMode {
@@ -97,7 +98,7 @@ function gestureModeAtOpen(gesture: BrnTriggerGesture, patience: BrnPatienceAtOp
 			return { kind: 'hovering', phase: patience };
 		}
 		case 'press': {
-			return pinned('trigger-press');
+			return pinned('trigger-press', { kind: 'trigger', gesture });
 		}
 	}
 }
@@ -108,10 +109,10 @@ function modeAtOpen(owner: BrnPopoverOwner, patience: BrnPatienceAtOpen): BrnPop
 			return gestureModeAtOpen(owner.gesture, patience);
 		}
 		case 'program': {
-			return pinned('program');
+			return pinned('program', null);
 		}
 		case 'area': {
-			return pinned('trigger-press');
+			return pinned('trigger-press', { kind: 'area', input: owner.input });
 		}
 	}
 }
@@ -188,12 +189,13 @@ export function openingCommands(
 		);
 	}
 	commands.push({ type: 'enter-tree' }, ...followOrigin(owner, context));
+	if (owner.kind === 'area') commands.push(brnAreaReleaseTimer(owner.releaseDelay));
 	switch (mode.kind) {
 		case 'hovering': {
 			return [...commands, ...brnPatienceCommands(mode)];
 		}
 		case 'pinned': {
-			commands.push(...pinCommands(state.modality, owner, ownerSource(owner)));
+			commands.push(...pinCommands(state.modality, owner, mode.source));
 			commands.push({
 				type: 'focus',
 				target: 'popup-initial',

@@ -37,6 +37,8 @@ export interface BrnMenuBase<Item> {
 	readonly highlighted: Item | null;
 	readonly entry: Item | null;
 	readonly highlightedBy: BrnMenuHighlightOrigin;
+	/** The item a pointer move asked to focus, until that item reports the focus. */
+	readonly focusing: Item | null;
 }
 
 export type BrnMenuState<Item> =
@@ -67,7 +69,12 @@ export type BrnMenuEvent<Item> =
 			readonly at: number;
 			readonly entries: readonly BrnMenuEntry<Item>[];
 	  }
-	| { readonly type: 'item-focused'; readonly item: Item }
+	| {
+			readonly type: 'item-focused';
+			readonly item: Item;
+			/** 'pointer' when the item focused itself after its own pointer move asked for it. */
+			readonly by: 'pointer' | 'other';
+	  }
 	| { readonly type: 'item-blurred'; readonly item: Item }
 	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
 	| {
@@ -84,7 +91,13 @@ export type BrnMenuEvent<Item> =
 			readonly item: Item | null;
 			readonly hover: BrnMenuHoverTiming;
 	  }
-	| { readonly type: 'pointer-moved'; readonly point: BrnPoint; readonly item: Item | null }
+	| {
+			readonly type: 'pointer-moved';
+			readonly point: BrnPoint;
+			readonly item: Item | null;
+			/** The item may take focus from the pointer: it is reachable and no text entry holds focus. */
+			readonly focusable: boolean;
+	  }
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
@@ -122,7 +135,7 @@ export interface BrnMenuContext {
 
 export type BrnMenuHoverTiming = 'immediate' | 'delayed';
 
-export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred';
+export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred' | 'focus';
 
 export interface BrnMenuResult {
 	readonly pointer: BrnMenuPointerResult;
@@ -140,12 +153,22 @@ export const BRN_MENU_BLOCKED: BrnMenuResult = { pointer: 'blocked' };
 
 export const BRN_MENU_DEFERRED: BrnMenuResult = { pointer: 'deferred' };
 
+export const BRN_MENU_FOCUS: BrnMenuResult = { pointer: 'focus' };
+
 export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
 	return delay > 0 ? 'delayed' : 'immediate';
 }
 
 export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
-	return { kind: 'idle', items: [], direction: 'ltr', highlighted: null, entry: null, highlightedBy: 'none' };
+	return {
+		kind: 'idle',
+		items: [],
+		direction: 'ltr',
+		highlighted: null,
+		entry: null,
+		highlightedBy: 'none',
+		focusing: null,
+	};
 }
 
 export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<Item> {
@@ -156,6 +179,7 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		highlighted: base.highlighted,
 		entry: base.entry,
 		highlightedBy: base.highlightedBy,
+		focusing: base.focusing,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
 		motion: { kind: 'unmoved' },
@@ -164,6 +188,10 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 
 export function brnMenuHighlighted<Item>(state: BrnMenuState<Item>): Item | null {
 	return state.kind === 'destroyed' ? null : state.highlighted;
+}
+
+export function brnMenuFocusing<Item>(state: BrnMenuState<Item>): Item | null {
+	return state.kind === 'destroyed' ? null : state.focusing;
 }
 
 export function brnMenuHighlightMoved<Item>(state: BrnMenuState<Item>): boolean {

@@ -2,8 +2,8 @@ import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestCloseFor, staying } from './brn-popover-close-request';
 import type {
 	BrnCloseCause,
-	BrnLeavingReturn,
 	BrnPinnedSince,
+	BrnPinReturn,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverState,
@@ -15,6 +15,8 @@ import { pinCommands, pinned, unchanged, unpinCommands } from './brn-popover-ste
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type PinnedMode = Extract<OpenState['mode'], { kind: 'pinned' }>;
+type LeavingMode = Extract<OpenState['mode'], { phase: 'leaving' }>;
+type PinLeavingMode = Extract<LeavingMode, { returnsTo: BrnPinReturn }>;
 
 const CANCEL_SWITCH: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
 const CANCEL_CLOSE: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
@@ -26,11 +28,10 @@ function closeNow(state: OpenState, cause: BrnCloseCause, context: BrnPopoverCon
 
 function leaveFor(
 	state: OpenState,
-	returnsTo: BrnLeavingReturn,
+	mode: LeavingMode,
 	closeDelay: BrnMs,
 	commands: readonly BrnPopoverCommand[],
 ): BrnPopoverStep {
-	const mode = { kind: 'hovering', phase: 'leaving', returnsTo, endReason: 'sibling-open' } as const;
 	return {
 		state: { ...state, mode },
 		commands: [
@@ -42,8 +43,15 @@ function leaveFor(
 	};
 }
 
-function pinReturn(mode: PinnedMode): BrnLeavingReturn {
-	return `pinned-by-${mode.since}`;
+function leavingPin(mode: PinnedMode): PinLeavingMode {
+	return {
+		kind: 'hovering',
+		phase: 'leaving',
+		returnsTo: `pinned-by-${mode.since}`,
+		endReason: 'sibling-open',
+		exit: mode.exit,
+		source: mode.source,
+	};
 }
 
 function siblingHoveredWhileHovering(
@@ -56,7 +64,8 @@ function siblingHoveredWhileHovering(
 			return closeNow(state, 'hover-ended', context);
 		}
 		case 'after-delay': {
-			return leaveFor(state, 'following', timing.closeDelay, []);
+			const mode = { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'sibling-open' } as const;
+			return leaveFor(state, mode, timing.closeDelay, []);
 		}
 	}
 }
@@ -72,7 +81,7 @@ function siblingHoveredWhilePinned(
 			return closeNow(state, 'dismissed', context);
 		}
 		case 'after-delay': {
-			return leaveFor(state, pinReturn(mode), timing.closeDelay, unpinCommands(state.modality));
+			return leaveFor(state, leavingPin(mode), timing.closeDelay, unpinCommands(state.modality));
 		}
 	}
 }
@@ -93,7 +102,7 @@ export function brnSiblingHoveredWhileOpen(
 	}
 }
 
-function pinOfReturn(returnsTo: Exclude<BrnLeavingReturn, 'following'>): BrnPinnedSince {
+function pinOfReturn(returnsTo: BrnPinReturn): BrnPinnedSince {
 	switch (returnsTo) {
 		case 'pinned-by-program': {
 			return 'program';
@@ -110,10 +119,11 @@ function pinOfReturn(returnsTo: Exclude<BrnLeavingReturn, 'following'>): BrnPinn
 	}
 }
 
-export function brnBackToPin(state: OpenState, returnsTo: Exclude<BrnLeavingReturn, 'following'>): BrnPopoverStep {
+export function brnBackToPin(state: OpenState, mode: PinLeavingMode): BrnPopoverStep {
+	const back: PinnedMode = { ...pinned(pinOfReturn(mode.returnsTo), mode.source), exit: mode.exit };
 	return {
-		state: { ...state, mode: pinned(pinOfReturn(returnsTo)) },
-		commands: [CANCEL_CLOSE, ...pinCommands(state.modality, state.owner, null)],
+		state: { ...state, mode: back },
+		commands: [CANCEL_CLOSE, ...pinCommands(state.modality, state.owner, mode.source)],
 		request: null,
 	};
 }
