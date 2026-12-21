@@ -114,7 +114,13 @@ describe('a range that holds a day of the week (react-day-picker rangeContainsDa
 });
 
 describe('a range that leaves out disabled days', () => {
-	const rules: BrnCalendarRangeRules = { required: false, min: 0, max: null, excludeDisabled: true };
+	const rules: BrnCalendarRangeRules = {
+		required: false,
+		min: 0,
+		max: null,
+		excludeDisabled: true,
+		resetOnSelect: true,
+	};
 	const started = { kind: 'started', start: new Date(2024, 8, 2) } as const;
 	const press = (dateDisabled: BrnCalendarMatcher<Date>) =>
 		brnCalendarRangeAfterPress(nativeContext({ dateDisabled }), rules, started, new Date(2024, 8, 7));

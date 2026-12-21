@@ -44,12 +44,13 @@ export const Multiple: Story<BrnCalendarRoot<Date>> = {
 export const Range: Story<BrnCalendarRoot<Date>> = {
 	notes: {
 		try: 'Press a day to start a range and a second day to end it. Press a third day.',
-		expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+		expect:
+			'The days between the two ends are marked. With resetOnSelect, a press after a complete range starts a new one.',
 	},
 	render: () => ({
 		props: { today: new Date(2026, 5, 15), value: { start: new Date(2026, 5, 22), end: new Date(2026, 6, 6) } },
 		template: `
-    <hlm-calendar id='range' class='rounded-lg border' mode='range' [numberOfMonths]='2' [today]='today' [defaultValue]='value' />
+    <hlm-calendar id='range' class='rounded-lg border' mode='range' resetOnSelect [numberOfMonths]='2' [today]='today' [defaultValue]='value' />
     `,
 	}),
 };
