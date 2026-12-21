@@ -4,7 +4,7 @@ import angular from '@analogjs/vite-plugin-angular';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vite';
-import { brnMouse } from './browser-commands';
+import type { BrowserCommand } from 'vitest/node';
 
 const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
 const requestedBrowser = process.env['BRN_TEST_BROWSER'] ?? 'chromium';
@@ -12,6 +12,19 @@ const testBrowser = BROWSERS.find((browser) => browser === requestedBrowser);
 if (!testBrowser) {
 	throw new Error(`BRN_TEST_BROWSER must be one of ${BROWSERS.join(', ')}, not "${requestedBrowser}".`);
 }
+
+/**
+ * Real mouse input at a point of the top-level page, through Playwright's mouse, so a spec can press, move and
+ * release the same way in Chromium, Firefox and WebKit. A press and a release first move the mouse to the point.
+ */
+const brnMouse: BrowserCommand<[type: 'move' | 'down' | 'up', x: number, y: number]> = async (context, type, x, y) => {
+	if (context.provider.name !== 'playwright') {
+		throw new Error(`brnMouse needs the playwright provider, not ${context.provider.name}.`);
+	}
+	await context.page.mouse.move(x, y);
+	if (type === 'down') await context.page.mouse.down();
+	if (type === 'up') await context.page.mouse.up();
+};
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
