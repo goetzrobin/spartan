@@ -143,9 +143,7 @@ describe('BrnAutocomplete keyboard interactions', () => {
 		await settle(fixture);
 		expect(input().value).toBe('alpha');
 		expect(host.clicks).toEqual([]);
-		await until(fixture, () => {
-			expect(input().getAttribute('aria-expanded')).toBe('false');
-		});
+		expect(input().getAttribute('aria-expanded')).toBe('true');
 		get('popup').removeEventListener('click', stop, { capture: true });
 
 		await userEvent.keyboard('{Backspace}{Backspace}');

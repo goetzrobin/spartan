@@ -14,7 +14,7 @@ export interface BrnAutocompleteOptions {
 	limit(): number | null;
 	matching(): BrnComboboxMatching;
 	itemToStringValue(): ((value: never) => string) | undefined;
-	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;
+	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason, event: Event | null): void;
 }
 
 export const BRN_AUTOCOMPLETE_OPTIONS = new InjectionToken<BrnAutocompleteOptions>('BrnAutocompleteOptions');
