@@ -34,6 +34,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	kind: 'configuring',
 	value: false,
 	initialValue: false,
+	formWrite: { kind: 'awaited' },
 	owner: { kind: 'self' },
 	disabledByInput: false,
 	disabledByForm: false,
@@ -80,8 +81,10 @@ export const starts = {
 	'configuring/form': { ...configuring, owner: form },
 	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
 	'configuring/awaiting-render': { ...configuring, fieldReport: { kind: 'awaiting-render' } },
+	'configuring/form-written': { ...configuring, formWrite: { kind: 'seen' } },
 	ready,
 	'ready/awaiting-render': { ...ready, fieldReport: { kind: 'awaiting-render' } },
+	'ready/form-written': { ...ready, formWrite: { kind: 'seen' } },
 	'ready/input': { ...ready, owner: { kind: 'input' } },
 	'ready/form': { ...ready, owner: form },
 	'ready/input-and-form': { ...ready, owner: inputAndForm },
@@ -325,6 +328,7 @@ export function rowOf(state: TestState): string {
 			return [
 				state.kind,
 				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(state.fieldReport.kind === 'none' ? [] : [state.fieldReport.kind]),
 			].join('/');
 		}
@@ -333,6 +337,7 @@ export function rowOf(state: TestState): string {
 			return [
 				state.kind,
 				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(feature === null ? [] : [feature]),
 				...(state.popup === 'open' ? ['popup-open'] : []),
 			].join('/');

@@ -119,6 +119,7 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 			settle(false);
 		},
 		valueChanged: () => undefined,
+		formWritten: () => undefined,
 		disabledChanged: (disabled) => {
 			this._program.send({ type: 'disabled-changed', disabled });
 		},

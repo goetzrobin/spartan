@@ -121,6 +121,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 		valueChanged: () => {
 			this._program.send({ type: 'page-changed' });
 		},
+		formWritten: () => undefined,
 		disabledChanged: () => {
 			this._program.send({ type: 'disabled-changed' });
 		},

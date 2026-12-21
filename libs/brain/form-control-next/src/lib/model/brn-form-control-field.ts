@@ -6,6 +6,7 @@ import type {
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
+	BrnFormControlValueSource,
 } from './brn-form-control-model';
 
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
@@ -22,8 +23,9 @@ export function brnValueRelayed<Value, Cause, Change, Touch>(
 	step: Step<Value, Cause, Change, Touch>,
 	state: Reporting<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
+	source: BrnFormControlValueSource,
 ): Step<Value, Cause, Change, Touch> {
-	const relay: Command<Value, Cause, Change, Touch> = { type: 'relay-value', value: state.value };
+	const relay: Command<Value, Cause, Change, Touch> = { type: 'relay-value', value: state.value, source };
 	switch (context.governance.kind) {
 		case 'governed': {
 			return { ...step, commands: [...step.commands, relay] };

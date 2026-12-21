@@ -121,6 +121,10 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 		this._program.send({ type: 'value-changed' });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): void {
 		this._program.send({ type: 'disabled-changed' });
 	}
