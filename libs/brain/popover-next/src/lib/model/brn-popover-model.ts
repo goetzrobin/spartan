@@ -294,4 +294,4 @@ export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
 
 export type { BrnCloseFocus, BrnFocusRing, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';
 
-export type { BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';
+export type { BrnCloseRequest, BrnLastClose, BrnPendingOpen, BrnRequestedExit } from './brn-popover-request-model';

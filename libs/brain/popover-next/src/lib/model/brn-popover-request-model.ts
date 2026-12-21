@@ -14,15 +14,18 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
+export type BrnRequestedExit = BrnCloseExit | 'at-once';
+
 export interface BrnCloseRequest {
 	reason: BrnPopoverChangeReason;
 	focus: BrnCloseFocus;
 	cause: BrnCloseCause;
 	by: BrnCloseBy;
-	exit: BrnCloseExit;
+	exit: BrnRequestedExit;
 	allowed: readonly number[];
 }
 
 export interface BrnDecidedClose extends BrnCloseRequest {
+	exit: BrnCloseExit;
 	end: BrnCloseEnd;
 }

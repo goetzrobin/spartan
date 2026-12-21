@@ -44,7 +44,7 @@ import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
-import { brnReportAfterRender } from './brn-popover-report';
+import { brnAfterRenderReporter } from './brn-popover-report';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
@@ -184,7 +184,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
-		reportAfterRender: (command) => brnReportAfterRender(this, command),
+		reportAfterRender: brnAfterRenderReporter(this),
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
 		hoverExit: (command) => {

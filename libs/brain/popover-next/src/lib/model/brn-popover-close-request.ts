@@ -1,3 +1,4 @@
+import { brnCarriedExit } from './brn-popover-close-answer';
 import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
@@ -48,9 +49,9 @@ export function requestCloseFor(
 	stay: BrnCloseStay,
 ): BrnPopoverStep {
 	const issued = issueClose(state, stay);
-	const close: BrnCloseRequest = {
+	const close: Omit<BrnDecidedClose, 'end'> = {
 		...asked,
-		exit: state.closeRequested?.exit ?? 'unmount',
+		exit: brnCarriedExit(state.closeRequested),
 		allowed: [...allowedSoFar(state), issued.number],
 	};
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
@@ -70,7 +71,7 @@ export function closeWithoutAsking(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const { asking, number } = issueClose(state, staying(state));
-	const exit = state.closeRequested?.exit ?? 'unmount';
+	const exit = brnCarriedExit(state.closeRequested);
 	return closeFrom(asking, { ...asked, exit, allowed: [...allowedSoFar(state), number] }, context, null);
 }
 

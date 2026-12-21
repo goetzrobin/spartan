@@ -1,5 +1,6 @@
 import { brnAreaPressedAgain, brnAreaReleaseArmed } from './brn-popover-area-release';
-import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
+import { brnCloseAnswered, brnRequestReleased } from './brn-popover-close-answer';
+import { brnHeldRequest } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
@@ -35,7 +36,7 @@ import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhi
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
-import { closeFrom, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
 
 export { brnPopoverEntering } from './brn-popover-derived';
@@ -150,9 +151,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'open-input':
 		case 'open-input-initial': {
-			if (event.open) return unchanged(state);
-			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
-			return closeFrom(state, { ...requested, end: 'closed' }, context, null);
+			return event.open ? unchanged(state) : brnCloseAnswered(state, context);
 		}
 		case 'suspended-input': {
 			return brnSuspendedWhileOpen(state, event, context);
@@ -224,6 +223,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'destroyed': {
 			return brnTeardown(state);
 		}
+		case 'program-unmount': {
+			return unchanged(brnRequestReleased(state));
+		}
 		case 'hold': {
 			return unchanged(brnHeldRequest(state, event.close));
 		}
@@ -236,8 +238,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'keep-mounted-input':
 		case 'behavior-keep-changed':
 		case 'hover-move':
-		case 'exit-finished':
-		case 'program-unmount': {
+		case 'exit-finished': {
 			return unchanged(state);
 		}
 	}

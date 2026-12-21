@@ -38995,7 +38995,11 @@ describe('a request to open that the parent has not answered yet', () => {
 });
 
 type HeldRow =
-	'closing/dismissed/held' | 'closing/hover-ended/held' | 'open/close-requested' | 'open/close-requested/held';
+	| 'closing/dismissed/held'
+	| 'closing/hover-ended/held'
+	| 'open/close-requested'
+	| 'open/close-requested/held'
+	| 'open/close-requested/at-once';
 type HeldColumn = 'exit-finished' | 'program-unmount' | 'hold' | 'hold/stale' | 'open-input' | 'open-input/open';
 
 interface FullOutcome {
@@ -39080,6 +39084,10 @@ const CLOSE_REQUESTED: OpenState = {
 	closes: 1,
 };
 const CLOSE_REQUESTED_HELD: OpenState = { ...CLOSE_REQUESTED, closeRequested: { ...ESCAPE_REQUEST, exit: 'hold' } };
+const CLOSE_REQUESTED_AT_ONCE: OpenState = {
+	...CLOSE_REQUESTED,
+	closeRequested: { ...ESCAPE_REQUEST, exit: 'at-once' },
+};
 const REOPENED: OpenState = {
 	kind: 'open',
 	owner: { kind: 'program', trigger: null, fallback: T1, removed: null },
@@ -39126,6 +39134,11 @@ const UNMOUNT: readonly BrnPopoverCommand[] = [
 	{ type: 'unmount-view' },
 	{ type: 'emit-change-complete', open: false },
 ];
+const UNMOUNT_AT_ONCE: readonly BrnPopoverCommand[] = [
+	{ type: 'stop-positioning' },
+	{ type: 'unmount-view' },
+	{ type: 'complete-after-render', open: false },
+];
 const REOPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'start-positioning', anchor: null },
 	{ type: 'enter-tree' },
@@ -39158,6 +39171,7 @@ const heldStarts: { readonly [Key in HeldRow]: Start } = {
 	),
 	'open/close-requested': fromOpen(controlled, { type: 'escape-key' }),
 	'open/close-requested/held': fromOpen(controlled, { type: 'escape-key' }, holdFirst),
+	'open/close-requested/at-once': fromOpen(controlled, { type: 'escape-key' }, { type: 'program-unmount' }),
 };
 
 const heldStates: { readonly [Key in HeldRow]: BrnPopoverState } = {
@@ -39165,6 +39179,7 @@ const heldStates: { readonly [Key in HeldRow]: BrnPopoverState } = {
 	'closing/hover-ended/held': HELD_HOVER_ENDED,
 	'open/close-requested': CLOSE_REQUESTED,
 	'open/close-requested/held': CLOSE_REQUESTED_HELD,
+	'open/close-requested/at-once': CLOSE_REQUESTED_AT_ONCE,
 };
 
 const heldColumns: { readonly [Key in HeldColumn]: BrnPopoverEvent } = {
@@ -39192,7 +39207,7 @@ const heldTable: { readonly [Key in HeldRow]: { readonly [Key in HeldColumn]: Fu
 	'closing/hover-ended/held': heldClosingCells(HELD_HOVER_ENDED),
 	'open/close-requested': {
 		'exit-finished': stays(CLOSE_REQUESTED),
-		'program-unmount': stays(CLOSE_REQUESTED),
+		'program-unmount': stays(CLOSE_REQUESTED_AT_ONCE),
 		hold: stays(CLOSE_REQUESTED_HELD),
 		'hold/stale': stays(CLOSE_REQUESTED),
 		'open-input': { state: REQUESTED_CLOSING, commands: [...LEAVE_TO_BEFORE_OPEN, OWNER_CLOSING] },
@@ -39200,11 +39215,22 @@ const heldTable: { readonly [Key in HeldRow]: { readonly [Key in HeldColumn]: Fu
 	},
 	'open/close-requested/held': {
 		'exit-finished': stays(CLOSE_REQUESTED_HELD),
-		'program-unmount': stays(CLOSE_REQUESTED_HELD),
+		'program-unmount': stays(CLOSE_REQUESTED_AT_ONCE),
 		hold: stays(CLOSE_REQUESTED_HELD),
 		'hold/stale': stays(CLOSE_REQUESTED_HELD),
 		'open-input': { state: { ...REQUESTED_CLOSING, exit: 'hold' }, commands: [...LEAVE_TO_BEFORE_OPEN, OWNER_CLOSING] },
 		'open-input/open': stays(CLOSE_REQUESTED_HELD),
+	},
+	'open/close-requested/at-once': {
+		'exit-finished': stays(CLOSE_REQUESTED_AT_ONCE),
+		'program-unmount': stays(CLOSE_REQUESTED_AT_ONCE),
+		hold: stays(CLOSE_REQUESTED_AT_ONCE),
+		'hold/stale': stays(CLOSE_REQUESTED_AT_ONCE),
+		'open-input': {
+			state: { ...unmountedAfter(REQUESTED_CLOSING), lastTrigger: null },
+			commands: [...LEAVE_TO_BEFORE_OPEN, ...UNMOUNT_AT_ONCE, OWNER_CLOSED],
+		},
+		'open-input/open': stays(CLOSE_REQUESTED_AT_ONCE),
 	},
 };
 
@@ -39261,7 +39287,7 @@ function held(state: BrnPopoverState): BrnPopoverState {
 	}
 }
 
-type HeldTwin = Exclude<HeldRow, 'open/close-requested'>;
+type HeldTwin = Exclude<HeldRow, 'open/close-requested' | 'open/close-requested/at-once'>;
 
 const unheldTwins: { readonly [Key in HeldTwin]: Start } = {
 	'closing/dismissed/held': starts['closing/dismissed'],
@@ -39272,7 +39298,7 @@ const unheldTwins: { readonly [Key in HeldTwin]: Start } = {
 const heldDiffers: { readonly [Key in HeldTwin]: readonly Column[] } = {
 	'closing/dismissed/held': ['exit-finished'],
 	'closing/hover-ended/held': ['exit-finished'],
-	'open/close-requested/held': [],
+	'open/close-requested/held': ['program-unmount'],
 };
 
 describe('a held close against every event of the main table', () => {
@@ -39437,6 +39463,7 @@ describe('an unanswered close request against every event of the main table', ()
 			'open-input',
 			'open-input-initial/false',
 			'hold',
+			'program-unmount',
 		]);
 	});
 });

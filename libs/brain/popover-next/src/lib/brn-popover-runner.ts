@@ -199,6 +199,7 @@ export class BrnPopoverRunner {
 				this._host.completeChange(command.open);
 				return;
 			}
+			case 'complete-after-render':
 			case 'report-after-render': {
 				this._host.reportAfterRender(command);
 				return;
