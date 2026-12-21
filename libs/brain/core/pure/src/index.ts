@@ -13,6 +13,7 @@ export * from './native-button-type';
 export * from './open-highlight';
 export * from './orientation';
 export * from './pointer-button';
+export * from './pointer-reversal';
 export * from './pointer-type';
 export * from './press-input';
 export * from './registrations';
