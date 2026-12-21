@@ -72,7 +72,9 @@ export type Row =
 	| 'open/settled-reconciling'
 	| 'closed/reconciling'
 	| 'closing/reconciling'
-	| 'closed/unknown-initial';
+	| 'closed/unknown-initial'
+	| 'open/unknown-initial'
+	| 'open/reconciling-from-empty';
 
 export const CONTEXT: Context = {
 	disabled: false,
