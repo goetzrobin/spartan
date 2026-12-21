@@ -1581,16 +1581,16 @@ Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `c
 
 ### prop: container
 
-1. `sel-604` **renders the popup inside an element** (browser; gap)
-   New upstream since c89b313.
-2. `sel-605` **renders the popup inside the element of a ref** (browser; gap)
-   New upstream since c89b313.
-3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; gap)
-   New upstream since c89b313.
+1. `sel-604` **renders the popup inside an element** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside an element". New upstream since c89b313. Fails when the portal ignores its container.
+2. `sel-605` **renders the popup inside the element of a ref** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name". New upstream since c89b313. The Angular form of a ref is a template reference variable, on an ancestor or a later sibling. Fails when the portal ignores its container.
+3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render". New upstream since c89b313. Fails when the portal ignores its container.
 4. `sel-607` **moves the popup when the container changes** (browser; gap)
    New upstream since c89b313.
-5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
-   New upstream since c89b313.
+5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass". New upstream since c89b313. The Angular form of a ref attached in the same commit; zone and zoneless. Fails when the portal ignores its container.
 
 ### event propagation
 
