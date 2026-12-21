@@ -8,6 +8,7 @@ import {
 	Directive,
 	forwardRef,
 	inject,
+	Injector,
 	input,
 	type OnChanges,
 	type OnInit,
@@ -140,7 +141,9 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 		searchChangeDetails: this.searchChangeDetails,
 		valueChange: this.valueChange,
 		valueChangeDetails: this.valueChangeDetails,
+		injector: inject(Injector),
 		item: (key) => untracked(this._items).find((item) => item.key === key) ?? null,
+		itemKeys: () => untracked(this._items).map((item) => item.key),
 		textOf: (key) => this.textOf(key),
 		send: (event) => {
 			this._program.send(event);
@@ -231,7 +234,7 @@ export class BrnCommand implements BrnCommandRef, ControlValueAccessor, OnChange
 	}
 
 	public itemsRendered(): void {
-		this._target.list.itemsOrdered(untracked(this._items).map((item) => item.key));
+		this._program.send({ type: 'items-rendered' });
 	}
 
 	public groupRegistered(key: string, parent: string | null, retained: boolean): void {
