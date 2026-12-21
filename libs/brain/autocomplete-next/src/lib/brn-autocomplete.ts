@@ -128,6 +128,7 @@ export class BrnAutocomplete implements OnChanges {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly openOnInputClick = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly submitOnItemClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly inline = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
@@ -146,5 +147,6 @@ export class BrnAutocomplete implements OnChanges {
 		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.modeChanged();
+		if (changes.inline) store.inlineChanged(this.inline());
 	}
 }

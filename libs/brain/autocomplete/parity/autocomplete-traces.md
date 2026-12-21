@@ -149,17 +149,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-auto-highlight.spec.ts`: "retains highlight when clearing the query with autoHighlight enabled".
 8. `ac-38` **highlights the first item immediately when behavior is "always"** (browser; covered)
    brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights the first item immediately when behavior is "always"".
-9. `ac-39` **keeps the latest pointer highlight on outside blur when behavior is "always"** (browser; missing feature)
-   `autoHighlight` is a boolean: no `'always'` mode.
+9. `ac-39` **keeps the latest pointer highlight on outside blur when behavior is "always"** (browser; covered)
+   brain next `brn-autocomplete-inline.spec.ts`: "keeps the latest pointer highlight on outside blur when behavior is "always"". An inline list is its own model state; blur only records that focus left. Fails when blur clears the inline highlight.
 
 ### prop: autoHighlight › asynchronous items
 
 1. `ac-40` **highlights a candidate arriving after typing** (browser; covered)
    brain next `brn-autocomplete-auto-highlight.spec.ts`: "highlights a candidate arriving after typing".
-2. `ac-41` **highlights asynchronous results while an inline input stays focused** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
-3. `ac-42` **handles asynchronous results after an inline input blurs with autoHighlight=%s** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+2. `ac-41` **highlights asynchronous results while an inline input stays focused** (browser; covered)
+   brain next `brn-autocomplete-inline.spec.ts`: "highlights asynchronous results while an inline input stays focused". Fails when the input never reports its focus, so the inline state stays `outside` and the late results are not highlighted.
+3. `ac-42` **handles asynchronous results after an inline input blurs with autoHighlight=%s** (browser; covered)
+   brain next `brn-autocomplete-inline.spec.ts`: "handles asynchronous results after an inline input blurs with autoHighlight=%s". A family (`each`): true and 'always'. Fails, for `true`, when focus outside the input no longer turns off the deferred auto-highlight (Base UI `AriaCombobox.tsx` 1109-1117).
 4. `ac-43` **discards the request when the clear button clears the query** (browser; covered)
    brain next `brn-autocomplete-auto-highlight.spec.ts`: "discards the request when the clear button clears the query".
 5. `ac-44` **discards the request when closing with keepMounted=%s** (browser; covered)

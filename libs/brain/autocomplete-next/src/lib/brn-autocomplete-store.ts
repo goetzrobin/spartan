@@ -38,6 +38,7 @@ import {
 	brnAutocompleteGroupHidden,
 	brnAutocompleteHighlighted,
 	brnAutocompleteInputValue,
+	brnAutocompleteIsInline,
 	brnAutocompleteListEmpty,
 	brnAutocompletePressCause,
 	brnAutocompleteVisibleEntries,
@@ -108,6 +109,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly inputValue = computed(() => brnAutocompleteInputValue(this._program.state()));
 	public readonly highlighted = computed(() => brnAutocompleteHighlighted(this._program.state()));
 	public readonly empty = computed(() => brnAutocompleteListEmpty(this._program.state(), this.context()));
+	public readonly inline = computed(() => brnAutocompleteIsInline(this._program.state()));
 	public readonly inputInsidePopup = computed(() => {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
@@ -248,6 +250,10 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 
 	public readonlyChanged(): void {
 		this.send({ type: 'read-only-changed' });
+	}
+
+	public inlineChanged(inline: boolean): void {
+		this.send({ type: 'inline-changed', inline });
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {

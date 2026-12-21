@@ -28,6 +28,10 @@ export function brnAutocompleteVisibleEntries<Key, Value, Cause>(
 	return state.kind === 'destroyed' ? [] : brnAutocompleteRenderedOf(state, context);
 }
 
+export function brnAutocompleteIsInline<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): boolean {
+	return state.kind === 'inline';
+}
+
 export function brnAutocompleteListEmpty<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,

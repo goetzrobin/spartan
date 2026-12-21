@@ -41,8 +41,8 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[value]': '_store.inputValue()',
 		'[attr.name]': '_store.control.name()',
 		'[attr.form]': '_store.control.form()',
-		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_popover.isOpen() ? _listId() : null',
+		'[attr.aria-expanded]': '_expanded()',
+		'[attr.aria-controls]': '_expanded() ? _listId() : null',
 		'[attr.aria-activedescendant]': '_activeDescendant()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
@@ -65,6 +65,8 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(click)': 'onClick($event)',
+		'(focus)': 'onFocus()',
+		'(blur)': 'onBlur()',
 	},
 })
 export class BrnAutocompleteInput implements OnInit, OnDestroy {
@@ -98,8 +100,9 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
+	protected readonly _expanded = computed(() => this._popover.isOpen() || this._store.inline());
 	protected readonly _activeDescendant = computed(() => {
-		if (!this._popover.isOpen()) return null;
+		if (!this._expanded()) return null;
 		const highlighted = this._store.highlighted();
 		return highlighted === null || highlighted.element.id === '' ? null : highlighted.element.id;
 	});
@@ -133,6 +136,14 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		const result = this._store.send({ type: 'key-pressed', press, cause: event });
 		brnComboboxKeyHandled(result, event);
 		this._requested(result, event);
+	}
+
+	protected onFocus(): void {
+		this._store.send({ type: 'input-focused' });
+	}
+
+	protected onBlur(): void {
+		this._store.send({ type: 'input-blurred' });
 	}
 
 	protected onClick(event: MouseEvent): void {
