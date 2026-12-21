@@ -153,6 +153,9 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'inline/queried': { autoHighlight: 'when-filtered' },
 	'inline/picking': {},
 	'inline/requeried': {},
+	'inline/reordering': {},
+	'inline/awaiting-submit': { submitOnItemClick: true },
+	'inline/completing': BOTH,
 	destroyed: {},
 };
 

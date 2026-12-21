@@ -205,10 +205,6 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'destroyed': {
 			return inlineStepped({ kind: 'destroyed' });
 		}
-		case 'key-pressed': {
-			if (event.press.key === 'Escape') return inlineStepped(state);
-			return delegated(state, event, context, open);
-		}
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
@@ -225,6 +221,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'items-left':
 		case 'item-pressed':
 		case 'item-link-pressed':
+		case 'key-pressed':
 		case 'list-enter-pressed':
 		case 'trigger-pressed':
 		case 'clear-pressed': {

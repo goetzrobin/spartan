@@ -205,7 +205,7 @@ export const INLINE_PICK_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'key-pressed/up-auto': 'inline "a" [a b d*@2/keyboard] keyboard inside | handled | report d@2 keyboard, scroll d',
 		'key-pressed/enter': 'same | consumed | propose "Apple" item-press, press highlighted',
 		'key-pressed/space': 'inline "a" [a*@0/keyboard b d] keyboard inside | - | -',
-		'key-pressed/escape': 'same | - | -',
+		'key-pressed/escape': 'inline "a" [a*@0/keyboard b d] keyboard inside | - | -',
 		'key-pressed/home': 'inline "a" [a*@0/keyboard b d] keyboard inside | consumed | caret start',
 		'key-pressed/end': 'inline "a" [a*@0/keyboard b d] keyboard inside | consumed | caret end',
 		'key-pressed/character': 'inline "a" [a*@0/keyboard b d] keyboard inside | - | -',

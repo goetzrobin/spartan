@@ -1,0 +1,97 @@
+import type { ColumnName } from './brn-autocomplete-table-columns.test';
+
+export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnName, string>> = {
+	'inline/completing': {
+		'item-added': 'same | - | -',
+		'item-added/first':
+			'inline "a" [e a*@1/keyboard b d] completes="Apple" keyboard inside reordering@0 | - | await render',
+		'item-changed': 'inline "a" [a*@0/keyboard b d] completes="Apricot" keyboard inside | - | -',
+		'item-changed/unknown': 'same | - | -',
+		'item-removed': 'inline "a" [b d] keyboard inside | - | report none@-1 none',
+		'item-removed/unknown': 'same | - | -',
+		'items-ordered': 'inline "a" [d b a*@2/keyboard] completes="Apple" keyboard inside | - | report a@2 none, scroll a',
+		'items-ordered/same': 'same | - | -',
+		'items-ordered/always':
+			'inline "a" [d b a*@2/keyboard] completes="Apple" keyboard inside | - | report a@2 none, scroll a',
+		'matching-changed': 'inline "a" [b c d] keyboard inside | - | report none@-1 none',
+		'mode-changed': 'inline "a" [a*@0/keyboard b c d] keyboard inside | - | -',
+		'mode-changed/completing': 'inline "a" [a*@0/keyboard b c d] completes="Apple" keyboard inside | - | -',
+		'read-only-changed': 'inline "a" [a*@0/keyboard b d] keyboard inside | - | -',
+		'read-only-changed/off': 'same | - | -',
+		'value-changed': 'inline "an" [b] keyboard inside | - | report none@-1 none',
+		'value-changed/auto': 'inline "an" [b] keyboard inside | - | report none@-1 none',
+		'value-changed/picked': 'inline "Cherry" [c] keyboard inside | - | report none@-1 none',
+		'value-changed/same': 'inline "a" [a*@0/keyboard b d] keyboard inside | - | -',
+		'value-changed/empty': 'inline "" [a*@0/keyboard b c d] keyboard inside requeried@0 | - | await render',
+		'value-refused': 'same | - | -',
+		'input-edited':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard inside | - | propose "ch" input-change',
+		'input-edited/autofill': 'same | - | propose "ch" input-change',
+		'input-edited/empty':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard inside | - | propose "" input-change',
+		'input-edited/empty-click-open':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard inside | - | propose "" input-change',
+		'input-edited/composing': 'inline "a" [a b d] keyboard inside | - | report none@-1 none',
+		'input-edited/read-only': 'same | - | -',
+		'composition-ended':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard inside | - | propose "ch" input-change',
+		'key-pressed':
+			'inline "a" [a b*@1/keyboard d] completes="Banana" keyboard inside | handled | report b@1 keyboard, scroll b',
+		'key-pressed/up': 'inline "a" [a b d] keyboard inside | handled | report none@-1 keyboard',
+		'key-pressed/up-auto':
+			'inline "a" [a b d*@2/keyboard] completes="Date" keyboard inside | handled | report d@2 keyboard, scroll d',
+		'key-pressed/enter':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard inside clicking=a | consumed | propose "Apple" item-press, press highlighted',
+		'key-pressed/space': 'same | - | -',
+		'key-pressed/escape': 'same | - | -',
+		'key-pressed/home': 'same | consumed | caret start',
+		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/character': 'same | - | -',
+		'key-pressed/shift-arrow': 'same | - | -',
+		'key-pressed/composing-enter': 'same | - | -',
+		'key-pressed/read-only': 'inline "a" [a b*@1/keyboard d] keyboard inside | handled | report b@1 keyboard, scroll b',
+		'key-pressed/read-only-enter': 'same | consumed | -',
+		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/disabled': 'same | - | -',
+		'input-registered': 'inline "a" [a*@0/keyboard b d] completes="Apple" in-popup keyboard inside | - | -',
+		'input-pressed': 'same | - | -',
+		'input-pressed/click-open': 'same | - | -',
+		'input-pressed/disabled': 'same | - | -',
+		'trigger-pressed': 'same | - | focus input',
+		'trigger-pressed/read-only': 'same | - | -',
+		'item-hovered': 'inline "a" [a b*@1/pointer d] completes="Apple" pointer inside | - | report b@1 pointer',
+		'item-hovered/still': 'same | - | -',
+		'item-hovered/no-hover-highlight': 'inline "a" [a*@0/keyboard b d] completes="Apple" pointer inside | - | -',
+		'item-hovered/completing':
+			'inline "a" [a b*@1/pointer d] completes="Apple" pointer inside | - | report b@1 pointer',
+		'items-left': 'same | - | -',
+		'items-left/keep-highlight': 'same | - | -',
+		'items-left/touch': 'same | - | -',
+		'items-left/another-item': 'same | - | -',
+		'item-pressed': 'same | - | propose "Cherry" item-press',
+		'item-pressed/highlighted': 'same | - | propose "Apple" item-press',
+		'item-pressed/disabled-item': 'same | consumed | -',
+		'item-pressed/unknown': 'same | consumed | -',
+		'item-pressed/read-only': 'same | consumed | -',
+		'item-pressed/submit':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" submits="Cherry" keyboard inside | - | propose "Cherry" item-press',
+		'item-link-pressed': 'same | - | -',
+		'item-link-pressed/page': 'same | - | -',
+		'list-enter-pressed':
+			'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard inside clicking=a | consumed | propose "Apple" item-press, press highlighted',
+		'list-enter-pressed/read-only': 'same | consumed | -',
+		'clear-pressed':
+			'inline "a" [a b d] keyboard inside | - | report none@-1 none, propose "" clear-press, focus input',
+		'clear-pressed/read-only': 'same | - | -',
+		'popup-opened': 'same | - | -',
+		'popup-opened/always': 'same | - | -',
+		'popup-opened/auto': 'same | - | -',
+		'popup-closed': 'same | - | -',
+		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'same | - | -',
+		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard outside | - | -',
+		destroyed: 'destroyed | - | -',
+	},
+};

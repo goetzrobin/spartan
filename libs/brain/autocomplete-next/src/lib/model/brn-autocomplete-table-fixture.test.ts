@@ -40,7 +40,10 @@ export type Row =
 	| 'inline/hovered'
 	| 'inline/queried'
 	| 'inline/picking'
-	| 'inline/requeried';
+	| 'inline/requeried'
+	| 'inline/reordering'
+	| 'inline/awaiting-submit'
+	| 'inline/completing';
 
 function contains(entries: readonly Entry[], query: string): readonly Entry[] {
 	const lower = query.toLocaleLowerCase();
@@ -166,6 +169,18 @@ export const starts: Record<Row, State> = {
 	),
 	'inline/picking': after(focusedInline, [press('ArrowDown'), press('Enter')]),
 	'inline/requeried': after(focusedInline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
+	'inline/reordering': after(focusedInline, [
+		press('ArrowDown'),
+		added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd']),
+	]),
+	'inline/awaiting-submit': after(focusedInline, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
+		submitOnItemClick: true,
+	}),
+	'inline/completing': after(
+		listed('a', BOTH),
+		[{ type: 'inline-changed', inline: true }, { type: 'input-focused' }, press('ArrowDown')],
+		BOTH,
+	),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -243,8 +258,11 @@ export function rowOf(state: State): Row {
 
 function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
 	if (state.pick.kind === 'clicking') return 'inline/picking';
-	if (state.reindex.kind !== 'settled') return 'inline/requeried';
+	if (state.reindex.kind === 'reordering') return 'inline/reordering';
+	if (state.reindex.kind === 'requeried') return 'inline/requeried';
+	if (state.submit.kind === 'awaiting-value') return 'inline/awaiting-submit';
 	if (state.typing === 'queried') return 'inline/queried';
+	if (state.completion !== '') return 'inline/completing';
 	if (state.highlight.kind === 'item')
 		return state.highlight.reason === 'pointer' ? 'inline/hovered' : 'inline/highlighted';
 	return state.focus === 'inside' ? 'inline/focused' : 'inline';
