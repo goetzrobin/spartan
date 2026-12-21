@@ -173,7 +173,9 @@ describe.each(modes)('BrnAlertDialog popup dismiss conformance (%s)', (_mode, pr
 		});
 
 		it('stays open on an outside click', async () => {
-			await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+			const backdrop = document.querySelector('[data-brn-popover-backdrop]');
+			if (backdrop === null) throw new Error('the alert dialog has no backdrop');
+			await userEvent.click(backdrop, { position: { x: 5, y: 5 } });
 			await settle(fixture);
 
 			expect(host.changes).toEqual([]);

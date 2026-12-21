@@ -26,17 +26,24 @@ class KeptHost {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover [modal]="false" [handle]="handle" [open]="true" [triggerId]="triggerId()">
+			@if (contained()) {
+				<button brnPopoverTrigger id="trigger-1" payload="1">One</button>
+				<button brnPopoverTrigger id="trigger-2" payload="2">Two</button>
+			}
 			<div brnPopoverPopup *brnPopoverPortal="let context; handle: handle" data-testid="popup">
 				<span data-testid="payload">{{ context.payload }}</span>
 				<button brnPopoverClose data-testid="close">Close popup</button>
 			</div>
 		</div>
-		<button brnPopoverTrigger [handle]="handle" id="trigger-1" payload="1">One</button>
-		<button brnPopoverTrigger [handle]="handle" id="trigger-2" payload="2">Two</button>
+		@if (!contained()) {
+			<button brnPopoverTrigger [handle]="handle" id="trigger-1" payload="1">One</button>
+			<button brnPopoverTrigger [handle]="handle" id="trigger-2" payload="2">Two</button>
+		}
 	`,
 })
 class MovedHost {
 	public readonly handle = createBrnPopoverHandle<string>();
+	public readonly contained = signal(false);
 	public readonly triggerId = signal('trigger-1');
 }
 
@@ -89,20 +96,27 @@ describe.each(brnChangeDetectionModes)(
 			expect(document.activeElement).toBe(get('trigger'));
 		});
 
-		it('keeps focus in the popup when a controlled triggerId moves it to another trigger [detached-conformance-18]', async () => {
-			const fixture = TestBed.createComponent(MovedHost);
-			fixtures.push(fixture);
-			await until(fixture, () => find('payload')?.textContent === '1');
-			const close = get('close');
-			close.focus();
-			expect(document.activeElement).toBe(close);
+		it.each([
+			{ mode: 'contained', contained: true },
+			{ mode: 'detached', contained: false },
+		])(
+			'keeps focus in the popup when a controlled triggerId moves it to another trigger ($mode) [detached-conformance-18]',
+			async ({ contained }) => {
+				const fixture = TestBed.createComponent(MovedHost);
+				fixture.componentInstance.contained.set(contained);
+				fixtures.push(fixture);
+				await until(fixture, () => find('payload')?.textContent === '1');
+				const close = get('close');
+				close.focus();
+				expect(document.activeElement).toBe(close);
 
-			fixture.componentInstance.triggerId.set('trigger-2');
-			await until(fixture, () => find('payload')?.textContent === '2');
-			await settle(fixture);
+				fixture.componentInstance.triggerId.set('trigger-2');
+				await until(fixture, () => find('payload')?.textContent === '2');
+				await settle(fixture);
 
-			expect(document.activeElement).toBe(close);
-		});
+				expect(document.activeElement).toBe(close);
+			},
+		);
 
 		it('marks the anchor hidden while a scrolling ancestor clips it [positioner-conformance-1]', async () => {
 			const fixture = TestBed.createComponent(ScrollerHost);

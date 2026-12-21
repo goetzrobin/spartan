@@ -44,19 +44,25 @@ The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belo
 11. Fixed positioner with a transition: `tt-210`, `pc-142`, `viewport-conformance-7`.
 12. `root-89`: a click opened the popup, then the pointer enters another trigger. Base UI moves the popup
     at once, ours waits out the second trigger's delay (`enterAnotherTrigger`, pinned case).
+13. `title-8` `title-9` `description-5` `description-6`: the last registered label wins, not the lowest.
+14. `root-102`: a hover-opened popover closes, with the select in it, when a modal select opens by
+    keyboard while the pointer rests on the popover. The select's backdrop lands under the pointer and
+    is not part of the popover's branch (`BrnOverlayTree.within`, `brnWithinBranch`).
 
-## Waiting for an answer
+## Owner decisions of 21 December
 
-- `root-102` `root-103` `root-104`: ours keeps the popover open where Base UI documents a limitation.
-- `root-109`: focus moved by code out of a non-modal popup closes it.
-- The 24 candidates.
+- `root-103` `root-104`: ours stays, recorded as difference tests. `root-102` was decided the same way, on
+  wrong information from this branch: see gap 14. It stays open until the owner has seen that.
+- `root-109`: follow Base UI. It needs the engine (gap 10, red test in `popover-focus.spec.ts.txt`).
+- 24 traces left the total: skipped upstream, React portal bubbling, the `render` prop, React internals.
 
 ## Open bug
 
-With two titles in one popup, the one registered last labels it. A title in an `@if` registers after a
+Blocks `title-8`, `title-9`, `description-5` and `description-6`. With two titles in one popup, the one registered last labels it. A title in an `@if` registers after a
 static one below it, so the upper title wins. Test: `popover-two-titles.spec.ts.txt`.
 
 ## Gotchas
 
 - A spec in brain popover-next cannot import menu-next (import cycle): such tests live in helm.
-- `root-93` and `root-94`: re-run on engine round 5 (`origin/claude/helper30-engine`).
+- `root-93` is open: a part in the popup never gets to call `unmount()` in that pass (owner question).
+- `root-94`: re-run on engine round 5 (`origin/claude/helper30-engine`).

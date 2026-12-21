@@ -189,8 +189,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 57. `root-57` **clears the active trigger when `unmount` follows a controlled close** (model)
     `open{T1 press}` —open-input(false)→ `closing` —program-unmount→ `closed` —open-input(true), no request→ `open{program}`; T1 has `aria-expanded="false"`.
 58. `root-58` **clears the active trigger when a part calls `unmount` while a controlled close renders, with a stuck animation** (react-only render timing; the model side is 57 during `closing`)
-59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; covered)
-    brn-popover-open-lifetime.spec.ts: the same title. Upstream closes and unmounts in one React commit while a descendant unmounts in its layout effect. Ours calls `close()` and `unmount()` in a row while a directive in the popup unmounts in `ngOnChanges`.
+59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; gap)
+    Not reachable so far: `unmount()` destroys the view at once, so no part in the popup is left to call it again.
     New upstream since 315eba7.
 60. `root-94` **completes closing once when a popup descendant calls `unmount` on a controlled close** (browser; covered)
     brn-popover-open-lifetime.spec.ts: the same title. A directive in the popup calls `unmount()` in `ngOnChanges`, the counterpart of the upstream layout effect.
@@ -506,11 +506,11 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
 1. `title-7` **labels the popup with the id of the render element** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; covered)
-   brn-popover-part-ids.spec.ts: the same title.
+1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two titles)
-1. `title-9` **does not let an older title without an id clear the newer title** (browser; covered)
-   brn-popover-part-ids.spec.ts: the same title. Upstream takes the id off the older title through its `render` prop. Ours has no `render`: the test clears the `id` input, which brings the generated id back.
+1. `title-9` **does not let an older title without an id clear the newer title** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two titles)
 
 ### PopoverDescription.test.tsx
@@ -525,11 +525,11 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
 1. `description-4` **does not reference a missing id when the render element removes it** (browser; gap)
    New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; covered)
-   brn-popover-part-ids.spec.ts: the same title.
+1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two descriptions)
-1. `description-6` **does not let an older description without an id clear the newer description** (browser; covered)
-   brn-popover-part-ids.spec.ts: the same title. Upstream takes the id off the older description through its `render` prop. Ours has no `render`: the test clears the `id` input, which brings the generated id back.
+1. `description-6` **does not let an older description without an id clear the newer description** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two descriptions)
 
 ## PopoverViewport.test.tsx

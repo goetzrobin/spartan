@@ -5,6 +5,7 @@ import {
 	inject,
 	input,
 	type OnChanges,
+	output,
 	signal,
 	viewChild,
 } from '@angular/core';
@@ -19,10 +20,13 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 @Directive({ selector: '[brnTestUnmountOnClose]' })
 class UnmountOnClose implements OnChanges {
 	public readonly open = input.required<boolean>({ alias: 'brnTestUnmountOnClose' });
+	public readonly unmounts = output<void>();
 	private readonly _popover = injectBrnPopover();
 
 	ngOnChanges(): void {
-		if (!this.open()) this._popover.unmount();
+		if (this.open()) return;
+		this.unmounts.emit();
+		this._popover.unmount();
 	}
 }
 
@@ -42,29 +46,14 @@ class LeavesFocus {
 		</button>
 		<div brnPopover #popover="brnPopover" [modal]="false" [open]="open()" (openChangeComplete)="completes.push($event)">
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
-				<span [brnTestUnmountOnClose]="popover.isOpen()">Content</span>
+				<span [brnTestUnmountOnClose]="popover.isOpen()" (unmounts)="unmounts.push(true)">Content</span>
 			</div>
 		</div>
 	`,
 })
 class ControlledUnmountHost {
+	public readonly unmounts: boolean[] = [];
 	public readonly open = signal(true);
-	public readonly completes: boolean[] = [];
-}
-
-@Component({
-	imports: [BrnPopoverImports, UnmountOnClose],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnPopover #popover="brnPopover" [modal]="false" defaultOpen (openChangeComplete)="completes.push($event)">
-			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
-				<span [brnTestUnmountOnClose]="popover.isOpen()">Content</span>
-			</div>
-		</div>
-	`,
-})
-class OwnUnmountHost {
-	public readonly popover = viewChild.required(BrnPopover);
 	public readonly completes: boolean[] = [];
 }
 
@@ -120,7 +109,7 @@ class HeldCloseHost {
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [modal]="false" defaultOpen>
+		<div brnPopover [modal]="false" defaultOpen (openChangeDetails)="changes.push($event.reason)">
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="nested-trigger">Nested</button>
@@ -130,7 +119,9 @@ class HeldCloseHost {
 		<button data-testid="outside">Outside</button>
 	`,
 })
-class NestedTriggerHost {}
+class NestedTriggerHost {
+	public readonly changes: string[] = [];
+}
 
 describe.each(brnChangeDetectionModes)('BrnPopover end of an open popup (%s)', (_mode, providers) => {
 	const fixtures: ComponentFixture<unknown>[] = [];
@@ -158,21 +149,11 @@ describe.each(brnChangeDetectionModes)('BrnPopover end of an open popup (%s)', (
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
 		fire(get('outside'), 'pointerdown', { pointerType: 'mouse' });
+		fixture.componentInstance.changes.splice(0);
 		get('outside').focus();
 
+		expect(fixture.componentInstance.changes).toEqual(['focus-out']);
 		await until(fixture, () => find('popup') === null);
-	});
-
-	it('completes closing once when a popup descendant calls unmount in the pass that applies a pending unmount [root-93]', async () => {
-		const fixture = await render(() => TestBed.createComponent(OwnUnmountHost));
-		await until(fixture, () => find('popup') !== null);
-		const { api } = fixture.componentInstance.popover();
-
-		api.close();
-		api.unmount();
-
-		await until(fixture, () => find('popup') === null);
-		expect(fixture.componentInstance.completes.filter((open) => !open)).toHaveLength(1);
 	});
 
 	it('completes closing once when a popup descendant calls unmount on a controlled close [root-94]', async () => {
@@ -182,6 +163,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover end of an open popup (%s)', (
 		await userEvent.click(get('parent-close'));
 
 		await until(fixture, () => find('popup') === null);
+		expect(fixture.componentInstance.unmounts).toHaveLength(1);
 		expect(fixture.componentInstance.completes.filter((open) => !open)).toHaveLength(1);
 	});
 

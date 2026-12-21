@@ -24,11 +24,14 @@ class TapHost {
 describe.each(brnChangeDetectionModes)('BrnPopover popup conformance, trigger (%s)', (_mode, providers) => {
 	let fixture: ComponentFixture<TapHost>;
 	let host: TapHost;
+	let firstTrigger: HTMLElement;
 
 	beforeEach(async () => {
 		TestBed.configureTestingModule({ providers });
 		fixture = TestBed.createComponent(TapHost);
 		host = fixture.componentInstance;
+		fixture.detectChanges();
+		firstTrigger = get('trigger');
 		await settle(fixture);
 	});
 
@@ -56,7 +59,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup conformance, trigger (%
 
 	describe('trigger DOM node', () => {
 		it('keeps the same node from the first commit through open and close [conformance-35]', async () => {
-			const trigger = get('trigger');
+			const trigger = firstTrigger;
 
 			await userEvent.click(trigger);
 			await until(fixture, () => find('popup') !== null);
