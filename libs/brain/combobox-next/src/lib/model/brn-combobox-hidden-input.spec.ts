@@ -78,4 +78,15 @@ describe('combobox hidden input autofill against the collection', () => {
 		const uncollected = { ...context, collection: [] };
 		expect(step(mounted, autofill, uncollected).commands.map(describeCommand)).toContain('propose b none by input');
 	});
+
+	it('settles a waiting autofill from a collection that arrives before the items', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const labels: Readonly<Record<string, string>> = { a: 'b', b: 'Bob' };
+		const itemToStringLabel = (value: string): string => labels[value] ?? value;
+		const autofill = { type: 'hidden-input-autofilled', value: 'b', cause: 'input' } as const;
+		const waiting = step(initial, autofill, { collection: [], itemToStringLabel }).state;
+		const first = added({ ...entry('a', 'b'), value: 'a' });
+		const result = step(waiting, first, { collection: ['a', 'b'], itemToStringLabel });
+		expect(result.commands.map(describeCommand)).toContain('propose b none by none');
+	});
 });
