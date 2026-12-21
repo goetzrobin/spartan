@@ -80,6 +80,21 @@ describe('popupConformanceTests: select touch and animations', () => {
 		});
 	});
 
+	it('covers the page with a backdrop when a tap opens it [sel-572]', async () => {
+		const fixture = await render();
+
+		tapWithTouch(get('trigger'));
+		await until(fixture, () => {
+			expect(visible()).toBe(true);
+		});
+		await settle(fixture);
+
+		const backdrops = Array.from(
+			document.querySelectorAll<HTMLElement>('[role="presentation"][data-brn-popover-backdrop]'),
+		);
+		expect(backdrops.some((element) => getComputedStyle(element).position === 'fixed')).toBe(true);
+	});
+
 	it('removes the popup when there is no exit animation defined [sel-457]', async () => {
 		const fixture = await render();
 		fixture.componentInstance.open.set(true);

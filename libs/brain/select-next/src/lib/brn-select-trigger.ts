@@ -40,6 +40,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'[attr.aria-describedby]': 'describedBy()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
+		'[attr.data-popup-side]': '_popupSide()',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
 		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
 		'[attr.data-required]': '_select.control.required() ? "" : null',
@@ -93,6 +94,9 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
+	protected readonly _popupSide = computed(() =>
+		this._popover.isOpen() || this._popover.endingStyle() ? (this._popover.api.placement()?.side ?? null) : null,
+	);
 	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());

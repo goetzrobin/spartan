@@ -28,6 +28,7 @@ import {
 	type Part,
 	px,
 	removed,
+	settled,
 	single,
 	SIZED,
 	type State,
@@ -221,8 +222,8 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
 	const relisted: Event = changed(entry('a', 'Apple'));
 
 	it('gives the same selected index for the same events in any order', () => {
-		const one = after(open, [cherry, relisted, { type: 'trigger-focused' }]);
-		const other = after(open, [relisted, { type: 'trigger-focused' }, cherry]);
+		const one = after(settled(single('banana')), [cherry, relisted, { type: 'trigger-focused' }]);
+		const other = after(settled(single('banana')), [relisted, { type: 'trigger-focused' }, cherry]);
 		expect(brnSelectSelectedIndex(one, CONTEXT)).toBe(1);
 		expect(brnSelectSelectedIndex(other, CONTEXT)).toBe(1);
 	});
