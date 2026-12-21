@@ -5,9 +5,16 @@ export type BrnTriggerLink<Owner, Link> =
 	| { readonly kind: 'registering'; readonly owner: Owner; readonly id: BrnTriggerId }
 	| { readonly kind: 'registered'; readonly owner: Owner; readonly id: BrnTriggerId; readonly link: Link };
 
+/** A screen reader press that opened at its pointerdown, until the click that follows it. */
+export type BrnTriggerCellPress = 'none' | 'virtual';
+
+/** Whether a click was the trailing click of a virtual press, already handled at its pointerdown. */
+export type BrnTriggerCellClick = 'free' | 'consumed';
+
 export interface BrnTriggerCellState<Owner, Link> {
 	readonly registration: BrnTriggerLink<Owner, Link>;
 	readonly lastInput: BrnPressInput;
+	readonly press: BrnTriggerCellPress;
 }
 
 export type BrnTriggerCellEvent<Owner, Link> =
@@ -16,7 +23,9 @@ export type BrnTriggerCellEvent<Owner, Link> =
 	| { readonly type: 'rename'; readonly id: BrnTriggerId }
 	| { readonly type: 'payload-changed' }
 	| { readonly type: 'unregister' }
-	| { readonly type: 'pointer-down'; readonly input: BrnPressInput };
+	| { readonly type: 'pointer-down'; readonly input: BrnPressInput }
+	| { readonly type: 'virtual-press' }
+	| { readonly type: 'clicked' };
 
 export type BrnTriggerCellOutsideEvent = never;
 
@@ -29,11 +38,11 @@ export type BrnTriggerCellCommand<Owner, Link> =
 export interface BrnTriggerCellStep<Owner, Link> {
 	readonly state: BrnTriggerCellState<Owner, Link>;
 	readonly commands: readonly BrnTriggerCellCommand<Owner, Link>[];
-	readonly result: null;
+	readonly result: BrnTriggerCellClick;
 }
 
 export function brnInitialTriggerCell<Owner, Link>(): BrnTriggerCellState<Owner, Link> {
-	return { registration: { kind: 'unregistered' }, lastInput: 'mouse' };
+	return { registration: { kind: 'unregistered' }, lastInput: 'mouse', press: 'none' };
 }
 
 function step<Owner, Link>(
@@ -41,7 +50,7 @@ function step<Owner, Link>(
 	registration: BrnTriggerLink<Owner, Link>,
 	commands: readonly BrnTriggerCellCommand<Owner, Link>[] = [],
 ): BrnTriggerCellStep<Owner, Link> {
-	return { state: registration === state.registration ? state : { ...state, registration }, commands, result: null };
+	return { state: registration === state.registration ? state : { ...state, registration }, commands, result: 'free' };
 }
 
 function linked<Owner, Link>(
@@ -66,7 +75,7 @@ function linked<Owner, Link>(
 function registering<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
 	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registering' }>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
 ): BrnTriggerCellStep<Owner, Link> {
 	switch (event.type) {
 		case 'register':
@@ -85,7 +94,7 @@ function registering<Owner, Link>(
 function registered<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
 	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registered' }>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
 ): BrnTriggerCellStep<Owner, Link> {
 	switch (event.type) {
 		case 'register': {
@@ -108,7 +117,7 @@ function registered<Owner, Link>(
 
 function lifecycle<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' }>,
+	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
 ): BrnTriggerCellStep<Owner, Link> {
 	const registration = state.registration;
 	switch (registration.kind) {
@@ -133,7 +142,14 @@ export function nextBrnTriggerCell<Owner, Link>(
 ): BrnTriggerCellStep<Owner, Link> {
 	switch (event.type) {
 		case 'pointer-down': {
-			return { state: { ...state, lastInput: event.input }, commands: [], result: null };
+			return { state: { ...state, lastInput: event.input, press: 'none' }, commands: [], result: 'free' };
+		}
+		case 'virtual-press': {
+			return { state: { ...state, lastInput: 'keyboard', press: 'virtual' }, commands: [], result: 'free' };
+		}
+		case 'clicked': {
+			const result = state.press === 'virtual' ? 'consumed' : 'free';
+			return { state: state.press === 'none' ? state : { ...state, press: 'none' }, commands: [], result };
 		}
 		case 'linked': {
 			return linked(state, event);

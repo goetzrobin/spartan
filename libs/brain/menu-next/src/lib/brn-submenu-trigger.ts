@@ -32,7 +32,7 @@ import {
 } from './brn-menu-item';
 import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuHoverTiming } from './model/brn-menu-model';
-import { brnMenuKeyAction } from './model/brn-menu-navigation';
+import { brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
 	const parent = inject(BRN_MENU_PARENT);
@@ -146,7 +146,13 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._cell.pressedWith(brnPressInput(event));
+		if (!brnMenuVirtualPress(event)) {
+			this._cell.pressedWith(brnPressInput(event));
+			return;
+		}
+		this._cell.virtualPressed();
+		if (!this._open() && !event.defaultPrevented) this._element.focus({ preventScroll: true });
+		this._activateWithKeyboard(event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -190,14 +196,15 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
+		if (this._cell.clicked() === 'consumed') return;
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		const keyboard = event.detail === 0;
-		if (keyboard && !this._popover.pressOpened()) {
-			this._openWithKeyboard('activate', event);
+		if (keyboard) {
+			this._activateWithKeyboard(event);
 			return;
 		}
-		const input = keyboard ? 'keyboard' : this._cell.lastInput();
+		const input = this._cell.lastInput();
 		if (input !== 'touch' && input !== 'keyboard' && this.openOnHover()) return;
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
 	}
@@ -213,6 +220,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (action !== 'open-submenu') return;
 		event.preventDefault();
 		this._openWithKeyboard('list-navigation', event);
+	}
+
+	private _activateWithKeyboard(cause: Event): void {
+		const trigger = this._cell.id();
+		if (trigger === null || this._item.isDisabled()) return;
+		if (!this._popover.pressOpened()) {
+			this._openWithKeyboard('activate', cause);
+			return;
+		}
+		this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action: 'activate' }, cause);
 	}
 
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {

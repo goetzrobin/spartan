@@ -1514,10 +1514,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "toggles the submenu on repeated screen reader activation with the default openOnHover".
-2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "does not close the submenu on the trailing click of a screen reader press with openOnHover off [menu-519]". As Base UI's useClick (useClick.ts:128-200): the submenu trigger handles a screen reader press at its pointerdown, and the trigger cell marks the press so the click that follows it is consumed.
+3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "opens on a screen reader press without waiting a frame [menu-520]". The submenu opens in the pointerdown handler, synchronously, after focusing its trigger.
 4. `menu-521` **reports the trigger, not a pressed descendant, as the opener** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press".
 5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; covered)

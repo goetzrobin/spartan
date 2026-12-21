@@ -15,6 +15,12 @@ function pressWithScreenReader(target: Element): void {
 	target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
 }
 
+function screenReaderMouseDown(target: Element): void {
+	const init = { bubbles: true, pointerType: 'mouse', width: 1, height: 1, pressure: 0 };
+	target.dispatchEvent(new PointerEvent('pointerdown', { ...init, detail: 0, buttons: 0 }));
+	target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, detail: 0 }));
+}
+
 function tap(target: Element): void {
 	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
 	target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
@@ -29,7 +35,7 @@ function tap(target: Element): void {
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="parent-menu" style="min-width: 120px">
 				<ng-container brnSubmenu (openChangeDetails)="details.push($event)">
-					<div brnSubmenuTrigger data-testid="more">
+					<div brnSubmenuTrigger [openOnHover]="hoverOpens()" data-testid="more">
 						More
 						<span data-testid="icon">▸</span>
 					</div>
@@ -43,6 +49,7 @@ function tap(target: Element): void {
 })
 class PressHost {
 	public readonly details: BrnPopoverChangeDetails[] = [];
+	public readonly hoverOpens = signal(true);
 }
 
 describe('BrnSubmenuTrigger presses', () => {
@@ -60,6 +67,25 @@ describe('BrnSubmenuTrigger presses', () => {
 
 	afterEach(() => {
 		fixture.destroy();
+	});
+
+	it('does not close the submenu on the trailing click of a screen reader press with openOnHover off [menu-519]', async () => {
+		fixture.componentInstance.hoverOpens.set(false);
+		await settle(fixture);
+		screenReaderMouseDown(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		get('more').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+		await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+		await settle(fixture);
+		expect(find('submenu')).not.toBeNull();
+	});
+
+	it('opens on a screen reader press without waiting a frame [menu-520]', () => {
+		screenReaderMouseDown(get('more'));
+		fixture.detectChanges();
+		expect(find('submenu')).not.toBeNull();
 	});
 
 	it('names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press [menu-521]', async () => {
