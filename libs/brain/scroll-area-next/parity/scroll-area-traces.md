@@ -20,9 +20,9 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Nine traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
-`ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
+layout effect that never runs on the server. Four traces are open (`gap`):
+`sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and `ng-sa-2` are intended changes recorded in
+`scroll-area-1x.json`. `sa-4` to `sa-8` run in WebKit only, as upstream's do.
 
 ## Differences
 
@@ -76,16 +76,16 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ### overflow CSS variables in WebKit
 
-1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser; gap)
-   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
-2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser; gap)
-   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
-3. `sa-6` **lets a stylesheet opt the content back in** (browser; gap)
-   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
-4. `sa-7` **follows an inline opt-in as it is added and removed** (browser; gap)
-   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
-5. `sa-8` **keeps the reset when the rendered element changes** (browser; gap)
-   Open: needs a WebKit browser. Upstream runs it only under `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`); our browser runner has Chromium only. One approved attempt, `pnpm exec playwright install webkit` with the pinned Playwright 1.65.1, downloaded `webkit-2388` but cannot launch it: "Host system is missing dependencies to run browsers" (libavif16, libwayland-server0, libmanette-0.2-0, libenchant-2-2, libsecret-1-0, libgles2 and more). The code ships Base UI's stylesheet (`sa-3`) and skips `CSS.registerProperty` where `@supports (-webkit-backdrop-filter:none)` matches, as Base UI does.
+1. `sa-4` **keeps the viewport overflow CSS variables out of the content subtree** (browser)
+   WebKit only, as upstream: `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`). `brn-scroll-area-content-webkit.spec.ts` runs it under `describe.skipIf(server.browser !== 'webkit')` in the WebKit unit job (owner decision, proposal 10).
+2. `sa-5` **keeps a mask fade with var() fallbacks in nested viewports before hydration** (browser)
+   WebKit only, as upstream: `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`). `brn-scroll-area-content-webkit.spec.ts` runs it under `describe.skipIf(server.browser !== 'webkit')` in the WebKit unit job (owner decision, proposal 10). It reads the server markup that `brn-scroll-area.server.spec.ts` keeps in `__tests__/brn-scroll-area-nested-mask-hydration.html`.
+3. `sa-6` **lets a stylesheet opt the content back in** (browser)
+   WebKit only, as upstream: `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`). `brn-scroll-area-content-webkit.spec.ts` runs it under `describe.skipIf(server.browser !== 'webkit')` in the WebKit unit job (owner decision, proposal 10).
+4. `sa-7` **follows an inline opt-in as it is added and removed** (browser)
+   WebKit only, as upstream: `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`). `brn-scroll-area-content-webkit.spec.ts` runs it under `describe.skipIf(server.browser !== 'webkit')` in the WebKit unit job (owner decision, proposal 10).
+5. `sa-8` **keeps the reset when the rendered element changes** (browser)
+   WebKit only, as upstream: `describe.skipIf(!platform.engine.webkit)` (`content/ScrollAreaContent.test.tsx:65`). `brn-scroll-area-content-webkit.spec.ts` runs it under `describe.skipIf(server.browser !== 'webkit')` in the WebKit unit job (owner decision, proposal 10).
 
 ## corner/ScrollAreaCorner.test.tsx
 
