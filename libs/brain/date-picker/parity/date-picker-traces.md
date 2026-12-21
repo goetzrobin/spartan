@@ -248,28 +248,28 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 ### NgpDateRangePicker › when selecting a date
 
 1. `ngdp-79` **should select a start date when neither a start date nor an end date is selected** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should select a start date when neither a start date nor an end date is selected".
+   brn-calendar-range.ng-primitives.spec.ts: "should select a start date when neither a start date nor an end date is selected". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 2. `ngdp-80` **should select an end date when a start date is selected and the selected date is after the start date** (browser; covered)
    brn-calendar-range.ng-primitives.spec.ts: "should select an end date when a start date is selected and the selected date is after the start date".
 3. `ngdp-81` **should select a start date when a start date is selected and the selected date is before the start date** (not applicable)
    Ours keeps the first day as the end and makes the earlier day the start, so the range is kept.
 4. `ngdp-82` **should select a single date when the selected date is the same as the start date** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should select a single date when the selected date is the same as the start date".
+   brn-calendar-range.ng-primitives.spec.ts: "should select a single date when the selected date is the same as the start date". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 
 ### NgpDateRangePicker › when preserving time
 
 1. `ngdp-83` **should preserve time components from start date when resetting selection with preserveTime=true** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should preserve time components from start date when resetting selection with preserveTime=true".
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve time components from start date when resetting selection with preserveTime=true". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 2. `ngdp-84` **should preserve time components when swapping start/end dates with preserveTime=true** (browser; covered)
    brn-calendar-range.ng-primitives.spec.ts: "should preserve time components when swapping start/end dates with preserveTime=true".
 3. `ngdp-85` **should preserve midnight (00:00:00) time when preserveTime=true** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should preserve midnight (00:00:00) time when preserveTime=true". The press gives a midnight day, so the test also asks the model for a day picked at 12:30.
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve midnight (00:00:00) time when preserveTime=true". The press gives a midnight day, so the test also asks the model for a day picked at 12:30. Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 4. `ngdp-86` **should not preserve time when preserveTime=false (default)** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should not preserve time when preserveTime=false (default)".
+   brn-calendar-range.ng-primitives.spec.ts: "should not preserve time when preserveTime=false (default)". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 5. `ngdp-87` **should use original date when no existing date to preserve time from** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should use original date when no existing date to preserve time from".
+   brn-calendar-range.ng-primitives.spec.ts: "should use original date when no existing date to preserve time from". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 6. `ngdp-88` **should preserve time when setting end date with preserveTime=true** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should preserve time when setting end date with preserveTime=true".
+   brn-calendar-range.ng-primitives.spec.ts: "should preserve time when setting end date with preserveTime=true". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 
 ### NgpDateRangePicker controlled/uncontrolled value › controlled startDate
 
@@ -283,7 +283,7 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 1. `ngdp-91` **should use the default start date on init** (browser; covered)
    brn-calendar-range.ng-primitives.spec.ts: "should use the default start date on init".
 2. `ngdp-92` **should let an internal reset change the start date (uncontrolled)** (browser; covered)
-   brn-calendar-range.ng-primitives.spec.ts: "should let an internal reset change the start date (uncontrolled)".
+   brn-calendar-range.ng-primitives.spec.ts: "should let an internal reset change the start date (uncontrolled)". Difference: ng-primitives always restarts a complete range; ours does with resetOnSelect, which the test sets.
 
 # react-day-picker core tests
 
@@ -1198,16 +1198,16 @@ Onto components: brnCalendarRoot with mode="multiple" (day-pressed through the m
 
 ## packages/react-day-picker/src/selection/useRange.test.tsx
 
-Onto components: brnCalendarRoot with mode="range". It behaves like upstream resetOnSelect by default, and like upstream without it when resetOnSelect is false; minSelected, maxSelected, excludeDisabled and required are inputs of the root.
+Onto components: brnCalendarRoot with mode="range". A press on a complete range extends or shrinks it, or starts a new one with resetOnSelect, as upstream; minSelected, maxSelected, excludeDisabled and required are inputs of the root.
 
 ### useRange
 
 214. `rdp-214` **initialize with initiallySelected date range** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "initialize with initiallySelected date range". defaultValue marks the start, the middle and the end and emits nothing.
 215. `rdp-215` **update the selected range on select** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "update the selected range on select". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "update the selected range on select". resetOnSelect is off by default, as upstream.
 216. `rdp-216` **reset range if new range exceeds max days** (browser; covered)
-     brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range exceeds max days". maxSelected is the longest range in days. Difference: the upstream test ends on a one-day range, because its two presses both read the empty range; here a first press sets only the start (ngdp-79), so the press that would exceed the maximum leaves an open range at the pressed day.
+     brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range exceeds max days". maxSelected is the longest range in days. Difference: the upstream test ends on a one-day range, because its two presses both read the empty range; here the second press sees the range of the first, as in a browser, so the press that would exceed the maximum leaves an open range at the pressed day.
 217. `rdp-217` **reset range if new range is less than min days** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range is less than min days". minSelected is the shortest range in days.
 218. `rdp-218` **exclude disabled dates when selecting range** (browser; covered)
@@ -1229,7 +1229,7 @@ Onto components: brnCalendarRoot with mode="range". It behaves like upstream res
 223. `rdp-223` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
 224. `rdp-224` **uses the internally selected value when onSelect is not provided** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "uses the internally selected value when onSelect is not provided". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "uses the internally selected value when onSelect is not provided". resetOnSelect is off by default, as upstream.
 
 ## packages/react-day-picker/src/selection/useSingle.test.tsx
 
@@ -1440,9 +1440,9 @@ Onto components: brnCalendarRangeAfterPress in the calendar-next model (a pure f
 ### addToRange
 
 298. `rdp-298` **add a date to an undefined range** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an undefined range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an undefined range". resetOnSelect is off by default, as upstream.
 299. `rdp-299` **add a date to an empty range** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an empty range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an empty range". resetOnSelect is off by default, as upstream.
 300. `rdp-300` **add a date to an incomplete range with same start date and min = 0** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min = 0".
 301. `rdp-301` **add a date to an incomplete range with same start date and min > 0** (browser; covered)
@@ -1458,25 +1458,25 @@ Onto components: brnCalendarRangeAfterPress in the calendar-next model (a pure f
 306. `rdp-306` **add a date to a complete range with same start and end date** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to a complete range with same start and end date".
 307. `rdp-307` **add a date to a complete range with same start date** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same start date". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same start date". resetOnSelect is off by default, as upstream.
 308. `rdp-308` **add a date to a complete range with same end date** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same end date". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same end date". resetOnSelect is off by default, as upstream.
 309. `rdp-309` **add a date when inside the range** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date when inside the range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date when inside the range". resetOnSelect is off by default, as upstream.
 310. `rdp-310` **add an earlier date to a complete range** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add an earlier date to a complete range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add an earlier date to a complete range". resetOnSelect is off by default, as upstream.
 311. `rdp-311` **add a later date to a complete range** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a later date to a complete range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a later date to a complete range". resetOnSelect is off by default, as upstream.
 312. `rdp-312` **add a date with min > 0** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date with min > 0". minSelected 1.
 313. `rdp-313` **add a date with max > 0** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with max > 0". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with max > 0". resetOnSelect is off by default, as upstream.
 314. `rdp-314` **add a date with required set to true** (browser; covered)
-     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with required set to true". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with required set to true". resetOnSelect is off by default, as upstream.
 315. `rdp-315` **when exceeding max, set the start of the range** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "when exceeding max, set the start of the range". maxSelected 2; a press on a complete range restarts it at the pressed day with or without a maximum.
 316. `rdp-316` **when below min, set the start of the range** (browser; covered)
-     brn-calendar-range.react-day-picker.spec.ts: "when below min, set the start of the range". minSelected 5; a press on a complete range restarts it at the pressed day with or without a minimum.
+     brn-calendar-range.react-day-picker.spec.ts: "when below min, set the start of the range". minSelected 5; the shrunk range is under the minimum, so it restarts at the pressed day.
 
 ## packages/react-day-picker/src/utils/convertMatchersToTimeZone.test.ts
 
@@ -1913,15 +1913,15 @@ Maps onto components: the ControlledSelection example renders DayPicker, which i
 431. `rdp-431` **logs the reset** (browser; not applicable)
      The console log comes from the example's own onSelect handler.
 432. `rdp-432` **the original first day does not appear selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original first day does not appear selected". A press on a complete range restarts it without a handler.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original first day does not appear selected". A press on a complete range restarts it without a handler. The test sets resetOnSelect; the upstream example resets the range in its own handler.
 433. `rdp-433` **the original middle day does not appear selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original middle day does not appear selected". A press on a complete range restarts it without a handler.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original middle day does not appear selected". A press on a complete range restarts it without a handler. The test sets resetOnSelect; the upstream example resets the range in its own handler.
 434. `rdp-434` **the day before the original range end does not appear selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the original range end does not appear selected". A press on a complete range restarts it without a handler.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the day before the original range end does not appear selected". A press on a complete range restarts it without a handler. The test sets resetOnSelect; the upstream example resets the range in its own handler.
 435. `rdp-435` **the original last day does not appear selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original last day does not appear selected". A press on a complete range restarts it without a handler.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the original last day does not appear selected". A press on a complete range restarts it without a handler. The test sets resetOnSelect; the upstream example resets the range in its own handler.
 436. `rdp-436` **the reset day appears selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "the reset day appears selected". A press on a complete range restarts it without a handler.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "the reset day appears selected". A press on a complete range restarts it without a handler. The test sets resetOnSelect; the upstream example resets the range in its own handler.
 437. `rdp-437` **the following day does not appear selected** (browser; covered)
      hlm-calendar-range-examples.react-day-picker.spec.ts: "the following day does not appear selected". A press on a complete range restarts it without a handler.
 
@@ -2640,9 +2640,9 @@ Maps onto components: brnCalendarRoot with mode range.
 ### when a day in the range is clicked
 
 601. `rdp-601` **%s should be selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should be selected". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x). A `test.each` family, one line.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should be selected". resetOnSelect is off by default, as upstream. A `test.each` family, one line.
 602. `rdp-602` **%s should not be selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should not be selected". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x). A `test.each` family, one line.
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should not be selected". resetOnSelect is off by default, as upstream. A `test.each` family, one line.
 
 ### when a day in the range is clicked › when the reset button is clicked
 
@@ -2652,14 +2652,14 @@ Maps onto components: brnCalendarRoot with mode range.
 ### when a day in the range is clicked › when the day is clicked again
 
 604. `rdp-604` **only one day should be selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "only one day should be selected when the day is clicked again". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "only one day should be selected when the day is clicked again". resetOnSelect is off by default, as upstream.
 605. `rdp-605` **only a day in the range should be selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "only a day in the range should be selected when the day is clicked again". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "only a day in the range should be selected when the day is clicked again". resetOnSelect is off by default, as upstream.
 
 ### when a day in the range is clicked › when the day is clicked again › when a day in the range is clicked again
 
 606. `rdp-606` **no day should be selected** (browser; covered)
-     hlm-calendar-range-examples.react-day-picker.spec.ts: "no day should be selected when it is clicked a third time". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "no day should be selected when it is clicked a third time". resetOnSelect is off by default, as upstream.
 607. `rdp-607` **should match the snapshot** (browser; not applicable)
      Snapshot of React DayPicker markup.
 

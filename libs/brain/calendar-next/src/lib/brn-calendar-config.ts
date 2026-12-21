@@ -27,7 +27,7 @@ export const BRN_CALENDAR_DEFAULTS: BrnCalendarConfig = {
 	preserveTime: false,
 	homeEndScope: 'week',
 	tabStop: 'first-day',
-	resetOnSelect: true,
+	resetOnSelect: false,
 	yearsBefore: 100,
 	yearsAfter: 0,
 };

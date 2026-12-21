@@ -192,21 +192,26 @@ describe('BrnCalendarRoot in range mode with resetOnSelect false (react-day-pick
 describe('BrnCalendarRoot resetOnSelect', () => {
 	const july = { start: at(2023, 7, 1), end: at(2023, 7, 5) };
 
-	it('restarts a complete range by default', async () => {
+	it('extends a complete range by default, as react-day-picker', async () => {
 		const { host } = await extending(at(2023, 7, 1), july, (h) => h.resetOnSelect.set(undefined));
 		dayButton(10).click();
-		expect(onlyChange(host)).toEqual(['2023-7-10', 'none']);
+		expect(onlyChange(host)).toEqual(['2023-7-1', '2023-7-10']);
 	});
 
 	it('takes its default from the config, and the input wins', async () => {
-		TestBed.configureTestingModule({ providers: [provideBrnCalendarConfig({ resetOnSelect: false })] });
+		TestBed.configureTestingModule({ providers: [provideBrnCalendarConfig({ resetOnSelect: true })] });
 		const { host, update } = await extending(at(2023, 7, 1), july, (h) => h.resetOnSelect.set(undefined));
 		dayButton(10).click();
-		expect(onlyChange(host)).toEqual(['2023-7-1', '2023-7-10']);
-		host.resetOnSelect.set(true);
+		expect(onlyChange(host)).toEqual(['2023-7-10', 'none']);
+		host.resetOnSelect.set(false);
 		await update();
 		dayButton(12).click();
-		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-12', 'none']);
+		await update();
+		dayButton(14).click();
+		expect(host.changes.slice(1).map(rangeOf)).toEqual([
+			['2023-7-10', '2023-7-12'],
+			['2023-7-10', '2023-7-14'],
+		]);
 	});
 });
 

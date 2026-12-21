@@ -16,6 +16,7 @@ import { brnCalendarPickedDate, brnCalendarSelectionOf, type BrnCalendarValue } 
 function rangeCalendar(more: (host: BrnTestCalendar) => void = () => undefined) {
 	return renderCalendar((h) => {
 		h.mode.set('range');
+		h.resetOnSelect.set(true);
 		more(h);
 	});
 }

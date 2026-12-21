@@ -45,6 +45,15 @@
 			"note": "The behaviour stays as in 1.x; react-day-picker ignores that press instead. The input is called maxSelected in 2.0."
 		},
 		{
+			"id": "calendar-range-reset-on-select",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a first press sets only the start of a range, and a press on a complete range starts a new one",
+			"to": "a first press selects a range of one day, and a press on a complete range moves its start or its end, as in react-day-picker",
+			"by": "notice",
+			"note": "Set resetOnSelect on the calendar, or resetOnSelect: true in provideHlmCalendarConfig or provideBrnCalendarConfig, to keep the 1.x presses."
+		},
+		{
 			"id": "calendar-nav-aria-disabled",
 			"kind": "behaviour",
 			"lib": "both",

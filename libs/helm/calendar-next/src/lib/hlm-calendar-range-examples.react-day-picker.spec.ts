@@ -37,7 +37,7 @@ describe('HlmCalendar (react-day-picker range examples)', () => {
 		const resetDay = new Date(2024, 8, 5);
 		const unselectedDay = new Date(2024, 8, 6);
 		const ranged = async (...more: Date[]): Promise<void> => {
-			await render(`<hlm-calendar mode="range" [today]="today" />`, {
+			await render(`<hlm-calendar mode="range" resetOnSelect [today]="today" />`, {
 				imports,
 				componentProperties: { today: new Date(2024, 8, 17) },
 			});
@@ -107,7 +107,7 @@ describe('HlmCalendar (react-day-picker range examples)', () => {
 		});
 	});
 
-	describe('Range (resetOnSelect false): when a day in the range is clicked', () => {
+	describe('Range: when a day in the range is clicked', () => {
 		const days = [15, 16, 17, 18, 19].map((day) => new Date(2020, 5, day));
 		const [first, second, day, fourth, last] = days as [Date, Date, Date, Date, Date];
 		const selected = (): HTMLElement[] => screen.queryAllByRole('gridcell', { selected: true });
@@ -115,7 +115,6 @@ describe('HlmCalendar (react-day-picker range examples)', () => {
 			await render(
 				`<hlm-calendar
 					mode="range"
-					[resetOnSelect]="false"
 					[defaultFocusedDate]="first"
 					[defaultValue]="range"
 				/>`,

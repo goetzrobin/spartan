@@ -19,6 +19,7 @@ export const routeMeta: RouteMeta = {
 				id="range"
 				class="rounded-lg border"
 				mode="range"
+				resetOnSelect
 				[numberOfMonths]="2"
 				[today]="today"
 				[defaultValue]="value"
