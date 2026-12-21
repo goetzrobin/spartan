@@ -82,6 +82,9 @@ export const INLINE_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "a" [a b d] | - | -',
 		'input-focused': 'inline "a" [a b d] pointer inside | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'inline/focused': {
@@ -162,6 +165,9 @@ export const INLINE_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "a" [a b d] focused | - | -',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a b d] pointer outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'inline/highlighted': {
@@ -247,6 +253,9 @@ export const INLINE_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a*@0/keyboard b d] keyboard outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

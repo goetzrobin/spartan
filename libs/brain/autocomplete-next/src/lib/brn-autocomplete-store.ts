@@ -74,6 +74,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 			this._options.itemHighlighted(key?.value(), index, reason, event);
 		},
 		input: () => this.input(),
+		trigger: () => this.trigger(),
 		list: () =>
 			this.input()?.ownerDocument.getElementById(brnComboboxListId(untracked(this.popover.contentId))) ?? null,
 		awaitRender: () => {
@@ -166,6 +167,10 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public input(): HTMLInputElement | null {
 		const input = this.popover.parts.triggerElements().find((element) => element instanceof HTMLInputElement);
 		return input instanceof HTMLInputElement ? input : null;
+	}
+
+	public trigger(): HTMLElement | null {
+		return this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement)) ?? null;
 	}
 
 	public labelOf(value: unknown): string {

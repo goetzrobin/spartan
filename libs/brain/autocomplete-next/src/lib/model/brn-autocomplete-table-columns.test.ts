@@ -123,6 +123,12 @@ export const columns = {
 	'inline-changed/off': column({ type: 'inline-changed', inline: false }),
 	'input-focused': column({ type: 'input-focused' }),
 	'input-blurred': column({ type: 'input-blurred' }),
+	'hidden-input-autofilled': column({ type: 'hidden-input-autofilled', value: 'Banana', cause: 'autofill' }),
+	'hidden-input-autofilled/read-only': column(
+		{ type: 'hidden-input-autofilled', value: 'Banana', cause: 'autofill' },
+		READ_ONLY,
+	),
+	'hidden-input-focused': column({ type: 'hidden-input-focused' }),
 	destroyed: column({ type: 'destroyed' }),
 } satisfies Record<string, Column>;
 
@@ -146,6 +152,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/reordering': {},
 	'open/requeried': {},
 	closing: {},
+	'closed/in-popup': {},
 	inline: {},
 	'inline/focused': {},
 	'inline/highlighted': {},

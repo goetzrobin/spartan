@@ -92,6 +92,9 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnNa
 		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

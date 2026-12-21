@@ -43,7 +43,8 @@ export type Row =
 	| 'inline/requeried'
 	| 'inline/reordering'
 	| 'inline/awaiting-submit'
-	| 'inline/completing';
+	| 'inline/completing'
+	| 'closed/in-popup';
 
 function contains(entries: readonly Entry[], query: string): readonly Entry[] {
 	const lower = query.toLocaleLowerCase();
@@ -153,6 +154,7 @@ export const starts: Record<Row, State> = {
 	'open/reordering': after(open, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
 	'open/requeried': after(open, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
+	'closed/in-popup': after(listed('a'), [{ type: 'input-registered', placement: 'in-popup' }]),
 	inline,
 	'inline/focused': focusedInline,
 	'inline/highlighted': after(focusedInline, [press('ArrowDown')]),
@@ -240,6 +242,7 @@ export function rowOf(state: State): Row {
 	const awaiting = state.submit.kind === 'awaiting-value';
 	if (state.kind === 'closed') {
 		if (awaiting) return 'closed/awaiting-submit';
+		if (state.inputPlacement === 'in-popup') return 'closed/in-popup';
 		return state.opening === 'none' ? 'closed' : 'closed/arrow-opening';
 	}
 	if (state.kind === 'closing') return awaiting ? 'closing/awaiting-submit' : 'closing';

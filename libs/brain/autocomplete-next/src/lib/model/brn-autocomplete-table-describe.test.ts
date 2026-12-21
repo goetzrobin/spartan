@@ -18,6 +18,9 @@ export function describeCommand(command: Command): string {
 		case 'move-caret': {
 			return `caret ${command.to}`;
 		}
+		case 'forward-focus': {
+			return `forward focus ${command.to}`;
+		}
 		case 'focus-input': {
 			return 'focus input';
 		}

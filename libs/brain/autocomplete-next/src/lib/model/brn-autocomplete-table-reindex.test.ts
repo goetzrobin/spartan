@@ -85,6 +85,9 @@ export const REINDEX_ROWS: Record<'open/reordering' | 'open/requeried', Record<C
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [e a*@1/keyboard b d] focused keyboard reordering@0 | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/requeried': {
@@ -171,6 +174,9 @@ export const REINDEX_ROWS: Record<'open/reordering' | 'open/requeried', Record<C
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "ap" [a*@0/keyboard] focused keyboard requeried@0 | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

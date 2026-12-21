@@ -1,6 +1,7 @@
 import type {
 	BrnComboboxCaretTarget,
 	BrnComboboxEntry,
+	BrnComboboxFocusTarget,
 	BrnComboboxInputPlacement,
 	BrnComboboxLinkTarget,
 	BrnComboboxRequest,
@@ -183,6 +184,8 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'inline-changed'; readonly inline: boolean }
 	| { readonly type: 'input-focused' }
 	| { readonly type: 'input-blurred' }
+	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
+	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'trigger-pressed' }
 	| {
@@ -226,6 +229,7 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	  }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
+	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget }
 	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'request-submit'; readonly value: string }
 	| { readonly type: 'await-list-render' };

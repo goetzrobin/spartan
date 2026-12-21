@@ -4,6 +4,7 @@ import { CLOSED_ROWS } from './brn-autocomplete-table-closed.test';
 import { CLOSING_ROWS } from './brn-autocomplete-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-columns.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
+import { IN_POPUP_ROWS } from './brn-autocomplete-table-in-popup.test';
 import { INLINE_COMPLETING_ROWS } from './brn-autocomplete-table-inline-completing.test';
 import { INLINE_MORE_ROWS } from './brn-autocomplete-table-inline-more.test';
 import { INLINE_PICK_ROWS } from './brn-autocomplete-table-inline-pick.test';
@@ -28,6 +29,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...INLINE_REINDEX_ROWS,
 	...INLINE_MORE_ROWS,
 	...INLINE_COMPLETING_ROWS,
+	...IN_POPUP_ROWS,
 };
 
 const EXTRA_ROWS = [
@@ -54,6 +56,7 @@ const EXTRA_ROWS = [
 	'inline/reordering',
 	'inline/awaiting-submit',
 	'inline/completing',
+	'closed/in-popup',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

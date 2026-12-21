@@ -85,6 +85,9 @@ export const INLINE_PICK_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a*@0/pointer b d] pointer outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'inline/queried': {
@@ -169,6 +172,9 @@ export const INLINE_PICK_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "an" [b] queried focused | - | report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "an" [b*@0/none~auto] queried pointer outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'inline/picking': {
@@ -252,6 +258,9 @@ export const INLINE_PICK_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'inline-changed/off': 'closed "a" [a b d] focused | - | report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a*@0/keyboard b d] keyboard outside clicking=a | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

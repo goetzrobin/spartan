@@ -1,5 +1,9 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import {
+	brnAutocompleteHiddenInputAutofilled,
+	brnAutocompleteHiddenInputFocused,
+} from './brn-autocomplete-hidden-input';
+import {
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
@@ -192,6 +196,14 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		}
 		case 'input-focused': {
 			return focused(state, 'inside');
+		}
+		case 'hidden-input-autofilled': {
+			const step = brnAutocompleteHiddenInputAutofilled(state, event.value, event.cause, context);
+			return inlineStepped(step.state, step.commands);
+		}
+		case 'hidden-input-focused': {
+			const step = brnAutocompleteHiddenInputFocused(state);
+			return inlineStepped(step.state, step.commands);
 		}
 		case 'input-blurred': {
 			return focused(state, 'outside');

@@ -83,6 +83,9 @@ export const OPEN_OTHER_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a b d] typing focused pointer | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/queried': {
@@ -166,6 +169,9 @@ export const OPEN_OTHER_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "an" [b*@0/none~auto] queried focused pointer | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/awaiting-items': {
@@ -247,6 +253,9 @@ export const OPEN_OTHER_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [] focused pointer awaiting-items=first | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

@@ -80,6 +80,9 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a b d] focused pointer | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/highlighted': {
@@ -164,6 +167,9 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] focused keyboard | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/hovered': {
@@ -247,6 +253,9 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/pointer b d] focused pointer | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

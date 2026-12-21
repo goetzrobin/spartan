@@ -79,6 +79,9 @@ export const CLOSING_ROWS: Record<'closing' | 'destroyed', Record<ColumnName, st
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'closing "a" [a*@0/keyboard b d] focused | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {
@@ -159,6 +162,9 @@ export const CLOSING_ROWS: Record<'closing' | 'destroyed', Record<ColumnName, st
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | -',
 		destroyed: 'same | - | -',
 	},
 };

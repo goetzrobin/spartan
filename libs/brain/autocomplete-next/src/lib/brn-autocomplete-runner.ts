@@ -14,6 +14,7 @@ export interface BrnAutocompleteRunTarget {
 	propose(value: string, reason: BrnAutocompleteValueReason, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason, event: Event | null): void;
 	input(): HTMLInputElement | null;
+	trigger(): HTMLElement | null;
 	list(): HTMLElement | null;
 	submit(value: string): void;
 	awaitRender(): void;
@@ -52,6 +53,11 @@ export function brnRunAutocompleteCommand(
 		}
 		case 'focus-input': {
 			target.input()?.focus();
+			return;
+		}
+		case 'forward-focus': {
+			const input = command.to === 'trigger' ? null : target.input();
+			(input ?? target.trigger())?.focus();
 			return;
 		}
 		case 'reset-scroll': {

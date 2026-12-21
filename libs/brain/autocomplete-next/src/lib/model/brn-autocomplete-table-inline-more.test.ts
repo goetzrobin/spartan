@@ -88,6 +88,9 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'inline-changed/off': 'closed "a" [e a b d] focused | - | report a@1 none, report none@-1 none',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [e a*@1/keyboard b d] keyboard outside reordering@0 | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'inline/awaiting-submit': {
@@ -169,6 +172,9 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'inline-changed/off': 'closed "a" [a b d] submits="Cherry" focused | - | -',
 		'input-focused': 'same | - | -',
 		'input-blurred': 'inline "a" [a b d] submits="Cherry" pointer outside | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };

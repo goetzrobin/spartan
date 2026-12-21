@@ -89,6 +89,9 @@ export const OPEN_PICK_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] completes="Apple" focused keyboard | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/picking': {
@@ -171,6 +174,9 @@ export const OPEN_PICK_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] focused keyboard clicking=a | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/awaiting-submit': {
@@ -252,6 +258,9 @@ export const OPEN_PICK_ROWS: Record<
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a b d] submits="Cherry" focused pointer | - | -',
 		'input-blurred': 'same | - | -',
+		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/read-only': 'same | - | -',
+		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		destroyed: 'destroyed | - | -',
 	},
 };
