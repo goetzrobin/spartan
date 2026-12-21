@@ -15,11 +15,11 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxEmptyValue, brnComboboxProposed, brnComboboxValueIsEmpty } from './brn-combobox-selection';
 
-type Live<Key, Value> = BrnComboboxLive<Key, Value>;
+type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Commands<Key, Value, Cause> = readonly BrnComboboxCommand<Key, Value, Cause>[];
 
 export function brnComboboxEscapedClosed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	cause: Cause,
 ): BrnComboboxStep<Key, Value, Cause> {
 	const clearInput: Commands<Key, Value, Cause> = [
@@ -38,8 +38,8 @@ export function brnComboboxEscapedClosed<Key, Value, Cause>(
 	return { ...proposed, result: { ...BRN_COMBOBOX_CONSUMED, preventDefault: false } };
 }
 
-function removedHighlighted<Key, Value>(
-	state: Live<Key, Value>,
+function removedHighlighted<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 	removed: Value,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
@@ -50,7 +50,7 @@ function removedHighlighted<Key, Value>(
 }
 
 export function brnComboboxChipRemovePressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'chip-remove-pressed' }>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
@@ -62,7 +62,7 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 	if (removed === undefined || index < 0) return brnComboboxUnchanged(state);
 	const values = state.value.values.filter((_, at) => at !== index);
 	const clears = state.kind === 'open' && removedHighlighted(state, removed, context);
-	const cleared: Live<Key, Value> = clears ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
+	const cleared: Live<Key, Value, Cause> = clears ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
 	const highlight = brnComboboxHighlightCommands<Key, Value, Cause>(
 		brnComboboxHighlightOf(state),
 		brnComboboxHighlightOf(cleared),
@@ -80,12 +80,13 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 }
 
 export function brnComboboxBackspaced<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	chips: BrnComboboxChipsAround,
 	cause: Cause,
 ): BrnComboboxStep<Key, Value, Cause> | null {
 	if (state.value.kind !== 'multiple' || state.inputValue !== '' || state.value.values.length === 0) return null;
-	const cleared: Live<Key, Value> = state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
+	const cleared: Live<Key, Value, Cause> =
+		state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
 	const highlight = brnComboboxHighlightCommands<Key, Value, Cause>(
 		brnComboboxHighlightOf(state),
 		brnComboboxHighlightOf(cleared),

@@ -32,9 +32,9 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | input "ch" input-change, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | open input-change',
 		'input-edited/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'composition-ended':
@@ -76,7 +76,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | handled | focus input',
 		'input-area-pressed/disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | handled | -',
 		'trigger-key-pressed':
-			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | focus input, open list-navigation',
+			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'trigger-key-pressed/disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'trigger-key-pressed/trigger-disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
@@ -91,6 +91,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'items-left': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'items-left/touch': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'item-pressed/highlighted': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-pressed/disabled-item': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | -',
 		'item-pressed/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'item-link-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
@@ -98,11 +99,11 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'item-link-pressed/skips-item-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'list-enter-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'hidden-input-autofilled':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-focused':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press, focus input',
+			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'chip-remove-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'chip-remove-pressed/missing': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

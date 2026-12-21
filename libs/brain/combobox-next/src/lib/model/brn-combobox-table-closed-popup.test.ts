@@ -42,7 +42,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'key-pressed/enter': 'same | - | -',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape':
-			'closed "" value=Banana [a b c d] pending=escape-key hidden-in-popup in-popup | stopped | input "" escape-key, propose null escape-key',
+			'closed "" value=Banana [a b c d] pending=escape-key hidden-in-popup in-popup | stopped | input "" escape-key, propose null escape-key by key',
 		'key-pressed/backspace': 'same | - | -',
 		'key-pressed/backspace-first-chip': 'same | - | -',
 		'key-pressed/backspace-stale-chips': 'same | - | -',
@@ -67,7 +67,8 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
-		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed':
+			'closed "" value=Banana [a b c d] hidden-in-popup in-popup opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-key-pressed/trigger-disabled': 'same | - | -',
@@ -81,6 +82,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
+		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | -',
@@ -88,10 +90,10 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup forced | - | keep mounted true, propose Cherry none',
+			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup forced | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-focused': 'same | - | forward focus trigger',
 		'clear-pressed':
-			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | input "" clear-press, propose null clear-press, focus input',
+			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',

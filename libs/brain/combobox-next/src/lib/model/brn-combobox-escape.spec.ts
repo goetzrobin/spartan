@@ -12,7 +12,7 @@ const escape = {
 describe('combobox Escape while closed', () => {
 	it('clears a closed single value and its input and stops the key from closing a parent', () => {
 		const result = step(listed(single('Banana')), escape);
-		expect(result.commands.map(describeCommand)).toEqual(['input "" escape-key', 'propose null escape-key']);
+		expect(result.commands.map(describeCommand)).toEqual(['input "" escape-key', 'propose null escape-key by key']);
 		expect(result.result.stopPropagation).toBe(true);
 	});
 
