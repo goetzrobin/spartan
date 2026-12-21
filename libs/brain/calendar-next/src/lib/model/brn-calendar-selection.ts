@@ -8,6 +8,8 @@ import {
 	type BrnCalendarRangeMarks,
 	brnCalendarRangeMarks,
 	brnCalendarRangeOf,
+	brnCalendarRangePressOf,
+	brnCalendarRangeReplaced,
 	type BrnCalendarRangeRules,
 	type BrnCalendarRangeSelection,
 	brnCalendarRangeSelectionOf,
@@ -28,6 +30,7 @@ export interface BrnCalendarSelectionRules {
 	readonly min: number;
 	readonly max: number | null;
 	readonly excludeDisabled: boolean;
+	readonly resetOnSelect: boolean;
 }
 
 export type BrnCalendarDaySelection = BrnCalendarRangeMarks;
@@ -156,6 +159,7 @@ export function brnCalendarSelectionOf<D>(
 				min: rules.min,
 				max: rules.max,
 				excludeDisabled: rules.excludeDisabled,
+				resetOnSelect: rules.resetOnSelect,
 			};
 		}
 	}
@@ -190,7 +194,7 @@ export function brnCalendarValuesEqual<D>(
 	return sameOrBothNull(dates, a, b);
 }
 
-function timeSource<D>(selection: BrnCalendarSelection<D>): D | null {
+function timeSource<D>(limits: BrnCalendarLimits<D>, selection: BrnCalendarSelection<D>, date: D): D | null {
 	switch (selection.mode) {
 		case 'single': {
 			return selection.value;
@@ -199,18 +203,19 @@ function timeSource<D>(selection: BrnCalendarSelection<D>): D | null {
 			return null;
 		}
 		case 'range': {
-			return brnCalendarRangeOf(selection.value).start;
+			return brnCalendarRangeReplaced(brnCalendarRangePressOf(limits, selection, selection.value, date));
 		}
 	}
 }
 
 export function brnCalendarPickedDate<D>(
-	dates: BrnCalendarDates<D>,
+	limits: BrnCalendarLimits<D>,
 	selection: BrnCalendarSelection<D>,
 	preserveTime: boolean,
 	date: D,
 ): D {
-	const source = preserveTime ? timeSource(selection) : null;
+	const { dates } = limits;
+	const source = preserveTime ? timeSource(limits, selection, date) : null;
 	return source === null
 		? dates.startOfDay(date)
 		: dates.set(source, { year: dates.getYear(date), month: dates.getMonth(date), day: dates.getDate(date) });

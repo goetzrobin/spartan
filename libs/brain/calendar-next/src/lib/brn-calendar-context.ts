@@ -67,6 +67,7 @@ export function brnCalendarContextOf<D>(
 				min: source.minSelected() ?? 0,
 				max: source.maxSelected() ?? null,
 				excludeDisabled: source.excludeDisabled() ?? false,
+				resetOnSelect: source.settings.resetOnSelect(),
 			},
 			source.value(),
 		),
