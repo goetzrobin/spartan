@@ -553,7 +553,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 3. `dlg-221` **focuses an element with autoFocus by default** (browser; covered)
    brn-dialog-focus-props.spec.ts: "focuses an element with autoFocus by default".
    New for the dialog in v1.10.0.
-4. `dlg-222` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
+4. `dlg-222` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
+   brn-dialog-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the dialog in v1.10.0.
 5. `dlg-223` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
    brn-dialog-focus-props.spec.ts: "focuses the popup instead of its first input when a tap opens it".
@@ -591,7 +592,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 5. `dlg-175` **focuses the right element when a function returns $name** (browser; covered)
    brn-dialog-options.spec.ts: "focuses the right element when the finalFocus function returns $name". A function that returns `null` or `true` means the trigger, as in Base UI; `undefined` and `false` move no focus. A plain `null` input still means no focus.
    Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
-6. `dlg-226` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+6. `dlg-226` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
+   brn-dialog-focus-ring.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the dialog in v1.10.0.
 7. `dlg-227` **does not move focus when a function returns $name** (browser; covered)
    brn-dialog-focus-props.spec.ts: "does not move focus when a function returns $name".
@@ -599,9 +601,11 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 8. `dlg-228` **calls a function while the refs inside the popup are still set** (browser; covered)
    brn-dialog-focus-props.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the dialog in v1.10.0.
-9. `dlg-229` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+9. `dlg-229` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   brn-dialog-focus-ring.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
    New for the dialog in v1.10.0.
-10. `dlg-230` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+10. `dlg-230` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    brn-dialog-focus-ring.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the dialog in v1.10.0.
 11. `dlg-176` **does not move focus when `false`** (browser; shared ngp-14)
     Moved upstream in v1.10.0 (#6488) from popupFocusPropsTests to popupFocusConformanceTests.
@@ -632,7 +636,8 @@ Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` 
 
 ### focus recovery
 
-1. `dlg-240` **$name** (browser; gap)
+1. `dlg-240` **$name** (browser; covered)
+   brn-dialog-focus-frames.spec.ts: "$name".
    New for the dialog in v1.10.0.
 2. `dlg-241` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
    brn-dialog-focus-props.spec.ts: "moves focus to the popup when the focused element inside it is removed".

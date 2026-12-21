@@ -764,7 +764,8 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; gap)
    New for the popover in v1.10.0.
-4. `focus-conformance-5` **moves focus into the popup one frame after a mouse press opens it** (browser; gap)
+4. `focus-conformance-5` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
+   brn-popover-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the popover in v1.10.0.
 5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
    New for the popover in v1.10.0.
@@ -791,15 +792,18 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
    New for the popover in v1.10.0.
 5. `focus-conformance-16` **focuses the right element when a function returns $name** (browser; gap)
    New for the popover in v1.10.0.
-6. `focus-conformance-17` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+6. `focus-conformance-17` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
+   brn-popover-focus-frames.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the popover in v1.10.0.
 7. `focus-conformance-18` **does not move focus when a function returns $name** (browser; gap)
    New for the popover in v1.10.0.
 8. `focus-conformance-19` **calls a function while the refs inside the popup are still set** (browser; gap)
    New for the popover in v1.10.0.
-9. `focus-conformance-20` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+9. `focus-conformance-20` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   brn-popover-focus-frames.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
    New for the popover in v1.10.0.
-10. `focus-conformance-21` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+10. `focus-conformance-21` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    brn-popover-focus-frames.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the popover in v1.10.0.
 11. `focus-conformance-22` **does not move focus when `false`** (browser; gap)
     New for the popover in v1.10.0.
@@ -829,9 +833,11 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### focus recovery
 
-1. `focus-conformance-33` **$name** (browser; gap)
+1. `focus-conformance-33` **$name** (browser; covered)
+   brn-popover-focus-frames.spec.ts: "$name".
    New for the popover in v1.10.0.
-2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; gap)
+2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
+   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed".
    New for the popover in v1.10.0.
 
 ## Shared suite: portalConformanceTests
