@@ -47,13 +47,15 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
 			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
-		'key-pressed/enter': 'same | consumed | click b',
-		'key-pressed/space': 'same | consumed | click b',
+		'key-pressed/enter':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/key | consumed | press highlighted',
+		'key-pressed/space':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/key | consumed | press highlighted',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace':
-			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Banana] none',
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Banana] none by key',
 		'key-pressed/backspace-first-chip':
-			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Cherry] none',
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Cherry] none by key',
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
@@ -94,29 +96,32 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'items-left': 'open "" value=[Banana Cherry] [a b c d] user-query pointer | - | report none@-1 pointer',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) user-query pointer | - | propose [Banana] item-press',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) user-query pointer | - | propose [Banana] item-press by click',
+		'item-pressed/highlighted':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(keep) user-query pointer | - | propose [Cherry] item-press by click',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
 		'item-link-pressed/page': 'same | - | -',
 		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
-		'list-enter-pressed': 'same | consumed | click b',
+		'list-enter-pressed':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press by click, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query pointer | stopped | report none@-1 pointer, propose [Cherry] chip-remove-press, focus input',
+			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query pointer | stopped | report none@-1 pointer, propose [Cherry] chip-remove-press by click, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
-			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] chip-remove-press, focus input',
+			'open "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] chip-remove-press by key, focus input',
 		'chip-key-pressed': 'same | handled | focus chip 0',
 		'chip-key-pressed/past-last': 'same | handled | focus input',
 		'chip-key-pressed/remove':
-			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] none, focus chip 1',
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | consumed | report none@-1 keyboard, propose [Cherry] none by key, focus chip 1',
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
@@ -221,7 +226,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | propose [Banana] item-press, close item-press',
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | propose [Banana] item-press by click, close item-press',
+		'item-pressed/highlighted':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer | - | propose [Cherry] item-press by click, close item-press',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | close item-press',
@@ -231,19 +238,19 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | input "" clear-press, propose [] clear-press, focus input, report b@1 none, scroll b',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | input "" clear-press, propose [] clear-press by click, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press user-query pointer | stopped | propose [Cherry] chip-remove-press, focus input',
+			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press user-query pointer | stopped | propose [Cherry] chip-remove-press by click, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
-			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press user-query pointer | consumed | propose [Cherry] chip-remove-press, focus input',
+			'open "a" value=[Banana Cherry] [a b d] pending=chip-remove-press user-query pointer | consumed | propose [Cherry] chip-remove-press by key, focus input',
 		'chip-key-pressed': 'same | handled | focus chip 0',
 		'chip-key-pressed/past-last': 'same | handled | focus input',
 		'chip-key-pressed/remove':
-			'open "a" value=[Banana Cherry] [a b d] pending=none user-query pointer | consumed | propose [Cherry] none, focus chip 1',
+			'open "a" value=[Banana Cherry] [a b d] pending=none user-query pointer | consumed | propose [Cherry] none by key, focus chip 1',
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',

@@ -41,15 +41,16 @@ import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
-	type BrnComboboxResult,
 	type BrnComboboxState,
+	type BrnComboboxStepResult,
 } from './model/brn-combobox-model';
 import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
+import { brnComboboxPressCause } from './model/brn-combobox-pick';
 import { brnComboboxVisibleEntries } from './model/brn-combobox-query';
 import { brnInitialComboboxState, nextBrnComboboxState } from './model/brn-combobox-steps';
 
 type Item = BrnComboboxItemRef;
-type State = BrnComboboxState<Item, unknown>;
+type State = BrnComboboxState<Item, unknown, Event>;
 
 function modalityOf(input: BrnPressInput | null): BrnFilterModality {
 	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
@@ -86,8 +87,13 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<State, BrnComboboxProgramEvent, BrnComboboxProgramCommand, BrnComboboxResult>({
-		initial: brnInitialComboboxState<Item, unknown>({ kind: 'single', value: null }, null, this.context()),
+	private readonly _program = brnProgram<
+		State,
+		BrnComboboxProgramEvent,
+		BrnComboboxProgramCommand,
+		BrnComboboxStepResult<Item>
+	>({
+		initial: brnInitialComboboxState<Item, unknown, Event>({ kind: 'single', value: null }, null, this.context()),
 		update: (state, event) => nextBrnComboboxState(state, event, this.context()),
 		run: (command) => {
 			brnRunComboboxCommand(command, this._target);
@@ -131,7 +137,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
-	public send(event: BrnComboboxProgramEvent): BrnComboboxResult {
+	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult<Item> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_COMBOBOX_PASSED;
 	}
@@ -184,6 +190,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	public selected(item: Item): boolean {
 		return brnComboboxItemSelected(this._program.state(), item, this.context());
+	}
+
+	public pressCause(item: Item): Event | null {
+		return brnComboboxPressCause(untracked(this._program.state), item);
 	}
 
 	public visible(item: Item): boolean {

@@ -10,13 +10,14 @@ import {
 	opened,
 	single,
 	step,
+	type Cause,
 	type Context,
 	type Key,
 	type State,
 	type Value,
 } from './brn-combobox-table-fixture.test';
 
-function open(state: State): BrnComboboxOpen<Key, Value> {
+function open(state: State): BrnComboboxOpen<Key, Value, Cause> {
 	if (state.kind !== 'open') throw new Error('expected an open state');
 	return state;
 }

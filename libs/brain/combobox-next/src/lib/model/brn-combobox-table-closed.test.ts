@@ -29,9 +29,9 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'input-edited': 'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended': 'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, open input-change',
@@ -40,7 +40,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/enter': 'same | - | -',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape':
-			'closed "" value=Banana [a b c d] pending=escape-key | stopped | input "" escape-key, propose null escape-key',
+			'closed "" value=Banana [a b c d] pending=escape-key | stopped | input "" escape-key, propose null escape-key by key',
 		'key-pressed/backspace': 'same | - | -',
 		'key-pressed/backspace-first-chip': 'same | - | -',
 		'key-pressed/backspace-stale-chips': 'same | - | -',
@@ -66,7 +66,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
-		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed':
+			'closed "Banana" value=Banana [a b c d] opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-key-pressed/trigger-disabled': 'same | - | -',
@@ -79,6 +80,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
+		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | -',
@@ -86,10 +88,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closed "Banana" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none',
+			'closed "Banana" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
+			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
@@ -137,9 +139,9 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 			'closed "ch" value=Banana [c] pending=clear-press user-query | - | input "ch" input-change, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] pending=clear-press | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
@@ -151,7 +153,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'key-pressed/enter': 'same | - | -',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape':
-			'closed "" value=Banana [a b c d] pending=escape-key | stopped | input "" escape-key, propose null escape-key',
+			'closed "" value=Banana [a b c d] pending=escape-key | stopped | input "" escape-key, propose null escape-key by key',
 		'key-pressed/backspace': 'same | - | -',
 		'key-pressed/backspace-first-chip': 'same | - | -',
 		'key-pressed/backspace-stale-chips': 'same | - | -',
@@ -179,7 +181,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
-		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed':
+			'closed "" value=Banana [a b c d] pending=clear-press opening=first | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-key-pressed/trigger-disabled': 'same | - | -',
@@ -193,6 +196,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed': 'same | - | -',
+		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | -',
@@ -200,10 +204,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'closed "" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none',
+			'closed "" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
+			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',
