@@ -36,11 +36,13 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
    then —trigger-pointer-enter(T)→ … —timer→ `open{T hover}` —trigger-pointer-leave(T)→ [start-timer(hover-close, 0)] —timer(hover-close)→ `closing{hover-leave}`.
    Point: being stuck does not carry over to the next open.
    **Model gap: `popup-press` event** (a press inside the popup makes a hover-open stick).
-1. `root-88` **closes on leave when hovering another trigger takes over a click-opened popup** (browser; gap)
+1. `root-88` **closes on leave when hovering another trigger takes over a click-opened popup** (browser; covered)
+   brn-popover-hover-takeover.spec.ts: the same title.
    New upstream since 315eba7. (with multiple triggers)
 1. `root-89` **does not move back to a clicked trigger when its pending hover delay elapses after another trigger takes over** (browser; gap)
    New upstream since 315eba7. (with multiple triggers)
-1. `root-90` **keeps a click-opened popup open when the pointer leaves its trigger** (browser; gap)
+1. `root-90` **keeps a click-opened popup open when the pointer leaves its trigger** (browser; covered)
+   brn-popover-hover-takeover.spec.ts: the same title.
    New upstream since 315eba7. (with multiple triggers)
 
 ### shared popup conformance suite
@@ -71,7 +73,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 14. `root-14` **keeps the popover open when a nested menu opens via Enter using a shared container** (browser)
 15. `root-15` **keeps the popover open when a nested menu opens via pointer using a shared container** (browser)
     A menu-next menu inside the popover, both moved into the same `<dialog open>` with `container` on `*brnPopoverPortal` and on `*brnMenuPortal` (Base UI's `Menu.Portal` has `container` too; `brnMenuPortalContainer` forwards to the popover portal's input). Pressing inside the menu is inside a child in the overlay tree, not outside. The spec lives in helm popover-next (`hlm-popover-menu.spec.ts`), which may import both brain entries; a spec in brain popover-next importing menu-next would be an import cycle.
-16. `root-91` **keeps the popover content tabbable after closing a nested menu with $name using a shared container** (browser; gap)
+16. `root-91` **keeps the popover content tabbable after closing a nested menu with $name using a shared container** (browser; covered)
+    helm (`hlm-popover-families.spec.ts`): the same title.
     New upstream since 315eba7.
 
 ### prop: defaultOpen
@@ -158,7 +161,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 44. `root-44` **no tabbable element elsewhere: tabbing out of the popup does not loop between guards** (browser)
 45. `root-45` **no tabbable element elsewhere: shift-tabbing out of the trigger does not loop between guards** (browser)
     Both end closed with focus on the trigger, each guard focused at most once.
-46. `root-92` **closes as soon as focus leaves the popup on pointer down outside after a nested trigger was pressed** (browser; gap)
+46. `root-92` **closes as soon as focus leaves the popup on pointer down outside after a nested trigger was pressed** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### pointerdown removal
@@ -185,11 +189,14 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 57. `root-57` **clears the active trigger when `unmount` follows a controlled close** (model)
     `open{T1 press}` —open-input(false)→ `closing` —program-unmount→ `closed` —open-input(true), no request→ `open{program}`; T1 has `aria-expanded="false"`.
 58. `root-58` **clears the active trigger when a part calls `unmount` while a controlled close renders, with a stuck animation** (react-only render timing; the model side is 57 during `closing`)
-59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; gap)
-    New upstream since 315eba7. React commits: a react-only candidate for the owner, in the total until then.
-60. `root-94` **completes closing once when a popup descendant calls `unmount` on a controlled close** (browser; gap)
+59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title. Upstream closes and unmounts in one React commit while a descendant unmounts in its layout effect. Ours calls `close()` and `unmount()` in a row while a directive in the popup unmounts in `ngOnChanges`.
     New upstream since 315eba7.
-61. `root-95` **drops `unmount` when a controlled close is declined** (browser; gap)
+60. `root-94` **completes closing once when a popup descendant calls `unmount` on a controlled close** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title. A directive in the popup calls `unmount()` in `ngOnChanges`, the counterpart of the upstream layout effect.
+    New upstream since 315eba7.
+61. `root-95` **drops `unmount` when a controlled close is declined** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### prop: modal
@@ -233,7 +240,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
     `open` —program-close→ request-change(close) held and cancelled → still `open`; second program-close without hold → `closing` —exit-finished→ `closed` [unmount-view]. A hold belongs to the change it was given for.
 78. `root-78` **after a held close, destroying and recreating the root opened** (model)
     `closing{exit: hold}` —destroyed→ `destroyed` [unmount-view]; a new instance with defaultOpen starts `open{program}` and closes normally.
-79. `root-96` **does not close again on focus out after the popup closed** (browser; gap)
+79. `root-96` **does not close again on focus out after the popup closed** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### close requests
@@ -272,9 +280,11 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 
 ### dismissal across open sessions
 
-1. `root-97` **ignores a mouse press from before a close and reopen through $name** (browser; gap)
+1. `root-97` **ignores a mouse press from before a close and reopen through $name** (browser; covered)
+   brn-popover-press-sessions.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-98` **keeps a mouse press across an open call while already open** (browser; gap)
+1. `root-98` **keeps a mouse press across an open call while already open** (browser; covered)
+   brn-popover-press-sessions.spec.ts: the same title.
    New upstream since 315eba7.
 
 ### focus after an outside press
@@ -284,9 +294,11 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 
 ### nested popups from other families
 
-1. `root-100` **closes on Escape after a nested menu that switched triggers has closed** (browser; gap)
+1. `root-100` **closes on Escape after a nested menu that switched triggers has closed** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
-1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; gap)
+1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
 1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; gap)
    New upstream since 315eba7. Waits on a select rewrite only for the select popup; listed as a gap.
@@ -294,20 +306,25 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
    New upstream since 315eba7.
 1. `root-104` **currently closes the popover along with a hover-opened preview card inside it on Escape from the popover** (browser; gap)
    New upstream since 315eba7.
-1. `root-105` **keeps the popover open while pressing between the triggers of a nested menu** (browser; gap)
+1. `root-105` **keeps the popover open while pressing between the triggers of a nested menu** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
 
 ### popup tree membership
 
-1. `root-106` **closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed** (browser; gap)
+1. `root-106` **closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-107` **closes on Escape after a nested popover closes once its portal unmounted while open** (browser; gap)
+1. `root-107` **closes on Escape after a nested popover closes once its portal unmounted while open** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-108` **closes on Escape and on an outside press while a kept-mounted popover nested in it is closed** (browser; gap)
+1. `root-108` **closes on Escape and on an outside press while a kept-mounted popover nested in it is closed** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
 1. `root-109` **closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent** (browser; gap)
    New upstream since 315eba7.
-1. `root-110` **keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it** (browser; gap)
+1. `root-110` **keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
 1. `root-111` **knows its tree, node and parent from the first render, and registers its node under that id** (browser; gap)
    New upstream since 315eba7. React's first render and node registration: a react-only candidate for the owner, in the total until then.
