@@ -463,7 +463,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    New upstream since 315eba7. (prop: id)
 10. `popup-11` **shows the focus ring of the trigger after a keyboard close when a keepMounted popup reopens before focus returns** (browser; gap)
     New upstream since 315eba7. (focus return)
-11. `popup-12` **skips the content of a closed keepMounted popup** (browser; gap)
+11. `popup-12` **skips the content of a closed keepMounted popup** (browser; covered)
+    brn-popover-kept-content.spec.ts: the same title.
     New upstream since 315eba7. (Tab order)
 12. `popup-13` **$name** (browser; gap)
     New upstream since 315eba7. (Tab order › inside an iframe)
@@ -601,15 +602,19 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 
 **Model correction: use Base UI's reason names exactly**: `trigger-press`, `trigger-hover`, `outside-press`, `escape-key`, `close-press`, `focus-out`, `imperative-action`, `none`. My draft names (`escape`, `program`, `hover-leave`) change to these.
 
-1. `conformance-32` **opens on a tap on the trigger** (browser; gap)
+1. `conformance-32` **opens on a tap on the trigger** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (touch)
-1. `conformance-33` **closes on another tap on the trigger** (browser; gap)
+1. `conformance-33` **closes on another tap on the trigger** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (touch)
 1. `conformance-34` **covers the page with a backdrop when a tap opens it** (browser; gap)
    New upstream since 315eba7. (touch). Upstream skips it for the popover (`skipIf(!modal)`, the popover config is not modal): a not-applicable candidate for the owner, in the total until then.
-1. `conformance-35` **keeps the same node from the first commit through open and close** (browser; gap)
-   New upstream since 315eba7. (trigger DOM node). React replacing a DOM node between renders: a react-only candidate for the owner, in the total until then.
-1. `conformance-36` **keeps the same node when the `id` prop changes** (browser; gap)
+1. `conformance-35` **keeps the same node from the first commit through open and close** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
+   New upstream since 315eba7. (trigger DOM node).
+1. `conformance-36` **keeps the same node when the `id` prop changes** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (trigger DOM node)
 
 ## Shared suite: popupFocusPropsTests
@@ -648,7 +653,8 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 16. `detached-conformance-16` **a trigger still registered to an old popover resolves during a brief overlap** (react-only: React mount ordering)
 17. `detached-conformance-17-20` **reparenting: opens and closes when wrappers are removed or added, and when the handle is re-created** (17–18 browser; 19–20 react-only: Fast Refresh)
 
-18. `detached-conformance-18` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
+18. `detached-conformance-18` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; covered)
+    brn-popover-kept-content.spec.ts: the same title.
     New upstream since 315eba7. ($mode triggers › multiple triggers)
 
 ## Shared suite: viewportConformanceTests
@@ -669,7 +675,8 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 
 Offsets as a number and as a function, the data passed to the function, resting exactly at `collisionPadding`, the default side when it fits, the `collisionAvoidance` default and an explicit value, transform positioning without a Viewport, top/left with one, and switching when the Viewport mounts and unmounts. All browser tests against Floating UI.
 
-1. `positioner-conformance-1` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+1. `positioner-conformance-1` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   brn-popover-kept-content.spec.ts: the same title.
    New upstream since 315eba7.
 
 ## Shared suite: popupDismissConformanceTests
@@ -771,7 +778,8 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 6. `dismiss-conformance-33` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
    New for the popover in v1.10.0.
-7. `dismiss-conformance-34` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+7. `dismiss-conformance-34` **stays open when a touch that starts inside the popup moves away** (browser; covered)
+   brn-popover-dismiss-press.spec.ts: the same title.
    New for the popover in v1.10.0.
 
 ## Shared suite: popupFocusConformanceTests
@@ -788,12 +796,14 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; covered)
    brn-popover-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the popover in v1.10.0.
-3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; gap)
+3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 4. `focus-conformance-5` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
    brn-popover-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the popover in v1.10.0.
-5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
+5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 6. `focus-conformance-7` **focuses the element of a ref** (browser; gap)
    New for the popover in v1.10.0.
@@ -808,22 +818,28 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 
 ### prop: finalFocus
 
-1. `focus-conformance-12` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+1. `focus-conformance-12` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 3. `focus-conformance-14` **focuses the trigger by default** (browser; covered)
    New for the popover in v1.10.0.
-4. `focus-conformance-15` **focuses the element of a ref** (browser; gap)
+4. `focus-conformance-15` **focuses the element of a ref** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-5. `focus-conformance-16` **focuses the right element when a function returns $name** (browser; gap)
+5. `focus-conformance-16` **focuses the right element when a function returns $name** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 6. `focus-conformance-17` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
    brn-popover-focus-frames.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the popover in v1.10.0.
-7. `focus-conformance-18` **does not move focus when a function returns $name** (browser; gap)
+7. `focus-conformance-18` **does not move focus when a function returns $name** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-8. `focus-conformance-19` **calls a function while the refs inside the popup are still set** (browser; gap)
+8. `focus-conformance-19` **calls a function while the refs inside the popup are still set** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 9. `focus-conformance-20` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
    brn-popover-focus-frames.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
@@ -831,7 +847,8 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 10. `focus-conformance-21` **does not scroll the page to the trigger it returns focus to** (browser; covered)
     brn-popover-focus-frames.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the popover in v1.10.0.
-11. `focus-conformance-22` **does not move focus when `false`** (browser; gap)
+11. `focus-conformance-22` **does not move focus when `false`** (browser; covered)
+    brn-popover-focus-props.spec.ts: the same title.
     New for the popover in v1.10.0.
 12. `focus-conformance-23` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New for the popover in v1.10.0.
