@@ -41,18 +41,28 @@ export const starts = {
 		disabled: { input: true, form: false },
 		forms: { change: null, touch: null },
 		boundValue: null,
+		ordering: 'settled',
 	},
 	'live/forms': {
 		kind: 'live',
 		disabled: { input: false, form: false },
 		forms: { change: noop, touch: noop },
 		boundValue: null,
+		ordering: 'settled',
 	},
 	'live/bound': {
 		kind: 'live',
 		disabled: { input: false, form: false },
 		forms: { change: null, touch: null },
 		boundValue: 'Bee',
+		ordering: 'settled',
+	},
+	'live/ordering': {
+		kind: 'live',
+		disabled: { input: false, form: false },
+		forms: { change: null, touch: null },
+		boundValue: null,
+		ordering: 'pending',
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, BrnCommandState>;
@@ -82,6 +92,8 @@ export const columns = {
 	'form-change-registered': { type: 'form-change-registered', listener: noop },
 	'form-touch-registered': { type: 'form-touch-registered', listener: noop },
 	'input-blurred': { type: 'input-blurred' },
+	'items-rendered': { type: 'items-rendered' },
+	'render-passed': { type: 'render-passed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnCommandEvent>;
 
@@ -93,7 +105,8 @@ function describeState(state: BrnCommandState): string {
 		case 'live': {
 			const disabled = `disabled ${state.disabled.input ? 'input' : '-'},${state.disabled.form ? 'form' : '-'}`;
 			const forms = `forms ${state.forms.change === null ? '-' : 'change'},${state.forms.touch === null ? '-' : 'touch'}`;
-			return `live | ${disabled} | ${forms} | bound ${state.boundValue ?? '-'}`;
+			const ordering = state.ordering === 'pending' ? ' | ordering' : '';
+			return `live | ${disabled} | ${forms} | bound ${state.boundValue ?? '-'}${ordering}`;
 		}
 		case 'destroyed': {
 			return 'destroyed';

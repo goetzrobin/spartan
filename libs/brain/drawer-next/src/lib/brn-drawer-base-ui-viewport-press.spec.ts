@@ -124,10 +124,10 @@ describe('BrnDrawerViewport swipe start, from Base UI DrawerViewport.test.tsx', 
 		const popup = need('popup');
 		restores.push(pointHitsAt((_x, y) => (y < 100 ? viewport : popup)));
 
-		fireTouch(viewport, 'touchstart', [{ clientX: 0, clientY: 0 }]);
-		fireTouch(viewport, 'touchmove', [{ clientX: 0, clientY: 120 }]);
-		fireTouch(viewport, 'touchmove', [{ clientX: 0, clientY: 170 }]);
-		fireTouch(viewport, 'touchend', [{ clientX: 0, clientY: 170 }]);
+		fireTouch(viewport, 'touchstart', [{ clientX: 0, clientY: 0 }], true, 1000);
+		fireTouch(viewport, 'touchmove', [{ clientX: 0, clientY: 120 }], true, 1020);
+		fireTouch(viewport, 'touchmove', [{ clientX: 0, clientY: 170 }], true, 1040);
+		fireTouch(viewport, 'touchend', [{ clientX: 0, clientY: 170 }], true, 1060);
 		await settle(fixture);
 
 		expect(fixture.componentInstance.changes.map((change) => [change.open, change.reason])).toEqual([[false, 'swipe']]);
