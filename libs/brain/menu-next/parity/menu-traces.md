@@ -3240,14 +3240,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-3. `menu-780` **horizontal: %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-4. `menu-781` **vertical without caret info (select): %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+1. `menu-778` **vertical: %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+3. `menu-780` **horizontal: %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+4. `menu-781` **vertical without caret info (select): %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
 
 ## internals/filter.test.ts
 
@@ -3257,8 +3257,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; covered)
-   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (unit; covered)
+   filter-match.spec.ts (core/pure): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
 
 ## internals/useItemRegistry.test.tsx
 

@@ -1,6 +1,7 @@
 export * from './brn-units';
 export * from './decision';
 export * from './filter-keys';
+export * from './filter-list';
 export * from './filter-match';
 export * from './filter-types';
 export * from './highlight-reason';
