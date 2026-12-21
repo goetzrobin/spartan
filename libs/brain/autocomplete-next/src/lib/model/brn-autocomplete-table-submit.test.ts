@@ -22,7 +22,7 @@ export const SUBMIT_ROWS: Record<
 		'value-changed/auto': 'open "an" [b] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/picked': 'open "Cherry" [c] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/same': 'open "a" [a*@0/keyboard b d] keyboard clicking=a | - | -',
-		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a anchor=index | - | -',
+		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a requeried@0 | - | -',
 		'value-refused': 'open "a" [a*@0/keyboard b d] keyboard clicking=a | - | -',
 		'input-edited': 'open "a" [a*@0/keyboard b d] typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'open "a" [a*@0/keyboard b d] keyboard | - | propose "ch" input-change',

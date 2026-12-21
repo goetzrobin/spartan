@@ -29,6 +29,7 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
+import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -114,8 +115,7 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 	};
 	const requeried = !typed && context.normalizeQuery(value) !== context.normalizeQuery(state.value);
-	const anchors = requeried && reset.kind === 'open' && reset.highlight.kind === 'item';
-	const changed: Live<Key, Value, Cause> = anchors && reset.kind === 'open' ? { ...reset, anchor: 'index' } : reset;
+	const changed = requeried ? brnAutocompleteRequeried(reset) : reset;
 	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];

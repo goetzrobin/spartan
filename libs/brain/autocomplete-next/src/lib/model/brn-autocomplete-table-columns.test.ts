@@ -141,7 +141,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/awaiting-items': {},
 	'open/completing': BOTH,
 	'open/reordering': {},
-	'open/anchored': {},
+	'open/requeried': {},
 	closing: {},
 	destroyed: {},
 };

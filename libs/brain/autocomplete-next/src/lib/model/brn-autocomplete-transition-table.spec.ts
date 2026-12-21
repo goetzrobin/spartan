@@ -34,7 +34,7 @@ const EXTRA_ROWS = [
 	'open/awaiting-items',
 	'open/completing',
 	'open/reordering',
-	'open/anchored',
+	'open/requeried',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

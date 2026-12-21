@@ -41,7 +41,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
-import { brnAutocompleteAnchored } from './brn-autocomplete-reindex';
+import { brnAutocompleteRequeryResolved } from './brn-autocomplete-reindex';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -279,14 +279,16 @@ export function nextBrnAutocompleteState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(
-				brnAutocompleteAnchored(
-					brnAutocompletePickEnded(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event),
+			const resolved = brnAutocompleteRequeryResolved(state, event);
+			const step = live(
+				brnAutocompletePickEnded(
+					brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(resolved.state, event), event),
 					event,
 				),
 				event,
 				context,
 			);
+			return resolved.commands.length === 0 ? step : { ...step, commands: [...resolved.commands, ...step.commands] };
 		}
 	}
 }

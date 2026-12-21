@@ -19,7 +19,11 @@ import {
 	type BrnAutocompleteStep,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
-import { brnAutocompleteHighlightCommands, brnAutocompleteReindexed } from './brn-autocomplete-reindex';
+import {
+	brnAutocompleteHighlightCommands,
+	brnAutocompleteReindexOf,
+	brnAutocompleteReindexed,
+} from './brn-autocomplete-reindex';
 
 export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'joined' | 'ordered';
 
@@ -126,7 +130,7 @@ function settledHighlight<Key, Value, Cause>(
 			return held.kind === 'item' ? held : first;
 		}
 		case 'ordered': {
-			if (state.anchor === 'index' && state.highlight.kind === 'item') {
+			if (state.reindex.kind === 'requeried' && state.highlight.kind === 'item') {
 				const at = brnListHighlightAt(rendered, state.highlight.index, state.highlight.reason);
 				if (at.kind === 'item') return at;
 			}
@@ -200,9 +204,9 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 						? { kind: 'awaiting-items', at: opened }
 						: BRN_AUTOCOMPLETE_OPENING_SETTLED;
 				const completion = completionOf(from, highlight, changed, rendered, settle.clearedBy, context);
-				const { reindex, reportFrom } = brnAutocompleteReindexed(changed.reindex, from, highlight, cause);
-				const anchor = cause === 'ordered' || highlight.kind !== 'item' ? 'item' : changed.anchor;
-				return { state: { ...changed, opening, highlight, completion, reindex, anchor }, reportFrom };
+				const pending = brnAutocompleteReindexOf(before);
+				const { reindex, reportFrom } = brnAutocompleteReindexed(pending, changed.reindex, from, highlight, cause);
+				return { state: { ...changed, opening, highlight, completion, reindex }, reportFrom };
 			}
 			case 'closing': {
 				const highlight = kept(changed.highlight, rendered);
@@ -266,7 +270,7 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 		}
 		case 'items-ordered': {
 			const entries = ordered(state.entries, event.order);
-			const pending = state.kind === 'open' && (state.reindex.kind === 'reordering' || state.anchor === 'index');
+			const pending = state.kind === 'open' && state.reindex.kind !== 'settled';
 			if (!pending && entries.every((entry, index) => entry === state.entries[index]))
 				return brnAutocompleteStepped(state);
 			return brnAutocompleteSettled(state, { ...state, entries }, context, ORDERED_SETTLE);
