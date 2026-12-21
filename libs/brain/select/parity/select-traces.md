@@ -1503,53 +1503,53 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 
 ### Escape key
 
-1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; gap)
-   New upstream since c89b313.
-2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; gap)
-   New upstream since c89b313.
-3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
-   New upstream since c89b313.
+1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "prevents the default action of the Escape key that closes it". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "passes the Escape keydown to onOpenChange". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "keeps the default action of an Escape key whose close is canceled". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 
 ### IME composition
 
-1. `sel-587` **dismisses on an Escape after the composition ends** (browser; gap)
-   New upstream since c89b313.
+1. `sel-587` **dismisses on an Escape after the composition ends** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
 
 ### outside press
 
-1. `sel-589` **closes on an outside click** (browser; gap)
-   New upstream since c89b313.
-2. `sel-590` **stays open on a click inside the popup** (browser; gap)
-   New upstream since c89b313.
-3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; gap)
-   New upstream since c89b313.
+1. `sel-589` **closes on an outside click** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside click". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
+2. `sel-590` **stays open on a click inside the popup** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "stays open on a click inside the popup". New upstream since c89b313. Fails when every click calls the outside press of every open overlay.
+3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
 4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New upstream since c89b313.
 5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
    New upstream since c89b313.
 6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
    New upstream since c89b313.
-7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; gap)
-   New upstream since c89b313.
+7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "does not cancel the default action of an outside touchmove". New upstream since c89b313. Fails with the overlay tree's touchmove listener registered non-passive and calling preventDefault.
 8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; a click on an element added to the page while the popup is open closes it (with and without `modal`). Base UI ignores it: its modal select marks the outside elements when it opens, and an element added later is not marked. Engine (overlay tree) question, reported to the owner.
 9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
    New upstream since c89b313.
 10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; the modal select does not close on an outside touch that moves more than 10px (it does with `[modal]="false"`). Base UI's select is modal and closes (`outsidePressEvent: { touch: 'sloppy' }`). Engine (overlay tree, modal press) question, reported to the owner.
 11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
     New upstream since c89b313.
 12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; as sel-598, the modal select never closes on the outside touch drag, so the second half fails (passes with `[modal]="false"`). Engine question, reported to the owner.
 13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
     New upstream since c89b313.
 14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
     New upstream since c89b313.
-15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; gap)
-    New upstream since c89b313.
+15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; covered)
+    rewrite brn-select-dismiss-conformance.spec.ts: "stays open when a touch that starts inside the popup moves away". New upstream since c89b313. Fails when a touch drag counts every open overlay as pressed outside.
 
 ## Shared suite: portalConformanceTests
 
