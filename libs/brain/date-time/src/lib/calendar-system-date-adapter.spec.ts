@@ -1,0 +1,98 @@
+import { TestBed } from '@angular/core/testing';
+import { brnBuddhistDateAdapter, provideBuddhistDateAdapter } from './buddhist-date-adapter';
+import { type BrnDateAdapter, injectDateAdapter } from './date-adapter';
+import { brnEthiopicDateAdapter, provideEthiopicDateAdapter } from './ethiopic-date-adapter';
+import { brnHebrewDaysInYear } from './hebrew-calendar';
+import { brnHebrewDateAdapter, provideHebrewDateAdapter } from './hebrew-date-adapter';
+import { BrnNativeDateAdapter } from './native-date-adapter';
+import { BrnZonedDateAdapter } from './zoned-date-adapter';
+
+const native = new BrnNativeDateAdapter();
+const buddhist = brnBuddhistDateAdapter(native);
+const ethiopic = brnEthiopicDateAdapter(native);
+const hebrew = brnHebrewDateAdapter(native);
+
+const fieldsOf = (adapter: BrnDateAdapter<Date>, date: Date): readonly number[] => [
+	adapter.getYear(date),
+	adapter.getMonth(date),
+	adapter.getDate(date),
+];
+
+const partOf = (parts: readonly Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string =>
+	parts.find((part) => part.type === type)?.value ?? '';
+
+describe('calendar system date adapters', () => {
+	it.each([
+		['buddhist', buddhist],
+		['ethiopic', ethiopic],
+		['hebrew', hebrew],
+	])('reads the same %s year and day as Intl on every day of 60 years', (calendar, adapter) => {
+		const format = new Intl.DateTimeFormat('en-US', { calendar, year: 'numeric', month: 'long', day: 'numeric' });
+		const different: string[] = [];
+		for (let date = new Date(1990, 0, 1); date.getFullYear() < 2050; date = native.add(date, { days: 1 })) {
+			const parts = format.formatToParts(date);
+			const shown = `${partOf(parts, 'year')}-${partOf(parts, 'day')}`;
+			if (shown !== `${adapter.getYear(date)}-${adapter.getDate(date)}`) different.push(date.toDateString());
+		}
+		expect(different).toEqual([]);
+	});
+
+	it('gives every Hebrew year one of the six lengths the calendar allows', () => {
+		const lengths = Array.from({ length: 400 }, (_, index) => brnHebrewDaysInYear(5600 + index));
+		expect([...new Set(lengths)].sort()).toEqual([353, 354, 355, 383, 384, 385]);
+	});
+
+	it('keeps the time of day when it sets or adds a unit of the calendar', () => {
+		const date = new Date(2024, 8, 10, 15, 30, 45, 500);
+		expect(ethiopic.add(date, { days: 1 })).toEqual(new Date(2024, 8, 11, 15, 30, 45, 500));
+		expect(ethiopic.set(date, { month: 0, day: 1 })).toEqual(new Date(2023, 8, 12, 15, 30, 45, 500));
+		expect(ethiopic.subtract(date, { months: 1, hours: 1 })).toEqual(new Date(2024, 7, 11, 14, 30, 45, 500));
+		expect(ethiopic.set(date, { hour: 9 })).toEqual(new Date(2024, 8, 10, 9, 30, 45, 500));
+	});
+
+	it('returns midnight of the last day from endOfMonth, as the native adapter does', () => {
+		expect(ethiopic.endOfMonth(new Date(2024, 8, 6, 12))).toEqual(new Date(2024, 8, 10));
+	});
+
+	it('counts Buddhist years 543 ahead and keeps the Gregorian months', () => {
+		expect(fieldsOf(buddhist, new Date(2024, 11, 22))).toEqual([2567, 11, 22]);
+		expect(buddhist.startOfDay(buddhist.create({ year: 2567, month: 11, day: 22 }))).toEqual(new Date(2024, 11, 22));
+	});
+
+	it('ends a Buddhist year and month step on the last day when the target month is shorter', () => {
+		expect(buddhist.set(new Date(2024, 1, 29), { year: 2568 })).toEqual(new Date(2025, 1, 28));
+		expect(buddhist.add(new Date(2024, 0, 31), { months: 1 })).toEqual(new Date(2024, 1, 29));
+	});
+
+	it('moves from Adar I to Adar in a common year and back to Adar II', () => {
+		const adarOne = hebrew.create({ year: 5784, month: 5, day: 1 });
+		const adar = hebrew.set(adarOne, { year: 5785 });
+		expect(fieldsOf(hebrew, adar)).toEqual([5785, 5, 1]);
+		expect(fieldsOf(hebrew, hebrew.set(adar, { year: 5784 }))).toEqual([5784, 6, 1]);
+	});
+
+	it('rejects a thirteenth month in a common Hebrew year', () => {
+		expect(() => hebrew.create({ year: 5785, month: 12, day: 1 })).toThrow(
+			'Month 12 does not exist in the Hebrew year 5785. Months count from 0 and this year has 12. Fix: pass a `month` from 0 to 11.',
+		);
+	});
+
+	it('reads the day of the zone of the civil adapter it is built on', () => {
+		const adapter = brnEthiopicDateAdapter(new BrnZonedDateAdapter('Pacific/Kiritimati'));
+		const newYear = new Date('2024-09-10T10:00:00.000Z');
+		expect(fieldsOf(adapter, newYear)).toEqual([2017, 0, 1]);
+		expect(fieldsOf(brnEthiopicDateAdapter(new BrnZonedDateAdapter('Pacific/Honolulu')), newYear)).toEqual([
+			2016, 12, 5,
+		]);
+	});
+
+	it.each([
+		['provideBuddhistDateAdapter', provideBuddhistDateAdapter(), 2567],
+		['provideEthiopicDateAdapter', provideEthiopicDateAdapter(), 2017],
+		['provideHebrewDateAdapter', provideHebrewDateAdapter(), 5785],
+	])('provides the adapter with %s', (_, provider, year) => {
+		TestBed.configureTestingModule({ providers: [provider] });
+		const adapter = TestBed.runInInjectionContext(() => injectDateAdapter<Date>());
+		expect(adapter.getYear(new Date(2024, 11, 1))).toBe(year);
+	});
+});
