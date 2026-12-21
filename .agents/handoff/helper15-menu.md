@@ -75,13 +75,9 @@ null ? this.content() : false)`), as Base UI MenuPopup.tsx:81-82. A tap test pro
      focus (`recent-menu`) as a step on the way.
    - Next step: ask the lead whether the test follows Base UI's default (focus stays in the parent) or the
      submenu needs an explicit initial focus there. Do not change the assertion without that answer.
-2. `brn-menu-position-click.spec.ts`, "leaves the submenu closed on a mouse click with no hover before it,
-   with hover opening on [menu-522]".
-   - Cause: not found yet. It also fails without the focus default.
-   - Suspects: the virtual-press change, if `userEvent.click`'s pointerdown in this browser matches
-     `brnMenuVirtualPress` (width 1, height 1, pressure 0, buttons 0, detail 0); or the engine round 2
-     merge.
-   - Next step: run the test at `74edf9b84^` and at `74edf9b84` to bisect.
+2. (Fixed after the first handoff commit.) `brn-menu-position-click.spec.ts` menu-522 failed because its
+   synthetic mouse pointerdown used the PointerEvent defaults, which are a screen reader press; it now
+   has `buttons: 1`, as a real mouse press and Base UI's test.
 3. `brn-menu-transition-cycles.spec.ts`: the 4 `controlled=true, defaultOpen=true` cases (menu-458;
    expected, see the queue).
 
