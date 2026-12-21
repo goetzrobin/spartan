@@ -102,7 +102,10 @@ the brain config they are skipped without a word.
 5. root-89 (note 12 of helper35): after a press opened the popup, entering another trigger waits out that
    trigger's delay; Base UI moves at once (`enterAnotherTrigger`, the pinned case). The red test is in
    `.agents/handoff/helper35-engine-tests/` on `claude/helper35-engine-users`.
-6. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
+6. Two titles (note 13 of helper35): with a conditional old title above a static new one, the popup is
+   labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
+   description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
+7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
 
 ## Gotchas
 
