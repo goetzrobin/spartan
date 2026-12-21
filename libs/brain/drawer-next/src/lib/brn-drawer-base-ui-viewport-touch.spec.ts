@@ -1,6 +1,14 @@
 import { brnTouch } from '@spartan-ng/brain/testing';
 import { need, settle } from './brn-drawer-testing.test';
-import { closes, fakeOverflow, render, restoreAll, restores, swipe } from './brn-drawer-touch-testing.test';
+import {
+	closes,
+	fakeOverflow,
+	render,
+	restoreAll,
+	restores,
+	swipe,
+	TOUCH_STEP_MS,
+} from './brn-drawer-touch-testing.test';
 import { fireTouch, pointHitsAt } from './brn-drawer-viewport-testing.test';
 
 afterEach(() => {
@@ -138,8 +146,8 @@ describe('BrnDrawerViewport data-brn-swipe-ignore axis values, from Base UI Draw
 			});
 			const target = need('target');
 
-			expect(swipe(target, points)).toEqual([true, false, false]);
-			fireTouch(target, 'touchend', [points[2]]);
+			expect(swipe(target, points, 1000)).toEqual([true, false, false]);
+			fireTouch(target, 'touchend', [points[2]], true, 1000 + TOUCH_STEP_MS * 4);
 			await settle(fixture);
 
 			expect(closes(fixture.componentInstance)).toEqual([[false, 'swipe']]);

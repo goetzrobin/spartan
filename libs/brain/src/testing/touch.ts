@@ -5,6 +5,7 @@ export interface BrnTouchEventInit {
 	readonly touches?: readonly Touch[];
 	readonly changedTouches?: readonly Touch[];
 	readonly targetTouches?: readonly Touch[];
+	readonly timeStamp?: number;
 }
 
 export function brnTouch(init: TouchInit): Touch {
@@ -42,5 +43,6 @@ export function brnTouchEvent(type: string, init: BrnTouchEventInit = {}): Touch
 		changedTouches: { value: touchList(init.changedTouches ?? []) },
 		targetTouches: { value: touchList(init.targetTouches ?? []) },
 	});
+	if (init.timeStamp !== undefined) Object.defineProperty(event, 'timeStamp', { value: init.timeStamp });
 	return event;
 }
