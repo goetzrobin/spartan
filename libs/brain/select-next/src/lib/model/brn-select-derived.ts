@@ -283,3 +283,9 @@ export function brnSelectListOf<Key, Value, List, Mark, Part>(
 		}
 	}
 }
+
+export function brnSelectLabelled<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
+	return state.kind !== 'destroyed' && state.parts.labels > 0;
+}
