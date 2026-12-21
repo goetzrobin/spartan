@@ -160,7 +160,7 @@ function selecting<D, Cause>(
 	cause: Cause,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	if (context.readOnly) return [];
-	const picked = brnCalendarPickedDate(context.dates, context.selection, context.preserveTime, date);
+	const picked = brnCalendarPickedDate(context, context.selection, context.preserveTime, date);
 	const selection = brnCalendarSelect(context, context.selection, picked);
 	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
 }

@@ -121,6 +121,31 @@ export function brnCalendarRangeAfterPress<D>(
 	}
 }
 
+export function brnCalendarRangeTimeSource<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	range: BrnCalendarRangeSelection<D>,
+	date: D,
+): D | null {
+	const { dates } = limits;
+	switch (range.kind) {
+		case 'empty': {
+			return null;
+		}
+		case 'started': {
+			return range.start;
+		}
+		case 'complete': {
+			const next = brnCalendarRangeAfterPress(limits, rules, range, date);
+			if (next?.kind !== 'complete') return range.start;
+			const kept = brnCalendarSameDay(dates, next.start, next.end)
+				? brnCalendarSameDay(dates, range.end, date)
+				: !brnCalendarSameDay(dates, next.start, date);
+			return kept ? range.end : range.start;
+		}
+	}
+}
+
 export function brnCalendarRangeAnchor<D>(range: BrnCalendarRangeSelection<D>): D | null {
 	switch (range.kind) {
 		case 'empty': {

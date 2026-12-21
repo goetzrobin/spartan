@@ -135,7 +135,15 @@ describe('BrnCalendarRoot in range mode (ng-primitives NgpDateRangePicker)', () 
 			expect(timeOf(range.start)).toEqual([2025, 7, 5, 0, 0, 0, 0]);
 			expect(range.end).toBeNull();
 			const afternoon = brnCalendarPickedDate(
-				new BrnNativeDateAdapter(),
+				{
+					dates: new BrnNativeDateAdapter(),
+					min: null,
+					max: null,
+					navStart: null,
+					navEnd: null,
+					dateDisabled: false,
+					dateHidden: false,
+				},
 				brnCalendarSelectionOf(
 					{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false, resetOnSelect: true },
 					{ start: new Date(2025, 7, 1, 0, 0, 0, 0), end: new Date(2025, 7, 10) },

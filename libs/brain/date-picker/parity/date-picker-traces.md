@@ -772,7 +772,7 @@ Onto components: root.months() (brnCalendarMonths) with numberOfMonths, in every
 
 ## packages/react-day-picker/src/helpers/getFocusableDate.test.ts
 
-Onto components: keyboard moves are brnCalendarKeyMove with brnCalendarFindEnabled, the adapter only adds/subtracts; year moves are Shift+PageUp/PageDown, week Home/End is missing.
+Onto components: keyboard moves are brnCalendarKeyMove with brnCalendarFindEnabled, the adapter only adds/subtracts; year moves are Shift+PageUp/PageDown or Shift+ArrowUp/ArrowDown, month moves PageUp/PageDown or Shift+ArrowLeft/ArrowRight, and Home/End move within the week by default.
 
 120. `rdp-120` **'should move ${moveDir} by ${moveBy}'** (browser; covered)
      brn-calendar-dates.react-day-picker.spec.ts: "should move %s". Day, week, month and year, before and after; the year move is Shift+PageUp and Shift+PageDown.
@@ -1198,7 +1198,7 @@ Onto components: brnCalendarRoot with mode="multiple" (day-pressed through the m
 
 ## packages/react-day-picker/src/selection/useRange.test.tsx
 
-Onto components: brnCalendarRoot with mode="range", which behaves like upstream resetOnSelect; minSelected, maxSelected, excludeDisabled and required are inputs of the root.
+Onto components: brnCalendarRoot with mode="range". It behaves like upstream resetOnSelect by default, and like upstream without it when resetOnSelect is false; minSelected, maxSelected, excludeDisabled and required are inputs of the root.
 
 ### useRange
 
@@ -2009,7 +2009,7 @@ Maps onto components: the DefaultMonth example renders DayPicker, which is our b
 Maps onto components: the Disabled example renders DayPicker, which is our brain calendar and hlm-calendar.
 
 455. `rdp-455` **should not display the previous button** (browser; covered)
-     hlm-calendar-locale.react-day-picker.spec.ts: "should not display the previous button". Upstream asks for a button named "Previous month", a name no button has there: with disableNavigation packages/react-day-picker/src/components/Nav.tsx:68 still renders "Go to the Previous Month" with aria-disabled. Ours does the same, and the test asserts both.
+     hlm-calendar-locale.react-day-picker.spec.ts: "should not display the previous button: like upstream, it shows a blocked one". Difference: the upstream assertion cannot fail and is not ported. It asks for a button named "Previous month", a name no button has there: with disableNavigation packages/react-day-picker/src/components/Nav.tsx:68 still renders "Go to the Previous Month" with aria-disabled. Ours does the same, and the test asserts the blocked button.
 
 ### when the first day is focused › when the Arrow Left is pressed
 

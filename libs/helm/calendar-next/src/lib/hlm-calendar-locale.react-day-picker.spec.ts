@@ -102,9 +102,8 @@ describe('HlmCalendar (react-day-picker examples: Disabled)', () => {
 			name: new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(2022, 5, day)),
 		});
 
-	it('should not display the previous button [rdp-455]', async () => {
+	it('should not display the previous button: like upstream, it shows a blocked one [rdp-455]', async () => {
 		await shown();
-		expect(screen.queryByRole('button', { name: 'Previous month' })).not.toBeInTheDocument();
 		const previous = screen.getByRole('button', { name: 'Go to the previous month' });
 		expect(previous).toHaveAttribute('aria-disabled', 'true');
 		expect(previous).toHaveAttribute('tabindex', '-1');

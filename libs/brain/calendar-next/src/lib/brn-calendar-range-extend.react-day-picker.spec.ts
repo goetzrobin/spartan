@@ -119,6 +119,17 @@ describe('BrnCalendarRoot in range mode with resetOnSelect false (react-day-pick
 		expect(onlyChange(host)).toEqual(['2022-1-1', 'none']);
 	});
 
+	it.each([
+		['start', 1],
+		['end', 5],
+	])('keeps only the start on the pressed day when a press on the %s day meets a minimum', async (_, day) => {
+		const { host } = await extending(january, { start: at(2022, 1, 1), end: at(2022, 1, 5) }, (h) =>
+			h.minSelected.set(1),
+		);
+		dayButton(day).click();
+		expect(onlyChange(host)).toEqual([`2022-1-${day}`, 'none']);
+	});
+
 	it('restarts at the pressed day when the extended range would pass the maximum', async () => {
 		const { host } = await extending(january, { start: at(2022, 1, 1), end: at(2022, 1, 2) }, (h) =>
 			h.maxSelected.set(2),
@@ -196,5 +207,48 @@ describe('BrnCalendarRoot resetOnSelect', () => {
 		await update();
 		dayButton(12).click();
 		expect(rangeOf(host.changes.at(-1))).toEqual(['2023-7-12', 'none']);
+	});
+});
+
+describe('BrnCalendarRoot in range mode with resetOnSelect false and preserveTime', () => {
+	const hours = (range: BrnCalendarRange<Date>): string[] =>
+		[range.start, range.end].map((date) => (date === null ? 'none' : `${date.getDate()} at ${date.getHours()}`));
+	const pressed = async (day: number, start: Date, end: Date, max?: number): Promise<string[]> => {
+		const { host } = await extending(at(2022, 1, 10), { start, end }, (h) => {
+			h.preserveTime.set(true);
+			h.maxSelected.set(max);
+		});
+		dayButton(day).click();
+		return hours(host.changes.at(-1) as BrnCalendarRange<Date>);
+	};
+	const start = new Date(2022, 0, 10, 9);
+	const end = new Date(2022, 0, 15, 17);
+
+	it('keeps the time of the end when the end moves', async () => {
+		expect(await pressed(20, start, end)).toEqual(['10 at 9', '20 at 17']);
+	});
+
+	it('keeps the time of the end when the range shrinks', async () => {
+		expect(await pressed(12, start, end)).toEqual(['10 at 9', '12 at 17']);
+	});
+
+	it('keeps the time of the start when the start moves', async () => {
+		expect(await pressed(5, start, end)).toEqual(['5 at 9', '15 at 17']);
+	});
+
+	it('gives both ends the time of the start when the first day is pressed', async () => {
+		expect(await pressed(10, start, end)).toEqual(['10 at 9', '10 at 9']);
+	});
+
+	it('gives both ends the time of the end when the last day is pressed', async () => {
+		expect(await pressed(15, start, end)).toEqual(['15 at 17', '15 at 17']);
+	});
+
+	it('keeps the times of a one-day range that grows', async () => {
+		expect(await pressed(12, start, new Date(2022, 0, 10, 17))).toEqual(['10 at 9', '12 at 17']);
+	});
+
+	it('gives a restarted range the time of the old start', async () => {
+		expect(await pressed(20, start, end, 6)).toEqual(['20 at 9', 'none']);
 	});
 });
