@@ -10,6 +10,7 @@ import { BRN_FORM_CONTROL, BrnFormControl, type BrnFormControlRef, provideBrnFor
 	providers: [
 		provideBrnFormControl<string>({
 			idPrefix: 'brn-test-server-choice-',
+			equalProposal: 'refused',
 			empty: '',
 			parse: (raw) => (typeof raw === 'string' ? raw : ''),
 			equal: (a, b) => a === b,

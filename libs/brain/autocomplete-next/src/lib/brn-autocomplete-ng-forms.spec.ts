@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnAutocompleteImports } from '../index';
@@ -24,6 +24,25 @@ import { input, listbox, option, settle, until } from './brn-autocomplete-testin
 class FormsHost {
 	public readonly control = new FormControl<string>('Marty', { nonNullable: true });
 	public readonly keys: string[] = [];
+}
+
+@Component({
+	imports: [BrnAutocompleteImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete [formControl]="control">
+			<input brnAutocompleteInput data-testid="input" />
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteList>
+					<div brnAutocompleteItem value="Doc Brown">Doc Brown</div>
+				</div>
+			</div>
+		</div>
+		<button data-testid="after">after</button>
+	`,
+})
+class RequiredHost {
+	public readonly control = new FormControl<string>('', { nonNullable: true, validators: [Validators.required] });
 }
 
 describe('BrnAutocomplete with Angular forms', () => {
@@ -78,5 +97,43 @@ describe('BrnAutocomplete with Angular forms', () => {
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(host.keys).toEqual(['Escape']);
+	});
+});
+
+describe('BrnAutocomplete with a required Angular form control', () => {
+	let required: ComponentFixture<RequiredHost>;
+
+	afterEach(() => {
+		required.destroy();
+	});
+
+	it('reflects the state of the form control in data attributes and aria-invalid [acng-4]', async () => {
+		required = TestBed.createComponent(RequiredHost);
+		await settle(required);
+		const field = input();
+		expect(required.componentInstance.control.invalid).toBe(true);
+		expect(field.hasAttribute('data-invalid')).toBe(false);
+		expect(field.hasAttribute('data-valid')).toBe(false);
+		expect(field.hasAttribute('aria-invalid')).toBe(false);
+		expect(field.hasAttribute('data-touched')).toBe(false);
+		expect(field.hasAttribute('data-dirty')).toBe(false);
+
+		await userEvent.click(field);
+		await settle(required);
+		expect(field.hasAttribute('data-focused')).toBe(true);
+
+		await userEvent.click(document.querySelector<HTMLElement>('[data-testid="after"]') ?? field);
+		await settle(required);
+		expect(field.hasAttribute('data-focused')).toBe(false);
+		expect(field.hasAttribute('data-touched')).toBe(true);
+		expect(field.hasAttribute('data-invalid')).toBe(true);
+		expect(field.getAttribute('aria-invalid')).toBe('true');
+
+		await userEvent.type(field, 'Doc');
+		await settle(required);
+		expect(field.hasAttribute('data-dirty')).toBe(true);
+		expect(field.hasAttribute('data-invalid')).toBe(false);
+		expect(field.hasAttribute('data-valid')).toBe(true);
+		expect(field.hasAttribute('aria-invalid')).toBe(false);
 	});
 });

@@ -57,6 +57,7 @@ export function brnFormControlContext<Value>(
 ): BrnFormControlContext<Value> {
 	return {
 		touchesOnChange: options.touchesOnChange ?? false,
+		equalProposal: options.equalProposal,
 		equal: options.equal,
 		governance,
 	};

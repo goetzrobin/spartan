@@ -129,6 +129,22 @@ describe.each(brnChangeDetectionModes)(
 				expect(container.contains(get('popup'))).toBe(true);
 			});
 
+			it('moves the popup when the container changes [sel-607]', async () => {
+				const fixture = TestBed.createComponent(ContainerHost);
+				fixtures.push(fixture);
+				await settle(fixture);
+				expect(container.contains(get('popup'))).toBe(false);
+
+				fixture.componentRef.setInput('container', container);
+				await settle(fixture);
+				expect(container.contains(get('popup'))).toBe(true);
+
+				fixture.componentRef.setInput('container', null);
+				await settle(fixture);
+				expect(get('popup').isConnected).toBe(true);
+				expect(container.contains(get('popup'))).toBe(false);
+			});
+
 			it('renders the popup inside a container that is set after the first render [sel-606]', async () => {
 				const fixture = TestBed.createComponent(LateContainerHost);
 				fixtures.push(fixture);
