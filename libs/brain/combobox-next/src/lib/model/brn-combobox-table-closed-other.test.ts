@@ -83,10 +83,10 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-link-pressed/skips-item-pressed': 'closed "" value=null [a b c d] | - | -',
 		'list-enter-pressed': 'closed "" value=null [a b c d] | - | -',
 		'hidden-input-autofilled':
-			'closed "" value=null [a b c d] pending=none forced | - | keep mounted true, propose Cherry none',
+			'closed "" value=null [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-focused': 'closed "" value=null [a b c d] | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press, focus input',
+			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed': 'closed "" value=null [a b c d] | - | -',
 		'chip-remove-pressed/missing': 'closed "" value=null [a b c d] | - | -',
@@ -146,11 +146,11 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'key-pressed/enter': 'same | - | -',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape':
-			'closed "" value=[Banana Cherry] [a b c d] pending=escape-key user-query | stopped | input "" escape-key, propose [] escape-key',
+			'closed "" value=[Banana Cherry] [a b c d] pending=escape-key user-query | stopped | input "" escape-key, propose [] escape-key by key',
 		'key-pressed/backspace':
-			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Banana] none',
+			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Banana] none by key',
 		'key-pressed/backspace-first-chip':
-			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Cherry] none',
+			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | - | propose [Cherry] none by key',
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
@@ -198,19 +198,19 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press user-query | - | input "" clear-press, propose [] clear-press, focus input',
+			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press user-query | - | input "" clear-press, propose [] clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed':
-			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query | stopped | propose [Cherry] chip-remove-press, focus input',
+			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query | stopped | propose [Cherry] chip-remove-press by click, focus input',
 		'chip-remove-pressed/missing': 'same | - | -',
 		'chip-remove-pressed/read-only': 'same | - | -',
 		'chip-remove-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed/keyboard':
-			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query | consumed | propose [Cherry] chip-remove-press, focus input',
+			'closed "" value=[Banana Cherry] [a b c d] pending=chip-remove-press user-query | consumed | propose [Cherry] chip-remove-press by key, focus input',
 		'chip-key-pressed': 'same | handled | focus chip 0',
 		'chip-key-pressed/past-last': 'same | handled | focus input',
 		'chip-key-pressed/remove':
-			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | consumed | propose [Cherry] none, focus chip 1',
+			'closed "" value=[Banana Cherry] [a b c d] pending=none user-query | consumed | propose [Cherry] none by key, focus chip 1',
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',

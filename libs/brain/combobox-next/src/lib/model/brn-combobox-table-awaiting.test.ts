@@ -29,9 +29,9 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'input-edited': 'open "ch" value=Banana [] user-query pointer | - | input "ch" input-change',
 		'input-edited/autofill': 'open "ch" value=Banana [] pointer | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, propose null input-clear',
+			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, propose null input-clear, close input-clear',
+			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input, close input-clear',
 		'input-edited/composing': 'open "Banana" value=Banana [] pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended': 'open "ch" value=Banana [] user-query pointer | - | input "ch" input-change',
@@ -90,7 +90,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 			'open "Banana" value=Banana [] forced autofill="cherry" pointer awaiting-items=none | - | keep mounted true',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press, focus input',
+			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',

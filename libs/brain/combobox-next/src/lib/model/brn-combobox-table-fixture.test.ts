@@ -194,7 +194,7 @@ export function describeState(state: State): string {
 export function describeCommand(command: Command): string {
 	switch (command.type) {
 		case 'propose-value': {
-			return `propose ${valueOf(command.value)} ${command.reason}`;
+			return `propose ${valueOf(command.value)} ${command.reason} by ${command.cause ?? 'none'}`;
 		}
 		case 'propose-input-value': {
 			return `input "${command.value}" ${command.reason}`;

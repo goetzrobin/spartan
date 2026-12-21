@@ -86,16 +86,14 @@ describe('combobox keyboard pick', () => {
 		expect(step(picking, { type: 'popup-closed' }).state.kind).toBe('closing');
 	});
 
-	it('keeps the pick through a list change that does not answer it', () => {
-		expect(pickOf(step(picking, { type: 'item-removed', key: 'c' }).state)).toEqual({
-			kind: 'clicking',
-			key: 'b',
-			cause: 'enter-key',
-		});
-		expect(pickOf(step(picking, { type: 'matching-changed' }).state)).toEqual({
-			kind: 'clicking',
-			key: 'b',
-			cause: 'enter-key',
-		});
+	it('ends the pick on any other event, a list change or a settled value included', () => {
+		const others: readonly Event[] = [
+			{ type: 'item-removed', key: 'c' },
+			{ type: 'matching-changed' },
+			{ type: 'value-settled', taken: true },
+			{ type: 'items-left', pointerType: 'mouse', to: 'outside' },
+			{ type: 'trigger-key-pressed', key: 'ArrowDown', triggerDisabled: false, cause: 'key' },
+		];
+		for (const event of others) expect(pickOf(step(picking, event).state)).toEqual({ kind: 'none' });
 	});
 });

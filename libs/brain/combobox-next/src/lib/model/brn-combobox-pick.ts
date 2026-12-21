@@ -36,54 +36,9 @@ export function brnComboboxPickedEvent<Key, Value, Cause>(
 	return cause === null ? event : { ...event, cause };
 }
 
-function disarms<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
-	switch (event.type) {
-		case 'item-pressed':
-		case 'input-edited':
-		case 'key-pressed':
-		case 'clear-pressed':
-		case 'input-pressed':
-		case 'trigger-pressed':
-		case 'popup-closed':
-		case 'popup-hidden':
-		case 'item-hovered':
-		case 'item-link-pressed': {
-			return true;
-		}
-		case 'item-added':
-		case 'item-changed':
-		case 'item-removed':
-		case 'matching-changed':
-		case 'labels-changed':
-		case 'value-changed':
-		case 'mode-changed':
-		case 'value-settled':
-		case 'input-value-changed':
-		case 'input-value-input-changed':
-		case 'composition-ended':
-		case 'chip-key-pressed':
-		case 'input-registered':
-		case 'input-area-pressed':
-		case 'trigger-key-pressed':
-		case 'trigger-approached':
-		case 'items-left':
-		case 'list-enter-pressed':
-		case 'hidden-input-autofilled':
-		case 'hidden-input-focused':
-		case 'chip-remove-pressed':
-		case 'popup-opened':
-		case 'destroyed': {
-			return false;
-		}
-	}
-}
-
 export function brnComboboxPickDisarmed<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
-	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value, Cause> {
 	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
-	const removed = event.type === 'item-removed' && event.key === state.pick.key;
-	if (!removed && !disarms(event)) return state;
 	return { ...state, pick: BRN_COMBOBOX_NOT_PICKING };
 }

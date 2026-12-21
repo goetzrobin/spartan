@@ -18,7 +18,12 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnComboboxChips } from './brn-combobox-chips';
-import { type BrnComboboxTextField, brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
+import {
+	type BrnComboboxTextField,
+	brnComboboxKeyHandled,
+	brnComboboxKeyPress,
+	brnComboboxPressHighlighted,
+} from './brn-combobox-keys';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxStepResult } from './model/brn-combobox-model';
@@ -179,7 +184,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'press-highlighted': {
-				request.key.element.click();
+				brnComboboxPressHighlighted(result);
 				return;
 			}
 		}

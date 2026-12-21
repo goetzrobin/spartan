@@ -42,9 +42,9 @@ describe('combobox forced mount', () => {
 		expect(filled.commands.map(describeCommand)).toEqual(['keep mounted true']);
 		expect(describeState(filled.state)).toContain('autofill="canada"');
 		const other = step(filled.state, added(entry('us', 'United States')));
-		expect(other.commands.map(describeCommand)).not.toContain('propose Canada none');
+		expect(other.commands.map(describeCommand)).not.toContain('propose Canada none by none');
 		const matched = step(other.state, added(entry('ca', 'Canada')));
-		expect(matched.commands.map(describeCommand)).toContain('propose Canada none');
+		expect(matched.commands.map(describeCommand)).toContain('propose Canada none by none');
 		expect(describeState(matched.state)).not.toContain('autofill=');
 	});
 
@@ -53,6 +53,6 @@ describe('combobox forced mount', () => {
 		const written = step(filled, { type: 'value-changed', value: single('United States') });
 		expect(describeState(written.state)).not.toContain('autofill=');
 		const later = step(written.state, added(entry('ca', 'Canada')));
-		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none');
+		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none by none');
 	});
 });

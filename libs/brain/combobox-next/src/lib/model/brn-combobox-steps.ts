@@ -288,7 +288,7 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			const answered = brnComboboxPickDisarmed(brnComboboxOpeningAnswered(state, event), event);
+			const answered = brnComboboxPickDisarmed(brnComboboxOpeningAnswered(state, event));
 			const step = live(answered, brnComboboxPickedEvent(state, event), context);
 			return inputApplied(brnComboboxAutofillSettled(step, event, context), context);
 		}

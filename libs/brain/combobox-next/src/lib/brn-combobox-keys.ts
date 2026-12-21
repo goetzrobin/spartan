@@ -1,6 +1,7 @@
 import type { BrnModifierKey, BrnTextCaret } from '@spartan-ng/brain/core';
 import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
-import type { BrnComboboxResult } from './model/brn-combobox-model';
+import type { BrnComboboxItemRef } from './brn-combobox-runner';
+import type { BrnComboboxResult, BrnComboboxStepResult } from './model/brn-combobox-model';
 
 export type BrnComboboxTextField = HTMLInputElement | HTMLTextAreaElement;
 
@@ -38,4 +39,8 @@ export function brnComboboxKeyHandled(
 ): void {
 	if (result.preventDefault) event.preventDefault();
 	if (result.stopPropagation) event.stopPropagation();
+}
+
+export function brnComboboxPressHighlighted(result: BrnComboboxStepResult<BrnComboboxItemRef>): void {
+	if (result.request.kind === 'press-highlighted') result.request.key.element.click();
 }
