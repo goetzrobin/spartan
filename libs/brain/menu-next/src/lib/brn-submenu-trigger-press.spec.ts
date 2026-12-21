@@ -35,7 +35,7 @@ function tap(target: Element): void {
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="parent-menu" style="min-width: 120px">
 				<ng-container brnSubmenu (openChangeDetails)="details.push($event)">
-					<div brnSubmenuTrigger [openOnHover]="hoverOpens()" data-testid="more">
+					<div brnSubmenuTrigger [openOnHover]="hoverOpens()" [disabled]="disabled()" data-testid="more">
 						More
 						<span data-testid="icon">▸</span>
 					</div>
@@ -50,6 +50,7 @@ function tap(target: Element): void {
 class PressHost {
 	public readonly details: BrnPopoverChangeDetails[] = [];
 	public readonly hoverOpens = signal(true);
+	public readonly disabled = signal(false);
 }
 
 describe('BrnSubmenuTrigger presses', () => {
@@ -86,6 +87,29 @@ describe('BrnSubmenuTrigger presses', () => {
 		screenReaderMouseDown(get('more'));
 		fixture.detectChanges();
 		expect(find('submenu')).not.toBeNull();
+	});
+
+	it('neither focuses nor opens a disabled submenu trigger on a screen reader press', async () => {
+		fixture.componentInstance.disabled.set(true);
+		await settle(fixture);
+		screenReaderMouseDown(get('more'));
+		fixture.detectChanges();
+		expect(find('submenu')).toBeNull();
+		expect(document.activeElement).not.toBe(get('more'));
+	});
+
+	it('ends a held screen reader press on a key, so the next keyboard click activates the trigger again', async () => {
+		fixture.componentInstance.hoverOpens.set(false);
+		await settle(fixture);
+		screenReaderMouseDown(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		get('more').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Shift' }));
+		get('more').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
 	});
 
 	it('names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press [menu-521]', async () => {

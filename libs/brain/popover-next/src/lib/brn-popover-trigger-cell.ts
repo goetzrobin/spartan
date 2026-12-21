@@ -68,6 +68,11 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 		this._program.send({ type: 'virtual-press' });
 	}
 
+	/** A key went down on the trigger: a virtual press it held is over. */
+	public keyDown(): void {
+		this._program.send({ type: 'key-down' });
+	}
+
 	/** Reports a click; `consumed` when it trails a virtual press the trigger already handled. */
 	public clicked(): BrnTriggerCellClick {
 		const outcome = this._program.send({ type: 'clicked' });

@@ -150,6 +150,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._cell.pressedWith(brnPressInput(event));
 			return;
 		}
+		if (this._item.isDisabled()) return;
 		this._cell.virtualPressed();
 		if (!this._open() && !event.defaultPrevented) this._element.focus({ preventScroll: true });
 		this._activateWithKeyboard(event);
@@ -210,6 +211,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		this._cell.keyDown();
 		if (event.defaultPrevented || event.target !== this._element || this._item.isDisabled()) return;
 		const parent = this._parent;
 		const action = brnMenuKeyAction(event.key, true, {

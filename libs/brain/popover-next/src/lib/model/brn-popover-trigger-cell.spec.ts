@@ -41,6 +41,7 @@ const events = {
 	unregister: { type: 'unregister' },
 	'pointer-down': { type: 'pointer-down', input: 'pen' },
 	'virtual-press': { type: 'virtual-press' },
+	'key-down': { type: 'key-down' },
 	clicked: { type: 'clicked' },
 } satisfies Record<string, Event>;
 
@@ -70,6 +71,7 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, []],
 		'pointer-down': [pen(unregistered), []],
 		'virtual-press': [virtual(unregistered), []],
+		'key-down': [unregistered, []],
 		clicked: [unregistered, [], 'free'],
 	},
 	registering: {
@@ -82,6 +84,7 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, []],
 		'pointer-down': [pen(registeringA), []],
 		'virtual-press': [virtual(registeringA), []],
+		'key-down': [registeringA, []],
 		clicked: [registeringA, [], 'free'],
 	},
 	registered: {
@@ -94,6 +97,7 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, [{ type: 'unlink', link: linkA }]],
 		'pointer-down': [pen(registeredA), []],
 		'virtual-press': [virtual(registeredA), []],
+		'key-down': [registeredA, []],
 		clicked: [registeredA, [], 'free'],
 	},
 	'registered/virtual': {
@@ -106,6 +110,7 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [virtual(unregistered), [{ type: 'unlink', link: linkA }]],
 		'pointer-down': [pen(registeredA), []],
 		'virtual-press': [registeredVirtual, []],
+		'key-down': [{ ...registeredVirtual, press: 'none' }, []],
 		clicked: [{ ...registeredVirtual, press: 'none' }, [], 'consumed'],
 	},
 };
@@ -133,6 +138,7 @@ describe('nextBrnTriggerCell', () => {
 			unregister: true,
 			'pointer-down': true,
 			'virtual-press': true,
+			'key-down': true,
 			clicked: true,
 		};
 		expect(new Set(Object.values(events).map((event) => event.type))).toEqual(new Set(Object.keys(types)));

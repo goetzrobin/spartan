@@ -25,6 +25,7 @@ export type BrnTriggerCellEvent<Owner, Link> =
 	| { readonly type: 'unregister' }
 	| { readonly type: 'pointer-down'; readonly input: BrnPressInput }
 	| { readonly type: 'virtual-press' }
+	| { readonly type: 'key-down' }
 	| { readonly type: 'clicked' };
 
 export type BrnTriggerCellOutsideEvent = never;
@@ -75,7 +76,10 @@ function linked<Owner, Link>(
 function registering<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
 	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registering' }>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
+	event: Exclude<
+		BrnTriggerCellEvent<Owner, Link>,
+		{ type: 'linked' | 'pointer-down' | 'virtual-press' | 'key-down' | 'clicked' }
+	>,
 ): BrnTriggerCellStep<Owner, Link> {
 	switch (event.type) {
 		case 'register':
@@ -94,7 +98,10 @@ function registering<Owner, Link>(
 function registered<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
 	registration: Extract<BrnTriggerLink<Owner, Link>, { kind: 'registered' }>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
+	event: Exclude<
+		BrnTriggerCellEvent<Owner, Link>,
+		{ type: 'linked' | 'pointer-down' | 'virtual-press' | 'key-down' | 'clicked' }
+	>,
 ): BrnTriggerCellStep<Owner, Link> {
 	switch (event.type) {
 		case 'register': {
@@ -117,7 +124,10 @@ function registered<Owner, Link>(
 
 function lifecycle<Owner, Link>(
 	state: BrnTriggerCellState<Owner, Link>,
-	event: Exclude<BrnTriggerCellEvent<Owner, Link>, { type: 'linked' | 'pointer-down' | 'virtual-press' | 'clicked' }>,
+	event: Exclude<
+		BrnTriggerCellEvent<Owner, Link>,
+		{ type: 'linked' | 'pointer-down' | 'virtual-press' | 'key-down' | 'clicked' }
+	>,
 ): BrnTriggerCellStep<Owner, Link> {
 	const registration = state.registration;
 	switch (registration.kind) {
@@ -146,6 +156,9 @@ export function nextBrnTriggerCell<Owner, Link>(
 		}
 		case 'virtual-press': {
 			return { state: { ...state, lastInput: 'keyboard', press: 'virtual' }, commands: [], result: 'free' };
+		}
+		case 'key-down': {
+			return { state: state.press === 'none' ? state : { ...state, press: 'none' }, commands: [], result: 'free' };
 		}
 		case 'clicked': {
 			const result = state.press === 'virtual' ? 'consumed' : 'free';
