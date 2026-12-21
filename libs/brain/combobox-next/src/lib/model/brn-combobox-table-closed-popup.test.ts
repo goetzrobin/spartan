@@ -70,6 +70,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',

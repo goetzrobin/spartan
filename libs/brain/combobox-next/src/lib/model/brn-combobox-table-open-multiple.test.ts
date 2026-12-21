@@ -82,6 +82,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'trigger-key-pressed': 'same | consumed | focus input',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown':
@@ -208,6 +209,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'trigger-key-pressed': 'same | consumed | focus input',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown':

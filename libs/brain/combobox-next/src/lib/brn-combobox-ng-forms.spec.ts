@@ -69,7 +69,7 @@ describe('combobox-forms.test.ts on the rewrite', () => {
 		return created.componentInstance;
 	}
 
-	async function model(value: string | undefined): Promise<ModelHost> {
+	async function withNgModel(value: string | undefined): Promise<ModelHost> {
 		const created = TestBed.createComponent(ModelHost);
 		fixture = created;
 		created.componentInstance.value.set(value);
@@ -87,12 +87,12 @@ describe('combobox-forms.test.ts on the rewrite', () => {
 	}
 
 	it('reflects the initial [(ngModel)] value [ngcbx-84]', async () => {
-		await model('Banana');
+		await withNgModel('Banana');
 		expect(input().value).toBe('Banana');
 	});
 
 	it('binds with [(ngModel)] two-way on selection [ngcbx-85]', async () => {
-		const host = await model(undefined);
+		const host = await withNgModel(undefined);
 		await pick('Apple');
 		expect(input().value).toBe('Apple');
 		expect(host.changes).toContain('Apple');

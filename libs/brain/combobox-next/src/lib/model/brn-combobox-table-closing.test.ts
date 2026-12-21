@@ -75,6 +75,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced close-query="" | - | keep mounted true',
 		'trigger-approached/mousedown':
@@ -200,6 +201,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) forced close-query="" | - | keep mounted true',
 		'trigger-approached/mousedown':

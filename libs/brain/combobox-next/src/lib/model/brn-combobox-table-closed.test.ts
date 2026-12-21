@@ -69,6 +69,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'closed "Banana" value=Banana [a b c d] forced | - | keep mounted true',
 		'trigger-approached/mousedown': 'closed "Banana" value=Banana [a b c d] forced | - | keep mounted true',
 		'trigger-approached/disabled': 'same | - | -',
@@ -181,6 +182,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'closed "" value=Banana [a b c d] pending=clear-press forced | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'closed "" value=Banana [a b c d] pending=clear-press forced | - | keep mounted true',

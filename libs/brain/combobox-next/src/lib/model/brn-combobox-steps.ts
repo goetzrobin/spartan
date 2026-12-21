@@ -199,7 +199,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputAreaPressed(state, context);
 		}
 		case 'trigger-key-pressed': {
-			return brnComboboxTriggerKeyPressed(state, event.key, context);
+			return brnComboboxTriggerKeyPressed(state, event.key, event.triggerDisabled, context);
 		}
 		case 'trigger-approached': {
 			if (context.disabled) return brnComboboxUnchanged(state);

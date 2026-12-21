@@ -64,6 +64,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'trigger-key-pressed': 'same | - | -',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'same | - | -',
 		'trigger-approached/mousedown': 'same | - | -',
 		'trigger-approached/disabled': 'same | - | -',

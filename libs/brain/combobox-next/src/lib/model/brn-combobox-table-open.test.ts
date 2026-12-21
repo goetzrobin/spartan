@@ -75,6 +75,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'trigger-key-pressed': 'same | consumed | focus input',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'open "Banana" value=Banana [a b*@1/none c d] forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'open "Banana" value=Banana [a b*@1/none c d] forced pointer | - | keep mounted true',
@@ -185,6 +186,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'trigger-key-pressed': 'same | consumed | focus input',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'open "an" value=Banana [b] user-query forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown': 'open "an" value=Banana [b] user-query forced pointer | - | keep mounted true',
 		'trigger-approached/disabled': 'same | - | -',

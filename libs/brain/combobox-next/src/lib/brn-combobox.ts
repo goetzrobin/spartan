@@ -149,9 +149,6 @@ function brnComboboxOptions(): BrnComboboxOptions {
 @Directive({
 	selector: '[brnCombobox],brn-combobox',
 	exportAs: 'brnCombobox',
-	host: {
-		'[attr.data-disabled]': '_control.disabled() ? "" : null',
-	},
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
 		{
@@ -181,6 +178,9 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
+	host: {
+		'[attr.data-disabled]': '_control.disabled() ? "" : null',
+	},
 })
 export class BrnCombobox implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);

@@ -88,7 +88,12 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		const result = this._store.send({ type: 'trigger-key-pressed', key: event.key, cause: event });
+		const result = this._store.send({
+			type: 'trigger-key-pressed',
+			key: event.key,
+			triggerDisabled: this.disabled(),
+			cause: event,
+		});
 		brnComboboxKeyHandled(result, event);
 		const request = result.request;
 		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);

@@ -64,6 +64,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'trigger-key-pressed': 'closed "" value=null [a b c d] | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'closed "" value=null [a b c d] | - | -',
 		'trigger-key-pressed/disabled': 'closed "" value=null [a b c d] | - | -',
+		'trigger-key-pressed/trigger-disabled': 'closed "" value=null [a b c d] | - | -',
 		'trigger-approached': 'closed "" value=null [a b c d] forced | - | keep mounted true',
 		'trigger-approached/mousedown': 'closed "" value=null [a b c d] forced | - | keep mounted true',
 		'trigger-approached/disabled': 'closed "" value=null [a b c d] | - | -',
@@ -173,6 +174,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
 		'trigger-key-pressed/other': 'same | - | -',
 		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'closed "" value=[Banana Cherry] [a b c d] user-query forced | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'closed "" value=[Banana Cherry] [a b c d] user-query forced | - | keep mounted true',
