@@ -52,7 +52,8 @@ The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belo
 - `root-102` `root-103` `root-104`: ours stays open, recorded as difference tests. For `root-102` that took a
   fix: a modal select opened by keyboard used to close the popover around it.
 - `root-109`: follow Base UI. It needs the engine (gap 10, red test in `popover-focus.spec.ts.txt`).
-- 24 traces left the total: skipped upstream, React portal bubbling, the `render` prop, React internals.
+- 25 traces left the total: skipped upstream, React portal bubbling, the `render` prop, React internals,
+  and `root-93` (React-only).
 
 ## Open bug
 
@@ -62,5 +63,4 @@ static one below it, so the upper title wins. Test: `popover-two-titles.spec.ts.
 ## Gotchas
 
 - A spec in brain popover-next cannot import menu-next (import cycle): such tests live in helm.
-- `root-93` is open: a part in the popup never gets to call `unmount()` in that pass (owner question).
 - `root-94`: re-run on engine round 5 (`origin/claude/helper30-engine`).
