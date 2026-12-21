@@ -107,6 +107,54 @@ describe('HlmCalendar (react-day-picker range examples)', () => {
 		});
 	});
 
+	describe('Range (resetOnSelect false): when a day in the range is clicked', () => {
+		const days = [15, 16, 17, 18, 19].map((day) => new Date(2020, 5, day));
+		const [first, second, day, fourth, last] = days as [Date, Date, Date, Date, Date];
+		const selected = (): HTMLElement[] => screen.queryAllByRole('gridcell', { selected: true });
+		const pressed = async (times: number): Promise<void> => {
+			await render(
+				`<hlm-calendar
+					mode="range"
+					[resetOnSelect]="false"
+					[defaultFocusedDate]="first"
+					[defaultValue]="range"
+				/>`,
+				{ imports, componentProperties: { first, range: { start: first, end: last } } },
+			);
+			expect(selected()).toHaveLength(5);
+			const left = [3, 1, 0];
+			for (let time = 0; time < times; time++) {
+				await click(day);
+				await vi.waitFor(() => expect(selected()).toHaveLength(left[time] ?? -1));
+			}
+		};
+
+		it.each([first, second, day])('%s should be selected [rdp-601]', async (kept) => {
+			await pressed(1);
+			await shownSelected(kept);
+		});
+
+		it.each([fourth, last])('%s should not be selected [rdp-602]', async (dropped) => {
+			await pressed(1);
+			await shownUnselected(dropped);
+		});
+
+		it('only one day should be selected when the day is clicked again [rdp-604]', async () => {
+			await pressed(2);
+			expect(selected()).toHaveLength(1);
+		});
+
+		it('only a day in the range should be selected when the day is clicked again [rdp-605]', async () => {
+			await pressed(2);
+			await shownSelected(day);
+		});
+
+		it('no day should be selected when it is clicked a third time [rdp-606]', async () => {
+			await pressed(3);
+			expect(selected()).toHaveLength(0);
+		});
+	});
+
 	describe('DisabledSelectedDate', () => {
 		const today = new Date(2025, 2, 8);
 		const selectedDays = [today, new Date(2025, 2, 9), new Date(2025, 2, 10), new Date(2025, 2, 11)];

@@ -189,9 +189,9 @@ The react-day-picker part also uses the **react-only** status (a test of React i
 4. `ngdp-61` **should disable days rejected by the dateDisabled predicate** (browser; covered)
    brn-calendar-cell-button.spec.ts: "skips disabled weekends on ArrowRight". `dateDisabled`.
 5. `ngdp-62` **should stop searching at max instead of looping forever when every remaining day is disabled** (browser; covered)
-   find-enabled-date.spec.ts: "returns no result at the end of a bounded disabled range". find-enabled-date.spec.ts: "stops searching if every date is disabled". Ours searches with `findEnabledDate`, which stops at the bound or gives up.
+   brn-calendar-day.ng-primitives.spec.ts: "should stop searching at max instead of looping forever when every remaining day is disabled". Difference: upstream (packages/ng-primitives/date-picker/src/date-picker/tests/date-picker-primitive.test.ts:459) leaves the tab stop on the disabled day 19; ours finds no enabled day before the bound and stays on day 18, since a natively disabled day cannot hold focus (react-day-picker getNextFocus gives up the same way).
 6. `ngdp-63` **should stop searching at min instead of looping forever when every remaining day is disabled** (browser; covered)
-   find-enabled-date.spec.ts: "stops searching if every date is disabled". find-enabled-date.spec.ts: "stops at a boundary when the search moves away from the allowed range". As `ngdp-62`.
+   brn-calendar-day.ng-primitives.spec.ts: "should stop searching at min instead of looping forever when every remaining day is disabled". Difference: upstream (packages/ng-primitives/date-picker/src/date-picker/tests/date-picker-primitive.test.ts:472) leaves the tab stop on the disabled day 14; ours finds no enabled day before the bound and stays on day 15, since a natively disabled day cannot hold focus (react-day-picker getNextFocus gives up the same way).
 
 ### NgpDatePicker › preserve time on select
 
@@ -776,10 +776,10 @@ Onto components: keyboard moves are brnCalendarKeyMove with brnCalendarFindEnabl
 
 120. `rdp-120` **'should move ${moveDir} by ${moveBy}'** (browser; covered)
      brn-calendar-dates.react-day-picker.spec.ts: "should move %s". Day, week, month and year, before and after; the year move is Shift+PageUp and Shift+PageDown.
-121. `rdp-121` **'should move ${moveDir} by ${moveBy}'** (browser; missing feature)
-     Home/End move to the first/last enabled day of the MONTH (brnCalendarKeyMove), not to the start/end of the week.
-122. `rdp-122` **'should move ${moveDir} by ${moveBy} when ISOWeek is true'** (browser; missing feature)
-     No ISOWeek option (weekStartsOn=1 gives a Monday start, but there is no ISO week mode).
+121. `rdp-121` **'should move ${moveDir} by ${moveBy}'** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should move %s". Home and End with homeEndScope week, the default.
+122. `rdp-122` **'should move ${moveDir} by ${moveBy} when ISOWeek is true'** (browser; covered)
+     brn-calendar-dates.react-day-picker.spec.ts: "should move %s when ISOWeek is true". Home and End with the week rules of ISOWeek.
 123. `rdp-123` **should not move before startMonth** (unit; covered)
      libs/brain/calendar/src/lib/utils/find-enabled-date.spec.ts: "stops at a boundary when the search moves away from the allowed range [ngdp-63, ng-dp-25]". Ours stays put at min/max instead of clamping to the start/end month.
 124. `rdp-124` **should not move after endMonth** (unit; covered)
@@ -1204,8 +1204,8 @@ Onto components: brnCalendarRoot with mode="range", which behaves like upstream 
 
 214. `rdp-214` **initialize with initiallySelected date range** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "initialize with initiallySelected date range". defaultValue marks the start, the middle and the end and emits nothing.
-215. `rdp-215` **update the selected range on select** (browser; missing feature)
-     calendar-next: a press on a complete range always restarts it with only a start (upstream resetOnSelect); there is no extend-or-shrink flow. Conflict: ngdp-83 and ngdp-92 assert the restart, so the upstream default is not built. Open: owner decision on a resetOnSelect input.
+215. `rdp-215` **update the selected range on select** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "update the selected range on select". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 216. `rdp-216` **reset range if new range exceeds max days** (browser; covered)
      brn-calendar-selection.react-day-picker.spec.ts: "reset range if new range exceeds max days". maxSelected is the longest range in days. Difference: the upstream test ends on a one-day range, because its two presses both read the empty range; here a first press sets only the start (ngdp-79), so the press that would exceed the maximum leaves an open range at the pressed day.
 217. `rdp-217` **reset range if new range is less than min days** (browser; covered)
@@ -1228,8 +1228,8 @@ Onto components: brnCalendarRoot with mode="range", which behaves like upstream 
 
 223. `rdp-223` **uses the selected value from props when onSelect is provided** (unit; react-only)
      Controlled selected + onSelect vs internal state of a React hook.
-224. `rdp-224` **uses the internally selected value when onSelect is not provided** (browser; missing feature)
-     calendar-next: a press on a complete range always restarts it with only a start (upstream resetOnSelect); there is no extend-or-shrink flow. Conflict: ngdp-83 and ngdp-92 assert the restart, so the upstream default is not built. Open: owner decision on a resetOnSelect input.
+224. `rdp-224` **uses the internally selected value when onSelect is not provided** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "uses the internally selected value when onSelect is not provided". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 
 ## packages/react-day-picker/src/selection/useSingle.test.tsx
 
@@ -1439,10 +1439,10 @@ Onto components: brnCalendarRangeAfterPress in the calendar-next model (a pure f
 
 ### addToRange
 
-298. `rdp-298` **add a date to an undefined range** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
-299. `rdp-299` **add a date to an empty range** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
+298. `rdp-298` **add a date to an undefined range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an undefined range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+299. `rdp-299` **add a date to an empty range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to an empty range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 300. `rdp-300` **add a date to an incomplete range with same start date and min = 0** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with same start date and min = 0".
 301. `rdp-301` **add a date to an incomplete range with same start date and min > 0** (browser; covered)
@@ -1453,26 +1453,26 @@ Onto components: brnCalendarRangeAfterPress in the calendar-next model (a pure f
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with earlier date".
 304. `rdp-304` **add a date to an incomplete range with later date** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to an incomplete range with later date".
-305. `rdp-305` **preserves Date endpoint instances when completing a range** (browser; gap)
-     The start keeps its Date instance (brn-calendar-range.react-day-picker.spec.ts: "keeps the Date instance of the start when a later day completes the range"), but the end is the start of the pressed day from the date adapter, not the instance of the pressed cell, so the upstream assertion on `to` does not hold. No tag.
+305. `rdp-305` **preserves Date endpoint instances when completing a range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "preserves Date endpoint instances when completing a range". The model function (brnCalendarRangeAfterPress) returns both instances it was given. In the calendar the end is the start of the pressed day from the date adapter.
 306. `rdp-306` **add a date to a complete range with same start and end date** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date to a complete range with same start and end date".
-307. `rdp-307` **add a date to a complete range with same start date** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
-308. `rdp-308` **add a date to a complete range with same end date** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
-309. `rdp-309` **add a date when inside the range** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
-310. `rdp-310` **add an earlier date to a complete range** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
-311. `rdp-311` **add a later date to a complete range** (browser; missing feature)
-     BrnCalendarRange.selectDate has no extend-or-shrink flow: a click on a complete range always restarts it with only a start (upstream resetOnSelect behaviour).
+307. `rdp-307` **add a date to a complete range with same start date** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same start date". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+308. `rdp-308` **add a date to a complete range with same end date** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date to a complete range with same end date". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+309. `rdp-309` **add a date when inside the range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date when inside the range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+310. `rdp-310` **add an earlier date to a complete range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add an earlier date to a complete range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+311. `rdp-311` **add a later date to a complete range** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a later date to a complete range". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 312. `rdp-312` **add a date with min > 0** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "add a date with min > 0". minSelected 1.
-313. `rdp-313` **add a date with max > 0** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
-314. `rdp-314` **add a date with required set to true** (browser; missing feature)
-     No required option on BrnCalendarRange: a click never clears the range to undefined and a first click never makes a one-day range.
+313. `rdp-313` **add a date with max > 0** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with max > 0". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+314. `rdp-314` **add a date with required set to true** (browser; covered)
+     brn-calendar-range-extend.react-day-picker.spec.ts: "add a date with required set to true". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 315. `rdp-315` **when exceeding max, set the start of the range** (browser; covered)
      brn-calendar-range.react-day-picker.spec.ts: "when exceeding max, set the start of the range". maxSelected 2; a press on a complete range restarts it at the pressed day with or without a maximum.
 316. `rdp-316` **when below min, set the start of the range** (browser; covered)
@@ -1989,13 +1989,13 @@ Maps onto components: the CustomWeek example renders DayPicker, which is our bra
 
 ### when a day is clicked
 
-452. `rdp-452` **the whole week should appear selected** (browser; missing feature)
-     calendar-next: no custom modifiers and no onDayClick to select a whole week; there is no highlightDays input either.
+452. `rdp-452` **the whole week should appear selected** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "the whole week should appear selected". The consumer passes the week as the modifier "selected" and listens to the click of its own brnCalendarDay button. Difference: there is no calendar without a mode, so the example sets readOnly to keep a press from selecting the day. hlm-calendar has no hook for the click.
 
 ### when a day is clicked › when clicking the day again
 
-453. `rdp-453` **the whole week should not be selected** (browser; missing feature)
-     As rdp-452.
+453. `rdp-453` **the whole week should not be selected** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "the whole week should not be selected". As rdp-452; the click handler reads the marks of the pressed day.
 
 ## examples/DefaultMonth.test.tsx
 
@@ -2008,8 +2008,8 @@ Maps onto components: the DefaultMonth example renders DayPicker, which is our b
 
 Maps onto components: the Disabled example renders DayPicker, which is our brain calendar and hlm-calendar.
 
-455. `rdp-455` **should not display the previous button** (browser; missing feature)
-     calendar-next: disableNavigation exists and blocks the nav buttons (aria-disabled, tabindex -1), but they stay rendered; upstream removes them.
+455. `rdp-455` **should not display the previous button** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should not display the previous button". Upstream asks for a button named "Previous month", a name no button has there: with disableNavigation packages/react-day-picker/src/components/Nav.tsx:68 still renders "Go to the Previous Month" with aria-disabled. Ours does the same, and the test asserts both.
 
 ### when the first day is focused › when the Arrow Left is pressed
 
@@ -2029,15 +2029,15 @@ Maps onto components: the DisabledSelectedDate example renders DayPicker, which 
 
 458. `rdp-458` **renders %s with the selected modifier** (browser; covered)
      hlm-calendar-range-examples.react-day-picker.spec.ts: "renders %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
-459. `rdp-459` **renders %s with the selected style** (browser; gap)
-     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
+459. `rdp-459` **renders %s with the selected style** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "renders March %s with the selected style". Difference: no modifiersStyles input; the consumer binds the style on its own brnCalendarCell from the marks of the cell (as rdp-562).
 
 ### unselected disabled days
 
 460. `rdp-460` **does not render %s with the selected modifier** (browser; covered)
      hlm-calendar-range-examples.react-day-picker.spec.ts: "does not render %s with the selected modifier". The selected modifier is aria-selected on the cell; the whole calendar is disabled.
-461. `rdp-461` **does not render %s with the selected style** (browser; gap)
-     calendar-next: no modifiersStyles input; the look of a selected day comes from the Tailwind classes of hlm-calendar, which the specs do not load. Open.
+461. `rdp-461` **does not render %s with the selected style** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "does not render March %s with the selected style". As rdp-459.
 
 ## examples/Dropdown.test.tsx
 
@@ -2228,16 +2228,16 @@ Maps onto components: the date picker input (HlmDatePickerInput) bound to the ca
 
 501. `rdp-501` **renders a textbox** (browser; covered)
      apps/ui-e2e/src/date-picker/date-picker.spec.ts: "renders the input [ng-dp-5]".
-502. `rdp-502` **updates the calendar when a date is typed in** (browser; gap)
-     Reading: HlmDatePickerInput commits a parsed date on blur/Enter, not on each keystroke. ng-dp-7 checks the model, no test checks the calendar cell becomes selected.
-503. `rdp-503` **updates the input when a day is picked from the calendar** (browser; gap)
-     Reading: as rdp-502 (the upstream test types a date too). No test checks the selected cell.
+502. `rdp-502` **updates the calendar when a date is typed in** (browser; covered)
+     hlm-calendar-input.react-day-picker.spec.ts: "updates the calendar when a date is typed in". The example puts a text field of its own beside hlm-calendar and controls value and month.
+503. `rdp-503` **updates the input when a day is picked from the calendar** (browser; covered)
+     hlm-calendar-input.react-day-picker.spec.ts: "updates the input when a day is picked from the calendar". The example puts a text field of its own beside hlm-calendar and controls value and month. Upstream only types a date again; ours also picks a day and reads the field.
 504. `rdp-504` **clears the selected days when an invalid date is entered** (browser; covered)
-     apps/ui-e2e/src/date-picker/date-picker.manual.spec.ts: "keeps invalid text but leaves the model empty [ng-dp-11]".
-505. `rdp-505` **updates the month when a date is typed in** (browser; gap)
-     Reading: the committed date drives focusedDate, so the calendar shows its month. No test.
-506. `rdp-506` **reset the selected date when the field is emptied** (browser; gap)
-     Reading: an emptied input clears the model. Only the clear button is tested (ng-dp-10).
+     hlm-calendar-input.react-day-picker.spec.ts: "clears the selected days when an invalid date is entered". The example puts a text field of its own beside hlm-calendar and controls value and month. Ours types a valid date first, so that there is a selection to clear.
+505. `rdp-505` **updates the month when a date is typed in** (browser; covered)
+     hlm-calendar-input.react-day-picker.spec.ts: "updates the month when a date is typed in". The example puts a text field of its own beside hlm-calendar and controls value and month.
+506. `rdp-506` **reset the selected date when the field is emptied** (browser; covered)
+     hlm-calendar-input.react-day-picker.spec.ts: "reset the selected date when the field is emptied". The example puts a text field of its own beside hlm-calendar and controls value and month.
 
 ## examples/InvalidMonth.test.tsx
 
@@ -2283,14 +2283,14 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Left is pressed
 
-515. `rdp-515` **should display the next month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-516. `rdp-516` **should focus the first day in the next month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-517. `rdp-517` **should display the previous month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-518. `rdp-518` **should focus the last day in the previous month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
+515. `rdp-515` **should display the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+516. `rdp-516` **should focus the first day in the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the first day in the next month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+517. `rdp-517` **should display the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+518. `rdp-518` **should focus the last day in the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the last day in the previous month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
 
 ### when text direction is %s › when the first day is focused › when the Arrow Right is pressed
 
@@ -2303,14 +2303,14 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Right is pressed
 
-522. `rdp-522` **should display the previous month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-523. `rdp-523` **should focus the last day in the previous month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-524. `rdp-524` **should display the next month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-525. `rdp-525` **should focus the first day in the next month** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
+522. `rdp-522` **should display the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+523. `rdp-523` **should focus the last day in the previous month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the last day in the previous month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+524. `rdp-524` **should display the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+525. `rdp-525` **should focus the first day in the next month** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the first day in the next month". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
 
 ### when text direction is %s › when the first day is focused › when the Arrow Up is pressed
 
@@ -2321,10 +2321,10 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Up is pressed
 
-528. `rdp-528` **should display the previous year** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-529. `rdp-529` **should focus the day in the previous year** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
+528. `rdp-528` **should display the previous year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the previous year". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+529. `rdp-529` **should focus the day in the previous year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the previous year". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
 
 ### when text direction is %s › when the first day is focused › when the Arrow Down is pressed
 
@@ -2335,10 +2335,10 @@ Maps onto components: keyboard navigation of the grid in BrnCalendarDay (brnCale
 
 ### when text direction is %s › when the first day is focused › when the Shift + Arrow Down is pressed
 
-532. `rdp-532` **should display the next year** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
-533. `rdp-533` **should focus the day in the next year** (browser; missing feature)
-     calendar-next: no Shift+Arrow shortcuts; the day button ignores a key held with a modifier, except Shift+PageUp/PageDown, which move a year.
+532. `rdp-532` **should display the next year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should display the next year". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
+533. `rdp-533` **should focus the day in the next year** (browser; covered)
+     hlm-calendar-keyboard.react-day-picker.spec.ts: "should focus the day in the next year". Shift with ArrowLeft or ArrowRight moves a month in the reading direction, with ArrowUp or ArrowDown a year.
 
 ### when text direction is %s › when the first day is focused › when Page Up is pressed
 
@@ -2472,13 +2472,13 @@ Maps onto components: the today marker on cells and a day-click event.
 
 ### when the today date is clicked
 
-565. `rdp-565` **should update the footer** (browser; missing feature)
-     No day-click output that passes the day's modifiers (onDayClick with today flag).
+565. `rdp-565` **should update the footer** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "should update the footer when the today date is clicked". The consumer reads the marks of its own brnCalendarDay button in its click handler. Difference: no dayClick output on the root, and hlm-calendar has no hook for the click.
 
 ### when another date is clicked
 
-566. `rdp-566` **should update the footer** (browser; missing feature)
-     No day-click output that passes the day's modifiers (onDayClick).
+566. `rdp-566` **should update the footer** (browser; covered)
+     brn-calendar-composed-press.react-day-picker.spec.ts: "should update the footer when another date is clicked". As rdp-565.
 
 ## examples/Multiple.test.tsx
 
@@ -2573,8 +2573,8 @@ Maps onto components: numberOfMonths with paged navigation.
 
 Maps onto components: numberOfMonths bounded by an end month.
 
-588. `rdp-588` **should display three months** (browser; missing feature)
-     With numberOfMonths and max, ours starts the displayed months at the focused month; it does not shift them back so the last one is the end month.
+588. `rdp-588` **should display three months** (browser; covered)
+     hlm-calendar-locale.react-day-picker.spec.ts: "should display three months". endMonth moves the shown months back so that the last one is the end month.
 
 ## examples/Numerals.test.tsx
 
@@ -2639,10 +2639,10 @@ Maps onto components: brnCalendarRoot with mode range.
 
 ### when a day in the range is clicked
 
-601. `rdp-601` **%s should be selected** (browser; missing feature)
-     Ours has no adjust-the-range click: with start and end set, any click starts a new range (start=day, end cleared) instead of moving the end. A `test.each` family, one line.
-602. `rdp-602` **%s should not be selected** (browser; missing feature)
-     Ours has no adjust-the-range click: with start and end set, any click starts a new range (start=day, end cleared) instead of moving the end. A `test.each` family, one line.
+601. `rdp-601` **%s should be selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should be selected". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x). A `test.each` family, one line.
+602. `rdp-602` **%s should not be selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "%s should not be selected". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x). A `test.each` family, one line.
 
 ### when a day in the range is clicked › when the reset button is clicked
 
@@ -2651,15 +2651,15 @@ Maps onto components: brnCalendarRoot with mode range.
 
 ### when a day in the range is clicked › when the day is clicked again
 
-604. `rdp-604` **only one day should be selected** (browser; missing feature)
-     Ours has no adjust-the-range click: with start and end set, any click starts a new range (start=day, end cleared) instead of moving the end.
-605. `rdp-605` **only a day in the range should be selected** (browser; missing feature)
-     Ours has no adjust-the-range click: with start and end set, any click starts a new range (start=day, end cleared) instead of moving the end.
+604. `rdp-604` **only one day should be selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "only one day should be selected when the day is clicked again". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
+605. `rdp-605` **only a day in the range should be selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "only a day in the range should be selected when the day is clicked again". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 
 ### when a day in the range is clicked › when the day is clicked again › when a day in the range is clicked again
 
-606. `rdp-606` **no day should be selected** (browser; missing feature)
-     Ours has no adjust-the-range click: with start and end set, any click starts a new range (start=day, end cleared) instead of moving the end.
+606. `rdp-606` **no day should be selected** (browser; covered)
+     hlm-calendar-range-examples.react-day-picker.spec.ts: "no day should be selected when it is clicked a third time". resetOnSelect false. Difference: upstream extends or shrinks a complete range by default (packages/react-day-picker/src/selection/useRange.tsx:63); here resetOnSelect is true by default, so a press on a complete range starts a new one (ngdp-83, ngdp-92, and 1.x).
 607. `rdp-607` **should match the snapshot** (browser; not applicable)
      Snapshot of React DayPicker markup.
 

@@ -17,6 +17,7 @@ export interface BrnCalendarRangeRules {
 	readonly min: number;
 	readonly max: number | null;
 	readonly excludeDisabled: boolean;
+	readonly resetOnSelect: boolean;
 }
 
 export interface BrnCalendarRangeMarks {
@@ -64,6 +65,31 @@ function spanAllowed<D>(limits: BrnCalendarLimits<D>, rules: BrnCalendarRangeRul
 	);
 }
 
+function spanOrStart<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	span: { readonly start: D; readonly end: D },
+	date: D,
+): BrnCalendarRangeSelection<D> {
+	return spanAllowed(limits, rules, span.start, span.end)
+		? { kind: 'complete', ...span }
+		: { kind: 'started', start: date };
+}
+
+function rangeExtended<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	range: Extract<BrnCalendarRangeSelection<D>, { kind: 'complete' }>,
+	date: D,
+): BrnCalendarRangeSelection<D> {
+	const { dates } = limits;
+	const { start, end } = range;
+	if (brnCalendarSameDay(dates, start, date)) return spanOrStart(limits, rules, { start, end: date }, start);
+	if (brnCalendarSameDay(dates, end, date)) return spanOrStart(limits, rules, { start: date, end: date }, date);
+	const earlier = brnCalendarCompareDays(dates, date, start) < 0;
+	return spanOrStart(limits, rules, earlier ? { start: date, end } : { start, end: date }, date);
+}
+
 export function brnCalendarRangeAfterPress<D>(
 	limits: BrnCalendarLimits<D>,
 	rules: BrnCalendarRangeRules,
@@ -73,7 +99,9 @@ export function brnCalendarRangeAfterPress<D>(
 	const { dates } = limits;
 	switch (range.kind) {
 		case 'empty': {
-			return { kind: 'started', start: date };
+			return rules.resetOnSelect
+				? { kind: 'started', start: date }
+				: spanOrStart(limits, rules, { start: date, end: date }, date);
 		}
 		case 'started': {
 			const order = brnCalendarCompareDays(dates, date, range.start);
@@ -82,13 +110,13 @@ export function brnCalendarRangeAfterPress<D>(
 				return rules.required ? null : BRN_CALENDAR_NO_RANGE;
 			}
 			const span = order < 0 ? { start: date, end: range.start } : { start: range.start, end: date };
-			return spanAllowed(limits, rules, span.start, span.end)
-				? { kind: 'complete', ...span }
-				: { kind: 'started', start: date };
+			return spanOrStart(limits, rules, span, date);
 		}
 		case 'complete': {
 			const onlyDay = brnCalendarSameDay(dates, range.start, date) && brnCalendarSameDay(dates, range.end, date);
-			return onlyDay && !rules.required ? BRN_CALENDAR_NO_RANGE : { kind: 'started', start: date };
+			if (onlyDay && !rules.required) return BRN_CALENDAR_NO_RANGE;
+			if (rules.resetOnSelect) return { kind: 'started', start: date };
+			return onlyDay ? null : rangeExtended(limits, rules, range, date);
 		}
 	}
 }

@@ -13,6 +13,7 @@ export interface BrnCalendarConfig {
 	readonly preserveTime: boolean;
 	readonly homeEndScope: BrnCalendarHomeEndScope;
 	readonly tabStop: BrnCalendarTabStop;
+	readonly resetOnSelect: boolean;
 	readonly yearsBefore: number;
 	readonly yearsAfter: number;
 }
@@ -26,6 +27,7 @@ export const BRN_CALENDAR_DEFAULTS: BrnCalendarConfig = {
 	preserveTime: false,
 	homeEndScope: 'week',
 	tabStop: 'first-day',
+	resetOnSelect: true,
 	yearsBefore: 100,
 	yearsAfter: 0,
 };
@@ -52,7 +54,8 @@ type BrnCalendarRootKey =
 	| 'numberOfMonths'
 	| 'preserveTime'
 	| 'homeEndScope'
-	| 'tabStop';
+	| 'tabStop'
+	| 'resetOnSelect';
 type BrnCalendarYearKey = 'yearsBefore' | 'yearsAfter';
 
 export type BrnCalendarConfigInputs = {
@@ -98,6 +101,7 @@ export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnC
 		preserveTime: computed(() => inputs.preserveTime() ?? config.preserveTime),
 		homeEndScope: computed(() => inputs.homeEndScope() ?? config.homeEndScope),
 		tabStop: computed(() => inputs.tabStop() ?? config.tabStop),
+		resetOnSelect: computed(() => inputs.resetOnSelect() ?? config.resetOnSelect),
 	};
 }
 

@@ -150,6 +150,37 @@ describe('BrnCalendarDay (ng-primitives NgpDatePicker)', () => {
 		});
 	});
 
+	describe('a search that ends at a bound', () => {
+		it('should stop searching at max instead of looping forever when every remaining day is disabled [ngdp-62]', async () => {
+			const { host, update } = await renderCalendar((h) => {
+				h.defaultFocusedDate.set(at(2025, 8, 18));
+				h.max.set(at(2025, 8, 20));
+				h.dateDisabled.set((date) => date.getDate() >= 19);
+			});
+			const day = tabbable();
+			day?.focus();
+			press(day, 'ArrowRight');
+			await update();
+			expect(text(tabbable())).toBe('18');
+			expect(document.activeElement).toBe(dayButton(18));
+			expect(host.focusChanges).toEqual([]);
+		});
+
+		it('should stop searching at min instead of looping forever when every remaining day is disabled [ngdp-63]', async () => {
+			const { host, update } = await renderCalendar((h) => {
+				h.min.set(at(2025, 8, 12));
+				h.dateDisabled.set((date) => date.getDate() <= 14);
+			});
+			const day = tabbable();
+			day?.focus();
+			press(day, 'ArrowLeft');
+			await update();
+			expect(text(tabbable())).toBe('15');
+			expect(document.activeElement).toBe(dayButton(15));
+			expect(host.focusChanges).toEqual([]);
+		});
+	});
+
 	describe('read only', () => {
 		it('moves focus but does not change the value', async () => {
 			const { host, update } = await renderCalendar((h) => h.readOnly.set(true));

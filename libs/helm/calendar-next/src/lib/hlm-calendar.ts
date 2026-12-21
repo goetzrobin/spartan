@@ -61,6 +61,7 @@ import {
 				'minSelected',
 				'maxSelected',
 				'excludeDisabled',
+				'resetOnSelect',
 				'dir',
 			],
 			outputs: ['focusedDateChange', 'monthChange', 'nextClick', 'prevClick'],

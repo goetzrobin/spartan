@@ -28,6 +28,7 @@ export interface BrnCalendarSelectionRules {
 	readonly min: number;
 	readonly max: number | null;
 	readonly excludeDisabled: boolean;
+	readonly resetOnSelect: boolean;
 }
 
 export type BrnCalendarDaySelection = BrnCalendarRangeMarks;
@@ -156,6 +157,7 @@ export function brnCalendarSelectionOf<D>(
 				min: rules.min,
 				max: rules.max,
 				excludeDisabled: rules.excludeDisabled,
+				resetOnSelect: rules.resetOnSelect,
 			};
 		}
 	}
