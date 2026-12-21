@@ -6893,6 +6893,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -7344,6 +7349,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autoComplete",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "multiple",
@@ -23414,6 +23424,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -23834,6 +23849,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autoComplete",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "multiple",
