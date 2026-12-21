@@ -1,4 +1,14 @@
-import { DestroyRef, Injectable, Injector, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
+import {
+	DestroyRef,
+	Injectable,
+	Injector,
+	NgZone,
+	type Provider,
+	afterNextRender,
+	computed,
+	inject,
+	untracked,
+} from '@angular/core';
 import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
@@ -87,12 +97,8 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
 		items: () => this.items(),
-		keepMounted: (keep) => {
-			this.popover.behaviorKeepChanged(keep);
-		},
-		releasePlacement: () => {
-			this.popover.behaviorPlacementChanged(false);
-		},
+		keepMounted: (keep) => this.popover.behaviorKeepChanged(keep),
+		releasePlacement: () => this.popover.behaviorPlacementChanged(false),
 		measure: (source) => {
 			this.scrolled(source);
 		},
@@ -107,7 +113,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState({ kind: 'single', value: null }),
+		initial: brnInitialSelectState({ kind: 'single', value: null }, { kind: 'unknown' }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);
@@ -147,15 +153,12 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
-			mounted: () => {
-				this.send({ type: 'popup-mounted' });
-			},
+			mounted: () => this.send({ type: 'popup-mounted' }),
 			ownsPlacement: () => brnSelectPlacementClaim(this.context()),
 			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
-		this._destroyRef.onDestroy(() => {
-			this.send({ type: 'destroyed' });
-		});
+		this._destroyRef.onDestroy(() => this.send({ type: 'destroyed' }));
+		afterNextRender({ read: () => this.send({ type: 'initialised' }) });
 	}
 
 	public send(event: Event): BrnSelectResult {

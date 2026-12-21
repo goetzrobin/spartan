@@ -5415,6 +5415,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI and ng-primitives. Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger.',
 			},
 			{
+				id: 'focus-model',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'DOM focus stays on the trigger while the popup is open: a click on the trigger focuses it, the trigger names the active option with aria-activedescendant, and options never take focus (their mousedown is prevented)',
+				to: 'focus moves into the popup: the highlighted option takes DOM focus (the popup itself while nothing is highlighted), the trigger has no aria-activedescendant, and focus returns to the trigger when the popup closes (finalFocus)',
+				by: 'agent',
+				note: "As Base UI, by the owner's decision: there is no option that restores the 1.x focus model. Keyboard and screen reader users get focus on the option itself, as in a native listbox popup.",
+				step: "Read the active option from [data-highlighted] or from document.activeElement inside the popup, not from the trigger's aria-activedescendant. Move keydown handlers that listened on the trigger while the popup was open to the popup or its items. Style the active option with [data-highlighted]. Code that expected document.activeElement to stay the trigger while open must expect the option or the popup.",
+			},
+			{
 				id: 'data-attribute-presence',
 				kind: 'attribute',
 				lib: 'both',

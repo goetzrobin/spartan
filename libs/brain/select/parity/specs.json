@@ -1,1 +1,6 @@
-["libs/brain/select-next/src", "libs/helm/select-next/src", "apps/ui-e2e/src/select-next"]
+[
+	"libs/brain/select-next/src",
+	"libs/helm/select-next/src",
+	"apps/ui-e2e/src/select-next",
+	"libs/brain/form-control-next/src/lib/model"
+]

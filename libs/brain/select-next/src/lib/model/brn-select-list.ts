@@ -14,8 +14,9 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 import { brnSelectPartsWithout } from './brn-select-parts';
+import { type BrnSelectListChange, brnSelectReconcileMarked } from './brn-select-reconcile';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectFirstSelected, brnSelectIsSelected, brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectIsSelected } from './brn-select-selection';
 
 type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -56,13 +57,14 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 	state: Live<Key, Value, List, Mark, Part>,
 	entries: Entries<Key, Value>,
 	fresh: BrnSelectEntry<Key, Value> | null,
+	change: BrnSelectListChange,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	const repair = brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(state, entries, context);
+	const { reconcile, commands: repair } = brnSelectReconcileMarked<Key, Value, List, Mark, Part, Cause>(state, change);
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
-			return brnSelectStepped({ ...state, entries }, repair);
+			return brnSelectStepped({ ...state, entries, reconcile }, repair);
 		}
 		case 'open': {
 			const heldAnchor = heldAfter(state, entries, fresh, context);
@@ -75,7 +77,7 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 				? [{ type: 'reset-aligned-height' }]
 				: [];
 			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
-			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor }, [
+			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor, reconcile }, [
 				...repair,
 				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(state.highlight, highlight, 'none', context),
 				...reset,
@@ -101,12 +103,14 @@ export function brnSelectListed<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (event.type) {
 		case 'item-added': {
-			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), event.entry, context);
+			const entries = brnSelectPlaced(state.entries, event.entry, event.follows);
+			return relisted(state, entries, event.entry, 'element', context);
 		}
 		case 'item-changed': {
 			const known = state.entries.find((entry) => entry.key === event.entry.key);
 			if (known === undefined) return brnSelectIgnored(state);
-			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), event.entry, context);
+			const entries = brnSelectPlaced(state.entries, event.entry, event.follows);
+			return relisted(state, entries, event.entry, 'value', context);
 		}
 		case 'item-removed': {
 			const known = state.entries.some((entry) => entry.key === event.key);
@@ -119,6 +123,7 @@ export function brnSelectListed<Key, Value, List, Mark, Part, Cause>(
 				},
 				state.entries.filter((entry) => entry.key !== event.key),
 				null,
+				'element',
 				context,
 			);
 		}
