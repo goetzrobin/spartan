@@ -33,7 +33,6 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 	exportAs: 'brnAutocompleteInput',
 	host: {
 		role: 'combobox',
-		type: 'text',
 		'[attr.autocomplete]': 'autocomplete()',
 		'[attr.aria-autocomplete]': '_store.control.readonly() ? "none" : _options.mode()',
 		'[id]': 'inputId()',
