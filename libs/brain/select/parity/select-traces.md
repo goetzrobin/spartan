@@ -1292,7 +1292,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
 5. `sel-475` **opens past a disabled first item** (browser; covered)
-   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor.
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor. Model cases (first and last anchor past a disabled end, Enter open, and the relist path) in `model/brn-select-open-anchor.spec.ts`, each failing with `skipDisabled: false`.
 6. `sel-476` **opens with %s without activating an item** (browser; covered)
    rewrite brn-select-list-conformance-keys.spec.ts: "opens with %s without activating an item". Fails when an Enter or Space open highlights nothing.
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
@@ -1537,7 +1537,7 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 ### IME composition
 
 1. `sel-587` **dismisses on an Escape after the composition ends** (browser; covered)
-   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early. The composing Escape is ignored synchronously, so the test settles change detection in place of upstream's 10 ms wait; that part fails with the overlay tree's isComposing check removed.
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
