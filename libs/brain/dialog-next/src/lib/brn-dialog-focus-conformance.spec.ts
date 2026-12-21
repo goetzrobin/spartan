@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, inputBinding } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inputBinding, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnInitialFocus } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { brnDialogChangeDetectionModes } from './brn-dialog-testing';
@@ -9,7 +10,7 @@ import { brnDialogChangeDetectionModes } from './brn-dialog-testing';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<input data-testid="outside-before" />
-		<div brnDialog [modal]="modal()">
+		<div brnDialog [modal]="modal()" [initialFocus]="initialFocus()">
 			<button brnDialogTrigger>Open</button>
 			<div brnDialogPopup *brnDialogPortal data-testid="popup">
 				<input data-testid="inside-1" />
@@ -23,6 +24,7 @@ import { brnDialogChangeDetectionModes } from './brn-dialog-testing';
 })
 class FocusHost {
 	public readonly modal = input.required<boolean>();
+	public readonly initialFocus = signal<BrnInitialFocus>(true);
 }
 
 function find(id: string): HTMLElement | null {
@@ -92,6 +94,11 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog popup focus conformance 
 		}
 
 		describe('Tab order', () => {
+			beforeEach(async () => {
+				fixture.componentInstance.initialFocus.set(false);
+				await settle(fixture);
+			});
+
 			if (modal) {
 				it('wraps focus within the popup on Tab and Shift+Tab [dlg-232]', async () => {
 					await open();

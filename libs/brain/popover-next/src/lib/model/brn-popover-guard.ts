@@ -35,7 +35,7 @@ function triggerGuard(
 		case 'pinned': {
 			switch (guard) {
 				case 'after-trigger': {
-					return focusStep(state, 'popup-initial');
+					return focusStep(state, 'popup-first');
 				}
 				case 'before-trigger': {
 					return requestClose(state, 'focus-out', 'before-trigger', context);

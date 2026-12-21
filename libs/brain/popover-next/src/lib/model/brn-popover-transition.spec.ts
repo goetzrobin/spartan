@@ -226,7 +226,7 @@ describe('BrnPopover model', () => {
 			});
 			expect(itemAt(steps, 2, 'steps').commands).toContainEqual({
 				type: 'focus',
-				target: 'popup-initial',
+				target: 'popup-first',
 				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },

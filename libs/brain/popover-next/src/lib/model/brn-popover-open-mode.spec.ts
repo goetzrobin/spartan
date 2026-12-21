@@ -355,7 +355,7 @@ describe('BrnPopover model, focus in each open mode', () => {
 		expect(steps[1]?.commands).toEqual([
 			{
 				type: 'focus',
-				target: 'popup-initial',
+				target: 'popup-first',
 				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },
