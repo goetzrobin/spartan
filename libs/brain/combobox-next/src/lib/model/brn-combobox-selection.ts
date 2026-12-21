@@ -13,10 +13,10 @@ import {
 	type BrnComboboxOpen,
 	type BrnComboboxPending,
 	type BrnComboboxPickOutcome,
+	type BrnComboboxPressRequest,
 	type BrnComboboxProposal,
-	type BrnComboboxStep,
-	type BrnComboboxStepRequest,
 	brnComboboxRequesting,
+	type BrnComboboxStep,
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
@@ -122,7 +122,7 @@ export function brnComboboxItemBlocked<Key, Value, Cause>(
 	return context.disabled || state.entries.some((candidate) => candidate.key === key && candidate.disabled);
 }
 
-function requestAfter<Key, Cause>(outcome: BrnComboboxPickOutcome, cause: Cause): BrnComboboxStepRequest<Key, Cause> {
+function requestAfter<Key, Cause>(outcome: BrnComboboxPickOutcome, cause: Cause): BrnComboboxPressRequest<Key, Cause> {
 	return outcome === 'close' ? { kind: 'item-press-close', cause } : BRN_COMBOBOX_NO_REQUEST;
 }
 

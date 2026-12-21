@@ -11,10 +11,11 @@ export type BrnComboboxRequest =
 	| { readonly kind: 'open'; readonly reason: BrnComboboxOpenReason }
 	| { readonly kind: 'close'; readonly reason: BrnComboboxCloseReason };
 
-export type BrnComboboxStepRequest<Key, Cause> =
-	| BrnComboboxRequest
-	| { readonly kind: 'press-highlighted'; readonly key: Key }
-	| { readonly kind: 'item-press-close'; readonly cause: Cause };
+export type BrnComboboxStepRequest<Key> =
+	BrnComboboxRequest | { readonly kind: 'press-highlighted'; readonly key: Key };
+
+export type BrnComboboxPressRequest<Key, Cause> =
+	BrnComboboxStepRequest<Key> | { readonly kind: 'item-press-close'; readonly cause: Cause };
 
 export const BRN_COMBOBOX_NO_REQUEST: BrnComboboxRequest = { kind: 'none' };
 
@@ -24,14 +25,18 @@ export interface BrnComboboxResult {
 	readonly request: BrnComboboxRequest;
 }
 
-export interface BrnComboboxStepResult<Key, Cause> extends Omit<BrnComboboxResult, 'request'> {
-	readonly request: BrnComboboxStepRequest<Key, Cause>;
+export interface BrnComboboxStepResult<Key> extends Omit<BrnComboboxResult, 'request'> {
+	readonly request: BrnComboboxStepRequest<Key>;
+}
+
+export interface BrnComboboxPressResult<Key, Cause> extends Omit<BrnComboboxResult, 'request'> {
+	readonly request: BrnComboboxPressRequest<Key, Cause>;
 }
 
 export interface BrnComboboxStep<Key, Value, Cause> {
 	readonly state: BrnComboboxState<Key, Value, Cause>;
 	readonly commands: readonly BrnComboboxCommand<Key, Value, Cause>[];
-	readonly result: BrnComboboxStepResult<Key, Cause>;
+	readonly result: BrnComboboxPressResult<Key, Cause>;
 }
 
 export const BRN_COMBOBOX_PASSED: BrnComboboxResult = {
@@ -45,7 +50,7 @@ export const BRN_COMBOBOX_STOPPED: BrnComboboxResult = { ...BRN_COMBOBOX_PASSED,
 
 export function brnComboboxRequesting<Key, Value, Cause>(
 	step: BrnComboboxStep<Key, Value, Cause>,
-	request: BrnComboboxStepRequest<Key, Cause>,
+	request: BrnComboboxPressRequest<Key, Cause>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
 }
@@ -59,7 +64,7 @@ export function brnComboboxUnchanged<Key, Value, Cause>(
 export function brnComboboxStepped<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value, Cause>,
 	commands: readonly BrnComboboxCommand<Key, Value, Cause>[] = [],
-	result: BrnComboboxStepResult<Key, Cause> = BRN_COMBOBOX_PASSED,
+	result: BrnComboboxPressResult<Key, Cause> = BRN_COMBOBOX_PASSED,
 ): BrnComboboxStep<Key, Value, Cause> {
 	return { state, commands, result };
 }
@@ -74,7 +79,7 @@ export type BrnComboboxPlainEvent<Key, Value, Cause> = Exclude<
 	BrnComboboxPickingEvent<Key, Value, Cause>
 >;
 
-export function brnComboboxPlainResult<Key, Cause>(result: BrnComboboxStepResult<Key, Cause>): BrnComboboxResult {
+export function brnComboboxPlainResult<Key, Cause>(result: BrnComboboxPressResult<Key, Cause>): BrnComboboxResult {
 	const request = result.request;
 	switch (request.kind) {
 		case 'none':

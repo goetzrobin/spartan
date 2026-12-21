@@ -42,9 +42,9 @@ import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
 	type BrnComboboxPlainEvent,
+	type BrnComboboxPressResult,
 	type BrnComboboxResult,
 	type BrnComboboxState,
-	type BrnComboboxStepResult,
 	brnComboboxPlainResult,
 } from './model/brn-combobox-model';
 import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
@@ -93,7 +93,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		State,
 		BrnComboboxProgramEvent,
 		BrnComboboxProgramCommand,
-		BrnComboboxStepResult<Item, Event>
+		BrnComboboxPressResult<Item, Event>
 	>({
 		initial: brnInitialComboboxState<Item, unknown, Event>({ kind: 'single', value: null }, null, this.context()),
 		update: (state, event) => nextBrnComboboxState(state, event, this.context()),
@@ -139,7 +139,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
-	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult<Item, Event> {
+	public send(event: BrnComboboxProgramEvent): BrnComboboxPressResult<Item, Event> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_COMBOBOX_PASSED;
 	}

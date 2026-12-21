@@ -26,7 +26,7 @@ import {
 } from './brn-combobox-keys';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxInputPlacement, BrnComboboxStepResult } from './model/brn-combobox-model';
+import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
 
 export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopup');
 
@@ -175,7 +175,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 
-	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef, Event>, cause: Event): void {
+	private _requested(result: BrnComboboxPressResult<BrnComboboxItemRef, Event>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -198,7 +198,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				throw new RangeError(
 					'BrnComboboxInput: an input event asked to close for an item press. ' +
 						'Only item events press items, so the popover would hear a press that did not happen. ' +
-						'Fix: return item-press-close only from item-pressed or item-link-pressed.',
+						'Fix: return `item-press-close` only from `item-pressed` or `item-link-pressed`.',
 				);
 			}
 		}
