@@ -153,8 +153,16 @@ export class BrnAutocomplete implements OnChanges {
 	}
 
 	private _inlineChanged(request: BrnComboboxStepRequest<BrnComboboxItemRef>): void {
-		if (request.kind === 'close' && request.reason !== 'item-press') {
-			this._popover.send({ type: 'owner-close', reason: request.reason }, null);
+		switch (request.kind) {
+			case 'none':
+			case 'open':
+			case 'press-highlighted': {
+				return;
+			}
+			case 'close': {
+				if (request.reason !== 'item-press') this._popover.send({ type: 'owner-close', reason: request.reason }, null);
+				return;
+			}
 		}
 	}
 }

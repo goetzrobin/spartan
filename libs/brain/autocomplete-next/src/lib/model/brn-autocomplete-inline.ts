@@ -162,7 +162,8 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 		brnAutocompleteRequesting(step, { kind: 'close', reason: 'none' });
 	switch (state.kind) {
 		case 'closed': {
-			return entered(BRN_LIST_NO_HIGHLIGHT, fresh, []);
+			const step = entered(BRN_LIST_NO_HIGHLIGHT, fresh, []);
+			return state.opening === 'none' ? step : closing(step);
 		}
 		case 'open': {
 			return closing(
