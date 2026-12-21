@@ -73,11 +73,22 @@ describe('BrnMenu highlight origin', () => {
 		expect(sent).not.toHaveBeenCalled();
 	});
 
+	it('leaves focus where it was when a submenu is opened by program, as a submenu popup takes no initial focus', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => expect(find('menu')).not.toBeNull());
+		const before = document.activeElement;
+		getDebugNode(get('recent'))?.injector.get(BrnSubmenu).api.open();
+		await until(fixture, () => expect(find('recent-menu')).not.toBeNull());
+		await settle(fixture);
+		expect(document.activeElement).toBe(before);
+		expect(get('recent-menu').contains(document.activeElement)).toBe(false);
+	});
+
 	it('releases and closes a submenu opened by program when the highlight of its parent moves to a sibling', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => expect(find('menu')).not.toBeNull());
 		getDebugNode(get('recent'))?.injector.get(BrnSubmenu).api.open();
-		await until(fixture, () => expect(focused()).toBe('recent-menu'));
+		await until(fixture, () => expect(find('recent-menu')).not.toBeNull());
 		const sent = vi.spyOn(storeAt('recent').popover, 'send');
 
 		get('new').focus();
