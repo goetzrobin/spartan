@@ -159,7 +159,7 @@ describe('BrnCalendarDay (ng-primitives NgpDatePicker)', () => {
 			});
 			const day = tabbable();
 			day?.focus();
-			press(day, 'ArrowRight');
+			expect(press(day, 'ArrowRight').defaultPrevented).toBe(true);
 			await update();
 			expect(text(tabbable())).toBe('18');
 			expect(document.activeElement).toBe(dayButton(18));
@@ -173,7 +173,7 @@ describe('BrnCalendarDay (ng-primitives NgpDatePicker)', () => {
 			});
 			const day = tabbable();
 			day?.focus();
-			press(day, 'ArrowLeft');
+			expect(press(day, 'ArrowLeft').defaultPrevented).toBe(true);
 			await update();
 			expect(text(tabbable())).toBe('15');
 			expect(document.activeElement).toBe(dayButton(15));

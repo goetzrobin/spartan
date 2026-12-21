@@ -65,29 +65,72 @@ function spanAllowed<D>(limits: BrnCalendarLimits<D>, rules: BrnCalendarRangeRul
 	);
 }
 
-function spanOrStart<D>(
+export type BrnCalendarRangePress<D> =
+	| { readonly kind: 'clear' }
+	| { readonly kind: 'keep' }
+	| { readonly kind: 'restart'; readonly replaced: D | null }
+	| { readonly kind: 'pick-one-day' }
+	| { readonly kind: 'move-start'; readonly end: D; readonly replaced: D }
+	| { readonly kind: 'move-end'; readonly start: D; readonly replaced: D }
+	| { readonly kind: 'collapse'; readonly onto: D }
+	| { readonly kind: 'reopen'; readonly from: D };
+
+function movedPress<D>(
 	limits: BrnCalendarLimits<D>,
 	rules: BrnCalendarRangeRules,
-	span: { readonly start: D; readonly end: D },
+	range: { readonly start: D; readonly end: D },
 	date: D,
-): BrnCalendarRangeSelection<D> {
-	return spanAllowed(limits, rules, span.start, span.end)
-		? { kind: 'complete', ...span }
-		: { kind: 'started', start: date };
+): BrnCalendarRangePress<D> {
+	const { start, end } = range;
+	if (brnCalendarCompareDays(limits.dates, date, start) < 0) {
+		return spanAllowed(limits, rules, date, end)
+			? { kind: 'move-start', end, replaced: start }
+			: { kind: 'restart', replaced: start };
+	}
+	return spanAllowed(limits, rules, start, date)
+		? { kind: 'move-end', start, replaced: end }
+		: { kind: 'restart', replaced: start };
 }
 
-function rangeExtended<D>(
+function collapsedPress<D>(
 	limits: BrnCalendarLimits<D>,
 	rules: BrnCalendarRangeRules,
-	range: Extract<BrnCalendarRangeSelection<D>, { kind: 'complete' }>,
+	kept: D,
+): BrnCalendarRangePress<D> {
+	return spanAllowed(limits, rules, kept, kept) ? { kind: 'collapse', onto: kept } : { kind: 'reopen', from: kept };
+}
+
+export function brnCalendarRangePressOf<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	range: BrnCalendarRangeSelection<D>,
 	date: D,
-): BrnCalendarRangeSelection<D> {
+): BrnCalendarRangePress<D> {
 	const { dates } = limits;
-	const { start, end } = range;
-	if (brnCalendarSameDay(dates, start, date)) return spanOrStart(limits, rules, { start, end: date }, start);
-	if (brnCalendarSameDay(dates, end, date)) return spanOrStart(limits, rules, { start: date, end: date }, date);
-	const earlier = brnCalendarCompareDays(dates, date, start) < 0;
-	return spanOrStart(limits, rules, earlier ? { start: date, end } : { start, end: date }, date);
+	switch (range.kind) {
+		case 'empty': {
+			return rules.resetOnSelect || !spanAllowed(limits, rules, date, date)
+				? { kind: 'restart', replaced: null }
+				: { kind: 'pick-one-day' };
+		}
+		case 'started': {
+			const { start } = range;
+			if (!brnCalendarSameDay(dates, start, date)) return movedPress(limits, rules, { start, end: start }, date);
+			if (rules.min <= 0) return { kind: 'collapse', onto: start };
+			return { kind: rules.required ? 'keep' : 'clear' };
+		}
+		case 'complete': {
+			const { start, end } = range;
+			const onStart = brnCalendarSameDay(dates, start, date);
+			const onEnd = brnCalendarSameDay(dates, end, date);
+			if (onStart && onEnd && !rules.required) return { kind: 'clear' };
+			if (rules.resetOnSelect) return { kind: 'restart', replaced: start };
+			if (onStart && onEnd) return { kind: 'keep' };
+			if (onStart) return collapsedPress(limits, rules, start);
+			if (onEnd) return collapsedPress(limits, rules, end);
+			return movedPress(limits, rules, { start, end }, date);
+		}
+	}
 }
 
 export function brnCalendarRangeAfterPress<D>(
@@ -96,52 +139,48 @@ export function brnCalendarRangeAfterPress<D>(
 	range: BrnCalendarRangeSelection<D>,
 	date: D,
 ): BrnCalendarRangeSelection<D> | null {
-	const { dates } = limits;
-	switch (range.kind) {
-		case 'empty': {
-			return rules.resetOnSelect
-				? { kind: 'started', start: date }
-				: spanOrStart(limits, rules, { start: date, end: date }, date);
+	const press = brnCalendarRangePressOf(limits, rules, range, date);
+	switch (press.kind) {
+		case 'clear': {
+			return BRN_CALENDAR_NO_RANGE;
 		}
-		case 'started': {
-			const order = brnCalendarCompareDays(dates, date, range.start);
-			if (order === 0) {
-				if (rules.min <= 0) return { kind: 'complete', start: range.start, end: date };
-				return rules.required ? null : BRN_CALENDAR_NO_RANGE;
-			}
-			const span = order < 0 ? { start: date, end: range.start } : { start: range.start, end: date };
-			return spanOrStart(limits, rules, span, date);
+		case 'keep': {
+			return null;
 		}
-		case 'complete': {
-			const onlyDay = brnCalendarSameDay(dates, range.start, date) && brnCalendarSameDay(dates, range.end, date);
-			if (onlyDay && !rules.required) return BRN_CALENDAR_NO_RANGE;
-			if (rules.resetOnSelect) return { kind: 'started', start: date };
-			return onlyDay ? null : rangeExtended(limits, rules, range, date);
+		case 'restart': {
+			return { kind: 'started', start: date };
+		}
+		case 'pick-one-day': {
+			return { kind: 'complete', start: date, end: date };
+		}
+		case 'move-start': {
+			return { kind: 'complete', start: date, end: press.end };
+		}
+		case 'move-end': {
+			return { kind: 'complete', start: press.start, end: date };
+		}
+		case 'collapse': {
+			return { kind: 'complete', start: press.onto, end: press.onto };
+		}
+		case 'reopen': {
+			return { kind: 'started', start: press.from };
 		}
 	}
 }
 
-export function brnCalendarRangeTimeSource<D>(
-	limits: BrnCalendarLimits<D>,
-	rules: BrnCalendarRangeRules,
-	range: BrnCalendarRangeSelection<D>,
-	date: D,
-): D | null {
-	const { dates } = limits;
-	switch (range.kind) {
-		case 'empty': {
+export function brnCalendarRangeReplaced<D>(press: BrnCalendarRangePress<D>): D | null {
+	switch (press.kind) {
+		case 'restart':
+		case 'move-start':
+		case 'move-end': {
+			return press.replaced;
+		}
+		case 'clear':
+		case 'keep':
+		case 'pick-one-day':
+		case 'collapse':
+		case 'reopen': {
 			return null;
-		}
-		case 'started': {
-			return range.start;
-		}
-		case 'complete': {
-			const next = brnCalendarRangeAfterPress(limits, rules, range, date);
-			if (next?.kind !== 'complete') return range.start;
-			const kept = brnCalendarSameDay(dates, next.start, next.end)
-				? brnCalendarSameDay(dates, range.end, date)
-				: !brnCalendarSameDay(dates, next.start, date);
-			return kept ? range.end : range.start;
 		}
 	}
 }

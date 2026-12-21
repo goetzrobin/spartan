@@ -218,9 +218,9 @@ describe('BrnCalendarRoot resetOnSelect', () => {
 describe('BrnCalendarRoot in range mode with resetOnSelect false and preserveTime', () => {
 	const hours = (range: BrnCalendarRange<Date>): string[] =>
 		[range.start, range.end].map((date) => (date === null ? 'none' : `${date.getDate()} at ${date.getHours()}`));
-	const pressed = async (day: number, start: Date, end: Date, max?: number): Promise<string[]> => {
+	const pressed = async (day: number, start: Date, end: Date, max?: number, preserveTime = true): Promise<string[]> => {
 		const { host } = await extending(at(2022, 1, 10), { start, end }, (h) => {
-			h.preserveTime.set(true);
+			h.preserveTime.set(preserveTime);
 			h.maxSelected.set(max);
 		});
 		dayButton(day).click();
@@ -247,6 +247,13 @@ describe('BrnCalendarRoot in range mode with resetOnSelect false and preserveTim
 
 	it('gives both ends the time of the end when the last day is pressed', async () => {
 		expect(await pressed(15, start, end)).toEqual(['15 at 17', '15 at 17']);
+	});
+
+	it.each([
+		[10, ['10 at 9', '10 at 9']],
+		[15, ['15 at 17', '15 at 17']],
+	])('never ends a one-day range before it starts without preserveTime (day %s)', async (day, expected) => {
+		expect(await pressed(day, start, end, undefined, false)).toEqual(expected);
 	});
 
 	it('keeps the times of a one-day range that grows', async () => {

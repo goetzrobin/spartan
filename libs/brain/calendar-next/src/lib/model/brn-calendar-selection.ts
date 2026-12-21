@@ -8,10 +8,11 @@ import {
 	type BrnCalendarRangeMarks,
 	brnCalendarRangeMarks,
 	brnCalendarRangeOf,
+	brnCalendarRangePressOf,
+	brnCalendarRangeReplaced,
 	type BrnCalendarRangeRules,
 	type BrnCalendarRangeSelection,
 	brnCalendarRangeSelectionOf,
-	brnCalendarRangeTimeSource,
 } from './brn-calendar-range';
 
 export type BrnCalendarSelection<D> =
@@ -202,7 +203,7 @@ function timeSource<D>(limits: BrnCalendarLimits<D>, selection: BrnCalendarSelec
 			return null;
 		}
 		case 'range': {
-			return brnCalendarRangeTimeSource(limits, selection, selection.value, date);
+			return brnCalendarRangeReplaced(brnCalendarRangePressOf(limits, selection, selection.value, date));
 		}
 	}
 }
