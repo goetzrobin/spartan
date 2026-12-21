@@ -106,13 +106,16 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		state.submit.kind === 'awaiting-value' && state.submit.value === value ? [{ type: 'request-submit', value }] : [];
-	const changed: Live<Key, Value, Cause> = {
+	const reset: Live<Key, Value, Cause> = {
 		...state,
 		value,
 		completion: '',
 		typing,
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 	};
+	const requeried = !typed && context.normalizeQuery(value) !== context.normalizeQuery(state.value);
+	const anchors = requeried && reset.kind === 'open' && reset.highlight.kind === 'item';
+	const changed: Live<Key, Value, Cause> = anchors && reset.kind === 'open' ? { ...reset, anchor: 'index' } : reset;
 	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];

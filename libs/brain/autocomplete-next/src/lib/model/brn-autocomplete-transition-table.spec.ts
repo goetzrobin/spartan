@@ -1,19 +1,23 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { CLOSED_ROWS } from './brn-autocomplete-table-closed.test';
+import { CLOSING_ROWS } from './brn-autocomplete-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-columns.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
 import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
 import { OPEN_PICK_ROWS } from './brn-autocomplete-table-open-pick.test';
 import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
+import { REINDEX_ROWS } from './brn-autocomplete-table-reindex.test';
 import { SUBMIT_ROWS } from './brn-autocomplete-table-submit.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_ROWS,
+	...CLOSING_ROWS,
 	...OPEN_ROWS,
 	...OPEN_OTHER_ROWS,
 	...OPEN_PICK_ROWS,
 	...SUBMIT_ROWS,
+	...REINDEX_ROWS,
 };
 
 const EXTRA_ROWS = [
@@ -29,6 +33,8 @@ const EXTRA_ROWS = [
 	'open/queried',
 	'open/awaiting-items',
 	'open/completing',
+	'open/reordering',
+	'open/anchored',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

@@ -115,16 +115,16 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### highlight when items change
 
-1. `ac-112` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): inline and both, each with and without keepHighlight.
+1. `ac-112` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)". New upstream in v1.10.0. A family (`each`): inline and both, each with and without keepHighlight.
 2. `ac-113` **updates the $mode keyboard completion when a moved item changes its label** (browser; covered)
    brain next `brn-autocomplete-items-change.spec.ts`: "updates the $mode keyboard completion when a moved item changes its label". New upstream in v1.10.0. A family (`each`): inline, both.
 3. `ac-114` **accepts the first async result with $name** (browser; covered)
    brain next `brn-autocomplete-items-change.spec.ts`: "accepts the first async result with $name". New upstream in v1.10.0. A family (`each`): autoHighlight after typing, autoHighlight="always" on open.
 4. `ac-115` **resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query** (browser; covered)
    brain next `brn-autocomplete-items-change.spec.ts`: "resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query". New upstream in v1.10.0.
-5. `ac-116` **$name when refreshed results reorder the matches** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): keeps the item under the same query, keeps the index under a new query.
+5. `ac-116` **$name when refreshed results reorder the matches** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "$name when refreshed results reorder the matches". New upstream in v1.10.0. A family (`each`): keeps the item under the same query, keeps the index under a new query.
 
 ### prop: onItemHighlighted
 

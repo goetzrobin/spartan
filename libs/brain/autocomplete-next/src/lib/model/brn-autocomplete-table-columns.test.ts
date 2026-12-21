@@ -140,6 +140,8 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/queried': { autoHighlight: 'when-filtered' },
 	'open/awaiting-items': {},
 	'open/completing': BOTH,
+	'open/reordering': {},
+	'open/anchored': {},
 	closing: {},
 	destroyed: {},
 };

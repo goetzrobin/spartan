@@ -25,8 +25,10 @@ describe('BrnAutocomplete highlight when items change', () => {
 	it.each([
 		{ mode: 'inline', keepHighlight: false },
 		{ mode: 'both', keepHighlight: false },
+		{ mode: 'inline', keepHighlight: true },
+		{ mode: 'both', keepHighlight: true },
 	] as const)(
-		'keeps the typed input and reports the new index with reason none when a hovered item moves in $mode mode',
+		'preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight) [ac-112]',
 		async ({ mode, keepHighlight }) => {
 			const host = await create((component) => {
 				component.items.set(['Apple', 'Apricot', 'Avocado']);
@@ -122,5 +124,27 @@ describe('BrnAutocomplete highlight when items change', () => {
 		await settle(fixture);
 
 		expect(highlighted('Apricot')).toBe(true);
+	});
+
+	it.each([
+		{ name: 'keeps the item under the same query', query: 'ap', expected: 'Apple' },
+		{ name: 'keeps the index under a new query', query: 'a', expected: 'Apricot' },
+	])('$name when refreshed results reorder the matches [ac-116]', async ({ query, expected }) => {
+		const host = await create((component) => {
+			component.items.set(['Apple', 'Apricot']);
+			component.mode.set('inline');
+			component.autoHighlight.set(true);
+			component.value.set('ap');
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(highlighted('Apple')).toBe(true);
+
+		host.value.set(query);
+		host.items.set(['Apricot', 'Apple']);
+		await settle(fixture);
+
+		expect(highlighted(expected)).toBe(true);
 	});
 });

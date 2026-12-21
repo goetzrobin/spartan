@@ -53,6 +53,13 @@ export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' 
 export type BrnAutocompletePick<Key, Cause> =
 	{ readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key; readonly cause: Cause };
 
+export type BrnAutocompleteReindex =
+	{ readonly kind: 'settled' } | { readonly kind: 'reordering'; readonly reported: number };
+
+export const BRN_AUTOCOMPLETE_REINDEX_SETTLED: BrnAutocompleteReindex = { kind: 'settled' };
+
+export type BrnAutocompleteAnchor = 'item' | 'index';
+
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
@@ -79,6 +86,8 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
+			readonly reindex: BrnAutocompleteReindex;
+			readonly anchor: BrnAutocompleteAnchor;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({ readonly kind: 'closing'; readonly highlight: BrnListHighlight<Key> } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };

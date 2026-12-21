@@ -32,7 +32,9 @@ export type Row =
 	| 'closed/awaiting-submit'
 	| 'open/queried'
 	| 'open/awaiting-items'
-	| 'open/completing';
+	| 'open/completing'
+	| 'open/reordering'
+	| 'open/anchored';
 
 function contains(entries: readonly Entry[], query: string): readonly Entry[] {
 	const lower = query.toLocaleLowerCase();
@@ -137,6 +139,8 @@ export const starts: Record<Row, State> = {
 		autoHighlight: 'when-filtered',
 	}),
 	'open/completing': after(listed('a', BOTH), [OPENED, press('ArrowDown')], BOTH),
+	'open/reordering': after(open, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
+	'open/anchored': after(open, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -166,6 +170,8 @@ export function describeState(state: State, context: Partial<Context>): string {
 			parts.push(state.modality);
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			if (state.reindex.kind === 'reordering') parts.push(`reordering@${state.reindex.reported}`);
+			if (state.anchor === 'index') parts.push('anchor=index');
 			break;
 		}
 		case 'closing': {
@@ -237,6 +243,8 @@ export function rowOf(state: State): Row {
 	}
 	if (state.kind === 'closing') return awaiting ? 'closing/awaiting-submit' : 'closing';
 	if (state.pick.kind === 'clicking') return awaiting ? 'open/picking-awaiting-submit' : 'open/picking';
+	if (state.reindex.kind === 'reordering') return 'open/reordering';
+	if (state.anchor === 'index') return 'open/anchored';
 	if (awaiting) return 'open/awaiting-submit';
 	if (state.typing === 'typed') return 'open/typing';
 	if (state.typing === 'queried') return 'open/queried';
