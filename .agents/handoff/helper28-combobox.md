@@ -27,7 +27,19 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   uses 'announced'); the press cause moved into the model (below). Full gate re-run on the press-cause commit:
   all green; vitest brain combobox-next + autocomplete-next + form-control-next + select-next
   10637 tests, helm combobox-next + autocomplete-next + select-next 53 tests.
-- No red tests.
+- Last fully gated sha: `02ca38f0` (pushed). Commits after it, none gated as a set:
+  - `af1aae9c` test(combobox): ports cbx-575 and cbx-583 (`brn-combobox-form-values.spec.ts`).
+  - `82bea777` fix(combobox): an autofill matches the collection's labels after its values
+    (Base UI AriaCombobox.tsx:1643-1664); ports cbx-198 to 201
+    (`brn-combobox-collection-serialize.spec.ts`) plus a model test of the order.
+  - `f879ca6f` chore: wip, the trace notes for those six traces with their proofs; PARITY.md and the
+    combobox baseline regenerated (done 465 -> 471, Base UI 392/843).
+    Run on these: the touched specs and their mutations, eslint on the touched files, parity
+    `--all --check` and `--map --check`. Not run: the full gate.
+- No red tests known. Main is `263b506c` (PR 164 and 165 merged) and is NOT merged into this branch.
+- The lead accepted removing the pick spec test "names the item being pressed": its function is gone,
+  and the new cause tests in `brn-combobox-pick.spec.ts` replace it. Name that pair in the round
+  report.
 
 ## Done in round 5 (since main's round 4)
 
@@ -165,8 +177,29 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 
 ## Queue, in order
 
-1. Remaining hidden-input-list traces: cbx-575, 583, 584, 649, 650, 198-201, 390.
-2. Open Base UI gap traces in file order, then ng-primitives.
+1. Merge `origin/main` (`263b506c`). `634832a6` has the same patch as main's `8a8f6366` (patch-id
+   `7acd93bb`), so no conflict is expected there. Take main's PARITY.md, then
+   `pnpm parity --all --update` and `pnpm parity --map`, regenerate the combobox table dumps, run
+   the full gate. That gated sha is combobox round 5; send it to the lead.
+2. Review note 3: in form-control-next, only an input that opted in with `hiddenValue` registers as
+   the member. Today every `BrnFormControlInput` registers, and the last one wins the single slot.
+   Put the rule in the model (member-registered only from `hiddenValue` inputs), with a failing-first
+   test of a visible and a hidden input in one control. One isolated form-control-next commit.
+3. Review note 5: `brn-combobox-item.ts` re-derives the link press from `href`. The directive sends
+   the observed click with the facts (href and target as event data), the model's result says what
+   kind of press it was, and the directive reads that. One isolated combobox-next commit, failing-first test.
+4. Traces:
+   - cbx-584 is open. Base UI wraps an input inside the popup in an empty field context
+     (ComboboxInput.tsx:421-424), so a field-aware input there gets no `name`. Ours (`brnFieldControl`
+     beside `brnComboboxInput`) still takes the field's name. That needs a field-next change, which
+     is outside this branch's files: ask the lead. The trace note still says "no hidden input"
+     (stale, not reworded).
+   - cbx-649 and 650 test Autocomplete (helper26's library): report, do not port here.
+   - cbx-390 is not started.
+5. Narrow `BrnComboboxCloseReason` to the owner reasons only after autocomplete-next adopts the press
+   cause (`8b9d320b`). The lead sequences it.
+6. cbx-833 / sel-509 (root option that turns `focusable` on) wait for the owner. Do not build them.
+7. Then the open Base UI gap traces in file order, then ng-primitives.
 
 ## Gotchas
 
@@ -182,3 +215,8 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 - The popup closes on an outside press that also arrives as `click`; dispatch `.click()` only where
   upstream uses `fireEvent.click`.
 - Template buttons need text content (lint `elements-content`).
+- Lint forbids test hosts that extend a base class; compose a small helper instead.
+- A browser spec whose form submits for real navigates the iframe ("Cannot connect to the
+  iframe"); a mutation that throws inside `formSubmit` does that. Pick mutations that keep the code
+  running.
+- `scratchpad`-style helpers for closing traces do not see `it.each` titles; write those notes by hand.
