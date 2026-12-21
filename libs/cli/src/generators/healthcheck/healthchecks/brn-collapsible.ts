@@ -1,13 +1,13 @@
-import { visitNotIgnoredFiles } from '@nx/devkit';
-import { migrateCollapsibleGenerator } from '../../migrate-collapsible/generator';
+import { BRN_COLLAPSIBLE, migrateCollapsibleGenerator } from '../../migrate-collapsible/generator';
 import { HELM_COLLAPSIBLE_FILES } from '../../migrate-collapsible/helm-collapsible-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import { usesOnlyBrain } from '../utils/rewrite-files';
+import { visitUserFiles } from '../utils/user-files';
 
 export const brainCollapsibleHealthcheck: Healthcheck = {
 	name: 'Brain Collapsible',
 	async detect(tree, failure) {
-		visitNotIgnoredFiles(tree, '/', (file) => {
+		visitUserFiles(tree, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
@@ -27,7 +27,7 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (contents.includes("'@spartan-ng/brain/collapsible'") || contents.includes('brn-collapsible')) {
+			if (contents.includes("'@spartan-ng/brain/collapsible'") || BRN_COLLAPSIBLE.test(contents)) {
 				failure(
 					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,

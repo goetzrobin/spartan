@@ -1,16 +1,17 @@
-import { visitNotIgnoredFiles } from '@nx/devkit';
 import migrateToggleGenerator from '../../migrate-toggle/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { usesOnlyBrain } from '../utils/rewrite-files';
+import { visitUserFiles } from '../utils/user-files';
 
 export const brainToggleHealthcheck: Healthcheck = {
 	name: 'Brain Toggle',
 	async detect(tree, failure) {
-		visitNotIgnoredFiles(tree, '/', (file) => {
+		visitUserFiles(tree, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			if (file.endsWith('hlm-toggle.ts')) {
+			if (file.endsWith('hlm-toggle.ts') || usesOnlyBrain(tree, file, 'toggle')) {
 				return;
 			}
 
@@ -22,7 +23,7 @@ export const brainToggleHealthcheck: Healthcheck = {
 
 			if (
 				contents.includes("import { BrnToggle } from '@spartan-ng/brain/toggle';") ||
-				contents.includes('brnToggle')
+				/\bbrnToggle\b/.test(contents)
 			) {
 				failure(
 					`${file}: the brnToggle directive is used directly. The helm hlmToggle replaces it. Fix: use \`hlmToggle\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,

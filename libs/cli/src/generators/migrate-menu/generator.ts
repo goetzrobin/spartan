@@ -1,6 +1,7 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { helmImport } from '../../utils/import-alias';
-import { visitFiles } from '../../utils/visit-files';
+import { componentOf, usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
+import { visitUserFiles } from '../healthcheck/utils/user-files';
 import type { MigrateMenuGeneratorSchema } from './schema';
 
 export const ignoreMenuFiles = [
@@ -21,9 +22,19 @@ export const ignoreMenuFiles = [
 	'menu/src/index.ts',
 ];
 
+/**
+ * Whether a file on brain 2.0 imports the brain menu of 2.0, which has the name of a library that 1.x removed.
+ * No release after 1.x has a helm menu, so a file that imports it is 1.x code.
+ */
+export function usesBrainMenuOf2(tree: Tree, path: string, importAlias: string): boolean {
+	if (!usesOnlyBrain(tree, path, 'menu')) return false;
+	const component = componentOf(tree, path) ?? '';
+	return !component.includes(`'${importAlias}/menu'`) && !component.includes("'@spartan-ng/helm/menu'");
+}
+
 export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias }: MigrateMenuGeneratorSchema) {
 	updateImports(tree, importAlias);
-	replaceSelector(tree);
+	replaceSelector(tree, importAlias);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
@@ -34,12 +45,12 @@ export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias
  * Update imports, removes '@spartan-ng/brain/menu' and '@spartan-ng/helm/menu'
  */
 function updateImports(tree: Tree, importAlias: string) {
-	visitFiles(tree, '/', (path) => {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
+		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile)) || usesBrainMenuOf2(tree, path, importAlias)) {
 			return;
 		}
 
@@ -114,13 +125,13 @@ function updateImports(tree: Tree, importAlias: string) {
 	});
 }
 
-function replaceSelector(tree: Tree) {
-	visitFiles(tree, '.', (path) => {
+function replaceSelector(tree: Tree, importAlias: string) {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
+		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile)) || usesBrainMenuOf2(tree, path, importAlias)) {
 			return;
 		}
 

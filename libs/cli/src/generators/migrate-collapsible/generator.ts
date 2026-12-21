@@ -1,8 +1,11 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { visitFiles } from '../../utils/visit-files';
 import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
+import { visitUserFiles } from '../healthcheck/utils/user-files';
 import { HELM_COLLAPSIBLE_FILES } from './helm-collapsible-files';
 import type { MigrateCollapsibleGeneratorSchema } from './schema';
+
+/** The 1.x element, and not the css variable `--brn-collapsible-content-height`. */
+export const BRN_COLLAPSIBLE = /(?<![\w-])brn-collapsible/;
 
 export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: MigrateCollapsibleGeneratorSchema) {
 	updateImports(tree);
@@ -17,7 +20,7 @@ export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: Mi
  * Update imports remove BrnCollapsible import
  */
 function updateImports(tree: Tree) {
-	visitFiles(tree, '/', (path) => {
+	visitUserFiles(tree, (path) => {
 		// skip the Helm Collapsible and Trace implementations
 		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name)) || usesOnlyBrain(tree, path, 'collapsible')) {
 			return;
@@ -37,13 +40,13 @@ function updateImports(tree: Tree) {
 					"import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';",
 				)
 				// Replace `BrnCollapsibleImports` with optional comma and whitespace
-				.replace(/BrnCollapsibleImports/, 'HlmCollapsibleImports')
+				.replace(/\bBrnCollapsibleImports\b/, 'HlmCollapsibleImports')
 				// Replace `BrnCollapsible` with optional comma and whitespace
-				.replace(/BrnCollapsible/, 'HlmCollapsibleImports')
+				.replace(/\bBrnCollapsible\b/, 'HlmCollapsibleImports')
 				// Remove `BrnCollapsibleTrigger` with optional comma and whitespace
-				.replace(/BrnCollapsibleTrigger,?\s?/, '')
+				.replace(/\bBrnCollapsibleTrigger\b,?\s?/, '')
 				// Remove `BrnCollapsibleContent` with optional comma and whitespace
-				.replace(/BrnCollapsibleContent,?\s?/, '')
+				.replace(/\bBrnCollapsibleContent\b,?\s?/, '')
 				// Remove any trailing comma before a closing bracket
 				.replace(/,\s*]/g, ']');
 
@@ -54,7 +57,7 @@ function updateImports(tree: Tree) {
 
 function replaceSelector(tree: Tree) {
 	// if the element is `<brn-collapsible` then we need to replace it with `<hlm-collapsible`
-	visitFiles(tree, '.', (path) => {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -69,7 +72,7 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		if (content.includes('brn-collapsible') || content.includes('brnCollapsibleTrigger')) {
+		if (BRN_COLLAPSIBLE.test(content) || content.includes('brnCollapsibleTrigger')) {
 			content = replaceBrnCollapsible(content);
 
 			tree.write(path, content);
@@ -82,15 +85,11 @@ function replaceBrnCollapsible(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			// Remove line breaks, tabs, and other whitespace within the tag
-			// Replace with a single space
-			tag = tag.replace(/\s+/g, ' ');
-
 			return (
 				tag
 					// replace brn-collapsible and brn-collapsible-content opening tags
 					.replace(/<brn-collapsible/, '<hlm-collapsible')
-					.replace(/ brnCollapsibleTrigger/, ' hlmCollapsibleTrigger')
+					.replace(/(\s)brnCollapsibleTrigger\b/, '$1hlmCollapsibleTrigger')
 					// replace brn-collapsible and brn-collapsible-content closing tags
 					.replace(/<\/brn-collapsible/g, '</hlm-collapsible')
 			);

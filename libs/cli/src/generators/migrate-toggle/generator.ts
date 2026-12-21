@@ -1,5 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { visitFiles } from '../../utils/visit-files';
+import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
+import { visitUserFiles } from '../healthcheck/utils/user-files';
 import type { MigrateToggleGeneratorSchema } from './schema';
 
 export async function migrateToggleGenerator(tree: Tree, { skipFormat }: MigrateToggleGeneratorSchema) {
@@ -13,7 +14,7 @@ export async function migrateToggleGenerator(tree: Tree, { skipFormat }: Migrate
 
 function replaceSelector(tree: Tree) {
 	// if the element is `<button brnToggle hlm` then we need to replace it with `<button hlmToggle`
-	visitFiles(tree, '.', (path) => {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
@@ -24,7 +25,7 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		if (content.includes('brnToggle') || content.includes('@spartan-ng/helm/toggle')) {
+		if (/\bbrnToggle\b/.test(content) || content.includes('@spartan-ng/helm/toggle')) {
 			// <button brnToggle hlm but between
 			content = replaceBrnToggle(content);
 
@@ -38,7 +39,7 @@ function replaceBrnToggle(input) {
 	return input
 		.split(/(?=<)/)
 		.map((tag) => {
-			if (!tag.includes('brnToggle')) {
+			if (!/\bbrnToggle\b/.test(tag)) {
 				return tag;
 			}
 
@@ -66,8 +67,8 @@ function replaceBrnToggle(input) {
  * Update imports remove BrnToggle import
  */
 function updateImports(tree: Tree) {
-	visitFiles(tree, '/', (path) => {
-		if (path.endsWith('hlm-toggle.ts') || path.endsWith('hlm-toggle-item.ts')) {
+	visitUserFiles(tree, (path) => {
+		if (path.endsWith('hlm-toggle.ts') || path.endsWith('hlm-toggle-item.ts') || usesOnlyBrain(tree, path, 'toggle')) {
 			return;
 		}
 
@@ -77,15 +78,19 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (content.includes("'@spartan-ng/brain/toggle';") || content.includes("'@spartan-ng/helm/toggle';")) {
-			const updatedContent = content
-				// Handle `import { BrnToggle } from '@spartan-ng/brain/toggle';`
-				.replace("import { BrnToggle } from '@spartan-ng/brain/toggle';", '')
-				// Remove `BrnToggle` with optional comma and whitespace
-				.replace(/BrnToggle,?\s?/, '');
-
-			tree.write(path, updatedContent);
+		if (!/\bBrnToggle\b/.test(content)) {
+			return;
 		}
+
+		// only the imports of a component or module: a host directive stays, and so does its import
+		const updatedContent = content.replace(
+			/(\bimports\s*:\s*\[)([^\]]*)/g,
+			(_, start: string, entries: string) => start + entries.replace(/\bBrnToggle\b,?\s?/g, ''),
+		);
+		const importStatement = "import { BrnToggle } from '@spartan-ng/brain/toggle';";
+		const withoutImport = updatedContent.replace(importStatement, '');
+
+		tree.write(path, /\bBrnToggle\b/.test(withoutImport) ? updatedContent : withoutImport);
 	});
 }
 

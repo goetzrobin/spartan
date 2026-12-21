@@ -1,16 +1,17 @@
-import { visitNotIgnoredFiles } from '@nx/devkit';
 import migrateBrnSelectGenerator from '../../migrate-brn-select/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
+import { usesOnlyBrain } from '../utils/rewrite-files';
+import { visitUserFiles } from '../utils/user-files';
 
 export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
 	async detect(tree, failure, _, { importAlias }) {
-		visitNotIgnoredFiles(tree, '/', (file) => {
+		visitUserFiles(tree, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			if (file.match(/hlm-select(-.*)?\.ts$/)) {
+			if (file.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, file, 'select')) {
 				return;
 			}
 

@@ -1,5 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { visitFiles } from '../../utils/visit-files';
+import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
+import { visitUserFiles } from '../healthcheck/utils/user-files';
 import type { MigrateBrnSelectGeneratorSchema } from './schema';
 
 export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: MigrateBrnSelectGeneratorSchema) {
@@ -15,12 +16,12 @@ export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: Migr
  * Update imports
  */
 function updateImports(tree: Tree) {
-	visitFiles(tree, '/', (path) => {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/)) {
+		if (path.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, path, 'select')) {
 			return;
 		}
 
@@ -41,12 +42,12 @@ function updateImports(tree: Tree) {
 }
 
 function replaceSelector(tree: Tree) {
-	visitFiles(tree, '.', (path) => {
+	visitUserFiles(tree, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/)) {
+		if (path.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, path, 'select')) {
 			return;
 		}
 
