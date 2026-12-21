@@ -1617,8 +1617,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-620` **matches object values using the provided comparator** (browser; gap)
 2. `cbx-859` **selects the highlighted item after a refresh when $name** (browser; gap)
-3. `cbx-621` **properly deselects object values using the provided comparator** (browser; gap)
-4. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; gap)
+3. `cbx-621` **properly deselects object values using the provided comparator** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-equality.spec.ts`: "properly deselects object values using the provided comparator [cbx-621]".
+   Proof: fails when the store compares by identity instead of `isItemEqualToValue`.
+4. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-equality.spec.ts`: "passes item as the first comparator argument in multiple mode [cbx-622]".
+   Proof: fails when the store passes the comparator its arguments in the other order.
 5. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
 6. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
 7. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
