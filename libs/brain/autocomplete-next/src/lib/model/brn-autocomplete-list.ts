@@ -166,14 +166,28 @@ function completionOf<Key, Value, Cause>(
 	}
 }
 
+function listDriven(cause: BrnAutocompleteSettleCause): boolean {
+	switch (cause) {
+		case 'listed':
+		case 'ordered': {
+			return true;
+		}
+		case 'opened':
+		case 'typed':
+		case 'list': {
+			return false;
+		}
+	}
+}
+
 function highlightCommands<Key, Cause>(
 	from: BrnListHighlight<Key>,
 	to: BrnListHighlight<Key>,
 	settle: BrnAutocompleteSettle,
 ): readonly BrnAutocompleteCommand<Key, Cause>[] {
-	const moved = from.kind === 'item' && to.kind === 'item' && from.key === to.key && from.index !== to.index;
 	const commands = brnListHighlightCommands(from, to, settle.clearedBy);
-	if (!moved || from.reason !== to.reason) return commands;
+	const kept = from.kind === 'item' && to.kind === 'item' && from.key === to.key;
+	if (!listDriven(settle.cause) || !kept) return commands;
 	return commands.map((command) => (command.type === 'report-highlight' ? { ...command, reason: 'none' } : command));
 }
 
