@@ -3,6 +3,7 @@ import {
 	type BrnPortalMountState,
 	type BrnPortalRequest,
 	brnPortalMountContainer,
+	brnPortalMountStarts,
 	nextBrnPortalMount,
 } from './brn-popover-portal-mount';
 
@@ -12,29 +13,33 @@ type Row = State['kind'];
 type Column =
 	| Event['type']
 	| 'mount-started/disconnected'
+	| 'mount-started/inherit'
+	| 'mount-started/body'
 	| 'container-changed/same'
 	| 'container-changed/other-root'
 	| 'container-changed/disconnected';
 
 const body = { container: 'body', root: 'document' } as const;
+const parent = { container: 'parent', root: 'document' } as const;
 const toBox: BrnPortalRequest<string, string> = {
-	requested: { container: 'box', root: 'document', connected: true },
+	requested: { kind: 'element', container: 'box', root: 'document', connected: true },
 	fallback: body,
+	body,
 };
 const toLooseBox: BrnPortalRequest<string, string> = {
-	requested: { container: 'box', root: 'box', connected: false },
+	requested: { kind: 'element', container: 'box', root: 'box', connected: false },
 	fallback: body,
+	body,
 };
 
 const starts: { readonly [Key in Row]: State } = {
 	unmounted: { kind: 'unmounted' },
 	server: { kind: 'server' },
 	mounting: { kind: 'mounting', place: body },
-	placed: { kind: 'placed', place: body, keptFrom: null, view: 'view' },
+	placed: { kind: 'placed', place: body, view: 'view' },
 	positioned: {
 		kind: 'positioned',
 		place: body,
-		keptFrom: null,
 		view: 'view',
 		positioner: 'positioner',
 		owner: 'owner',
@@ -44,15 +49,18 @@ const starts: { readonly [Key in Row]: State } = {
 const sent: { readonly [Key in Column]: Event } = {
 	'mount-started': { type: 'mount-started', ...toBox },
 	'mount-started/disconnected': { type: 'mount-started', ...toLooseBox },
+	'mount-started/inherit': { type: 'mount-started', requested: { kind: 'inherit' }, fallback: parent, body },
+	'mount-started/body': { type: 'mount-started', requested: { kind: 'body' }, fallback: parent, body },
 	'view-placed': { type: 'view-placed', view: 'new-view' },
 	'view-positioned': { type: 'view-positioned', view: 'new-view', positioner: 'new-positioner', owner: null },
 	'embed-failed': { type: 'embed-failed' },
 	'container-changed': { type: 'container-changed', ...toBox },
-	'container-changed/same': { type: 'container-changed', requested: null, fallback: body },
+	'container-changed/same': { type: 'container-changed', requested: { kind: 'inherit' }, fallback: body, body },
 	'container-changed/other-root': {
 		type: 'container-changed',
-		requested: { container: 'shadow-box', root: 'shadow', connected: true },
+		requested: { kind: 'element', container: 'shadow-box', root: 'shadow', connected: true },
 		fallback: body,
+		body,
 	},
 	'container-changed/disconnected': { type: 'container-changed', ...toLooseBox },
 	'unmount-requested': { type: 'unmount-requested' },
@@ -61,6 +69,8 @@ const sent: { readonly [Key in Column]: Event } = {
 const unchanged = (row: string): Record<Column, readonly string[]> => ({
 	'mount-started': [row, 'ignored'],
 	'mount-started/disconnected': [row, 'ignored'],
+	'mount-started/inherit': [row, 'ignored'],
+	'mount-started/body': [row, 'ignored'],
 	'view-placed': [row, 'ignored'],
 	'view-positioned': [row, 'ignored'],
 	'embed-failed': [row, 'ignored'],
@@ -76,6 +86,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] 
 		...unchanged('unmounted'),
 		'mount-started': ['mounting in box', 'started'],
 		'mount-started/disconnected': ['mounting in body', 'started'],
+		'mount-started/inherit': ['mounting in parent', 'started'],
+		'mount-started/body': ['mounting in body', 'started'],
 	},
 	server: unchanged('server'),
 	mounting: {
@@ -87,27 +99,21 @@ const table: { readonly [R in Row]: { readonly [C in Column]: readonly string[] 
 	},
 	placed: {
 		...unchanged('placed in body'),
-		'container-changed': ['placed in box', 'ignored', 'move-placed view to box'],
-		'container-changed/other-root': ['placed in body kept from shadow-box', 'ignored', 'report-other-root shadow-box'],
+		'container-changed': ['placed in box', 'moved', 'move-placed view to box'],
+		'container-changed/other-root': ['placed in body', 'kept'],
 		'unmount-requested': ['unmounted', 'ignored', 'destroy-placed view'],
 	},
 	positioned: {
 		...unchanged('positioned in body'),
-		'container-changed': ['positioned in box', 'ignored', 'move-positioned positioner to box'],
-		'container-changed/other-root': [
-			'positioned in body kept from shadow-box',
-			'ignored',
-			'report-other-root shadow-box',
-		],
+		'container-changed': ['positioned in box', 'moved', 'move-positioned positioner to box'],
+		'container-changed/other-root': ['positioned in body', 'kept'],
 		'unmount-requested': ['unmounted', 'ignored', 'destroy-positioned view positioner owner'],
 	},
 };
 
 function described(state: State): string {
 	const container = brnPortalMountContainer(state);
-	if (container === null) return state.kind;
-	const kept = (state.kind === 'placed' || state.kind === 'positioned') && state.keptFrom !== null;
-	return kept ? `${state.kind} in ${container} kept from ${state.keptFrom}` : `${state.kind} in ${container}`;
+	return container === null ? state.kind : `${state.kind} in ${container}`;
 }
 
 function commandOf(
@@ -126,9 +132,6 @@ function commandOf(
 		case 'move-positioned': {
 			return `move-positioned ${command.positioner} to ${command.to}`;
 		}
-		case 'report-other-root': {
-			return `report-other-root ${command.kept}`;
-		}
 	}
 }
 
@@ -140,9 +143,15 @@ describe('portal mount transition table', () => {
 		});
 	});
 
-	it('forgets a container it kept the popup from once the container comes back to where the popup is', () => {
-		const kept = nextBrnPortalMount(starts.placed, sent['container-changed/other-root']).state;
-		const back = nextBrnPortalMount(kept, sent['container-changed/same']).state;
-		expect(back).toEqual(starts.placed);
+	it('starts a mount only while unmounted, so the server state reads no DOM for a request', () => {
+		const starting = (Object.keys(starts) as Row[]).filter((row) => brnPortalMountStarts(starts[row]));
+		expect(starting).toEqual(['unmounted']);
+	});
+
+	it('moves a popup it kept in place once the container changes again within the same root', () => {
+		const kept = nextBrnPortalMount(starts.placed, sent['container-changed/other-root']);
+		expect(kept.state).toEqual(starts.placed);
+		const next = nextBrnPortalMount(kept.state, sent['container-changed']);
+		expect([described(next.state), next.result]).toEqual(['placed in box', 'moved']);
 	});
 });
