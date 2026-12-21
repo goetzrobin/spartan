@@ -950,8 +950,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### selected index
 
-1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; gap)
-   Open: tried; the highlight stays on `a` when the selected item `c` mounts while the popup is open (the rewrite does not move the highlight to a selected item that mounts later).
+1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "highlights the selected item when it mounts after the value changed while open". As Base UI's positioner (an item that newly holds the value takes the selected index; items already there keep it), an added or changed item that holds the value moves the held anchor, and the highlight follows while it is anchored. Fails without that rule in `heldAfter` (brn-select-list.ts): the highlight stays on `a`.
 2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; covered)
    rewrite brn-select-selected-index.spec.ts: "highlights an open item whose value changes to the selected value". Fails when the model ignores item-changed.
 3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; covered)

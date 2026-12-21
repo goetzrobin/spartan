@@ -108,6 +108,25 @@ describe('SelectRoot.test.tsx › selected index on the rewrite', () => {
 		});
 	});
 
+	it('highlights the selected item when it mounts after the value changed while open [sel-562]', async () => {
+		const fixture = await render(OpenSelectHost, (host) => {
+			host.value.set('a');
+			host.options.set(['a', 'b']);
+		});
+		await until(fixture, () => {
+			expect(highlighted('a')).toBe(true);
+		});
+
+		fixture.componentInstance.value.set('c');
+		await settle(fixture);
+		expect(highlighted('a')).toBe(true);
+
+		fixture.componentInstance.options.set(['a', 'b', 'c']);
+		await until(fixture, () => {
+			expect(highlighted('c')).toBe(true);
+		});
+	});
+
 	it('opens on the selected item after the controlled value changed while closed [sel-564]', async () => {
 		const fixture = await render(ControlledClosedHost);
 		await userEvent.click(get('trigger'));
