@@ -2188,12 +2188,12 @@ Called from ComboboxRoot.test.tsx.
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "is hidden when the control takes no part in a form [cbx-830]".
 2. `cbx-831` **is a text input when $name is set** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "is a text input when $label is set [cbx-831]".
-3. `cbx-832` **is a text input inside Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `cbx-833` **stays focusable through inputRef** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-832` **is a text input inside Field.Root** (browser; gap)
+   Gap: the root-owned hidden input (`BrnComboboxInputs`) is `type="hidden"` inside `brnField`; Base UI makes it a text input when it is in a Field, named, autocompleted, required or given an `inputRef` (`getHiddenInputType`, AriaCombobox.tsx:1695-1701). A port fails. The same gap is sel-508; the fix belongs in the shared hidden input, with the members factory.
+4. `cbx-833` **stays focusable through inputRef** (browser; gap)
+   Gap: Angular has no `inputRef` on the root, and a `type="hidden"` input cannot take focus, so a form library cannot focus the control through it; Base UI turns the input into a text input when `inputRef` is given (AriaCombobox.tsx:1695-1701) and forwards its focus (1613-1621). A port fails. Same gap as sel-509.
+5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; gap)
+   Gap: the hidden input stays 0x0 when reported invalid; Base UI pins it (`visuallyHiddenInputPinned`) and grows it to an on-screen 1px box in `handleHiddenInputInvalid` (AriaCombobox.tsx:1708-1709). A port fails. Same gap as sel-510.
 
 ## Shared suite: positionerConformanceTests
 
