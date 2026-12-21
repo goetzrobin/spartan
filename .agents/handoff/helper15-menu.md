@@ -31,10 +31,24 @@ behaviour.
     - the eslint-rules vitest, `nx test tools`, `nx build brain`;
     - lint, typecheck, format, ratchet, parity `--all --check` and `--map --check`, migration-docs, the
       node tests of fence/ratchet/parity/migration, commitlint.
-- **Head**: the commit that adds this file. Everything after `e8be9af7d` is round 6 and has NOT had a full
-  gate.
-- Partial run on the round-6 head before the last two commits: vitest of menu-next, menubar-next,
-  context-menu-next and drawer-next (14 chunks). 2 tests failed (see "Red tests").
+- **Head**: the commit that updates this file (pushed). Everything after `e8be9af7d` is round 6 and has
+  NOT had a full gate.
+- Commits after the first handoff:
+  - `e3d79e0e1`: menu-522 test press gets `buttons: 1` (accepted by the lead).
+  - `8d1cdbbbb`: highlight-origin precondition waits for the submenu, not for focus in it; new test
+    "leaves focus where it was when a submenu is opened by program".
+  - `0f7094365`: highlight-origin "releases and closes ..." focuses `recent` before `api.open()`, as
+    Base UI closes a sibling submenu only on a pointer move, a sibling submenu opening or focus leaving
+    (bodies cite the lines); new test "keeps a submenu opened by program open when its trigger was never
+    highlighted ...". Fail proof: reverting the submenu initialFocus default fails both new tests.
+  - `ff4ef8f84`: merge of main `fb17c1b10` (git default message).
+  - `d929b4fd9`: parity map and menu baseline regenerated (Base UI 408/793).
+- Partial gate g22 on `d929b4fd9`: all 17 brain consumers (only the 4 menu-458 cases red), the server
+  specs, lint, typecheck, format, ratchet, parity checks, migration-docs, the four node suites. Helm,
+  e2e, eslint-rules, `nx test tools` and the build did NOT run (the run hit its time limit).
+- Main has moved to `263b506c` (PR 164 autocomplete round 2, PR 165 select round 5 with a required
+  `equalProposal` on every form-control provider, including any in menu-next). Merge it first, with the
+  git default message, then regenerate parity.
 
 ## Done in round 6 (after `e8be9af7d`)
 
@@ -69,17 +83,10 @@ null ? this.content() : false)`), as Base UI MenuPopup.tsx:81-82. A tap test pro
 
 ## Red tests on the head
 
-1. `brn-menu-highlight-origin.spec.ts`, "releases and closes a submenu opened by program when the highlight
-   of its parent moves to a sibling".
-   - Cause: the new submenu default (no initial focus). The test expects a program-opened submenu to take
-     focus (`recent-menu`) as a step on the way.
-   - Next step: ask the lead whether the test follows Base UI's default (focus stays in the parent) or the
-     submenu needs an explicit initial focus there. Do not change the assertion without that answer.
-2. (Fixed after the first handoff commit.) `brn-menu-position-click.spec.ts` menu-522 failed because its
-   synthetic mouse pointerdown used the PointerEvent defaults, which are a screen reader press; it now
-   has `buttons: 1`, as a real mouse press and Base UI's test.
-3. `brn-menu-transition-cycles.spec.ts`: the 4 `controlled=true, defaultOpen=true` cases (menu-458;
-   expected, see the queue).
+1. `brn-menu-transition-cycles.spec.ts`: the 4 `controlled=true, defaultOpen=true` cases (menu-458;
+   expected until the engine change in the queue).
+
+The highlight-origin and menu-522 failures of the first handoff are fixed (`0f7094365`, `e3d79e0e1`).
 
 ## In progress / not built
 
@@ -145,6 +152,9 @@ null ? this.content() : false)`), as Base UI MenuPopup.tsx:81-82. A tap test pro
 4. The initialFocus input (proposal 7).
 5. Filterable slice 1, then 2, then 3.
 
+Before the queue: merge main `263b506c` and run the full gate (it takes over 2 hours; run its parts in
+separate background commands, each within the 2-hour limit).
+
 Before each push: merge main, run the full gate, and send the lead the sha with the check list and a fresh
 explicit-state review verdict for `libs/brain/*-next` changes.
 
@@ -175,4 +185,7 @@ explicit-state review verdict for `libs/brain/*-next` changes.
 - commitlint: header and body lines at most 100 characters. The ratchet counts JSDoc on non-exported
   functions as comment lines. Model files stay under 300 lines; split behaviour-neutrally in a commit of
   their own.
+- The node suites need CI's globs: `node --test 'tools/fence/__tests__/*.test.mjs'` (a directory
+  argument fails with "Cannot find module").
+- commitlint reads a body line starting `word:` as a footer token; write before/after lists as `- before,`.
 - Firefox is not installed in this container; the CI jobs of the PR cover it.
