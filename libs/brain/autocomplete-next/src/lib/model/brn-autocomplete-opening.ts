@@ -13,7 +13,10 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'item-removed':
 		case 'items-ordered':
 		case 'matching-changed':
-		case 'mode-changed': {
+		case 'mode-changed':
+		case 'inline-changed':
+		case 'input-focused':
+		case 'input-blurred': {
 			return state;
 		}
 		case 'read-only-changed':

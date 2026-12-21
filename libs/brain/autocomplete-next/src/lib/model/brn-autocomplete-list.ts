@@ -65,7 +65,7 @@ export function brnAutocompleteFilters<Key, Value>(context: BrnAutocompleteConte
 }
 
 export function brnAutocompleteRenderedOf<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value, Cause>,
+	state: Exclude<BrnAutocompleteState<Key, Value, Cause>, { readonly kind: 'destroyed' }>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Entries<Key, Value> {
 	const query = brnAutocompleteFilters(context) ? context.normalizeQuery(state.value) : '';
@@ -77,7 +77,8 @@ export function brnAutocompleteHighlightOf<Key, Value, Cause>(
 ): BrnAutocompleteHighlight<Key> {
 	switch (state.kind) {
 		case 'open':
-		case 'closing': {
+		case 'closing':
+		case 'inline': {
 			return state.highlight;
 		}
 		case 'closed':

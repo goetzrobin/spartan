@@ -75,6 +75,10 @@ export const CLOSING_ROWS: Record<'closing' | 'destroyed', Record<ColumnName, st
 		'popup-opened/auto': 'open "a" [a*@0/keyboard b d] pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "a" [a b d] | - | report none@-1 none',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {
@@ -151,6 +155,10 @@ export const CLOSING_ROWS: Record<'closing' | 'destroyed', Record<ColumnName, st
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'same | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'same | - | -',
 	},
 };

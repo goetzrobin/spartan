@@ -75,6 +75,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/arrow-opening', Record<Colum
 		'popup-opened/auto': 'open "a" [a b d] pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/arrow-opening': {
@@ -151,6 +155,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/arrow-opening', Record<Colum
 		'popup-opened/auto': 'open "a" [a b*@1/keyboard d] pointer | - | report b@1 keyboard, scroll b',
 		'popup-closed': 'closed "a" [a b d] | - | -',
 		'popup-hidden': 'closed "a" [a b d] | - | -',
+		'inline-changed/on': 'inline "a" [a b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

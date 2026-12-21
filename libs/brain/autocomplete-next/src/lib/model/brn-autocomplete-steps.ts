@@ -1,19 +1,12 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteInlineEntered, brnAutocompleteInlineNext } from './brn-autocomplete-inline';
 import {
 	brnAutocompleteComposing,
 	brnAutocompleteInputEdited,
 	brnAutocompleteKeyPressed,
 	brnAutocompleteValueChanged,
 } from './brn-autocomplete-input';
-import {
-	brnAutocompleteCompletes,
-	brnAutocompleteHighlightOf,
-	brnAutocompleteListed,
-	brnAutocompleteRenderedOf,
-	brnAutocompleteSettled,
-} from './brn-autocomplete-list';
+import { brnAutocompleteCompletes, brnAutocompleteHighlightOf, brnAutocompleteListed } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
@@ -25,7 +18,6 @@ import {
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
@@ -36,12 +28,12 @@ import {
 	brnAutocompletePickEnded,
 	brnAutocompletePicked,
 } from './brn-autocomplete-pick';
+import { brnAutocompleteHovered, brnAutocompleteLeft, brnAutocompletePointed } from './brn-autocomplete-pointer';
 import {
 	brnAutocompletePopupClosed,
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -75,41 +67,6 @@ function whenOpen<Key, Value, Cause>(
 			return brnAutocompleteStepped(state);
 		}
 	}
-}
-
-function hovered<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	event: Of<Key, Value, Cause, 'item-hovered'>,
-	context: Context<Key, Value>,
-): Step<Key, Value, Cause> {
-	if (!event.moved) return brnAutocompleteStepped(state);
-	const pointed: Open<Key, Value, Cause> = { ...state, modality: 'pointer' };
-	if (!context.highlightItemOnHover) return brnAutocompleteStepped(pointed);
-	const highlight = brnListHighlightOf(brnAutocompleteRenderedOf(state, context), event.key, 'pointer');
-	if (highlight.kind === 'none') return brnAutocompleteStepped(pointed);
-	return brnAutocompleteSettled(
-		state,
-		{ ...pointed, highlight: brnAutocompleteHighlightWith(highlight, 'user') },
-		context,
-		BRN_AUTOCOMPLETE_LIST_SETTLE,
-	);
-}
-
-function pointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit): boolean {
-	return pointerType !== 'touch' && to === 'outside';
-}
-
-function left<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	event: Of<Key, Value, Cause, 'items-left'>,
-	context: Context<Key, Value>,
-): Step<Key, Value, Cause> {
-	const hoverOwns = state.highlight.kind === 'item' && state.highlight.reason === 'pointer' && !context.keepHighlight;
-	if (!pointerLeftList(event.pointerType, event.to) || !hoverOwns) return brnAutocompleteStepped(state);
-	return brnAutocompleteStepped(
-		{ ...state, highlight: BRN_LIST_NO_HIGHLIGHT },
-		brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'pointer'),
-	);
 }
 
 function inputPressed<Key, Value, Cause>(
@@ -152,15 +109,6 @@ function itemPressed<Key, Value, Cause>(
 			return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
 		}
 	}
-}
-
-function pointed<Key, Value, Cause>(step: Step<Key, Value, Cause>, cause: Cause): Step<Key, Value, Cause> {
-	return {
-		...step,
-		commands: step.commands.map((command) =>
-			command.type === 'report-highlight' ? { ...command, type: 'report-pointer-highlight', cause } : command,
-		),
-	};
 }
 
 function clearPressed<Key, Value, Cause>(
@@ -231,14 +179,14 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteStepped(state, [{ type: 'focus-input' }]);
 		}
 		case 'item-hovered': {
-			return pointed(
-				whenOpen(state, (open) => hovered(open, event, context)),
+			return brnAutocompletePointed(
+				whenOpen(state, (open) => brnAutocompleteHovered(open, event, context)),
 				event.cause,
 			);
 		}
 		case 'items-left': {
-			return pointed(
-				whenOpen(state, (open) => left(open, event, context)),
+			return brnAutocompletePointed(
+				whenOpen(state, (open) => brnAutocompleteLeft(open, event, context)),
 				event.cause,
 			);
 		}
@@ -268,6 +216,13 @@ function live<Key, Value, Cause>(
 		case 'popup-hidden': {
 			return brnAutocompletePopupHidden(state);
 		}
+		case 'inline-changed': {
+			return brnAutocompleteInlineEntered(state, event.inline);
+		}
+		case 'input-focused':
+		case 'input-blurred': {
+			return brnAutocompleteStepped(state);
+		}
 		case 'destroyed': {
 			return brnAutocompleteStepped({ kind: 'destroyed' });
 		}
@@ -286,11 +241,22 @@ export function nextBrnAutocompleteState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return live(
-				brnAutocompletePickEnded(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event),
-				event,
-				context,
-			);
+			return livePath(state, event, context);
+		}
+		case 'inline': {
+			return brnAutocompleteInlineNext(state, event, context, livePath);
 		}
 	}
+}
+
+function livePath<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
+	context: Context<Key, Value>,
+): Step<Key, Value, Cause> {
+	return live(
+		brnAutocompletePickEnded(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event),
+		event,
+		context,
+	);
 }

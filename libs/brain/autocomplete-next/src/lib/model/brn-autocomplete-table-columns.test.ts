@@ -1,3 +1,4 @@
+import { describeCommand, describeRequest, describeResult } from './brn-autocomplete-table-describe.test';
 import {
 	type Context,
 	type Event,
@@ -5,9 +6,6 @@ import {
 	BOTH,
 	OPENED,
 	added,
-	describeCommand,
-	describeRequest,
-	describeResult,
 	describeState,
 	entry,
 	press,
@@ -121,6 +119,10 @@ export const columns = {
 	'popup-opened/auto': column(OPENED, { autoHighlight: 'when-filtered' }),
 	'popup-closed': column({ type: 'popup-closed' }),
 	'popup-hidden': column({ type: 'popup-hidden' }),
+	'inline-changed/on': column({ type: 'inline-changed', inline: true }),
+	'inline-changed/off': column({ type: 'inline-changed', inline: false }),
+	'input-focused': column({ type: 'input-focused' }),
+	'input-blurred': column({ type: 'input-blurred' }),
 	destroyed: column({ type: 'destroyed' }),
 } satisfies Record<string, Column>;
 
@@ -144,6 +146,13 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/reordering': {},
 	'open/requeried': {},
 	closing: {},
+	inline: {},
+	'inline/focused': {},
+	'inline/highlighted': {},
+	'inline/hovered': {},
+	'inline/queried': { autoHighlight: 'when-filtered' },
+	'inline/picking': {},
+	'inline/requeried': {},
 	destroyed: {},
 };
 

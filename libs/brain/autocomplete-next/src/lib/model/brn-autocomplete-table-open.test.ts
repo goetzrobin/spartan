@@ -76,6 +76,10 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a b d] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/highlighted': {
@@ -156,6 +160,10 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/hovered': {
@@ -235,6 +243,10 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/pointer b d] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a*@0/pointer b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

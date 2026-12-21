@@ -83,6 +83,10 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] submits="Apple" | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] submits="Apple" pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closing/awaiting-submit': {
@@ -159,6 +163,10 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'open "a" [a b d] submits="Cherry" pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "a" [a b d] submits="Cherry" | - | -',
+		'inline-changed/on': 'inline "a" [a b d] submits="Cherry" pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/awaiting-submit': {
@@ -235,6 +243,10 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'open "a" [a b d] submits="Cherry" pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a b d] submits="Cherry" pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

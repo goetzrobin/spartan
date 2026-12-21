@@ -81,6 +81,10 @@ export const REINDEX_ROWS: Record<'open/reordering' | 'open/requeried', Record<C
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [e a*@1/keyboard b d] | - | report a@1 none',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [e a*@1/keyboard b d] pointer outside | - | report a@1 none',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/requeried': {
@@ -163,6 +167,10 @@ export const REINDEX_ROWS: Record<'open/reordering' | 'open/requeried', Record<C
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "ap" [a*@0/keyboard] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "ap" [a*@0/keyboard] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

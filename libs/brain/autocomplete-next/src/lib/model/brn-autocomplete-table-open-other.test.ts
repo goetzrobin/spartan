@@ -79,6 +79,10 @@ export const OPEN_OTHER_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a b d] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a b d] typing pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/queried': {
@@ -158,6 +162,10 @@ export const OPEN_OTHER_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "an" [b*@0/none~auto] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "an" [b*@0/none~auto] queried pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/awaiting-items': {
@@ -235,6 +243,10 @@ export const OPEN_OTHER_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

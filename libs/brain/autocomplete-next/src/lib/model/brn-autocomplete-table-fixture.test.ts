@@ -34,7 +34,13 @@ export type Row =
 	| 'open/awaiting-items'
 	| 'open/completing'
 	| 'open/reordering'
-	| 'open/requeried';
+	| 'open/requeried'
+	| 'inline/focused'
+	| 'inline/highlighted'
+	| 'inline/hovered'
+	| 'inline/queried'
+	| 'inline/picking'
+	| 'inline/requeried';
 
 function contains(entries: readonly Entry[], query: string): readonly Entry[] {
 	const lower = query.toLocaleLowerCase();
@@ -100,6 +106,8 @@ export function listed(value: string, context: Partial<Context> = {}): State {
 export const OPENED: Event = { type: 'popup-opened', modality: 'pointer' };
 
 const open = after(listed('a'), [OPENED]);
+const inline = after(listed('a'), [{ type: 'inline-changed', inline: true }]);
+const focusedInline = after(inline, [{ type: 'input-focused' }]);
 
 export const starts: Record<Row, State> = {
 	closed: listed('a'),
@@ -142,10 +150,32 @@ export const starts: Record<Row, State> = {
 	'open/reordering': after(open, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
 	'open/requeried': after(open, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
+	inline,
+	'inline/focused': focusedInline,
+	'inline/highlighted': after(focusedInline, [press('ArrowDown')]),
+	'inline/hovered': after(focusedInline, [
+		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true, cause: 'pointer' },
+	]),
+	'inline/queried': after(
+		focusedInline,
+		[
+			{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
+			{ type: 'value-changed', value: 'an' },
+		],
+		{ autoHighlight: 'when-filtered' },
+	),
+	'inline/picking': after(focusedInline, [press('ArrowDown'), press('Enter')]),
+	'inline/requeried': after(focusedInline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
-export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
+export const stateKinds = [
+	'closed',
+	'open',
+	'closing',
+	'inline',
+	'destroyed',
+] as const satisfies readonly State['kind'][];
 export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
 
 export function describeState(state: State, context: Partial<Context>): string {
@@ -179,61 +209,14 @@ export function describeState(state: State, context: Partial<Context>): string {
 		case 'closing': {
 			break;
 		}
+		case 'inline': {
+			parts.push(state.modality, state.focus);
+			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
+			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
+			break;
+		}
 	}
 	return parts.join(' ');
-}
-
-export function describeCommand(command: Command): string {
-	switch (command.type) {
-		case 'propose-value': {
-			return `propose "${command.value}" ${command.reason}`;
-		}
-		case 'report-highlight':
-		case 'report-pointer-highlight': {
-			return `report ${command.key ?? 'none'}@${command.index} ${command.reason}`;
-		}
-		case 'scroll-into-view': {
-			return `scroll ${command.key}`;
-		}
-		case 'move-caret': {
-			return `caret ${command.to}`;
-		}
-		case 'focus-input': {
-			return 'focus input';
-		}
-		case 'reset-scroll': {
-			return 'reset scroll';
-		}
-		case 'await-list-render': {
-			return 'await render';
-		}
-		case 'request-submit': {
-			return `submit "${command.value}"`;
-		}
-	}
-}
-
-export function describeRequest(result: Step['result']): readonly string[] {
-	switch (result.request.kind) {
-		case 'none': {
-			return [];
-		}
-		case 'open': {
-			return [`open ${result.request.reason}`];
-		}
-		case 'close': {
-			return [`close ${result.request.reason}`];
-		}
-		case 'press-highlighted': {
-			return ['press highlighted'];
-		}
-	}
-}
-
-export function describeResult(result: Step['result']): string {
-	if (result.preventDefault && result.stopPropagation) return 'consumed';
-	if (result.preventDefault) return 'handled';
-	return result.stopPropagation ? 'stopped' : '-';
 }
 
 export function rowOf(state: State): Row {
@@ -244,6 +227,7 @@ export function rowOf(state: State): Row {
 		return state.opening === 'none' ? 'closed' : 'closed/arrow-opening';
 	}
 	if (state.kind === 'closing') return awaiting ? 'closing/awaiting-submit' : 'closing';
+	if (state.kind === 'inline') return inlineRowOf(state);
 	if (state.pick.kind === 'clicking') return awaiting ? 'open/picking-awaiting-submit' : 'open/picking';
 	if (state.reindex.kind === 'reordering') return 'open/reordering';
 	if (state.reindex.kind === 'requeried') return 'open/requeried';
@@ -254,4 +238,13 @@ export function rowOf(state: State): Row {
 	if (state.completion !== '') return 'open/completing';
 	if (state.highlight.kind !== 'item') return 'open';
 	return state.highlight.reason === 'pointer' ? 'open/hovered' : 'open/highlighted';
+}
+
+function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
+	if (state.pick.kind === 'clicking') return 'inline/picking';
+	if (state.reindex.kind !== 'settled') return 'inline/requeried';
+	if (state.typing === 'queried') return 'inline/queried';
+	if (state.highlight.kind === 'item')
+		return state.highlight.reason === 'pointer' ? 'inline/hovered' : 'inline/highlighted';
+	return state.focus === 'inside' ? 'inline/focused' : 'inline';
 }

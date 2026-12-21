@@ -82,6 +82,9 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
+		case 'inline-changed':
+		case 'input-focused':
+		case 'input-blurred':
 		case 'destroyed': {
 			return state;
 		}
@@ -120,6 +123,9 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
+		case 'inline-changed':
+		case 'input-focused':
+		case 'input-blurred':
 		case 'destroyed': {
 			return state;
 		}

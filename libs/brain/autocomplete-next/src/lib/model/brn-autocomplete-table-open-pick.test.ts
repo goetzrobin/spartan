@@ -85,6 +85,10 @@ export const OPEN_PICK_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] completes="Apple" | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] completes="Apple" pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/picking': {
@@ -163,6 +167,10 @@ export const OPEN_PICK_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/awaiting-submit': {
@@ -240,6 +248,10 @@ export const OPEN_PICK_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a b d] submits="Cherry" | - | -',
 		'popup-hidden': 'same | - | -',
+		'inline-changed/on': 'inline "a" [a b d] submits="Cherry" pointer outside | - | -',
+		'inline-changed/off': 'same | - | -',
+		'input-focused': 'same | - | -',
+		'input-blurred': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

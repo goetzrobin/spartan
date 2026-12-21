@@ -123,11 +123,25 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 			readonly kind: 'closing';
 			readonly highlight: BrnAutocompleteHighlight<Key>;
 	  } & BrnAutocompleteBase<Key, Value>)
+	| ({
+			readonly kind: 'inline';
+			readonly highlight: BrnAutocompleteHighlight<Key>;
+			readonly modality: BrnFilterModality;
+			readonly pick: BrnAutocompletePick<Key, Cause>;
+			readonly reindex: BrnAutocompleteReindex;
+			readonly focus: BrnAutocompleteFocus;
+	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
+
+export type BrnAutocompleteFocus = 'inside' | 'outside';
 
 export type BrnAutocompleteLive<Key, Value, Cause> = Exclude<
 	BrnAutocompleteState<Key, Value, Cause>,
-	{ readonly kind: 'destroyed' }
+	{ readonly kind: 'destroyed' | 'inline' }
+>;
+export type BrnAutocompleteInline<Key, Value, Cause> = Extract<
+	BrnAutocompleteState<Key, Value, Cause>,
+	{ readonly kind: 'inline' }
 >;
 export type BrnAutocompleteOpen<Key, Value, Cause> = Extract<
 	BrnAutocompleteState<Key, Value, Cause>,
@@ -166,6 +180,9 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'composition-ended'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
+	| { readonly type: 'inline-changed'; readonly inline: boolean }
+	| { readonly type: 'input-focused' }
+	| { readonly type: 'input-blurred' }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'trigger-pressed' }
 	| {

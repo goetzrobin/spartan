@@ -4,6 +4,9 @@ import { CLOSED_ROWS } from './brn-autocomplete-table-closed.test';
 import { CLOSING_ROWS } from './brn-autocomplete-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-columns.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
+import { INLINE_PICK_ROWS } from './brn-autocomplete-table-inline-pick.test';
+import { INLINE_REINDEX_ROWS } from './brn-autocomplete-table-inline-reindex.test';
+import { INLINE_ROWS } from './brn-autocomplete-table-inline.test';
 import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
 import { OPEN_PICK_ROWS } from './brn-autocomplete-table-open-pick.test';
 import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
@@ -18,6 +21,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...OPEN_PICK_ROWS,
 	...SUBMIT_ROWS,
 	...REINDEX_ROWS,
+	...INLINE_ROWS,
+	...INLINE_PICK_ROWS,
+	...INLINE_REINDEX_ROWS,
 };
 
 const EXTRA_ROWS = [
@@ -35,6 +41,12 @@ const EXTRA_ROWS = [
 	'open/completing',
 	'open/reordering',
 	'open/requeried',
+	'inline/focused',
+	'inline/highlighted',
+	'inline/hovered',
+	'inline/queried',
+	'inline/picking',
+	'inline/requeried',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
