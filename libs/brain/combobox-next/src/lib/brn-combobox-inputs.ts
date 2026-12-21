@@ -16,6 +16,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 			brnFormControlInput
 			hiddenValue
 			[brnFormControlInputNamed]="!_store.multiple()"
+			[focusable]="_options.hiddenInputFocusable()"
 			[autoComplete]="_options.autoComplete()"
 			[valueElsewhere]="_store.multiple() && _store.selectedValues().length > 0"
 			[attr.id]="_id()"

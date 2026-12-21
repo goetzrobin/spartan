@@ -2203,8 +2203,10 @@ Called from ComboboxRoot.test.tsx.
 3. `cbx-832` **is a text input inside Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [cbx-832]".
    Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before combobox used the shared part.
-4. `cbx-833` **stays focusable through inputRef** (browser; gap)
-   Gap: the shared hidden input supports it (`focusable` on `BrnFormControlInput`, opt-in, tested in form-control-next's `brn-form-control-hidden-value.spec.ts`), but the combobox has no root option that turns it on; Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621). Closing it needs an owner decision on a root input.
+4. `cbx-833` **stays focusable through inputRef** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-focusable.spec.ts`: "stays focusable through inputRef [cbx-833]".
+   Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621); the opt-in root input `hiddenInputFocusable` (owner's decision) takes its place, and the test focuses the hidden input itself.
+   Proof: fails when the root's inputs drop the `focusable` binding; failed first, before the option existed.
 5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "grows from zero size to an on-screen 1px box when reported invalid [cbx-834]".
    Proof: fails when the root's input drops `hiddenValue` (no pinned 0x0 style, no 1px grow from the member model's `shape`); failed first. Mechanism differs from Base UI (a model `shape` changed by `invalid-reported` instead of a style write), behaviour identical.
