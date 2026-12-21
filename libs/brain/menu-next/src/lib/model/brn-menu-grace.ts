@@ -1,5 +1,5 @@
 import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
-import type { BrnMenuCommand, BrnMenuCorridor, BrnMenuGrace } from './brn-menu-model';
+import type { BrnMenuCorridor, BrnMenuGrace, BrnMenuStepCommand } from './brn-menu-model';
 import {
 	type BrnBox,
 	type BrnPoint,
@@ -11,13 +11,15 @@ import {
 
 export interface BrnMenuGraceStep<Item> {
 	readonly grace: BrnMenuGrace<Item>;
-	readonly commands: readonly BrnMenuCommand<Item>[];
+	readonly commands: readonly BrnMenuStepCommand<Item>[];
 	readonly blocked: boolean;
 }
 
 export interface BrnMenuRest<Item> {
 	readonly grace: BrnMenuGrace<Item>;
-	readonly commands: readonly BrnMenuCommand<Item>[];
+	readonly commands: readonly BrnMenuStepCommand<Item>[];
+	/** The item the rest focuses, without scrolling, or null. */
+	readonly focus: Item | null;
 }
 
 export interface BrnMenuGraceExit<Item> {
@@ -33,7 +35,7 @@ export interface BrnMenuGraceSurface {
 	readonly rowReach: BrnPx;
 }
 
-export function brnMenuGraceStopped<Item>(grace: BrnMenuGrace<Item>): readonly BrnMenuCommand<Item>[] {
+export function brnMenuGraceStopped<Item>(grace: BrnMenuGrace<Item>): readonly BrnMenuStepCommand<Item>[] {
 	switch (grace.kind) {
 		case 'none':
 		case 'armed': {
@@ -203,14 +205,8 @@ export function brnMenuGraceRested<Item>(grace: BrnMenuGrace<Item>, item: Item |
 		}
 		case 'resting': {
 			if (grace.item !== item) return null;
-			if (item === null) return { grace: { kind: 'none' }, commands: [] };
-			return {
-				grace: { kind: 'none' },
-				commands: [
-					{ type: 'focus-item', item, scroll: 'none' },
-					{ type: 'item-rested', item },
-				],
-			};
+			if (item === null) return { grace: { kind: 'none' }, commands: [], focus: null };
+			return { grace: { kind: 'none' }, commands: [{ type: 'item-rested', item }], focus: item };
 		}
 	}
 }
@@ -223,7 +219,7 @@ export function brnMenuGraceIdled<Item>(grace: BrnMenuGrace<Item>): BrnMenuRest<
 			return null;
 		}
 		case 'idling': {
-			return { grace: { kind: 'none' }, commands: [{ type: 'item-abandoned', item: grace.trigger }] };
+			return { grace: { kind: 'none' }, commands: [{ type: 'item-abandoned', item: grace.trigger }], focus: null };
 		}
 	}
 }
