@@ -1,4 +1,4 @@
-import { type BrnPoint, brnMs } from '@spartan-ng/brain/core';
+import { type BrnPoint, type BrnSide, brnMs } from '@spartan-ng/brain/core';
 import { type BrnAimBox, type BrnAimSample, brnAimZone } from './brn-popover-aim';
 import { brnDefaultContext } from './brn-popover-context';
 import {
@@ -119,13 +119,13 @@ const opened: BrnPopoverEvent[] = [
 		closeDelay: brnMs(30),
 		from: { kind: 'trigger', trigger: T1 },
 		exit: point(50, 100),
-		side: 'bottom',
 	},
 ];
 const seen = (x: number, y: number, at: number): BrnAimSample => ({ kind: 'seen', x, y, at });
-const aim = (zone: 'trough' | 'triangle', sample: BrnAimSample): BrnPopoverEvent => ({
+const aim = (zone: 'trough' | 'triangle', sample: BrnAimSample, side: BrnSide = 'bottom'): BrnPopoverEvent => ({
 	type: 'hover-aim',
 	zone,
+	side,
 	sample,
 });
 const intent: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-intent', trigger: null };
@@ -209,11 +209,10 @@ describe('BrnPopover model, the pointer turning back on its way to the popup', (
 		});
 	});
 
-	it('does not judge a crossing that has no side, such as one from the popup to its child', () => {
-		const sideless: BrnPopoverEvent[] = [
-			...opened.slice(0, 2),
-			{ type: 'hover-cross', closeDelay: brnMs(30), from: { kind: 'popup' }, exit: point(50, 100), side: null },
-		];
-		expect(from(sideless, aim('trough', seen(50, 60, 20))).state).toMatchObject({ mode: { phase: 'crossing' } });
+	it('judges by the side the popup is on now, when it moved to the other side of the trigger meanwhile', () => {
+		const up = from(opened, ahead, aim('trough', seen(50, 100, 20), 'top'));
+		expect(up.state).toMatchObject({ mode: { phase: 'crossing' } });
+		const down = from(opened, ahead, aim('trough', seen(50, 130, 20), 'top'));
+		expect(down.state).toMatchObject({ mode: { phase: 'leaving' } });
 	});
 });

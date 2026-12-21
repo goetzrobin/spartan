@@ -20,18 +20,8 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
-const DISABLED = {
-	reason: 'disabled',
-	by: {
-		kind: 'suspension',
-		keeps: {
-			kind: 'trigger',
-			trigger: T1,
-			gesture: { kind: 'press', input: 'mouse', action: 'activate' },
-			release: 'consumed',
-		},
-	},
-};
+const DISABLED = { reason: 'disabled', by: { kind: 'request', press: null } };
+const suspendOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: true };
 const suspend: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: null };
 const resume: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: null };
 const resumeOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
@@ -387,9 +377,9 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 	const hovered = [enter, hoverOpen, openInput(true)];
 
 	it.each([
-		['after its exit', [suspend, exit, resumeOpen]],
-		['during its exit', [suspend, resumeOpen]],
-		['after a second suspension in the same exit', [suspend, resume, suspend, exit, resumeOpen]],
+		['after its exit', [suspendOpen, exit, resumeOpen]],
+		['during its exit', [suspendOpen, resumeOpen]],
+		['after a second suspension in the same exit', [suspendOpen, resume, suspendOpen, exit, resumeOpen]],
 	] as const)('is the trigger that was hovered, %s', (name, events) => {
 		const state = after(controlled, ...hovered, ...events);
 		expect(state).toMatchObject(
@@ -401,24 +391,73 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 
 	it('does not take the focus or lock the page of a hovered popover', () => {
 		const modal: BrnPopoverContext = { ...controlled, modal: true };
-		const types = step(modal, ...hovered, suspend, exit, resumeOpen).commands.map((command) => command.type);
+		const types = step(modal, ...hovered, suspendOpen, exit, resumeOpen).commands.map((command) => command.type);
 		expect(types).toContain('mount-view');
 		expect(types).not.toContain('focus');
 		expect(types).not.toContain('lock-scroll');
 	});
 
 	it('is the program when a press had opened it', () => {
-		const state = after(controlled, press, openInput(true), suspend, exit, resumeOpen);
+		const state = after(controlled, press, openInput(true), suspendOpen, exit, resumeOpen);
 		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } });
 	});
 
 	it.each([
-		['while it was suspended', [suspend, exit, openInput(false), resumeOpen]],
-		['during its exit', [suspend, openInput(false), exit, resumeOpen]],
-		['when the suspension ended', [suspend, exit, resumeClosed, openInput(true)]],
-		['when the suspension ended during its exit', [suspend, resumeClosed, openInput(true)]],
+		['while it was suspended', [suspendOpen, exit, openInput(false), resumeOpen]],
+		['during its exit', [suspendOpen, openInput(false), exit, resumeOpen]],
+		['when the suspension ended', [suspendOpen, exit, resumeClosed, openInput(true)]],
+		['when the suspension ended during its exit', [suspendOpen, resumeClosed, openInput(true)]],
 	] as const)('is the program once the parent took the close %s', (_when, events) => {
 		const state = after(controlled, ...hovered, ...events);
 		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } });
+	});
+});
+
+describe('the hovered trigger a suspended popover remembers', () => {
+	const T3 = toBrnTriggerId('t3');
+	const from = { kind: 'trigger', trigger: T1 } as const;
+	const left: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(0), from, via: 'hover' };
+	const PROGRAM = { kind: 'open', owner: { kind: 'program' }, mode: { kind: 'pinned' } };
+	const hoveredOn = (trigger: typeof T1) => ({
+		kind: 'open',
+		owner: { kind: 'trigger', trigger },
+		mode: { kind: 'hovering', phase: 'held' },
+	});
+	const events: readonly [string, BrnPopoverEvent, object][] = [
+		['its trigger is renamed', { type: 'trigger-renamed', from: T1, to: T3 }, hoveredOn(T3)],
+		['another trigger is renamed', { type: 'trigger-renamed', from: T2, to: T3 }, hoveredOn(T1)],
+		['its trigger is removed', { type: 'trigger-removed', trigger: T1 }, PROGRAM],
+		['another trigger is removed', { type: 'trigger-removed', trigger: T2 }, hoveredOn(T1)],
+		['its trigger is disabled', { type: 'trigger-disabled', trigger: T1 }, PROGRAM],
+		['its trigger shows another row', { type: 'trigger-recycled', trigger: T1, kept: false }, PROGRAM],
+		[
+			'its trigger shows another row, its own still there',
+			{ type: 'trigger-recycled', trigger: T1, kept: true },
+			hoveredOn(T1),
+		],
+		['the pointer leaves', left, PROGRAM],
+		[
+			'the pointer leaves toward the closing popup',
+			{ type: 'hover-cross', closeDelay: brnMs(0), from, exit: { x: 0, y: 0 } },
+			PROGRAM,
+		],
+		[
+			'focus leaves',
+			{ type: 'hover-leave', closeDelay: brnMs(0), from, via: 'focus', to: { kind: 'elsewhere' } },
+			hoveredOn(T1),
+		],
+		['its trigger id is set', { type: 'trigger-id-input', target: { kind: 'mounted', trigger: T2 } }, PROGRAM],
+		['its open input is still true', openInput(true), hoveredOn(T1)],
+		['its open input turns false', openInput(false), PROGRAM],
+	];
+
+	describe.each([
+		['after its exit', [suspendOpen, exit]],
+		['during its exit', [suspendOpen]],
+	] as const)('%s', (_when, suspended) => {
+		it.each(events)('when %s', (_name, event, reopened) => {
+			const state = after(controlled, enter, hoverOpen, openInput(true), ...suspended, event, resumeOpen);
+			expect(state).toMatchObject(reopened);
+		});
 	});
 });

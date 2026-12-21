@@ -76,7 +76,6 @@ const cross = (from: BrnHoverSource = { kind: 'trigger', trigger: T1 }): BrnPopo
 	closeDelay: brnMs(0),
 	from,
 	exit: { x: 0, y: 0 },
-	side: 'right',
 });
 const track = {
 	type: 'track-hover-exit',

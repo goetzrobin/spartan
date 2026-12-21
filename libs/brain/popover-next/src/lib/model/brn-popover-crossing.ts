@@ -43,7 +43,6 @@ function crossingFrom(patience: BrnHoverPatience, event: CrossEvent): BrnCrossin
 		patience,
 		aim: 'trough',
 		last: { kind: 'unseen' },
-		side: event.side,
 		turnsFrom: event.exit,
 		closeDelay: event.closeDelay,
 	};
@@ -187,7 +186,8 @@ function aimWhileCrossing(state: OpenState, mode: BrnCrossingMode, event: AimEve
 }
 
 function reversibleAim(state: OpenState, mode: BrnCrossingMode, event: AimEvent): BrnPopoverStep {
-	if (brnAimReversed(mode, event.sample)) return leaveHovering(state, mode, mode.closeDelay, 'trigger-hover');
+	if (brnAimReversed(mode, event.side, event.sample))
+		return leaveHovering(state, mode, mode.closeDelay, 'trigger-hover');
 	const onPath = brnAimOnPath(mode, event.sample);
 	return aimWhileCrossing({ ...state, mode: onPath }, onPath, event);
 }

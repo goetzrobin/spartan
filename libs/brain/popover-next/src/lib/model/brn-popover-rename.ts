@@ -17,7 +17,7 @@ function renamed(id: BrnTriggerId | null, from: BrnTriggerId, to: BrnTriggerId):
 	return id === from ? to : id;
 }
 
-function renameOwner(owner: BrnPopoverOwner, from: BrnTriggerId, to: BrnTriggerId): BrnPopoverOwner {
+export function renameOwner(owner: BrnPopoverOwner, from: BrnTriggerId, to: BrnTriggerId): BrnPopoverOwner {
 	switch (owner.kind) {
 		case 'trigger': {
 			return owner.trigger === from ? { ...owner, trigger: to } : owner;

@@ -219,13 +219,13 @@ const cross: EventOf<'hover-cross'> = {
 	closeDelay: brnMs(0),
 	from: { kind: 'trigger', trigger: T1 },
 	exit: { x: 0, y: 0 },
-	side: 'right',
 };
 
 const seenAt = (x: number, y: number, at: number): BrnAimSample => ({ kind: 'seen', x, y, at });
 const aimAt = (zone: BrnCrossingAim, sample: BrnAimSample): EventOf<'hover-aim'> => ({
 	type: 'hover-aim',
 	zone,
+	side: 'right',
 	sample,
 });
 const aimed = aimAt('triangle', seenAt(0, 0, 0));
@@ -35759,7 +35759,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'impatient',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -35842,7 +35841,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'patient',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -35940,7 +35938,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'held',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -36023,7 +36020,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'held',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -36087,7 +36083,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'held',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -36119,7 +36114,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'patient',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},
@@ -36202,7 +36196,6 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 					patience: 'patient',
 					aim: 'trough',
 					last: { kind: 'unseen' },
-					side: 'right',
 					turnsFrom: { x: 0, y: 0 },
 					closeDelay: brnMs(0),
 				},

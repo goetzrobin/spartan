@@ -19,7 +19,6 @@ export interface BrnHoverCrossing {
 	readonly closeDelay: BrnMs;
 	readonly from: BrnHoverSource;
 	readonly exit: BrnPoint;
-	readonly side: BrnSide | null;
 }
 
 export interface BrnCrossingMode {
@@ -28,7 +27,6 @@ export interface BrnCrossingMode {
 	readonly patience: BrnHoverPatience;
 	readonly aim: BrnCrossingAim;
 	readonly last: BrnAimSample;
-	readonly side: BrnSide | null;
 	readonly turnsFrom: BrnPoint;
 	readonly closeDelay: BrnMs;
 }
@@ -165,9 +163,8 @@ export function brnAimLatest(last: BrnAimSample, next: BrnAimSample): BrnAimSamp
 	return next.kind === 'seen' ? next : last;
 }
 
-export function brnAimReversed(mode: BrnCrossingMode, sample: BrnAimSample): boolean {
-	if (mode.side === null || sample.kind === 'unseen') return false;
-	return brnPointerReversed(mode.side, mode.turnsFrom, sample);
+export function brnAimReversed(mode: BrnCrossingMode, side: BrnSide, sample: BrnAimSample): boolean {
+	return sample.kind === 'seen' && brnPointerReversed(side, mode.turnsFrom, sample);
 }
 
 export function brnAimOnPath(mode: BrnCrossingMode, sample: BrnAimSample): BrnCrossingMode {

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
-import { type BrnMs, type BrnPoint, type BrnSide, brnMs } from '@spartan-ng/brain/core';
+import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
 import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
@@ -67,7 +67,6 @@ export class BrnHoverGlue {
 			closeDelay,
 			from,
 			exit: { x: event.clientX, y: event.clientY },
-			side: this._sideOf(this._corridorStart(from), content),
 		});
 	}
 
@@ -121,7 +120,6 @@ export class BrnHoverGlue {
 				closeDelay,
 				from: { kind: 'popup' },
 				exit: { x: event.clientX, y: event.clientY },
-				side: null,
 			});
 			return;
 		}
@@ -150,10 +148,6 @@ export class BrnHoverGlue {
 
 	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: EventTarget | null): void {
 		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), this._destination(to));
-	}
-
-	private _sideOf(start: HTMLElement | null, content: HTMLElement): BrnSide | null {
-		return start === null ? null : brnAimSide(start.getBoundingClientRect(), content.getBoundingClientRect());
 	}
 
 	private _corridorStart(from: BrnHoverSource): HTMLElement | null {
@@ -205,7 +199,9 @@ export class BrnHoverGlue {
 				gone();
 				return;
 			}
-			const zone = brnAimZone(trigger.getBoundingClientRect(), content.getBoundingClientRect(), exit, point);
+			const start = trigger.getBoundingClientRect();
+			const end = content.getBoundingClientRect();
+			const zone = brnAimZone(start, end, exit, point);
 			const sample = at === null ? { kind: 'unseen' as const } : { kind: 'seen' as const, ...point, at };
 			switch (zone) {
 				case 'outside': {
@@ -214,7 +210,7 @@ export class BrnHoverGlue {
 				}
 				case 'trough':
 				case 'triangle': {
-					this._host.send({ type: 'hover-aim', zone, sample });
+					this._host.send({ type: 'hover-aim', zone, side: brnAimSide(start, end), sample });
 					return;
 				}
 			}

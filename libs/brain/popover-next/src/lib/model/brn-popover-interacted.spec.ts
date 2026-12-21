@@ -38,7 +38,6 @@ const crossFromTrigger: BrnPopoverEvent = {
 	closeDelay: brnMs(50),
 	from: { kind: 'trigger', trigger: T1 },
 	exit: { x: 10, y: 10 },
-	side: 'right',
 };
 const blurElsewhere: BrnPopoverEvent = {
 	type: 'hover-leave',

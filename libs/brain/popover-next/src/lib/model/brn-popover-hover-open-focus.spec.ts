@@ -120,6 +120,13 @@ describe('a popover that took the focus on a hover open', () => {
 		expect(run(taking, [...taken, ...before, focusOut]).state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 	});
 
+	it('closes when focus leaves it after a press opened it and the pointer moved on to another trigger', () => {
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+		const hoverSibling: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 0, via: 'hover', warm: false };
+		expect(run(taking, [press, hoverSibling]).state).toMatchObject({ mode: { kind: 'hovering' }, hoverFocus: 'taken' });
+		expect(run(taking, [press, hoverSibling, focusOut]).state).toMatchObject({ reason: 'focus-out' });
+	});
+
 	it('answers the guards of its trigger', () => {
 		const onward = run(taking, [...taken, guard('after-trigger')]);
 		expect(onward.commands).toEqual([

@@ -2,13 +2,14 @@ import { brnCloseAnswered } from './brn-popover-close-answer';
 import { closeWithoutAsking } from './brn-popover-close-request';
 import { brnKeptGets } from './brn-popover-closed-keep';
 import type {
+	BrnCloseBy,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { brnForgetSuspended, brnWithoutRequest } from './brn-popover-owner';
+import { BRN_BY_REQUEST, brnForgetSuspended } from './brn-popover-owner';
 import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
@@ -40,13 +41,14 @@ export function brnSuspendedWhileOpen(
 ): BrnPopoverStep {
 	if (!event.suspended) return unchanged(state);
 	if (event.open === false) return brnCloseAnswered(state, 'suspended', context);
+	const by: BrnCloseBy = event.open === true ? { kind: 'suspension', keeps: state.owner } : BRN_BY_REQUEST;
 	return closeWithoutAsking(
 		state,
 		{
 			reason: 'disabled',
 			focus: 'final',
 			cause: 'dismissed',
-			by: { kind: 'suspension', keeps: state.owner },
+			by,
 			end: 'suspended',
 		},
 		context,
@@ -64,15 +66,13 @@ export function brnSuspendedWhileClosing(state: ClosingState, suspended: boolean
 
 function brnAsksToOpen(event: BrnStateEvent): boolean {
 	switch (event.type) {
-		case 'open-input':
-		case 'open-input-initial': {
-			return event.open;
-		}
 		case 'trigger-press':
 		case 'area-press':
 		case 'swipe-open':
 		case 'program-open':
 		case 'owner-open':
+		case 'open-input':
+		case 'open-input-initial':
 		case 'hover-enter':
 		case 'hover-move':
 		case 'timer-elapsed': {
@@ -156,22 +156,19 @@ function brnResumed(state: SuspendedState): ClosedState {
 	};
 }
 
-export function brnSuspensionAnswered<S extends ClosedState | SuspendedState>(state: S): S {
+export function brnSuspensionAnswered(state: ClosedState): ClosedState {
 	if (state.lastClose === null) return state;
 	return { ...state, lastClose: { ...state.lastClose, by: brnForgetSuspended(state.lastClose.by) } };
 }
 
 export function brnCloseInputAnswered(state: ClosingState): ClosingState {
-	return { ...brnWithoutRequest(state), by: brnForgetSuspended(state.by) };
+	return { ...state, by: brnForgetSuspended(state.by) };
 }
 
 export function fromSuspended(state: SuspendedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'suspended-input': {
 			return unchanged(event.suspended ? state : brnResumed(state));
-		}
-		case 'open-input': {
-			return unchanged(event.open ? state : brnSuspensionAnswered(state));
 		}
 		case 'keep-mounted-input': {
 			return brnKeptGets(state, event.keep || context.behaviorKeepsMounted);
@@ -212,6 +209,7 @@ export function fromSuspended(state: SuspendedState, event: BrnStateEvent, conte
 		case 'program-close':
 		case 'owner-open':
 		case 'owner-close':
+		case 'open-input':
 		case 'open-input-initial':
 		case 'trigger-id-input':
 		case 'trigger-mounted':

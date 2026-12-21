@@ -39,6 +39,7 @@ import { brnSuspensionWhileClosing, brnSuspensionWhileSuspended } from './brn-po
 import { brnSettled } from './brn-popover-settle';
 import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
+import { brnSuspendedOwnerKept } from './brn-popover-suspended-owner';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 export { initialBrnPopoverState } from './brn-popover-initial';
@@ -79,7 +80,9 @@ export function nextBrnPopoverState(
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const settled = brnSettled(state, event, stepFor(state, event, context), context);
+	const taken = stepFor(state, event, context);
+	const kept = { ...taken, state: brnSuspendedOwnerKept(taken.state, event) };
+	const settled = brnSettled(state, event, kept, context);
 	const step = { ...settled, commands: brnWithOwnerChange(state, settled.state, event, settled.commands) };
 	return brnRefusalSettled(state, event, step, context);
 }

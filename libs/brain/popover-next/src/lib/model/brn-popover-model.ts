@@ -1,4 +1,4 @@
-import type { BrnCloseReaction, BrnMs, BrnPressInput, BrnUnhighlightCause } from '@spartan-ng/brain/core';
+import type { BrnCloseReaction, BrnMs, BrnPressInput, BrnSide, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimSample, BrnCrossingAim, BrnCrossingMode, BrnHoverCrossing } from './brn-popover-aim';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
@@ -226,7 +226,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-press' }
 	| { type: 'popup-opener-press' }
 	| ({ type: 'hover-cross' } & BrnHoverCrossing)
-	| { type: 'hover-aim'; zone: BrnCrossingAim; sample: BrnAimSample }
+	| { type: 'hover-aim'; zone: BrnCrossingAim; side: BrnSide; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
 	  ))

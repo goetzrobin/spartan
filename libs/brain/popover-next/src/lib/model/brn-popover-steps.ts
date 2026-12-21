@@ -126,13 +126,13 @@ function modeAtOpen(owner: BrnPopoverOwner, patience: BrnPatienceAtOpen): BrnPop
 	}
 }
 
-function hoverFocusAtOpen(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnHoverFocus {
+function hoverFocusAtOpen(mode: BrnPopoverMode, owner: BrnPopoverOwner, context: BrnPopoverContext): BrnHoverFocus {
 	switch (context.hoverOpenFocus) {
 		case 'none': {
 			return 'none';
 		}
 		case 'initial': {
-			return brnOpenedByPointerHover(owner) ? 'taken' : 'none';
+			return mode.kind === 'pinned' || brnOpenedByPointerHover(owner) ? 'taken' : 'none';
 		}
 	}
 }
@@ -154,7 +154,7 @@ export function openState(
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context, placedBy),
-		hoverFocus: hoverFocusAtOpen(owner, context),
+		hoverFocus: hoverFocusAtOpen(mode, owner, context),
 		mode,
 		placedBy,
 		closes,
