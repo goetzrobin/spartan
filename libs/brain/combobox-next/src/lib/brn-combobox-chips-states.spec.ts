@@ -2,8 +2,21 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { BrnComboboxImports } from '../index';
+import { BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP, BrnComboboxImports } from '../index';
 import { get, settle, until } from './brn-combobox-testing.test';
+
+@Component({
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox multiple>
+			<div brnComboboxChips>
+				<button brnComboboxChipRemove>×</button>
+			</div>
+		</div>
+	`,
+})
+class RemoveOutsideChipHost {}
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -156,5 +169,11 @@ describe('BrnComboboxChips, BrnComboboxChip and BrnComboboxChipRemove states', (
 	it('sets role="toolbar" when there is at least one chip [cbx-41]', async () => {
 		await mount(['apple']);
 		expect(get('chips').getAttribute('role')).toBe('toolbar');
+	});
+});
+
+describe('BrnComboboxChipRemove outside a chip', () => {
+	it('throws a descriptive error when rendered outside <Combobox.Chip> [cbx-1]', async () => {
+		expect(() => TestBed.createComponent(RemoveOutsideChipHost)).toThrow(BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP);
 	});
 });

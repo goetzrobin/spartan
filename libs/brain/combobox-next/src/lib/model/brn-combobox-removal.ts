@@ -4,6 +4,7 @@ import { brnComboboxHighlightOf } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_STOPPED,
+	type BrnComboboxChipsAround,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
 	type BrnComboboxEvent,
@@ -80,6 +81,7 @@ export function brnComboboxChipRemovePressed<Key, Value, Cause>(
 
 export function brnComboboxBackspaced<Key, Value, Cause>(
 	state: Live<Key, Value>,
+	chips: BrnComboboxChipsAround,
 	cause: Cause,
 ): BrnComboboxStep<Key, Value, Cause> | null {
 	if (state.value.kind !== 'multiple' || state.inputValue !== '' || state.value.values.length === 0) return null;
@@ -89,6 +91,9 @@ export function brnComboboxBackspaced<Key, Value, Cause>(
 		brnComboboxHighlightOf(cleared),
 		'keyboard',
 	);
-	const values = state.value.values.slice(0, -1);
+	const rendered = chips.kind === 'inside' ? chips.count : 0;
+	const removed = rendered > 0 ? rendered - 1 : state.value.values.length - 1;
+	if (removed >= state.value.values.length) return null;
+	const values = state.value.values.filter((_, index) => index !== removed);
 	return brnComboboxProposed(cleared, { kind: 'multiple', values }, { reason: 'none' }, cause, highlight);
 }
