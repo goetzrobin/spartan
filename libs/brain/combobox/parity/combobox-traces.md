@@ -1565,8 +1565,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-581` **triggers native HTML validation on submit** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "triggers native HTML validation on submit [cbx-581]".
    Proof: fails when the root does not provide `BRN_FORM_CONTROL_MEMBERS` (`provideBrnComboboxMembers`): the hidden inputs sit after the root element, so the form control saw only the valid visible input. Failed first, before the provider existed.
-2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-field-form.spec.ts`: "focuses trigger and surfaces errors when input is inside popup [cbx-582]".
+   Proof: fails when the trigger drops its `data-invalid` binding and when the members provider gives no focus target. Upstream renders its field-aware `Input`; ours is `input[brnComboboxInput]` in the popup, which carries no field attributes either.
 3. `cbx-583` **submits when input renders a field-aware input** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; missing feature)
@@ -1585,8 +1586,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-588` **should receive disabled prop from Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "should receive disabled prop from Field.Root [cbx-588]".
    Proof: fails when the input's `[disabled]` and the trigger's `[attr.disabled]` bindings are removed.
-2. `cbx-589` **should receive name prop from Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-589` **should receive name prop from Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-field-form.spec.ts`: "should receive name prop from Field.Root [cbx-589]".
+   Proof: fails when the root's hidden input drops its `name` binding.
 3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
 4. `cbx-591` **does not apply validation ARIA attributes to input inside popup** (browser)
    1.x only, no test of the rewrite yet: brain input: "does not set aria-invalid or data-invalid even when the control is invalid". The brain test drives the part against a stubbed combobox. Ours suppresses the form-state attributes on an input inside the content.
