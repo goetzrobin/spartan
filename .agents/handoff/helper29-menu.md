@@ -15,7 +15,7 @@
     traces name the engine change each waits for.
   - The next two commits: the review fixes (`focus-popup` says when it moves focus; two table cells
     changed, `opening/first` and `opening/last` x `rendered/unreachable`), and `ngmenu-70`, `72`, `82`, `95`.
-- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 683 of 1,088 (Base UI 422, with `brnMenuList` for `menu-423` to `429`, and with `menu-859`, `862`, `863` on engine round 4).
+- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 689 of 1,088 (Base UI 428, with `brnMenuList` for `menu-423` to `429`, and with `menu-859`, `862`, `863` on engine round 4).
 - Red: the 4 `menu-458` cases only (`brn-menu-transition-cycles.spec.ts`).
 
 ### Engine changes the menu waits for (design notes for helper30, through the lead)
@@ -50,7 +50,8 @@ change are committed; these are the red ones.
 ### Indicators
 
 `brnIndicatorPresence` (core) and its model (core/pure) are shared with checkbox-next. The menu's checkbox
-and radio item indicators use them next (`menu-130` to `132`, `488` to `490`).
+and radio item indicators use them too: `brnMenuCheckboxItemIndicatorPresence` and the radio one
+mount and unmount the indicator (`menu-130` to `132`, `488` to `490`).
 
 ### Next
 

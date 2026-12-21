@@ -399,12 +399,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-129` **throws when rendered outside Menu.CheckboxItem** (browser; covered)
    errors: "throws for a checkbox item indicator outside a checkbox item".
-2. `menu-130` **should remove the indicator when there is no exit animation defined** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-131` **should remove the indicator when the animation finishes** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-132` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-130` **should remove the indicator when there is no exit animation defined** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when there is no exit animation defined".
+3. `menu-131` **should remove the indicator when the animation finishes** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when the animation finishes".
+4. `menu-132` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "keeps the indicator mounted to play its exit animation when unchecked without keepMounted".
 
 ## MenuCheckboxItem.test.tsx
 
@@ -1410,12 +1410,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-487` **throws when rendered outside Menu.RadioItem** (browser; covered)
    errors: "throws for a radio item indicator outside a radio item".
-2. `menu-488` **should remove the indicator when there is no exit animation defined** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-489` **should remove the indicator when the animation finishes** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-490` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-488` **should remove the indicator when there is no exit animation defined** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when there is no exit animation defined".
+3. `menu-489` **should remove the indicator when the animation finishes** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when the animation finishes".
+4. `menu-490` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "keeps the indicator mounted to play its exit animation when unchecked without keepMounted".
 
 ## MenuRadioItem.test.tsx
 
