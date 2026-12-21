@@ -34,7 +34,12 @@ explicitly…`) and the owner-decision parity notes (`docs: record the owner's d
   - fence 538/0; ratchet tests 86/0; eslint-rules vitest 384/384; `nx test tools` 50 passed;
     ratchet ok; parity `--all` and `--map` 0; `nx build brain` 0.
   - e2e: not run on this sha.
-- Current head: the commit after 76506eb61 that updates this file.
+- **d29c6bbfe** (engine round 4 candidate: 76506eb61 + main fb17c1b1 + the drw-247 fix), gated:
+  drawer-next 61 files / 1329 tests and popover-next 131 files / 24,471 tests, all green, no errors;
+  lint, tsc, format:check, commitlint, fence 538/0, ratchet tests 86/0, eslint-rules 384/384, `nx test
+tools` 50 passed, ratchet ok, parity 0, `nx build brain` 0. Fresh explicit-state review: approve,
+  notes only (below).
+- Current head: the docs commit after d29c6bbfe that updates this file.
 
 ## Done since round 2 (on the head, not merged)
 
@@ -85,21 +90,16 @@ failing-first test "close before the frame fires does not focus", and the cell c
 
 ## Red tests on the head
 
-- drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`), an open drawer-next bug,
-  reported to the lead. Do not change the test or the provider. With the faithful port (`initialFocus`
-  false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`), the
-  provider calls `window.scrollTo({ left: 0, top: 0 })` three times while `scrollY` is 25:
-  - All three go through the model's `scroll-window` command (`model/brn-drawer-keyboard-session.ts:112`)
-    and the runner (`brn-drawer-keyboard-runner.ts`, `case 'scroll-window'`).
-  - The first comes from the window scroll listener (`brn-drawer-keyboard-part.ts`, `_scrolled`); the
-    other two from the time executor's `finished` callback in the same file.
-  - Cause: the session's base scroll is read by `read-session` (`brn-drawer-keyboard-runner.ts:42-45`)
-    before the input's mount-time `focus()` scrolls the page by 25 px, so the provider "restores" to 0.
-  - Upstream captures `baseScrollX/Y` in the effect that runs after the commit, when `autoFocus` has
-    already scrolled, and restores only when the window moved from there
-    (`DrawerVirtualKeyboardProvider.tsx:255-276`), so it never calls `scrollTo` here.
+None. drw-247 is fixed in d29c6bbfe `fix(drawer): settle the keyboard provider's base scroll after the
+content renders`: the drawer keyboard session's base is `pending` until an `afterNextRender` read sends
+`base-settled`; no `scroll-window` while pending (Base UI `DrawerVirtualKeyboardProvider.tsx:255-276`).
 
 ## Open findings and notes
+
+- Review notes on d29c6bbfe (no change asked): `settle-base` has no cancel and `base-settled` carries no
+  session identity (harmless today: both readings in one read phase read the same scroll; the model
+  ignores the second); `pending.at` is stored but unread; the keyboard table has no 'active/base-pending'
+  row without a field.
 
 - Engine questions:
   - The keeper still focuses the popup itself before sending `popup-focus-lost`
@@ -135,43 +135,42 @@ failing-first test "close before the frame fires does not focus", and the cell c
 
 ## Queue, in order
 
-1. drw-247: send the lead the two `scrollTo` call sites and upstream's provider lines.
-2. cancel-focus-frame (see the proposal 14 section).
-3. sel-558: focus returns when the popup unmounts after the exit, as Base UI does
+1. cancel-focus-frame (see the proposal 14 section).
+2. sel-558: focus returns when the popup unmounts after the exit, as Base UI does
    (`FloatingFocusManager.tsx:790-905`; `disabled={!mounted}` in `PopoverPopup.tsx:125`,
    `DialogPopup.tsx:108`, `SelectPopup.tsx:478`). Design: the closing state carries a pending return
    focus that exit-finished, destroy and the keep-mounted hide emit. Needs 1.x behaviour and an option
    name first.
-4. cbx-11: `allowPropagation()` on `BrnFormControlChangeDetails`
+3. cbx-11: `allowPropagation()` on `BrnFormControlChangeDetails`
    (`ComboboxChipRemove.test.tsx:307-335`, `ComboboxChipRemove.tsx:97-104`).
-5. The three select engine gaps from helper27 (design note first for each):
+4. The three select engine gaps from helper27 (design note first for each):
    - sel-521/581: item-press has no press field, so the close type is '' instead of 'mouse'
      (`brn-popover-model.ts`, `brn-popover-close-type.ts`).
    - sel-579/580: final focus options. Partly done by B3's ring and preventScroll; check the select
      path.
    - sel-582/583: restore focus to a tabbable element, as in Base UI `restoreFocus: 'tabbable'`
      (`SelectPopup.test.tsx:1926`; `FloatingFocusManager.tsx:536-548`).
-6. One shown signal: `brn-select-trigger.ts:97-99` derives `isOpen() || endingStyle()`; propose a pure
+5. One shown signal: `brn-select-trigger.ts:97-99` derives `isOpen() || endingStyle()`; propose a pure
    popover-next helper shared with combobox after checking every other copy.
-7. E6: in WebKit, a popover opened by hover and then clicked closes on pointer leave. The press path
+6. E6: in WebKit, a popover opened by hover and then clicked closes on pointer leave. The press path
    is `brn-popover-trigger.ts` `onClick` → `_press`, then `brn-popover-press.ts` `pressOwnTrigger` /
    `pressByPatience`: impatient/held hover pins, 'patient' closes. Reproduce in Chromium with a click
    that does not focus (preventDefault on mousedown) and trace which phase applies.
-8. cbx-379: should the engine stop propagation of the Escape it consumes (Base UI stops it when the
+7. cbx-379: should the engine stop propagation of the Escape it consumes (Base UI stops it when the
    popup is shown); relates to the tree Escape channel. Design first, per component.
-9. Inside registration kinds: an owner-registered element that is inside for outside press but not
+8. Inside registration kinds: an owner-registered element that is inside for outside press but not
    for focus-out (`AriaCombobox.tsx:1415-1419`, `ComboboxChip.test.tsx:260`). Make the kinds
    explicit, with no boolean.
-10. sel-596 (outside elements added while open), sel-598/600 (modal select and touch drag), sel-503
-    (outside click and the page): designs first.
-11. sel-161: item-press close has no instant (`brn-popover-press-instant.ts`).
-12. B4 (dlg-213/214 tab order), then B1 (outside-press policy), the `closeDelay` brand
+9. sel-596 (outside elements added while open), sel-598/600 (modal select and touch drag), sel-503
+   (outside click and the page): designs first.
+10. sel-161: item-press close has no instant (`brn-popover-press-instant.ts`).
+11. B4 (dlg-213/214 tab order), then B1 (outside-press policy), the `closeDelay` brand
     (`brn-popover-handle.ts`, `() => number` to `() => BrnMs`, all callers, its own last commit),
     ngmenu-288/289, tt-210 (plus vc-7, menu-803, pc-142).
-13. Low priority: the popover WebKit fade-out test that counts animation frames (rewrite for all three
+12. Low priority: the popover WebKit fade-out test that counts animation frames (rewrite for all three
     engines; one commit, before/after, mutation proof). Do not change the five dialog-next multi-touch
     tests (dlg-44 to 47).
-14. Review checks for helper15's isolated popover-next commits (closeOnPointerReversal root half,
+13. Review checks for helper15's isolated popover-next commits (closeOnPointerReversal root half,
     `open-input-initial`) against this branch.
 
 ## Gotchas
