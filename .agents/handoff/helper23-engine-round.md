@@ -25,8 +25,16 @@ explicitly…`) and the owner-decision parity notes (`docs: record the owner's d
   - e2e, affected vs the base: 644 passed, both zone and zoneless.
 - 2a58ec56d had targeted checks only: the 3 touched specs 44/44, commitlint, format, tsc, lint on the
   changed files, parity, fence, ratchet.
-- Current head: **e3935849b**, B3 merged with main 54aa08e6. Not gated. Its vitest run covered every lib
-  in two parts (a browser crash cut the first): 7 red tests (see below), everything else green, 0 errors.
+- **76506eb61** (B3 + the proposal 14 B rework, merged with main f7bdabbf), gated except e2e:
+  - vitest of every `-next` lib plus core in groups of 150 spec files: 1190 files, 66,786 tests. One red:
+    drw-247 (below). No unhandled errors except the browser's "ResizeObserver loop completed with
+    undelivered notifications" console warning in navigation-menu-next's pointer-lock spec, which
+    vitest does not count.
+  - lint (`nx run-many -t lint --parallel=1`); tsc lib and spec; format:check; commitlint.
+  - fence 538/0; ratchet tests 86/0; eslint-rules vitest 384/384; `nx test tools` 50 passed;
+    ratchet ok; parity `--all` and `--map` 0; `nx build brain` 0.
+  - e2e: not run on this sha.
+- Current head: the commit after 76506eb61 that updates this file.
 
 ## Done since round 2 (on the head, not merged)
 
@@ -39,7 +47,7 @@ explicitly…`) and the owner-decision parity notes (`docs: record the owner's d
     - return focus uses `preventScroll`, and `focusVisible` after a keyboard close (the `ring` field);
     - a non-tabbable `finalFocus` target falls back to its first tabbable element, never descending
       from `document.body`;
-    - initial focus moves one frame late (being reverted, see below);
+    - initial focus moved one frame late (reverted in 8ea46857e, owner decision);
     - the keeper re-checks focus one frame later.
   - 3fa613852: the model decides frame timing (`BrnFocusWhen` gains `'next-frame'` and
     `'next-frame-if-dropped'`). The keeper sends a true `popup-focus-lost` event, which adds a table
@@ -59,53 +67,29 @@ explicitly…`) and the owner-decision parity notes (`docs: record the owner's d
 - 229440a4f / b96bc8d75 `fix(popover)`: no portal request on the server. The `getRootNode` regression
   showed only as unhandled errors in the server specs.
 
-## In progress: owner decision on proposal 14 ("b")
+## Proposal 14 ("b"): done in 8ea46857e
 
-Owner, word for word: "i think b. this is not visual to a human eye, right?". B means initial focus on
-open stays immediate, as a recorded difference from Base UI. Next steps, in order:
+Owner, word for word: "i think b. this is not visual to a human eye, right?". The initial focus on open
+is immediate again (a recorded difference from Base UI). `BrnFocusWhen` keeps
+`'next-frame-if-dropped'` only, for the keeper's re-check (dlg-240 / focus-conformance-33), which Base
+UI also runs a frame later (`FloatingFocusManager.tsx:527-536`). dlg-222 and popover
+focus-conformance-5 are recorded-difference tests: upstream title and scenario (frames held), asserting
+focus is already inside before any frame runs, with `popupFocusConformanceTests.tsx:181-193` in the
+note. This turned select ×3, ngdlg-4, dlg-174, ngmenu-233, ngtoast-40, drw-65, dlg-237 and drw-289
+green without further port changes.
 
-1. Send the lead the revert/keep list before changing code. Plan:
-   - Revert the frame-late initial focus: the opening step's `when: 'next-frame'` (model
-     `brn-popover-steps.ts`, the pinned branch of the opening commands) goes back to `'always'`, and
-     the frame branch of `BrnFocusMover.move` for `'next-frame'`.
-   - Keep `'next-frame-if-dropped'` for the keeper re-check (dlg-240 / focus-conformance-33), because
-     Base UI's keeper re-check is frame-based and it is not initial focus. If the lead prefers, drop
-     it too.
-   - Keep: `brn-popover-active-focus.ts`, ring only on return targets, 98ccc4251, 1166909ce,
-     e3935849b, the ring and preventScroll return focus, the first-tabbable fallback, and the server
-     portal fix.
-2. Tests that should turn green without any further port fix once initial focus is synchronous again:
-   select-next keyboard activation ×3, ngdlg-4, dlg-174, ngmenu-233, drw-65 (the extra settle can
-   stay; it matches upstream's waitFor), ngtoast-40. Check each one; do not assume.
-3. Still red after the revert: drw-247 (provider `scrollTo`, see below) and drw-289 (menu-next
-   submenu initial focus; helper15 builds `initialFocus` false in a submenu, Base UI
-   `MenuPopup.tsx:81-82`).
-4. Turn each Base UI test that asserts the one-frame timing into a recorded-difference test: keep
-   the upstream title and scenario, assert what ours does (focus already inside synchronously), tag
-   it with the id, and put the difference plus the upstream file:line in the note. Known:
-   - dlg-222 and popover focus-conformance-5: `popupFocusConformanceTests.tsx:181`
-     ("moves focus into the popup one frame after a mouse press opens it").
-   - Check also `popupFocusConformanceTests.tsx:877-905` (focus recovery, dlg-240 /
-     focus-conformance-33). If the keeper re-check stays frame-based, those stay real tests.
-5. cancel-focus-frame (approved design: a command from every close step, destroy, and before a new
-   next-frame focus; the runner maps it to `cancelAll`; remove the `isOpen()` check in
-   `BrnFocusMover`'s frame handler). After step 1, the only frame focus left is
-   `'next-frame-if-dropped'` from the keeper. Tell the lead whether the unit still applies.
-6. Gate in groups of about 150 spec files (browser connections drop on 1100-file runs), push, and
-   report the sha.
+Still to do for the lead: cancel-focus-frame (approved, its own unit): the only frame focus left is
+the keeper's `'next-frame-if-dropped'`, so the cancel comes from every close step and destroy, the
+runner maps it to `cancelAll`, and the `isOpen()` check in `BrnFocusMover`'s frame handler goes; a
+failing-first test "close before the frame fires does not focus", and the cell count.
 
-## Red tests on the head (e3935849b)
+## Red tests on the head
 
-- select-next "keyboard activation of an item" ×3: frame-late initial focus. Fixed by step 1.
-- dialog service ngdlg-4 (`brn-dialog.service.spec.ts:95`): same cause, our own assertion. Fixed by
-  step 1.
-- menu-next ngmenu-233: same cause. The lead asked for the upstream and port step lists if it stays red
-  (upstream `menu-trigger-options.test.ts:212-230` at 9c4c57d fires keyDown at the trigger; our
-  native-button trigger needs a real key press).
-- drawer-next drw-247: with the faithful port the provider calls `window.scrollTo` twice. The lead wants
-  both call sites (file:line, stack) and what upstream's provider does at that point
-  (`DrawerVirtualKeyboardProvider`, 37df60d). Do not change the test or the provider.
-- drawer-next drw-289: menu-next submenu takes initial focus (helper15's fix pending).
+- drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`): with the faithful port
+  (`initialFocus` false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`)
+  the provider calls `window.scrollTo` twice, which the test forbids. The lead wants both call sites
+  (file:line, stack) and what upstream's provider does at that point (37df60d). Do not change the test
+  or the provider; nobody owns drawer-next right now.
 
 ## Open findings and notes
 
@@ -137,14 +121,14 @@ open stays immediate, as a recorded difference from Base UI. Next steps, in orde
   - An assertion of our own with no upstream counterpart is never changed; it goes to the owner.
   - Changed assertions get their own listed commit.
   - Never weaken a check, never `eslint-disable`, never add to ENGINE_FILES.
-- Lead: cancel-focus-frame design approved (see step 5); sel-558 approved after B3 (table first; first
+- Lead: cancel-focus-frame design approved (see the proposal 14 section); sel-558 approved after B3 (table first; first
   state what 1.x did and propose a config option name); cbx-11 `allowPropagation()` approved as
   designed (isolated commit, new table column, mutation proof).
 
 ## Queue, in order
 
-1. Proposal 14 B rework (above), gate, push.
-2. cancel-focus-frame, if it still applies.
+1. drw-247: send the lead the two `scrollTo` call sites and upstream's provider lines.
+2. cancel-focus-frame (see the proposal 14 section).
 3. sel-558: focus returns when the popup unmounts after the exit, as Base UI does
    (`FloatingFocusManager.tsx:790-905`; `disabled={!mounted}` in `PopoverPopup.tsx:125`,
    `DialogPopup.tsx:108`, `SelectPopup.tsx:478`). Design: the closing state carries a pending return
