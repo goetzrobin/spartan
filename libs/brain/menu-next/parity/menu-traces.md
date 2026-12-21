@@ -3240,14 +3240,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model)
-   No filterable menu: no pure function that maps a key in a vertical filter input to edit, navigate, enter the list or open a submenu.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model)
-   No filterable menu: no key mapping that opens a submenu only with the caret at the end of a query, in either direction.
-3. `menu-780` **horizontal: %s** (model)
-   No filterable menu: no key mapping for a horizontal filterable list.
-4. `menu-781` **vertical without caret info (select): %s** (model)
-   No filterable menu: no key mapping for a filter input without caret information (the filterable select's case).
+1. `menu-778` **vertical: %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+3. `menu-780` **horizontal: %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+4. `menu-781` **vertical without caret info (select): %s** (model; covered)
+   brn-filter-keys.spec.ts (filter-next): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
 
 ## internals/filter.test.ts
 
@@ -3257,8 +3257,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model)
-   No filterable menu: no accent-insensitive `contains` match ("Résumé" matches "resume").
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; covered)
+   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
 
 ## internals/useItemRegistry.test.tsx
 
