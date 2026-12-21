@@ -4,6 +4,7 @@ import { BrnComboboxCollection } from './lib/brn-combobox-collection';
 import { BrnComboboxEmpty } from './lib/brn-combobox-empty';
 import { BrnComboboxGroup, BrnComboboxGroupLabel } from './lib/brn-combobox-group';
 import { BrnComboboxInput } from './lib/brn-combobox-input';
+import { BrnComboboxInputGroup } from './lib/brn-combobox-input-area';
 import { BrnComboboxItem, BrnComboboxItemIndicator } from './lib/brn-combobox-item';
 import { BrnComboboxClear } from './lib/brn-combobox-parts';
 import { BrnComboboxList, BrnComboboxPopup, BrnComboboxPortal } from './lib/brn-combobox-popup';
@@ -15,6 +16,7 @@ export * from './lib/brn-combobox-collection';
 export * from './lib/brn-combobox-empty';
 export * from './lib/brn-combobox-group';
 export * from './lib/brn-combobox-input';
+export * from './lib/brn-combobox-input-area';
 export * from './lib/brn-combobox-inputs';
 export * from './lib/brn-combobox-item';
 export * from './lib/brn-combobox-keys';
@@ -41,6 +43,7 @@ export * from './lib/model/brn-combobox-steps';
 export const BrnComboboxImports = [
 	BrnCombobox,
 	BrnComboboxInput,
+	BrnComboboxInputGroup,
 	BrnComboboxTrigger,
 	BrnComboboxPortal,
 	BrnComboboxPopup,
