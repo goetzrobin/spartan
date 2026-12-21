@@ -227,6 +227,7 @@ test.describe('select-next scroll arrows', () => {
 	});
 
 	test.afterEach(async ({ page }) => {
+		await page.mouse.move(0, 0);
 		await page.clock.resume();
 	});
 

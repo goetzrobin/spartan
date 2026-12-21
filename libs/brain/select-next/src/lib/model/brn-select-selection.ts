@@ -124,15 +124,15 @@ export function brnSelectAutofillMatch<Key, Value>(
 
 export function brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
-	entries: Entries<Key, Value>,
 	context: BrnSelectContext<Value>,
 ): readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] {
-	if (state.kind !== 'open' || context.filterable || state.entries.length === 0 || entries.length === 0) return [];
+	const { entries } = state;
+	if (context.filterable || entries.length === 0) return [];
 	switch (state.value.kind) {
 		case 'single': {
 			const current = state.value.value;
 			if (current === null || brnSelectHasItem(entries, current, context)) return [];
-			const { initial } = state;
+			const initial = state.initial.kind === 'known' ? state.initial.value : null;
 			const value = initial !== null && brnSelectHasItem(entries, initial, context) ? initial : null;
 			return [{ type: 'propose-change', value: { kind: 'single', value }, reason: 'none', cause: null, toggled: null }];
 		}

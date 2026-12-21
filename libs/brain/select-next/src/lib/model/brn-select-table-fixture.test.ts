@@ -66,7 +66,15 @@ export type Row =
 	| 'open/multiple'
 	| 'open/echoing'
 	| 'open/echoing-released'
-	| 'open/activating';
+	| 'open/activating'
+	| 'open/settled'
+	| 'open/reconciling'
+	| 'open/settled-reconciling'
+	| 'closed/reconciling'
+	| 'closing/reconciling'
+	| 'closed/unknown-initial'
+	| 'open/unknown-initial'
+	| 'open/reconciling-from-empty';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -168,11 +176,27 @@ export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Va
 
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
 	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(value);
-	return after(empty, relisting(empty, entries));
+	return after(empty, [...relisting(empty, entries), { type: 'items-settled' }]);
+}
+
+function unknownInitial(): State {
+	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana'), { kind: 'unknown' });
+	return after(empty, [...relisting(empty, ENTRIES), { type: 'items-settled' }]);
+}
+
+function fromEmpty(): State {
+	const empty = after(brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana')), [
+		{ type: 'popup-opened' },
+	]);
+	return after(empty, relisting(empty, ENTRIES));
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
 	return after(listed(value), [{ type: 'popup-opened' }], context);
+}
+
+export function settled(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
+	return after(opened(value, context), [{ type: 'opening-settled', opening: 1 }], context);
 }
 
 function indicator(mark: string): Mark {
@@ -291,6 +315,14 @@ export const starts: Record<Row, State> = {
 	'open/echoing': echoing,
 	'open/echoing-released': after(echoing, [{ type: 'key-released', key: 'Enter' }]),
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
+	'open/settled': after(open, [{ type: 'opening-settled', opening: 1 }]),
+	'open/reconciling': after(open, [removed('b')]),
+	'open/settled-reconciling': after(open, [{ type: 'opening-settled', opening: 1 }, removed('b')]),
+	'closed/reconciling': after(closed, [removed('b')]),
+	'closing/reconciling': after(open, [{ type: 'popup-closed' }, removed('b')]),
+	'closed/unknown-initial': unknownInitial(),
+	'open/unknown-initial': after(unknownInitial(), [{ type: 'popup-opened' }]),
+	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -435,6 +467,10 @@ export const columns = {
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
 	'popup-positioned': sent({ type: 'popup-positioned' }),
 	'popup-positioned/unaligned': sent({ type: 'popup-positioned' }, { alignItemWithTrigger: false }),
+	'opening-settled': sent({ type: 'opening-settled', opening: 1 }),
+	'opening-settled/stale': sent({ type: 'opening-settled', opening: 0 }),
+	'items-settled': sent({ type: 'items-settled' }),
+	initialised: sent({ type: 'initialised' }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
 	'alignment-sized': sent(SIZED),
 	'alignment-unmeasurable': sent({ type: 'alignment-unmeasurable' }),
@@ -533,6 +569,9 @@ export const columnsByType = {
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
+	'opening-settled': ['opening-settled', 'opening-settled/stale'],
+	'items-settled': ['items-settled'],
+	initialised: ['initialised'],
 	'alignment-measured': ['alignment-measured'],
 	'alignment-sized': ['alignment-sized'],
 	'alignment-unmeasurable': ['alignment-unmeasurable'],
@@ -648,6 +687,11 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 				`list=${state.list.kind === 'present' ? listName(state.list.ref, state.list.id) : ''}`,
 			],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
+			[state.initial.kind === 'unknown', 'initial=unknown'],
+			[
+				state.reconcile.kind === 'pending',
+				`reconcile=${state.reconcile.kind === 'pending' ? state.reconcile.from : ''}`,
+			],
 		]),
 	];
 	if (state.kind === 'closed') return base.filter((part) => part !== '').join(' ');
@@ -668,6 +712,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
 		[state.anchored, 'anchored'],
+		[state.phase.kind === 'settled', 'settled'],
 		[state.modality === 'keyboard', 'keys'],
 		[
 			state.activation.kind === 'echoing' || state.activation.kind === 'held',
@@ -696,6 +741,12 @@ export function describeCommand(command: Command): string {
 		}
 		case 'focus-popup': {
 			return 'focus popup';
+		}
+		case 'settle-opening': {
+			return `settle opening ${command.opening}`;
+		}
+		case 'reconcile-items': {
+			return 'reconcile items';
 		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
@@ -760,9 +811,21 @@ export function describeCommands(commands: readonly Command[]): string {
 }
 
 export function rowOf(state: State): Row {
-	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
-	if (state.kind === 'closing') return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
+	if (state.kind === 'closed') {
+		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
+		if (state.reconcile.kind === 'pending') return 'closed/reconciling';
+		return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
+	}
+	if (state.kind === 'closing') {
+		if (state.reconcile.kind === 'pending') return 'closing/reconciling';
+		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
+	}
 	if (state.kind !== 'open') return state.kind;
+	if (state.initial.kind === 'unknown') return 'open/unknown-initial';
+	if (state.reconcile.kind === 'pending' && state.reconcile.from === 'empty') return 'open/reconciling-from-empty';
+	if (state.phase.kind === 'settled')
+		return state.reconcile.kind === 'pending' ? 'open/settled-reconciling' : 'open/settled';
+	if (state.reconcile.kind === 'pending') return 'open/reconciling';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';
 	if (state.activation.kind === 'held') return 'open/activating';

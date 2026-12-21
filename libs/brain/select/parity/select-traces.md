@@ -751,10 +751,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### Field › [data-focused] without a blur event
 
-1. `sel-273` **is removed when the focused trigger becomes disabled** (browser; missing feature)
-   No `data-focused` attribute.
-2. `sel-274` **is removed when the focused trigger unmounts** (browser; missing feature)
-   No `data-focused` attribute.
+1. `sel-273` **is removed when the focused trigger becomes disabled** (browser; gap)
+   Open: Chromium blurs a disabled button itself, so a browser port cannot show the path without a blur, and the trace needs the browser layer. The model-level test brn-form-control-disabled-focus.spec.ts (form-control-next) carries the tag; it fails when the form control keeps its focus on disable.
+2. `sel-274` **is removed when the focused trigger unmounts** (browser; gap)
+   Open: Chromium blurs a removed button itself, so a browser port cannot show the path without a blur. The model-level test is brn-field-focus-without-blur.spec.ts in field-next (fails when the field's unregister step keeps the leaving control's focus), but a `sel-` tag there is refused by the field-next inventory, so it carries `fld-30`.
 
 ### Field
 
@@ -793,29 +793,30 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-291` **skips null items when navigating** (browser; covered)
    rewrite brn-select-root-value.spec.ts: "skips null items when navigating". The items are filtered on `(openChange)`. Fails when the model ignores item-removed.
-2. `sel-292` **unselects the selected item if removed** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-4. `sel-294` **resets the value when every item is replaced and the item count is unchanged** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+2. `sel-292` **unselects the selected item if removed** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "unselects the selected item if removed". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets the value when the selected item is replaced and the item count is unchanged". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+4. `sel-294` **resets the value when every item is replaced and the item count is unchanged** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets the value when every item is replaced and the item count is unchanged". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
 5. `sel-295` **keeps the value when the items are only reordered** (browser; gap)
-6. `sel-296` **resets to default when the selected item is removed from the list** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+   Open: tried; the port passes, but also with every relist reconciling and the repair dropping the value: a reorder in an Angular `@for` moves the item views without an item-added or item-removed event, so nothing is reconciled and no mutation can make the test fail.
+6. `sel-296` **resets to default when the selected item is removed from the list** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets to default when the selected item is removed from the list". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). The initial value is the one the select holds after its first render (event `initialised`). Fails when that event is ignored (the value falls to null), and when no element change marks the select for reconciling.
+7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets via onValueChange and does not break in controlled mode when the selected item is removed". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when every item is marked selected while the value is set.
 8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning after controlled value reset and option replacement". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
 9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when value reset, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
 10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll. The popup lets go of the item it opened on once that item takes another value, so the stale value aligns with nothing.
-11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; missing feature)
-    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; missing feature)
-    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-13. `sel-560` **keeps the value when item values are recreated without isItemEqualToValue** (browser; gap)
-    New upstream since c89b313.
+11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "falls back to null when both selected and initial default are removed (uncontrolled)". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "falls back to null when both selected and initial default are removed (controlled)". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when every item is marked selected while the value is set.
+13. `sel-560` **keeps the value when item values are recreated without isItemEqualToValue** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "keeps the value when item values are recreated without isItemEqualToValue". New upstream since c89b313. Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). A value-only change of an item (`item-changed`) does not reconcile, as Base UI's positioner checks only element changes. Fails when an item change also reconciles.
 
 ### typeahead
 
@@ -840,10 +841,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: multiple
 
-1. `sel-313` **removes selections that no longer exist** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-2. `sel-314` **removes selections replaced without changing the item count** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+1. `sel-313` **removes selections that no longer exist** (browser; gap)
+   Open: tried; the port passes without any reconciling: the items unmount when the popup closes, so removals while closed are not seen, and the reopened popup marks nothing for a value without items. Base UI keeps the items mounted after the first open (`positioner/SelectPositioner.tsx:118`, `keepMounted: true`) and drops removed values when the mounted list changes (`:199-222`), so its value really changes; ours keeps `[a, c]`. On the owner list as a difference to decide.
+2. `sel-314` **removes selections replaced without changing the item count** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "removes selections replaced without changing the item count". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
    e2e manual: "should stay open after selecting an option in multi mode".
 4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; covered)
@@ -872,7 +873,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the highlight on an item deselected with the keyboard".
 16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; covered)
     rewrite brn-select-multiple-anchor.spec.ts: "anchors to the first selected item in rendered order across groups". Fails when the anchor is the last selected item instead of the first.
-17. `sel-329` **scrolls the first selected item into view on open** (browser; gap)
+17. `sel-329` **scrolls the first selected item into view on open** (browser; covered)
+    rewrite brn-select-root-gaps.spec.ts: "scrolls the first selected item into view on open". As upstream, the popup scrolls (alignItemWithTrigger off) and the first selected item is highlighted and inside it. Fails with the runner's scroll-into-view and focus scrolling turned off.
 18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should handle defaultValue as array in multiple mode".
 19. `sel-331` **should serialize multiple values correctly for form submission** (browser; covered)
@@ -897,8 +899,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: isItemEqualToValue
 
 1. `sel-339` **matches object values using the provided comparator** (browser)
-2. `sel-340` **matches object values when the popup is mounted on the initial render** (browser; gap)
-3. `sel-341` **passes item as the first comparator argument in multiple mode** (browser; gap)
+2. `sel-340` **matches object values when the popup is mounted on the initial render** (browser; covered)
+   rewrite brn-select-root-gaps.spec.ts: "matches object values when the popup is mounted on the initial render". Fails when single selection compares with `===` in place of isItemEqualToValue.
+3. `sel-341` **passes item as the first comparator argument in multiple mode** (browser; covered)
+   rewrite brn-select-root-gaps.spec.ts: "passes item as the first comparator argument in multiple mode". Fails with the comparator's arguments swapped in multiple mode.
 
 ### prop: onItemHighlighted
 
@@ -959,9 +963,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; covered)
    rewrite brn-select-selected-index.spec.ts: "opens on the selected item when item values are new objects on every render". Fails when single selection ignores isItemEqualToValue.
 5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
-   Open: tried; a value set in `(openChange)` as the popup opens is not the item the popup opens on: focus and highlight stay on the old value.
+   Open: the popup now opens on the value set in `(openChange)` (open `phase: 'entering'` until the first render after opening; brn-select-open-change-value.spec.ts, fails with the phase forced to `settled`). Still open on the last assertion: Enter on that item proposes the value the select already holds, and form-control-next refuses an equal proposal (`brn-form-control-changes.ts:122`), so no valueChange is emitted for the string case; Base UI calls onValueChange. Question for the owner (form-control-next).
 6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: the reopened popup now focuses and highlights the value set in `(openChange)` (brn-select-open-change-value.spec.ts); the last assertion (onValueChange with 'bob' on Enter) fails for the same reason as sel-566.
 
 ## SelectScrollArrow.test.tsx
 
@@ -1039,10 +1043,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### style hooks
 
-1. `sel-384` **sets data-popup-side to the current popup side** (browser; missing feature)
-   No `data-popup-side` attribute.
-2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-384` **sets data-popup-side to the current popup side** (browser; covered)
+   rewrite brn-select-popup-side.spec.ts: "sets data-popup-side to the current popup side". The trigger reads the popover placement's side while the popup is open or animating out, as Base UI's trigger reads `popupSide` while mounted. Failed before the trigger had the attribute.
+2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; covered)
+   rewrite brn-select-popup-side.spec.ts: "sets data-popup-side to the resolved side when alignItemWithTrigger is active". The positioner reports `data-side="none"` while the trigger reports the placement's resolved side. Failed before the trigger had the attribute.
 3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser)
    No `data-popup-open` or `data-pressed` attribute on the trigger; it sets `aria-expanded`.
 
@@ -1250,8 +1254,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
    rewrite brn-select-touch-tap.spec.ts: "opens on a tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch.
 2. `sel-571` **closes on another tap on the trigger** (browser; covered)
    rewrite brn-select-touch-tap.spec.ts: "closes on another tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch (the tap cannot open the popup it then closes).
-3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since c89b313. Open: tried; the upstream assertion (some `[role="presentation"]` element with `position: fixed`) also holds without any backdrop here, because the popover positioner is itself `role="presentation"` with `position: fixed` (`brn-popover-positioner.ts`); the ported test passed with the select made non-modal, so it proves nothing. Question for the owner: port with a narrower check (the internal backdrop), or keep open.
+3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "covers the page with a backdrop when a tap opens it". New upstream since c89b313. Narrowed (owner decision): the check looks only at the internal backdrop (`[role="presentation"][data-brn-popover-backdrop]`, computed `position: fixed`), because upstream's any-`[role="presentation"]` check also matches the popover positioner here. Fails with the select made non-modal (`BRN_POPOVER_MODAL` false).
 
 ## Shared suite: popupListConformanceTests
 
@@ -1288,7 +1292,7 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
 5. `sel-475` **opens past a disabled first item** (browser; covered)
-   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor.
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor. Model cases (first and last anchor past a disabled end, Enter open, and the relist path) in `model/brn-select-open-anchor.spec.ts`, each failing with `skipDisabled: false`.
 6. `sel-476` **opens with %s without activating an item** (browser; covered)
    rewrite brn-select-list-conformance-keys.spec.ts: "opens with %s without activating an item". Fails when an Enter or Space open highlights nothing.
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
@@ -1383,27 +1387,27 @@ Called from SelectPopup.test.tsx with `initialFocus: false`, `restoreFocus: 'tab
    Not applicable: the suite skips `initialFocus` for the select (`initialFocus: false`).
 6. `sel-516` **is not called again when the popup closes** (browser; not applicable)
    Not applicable: the suite skips `initialFocus` for the select (`initialFocus: false`).
-7. `sel-517` **focuses the trigger by default** (browser; gap)
-   Focus never leaves the trigger.
-8. `sel-518` **focuses the element of a ref** (browser; missing feature)
-   No `finalFocus` input.
-9. `sel-519` **focuses the right element when a function returns $name** (browser; missing feature)
-   No `finalFocus` input.
-10. `sel-520` **does not move focus when `false`** (browser; missing feature)
-    No `finalFocus` input.
+7. `sel-517` **focuses the trigger by default** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the trigger by default". The select forwards `finalFocus` to the popover; closed with an item press. Fails with `finalFocus` forced to `false`.
+8. `sel-518` **focuses the element of a ref** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the element of a ref". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+9. `sel-519` **focuses the right element when a function returns $name** (browser; covered)
+   rewrite brn-select-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+10. `sel-520` **does not move focus when `false`** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when `false`". The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
     Changed upstream in v1.10.0: first waits until focus has moved into the popup before the close.
 11. `sel-521` **passes the close type to a function** (browser; missing feature)
     No `finalFocus` input.
-12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; gap)
-    New upstream since c89b313.
+12. `sel-574` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
 13. `sel-575` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
     New upstream since c89b313.
 14. `sel-576` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
     New upstream since c89b313.
-15. `sel-577` **does not move focus when a function returns $name** (browser; gap)
-    New upstream since c89b313.
-16. `sel-578` **calls a function while the refs inside the popup are still set** (browser; gap)
-    New upstream since c89b313.
+15. `sel-577` **does not move focus when a function returns $name** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "does not move focus when a function returns $name". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
+16. `sel-578` **calls a function while the refs inside the popup are still set** (browser; covered)
+    rewrite brn-select-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set". New upstream since c89b313. The select forwards `finalFocus` to the popover; closed with an item press. Fails when the select ignores its `finalFocus` input (always `true`).
 17. `sel-579` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
     New upstream since c89b313.
 18. `sel-580` **does not scroll the page to the trigger it returns focus to** (browser; gap)
@@ -1484,28 +1488,29 @@ Called from SelectFilterRoot.test.tsx.
 
 Called from SelectPositioner.test.tsx with `stableState: false` and no Viewport.
 
-1. `sel-573` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
-   New upstream since c89b313.
+1. `sel-573` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   rewrite brn-select-anchor-hidden.spec.ts: "marks the anchor hidden while a scrolling ancestor clips it". New upstream since c89b313. Fails when the hide middleware's `referenceHidden` is read inverted.
 
 ### prop: $prop
 
-1. `sel-541` **offsets the positioner when a number is specified** (browser; gap)
-   Ours takes `sideOffset` on the popover.
-2. `sel-542` **offsets the positioner when a function is specified** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-3. `sel-543` **reads $description inside the function** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+1. `sel-541` **offsets the positioner when a number is specified** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "offsets the positioner when a number is specified". Fails when a number offset resolves to 0.
+2. `sel-542` **offsets the positioner when a function is specified** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "offsets the positioner when a function is specified". Fails when a function offset resolves to 0.
+3. `sel-543` **reads $description inside the function** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "reads $description inside the function". Fails with the raw physical side in the data (logical cases) and with the data read from the initial placement (flip cases).
 
-4. `sel-544` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-5. `sel-545` **places the popup on the default side when it fits** (browser; gap)
+4. `sel-544` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "rests exactly at collisionPadding from the colliding edge". `fallbackAxisSide: 'none'` as upstream's `collisionAvoidance`, on the select's new `fallbackAxisSide` input. Fails with the collision padding raised by 5000px.
+5. `sel-545` **places the popup on the default side when it fits** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "places the popup on the default side when it fits". Fails when a rendered bottom side reports top.
 
 ### prop: collisionAvoidance
 
-1. `sel-546` **uses the dropdown default when the prop is not set** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-2. `sel-547` **uses the prop over the default** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+1. `sel-546` **uses the dropdown default when the prop is not set** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "uses the dropdown default when the prop is not set". Fails with flipping turned off.
+2. `sel-547` **uses the prop over the default** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "uses the prop over the default". Uses the select's new `fallbackAxisSide` input, forwarded to the popover. Fails with flipping turned off, and with the fallback axis direction forced to none.
 
 3. `sel-548` **passes the same state object while nothing it holds changes** (browser; not applicable)
    Not applicable: the select calls the suite with `stableState: false`, which skips it.
@@ -1532,7 +1537,7 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 ### IME composition
 
 1. `sel-587` **dismisses on an Escape after the composition ends** (browser; covered)
-   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early. The composing Escape is ignored synchronously, so the test settles change detection in place of upstream's 10 ms wait; that part fails with the overlay tree's isComposing check removed.
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
@@ -1576,16 +1581,16 @@ Called from SelectPortal.test.tsx since v1.10.0, without `exhaustive`, so the `c
 
 ### prop: container
 
-1. `sel-604` **renders the popup inside an element** (browser; gap)
-   New upstream since c89b313.
-2. `sel-605` **renders the popup inside the element of a ref** (browser; gap)
-   New upstream since c89b313.
-3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; gap)
-   New upstream since c89b313.
+1. `sel-604` **renders the popup inside an element** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside an element". New upstream since c89b313. Fails when the portal ignores its container.
+2. `sel-605` **renders the popup inside the element of a ref** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside the element of a template reference on $name". New upstream since c89b313. The Angular form of a ref is a template reference variable, on an ancestor or a later sibling. Fails when the portal ignores its container.
+3. `sel-606` **renders the popup inside a container that is set after the first render** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render". New upstream since c89b313. Fails when the portal ignores its container.
 4. `sel-607` **moves the popup when the container changes** (browser; gap)
    New upstream since c89b313.
-5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; gap)
-   New upstream since c89b313.
+5. `sel-608` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
+   rewrite brn-select-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass". New upstream since c89b313. The Angular form of a ref attached in the same commit; zone and zoneless. Fails when the portal ignores its container.
 
 ### event propagation
 
@@ -2299,7 +2304,8 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 
 ### libs/brain/select/src/lib/brn-select-trigger.spec.ts
 
-1. `old-sel-1` **focuses itself when clicked, so keyboard navigation reaches it** (browser)
+1. `old-sel-1` **focuses itself when clicked, so keyboard navigation reaches it** (browser; breaking select-1x:focus-model)
+   A click on the trigger opens the popup and focus moves into it (owner decision, proposal 11); keyboard navigation happens in the popup, and focus returns to the trigger on close.
 
 ### libs/brain/select/src/lib/brn-select.spec.ts
 
@@ -2333,12 +2339,14 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 9. `old-sel-16` **does not toggle when Space extends type-ahead in a multiple select** (browser)
 10. `old-sel-17` **closes without committing on Tab** (browser)
 11. `old-sel-18` **closes on Escape without committing** (browser)
-12. `old-sel-19` **keeps focus on the trigger while navigating (aria-activedescendant model)** (browser)
+12. `old-sel-19` **keeps focus on the trigger while navigating (aria-activedescendant model)** (browser; breaking select-1x:focus-model)
+    The highlighted option takes DOM focus and the trigger has no aria-activedescendant (owner decision, proposal 11).
 13. `old-sel-20` **toggles the active value on Space without closing when multiple** (browser)
 14. `old-sel-21` **closes without toggling on Tab when multiple** (browser)
 15. `old-sel-22` **does not commit a disabled active option on Enter** (browser)
 16. `old-sel-23` **does not toggle a disabled active option on Enter when multiple** (browser)
-17. `old-sel-24` **prevents the default of mousedown on an option** (browser)
+17. `old-sel-24` **prevents the default of mousedown on an option** (browser; breaking select-1x:focus-model)
+    Options take focus, so their mousedown is not prevented to keep focus on the trigger (owner decision, proposal 11).
 
 <!-- prettier-ignore -->
 ### libs/helm/select/src/lib/__tests__/hlm-select-placeholder.spec.ts
