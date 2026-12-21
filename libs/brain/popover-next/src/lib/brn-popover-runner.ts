@@ -185,6 +185,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'leave-tree': {
+				this._focus.dropPending();
 				this._leave();
 				return;
 			}

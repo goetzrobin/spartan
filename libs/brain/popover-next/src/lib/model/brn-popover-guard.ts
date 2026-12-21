@@ -14,7 +14,11 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 const TAB: BrnInputSource = { kind: 'tab' };
 
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
-	return { state, commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB }], request: null };
+	return {
+		state,
+		commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB, ring: 'browser' }],
+		request: null,
+	};
 }
 
 type Guard = Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'];
@@ -56,7 +60,7 @@ function popupGuard(
 					const trigger = ownerTrigger(state.owner);
 					return {
 						state,
-						commands: [{ type: 'focus', target: 'trigger', when: 'always', trigger, source: TAB }],
+						commands: [{ type: 'focus', target: 'trigger', when: 'always', trigger, source: TAB, ring: 'browser' }],
 						request: null,
 					};
 				}
@@ -68,6 +72,7 @@ function popupGuard(
 						when: 'always',
 						trigger: ownerTrigger(state.owner),
 						source: TAB,
+						ring: 'browser',
 					};
 					return { state, commands: [after], request: null };
 				}

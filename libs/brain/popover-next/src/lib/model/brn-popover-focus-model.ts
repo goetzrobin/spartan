@@ -12,11 +12,14 @@ export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
 
 export type BrnFocusWhen = 'always' | 'lost';
 
+export type BrnFocusRing = 'shown' | 'browser';
+
 export interface BrnTargetFocus {
 	target: BrnFocusTarget;
 	when: BrnFocusWhen;
 	trigger: BrnTriggerId | null;
 	source: BrnInputSource | null;
+	ring: BrnFocusRing;
 }
 
 export type BrnPressedControl = { kind: 'control'; element: BrnFocusable } | { kind: 'none' };

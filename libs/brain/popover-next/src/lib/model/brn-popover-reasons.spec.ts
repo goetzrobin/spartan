@@ -40,6 +40,7 @@ describe('item-press', () => {
 			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+			ring: 'browser',
 		});
 		expect(brnPopoverReason(state)).toBe('item-press');
 		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
@@ -75,6 +76,7 @@ describe('close-press with the reason item-press, as an owner reports a pick fro
 			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+			ring: 'browser',
 		});
 		expect(brnPopoverReason(state)).toBe('item-press');
 	});
@@ -125,6 +127,7 @@ describe('press-released-outside', () => {
 			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
+			ring: 'browser',
 		});
 		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
@@ -156,6 +159,7 @@ describe('area-press', () => {
 			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'mouse' },
+			ring: 'browser',
 		});
 		expect(brnPopoverActiveTrigger(state)).toBeNull();
 	});
@@ -168,6 +172,7 @@ describe('area-press', () => {
 			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
+			ring: 'browser',
 		});
 	});
 
@@ -180,6 +185,7 @@ describe('area-press', () => {
 			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'keyboard' },
+			ring: 'shown',
 		});
 	});
 
@@ -234,6 +240,7 @@ describe('trigger removal, by the triggerRemoved option', () => {
 			when: 'always',
 			trigger: null,
 			source: null,
+			ring: 'browser',
 		});
 	});
 
@@ -272,6 +279,7 @@ describe('a controlled reopen asked for while closing', () => {
 			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
+			ring: 'browser',
 		});
 	});
 
@@ -287,6 +295,7 @@ describe('a controlled reopen asked for while closing', () => {
 			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard', action: 'activate' } },
+			ring: 'browser',
 		});
 	});
 

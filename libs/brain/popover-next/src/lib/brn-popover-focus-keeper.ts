@@ -3,10 +3,15 @@ function lost(active: Element | null): boolean {
 	return active instanceof HTMLElement && !active.checkVisibility();
 }
 
+export function brnRefocusIfLost(popup: HTMLElement, isOpen: () => boolean): void {
+	if (isOpen() && lost(popup.ownerDocument.activeElement)) popup.focus({ preventScroll: true });
+}
+
 export function brnKeepFocusInside(
 	popup: HTMLElement,
 	isOpen: () => boolean,
-	holdsFocus: () => boolean = () => false,
+	holdsFocus: () => boolean,
+	recheckNextFrame: () => void,
 ): () => void {
 	const document = popup.ownerDocument;
 	let holding = false;
@@ -21,6 +26,7 @@ export function brnKeepFocusInside(
 	const recover = () => {
 		if (!holding || !isOpen() || !lost(document.activeElement)) return;
 		popup.focus({ preventScroll: true });
+		recheckNextFrame();
 	};
 	const pressEnded = () => {
 		stopWaiting();

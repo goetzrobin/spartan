@@ -71,7 +71,7 @@ describe('anchor-pressed', () => {
 		const { last } = run(uncontrolled, [programOpen, anchorPressed(area)]);
 		expect(last.commands).toEqual([
 			{ type: 'remember-pressed', pressed: area },
-			{ type: 'focus', target: 'popup-initial', when: 'lost', trigger: null, source: null },
+			{ type: 'focus', target: 'popup-initial', when: 'lost', trigger: null, source: null, ring: 'browser' },
 		]);
 	});
 

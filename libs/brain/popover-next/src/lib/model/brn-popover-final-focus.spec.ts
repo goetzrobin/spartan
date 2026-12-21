@@ -26,7 +26,7 @@ describe('BrnPopover model, focus after close', () => {
 	it('focuses what had focus before opening when the trigger is gone [ngp-9]', () => {
 		const steps = run([press, { type: 'trigger-removed', trigger: T1 }, escape]);
 		expect(focusOf(steps[2])).toEqual([
-			{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
+			{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null, ring: 'shown' },
 		]);
 	});
 
@@ -70,6 +70,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'browser',
 			},
 		]);
 	});
@@ -94,6 +95,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'browser',
 			},
 		]);
 	});
@@ -111,6 +113,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'shown',
 			},
 		]);
 	});
@@ -125,10 +128,11 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'lost',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'shown',
 			},
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], lost)[2])).toEqual([
-			{ type: 'focus', target: 'before-open', when: 'lost', trigger: null, source: null },
+			{ type: 'focus', target: 'before-open', when: 'lost', trigger: null, source: null, ring: 'shown' },
 		]);
 	});
 

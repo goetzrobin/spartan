@@ -1,9 +1,10 @@
 import { brnAreaReleaseTimer } from './brn-popover-area-timer';
-import { brnCloseType } from './brn-popover-close-type';
+import { brnCloseType, brnFocusRing } from './brn-popover-close-type';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import type {
 	BrnCloseBy,
 	BrnCloseRequest,
+	BrnFocusRing,
 	BrnFocusScope,
 	BrnFocusWhen,
 	BrnInputSource,
@@ -203,6 +204,7 @@ export function openingCommands(
 				when: 'always',
 				trigger: ownerTrigger(owner),
 				source: ownerSource(owner),
+				ring: 'browser',
 			});
 			return commands;
 		}
@@ -224,21 +226,24 @@ function finalFocus(
 			return [{ type: 'focus-final', reason, closeType: brnCloseType(reason, by), trigger: ownerTrigger(owner) }];
 		}
 		case 'trigger': {
-			return rule.blockedBy.includes(reason) ? [] : [returnFocus(owner, rule.when)];
+			return rule.blockedBy.includes(reason)
+				? []
+				: [returnFocus(owner, rule.when, brnFocusRing(brnCloseType(reason, by)))];
 		}
 	}
 }
 
-function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen): BrnPopoverCommand {
+function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen, ring: BrnFocusRing): BrnPopoverCommand {
 	switch (owner.kind) {
 		case 'trigger': {
-			return { type: 'focus', target: 'trigger', when, trigger: owner.trigger, source: ownerSource(owner) };
+			return { type: 'focus', target: 'trigger', when, trigger: owner.trigger, source: ownerSource(owner), ring };
 		}
 		case 'program': {
-			return { type: 'focus', target: 'before-open', when, trigger: owner.trigger ?? owner.fallback, source: null };
+			const trigger = owner.trigger ?? owner.fallback;
+			return { type: 'focus', target: 'before-open', when, trigger, source: null, ring };
 		}
 		case 'area': {
-			return { type: 'focus', target: 'before-open', when, trigger: null, source: ownerSource(owner) };
+			return { type: 'focus', target: 'before-open', when, trigger: null, source: ownerSource(owner), ring };
 		}
 	}
 }
@@ -254,7 +259,8 @@ function focusCommand(owner: BrnPopoverOwner, close: BrnCloseRequest, context: B
 	if (typeof focus === 'object') {
 		return [{ type: 'focus', ...focus }];
 	}
-	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source: ownerSource(owner) }];
+	const source = ownerSource(owner);
+	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source, ring: 'browser' }];
 }
 
 function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverCommand[] {
