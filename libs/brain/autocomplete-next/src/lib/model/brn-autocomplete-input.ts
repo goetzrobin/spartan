@@ -7,6 +7,7 @@ import {
 } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_AUTOCOMPLETE_LIST_SETTLE,
+	type BrnAutocompleteSettleCause,
 	brnAutocompleteRenderedOf,
 	brnAutocompleteSettled,
 } from './brn-autocomplete-list';
@@ -98,6 +99,11 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 	}
 }
 
+function valueChangeCause(typed: boolean, requeried: boolean): BrnAutocompleteSettleCause {
+	if (typed) return 'typed';
+	return requeried ? 'requeried' : 'list';
+}
+
 export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	value: string,
@@ -123,7 +129,7 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 		state,
 		changed,
 		context,
-		{ cause: typed ? 'typed' : requeried ? 'requeried' : 'list', opening: 'none', clearedBy: 'none' },
+		{ cause: valueChangeCause(typed, requeried), opening: 'none', clearedBy: 'none' },
 		[...scroll, ...submit],
 	);
 }
