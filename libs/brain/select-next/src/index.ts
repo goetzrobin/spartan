@@ -2,6 +2,7 @@ import { BrnSelect } from './lib/brn-select';
 import { BrnSelectGroup, BrnSelectGroupLabel, BrnSelectSeparator } from './lib/brn-select-group';
 import { BrnSelectItem, BrnSelectItemText } from './lib/brn-select-item';
 import { BrnSelectItemIndicator, BrnSelectItemIndicatorPresence } from './lib/brn-select-item-indicator';
+import { BrnSelectLabel } from './lib/brn-select-label';
 import { BrnSelectList } from './lib/brn-select-list';
 import { BrnSelectPopup, BrnSelectPortal } from './lib/brn-select-popup';
 import { BrnSelectScrollDownArrow, BrnSelectScrollUpArrow } from './lib/brn-select-scroll-arrow';
@@ -16,6 +17,7 @@ export * from './lib/brn-select-item';
 export * from './lib/brn-select-item-indicator';
 export * from './lib/brn-select-item-indicator-token';
 export * from './lib/brn-select-keys';
+export * from './lib/brn-select-label';
 export * from './lib/brn-select-labels';
 export * from './lib/brn-select-list';
 export * from './lib/brn-select-options';
@@ -43,6 +45,7 @@ export * from './lib/model/brn-select-typing';
 export const BrnSelectImports = [
 	BrnSelect,
 	BrnSelectTrigger,
+	BrnSelectLabel,
 	BrnSelectValue,
 	BrnSelectPortal,
 	BrnSelectPopup,

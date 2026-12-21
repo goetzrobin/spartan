@@ -1,11 +1,12 @@
-import { DestroyRef, NgZone } from '@angular/core';
-import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { BrnPopoverCloseWatch } from './brn-popover-close-watch';
 import { BrnFocusMover } from './brn-popover-focus-mover';
+import { brnWatchOriginLoss } from './brn-popover-origin-watch';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
+import { BrnPopoverTimers } from './brn-popover-timers';
 import { brnEscapeDecision } from './model/brn-popover-decision';
-import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
+import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
 	BrnOverlayMembership,
@@ -13,9 +14,6 @@ import type {
 	BrnOverlayRegistration,
 } from './overlay-tree/brn-overlay-registration';
 import { brnShadowRoots } from './overlay-tree/brn-overlay-shadow-roots';
-
-type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
-type BrnHoverDelay = Extract<BrnTimeCommand<BrnHoverTimeout>, { type: 'after-delay' }>;
 
 type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
 
@@ -25,17 +23,18 @@ type BrnTreePlace =
 
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
-	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverDelay>>>;
+	private readonly _timers: BrnPopoverTimers;
 	private readonly _scroll: BrnPopoverScrollWatch;
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
+	private readonly _closeWatch: BrnPopoverCloseWatch;
 	private readonly _size: BrnPopoverRunnerHost['size'];
 
 	private readonly _registration: BrnOverlayRegistration = {
 		elements: () => {
 			const placed = this._host.placed();
-			return placed === null ? this._host.triggerElements() : [placed, ...this._host.triggerElements()];
+			return placed === null ? this._host.insideElements() : [placed, ...this._host.insideElements()];
 		},
 		backdrop: () => this._page.backdrop,
 		popup: () => this._host.content(),
@@ -47,7 +46,8 @@ export class BrnPopoverRunner {
 		holdsFocus: () => this._host.holdsFocus(),
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
-		takesOutsidePress: () => this._host.closesOnOutsidePress(),
+		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
+		watchesCloseRequests: () => this._closeWatch.armed(),
 		onOutsidePress: (press, cause) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);
 		},
@@ -58,24 +58,9 @@ export class BrnPopoverRunner {
 	};
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {
-		const destroyRef = _host.injector.get(DestroyRef);
-		const zone = _host.injector.get(NgZone);
-		const timer = () =>
-			new BrnTimeExecutor<BrnHoverDelay>({
-				destroyRef,
-				zone,
-				finished: (elapsed) => {
-					this._host.emit(elapsed.token, null);
-				},
-			});
-		this._timers = {
-			'hover-open': timer(),
-			'hover-close': timer(),
-			'patient-click': timer(),
-			'hover-intent': timer(),
-			'area-release': timer(),
-		};
+		this._timers = new BrnPopoverTimers(_host);
 		this._scroll = new BrnPopoverScrollWatch(_host);
+		this._closeWatch = new BrnPopoverCloseWatch(_host);
 		this._size = _host.size;
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());
 		this._focus = new BrnFocusMover({
@@ -136,7 +121,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus-final': {
-				this._focus.moveFinal(command.reason, command.trigger);
+				this._focus.moveFinal(command.reason, command.closeType, command.trigger);
 				return;
 			}
 			case 'lock-scroll': {
@@ -156,16 +141,11 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'start-timer': {
-				this._timers[command.timer].cancelAll();
-				this._timers[command.timer].run({
-					type: 'after-delay',
-					delay: brnMs(command.ms),
-					token: { type: 'timer-elapsed', timer: command.timer, trigger: command.trigger },
-				});
+				this._timers.start(command);
 				return;
 			}
 			case 'cancel-timer': {
-				this._timers[command.timer].cancelAll();
+				this._timers.cancel(command.timer);
 				return;
 			}
 			case 'track-hover-exit':
@@ -257,12 +237,14 @@ export class BrnPopoverRunner {
 		if (this._tree.kind === 'outside') return;
 		this._stopFollowingOrigin();
 		this._tree.membership.leave();
+		this._closeWatch.left();
 		this._tree = { kind: 'outside', origin: this._tree.membership.origin };
 	}
 
 	private _enterTree(): void {
 		if (this._tree.kind === 'inside') return;
 		this._tree = { kind: 'inside', membership: this._host.tree.register(this._registration), origin: { kind: 'none' } };
+		this._closeWatch.entered();
 	}
 
 	private _followOrigin(): void {
@@ -271,16 +253,10 @@ export class BrnPopoverRunner {
 		if (place.kind === 'outside' || place.origin.kind === 'following' || view === null) return;
 		const anchor = this._host.tree.lifetimeAnchor(place.membership.origin);
 		if (anchor === null) return;
-		const observer = new view.MutationObserver(() => {
-			if (anchor.isConnected) return;
+		const stop = brnWatchOriginLoss(view, this._host.document, anchor, () => {
 			this._stopFollowingOrigin();
 			this._host.emit({ type: 'origin-removed' }, null);
 		});
-		const roots = new Set<Node>([this._host.document, anchor.getRootNode()]);
-		for (const root of roots) observer.observe(root, { childList: true, subtree: true });
-		const stop = () => {
-			observer.disconnect();
-		};
 		this._tree = { ...place, origin: { kind: 'following', stop } };
 	}
 
@@ -295,6 +271,6 @@ export class BrnPopoverRunner {
 		this._leave();
 		this._scroll.stop();
 		this._page.destroy();
-		for (const timer of Object.values(this._timers)) timer.cancelAll();
+		this._timers.cancelAll();
 	}
 }

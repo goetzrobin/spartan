@@ -2,6 +2,7 @@ import { type Injector, type Signal, computed, signal } from '@angular/core';
 import { type BrnMs, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverInline } from './brn-popover-inline';
+import { BrnPopoverInsides } from './brn-popover-insides';
 import { BRN_POPOVER_SECOND_PORTAL, BRN_POPOVER_SECOND_VIEWPORT } from './brn-popover-messages';
 import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
@@ -132,6 +133,7 @@ export class BrnPopoverRegistry {
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly size: BrnPopoverSizer;
+	public readonly insides = new BrnPopoverInsides();
 	public readonly inline = new BrnPopoverInline((trigger) => this.triggerElement(trigger));
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
@@ -237,6 +239,10 @@ export class BrnPopoverRegistry {
 		return () => {
 			this._hoverAreas.send({ type: 'area-removed', element });
 		};
+	}
+
+	public registerInside(element: HTMLElement): () => void {
+		return this.insides.register(element);
 	}
 
 	public registerPositioner(positioner: HTMLElement): () => void {

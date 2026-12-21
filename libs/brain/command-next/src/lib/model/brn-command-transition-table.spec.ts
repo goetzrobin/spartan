@@ -39,6 +39,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'form-change-registered': 'live | disabled -,- | forms change,- | bound - | default | []',
 		'form-touch-registered': 'live | disabled -,- | forms -,touch | bound - | default | []',
 		'input-blurred': 'live | disabled -,- | forms -,- | bound - | default | []',
+		'items-rendered': 'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"await-render"}]',
+		'render-passed': 'live | disabled -,- | forms -,- | bound - | default | []',
 		destroyed: 'destroyed | default | []',
 	},
 	'live/disabled': {
@@ -70,6 +72,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'form-change-registered': 'live | disabled input,- | forms change,- | bound - | default | []',
 		'form-touch-registered': 'live | disabled input,- | forms -,touch | bound - | default | []',
 		'input-blurred': 'live | disabled input,- | forms -,- | bound - | default | []',
+		'items-rendered': 'live | disabled input,- | forms -,- | bound - | ordering | default | [{"type":"await-render"}]',
+		'render-passed': 'live | disabled input,- | forms -,- | bound - | default | []',
 		destroyed: 'destroyed | default | []',
 	},
 	'live/forms': {
@@ -108,6 +112,9 @@ const table: Record<Row, Record<Column, string>> = {
 		'form-change-registered': 'live | disabled -,- | forms change,touch | bound - | default | []',
 		'form-touch-registered': 'live | disabled -,- | forms change,touch | bound - | default | []',
 		'input-blurred': 'live | disabled -,- | forms change,touch | bound - | default | [{"type":"notify-form-touch"}]',
+		'items-rendered':
+			'live | disabled -,- | forms change,touch | bound - | ordering | default | [{"type":"await-render"}]',
+		'render-passed': 'live | disabled -,- | forms change,touch | bound - | default | []',
 		destroyed: 'destroyed | default | []',
 	},
 	'live/bound': {
@@ -148,6 +155,48 @@ const table: Record<Row, Record<Column, string>> = {
 		'form-change-registered': 'live | disabled -,- | forms change,- | bound Bee | default | []',
 		'form-touch-registered': 'live | disabled -,- | forms -,touch | bound Bee | default | []',
 		'input-blurred': 'live | disabled -,- | forms -,- | bound Bee | default | []',
+		'items-rendered': 'live | disabled -,- | forms -,- | bound Bee | ordering | default | [{"type":"await-render"}]',
+		'render-passed': 'live | disabled -,- | forms -,- | bound Bee | default | []',
+		destroyed: 'destroyed | default | []',
+	},
+	'live/ordering': {
+		'key-pressed/enter':
+			'live | disabled -,- | forms -,- | bound - | ordering | prevent | [{"type":"select-item","key":"a","reason":"enter-key"}]',
+		'key-pressed/arrow-down':
+			'live | disabled -,- | forms -,- | bound - | ordering | prevent | [{"type":"move-highlight","move":"next"}]',
+		'key-pressed/meta-up':
+			'live | disabled -,- | forms -,- | bound - | ordering | prevent | [{"type":"move-highlight","move":"first"}]',
+		'key-pressed/alt-down':
+			'live | disabled -,- | forms -,- | bound - | ordering | prevent | [{"type":"highlight-item","key":"apple","reason":"keyboard"}]',
+		'key-pressed/vim-k':
+			'live | disabled -,- | forms -,- | bound - | ordering | prevent | [{"type":"move-highlight","move":"previous"}]',
+		'key-pressed/home': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'key-pressed/composing': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'item-pressed':
+			'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"highlight-item","key":"b","reason":"pointer"},{"type":"select-item","key":"b","reason":"item-press"}]',
+		'item-pressed/disabled': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'item-hovered':
+			'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"hover-item","key":"b","pointerType":"mouse"}]',
+		'item-registered': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'item-registered/other': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'item-changed': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'value-input-changed':
+			'live | disabled -,- | forms -,- | bound Bee | ordering | default | [{"type":"highlight-item","key":"b","reason":"none"}]',
+		'value-input-changed/highlighted': 'live | disabled -,- | forms -,- | bound A | ordering | default | []',
+		'value-input-changed/unset': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'search-proposed':
+			'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"accept-search","value":"ap","reason":"input-change"}]',
+		'search-input-changed':
+			'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"apply-search","value":"ap"}]',
+		'form-value-written':
+			'live | disabled -,- | forms -,- | bound - | ordering | default | [{"type":"apply-search","value":"ap"}]',
+		'disabled-input-changed': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'form-disabled-changed': 'live | disabled -,form | forms -,- | bound - | ordering | default | []',
+		'form-change-registered': 'live | disabled -,- | forms change,- | bound - | ordering | default | []',
+		'form-touch-registered': 'live | disabled -,- | forms -,touch | bound - | ordering | default | []',
+		'input-blurred': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'items-rendered': 'live | disabled -,- | forms -,- | bound - | ordering | default | []',
+		'render-passed': 'live | disabled -,- | forms -,- | bound - | default | [{"type":"order-items"}]',
 		destroyed: 'destroyed | default | []',
 	},
 	destroyed: {
@@ -175,6 +224,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'form-change-registered': 'destroyed | default | []',
 		'form-touch-registered': 'destroyed | default | []',
 		'input-blurred': 'destroyed | default | []',
+		'items-rendered': 'destroyed | default | []',
+		'render-passed': 'destroyed | default | []',
 		destroyed: 'destroyed | default | []',
 	},
 };

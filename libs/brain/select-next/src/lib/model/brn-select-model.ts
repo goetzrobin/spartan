@@ -176,7 +176,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'value-part-removed'; readonly part: Part }
 	| { readonly type: 'item-text-added'; readonly key: Key; readonly text: Part }
 	| { readonly type: 'item-text-removed'; readonly text: Part }
-	| { readonly type: 'scroll-arrow-added' | 'scroll-arrow-removed' }
+	| { readonly type: 'scroll-arrow-added' | 'scroll-arrow-removed' | 'label-added' | 'label-removed' }
 	| { readonly type: 'item-equality-input' }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
@@ -267,7 +267,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		entries: [],
 		list: { kind: 'none' },
 		indicators: [],
-		parts: { value: null, texts: [], scrollArrows: 0 },
+		parts: { value: null, texts: [], scrollArrows: 0, labels: 0 },
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,

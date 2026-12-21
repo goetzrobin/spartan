@@ -10,7 +10,7 @@ import {
 	PLATFORM_ID,
 	untracked,
 } from '@angular/core';
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
 import {
 	brnSliderActiveElement,
 	type BrnSliderAxis,
@@ -79,7 +79,7 @@ export class BrnSliderControl implements AfterContentInit {
 			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
 			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
 			focusedThumb: active,
-			pointerType: event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse',
+			pointerType: brnPointerTypeOf(event),
 		});
 	}
 

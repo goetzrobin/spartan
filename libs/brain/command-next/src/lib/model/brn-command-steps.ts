@@ -136,6 +136,16 @@ function live(state: BrnCommandLive, event: BrnCommandEvent, context: BrnCommand
 			const listener = state.forms.touch;
 			return stepped(state, listener === null ? [] : [{ type: 'notify-form-touch', listener }]);
 		}
+		case 'items-rendered': {
+			return state.ordering === 'pending'
+				? unchanged(state)
+				: stepped({ ...state, ordering: 'pending' }, [{ type: 'await-render' }]);
+		}
+		case 'render-passed': {
+			return state.ordering === 'pending'
+				? stepped({ ...state, ordering: 'settled' }, [{ type: 'order-items' }])
+				: unchanged(state);
+		}
 		case 'destroyed': {
 			return unchanged({ kind: 'destroyed' });
 		}

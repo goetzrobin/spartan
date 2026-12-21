@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import { brnWithinBranch } from './brn-overlay-branch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import {
 	type BrnLeftOverlay,
@@ -108,6 +109,7 @@ export class BrnOverlayTree {
 		if (!top) {
 			return;
 		}
+		if (this._overlays().some((overlay) => overlay.watchesCloseRequests())) event.preventDefault();
 		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
 		if (claimed) return;
@@ -154,19 +156,7 @@ export class BrnOverlayTree {
 	}
 
 	within(popup: Element, node: Node): boolean {
-		if (popup.contains(node)) return true;
-		const overlays = this._overlays();
-		const start = overlays.findIndex((overlay) => overlay.popup?.() === popup);
-		if (start === -1) return false;
-		const branch: Element[] = [popup];
-		for (const overlay of overlays.slice(start + 1)) {
-			const elements = overlay.elements();
-			if (!elements.some((element) => branch.some((member) => member.contains(element)))) continue;
-			if (elements.some((element) => element.contains(node))) return true;
-			const own = overlay.popup?.() ?? null;
-			if (own !== null) branch.push(own);
-		}
-		return false;
+		return brnWithinBranch(this._overlays(), popup, node);
 	}
 
 	public originOf(opener: HTMLElement | null): BrnOverlayOrigin {

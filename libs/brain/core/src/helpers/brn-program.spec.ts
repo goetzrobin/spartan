@@ -66,4 +66,81 @@ describe('brnProgram', () => {
 			expect(program.send({ type: 'add', amount: 2 })).toEqual({ kind: 'stepped', result: 0 });
 		});
 	});
+
+	it('drops every event sent after dispose, without stepping or running commands, and reports it disposed', () => {
+		TestBed.runInInjectionContext(() => {
+			const seen: number[] = [];
+			const program = brnProgram<number, Event, Command, number>({
+				initial: 0,
+				update: (state, event) => ({
+					state: state + event.amount,
+					commands: [{ type: 'log', total: state + event.amount }],
+					result: state,
+				}),
+				run: (command) => seen.push(command.total),
+			});
+			program.send({ type: 'add', amount: 1 });
+			expect(program.disposed()).toBe(false);
+			program.dispose();
+			expect(program.disposed()).toBe(true);
+			expect(program.send({ type: 'add', amount: 5 })).toEqual({ kind: 'disposed' });
+			expect(program.state()).toBe(1);
+			expect(seen).toEqual([1]);
+		});
+	});
+
+	it('finishes the step that disposes it, runs the later commands of that step, and drops what they send', () => {
+		TestBed.runInInjectionContext(() => {
+			const order: string[] = [];
+			const box: { program: BrnProgram<number, Event, number> | null } = { program: null };
+			const program = brnProgram<number, Event, Command, number>({
+				initial: 0,
+				update: (state, event) => ({
+					state: state + event.amount,
+					commands: [
+						{ type: 'log', total: -1 },
+						{ type: 'log', total: state + event.amount },
+					],
+					result: state,
+				}),
+				run: (command) => {
+					order.push(`run ${command.total}`);
+					if (command.total !== -1) return;
+					box.program?.dispose();
+					order.push(`queued ${box.program?.send({ type: 'add', amount: 10 }).kind}`);
+				},
+			});
+			box.program = program;
+			expect(program.send({ type: 'add', amount: 1 })).toEqual({ kind: 'stepped', result: 0 });
+			expect(order).toEqual(['run -1', 'queued disposed', 'run 1']);
+			expect(program.state()).toBe(1);
+		});
+	});
+
+	it('drops an event queued before a later command of the same step disposes it', () => {
+		TestBed.runInInjectionContext(() => {
+			const box: { program: BrnProgram<number, Event, number> | null } = { program: null };
+			const program = brnProgram<number, Event, Command, number>({
+				initial: 0,
+				update: (state, event) => ({
+					state: state + event.amount,
+					commands:
+						event.amount === 1
+							? [
+									{ type: 'log', total: 0 },
+									{ type: 'log', total: -1 },
+								]
+							: [],
+					result: state,
+				}),
+				run: (command) => {
+					if (command.total === 0) box.program?.send({ type: 'add', amount: 10 });
+					else box.program?.dispose();
+				},
+			});
+			box.program = program;
+			expect(program.send({ type: 'add', amount: 1 })).toEqual({ kind: 'stepped', result: 0 });
+			expect(program.state()).toBe(1);
+		});
+	});
 });

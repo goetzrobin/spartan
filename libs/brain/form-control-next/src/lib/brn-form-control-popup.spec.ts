@@ -96,3 +96,40 @@ describe('BrnFormControl with a popup', () => {
 		},
 	);
 });
+
+describe('BrnFormControl with a focus region', () => {
+	it('stays focused and untouched while focus moves into a registered region, and is touched when it leaves the region', async () => {
+		const { touched, form, control, host } = await setup();
+		const unregister = control.focusRegions.register(screen.getByTestId('popup'));
+		screen.getByTestId('popup').focus();
+		await expect.element(screen.getByTestId('popup')).toHaveFocus();
+		expect(host).toHaveAttribute('data-focused', '');
+		expect(host).not.toHaveAttribute('data-touched');
+
+		screen.getByTestId('outside').focus();
+		await expect.element(host).toHaveAttribute('data-touched', '');
+		expect(host).not.toHaveAttribute('data-focused');
+		expect(form.touched).toBe(true);
+		expect(touched).toHaveBeenCalledTimes(1);
+		unregister();
+	});
+
+	it('counts focus moving from a region back to the control as staying', async () => {
+		const { touched, control, host } = await setup();
+		const unregister = control.focusRegions.register(screen.getByTestId('popup'));
+		screen.getByTestId('popup').focus();
+		screen.getByTestId('trigger').focus();
+		await expect.element(screen.getByTestId('trigger')).toHaveFocus();
+		expect(host).toHaveAttribute('data-focused', '');
+		expect(touched).not.toHaveBeenCalled();
+		unregister();
+	});
+
+	it('treats a region as outside again once it is unregistered', async () => {
+		const { touched, control, host } = await setup();
+		control.focusRegions.register(screen.getByTestId('popup'))();
+		screen.getByTestId('popup').focus();
+		await expect.element(host).toHaveAttribute('data-touched', '');
+		expect(touched).toHaveBeenCalledTimes(1);
+	});
+});

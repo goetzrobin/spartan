@@ -15,6 +15,7 @@ import {
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnComboboxKeyHandled } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
@@ -36,6 +37,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'(mousedown)': 'onMouseDown($event)',
 		'(focus)': 'onFocus()',
 		'(click)': 'onClick($event)',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxTrigger implements OnInit, OnDestroy {
@@ -83,6 +85,18 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	protected onFocus(): void {
 		this._store.send({ type: 'trigger-approached', by: 'focus' });
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		const result = this._store.send({
+			type: 'trigger-key-pressed',
+			key: event.key,
+			triggerDisabled: this.disabled(),
+			cause: event,
+		});
+		brnComboboxKeyHandled(result, event);
+		const request = result.request;
+		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {
