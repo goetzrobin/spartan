@@ -1,4 +1,5 @@
 export * from './brn-units';
+export * from './close-reaction';
 export * from './decision';
 export * from './filter-keys';
 export * from './filter-list';
@@ -12,6 +13,7 @@ export * from './modifier-key';
 export * from './native-button-type';
 export * from './open-highlight';
 export * from './orientation';
+export * from './point';
 export * from './pointer-button';
 export * from './pointer-reversal';
 export * from './pointer-type';

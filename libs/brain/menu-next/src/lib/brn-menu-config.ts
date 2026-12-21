@@ -1,5 +1,5 @@
 import { type Provider, type Signal, computed } from '@angular/core';
-import { type BrnConfigLayer, type BrnPointerReversal, brnLayeredConfig } from '@spartan-ng/brain/core';
+import { type BrnCloseReaction, type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 
 export interface BrnMenuConfig {
 	readonly closeOnPointerReversal: boolean;
@@ -22,7 +22,7 @@ export interface BrnMenuConfigInputs {
 }
 
 export interface BrnMenuSettings {
-	readonly pointerReversal: Signal<BrnPointerReversal>;
+	readonly pointerReversal: Signal<BrnCloseReaction>;
 }
 
 export function injectBrnMenuSettings(inputs: BrnMenuConfigInputs): BrnMenuSettings {

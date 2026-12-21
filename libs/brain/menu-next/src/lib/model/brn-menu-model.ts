@@ -1,15 +1,16 @@
 import type {
+	BrnCloseReaction,
 	BrnHighlightReason,
 	BrnMs,
 	BrnOpenHighlight,
-	BrnPointerReversal,
+	BrnPoint,
 	BrnPx,
 	BrnSide,
 	BrnTextDirection,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
-import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
+import type { BrnBox } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
 
 export interface BrnMenuEntry<Item> {
@@ -103,7 +104,7 @@ export type BrnMenuEvent<Item> =
 			readonly exit: BrnPoint;
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
-			readonly pointerReversal: BrnPointerReversal;
+			readonly pointerReversal: BrnCloseReaction;
 	  }
 	| {
 			readonly type: 'pointer-entered';

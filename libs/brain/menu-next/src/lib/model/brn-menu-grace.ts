@@ -1,7 +1,7 @@
-import type { BrnMs, BrnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnMs, BrnPoint, BrnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuCorridor, BrnMenuGrace, BrnMenuPath, BrnMenuStepCommand } from './brn-menu-model';
 import { type BrnMenuPathStart, brnMenuPathMoved, brnMenuPathReversed, brnMenuPathStarted } from './brn-menu-path';
-import { type BrnBox, type BrnPoint, brnPointInPolygon, brnPointNearBox } from './brn-menu-safe-polygon';
+import { type BrnBox, brnPointInPolygon, brnPointNearBox } from './brn-menu-safe-polygon';
 
 export interface BrnMenuGraceStep<Item> {
 	readonly grace: BrnMenuGrace<Item>;

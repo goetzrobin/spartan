@@ -1,16 +1,10 @@
 import { type BrnPx, brnPx } from './brn-units';
+import type { BrnPoint } from './point';
 import type { BrnSide } from './side';
-
-export type BrnPointerReversal = 'ignored' | 'closes';
-
-export interface BrnTravelPoint {
-	readonly x: number;
-	readonly y: number;
-}
 
 export const BRN_POINTER_REVERSAL_PX: BrnPx = brnPx(2);
 
-export function brnPointerReversed(toward: BrnSide, last: BrnTravelPoint, point: BrnTravelPoint): boolean {
+export function brnPointerReversed(toward: BrnSide, last: BrnPoint, point: BrnPoint): boolean {
 	switch (toward) {
 		case 'top': {
 			return point.y - last.y > BRN_POINTER_REVERSAL_PX;
