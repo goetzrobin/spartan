@@ -25,7 +25,7 @@ const opens = {
 describe('the release of the gesture that opened a popover', () => {
 	it.each([
 		{ by: 'hover', state: 'closing' },
-		{ by: 'mouse', state: 'closing' },
+		{ by: 'mouse', state: 'open' },
 		{ by: 'keyboard', state: 'open' },
 		{ by: 'focus', state: 'open' },
 		{ by: 'program', state: 'open' },

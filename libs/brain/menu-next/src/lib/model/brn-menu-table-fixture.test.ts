@@ -55,7 +55,7 @@ const browsing: TestEvent[] = [
 	...registered,
 	{ type: 'opening', highlight: 'first' },
 	rendered,
-	{ type: 'item-focused', item: 'c' },
+	{ type: 'item-focused', item: 'c', by: 'other' },
 ];
 const leftTrigger: TestEvent = {
 	type: 'trigger-pointer-left',
@@ -67,7 +67,7 @@ const leftTrigger: TestEvent = {
 };
 const idling: TestEvent[] = [...browsing, leftTrigger];
 const armed: TestEvent[] = [...idling, { type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }];
-const resting: TestEvent[] = [...idling, { type: 'pointer-moved', point: INSIDE, item: 'a' }];
+const resting: TestEvent[] = [...idling, { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false }];
 const deferred: TestEvent[] = [...browsing, { type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }];
 const idlingDeferred: TestEvent[] = [...deferred, leftTrigger];
 const restingOnB: TestEvent[] = [{ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }];
@@ -80,14 +80,15 @@ export const starts = {
 	'opening/none': after(...registered, { type: 'popup-mounted', direction: null }),
 	'opening/none/highlighted': after(
 		...registered,
-		{ type: 'item-focused', item: 'c' },
+		{ type: 'item-focused', item: 'c', by: 'other' },
 		{ type: 'popup-mounted', direction: null },
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
 	'browsing/none': after(...browsing),
 	'browsing/none/deferred': after(...deferred),
 	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
-	'browsing/none/over': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'a' }),
+	'browsing/none/over': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false }),
+	'browsing/none/focusing': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
@@ -124,9 +125,10 @@ export const columns = {
 	typed: sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }),
 	'typed/no-match': sent({ type: 'typed', key: 'z', at: 1000, entries: ENTRIES }),
 	'typed/disabled': sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }, { disabled: true }),
-	'item-focused': sent({ type: 'item-focused', item: 'b' }),
-	'item-focused/rested': sent({ type: 'item-focused', item: 'a' }),
-	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c' }),
+	'item-focused': sent({ type: 'item-focused', item: 'b', by: 'other' }),
+	'item-focused/rested': sent({ type: 'item-focused', item: 'a', by: 'other' }),
+	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c', by: 'other' }),
+	'item-focused/pointer': sent({ type: 'item-focused', item: 'b', by: 'pointer' }),
 	'item-blurred': sent({ type: 'item-blurred', item: 'c' }),
 	'item-blurred/rested': sent({ type: 'item-blurred', item: 'a' }),
 	'pointer-left-item': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false }),
@@ -160,8 +162,9 @@ export const columns = {
 	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }),
-	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b' }),
-	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b' }),
+	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: false }),
+	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b', focusable: false }),
+	'pointer-moved/focusable': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
 	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'popup-pointer-moved/beside-row': sent({ type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }),
 	'popup-pointer-moved/outside': sent({ type: 'popup-pointer-moved', point: OUTSIDE, rows: ROWS }),
@@ -240,7 +243,8 @@ function motionOf(motion: BrnMenuPointerMotion<Item>): string {
 
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}`;
+	const focusing = state.focusing === null ? '' : ` fx=${state.focusing}`;
+	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}${focusing}`;
 	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
 }
 

@@ -77,6 +77,7 @@ export class BrnPopoverRunner {
 			'hover-close': timer(),
 			'patient-click': timer(),
 			'hover-intent': timer(),
+			'area-release': timer(),
 		};
 		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._closeWatch = new BrnPopoverCloseWatch(_host);

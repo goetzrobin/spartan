@@ -3,6 +3,7 @@ import type { BrnContextMenuOpening } from './brn-context-menu-guard';
 import { type BrnTouchPoint, brnLongPressMoved } from './brn-long-press';
 
 export const BRN_KEY_ECHO_MS = 500;
+/** How long a right click must be held before a release outside the menu closes it (Base UI LONG_PRESS_DELAY). */
 export const BRN_RELEASE_CANCEL_MS = 500;
 export const BRN_RELEASE_SLOP_PX = 1;
 export const BRN_TOUCH_ANCHOR_PX = 10;
@@ -48,7 +49,7 @@ export type BrnContextMenuGestureCommand =
 	| { readonly type: 'open-at-target' }
 	| { readonly type: 'start-long-press'; readonly at: number; readonly ms: BrnMs }
 	| { readonly type: 'activate-item' }
-	| { readonly type: 'cancel-open' };
+	| { readonly type: 'report-release'; readonly place: 'inside' | 'outside' };
 
 export interface BrnContextMenuGestureContext {
 	readonly disabled: boolean;
@@ -123,6 +124,8 @@ function longPressElapsed(state: BrnContextMenuGesture, at: number): BrnContextM
 	return idle([{ type: 'open-at-point', point: state.point, size: BRN_TOUCH_ANCHOR_PX, by: 'long-press' }]);
 }
 
+const INSIDE: BrnContextMenuGestureCommand = { type: 'report-release', place: 'inside' };
+
 function leftOrigin(origin: BrnTouchPoint, point: BrnTouchPoint): boolean {
 	return Math.abs(point.x - origin.x) > BRN_RELEASE_SLOP_PX || Math.abs(point.y - origin.y) > BRN_RELEASE_SLOP_PX;
 }
@@ -137,14 +140,14 @@ function mouseUp(
 	switch (event.over) {
 		case 'item': {
 			const selects = context.mac && event.button === 2 && leftOrigin(state.point, event.point);
-			return idle(selects ? [{ type: 'activate-item' }] : []);
+			return idle([...(selects ? [{ type: 'activate-item' } as const] : []), INSIDE]);
 		}
 		case 'submenu-trigger':
 		case 'menu': {
-			return idle();
+			return idle([INSIDE]);
 		}
 		case 'outside': {
-			return idle(event.at - state.at >= BRN_RELEASE_CANCEL_MS ? [{ type: 'cancel-open' }] : []);
+			return idle([{ type: 'report-release', place: 'outside' }]);
 		}
 	}
 }

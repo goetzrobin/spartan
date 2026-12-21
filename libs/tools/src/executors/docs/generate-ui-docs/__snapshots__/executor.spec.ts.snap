@@ -15355,6 +15355,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [
           {
+            "name": "itemHighlighted",
+            "type": "BrnMenuHighlightDetails",
+          },
+          {
             "name": "openChange",
             "type": "boolean",
           },
@@ -15375,6 +15379,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnMenuArrow]",
+      },
+      "BrnMenuBackdrop": {
+        "exportAs": "brnMenuBackdrop",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuBackdrop]",
       },
       "BrnMenuCheckboxItem": {
         "exportAs": "brnMenuCheckboxItem",

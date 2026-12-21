@@ -7,8 +7,10 @@ import {
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
+	forwardRef,
 	inject,
 	input,
+	output,
 } from '@angular/core';
 import { brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
@@ -21,7 +23,15 @@ import {
 	provideBrnPopoverPortalOwner,
 } from '@spartan-ng/brain/popover-next';
 import type { BrnMenuHandle } from './brn-menu-handle';
-import { type BrnMenuOptions, BrnMenuStore, provideBrnMenuStore, provideBrnSubmenuStore } from './brn-menu-store';
+import {
+	BRN_MENU_HIGHLIGHT_REPORTER,
+	type BrnMenuHighlightDetails,
+	type BrnMenuHighlightReporter,
+	type BrnMenuOptions,
+	BrnMenuStore,
+	provideBrnMenuStore,
+	provideBrnSubmenuStore,
+} from './brn-menu-store';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
 function orientationInput(value: unknown): BrnMenuOrientation {
@@ -90,6 +100,7 @@ function brnSubmenuParentPopover(): BrnPopover {
 		provideBrnMenuStore(brnMenuOptions),
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 		{ provide: BRN_POPOVER_HANDLE_SOURCE, useFactory: brnMenuHandleSource },
+		{ provide: BRN_MENU_HIGHLIGHT_REPORTER, useExisting: forwardRef(() => BrnMenu) },
 	],
 	hostDirectives: [
 		{
@@ -116,13 +127,15 @@ function brnSubmenuParentPopover(): BrnPopover {
 		},
 	],
 })
-export class BrnMenu implements OnChanges, OnInit {
+export class BrnMenu implements OnChanges, OnInit, BrnMenuHighlightReporter {
 	public readonly handle = input<BrnMenuHandle | undefined>(undefined);
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	/** Emits when the highlighted item of this menu changes, as Base UI's `onItemHighlighted`. */
+	public readonly itemHighlighted = output<BrnMenuHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);
 	private readonly _injector = inject(Injector);
@@ -138,6 +151,10 @@ export class BrnMenu implements OnChanges, OnInit {
 	ngOnInit(): void {
 		const handle = this.handle();
 		if (handle !== undefined) this._destroyRef.onDestroy(handle.attach(this._injector.get(BrnMenuStore)));
+	}
+
+	public reportHighlight(details: BrnMenuHighlightDetails): void {
+		this.itemHighlighted.emit(details);
 	}
 }
 
