@@ -53,6 +53,7 @@ function brnAsksToOpen(event: BrnStateEvent): boolean {
 		case 'program-open':
 		case 'owner-open':
 		case 'open-input':
+		case 'open-input-initial':
 		case 'hover-enter':
 		case 'hover-move':
 		case 'timer-elapsed': {
@@ -181,6 +182,7 @@ export function fromSuspended(state: SuspendedState, event: BrnStateEvent, conte
 		case 'owner-open':
 		case 'owner-close':
 		case 'open-input':
+		case 'open-input-initial':
 		case 'trigger-id-input':
 		case 'trigger-mounted':
 		case 'hold':

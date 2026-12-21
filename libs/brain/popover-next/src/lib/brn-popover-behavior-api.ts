@@ -1,5 +1,6 @@
 import type { BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnInitialEntry } from './model/brn-popover-entering';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnBehaviorPlacement,
@@ -50,4 +51,4 @@ export interface BrnPopoverBehavior {
 	ownsPlacement(): BrnBehaviorPlacement;
 }
 
-export type BrnInitialEntry = 'still' | 'with-parent';
+export type { BrnInitialEntry } from './model/brn-popover-entering';

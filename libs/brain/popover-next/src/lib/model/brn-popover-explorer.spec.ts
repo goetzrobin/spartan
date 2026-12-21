@@ -52,6 +52,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'program-close' },
 	{ type: 'open-input', open: true },
 	{ type: 'open-input', open: false },
+	{ type: 'open-input-initial', open: true, entry: 'still' },
 	{ type: 'hold', close: 1 },
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
@@ -241,7 +242,11 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 			return switching ? null : `asks to set open to ${String(step.request.open)} while it already is`;
 		},
 		(before, event, step) =>
-			context.controlled && before.state.kind !== 'open' && step.state.kind === 'open' && event.type !== 'open-input'
+			context.controlled &&
+			before.state.kind !== 'open' &&
+			step.state.kind === 'open' &&
+			event.type !== 'open-input' &&
+			event.type !== 'open-input-initial'
 				? `opens on its own while controlled, on ${event.type}`
 				: null,
 	];

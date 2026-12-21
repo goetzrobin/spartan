@@ -1,7 +1,7 @@
 import type { BrnMs, BrnPressInput, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverCommand } from './brn-popover-command';
-import type { BrnPopoverEntering } from './brn-popover-entering';
+import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner } from './brn-popover-owner-model';
@@ -215,6 +215,7 @@ export type BrnPopoverEvent =
 	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason }
 	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
+	| { type: 'open-input-initial'; open: boolean; entry: BrnInitialEntry }
 	| { type: 'suspended-input'; suspended: boolean }
 	| { type: 'trigger-id-input'; target: BrnTriggerTarget }
 	| { type: 'trigger-mounted'; trigger: BrnTriggerId }

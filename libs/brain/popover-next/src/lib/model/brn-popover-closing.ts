@@ -232,7 +232,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 				? brnAskToReopen(state, owner, request)
 				: brnReopen(state, owner, context, request, 'impatient');
 		}
-		case 'open-input': {
+		case 'open-input':
+		case 'open-input-initial': {
 			if (!event.open) return unchanged(brnWithoutRequest(state));
 			if (state.openRequested !== null) return reopenRequested(state, state.openRequested, context);
 			const kept = brnPropReopen(state.by);

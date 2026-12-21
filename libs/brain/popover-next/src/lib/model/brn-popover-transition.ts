@@ -148,7 +148,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'portal-registered': {
 			return { state, commands: [{ type: 'mount-view' }], request: null };
 		}
-		case 'open-input': {
+		case 'open-input':
+		case 'open-input-initial': {
 			if (event.open) return unchanged(state);
 			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
 			return closeFrom(state, requested, context, null);

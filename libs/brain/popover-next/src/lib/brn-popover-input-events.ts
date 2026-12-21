@@ -1,4 +1,5 @@
 import type { SimpleChange } from '@angular/core';
+import type { BrnInitialEntry } from './brn-popover-behavior-api';
 import { type BrnTriggerChoice, brnChangedLater, brnControlledTrigger } from './brn-popover-inputs';
 import type { BrnPopoverEvent, BrnTriggerId, BrnTriggerTarget } from './model/brn-popover-model';
 
@@ -12,6 +13,18 @@ interface BrnObservedChanges {
 	readonly open?: SimpleChange;
 	readonly suspended?: SimpleChange;
 	readonly triggerId?: SimpleChange;
+}
+
+interface BrnCreatedInputs {
+	open(): boolean | undefined;
+	readonly behavior: { initialEntry(): BrnInitialEntry };
+}
+
+export function brnInitialOpenInput(
+	popover: BrnCreatedInputs,
+): () => Extract<BrnPopoverEvent, { type: 'open-input-initial' }> {
+	const entry = popover.behavior.initialEntry();
+	return () => ({ type: 'open-input-initial', open: popover.open() === true, entry });
 }
 
 export type BrnObservedInputEvent = Extract<
