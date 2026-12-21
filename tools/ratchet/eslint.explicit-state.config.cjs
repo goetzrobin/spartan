@@ -33,6 +33,8 @@ const CORE_OWNED = [
 	'BrnModifierKey',
 	'BrnTextCaret',
 	'brnFocusStaysInside',
+	'brnModifiersOf',
+	'BrnModifierFlags',
 ];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
 

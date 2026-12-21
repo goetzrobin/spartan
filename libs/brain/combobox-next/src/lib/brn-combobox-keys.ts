@@ -1,4 +1,4 @@
-import type { BrnModifierKey, BrnTextCaret } from '@spartan-ng/brain/core';
+import { type BrnTextCaret, brnModifiersOf } from '@spartan-ng/brain/core';
 import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import type { BrnComboboxResult, BrnComboboxStepResult } from './model/brn-combobox-model';
@@ -9,25 +9,14 @@ export function brnComboboxIsTextField(element: unknown): element is BrnCombobox
 	return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
 }
 
-const MODIFIERS: readonly (readonly [BrnModifierKey, (event: KeyboardEvent) => boolean])[] = [
-	['Shift', (event) => event.shiftKey],
-	['Control', (event) => event.ctrlKey],
-	['Alt', (event) => event.altKey],
-	['Meta', (event) => event.metaKey],
-];
-
 function caretOf(input: BrnComboboxTextField): BrnTextCaret {
 	return { kind: 'field', start: input.selectionStart, end: input.selectionEnd, length: input.value.length };
-}
-
-export function brnComboboxModifiers(event: KeyboardEvent): readonly BrnModifierKey[] {
-	return MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier);
 }
 
 export function brnComboboxKeyPress(event: KeyboardEvent, input: BrnComboboxTextField): BrnFilterKeyPress {
 	return {
 		key: event.key,
-		modifiers: brnComboboxModifiers(event),
+		modifiers: brnModifiersOf(event),
 		composing: event.isComposing || event.keyCode === 229,
 		caret: caretOf(input),
 	};

@@ -1,6 +1,5 @@
 import { computed, Directive, inject, input } from '@angular/core';
-import type { BrnTextDirection } from '@spartan-ng/brain/core';
-import { brnCalendarModifiersOf } from './brn-calendar-day';
+import { brnModifiersOf, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
 import type { BrnCalendarEvent, BrnCalendarView } from './model/brn-calendar-model';
 import type { BrnCalendarViewCell } from './model/brn-calendar-view-cells';
@@ -9,7 +8,7 @@ function cellKeyPressed<D>(event: KeyboardEvent, direction: BrnTextDirection, ce
 	return {
 		type: 'cell-key-pressed',
 		key: event.key,
-		modifiers: brnCalendarModifiersOf(event),
+		modifiers: brnModifiersOf(event),
 		direction,
 		cell,
 		cause: event,

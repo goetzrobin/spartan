@@ -67,6 +67,41 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 		},
+		{
+			code: "import { brnModifiersOf } from '@spartan-ng/brain/core'; const modifiers = brnModifiersOf(event);",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const MODIFIERS = [['Shift', (flags) => flags.shiftKey], ['Meta', (flags) => flags.metaKey]];",
+			options,
+			filename: '/repo/libs/brain/core/src/modifier-key.ts',
+		},
+		{
+			code: "const pair = ['Shift', event.altKey];",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const keys = ['Shift', 'Control'];",
+			options,
+			filename: radio,
+		},
+		{
+			code: 'if (event.shiftKey) extend();',
+			options,
+			filename: radio,
+		},
+		{
+			code: 'const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;',
+			options,
+			filename: radio,
+		},
+		{
+			code: "const label = event.metaKey ? 'Control' : 'Meta';",
+			options,
+			filename: radio,
+		},
 	],
 	invalid: [
 		{
@@ -104,6 +139,30 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 			errors: [{ messageId: 'pointerTypeOf' }],
+		},
+		{
+			code: "const MODIFIERS = [['Shift', (event) => event.shiftKey], ['Control', (event) => event.ctrlKey]];",
+			options,
+			filename: '/repo/libs/brain/select-next/src/lib/brn-select-keys.ts',
+			errors: [{ messageId: 'modifiersOf' }, { messageId: 'modifiersOf' }],
+		},
+		{
+			code: "const held = [['Alt', event.altKey]];",
+			options,
+			filename: '/repo/libs/brain/command-next/src/lib/brn-command-dom.ts',
+			errors: [{ messageId: 'modifiersOf' }],
+		},
+		{
+			code: "const held = []; if (event.metaKey) held.push('Meta');",
+			options,
+			filename: '/repo/libs/brain/calendar-next/src/lib/brn-calendar-day.ts',
+			errors: [{ messageId: 'modifiersOf' }],
+		},
+		{
+			code: 'const held = event.ctrlKey ? ["Control"] : [];',
+			options,
+			filename: radio,
+			errors: [{ messageId: 'modifiersOf' }],
 		},
 	],
 });

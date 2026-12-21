@@ -1,9 +1,9 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
-import { brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { brnModifiersOf, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
-import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
+import { brnComboboxKeyHandled } from './brn-combobox-keys';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxStepResult } from './model/brn-combobox-model';
@@ -55,7 +55,7 @@ export class BrnComboboxChip {
 				index: this.index(),
 				count: this._store.chips().length,
 				key: event.key,
-				modifiers: brnComboboxModifiers(event),
+				modifiers: brnModifiersOf(event),
 				direction: brnTextDirectionOf(this.element),
 				cause: event,
 			},

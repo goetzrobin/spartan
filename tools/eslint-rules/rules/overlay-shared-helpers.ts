@@ -43,13 +43,41 @@ function isPen(node: TSESTree.Node): boolean {
 	return node.type === 'Literal' && node.value === 'pen';
 }
 
-export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusStaysInside' | 'pointerTypeOf'>({
+const MODIFIER_FLAGS: Readonly<Record<string, string>> = {
+	Shift: 'shiftKey',
+	Control: 'ctrlKey',
+	Alt: 'altKey',
+	Meta: 'metaKey',
+};
+
+function modifierFlag(node: TSESTree.Node | null): string | null {
+	if (node === null || node.type !== 'Literal' || typeof node.value !== 'string') return null;
+	return Object.hasOwn(MODIFIER_FLAGS, node.value) ? MODIFIER_FLAGS[node.value] : null;
+}
+
+function readsFlag(node: TSESTree.Node): string | null {
+	const read = unwrap(node);
+	if (read.type === 'ArrowFunctionExpression' && read.body.type !== 'BlockStatement') return readsFlag(read.body);
+	if (read.type !== 'MemberExpression' || read.computed || read.property.type !== 'Identifier') return null;
+	return Object.values(MODIFIER_FLAGS).includes(read.property.name) ? read.property.name : null;
+}
+
+function namesModifier(text: string, flag: string): boolean {
+	return Object.entries(MODIFIER_FLAGS).some(
+		([name, owner]) =>
+			owner === flag && [`'${name}'`, `"${name}"`, `\`${name}\``].some((quoted) => text.includes(quoted)),
+	);
+}
+
+type MessageId = 'focusStaysInside' | 'pointerTypeOf' | 'modifiersOf';
+
+export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, MessageId>({
 	name: RULE_NAME,
 	meta: {
 		type: 'problem',
 		docs: {
 			description:
-				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside or brnPointerTypeOf',
+				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside, brnPointerTypeOf or brnModifiersOf',
 		},
 		schema: [
 			{
@@ -64,13 +92,32 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusSta
 				'This expression asks whether focus moved to a node inside an element, the question `brnFocusStaysInside` answers. A second copy drifts from the one core maintains. Fix: call `brnFocusStaysInside(host, event)` from `@spartan-ng/brain/core`.',
 			pointerTypeOf:
 				"This expression reads the pen out of a pointer event's pointerType, the parse `brnPointerTypeOf` owns. A second copy drifts from the one core maintains. Fix: call `brnPointerTypeOf(event)` from `@spartan-ng/brain/core` and compare its BrnPointerType.",
+			modifiersOf:
+				'This code pairs a modifier key name with its keyboard event flag, the list `brnModifiersOf` owns. A second copy drifts from the one core maintains. Fix: call `brnModifiersOf(event)` from `@spartan-ng/brain/core`.',
 		},
 	},
 	defaultOptions: [{ home: [] }],
 	create(context, [{ home }]) {
 		if (matchesAny(posixPath(context.filename), home)) return {};
 		const source = context.sourceCode;
+		const pairsFlag = (test: TSESTree.Node, consequent: TSESTree.Node): boolean => {
+			const flag = readsFlag(test);
+			return flag !== null && namesModifier(source.getText(consequent), flag);
+		};
 		return {
+			ArrayExpression(node): void {
+				if (node.elements.length !== 2) return;
+				const [name, read] = node.elements;
+				if (read === null || read.type === 'SpreadElement') return;
+				const flag = modifierFlag(name);
+				if (flag !== null && readsFlag(read) === flag) context.report({ node, messageId: 'modifiersOf' });
+			},
+			IfStatement(node): void {
+				if (pairsFlag(node.test, node.consequent)) context.report({ node, messageId: 'modifiersOf' });
+			},
+			ConditionalExpression(node): void {
+				if (pairsFlag(node.test, node.consequent)) context.report({ node, messageId: 'modifiersOf' });
+			},
 			BinaryExpression(node): void {
 				if (node.operator !== '===' && node.operator !== '!==') return;
 				const reads =
