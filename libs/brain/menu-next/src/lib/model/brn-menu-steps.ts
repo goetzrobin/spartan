@@ -47,7 +47,7 @@ function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null
 
 function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): readonly BrnMenuCommand<Item>[] {
 	const entry = entries[index];
-	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'browser' }];
+	return entry === undefined ? [] : [{ type: 'focus-item', item: entry.item, scroll: 'reveal' }];
 }
 
 function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> {
@@ -80,6 +80,8 @@ function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
 			entry: null,
 			highlightedBy: 'none',
 			focusing: null,
+			highlightReason: state.highlightReason,
+			pointer: null,
 		},
 		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
 	);
@@ -105,6 +107,8 @@ function opened<Item>(
 			entry: null,
 			highlightedBy: 'none',
 			focusing: null,
+			highlightReason: state.highlightReason,
+			pointer: null,
 		},
 		[...stopped, { type: 'await-render' }],
 	);
@@ -155,6 +159,8 @@ function rendered<Item>(
 				entry: state.entry,
 				highlightedBy: state.highlightedBy,
 				focusing: state.focusing,
+				highlightReason: state.highlightReason,
+				pointer: state.pointer,
 			};
 			if (!open) return stepOf({ kind: 'idle', ...base });
 			const commands = entered(entries, state.pending, state.highlighted);
@@ -210,7 +216,8 @@ function timed<Item>(
 	return stepOf({ ...state, grace: rest.grace }, rest.commands);
 }
 
-function stepped<Item>(
+/** One step of a live menu; `nextBrnMenuState` (brn-menu-update.ts) wraps it. */
+export function brnMenuStepped<Item>(
 	state: BrnMenuLive<Item>,
 	event: BrnMenuEvent<Item>,
 	context: BrnMenuContext,
@@ -289,12 +296,4 @@ function stepped<Item>(
 			return stepOf({ kind: 'destroyed' }, state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : []);
 		}
 	}
-}
-
-export function nextBrnMenuState<Item>(
-	state: BrnMenuState<Item>,
-	event: BrnMenuEvent<Item>,
-	context: BrnMenuContext,
-): BrnMenuStep<Item> {
-	return state.kind === 'destroyed' ? stepOf(state) : stepped(state, event, context);
 }
