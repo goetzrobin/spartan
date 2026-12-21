@@ -38,7 +38,7 @@ textarea, carousel, separator.
 | Questionnaire          | 130 / 132    | 2    | unassigned                                                                    |
 | Command                | 62 / 63      | 1    | unassigned                                                                    |
 | Dialog                 | 416 / 431    | 15   | `claude/helper23-engine-round`                                                |
-| Drawer                 | 274 / 286    | 12   | `drw-247` fixed on `claude/engine-round-4`, rest unassigned                   |
+| Drawer                 | 274 / 286    | 12   | `drw-247` fixed in PR 166, rest unassigned                                    |
 | Tooltip                | 331 / 343    | 12   | `claude/helper23-engine-round`                                                |
 | Menubar                | 42 / 44      | 2    | follows menu                                                                  |
 | Toast                  | 330 / 348    | 18   | `claude/helper22-firefox-webkit-ci`, stopped (11 placement tests not started) |
@@ -63,10 +63,11 @@ test on public 1.x apps, stage 5. Migration rows are written with each change
 
 ## Open pull requests
 
-| PR  | Branch                              | Content                                         | State                                                        |
-| --- | ----------------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
-| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140 | red in Firefox and WebKit; do not merge; its session stopped |
-| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0   | open since 19 Dec; check against main                        |
+| PR  | Branch                              | Content                                                      | State                                                        |
+| --- | ----------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| 166 | `claude/engine-round-4`             | engine round 4: the popover focus unit and the `drw-247` fix | merge when CI is green                                       |
+| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140              | red in Firefox and WebKit; do not merge; its session stopped |
+| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0                | open since 19 Dec; check against main                        |
 
 Merged on 21 December: 161 (engine round 3), 162 (select round 4), 164 (autocomplete round 2), 165
 (select round 5).
@@ -81,7 +82,6 @@ Each is ahead of main and has its own handoff file once its owner has pushed it.
 | Branch                              | Unit                                                                                                                                                                                              |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `claude/helper15-menu`              | menu round 6: recorded differences as tests, `initialFocus` on the menu popup. Four `menu-458` cases stay red until the engine has the event `open-input-initial`. Next: `closeOnPointerReversal` |
-| `claude/engine-round-4`             | `claude/helper23-engine-round` at `d29c6bbfe` plus main: the focus rework and the `drw-247` fix. Being gated; becomes a pull request when green                                                   |
 | `claude/helper23-engine-round`      | popover engine. Next: cancel-focus-frame, then the `suspended` input (below), then the queue in its handoff file                                                                                  |
 | `claude/helper26-autocomplete`      | autocomplete `inline` mode, built. `pnpm ratchet` is red on it until the engine has `suspended`; no pull request before that                                                                      |
 | `claude/helper27-select`            | select round 6: the form control tells its component where a value came from (`source`) and when the form first wrote (`formWritten`); the select's three-kind initial value                      |
@@ -210,7 +210,7 @@ Single components:
 
 ## Open bugs
 
-- `drw-247`: fixed on `claude/engine-round-4` (the keyboard provider's base scroll is settled after
+- `drw-247`: fixed in PR 166 (the keyboard provider's base scroll is settled after
   the content renders); not on main yet.
 - 1.x select, `apps/ui-e2e/src/select/select.manual.spec.ts:184` "should be scrollable": failed once
   in CI on PR 164 (zoneless) and passed on the re-run. In the recording the second mouse wheel has no
