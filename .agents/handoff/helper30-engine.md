@@ -63,8 +63,10 @@ apply. This file holds what changed since.
 - `hoverFocus: 'none' | 'taken'` on the open state says whether a hover open took the focus (behaviour
   member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
   it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
-- A close by a suspension keeps the owner (`by: { kind: 'suspension', keeps }`), so a hovered popover
-  opens again as hovered. `model/brn-popover-suspended-owner.ts` says which events end that memory.
+- A popover that opens again after a suspension is an open by its parent (`model/brn-popover-resume.ts`):
+  owned by the program, pinned, with the initial focus. It does not remember a hovered trigger. An
+  attempt to remember it (6365efed) had a stale case for every order of leaving, pressing and disabling.
+  The same staleness exists for `by: { kind: 'prop', keeps }`, older than this branch and not fixed.
 
 ## Open bug
 
