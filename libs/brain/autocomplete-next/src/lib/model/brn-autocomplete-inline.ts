@@ -100,7 +100,7 @@ function backInline<Key, Value, Cause>(
 		case 'closing':
 		case 'inline':
 		case 'destroyed': {
-			return { state: before, commands: step.commands, result };
+			return { state: before, commands: [], result: { ...result, request: NO_REQUEST } };
 		}
 	}
 }
