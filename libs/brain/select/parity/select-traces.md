@@ -2351,8 +2351,13 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 
 1. `old-sel-40` **should not be able to select a disabled option** (browser)
 2. `old-sel-41` **should have form validation classes and reflect control status** (browser)
-3. `old-sel-42` **should have initial value set correctly when options are provided in a for loop** (browser)
-4. `old-sel-43` **should have form validation classes and reflect control status with label** (browser)
-5. `old-sel-44` **should have form validation classes and reflect control status when assigned with initial value** (browser)
-6. `old-sel-45` **should have form validation classes and reflect control status (2)** (browser)
+   ported: libs/brain/select-next/src/lib/brn-select-1x-form.spec.ts "should have form validation classes and reflect control status", with the 2.0 values: data-touched and data-dirty are present (''), as row select-1x:data-attribute-presence says. Fails with data-touched="true".
+3. `old-sel-42` **should have initial value set correctly when options are provided in a for loop** (browser; breaking select-1x:touched-on-blur)
+   Opening and closing with the trigger leaves the control untouched while focus stays on the trigger; the rest of the flow is old-sel-41 (select-1x:data-attribute-presence).
+4. `old-sel-43` **should have form validation classes and reflect control status with label** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 with a label; see old-sel-41 for the attribute values.
+5. `old-sel-44` **should have form validation classes and reflect control status when assigned with initial value** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 with an initial value; see old-sel-41 for the attribute values.
+6. `old-sel-45` **should have form validation classes and reflect control status (2)** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 without a validator; see old-sel-41 for the attribute values.
 7. `old-sel-46` **should select an option with a falsy value on enter keypress** (browser)
