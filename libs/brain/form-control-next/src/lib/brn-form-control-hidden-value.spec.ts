@@ -14,7 +14,7 @@ import {
 @Component({
 	imports: [BrnFormControl, BrnFormControlInput],
 	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: 'hidden-value-', ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControl<boolean>({ idPrefix: 'hidden-value-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +39,9 @@ class HiddenValueHost {
 
 @Component({
 	imports: [BrnFormControl, BrnFormControlInput, BrnFieldImports],
-	providers: [provideBrnFormControl<boolean>({ idPrefix: 'hidden-field-', ...BRN_CHECKED_CONTROL })],
+	providers: [
+		provideBrnFormControl<boolean>({ idPrefix: 'hidden-field-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnField>
@@ -53,7 +55,9 @@ class InFieldHost {}
 
 @Component({
 	imports: [BrnFormControl, BrnFormControlInput],
-	providers: [provideBrnFormControl<boolean>({ idPrefix: 'native-', ...BRN_CHECKED_CONTROL })],
+	providers: [
+		provideBrnFormControl<boolean>({ idPrefix: 'native-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnFormControl name="terms">
@@ -65,7 +69,9 @@ class NativeHost {}
 
 @Component({
 	imports: [BrnFormControl, BrnFormControlInput],
-	providers: [provideBrnFormControl<boolean>({ idPrefix: 'elsewhere-', ...BRN_CHECKED_CONTROL })],
+	providers: [
+		provideBrnFormControl<boolean>({ idPrefix: 'elsewhere-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnFormControl required>
