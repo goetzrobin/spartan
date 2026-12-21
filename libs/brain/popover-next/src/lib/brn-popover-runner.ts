@@ -199,6 +199,10 @@ export class BrnPopoverRunner {
 				this._host.reports.complete(command.open);
 				return;
 			}
+			case 'withdraw-report': {
+				this._host.reports.withdraw();
+				return;
+			}
 			case 'complete-after-render':
 			case 'report-after-render': {
 				this._host.reports.owe(command);

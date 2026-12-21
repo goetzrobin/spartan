@@ -16,6 +16,7 @@ export type BrnOwedReportsState =
 export type BrnOwedReportsEvent =
 	| { readonly type: 'report-owed'; readonly report: BrnOwedReport }
 	| { readonly type: 'next-output-taken' }
+	| { readonly type: 'change-withdrawn' }
 	| { readonly type: 'destroyed' };
 
 export type BrnOwedReportsOutsideEvent = never;
@@ -61,7 +62,8 @@ function whileSettled(
 		case 'report-owed': {
 			return { state: owing(outputsOf(event.report)), commands: [{ type: 'await-render-end' }], result: null };
 		}
-		case 'next-output-taken': {
+		case 'next-output-taken':
+		case 'change-withdrawn': {
 			return stays(state);
 		}
 		case 'destroyed': {
@@ -77,6 +79,9 @@ function whileOwing(
 	switch (event.type) {
 		case 'report-owed': {
 			return stays(owing([state.next, ...state.rest, ...outputsOf(event.report)]));
+		}
+		case 'change-withdrawn': {
+			return stays(owing([state.next, ...state.rest].filter((output) => output.type === 'complete')));
 		}
 		case 'next-output-taken': {
 			return { state: owing(state.rest), commands: [], result: state.next };

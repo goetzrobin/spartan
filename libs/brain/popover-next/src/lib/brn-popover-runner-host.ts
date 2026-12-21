@@ -31,7 +31,7 @@ export interface BrnPopoverRunnerHost {
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
 	emit(event: BrnPopoverEvent, cause: Event | null): BrnPopoverDecision;
-	readonly reports: Pick<BrnPopoverReports, 'complete' | 'owe' | 'destroy'>;
+	readonly reports: Pick<BrnPopoverReports, 'complete' | 'owe' | 'withdraw' | 'destroy'>;
 	readonly behavior: Pick<
 		BrnPopoverBehaviors,
 		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'closeWatcher'

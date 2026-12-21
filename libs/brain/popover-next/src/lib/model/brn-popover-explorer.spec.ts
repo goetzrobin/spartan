@@ -53,6 +53,9 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'open-input', open: true },
 	{ type: 'open-input', open: false },
 	{ type: 'open-input-initial', open: true, entry: 'still' },
+	{ type: 'suspended-input', suspended: true, open: null },
+	{ type: 'suspended-input', suspended: true, open: false },
+	{ type: 'suspended-input', suspended: false, open: null },
 	{ type: 'hold', close: 1 },
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
@@ -200,11 +203,15 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 		(_before, _event, step, after) =>
 			step.state.kind === 'open' && !after.positioning ? 'is open without positioning' : null,
 		(_before, _event, step, after) =>
-			step.state.kind === 'closed' && !context.keepMounted && !step.state.kept && after.mounted
+			(step.state.kind === 'closed' || step.state.kind === 'suspended') &&
+			!context.keepMounted &&
+			!step.state.kept &&
+			after.mounted
 				? 'is closed with a view left mounted'
 				: null,
 		(_before, _event, step, after) =>
-			(step.state.kind === 'closed' || step.state.kind === 'destroyed') && after.inTree
+			(step.state.kind === 'closed' || step.state.kind === 'suspended' || step.state.kind === 'destroyed') &&
+			after.inTree
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>

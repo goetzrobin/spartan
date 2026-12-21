@@ -34085,6 +34085,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': ['closing/hover-ended'],
 		'open-input-initial': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -34092,6 +34093,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -34248,6 +34250,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input': ['closing/dismissed'],
 		'open-input-initial': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -34255,6 +34258,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -38169,12 +38173,14 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'open-input': ['closing/dismissed'],
 		'open-input-initial': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'enter-tree',
 			'focus',
 			'owner-changed/unowned-open',
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'enter-tree',
 			'focus',
 			'owner-changed/unowned-open',
@@ -38363,6 +38369,7 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'suspended-input/parent-closed': ['closing/dismissed then suspended'],
 		'suspended-input/off/open': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -38513,6 +38520,7 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'suspended-input/parent-closed': ['closing/hover-ended then suspended'],
 		'suspended-input/off/open': [
 			'open/pinned/program/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -38837,6 +38845,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'open-input': ['closing/dismissed'],
 		'open-input-initial': [
 			'open/pinned/trigger-press/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -38844,6 +38853,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/trigger-press/free/none/untracked',
+			'withdraw-report',
 			'start-positioning',
 			'enter-tree',
 			'focus',
@@ -39389,7 +39399,7 @@ function heldClosingCells(closing: ClosingState): { readonly [Key in HeldColumn]
 		hold: stays(closing),
 		'hold/stale': stays(closing),
 		'open-input': stays(closing),
-		'open-input/open': { state: REOPENED, commands: [...REOPEN, OWNER_UNOWNED_OPEN] },
+		'open-input/open': { state: REOPENED, commands: [{ type: 'withdraw-report' }, ...REOPEN, OWNER_UNOWNED_OPEN] },
 	};
 }
 

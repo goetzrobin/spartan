@@ -19,6 +19,7 @@ const states: { readonly [Kind in BrnOwedReportsState['kind']]: BrnOwedReportsSt
 const events: { readonly [Type in BrnOwedReportsEvent['type']]: BrnOwedReportsEvent } = {
 	'report-owed': { type: 'report-owed', report: completed },
 	'next-output-taken': { type: 'next-output-taken' },
+	'change-withdrawn': { type: 'change-withdrawn' },
 	destroyed: { type: 'destroyed' },
 };
 
@@ -29,16 +30,19 @@ const table: { readonly [Kind in StateKind]: { readonly [Type in EventType]: str
 	settled: {
 		'report-owed': 'owing complete | await-render-end | -',
 		'next-output-taken': 'settled | - | -',
+		'change-withdrawn': 'settled | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	owing: {
 		'report-owed': 'owing change-details change complete | - | -',
 		'next-output-taken': 'owing change | - | change-details',
+		'change-withdrawn': 'settled | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {
 		'report-owed': 'destroyed | - | -',
 		'next-output-taken': 'destroyed | - | -',
+		'change-withdrawn': 'destroyed | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };
@@ -55,6 +59,12 @@ describe('the reports a popover owes its parent until the render has ended', () 
 		it.each(Object.keys(events) as EventType[])('%s gives the listed state, command and output', (type) => {
 			expect(outcome(states[kind], events[type])).toBe(table[kind][type]);
 		});
+	});
+
+	it('keeps an owed completion when the change is withdrawn', () => {
+		const owed = nextBrnOwedReports(states.owing, { type: 'report-owed', report: completed });
+		const step = nextBrnOwedReports(owed.state, { type: 'change-withdrawn' });
+		expect(step.state).toEqual({ kind: 'owing', next: { type: 'complete', open: false }, rest: [] });
 	});
 
 	it('gives the details of a close, then the change itself, and is settled', () => {

@@ -61,6 +61,7 @@ export type BrnPopoverCommand =
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'complete-after-render'; open: boolean }
+	| { type: 'withdraw-report' }
 	| { type: 'report-after-render'; change: BrnPopoverChange; close: number }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }

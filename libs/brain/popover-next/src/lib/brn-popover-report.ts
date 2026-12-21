@@ -40,6 +40,10 @@ export class BrnPopoverReports {
 		this._program.send({ type: 'report-owed', report });
 	}
 
+	public withdraw(): void {
+		this._program.send({ type: 'change-withdrawn' });
+	}
+
 	public settle(): boolean {
 		const output = this._next();
 		if (output === null) return false;

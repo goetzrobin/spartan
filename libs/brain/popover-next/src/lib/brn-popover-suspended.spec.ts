@@ -328,6 +328,23 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(find('popup')).not.toBeNull();
 	});
 
+	it('withdraws the report of its close when its open input opens it again in the same task', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.suspended.set(false);
+		host.open.set(false);
+		fixture.detectChanges();
+		host.open.set(true);
+		fixture.detectChanges();
+		await settle(fixture);
+		expect(host.changes).toEqual([]);
+		expect(find('popup')).not.toBeNull();
+	});
+
 	it('is not left suspended by a suspension that ended before it was taken', async () => {
 		const fixture = await create(ControlledHost);
 		const host = fixture.componentInstance;
