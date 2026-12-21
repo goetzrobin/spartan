@@ -1,17 +1,17 @@
-export interface BrnCheckboxIndicatorLive {
+export interface BrnIndicatorPresenceLive {
 	readonly keepMounted: boolean;
 	readonly change: number;
 }
 
-export type BrnCheckboxIndicatorState =
+export type BrnIndicatorPresenceState =
 	| { readonly kind: 'detached' }
-	| ({ readonly kind: 'hidden' } & BrnCheckboxIndicatorLive)
-	| ({ readonly kind: 'starting' } & BrnCheckboxIndicatorLive)
-	| ({ readonly kind: 'shown' } & BrnCheckboxIndicatorLive)
-	| ({ readonly kind: 'ending' } & BrnCheckboxIndicatorLive)
+	| ({ readonly kind: 'hidden' } & BrnIndicatorPresenceLive)
+	| ({ readonly kind: 'starting' } & BrnIndicatorPresenceLive)
+	| ({ readonly kind: 'shown' } & BrnIndicatorPresenceLive)
+	| ({ readonly kind: 'ending' } & BrnIndicatorPresenceLive)
 	| { readonly kind: 'destroyed' };
 
-export type BrnCheckboxIndicatorEvent =
+export type BrnIndicatorPresenceEvent =
 	| { readonly type: 'attached'; readonly shown: boolean; readonly keepMounted: boolean }
 	| { readonly type: 'keep-mounted-input-changed'; readonly keepMounted: boolean }
 	| { readonly type: 'display-changed'; readonly shown: boolean }
@@ -19,17 +19,17 @@ export type BrnCheckboxIndicatorEvent =
 	| { readonly type: 'animations-finished'; readonly change: number }
 	| { readonly type: 'destroyed' };
 
-export type BrnCheckboxIndicatorOutsideEvent = never;
+export type BrnIndicatorPresenceOutsideEvent = never;
 
-export type BrnCheckboxIndicatorCommand =
+export type BrnIndicatorPresenceCommand =
 	| { readonly type: 'mount' }
 	| { readonly type: 'unmount' }
 	| { readonly type: 'await-frame'; readonly change: number }
 	| { readonly type: 'await-animations'; readonly change: number };
 
-export interface BrnCheckboxIndicatorStep {
-	readonly state: BrnCheckboxIndicatorState;
-	readonly commands: readonly BrnCheckboxIndicatorCommand[];
+export interface BrnIndicatorPresenceStep {
+	readonly state: BrnIndicatorPresenceState;
+	readonly commands: readonly BrnIndicatorPresenceCommand[];
 }
 
-export const BRN_INITIAL_CHECKBOX_INDICATOR_STATE: BrnCheckboxIndicatorState = { kind: 'detached' };
+export const BRN_INITIAL_INDICATOR_PRESENCE: BrnIndicatorPresenceState = { kind: 'detached' };

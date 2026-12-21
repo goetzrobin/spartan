@@ -47,11 +47,13 @@ change are committed; these are the red ones.
 7. A popup's `initialFocus` belongs in `parts.registerContent`, so it goes away with the popup; today it
    is a `behavior.use()` closure that outlives it (review finding, no path reads a stale one).
 
+### Indicators
+
+`brnIndicatorPresence` (core) and its model (core/pure) are shared with checkbox-next. The menu's checkbox
+and radio item indicators use them next (`menu-130` to `132`, `488` to `490`).
+
 ### Next
 
-- Checkbox and radio item indicators (`menu-130` to `132`, `488` to `490`): ours only toggle `hidden`;
-  upstream mounts and unmounts them with an exit animation. The checkbox library has the model
-  (`checkbox-next/src/lib/model/brn-checkbox-indicator-model.ts`), private to that library.
 - Filterable menu, slices 1 to 3 (below).
 
 ### Duplicate candidates (reported, not touched)
