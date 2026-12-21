@@ -288,10 +288,11 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 
 ### dragging state
 
-1. `sld-87` **should not apply data-dragging for click modality** (browser; gap)
-   gap, two good answers. Upstream (root/SliderRoot.test.tsx:1873) fires touch events only, the path where Base UI waits three moves before `data-dragging`. In browsers pointer events come first and Base UI sets `data-dragging` on `pointerdown`; slider-next follows that pointer path for every pointer type (control spec sld-13 and sld-15 need it). Adding the threshold for touch pointers would break sld-13. Owner decides.
-2. `sld-88` **should apply data-dragging for dragging modality** (browser; gap)
-   gap, see sld-87 (root/SliderRoot.test.tsx:1892).
+1. `sld-87` **should not apply data-dragging for click modality** (browser; covered)
+   touch. A `touchstart` that no `pointerdown` came before starts a gesture of its own, as in Base UI; `data-dragging`
+   waits there for the third move, while a pointer press sets it at once. Fails when the touch sets it at once.
+2. `sld-88` **should apply data-dragging for dragging modality** (browser; covered)
+   touch. See sld-87. Fails when the slider ignores such a touch, and when the third move does not start the drag.
 
 ### prop: onValueChange
 
@@ -482,8 +483,9 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    thumb.
 2. `sld-169` **forwards handled $key key events** (browser; covered)
    thumb.
-3. `sld-170` **allows preventing the internal key handling** (browser; gap)
-   gap. Upstream (thumb/SliderThumb.test.tsx:166) runs the thumb's `onKeyDown` before the internal handler, so `preventDefault()` stops it. In Angular the thumb's own host `keydown` listener runs before a `(keydown)` on the same element, so a `preventDefault()` there comes too late. Proposal: a thumb output emitted before the key is handled.
+3. `sld-170` **allows preventing the internal key handling** (browser; covered)
+   thumb. The thumb listens for keys after the listeners of its template, so a `(keydown)` of the consumer runs first.
+   Fails when the thumb handles the key in its own host listener.
 4. `sld-171` **does not commit NaN when more thumbs are rendered than values** (browser; covered)
    thumb.
 

@@ -114,7 +114,7 @@ export function brnSliderIndicatorStyle(layout: BrnSliderLayout): BrnSliderStyle
 }
 
 export function brnSliderDragging(gesture: BrnSliderGesture): boolean {
-	return gesture.kind === 'pressed';
+	return gesture.kind === 'pressed' && gesture.input.kind !== 'touch-started';
 }
 
 export function brnSliderPressedBy(state: BrnSliderState, pointerId: number): boolean {
@@ -124,7 +124,17 @@ export function brnSliderPressedBy(state: BrnSliderState, pointerId: number): bo
 export function brnSliderTouchedBy(state: BrnSliderState, identifier: number): boolean {
 	if (state.kind !== 'live' || state.gesture.kind !== 'pressed') return false;
 	const input = state.gesture.input;
-	return input.kind === 'touch-tracked' && input.identifier === identifier;
+	switch (input.kind) {
+		case 'pointer':
+		case 'touch-pending': {
+			return false;
+		}
+		case 'touch-tracked':
+		case 'touch-started':
+		case 'touch-dragged': {
+			return input.identifier === identifier;
+		}
+	}
 }
 
 export function brnSliderDefaultValueText(

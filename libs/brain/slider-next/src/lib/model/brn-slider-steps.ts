@@ -211,7 +211,7 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			return brnSliderPointerCancelled(state, event.cause, event.pointerId, context);
 		}
 		case 'control-touched': {
-			return brnSliderTouched(state, event.identifier, context);
+			return brnSliderTouched(state, event, context);
 		}
 		case 'touch-moved': {
 			return brnSliderTouchMoved(state, event, context);

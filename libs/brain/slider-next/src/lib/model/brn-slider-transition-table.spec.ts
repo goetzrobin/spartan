@@ -7,11 +7,13 @@ import {
 	BRN_SLIDER_TABLE_CONTEXT,
 	BRN_SLIDER_TABLE_STARTS,
 } from './brn-slider-table-fixture.test';
+import { BRN_SLIDER_TOUCH_ROWS } from './brn-slider-table-touch.test';
 
 type Row = keyof typeof BRN_SLIDER_TABLE_STARTS;
 type ColumnName = keyof typeof BRN_SLIDER_TABLE_COLUMNS;
 
 const table: Record<Row, Record<ColumnName, string>> = {
+	...BRN_SLIDER_TOUCH_ROWS,
 	live: {
 		'thumb-registered': 'live | accepted | []',
 		'thumb-unregistered': 'live | accepted | []',
@@ -33,7 +35,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-mouse-pressed/secondary': 'live | ignored | []',
 		'pointer-released': 'live | ignored | []',
 		'pointer-cancelled': 'live | ignored | []',
-		'control-touched': 'live | ignored | []',
+		'control-touched':
+			'live/pressed/touch-started/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3}]',
+		'control-touched/disabled-thumb': 'live | ignored | []',
 		'touch-moved': 'live | ignored | []',
 		'touch-ended': 'live | ignored | []',
 		'thumb-key-pressed':
@@ -75,7 +79,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-mouse-pressed/secondary': 'live/asking | ignored | []',
 		'pointer-released': 'live/asking | ignored | []',
 		'pointer-cancelled': 'live/asking | ignored | []',
-		'control-touched': 'live/asking | ignored | []',
+		'control-touched':
+			'live/pressed/touch-started/asking | accepted | [{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3}]',
+		'control-touched/disabled-thumb': 'live/asking | ignored | []',
 		'touch-moved': 'live/asking | ignored | []',
 		'touch-ended': 'live/asking | ignored | []',
 		'thumb-key-pressed':
@@ -122,6 +128,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-cancelled':
 			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'control-touched': 'live/pressed | ignored | []',
+		'control-touched/disabled-thumb': 'live/pressed | ignored | []',
 		'touch-moved': 'live/pressed | ignored | []',
 		'touch-ended': 'live/pressed | ignored | []',
 		'thumb-key-pressed':
@@ -167,6 +174,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-cancelled':
 			'live/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'control-touched': 'live/pressed/asking | ignored | []',
+		'control-touched/disabled-thumb': 'live/pressed/asking | ignored | []',
 		'touch-moved': 'live/pressed/asking | ignored | []',
 		'touch-ended': 'live/pressed/asking | ignored | []',
 		'thumb-key-pressed':
@@ -213,6 +221,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-cancelled':
 			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'control-touched': 'live/pressed/touch-tracked | accepted | [{"type":"watch-touch","identifier":3}]',
+		'control-touched/disabled-thumb': 'live/pressed/touch-tracked | accepted | [{"type":"watch-touch","identifier":3}]',
 		'touch-moved': 'live/pressed/touch-pending | ignored | []',
 		'touch-ended': 'live/pressed/touch-pending | ignored | []',
 		'thumb-key-pressed':
@@ -259,6 +268,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-cancelled':
 			'live/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"cancel","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'control-touched': 'live/pressed/touch-tracked/asking | accepted | [{"type":"watch-touch","identifier":3}]',
+		'control-touched/disabled-thumb':
+			'live/pressed/touch-tracked/asking | accepted | [{"type":"watch-touch","identifier":3}]',
 		'touch-moved': 'live/pressed/touch-pending/asking | ignored | []',
 		'touch-ended': 'live/pressed/touch-pending/asking | ignored | []',
 		'thumb-key-pressed':
@@ -304,6 +315,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'pointer-cancelled': 'live/pressed/touch-tracked | ignored | []',
 		'control-touched': 'live/pressed/touch-tracked | ignored | []',
+		'control-touched/disabled-thumb': 'live/pressed/touch-tracked | ignored | []',
 		'touch-moved':
 			'live/pressed/touch-tracked/asking | accepted | [{"type":"ask-change","cause":"touch","ask":1,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
 		'touch-ended':
@@ -351,6 +363,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"up","reason":"drag"},{"type":"release-pointer","pointerId":1}]',
 		'pointer-cancelled': 'live/pressed/touch-tracked/asking | ignored | []',
 		'control-touched': 'live/pressed/touch-tracked/asking | ignored | []',
+		'control-touched/disabled-thumb': 'live/pressed/touch-tracked/asking | ignored | []',
 		'touch-moved':
 			'live/pressed/touch-tracked/asking | accepted | [{"type":"ask-change","cause":"touch","ask":2,"value":[40,60],"thumbIndex":0,"swapped":false,"reason":"drag"}]',
 		'touch-ended':
@@ -394,6 +407,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'pointer-released': 'destroyed | ignored | []',
 		'pointer-cancelled': 'destroyed | ignored | []',
 		'control-touched': 'destroyed | ignored | []',
+		'control-touched/disabled-thumb': 'destroyed | ignored | []',
 		'touch-moved': 'destroyed | ignored | []',
 		'touch-ended': 'destroyed | ignored | []',
 		'thumb-key-pressed': 'destroyed | ignored | []',
@@ -432,7 +446,9 @@ function inputOf(input: BrnSliderPressInput): string[] {
 			return [];
 		}
 		case 'touch-pending':
-		case 'touch-tracked': {
+		case 'touch-tracked':
+		case 'touch-started':
+		case 'touch-dragged': {
 			return [input.kind];
 		}
 	}

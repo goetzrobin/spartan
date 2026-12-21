@@ -33,13 +33,15 @@ export interface BrnSliderThumbEntry {
 export type BrnSliderPressInput =
 	| { readonly kind: 'pointer' }
 	| { readonly kind: 'touch-pending' }
-	| { readonly kind: 'touch-tracked'; readonly identifier: number };
+	| { readonly kind: 'touch-tracked'; readonly identifier: number }
+	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: number }
+	| { readonly kind: 'touch-dragged'; readonly identifier: number };
 
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pressed';
-			readonly pointerId: number;
+			readonly pointerId: number | null;
 			readonly thumbIndex: number;
 			readonly grabOffset: BrnPx | null;
 			readonly insetSize: BrnPx | null;
@@ -80,6 +82,14 @@ export interface BrnSliderPressedThumb {
 	readonly offset: BrnPx;
 }
 
+export interface BrnSliderContact {
+	readonly point: BrnPx;
+	readonly edges: BrnSliderEdges;
+	readonly thumbs: readonly BrnSliderThumbHit[];
+	readonly pressedThumb: BrnSliderPressedThumb | null;
+	readonly pressedDisabledThumb: boolean;
+}
+
 export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
@@ -90,20 +100,15 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnSliderSize }
 	| { readonly type: 'control-resized'; readonly size: BrnSliderSize }
 	| { readonly type: 'direction-measured'; readonly direction: BrnTextDirection }
-	| {
+	| ({
 			readonly type: 'control-pressed';
 			readonly cause: Cause;
 			readonly pointerId: number;
 			readonly button: number;
 			readonly prevented: boolean;
-			readonly point: BrnPx;
-			readonly edges: BrnSliderEdges;
-			readonly thumbs: readonly BrnSliderThumbHit[];
-			readonly pressedThumb: BrnSliderPressedThumb | null;
-			readonly pressedDisabledThumb: boolean;
 			readonly focusedThumb: number | null;
 			readonly pointerType: BrnPointerType;
-	  }
+	  } & BrnSliderContact)
 	| {
 			readonly type: 'pointer-moved';
 			readonly cause: Cause;
@@ -115,7 +120,7 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'control-mouse-pressed'; readonly cause: Cause; readonly button: number }
 	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
-	| { readonly type: 'control-touched'; readonly identifier: number }
+	| ({ readonly type: 'control-touched'; readonly cause: Cause; readonly identifier: number } & BrnSliderContact)
 	| {
 			readonly type: 'touch-moved';
 			readonly cause: Cause;

@@ -22,6 +22,7 @@ import {
 } from './brn-slider-dom';
 import { brnSliderPrehydrate } from './brn-slider-prehydration';
 import { injectBrnSlider } from './brn-slider-token';
+import type { BrnSliderContact } from './model/brn-slider-model';
 
 @Directive({
 	selector: '[brnSliderControl]',
@@ -61,25 +62,33 @@ export class BrnSliderControl implements AfterContentInit {
 		return { orientation: untracked(this._slider.settings.orientation), direction: this._slider.direction() };
 	}
 
-	protected _pressed(event: PointerEvent): void {
+	private _contactOf(
+		target: EventTarget | null,
+		at: { readonly clientX: number; readonly clientY: number },
+	): BrnSliderContact {
 		const axis = this._axis();
 		const thumbs = this._slider.thumbElements();
-		const point = brnSliderPointOf(event, axis);
-		const index = brnSliderThumbAt(thumbs, event.target);
-		const active = brnSliderThumbAt(thumbs, brnSliderActiveElement(this._element));
+		const point = brnSliderPointOf(at, axis);
+		const index = brnSliderThumbAt(thumbs, target);
+		return {
+			point,
+			edges: brnSliderEdgesOf(this._element, axis),
+			thumbs: brnSliderHitsOf(thumbs, axis.orientation),
+			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
+			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
+		};
+	}
+
+	protected _pressed(event: PointerEvent): void {
 		this._slider.send({
 			type: 'control-pressed',
 			cause: event,
 			pointerId: event.pointerId,
 			button: event.button,
 			prevented: event.defaultPrevented,
-			point,
-			edges: brnSliderEdgesOf(this._element, axis),
-			thumbs: brnSliderHitsOf(thumbs, axis.orientation),
-			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
-			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
-			focusedThumb: active,
+			focusedThumb: brnSliderThumbAt(this._slider.thumbElements(), brnSliderActiveElement(this._element)),
 			pointerType: brnPointerTypeOf(event),
+			...this._contactOf(event.target, event),
 		});
 	}
 
@@ -90,7 +99,13 @@ export class BrnSliderControl implements AfterContentInit {
 	private _listen(): void {
 		const touched = (event: TouchEvent) => {
 			const touch = event.changedTouches[0];
-			if (touch !== undefined) this._slider.send({ type: 'control-touched', identifier: touch.identifier });
+			if (touch === undefined) return;
+			this._slider.send({
+				type: 'control-touched',
+				cause: event,
+				identifier: touch.identifier,
+				...this._contactOf(event.target, touch),
+			});
 		};
 		this._element.addEventListener('touchstart', touched, { passive: true });
 		this._destroyRef.onDestroy(() => {

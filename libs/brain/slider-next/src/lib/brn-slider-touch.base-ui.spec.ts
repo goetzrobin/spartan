@@ -1,6 +1,6 @@
 import { cdp } from 'vitest/browser';
 import { renderSlider } from './brn-slider-host.test';
-import { byTestId, pointer, x } from './brn-slider-testing.test';
+import { byTestId, pointer, thumbInput, x } from './brn-slider-testing.test';
 
 function touchEvent(type: string, target: EventTarget, identifier: number, at: { x: number; y: number }): void {
 	const touch = new Touch({ identifier, target, clientX: at.x, clientY: at.y });
@@ -77,5 +77,52 @@ describe('BrnSlider touch fallbacks (Base UI)', () => {
 		await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await expect.poll(() => host.commits.length).toBe(1);
 		expect(host.commits[0]).toBe(50);
+	});
+
+	describe('dragging state', () => {
+		it('should not apply data-dragging for click modality [sld-87]', async () => {
+			const { update } = await renderSlider((h) => h.defaultValue.set(90));
+			const control = byTestId('control');
+			touchEvent('touchstart', control, 1, x(20));
+			touchEvent('touchmove', document.body, 1, x(21));
+			await update();
+			expect(control).not.toHaveAttribute('data-dragging');
+			touchEvent('touchend', document.body, 1, x(0));
+		});
+
+		it('should apply data-dragging for dragging modality [sld-88]', async () => {
+			const { update } = await renderSlider((h) => h.defaultValue.set(90));
+			const control = byTestId('control');
+			touchEvent('touchstart', control, 1, x(20));
+			touchEvent('touchmove', document.body, 1, x(200));
+			touchEvent('touchmove', document.body, 1, x(200));
+			await update();
+			expect(control).not.toHaveAttribute('data-dragging');
+
+			touchEvent('touchmove', document.body, 1, x(200));
+			await update();
+			expect(control).toHaveAttribute('data-dragging', '');
+
+			touchEvent('touchend', document.body, 1, x(0));
+			await update();
+			expect(control).not.toHaveAttribute('data-dragging');
+		});
+
+		it('changes, focuses and commits on a touch that no pointer event came before', async () => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(90));
+			const control = byTestId('control');
+			touchEvent('touchstart', control, 1, x(20));
+			await update();
+			expect(host.details.map(({ value, reason }) => ({ value, reason }))).toEqual([
+				{ value: 20, reason: 'track-press' },
+			]);
+			expect(document.activeElement).toBe(thumbInput());
+
+			touchEvent('touchmove', document.body, 1, x(40));
+			touchEvent('touchend', document.body, 1, x(40));
+			await update();
+			expect(host.changes).toEqual([20, 40]);
+			expect(host.commits).toEqual([40]);
+		});
 	});
 });

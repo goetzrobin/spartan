@@ -3,6 +3,7 @@ import { brnSliderAsked } from './brn-slider-ask';
 import { brnSliderCollision, type BrnSliderCollisionResult } from './brn-slider-collision';
 import type {
 	BrnSliderCommand,
+	BrnSliderContact,
 	BrnSliderContext,
 	BrnSliderEdges,
 	BrnSliderEvent,
@@ -80,28 +81,45 @@ function insetOf(state: Live, index: number, context: BrnSliderContext): BrnPx |
 	return brnSliderLength(state.thumbs[index]?.size ?? null, context.orientation);
 }
 
+export interface BrnSliderStarted {
+	readonly gesture: Pressed;
+	readonly result: BrnSliderCollisionResult;
+}
+
+export function brnSliderStarted(
+	state: Live,
+	contact: BrnSliderContact,
+	by: Pick<Pressed, 'pointerId' | 'input'>,
+	context: BrnSliderContext,
+): BrnSliderStarted | null {
+	if (context.disabled || contact.pressedDisabledThumb) return null;
+	const thumbIndex = closestThumb(contact.thumbs, contact.point, contact.pressedThumb?.index ?? null, context);
+	if (thumbIndex === NONE) return null;
+	const gesture: Pressed = {
+		kind: 'pressed',
+		pointerId: by.pointerId,
+		thumbIndex,
+		grabOffset: contact.pressedThumb?.offset ?? null,
+		insetSize: insetOf(state, thumbIndex, context),
+		pressedValues: context.values,
+		applied: null,
+		reason: 'track-press',
+		input: by.input,
+	};
+	const result = finger(gesture, context, contact.point, contact.edges);
+	return result === null ? null : { gesture, result };
+}
+
 export function brnSliderPressed<Cause>(
 	state: Live,
 	event: Pressing<Cause>,
 	context: BrnSliderContext,
 ): BrnSliderStep<Cause> {
-	if (context.disabled || event.prevented) return brnSliderIgnored(state);
-	if (event.button !== PRIMARY_BUTTON || event.pressedDisabledThumb) return brnSliderIgnored(state);
-	const thumbIndex = closestThumb(event.thumbs, event.point, event.pressedThumb?.index ?? null, context);
-	if (thumbIndex === NONE) return brnSliderIgnored(state);
-	const gesture: Pressed = {
-		kind: 'pressed',
-		pointerId: event.pointerId,
-		thumbIndex,
-		grabOffset: event.pressedThumb?.offset ?? null,
-		insetSize: insetOf(state, thumbIndex, context),
-		pressedValues: context.values,
-		applied: null,
-		reason: 'track-press',
-		input: brnSliderPressInputOf(event.pointerType),
-	};
-	const result = finger(gesture, context, event.point, event.edges);
-	if (result === null) return brnSliderIgnored(state);
+	if (event.prevented || event.button !== PRIMARY_BUTTON) return brnSliderIgnored(state);
+	const by = { pointerId: event.pointerId, input: brnSliderPressInputOf(event.pointerType) };
+	const started = brnSliderStarted(state, event, by, context);
+	if (started === null) return brnSliderIgnored(state);
+	const { gesture, result } = started;
 	const focus: BrnSliderCommand<Cause> =
 		event.focusedThumb === result.thumbIndex
 			? { type: 'prevent-default', cause: event.cause }
@@ -135,6 +153,10 @@ interface BrnSliderEnded<Cause> {
 	readonly commands: readonly BrnSliderCommand<Cause>[];
 }
 
+function releaseOf<Cause>(gesture: Pressed): readonly BrnSliderCommand<Cause>[] {
+	return gesture.pointerId === null ? [] : [{ type: 'release-pointer', pointerId: gesture.pointerId }];
+}
+
 function ended<Cause>(state: Live, gesture: Pressed, cause: Cause, context: BrnSliderContext): BrnSliderEnded<Cause> {
 	const applied = context.disabled ? null : gesture.applied;
 	const complete = applied !== null && (typeof applied === 'number' || applied.length === context.values.length);
@@ -142,14 +164,14 @@ function ended<Cause>(state: Live, gesture: Pressed, cause: Cause, context: BrnS
 		applied !== null && complete ? [{ type: 'commit-change', value: applied, cause, reason: gesture.reason }] : [];
 	return {
 		state: { ...state, active: null, gesture: BRN_SLIDER_IDLE },
-		commands: [...commit, { type: 'release-pointer', pointerId: gesture.pointerId }],
+		commands: [...commit, ...releaseOf<Cause>(gesture)],
 	};
 }
 
 export function brnSliderReleased<Cause>(
 	state: Live,
 	cause: Cause,
-	pointerId: number,
+	pointerId: number | null,
 	context: BrnSliderContext,
 ): BrnSliderStep<Cause> {
 	const gesture = state.gesture;
@@ -209,8 +231,7 @@ export function brnSliderPointerSettled<Cause>(
 export function brnSliderDisabled<Cause>(state: Live, disabled: boolean): BrnSliderStep<Cause> {
 	const quiet = state.gesture.kind === 'idle' && state.active === null && state.ask.kind === 'quiet';
 	if (!disabled || quiet) return brnSliderIgnored(state);
-	const release: readonly BrnSliderCommand<Cause>[] =
-		state.gesture.kind === 'pressed' ? [{ type: 'release-pointer', pointerId: state.gesture.pointerId }] : [];
+	const release = state.gesture.kind === 'pressed' ? releaseOf<Cause>(state.gesture) : [];
 	const blur: readonly BrnSliderCommand<Cause>[] =
 		state.active === null ? [] : [{ type: 'blur-thumb', index: state.active }];
 	return {
