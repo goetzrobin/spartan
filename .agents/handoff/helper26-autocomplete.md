@@ -15,14 +15,13 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
 
 ## Shas
 
-- **Last fully gated sha:** `4563d276`, on top of `main` `f7bdabbf`. The full check list ran on `7b393978`. The only change from `7b393978` to `4563d276` is a test template rewritten for lint, and lint, format check and commitlint were rerun on `4563d276`.
-  - `pnpm run lint`, `pnpm nx format:check --base=origin/main`, `pnpm typecheck`, `pnpm nx build brain --skip-nx-cache`, `pnpm ratchet`, `pnpm parity --all --check`, `pnpm parity --map --check` and `pnpm exec commitlint --from origin/main --to HEAD`: all exit 0.
-  - `node --test 'tools/fence/__tests__/*.test.mjs'`, `node --test 'tools/ratchet/__tests__/*.test.mjs'`, `pnpm exec vitest run --config tools/eslint-rules/vitest.config.mts` and `pnpm nx test tools`: all exit 0.
-  - `pnpm exec vitest run -c libs/brain/vite.config.mts libs/brain/autocomplete-next libs/brain/combobox-next libs/brain/form-control-next libs/brain/core`: 6373 passed.
-  - `node tools/verify/verify.mjs autocomplete-next --build`: 28 passed.
-- **Head sha:** the commit that adds this file, directly on top of `4563d276`, with no code change.
+- **Last fully gated sha:** `4563d276`, the FINAL-2 that became draft PR 164.
+- **Head:** the `inline` work on top of `main` `fb17c1b1`. Every check is green except one, `pnpm ratchet`, which is RED (see "Red checks").
+  - The checks that pass at the head: lint, format check, typecheck, `nx build brain`, both parity checks, commitlint, the fence tests, the ratchet node tests, the eslint-rules tests and `nx test tools`.
+  - The vitest set passes 7002 tests. It covers autocomplete-next, combobox-next, form-control-next and core.
+  - e2e for autocomplete-next passes 28.
 
-Parity (autocomplete): Base UI 89/112, 1.x 21/21, own traces 17/17.
+Parity (autocomplete): Base UI 92/112, 1.x 21/21, own traces 17/17.
 
 ## Done
 
@@ -45,16 +44,23 @@ Parity (autocomplete): Base UI 89/112, 1.x 21/21, own traces 17/17.
 
 ## Unfinished, with the next concrete step
 
-1. **`inline`** (approved design below; traces ac-39, ac-41, ac-42, plus ac-75 together with the hidden input).
-   - Next step: add the `inline` kind to `BrnAutocompleteState` in `model/brn-autocomplete-model.ts`, then add the rows and columns to the transition table before any directive change.
+1. **`inline`.** It is built: the model, the directives, 7 table rows and 4 columns, and `brn-autocomplete-inline.spec.ts`, which closes ac-39, ac-41 and ac-42. Open:
+   - the red ratchet above;
+   - **trigger:** the trigger directive does not forward its press to the popover while inline. It reads the model-derived `inline` signal. A review wants the model to decide this through a request, but that needs a new request kind in the shared combobox type, which belongs to the combobox work.
+   - **popover opened from outside while inline:** a review wants `inline × popup-opened` to request a close. That would cancel an engine output, which AGENTS.md forbids. Base UI also allows `open` together with `inline` (ac-39 renders `open inline`).
+   - **re-derived auto-highlight:** the inline path turns auto-highlight off by rewriting the context (`autoHighlight: 'off'`) while focus is outside, instead of passing focus to the highlight decision explicitly (a review note).
+   - **unreachable branch:** in `backInline`, the branch for a delegated step that leaves `open` keeps the delegated commands. It is unreachable today (a review note).
 2. **Hidden input** (approved design below).
    - Next step: first check whether moving `name` off the visible input when it sits inside the popup changes any behaviour a 1.x user can see. If it does, write the migration row first.
 3. **Dialog composition around an inline list** (Base UI `AriaCombobox.tsx` around lines 369, 1013 and 1094).
    - Do not build it and do not record a difference. Find its trace ids and give them to the owner.
 
-## Red tests
+## Red checks
 
-None at the gated sha.
+- **`pnpm ratchet`, rule `@nx/workspace-overlay-true-events`, `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts`.** The rule reports: "sends owner-close but listens to no DOM event".
+  - What the root does: when its `inline` input turns on while the popup is open or opening, the model returns a `close` request (reason `none`), and the root sends `owner-close` to its popover. Without that close, the engine can stay open while the model is `inline` (a blocker from a review).
+  - Why the rule fires: an input change is not a DOM event, so the root is not allowed to send a popover event.
+  - What is needed: a decision on an engine-level way for an owner to close on a configuration change, or a rule decision by the owner. Do not weaken the rule.
 
 ## Open review notes
 
@@ -68,7 +74,7 @@ From the last fresh explicit-state review of the whole diff, verdict "changes ne
 3. **Note: two producers of `items-ordered`.** One is the list's MutationObserver, the other the render answer.
    - This was decided on purpose: one event, two true observers. It is safe only because every observation settles the reindex.
    - A model spec covers the case where the observer answers first (`brn-autocomplete-render-answer.spec.ts`).
-4. **Note: overlapping vocabulary.** `BrnAutocompleteMovedBy` (`user | list`) overlaps `BrnAutocompleteHighlightOrigin` (`auto | user`). Also, `BRN_AUTOCOMPLETE_LIST_SETTLE` has `cause: 'list'` but `movedBy: 'user'`. A rename is cheap if wanted.
+4. **Note: overlapping vocabulary (decided).** The settle cause `'list'` is now `'held'` (`BRN_AUTOCOMPLETE_HELD_SETTLE`). `movedBy` and `origin` stay two concepts, because they vary independently: `origin` (who placed the highlight) is stored on the highlight, while `movedBy` (a user action or a list change) classifies one settle step. A list change moves a highlight without changing its origin. The earlier note read: `BrnAutocompleteMovedBy` (`user | list`) overlaps `BrnAutocompleteHighlightOrigin` (`auto | user`). Also, `BRN_AUTOCOMPLETE_LIST_SETTLE` has `cause: 'list'` but `movedBy: 'user'`. A rename is cheap if wanted.
 5. **Earlier notes 4 and 5:**
    - Note 4 (`press-highlighted` without its key) is resolved by `main`'s request shape.
    - Note 5 is the press-cause finding above.
@@ -132,11 +138,18 @@ The private one-line `openModality` in `brn-autocomplete-store.ts` copies the pr
 
 ## Queue, in order
 
-1. `inline`
-2. the hidden input (`brn-autocomplete-inputs`)
-3. the dialog-composition trace ids, handed to the owner
+1. Finish `inline`: the red ratchet and the two review questions above.
+2. The press-cause change.
+   - The approved type change: an `item-press-close` request kind carrying the cause, and `item-link-pressed` carrying the key and the cause.
+   - It lands first in combobox-next as one commit by the combobox work. Then autocomplete follows: its item directive always sends the click it observed, and `pressCause` goes.
+3. The hidden input (`brn-autocomplete-inputs`).
+4. Merge `main` after PR 164 lands. That PR adds the two new test pages (async, in-a-form) to `tools/ratchet/a11y-baseline.json`; do not add them on this branch.
+
+Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 test asserts it.
 
 ## Gotchas
+
+- **A private copy to share later:** the private one-line `openModality` in `brn-autocomplete-store.ts` copies the combobox store's private `modalityOf`. It is a candidate for a shared helper, owned by the combobox work.
 
 - **Out-of-memory kills:** the pre-push hook runs `pnpm typecheck`. Pushing while a long check run (lint, the vitest set, e2e) is going can run out of memory and kill a process. That once killed `helm:lint` mid-run, and once failed a push. Run the checks in series, and push only after they finish.
 - **One browser run at a time:** never run two vitest or Playwright runs at once.
