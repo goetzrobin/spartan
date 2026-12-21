@@ -154,8 +154,8 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'press-highlighted': {
-				const highlighted = this._store.highlighted();
-				if (highlighted !== null) brnClickFromKey(highlighted.element, cause);
+				const pressing = this._store.pressing();
+				if (pressing !== null) brnClickFromKey(pressing.element, cause);
 				return;
 			}
 		}

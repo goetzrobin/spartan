@@ -7,6 +7,10 @@ export function brnAutocompleteHighlighted<Key, Value>(state: BrnAutocompleteSta
 	return highlight.kind === 'item' ? highlight.key : null;
 }
 
+export function brnAutocompletePressing<Key, Value>(state: BrnAutocompleteState<Key, Value>): Key | null {
+	return state.kind === 'open' && state.pick.kind === 'clicking' ? state.pick.key : null;
+}
+
 export function brnAutocompleteInputValue<Key, Value>(state: BrnAutocompleteState<Key, Value>): string {
 	if (state.kind === 'destroyed') return '';
 	return state.completion === '' ? state.value : state.completion;

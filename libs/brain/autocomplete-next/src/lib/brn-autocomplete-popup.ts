@@ -71,9 +71,8 @@ export class BrnAutocompleteList {
 		if (event.key !== 'Enter') return;
 		const result = this._store.send({ type: 'list-enter-pressed', cause: event });
 		brnComboboxKeyHandled(result, event);
-		const highlighted = this._store.highlighted();
-		if (result.request.kind === 'press-highlighted' && highlighted !== null)
-			brnClickFromKey(highlighted.element, event);
+		const pressing = this._store.pressing();
+		if (result.request.kind === 'press-highlighted' && pressing !== null) brnClickFromKey(pressing.element, event);
 	}
 }
 

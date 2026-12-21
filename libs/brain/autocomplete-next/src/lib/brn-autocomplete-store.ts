@@ -30,6 +30,7 @@ import {
 	brnAutocompleteHighlighted,
 	brnAutocompleteInputValue,
 	brnAutocompleteListEmpty,
+	brnAutocompletePressing,
 	brnAutocompleteVisibleEntries,
 } from './model/brn-autocomplete-derived';
 import {
@@ -84,6 +85,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly state = this._program.state;
 	public readonly inputValue = computed(() => brnAutocompleteInputValue(this._program.state()));
 	public readonly highlighted = computed(() => brnAutocompleteHighlighted(this._program.state()));
+	public readonly pressing = computed(() => brnAutocompletePressing(this._program.state()));
 	public readonly empty = computed(() => brnAutocompleteListEmpty(this._program.state(), this.context()));
 	public readonly inputInsidePopup = computed(() => {
 		const state = this._program.state();
