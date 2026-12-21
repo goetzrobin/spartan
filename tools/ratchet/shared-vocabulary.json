@@ -100,5 +100,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/press-policy\\.ts$",
 		"members": ["intentional", "sloppy"]
+	},
+	{
+		"name": "BrnCloseReaction",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/close-reaction\\.ts$",
+		"members": ["ignored", "closes"]
 	}
 ]

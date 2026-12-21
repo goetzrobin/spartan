@@ -1,5 +1,4 @@
-import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnAimPoint } from './brn-popover-aim';
+import type { BrnMs, BrnPoint } from '@spartan-ng/brain/core';
 import type { BrnCloseType } from './brn-popover-close-type';
 import type {
 	BrnFocusRing,
@@ -67,7 +66,7 @@ export type BrnPopoverCommand =
 	| { type: 'report-after-render'; change: BrnPopoverChange; close: number }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
-	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
+	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnPoint }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }

@@ -1,5 +1,5 @@
-import { brnMs } from '@spartan-ng/brain/core';
-import { type BrnAimBox, type BrnAimPoint, type BrnAimSample, brnAimZone } from './brn-popover-aim';
+import { type BrnPoint, brnMs } from '@spartan-ng/brain/core';
+import { type BrnAimBox, type BrnAimSample, brnAimZone } from './brn-popover-aim';
 import { brnDefaultContext } from './brn-popover-context';
 import { type BrnPopoverEvent, type BrnPopoverState, type BrnPopoverStep, toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
@@ -8,7 +8,7 @@ function box(left: number, top: number, width: number, height: number): BrnAimBo
 	return { left, top, right: left + width, bottom: top + height };
 }
 
-const point = (x: number, y: number): BrnAimPoint => ({ x, y });
+const point = (x: number, y: number): BrnPoint => ({ x, y });
 
 const reference = box(0, 0, 100, 100);
 

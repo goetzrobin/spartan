@@ -1,3 +1,5 @@
+import type { BrnCloseReaction } from '@spartan-ng/brain/core';
+
 export type BrnCloseExit = 'unmount' | 'hold';
 
 export type BrnFocusRecovery = 'popup' | 'tabbable';
@@ -12,6 +14,6 @@ export type BrnScrollLockTiming = 'immediate' | 'when-covering';
 
 export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
-export type BrnTriggerFocused = 'ignored' | 'closes';
+export type BrnTriggerFocused = BrnCloseReaction;
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
