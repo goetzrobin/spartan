@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { nextBrnMenuState } from './brn-menu-steps';
-import { after, context, ENTRIES, INSIDE, type TestEvent, type TestState } from './brn-menu-table-fixture.test';
+import {
+	after,
+	context,
+	ENTRIES,
+	INSIDE,
+	INSIDE_NEXT,
+	type TestEvent,
+	type TestState,
+} from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const moved = (item: string | null): TestEvent => ({ type: 'pointer-moved', point: INSIDE, item, focusable: false });
-const focused = (item: string): TestEvent => ({ type: 'item-focused', item, by: 'other' });
+const focused = (item: string): TestEvent => ({ type: 'item-focused', item });
 
 describe('the cause a menu gives the items it unhighlights', () => {
 	it('names the pointer on a sibling when the pointer moved onto the item that takes the highlight [menu-515]', () => {
@@ -37,7 +45,8 @@ describe('the cause a menu gives the items it unhighlights', () => {
 		const first = send(after(...browsing), moved('a'));
 		expect(first.state).toMatchObject({ motion: { kind: 'moved', over: 'a' } });
 		expect(send(first.state, moved('a')).state).toEqual(first.state);
-		expect(send(first.state, moved(null)).state).toMatchObject({ motion: { kind: 'moved', over: null } });
+		const surface: TestEvent = { type: 'pointer-moved', point: INSIDE_NEXT, item: null, focusable: false };
+		expect(send(first.state, surface).state).toMatchObject({ motion: { kind: 'moved', over: null } });
 	});
 
 	it.each([

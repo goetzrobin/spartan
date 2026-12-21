@@ -8,7 +8,6 @@ import {
 	brnMenuGraceStarted,
 } from './brn-menu-grace';
 import { type BrnMenuGrace, brnMenuGraceActive } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
 import {
 	after,
 	BESIDE_ROW,
@@ -16,6 +15,7 @@ import {
 	ENTRIES,
 	EXIT,
 	INSIDE,
+	INSIDE_NEXT,
 	type Item,
 	OUTSIDE,
 	ROWS,
@@ -24,12 +24,13 @@ import {
 	type TestState,
 	TRIGGER_BOX,
 } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const LEFT = { item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
 const started: TestEvent = { type: 'trigger-pointer-left', ...LEFT };
@@ -73,7 +74,7 @@ describe('grace inside', () => {
 	it('restarts the rest timer on every move inside, for the new item', () => {
 		const step = send(after(...browsing, started, inside), {
 			type: 'pointer-moved',
-			point: INSIDE,
+			point: INSIDE_NEXT,
 			item: null,
 			focusable: false,
 		});
@@ -159,7 +160,7 @@ describe('grace rest', () => {
 		expect(step.commands).toEqual([restCancel]);
 		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
 		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
-		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: false });
+		const next = send(step.state, { type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: false });
 		expect(next.result).toEqual({ pointer: 'blocked' });
 		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
 	});
