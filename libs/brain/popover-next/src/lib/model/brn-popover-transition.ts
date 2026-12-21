@@ -36,6 +36,7 @@ import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
 import { closeFrom, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 export { initialBrnPopoverState } from './brn-popover-initial';
@@ -58,7 +59,10 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 			return fromOpen(state, event, context);
 		}
 		case 'closing': {
-			return fromClosing(state, event, context);
+			return brnClosingRefuses(state, event) ? unchanged(state) : fromClosing(state, event, context);
+		}
+		case 'suspended': {
+			return fromSuspended(state, event, context);
 		}
 		case 'destroyed': {
 			return unchanged(state);
@@ -148,6 +152,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) return unchanged(state);
 			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
 			return closeFrom(state, requested, context, null);
+		}
+		case 'suspended-input': {
+			return brnSuspendedWhileOpen(state, event.suspended, context);
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);

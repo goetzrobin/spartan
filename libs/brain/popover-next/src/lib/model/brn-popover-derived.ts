@@ -86,7 +86,8 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 		case 'closing': {
 			return true;
 		}
-		case 'closed': {
+		case 'closed':
+		case 'suspended': {
 			return state.kept;
 		}
 		case 'destroyed': {
@@ -210,6 +211,7 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 			return true;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return false;
 		}
@@ -233,6 +235,7 @@ function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopo
 			if (state.lastClose === null) return null;
 			return closeInstant(state.lastClose.reason, state.lastClose.by, rule);
 		}
+		case 'suspended':
 		case 'destroyed': {
 			return null;
 		}

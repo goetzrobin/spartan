@@ -22,6 +22,7 @@ export function brnPopoverChangedByHover(state: BrnPopoverState): boolean {
 			return state.reason === 'trigger-hover';
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return false;
 		}

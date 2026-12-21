@@ -24,6 +24,7 @@ import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
+import { brnObservedInputEvents } from './brn-popover-input-events';
 import {
 	brnAlignInput,
 	brnAlignOffsetInput,
@@ -73,6 +74,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly surface = inject(BRN_POPOVER_SURFACE, { optional: true, self: true });
 	public readonly open = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly suspended = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly triggerId = input<string | null | undefined>(undefined);
 	public readonly defaultTriggerId = input<string | undefined>(undefined);
 	public readonly side = input<Setting<'side'>, unknown>(undefined, { transform: brnSideInput });
@@ -220,17 +222,16 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
-		const open = this.open();
-		if (brnChangedLater(changes.open) && open !== undefined) this.send({ type: 'open-input', open });
-		if (brnChangedLater(changes.triggerId)) {
-			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(brnControlledTrigger(this)) });
-		}
+		const observed = brnObservedInputEvents(this, changes);
+		for (const event of observed.now) this.send(event);
+		for (const event of observed.afterRender) this._runner.defer(event);
 		if (brnChangedLater(changes.keepMounted)) this.send(brnKeepInput(this));
 	}
 
 	ngOnInit(): void {
 		this._settled = true;
 		this._relations.link(this, this.handle());
+		if (this.suspended()) this.send({ type: 'suspended-input', suspended: true });
 		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
 		if (this.open() === true) this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		else if (opensByDefault) this.send({ type: 'created-open' });

@@ -21,6 +21,7 @@ export function brnPopupFocusLost(state: BrnPopoverState): BrnPopoverStep {
 		}
 		case 'closed':
 		case 'closing':
+		case 'suspended':
 		case 'destroyed': {
 			return { state, commands: [], request: null };
 		}

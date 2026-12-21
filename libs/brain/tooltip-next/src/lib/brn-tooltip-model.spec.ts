@@ -16,6 +16,7 @@ const closing = (cause: ClosingState['cause'], reason: BrnPopoverChangeReason): 
 	closes: 1,
 	allowed: [1],
 	pendingOpen: null,
+	end: 'closed',
 });
 
 describe('brnTooltipInstant while closing', () => {

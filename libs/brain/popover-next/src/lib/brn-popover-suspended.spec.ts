@@ -1,0 +1,208 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { type BrnPopoverChangeDetails, BrnPopoverImports, createBrnPopoverHandle } from '../index';
+import { clickMouse, find, get, reasons, settle, until } from './brn-popover-dismiss-testing.test';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnPopover
+			[suspended]="suspended()"
+			[defaultOpen]="defaultOpen"
+			[handle]="handle"
+			(openChangeDetails)="changed($event)"
+		>
+			<button brnPopoverTrigger id="suspended-trigger" data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><input data-testid="inside" /></div>
+		</div>
+	`,
+})
+class SuspendedHost {
+	public static createdOpen = false;
+	public readonly defaultOpen = SuspendedHost.createdOpen;
+	public readonly suspended = signal(SuspendedHost.createdOpen);
+	public readonly handle = createBrnPopoverHandle();
+	public readonly changes: BrnPopoverChangeDetails[] = [];
+	public readonly cancels = signal(false);
+
+	public changed(details: BrnPopoverChangeDetails): void {
+		this.changes.push(details);
+		if (this.cancels()) details.cancel();
+	}
+}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [suspended]="suspended()" [open]="open()" (openChange)="changed($event)">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><input data-testid="inside" /></div>
+		</div>
+		<output data-testid="open">{{ open() }}</output>
+	`,
+})
+class ControlledHost {
+	public static createdOpen = false;
+	public readonly suspended = signal(ControlledHost.createdOpen);
+	public readonly open = signal(ControlledHost.createdOpen);
+	public readonly follows = signal(true);
+	public readonly changes: boolean[] = [];
+
+	public changed(open: boolean): void {
+		this.changes.push(open);
+		if (this.follows()) this.open.set(open);
+	}
+}
+
+describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		SuspendedHost.createdOpen = false;
+		ControlledHost.createdOpen = false;
+		TestBed.configureTestingModule({ providers });
+	});
+
+	async function create<Host>(host: new () => Host): Promise<ComponentFixture<Host>> {
+		const fixture = TestBed.createComponent(host);
+		await settle(fixture);
+		return fixture;
+	}
+
+	it('closes when it becomes suspended, for the reason disabled, and gives focus back to its trigger', async () => {
+		const fixture = await create(SuspendedHost);
+		clickMouse(get('trigger'));
+		await until(fixture, () => document.activeElement === find('inside'));
+		fixture.componentInstance.suspended.set(true);
+		await until(fixture, () => find('popup') === null);
+		expect(reasons(fixture.componentInstance.changes)).toEqual([
+			{ open: true, reason: 'trigger-press' },
+			{ open: false, reason: 'disabled' },
+		]);
+		expect(document.activeElement).toBe(get('trigger'));
+	});
+
+	it('closes also when the close is canceled', async () => {
+		const fixture = await create(SuspendedHost);
+		clickMouse(get('trigger'));
+		await until(fixture, () => find('popup') !== null);
+		fixture.componentInstance.cancels.set(true);
+		fixture.componentInstance.suspended.set(true);
+		await until(fixture, () => find('popup') === null);
+		expect(find('popup')).toBeNull();
+	});
+
+	it('opens for no press and no handle while suspended, without an open change, and opens again after', async () => {
+		const fixture = await create(SuspendedHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		await settle(fixture);
+		clickMouse(get('trigger'));
+		host.handle.open('suspended-trigger');
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(host.changes).toEqual([]);
+		host.suspended.set(false);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		clickMouse(get('trigger'));
+		await until(fixture, () => find('popup') !== null);
+		expect(reasons(host.changes)).toEqual([{ open: true, reason: 'trigger-press' }]);
+	});
+
+	it('does not open by defaultOpen when it is created suspended, nor when it is resumed', async () => {
+		SuspendedHost.createdOpen = true;
+		const fixture = await create(SuspendedHost);
+		expect(find('popup')).toBeNull();
+		fixture.componentInstance.suspended.set(false);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it('does not open under an open input that is true when it is created suspended, nor when it is resumed', async () => {
+		ControlledHost.createdOpen = true;
+		const fixture = await create(ControlledHost);
+		expect(find('popup')).toBeNull();
+		fixture.componentInstance.suspended.set(false);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it('closes a controlled popover and tells its parent once, after the render that suspended it', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		host.suspended.set(true);
+		await until(fixture, () => find('popup') === null);
+		expect(host.changes).toEqual([false]);
+		expect(get('open').textContent).toBe('false');
+	});
+
+	it('stays closed under an open input that stays true, until the input asks again', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.follows.set(false);
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		host.suspended.set(true);
+		await until(fixture, () => find('popup') === null);
+		host.suspended.set(false);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		host.open.set(false);
+		await settle(fixture);
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		expect(host.changes).toEqual([false]);
+	});
+
+	it('takes the suspension before an open that arrives in the same render', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		host.open.set(true);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(host.changes).toEqual([]);
+	});
+
+	it('takes an open that arrives in the render that resumes it', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		await settle(fixture);
+		host.suspended.set(false);
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		expect(host.changes).toEqual([]);
+	});
+
+	it('reports no change of its own when its parent closes it in the render that suspends it', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		host.suspended.set(true);
+		host.open.set(false);
+		await until(fixture, () => find('popup') === null);
+		expect(host.changes).toEqual([]);
+	});
+
+	it('is not left suspended by a suspension that ended before it was taken', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.suspended.set(false);
+		fixture.detectChanges();
+		await settle(fixture);
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		expect(host.changes).toEqual([]);
+	});
+});

@@ -248,6 +248,7 @@ export function closeFrom(
 			closes: state.closes,
 			allowed: close.allowed,
 			pendingOpen: null,
+			end: 'closed',
 		},
 		commands,
 		...brnAsked(request),

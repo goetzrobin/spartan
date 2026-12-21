@@ -29,6 +29,7 @@ export function brnCloseNumber(state: BrnPopoverState): number | null {
 			return state.closes;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return null;
 		}
@@ -54,8 +55,30 @@ export function brnHeldClose(state: BrnPopoverState, close: number): BrnPopoverS
 			return brnHeldClosing(state, close);
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return state;
+		}
+	}
+}
+
+function endOfClose(state: ClosingState, kept: boolean): BrnPopoverState {
+	const lastTrigger = brnLastTrigger(state.owner);
+	switch (state.end) {
+		case 'closed': {
+			return {
+				kind: 'closed',
+				openRequested: state.openRequested,
+				lastClose: { reason: state.reason, by: state.by },
+				lastTrigger,
+				kept,
+				pendingOpen: state.pendingOpen,
+				pressed: state.pressed,
+				closes: state.closes,
+			};
+		}
+		case 'suspended': {
+			return { kind: 'suspended', lastTrigger, kept, closes: state.closes };
 		}
 	}
 }
@@ -66,16 +89,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	}
 	const keep = (context.keepMounted || context.behaviorKeepsMounted) && !force;
 	return {
-		state: {
-			kind: 'closed',
-			openRequested: state.openRequested,
-			lastClose: { reason: state.reason, by: state.by },
-			lastTrigger: brnLastTrigger(state.owner),
-			kept: keep,
-			pendingOpen: state.pendingOpen,
-			pressed: state.pressed,
-			closes: state.closes,
-		},
+		state: endOfClose(state, keep),
 		commands: [
 			{ type: 'stop-positioning' },
 			{ type: keep ? 'hide-view' : 'unmount-view' },

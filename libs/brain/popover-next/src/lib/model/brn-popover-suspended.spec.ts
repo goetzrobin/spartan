@@ -1,0 +1,305 @@
+import { brnMs } from '@spartan-ng/brain/core';
+import { brnDefaultContext } from './brn-popover-context';
+import {
+	type BrnPopoverContext,
+	type BrnPopoverEvent,
+	type BrnPopoverState,
+	type BrnPopoverStep,
+	toBrnTriggerId,
+} from './brn-popover-model';
+import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
+
+const T1 = toBrnTriggerId('t1');
+const T2 = toBrnTriggerId('t2');
+const free = brnDefaultContext(false);
+const controlled = brnDefaultContext(true);
+const keeping: BrnPopoverContext = { ...free, keepMounted: true };
+
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
+const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
+const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
+const suspend: BrnPopoverEvent = { type: 'suspended-input', suspended: true };
+const resume: BrnPopoverEvent = { type: 'suspended-input', suspended: false };
+const exit: BrnPopoverEvent = { type: 'exit-finished' };
+
+function after(context: BrnPopoverContext, ...events: BrnPopoverEvent[]): BrnPopoverState {
+	return events.reduce(
+		(state, event) => nextBrnPopoverState(state, event, context).state,
+		initialBrnPopoverState(false, context),
+	);
+}
+
+function step(context: BrnPopoverContext, ...events: BrnPopoverEvent[]): BrnPopoverStep {
+	const last = events[events.length - 1] ?? suspend;
+	return nextBrnPopoverState(after(context, ...events.slice(0, -1)), last, context);
+}
+
+const swipes: BrnPopoverContext = { ...free, triggerPress: new Map([[T1, 'toggles']]) };
+
+const opens: readonly [string, BrnPopoverEvent][] = [
+	['trigger-press', press],
+	['area-press', { type: 'area-press', input: 'mouse', releaseDelay: brnMs(500) }],
+	['swipe-open', { type: 'swipe-open', trigger: T1, input: 'touch' }],
+	['program-open', { type: 'program-open', trigger: T1 }],
+	['owner-open', { type: 'owner-open', reason: 'input-change' }],
+	['open-input', openInput(true)],
+	['hover-enter', { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false }],
+];
+
+describe('a popover that gets suspended', () => {
+	it('closes an open popover for the reason disabled, and ends suspended after its exit', () => {
+		const closing = step(free, press, suspend);
+		expect(closing.request).toEqual({ open: false, reason: 'disabled', trigger: T1 });
+		expect(closing.state).toMatchObject({ kind: 'closing', reason: 'disabled', end: 'suspended' });
+		expect(after(free, press, suspend, exit)).toEqual({ kind: 'suspended', lastTrigger: T1, kept: false, closes: 1 });
+	});
+
+	it('closes at once when its open input is controlled, without waiting for the parent', () => {
+		const closing = step(controlled, openInput(true), suspend);
+		expect(closing.request).toEqual({ open: false, reason: 'disabled', trigger: null });
+		expect(closing.state).toMatchObject({ kind: 'closing', end: 'suspended' });
+	});
+
+	it('cannot be refused', () => {
+		const closing = step(free, press, suspend);
+		expect(closing.request === null ? null : closing.refused).toEqual({ kind: 'not-cancelable' });
+	});
+
+	it('keeps the popup of a keepMounted popover mounted and hidden', () => {
+		expect(after(keeping, press, suspend, exit)).toEqual({ kind: 'suspended', lastTrigger: T1, kept: true, closes: 1 });
+		expect(step(keeping, press, suspend, exit).commands).toContainEqual({ type: 'hide-view' });
+	});
+
+	it('forgets a hover open that is still waiting for its delay', () => {
+		const suspended = step(free, enter, suspend);
+		expect(suspended.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(step(free, enter, suspend, hoverOpen)).toMatchObject({ state: { kind: 'suspended' }, commands: [] });
+	});
+
+	it('forgets a hover open that waits while the popup closes', () => {
+		const suspended = step(free, press, { type: 'escape-key' }, enter, suspend);
+		expect(suspended.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(suspended.state).toMatchObject({ kind: 'closing', pendingOpen: null, end: 'suspended' });
+	});
+
+	it('forgets an open the parent has not answered', () => {
+		expect(after(controlled, press, suspend, resume)).toMatchObject({ kind: 'closed', openRequested: null });
+		const reopening = [openInput(true), openInput(false), press, suspend] as const;
+		expect(after(controlled, ...reopening)).toMatchObject({ kind: 'closing', openRequested: null, end: 'suspended' });
+	});
+
+	it('forgets a popover created open that has not shown yet', () => {
+		const settled: BrnPopoverEvent = { type: 'parts-settled', trigger: T1 };
+		expect(after(free, { type: 'created-open' }, suspend, settled).kind).toBe('suspended');
+		expect(after(free, suspend, { type: 'created-open' }, settled).kind).toBe('suspended');
+	});
+});
+
+describe('a suspended popover', () => {
+	it.each(opens)('refuses %s without a command or a request, and opens on it once resumed', (_name, event) => {
+		const suspended = after(swipes, suspend);
+		expect(nextBrnPopoverState(suspended, event, swipes)).toEqual({ state: suspended, commands: [], request: null });
+		expect(after(swipes, suspend, resume, event).kind).toBe('open');
+	});
+
+	it.each(opens)('refuses %s while its popup still closes, and opens on it once resumed', (_name, event) => {
+		const closing = after(swipes, enter, hoverOpen, press, { type: 'escape-key' }, suspend);
+		expect(nextBrnPopoverState(closing, event, swipes)).toEqual({ state: closing, commands: [], request: null });
+		expect(after(swipes, press, { type: 'escape-key' }, suspend, resume, event).kind).toBe('open');
+	});
+
+	it('refuses an asked open of a controlled popover, so its parent hears nothing', () => {
+		expect(step(controlled, suspend, press).request).toBeNull();
+	});
+
+	it('stays closed when it is resumed, also when its popup still closes or its open input stayed true', () => {
+		expect(after(free, press, suspend, exit, resume)).toMatchObject({ kind: 'closed', lastTrigger: T1, closes: 1 });
+		expect(after(free, press, suspend, resume, exit)).toMatchObject({ kind: 'closed', lastTrigger: T1, closes: 1 });
+		expect(after(controlled, openInput(true), suspend, exit, resume).kind).toBe('closed');
+	});
+
+	it('follows a rename of its last trigger', () => {
+		const renamed: BrnPopoverEvent = { type: 'trigger-renamed', from: T1, to: T2 };
+		expect(after(free, press, suspend, exit, renamed)).toMatchObject({ kind: 'suspended', lastTrigger: T2 });
+	});
+
+	it('unmounts a kept popup when it is no longer kept, its content goes or it is destroyed', () => {
+		const kept = [press, suspend, exit] as const;
+		const unmounts = [{ type: 'unmount-view' }];
+		expect(nextBrnPopoverState(after(keeping, ...kept), { type: 'keep-mounted-input', keep: false }, free)).toEqual({
+			state: { kind: 'suspended', lastTrigger: T1, kept: false, closes: 1 },
+			commands: unmounts,
+			request: null,
+		});
+		expect(step(keeping, ...kept, { type: 'content-removed' }).commands).toEqual(unmounts);
+		expect(step(keeping, ...kept, { type: 'content-replaced' }).commands).toEqual(unmounts);
+		expect(step(keeping, ...kept, { type: 'destroyed' }).commands).toEqual(unmounts);
+	});
+});
+
+type SuspensionRow =
+	| 'mounted suspended'
+	| 'mounted suspended, controlled'
+	| 'closed'
+	| 'closed, asked to open'
+	| 'opening'
+	| 'open'
+	| 'open, controlled'
+	| 'closing'
+	| 'closing, then suspended'
+	| 'suspended'
+	| 'suspended, controlled with open still true';
+type SuspensionColumn =
+	'suspend' | 'resume' | 'open-input/true' | 'open-input/false' | 'created-open' | 'exit-finished';
+
+const escape: BrnPopoverEvent = { type: 'escape-key' };
+const painted: BrnPopoverEvent = { type: 'enter-started' };
+const suspensionStarts: { readonly [Key in SuspensionRow]: readonly [BrnPopoverContext, readonly BrnPopoverEvent[]] } =
+	{
+		'mounted suspended': [free, [suspend]],
+		'mounted suspended, controlled': [controlled, [suspend]],
+		closed: [free, []],
+		'closed, asked to open': [controlled, [press]],
+		opening: [free, [press]],
+		open: [free, [press, painted, { type: 'enter-finished' }]],
+		'open, controlled': [controlled, [openInput(true), painted, { type: 'enter-finished' }]],
+		closing: [free, [press, escape]],
+		'closing, then suspended': [free, [press, escape, suspend]],
+		suspended: [free, [press, suspend, exit]],
+		'suspended, controlled with open still true': [controlled, [openInput(true), suspend, exit]],
+	};
+
+const suspensionColumns: { readonly [Key in SuspensionColumn]: BrnPopoverEvent } = {
+	suspend,
+	resume,
+	'open-input/true': openInput(true),
+	'open-input/false': openInput(false),
+	'created-open': { type: 'created-open' },
+	'exit-finished': exit,
+};
+
+function shownAs(state: BrnPopoverState): string {
+	switch (state.kind) {
+		case 'open': {
+			return state.entering.kind === 'none' ? 'open' : 'opening';
+		}
+		case 'closed': {
+			return state.openRequested === null ? 'closed' : 'closed, asked to open';
+		}
+		case 'closing': {
+			return `closing, then ${state.end}`;
+		}
+		case 'suspended':
+		case 'destroyed': {
+			return state.kind;
+		}
+	}
+}
+
+function suspensionOutcome(row: SuspensionRow, column: SuspensionColumn): readonly [string, string] {
+	const [context, events] = suspensionStarts[row];
+	const { state, request } = step(context, ...events, suspensionColumns[column]);
+	return [shownAs(state), request === null ? 'silent' : `asks open=${request.open} for ${request.reason}`];
+}
+
+const suspensionTable: {
+	readonly [Key in SuspensionRow]: { readonly [Key in SuspensionColumn]: readonly [string, string] };
+} = {
+	'mounted suspended': {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed', 'silent'],
+		'open-input/true': ['suspended', 'silent'],
+		'open-input/false': ['suspended', 'silent'],
+		'created-open': ['suspended', 'silent'],
+		'exit-finished': ['suspended', 'silent'],
+	},
+	'mounted suspended, controlled': {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed', 'silent'],
+		'open-input/true': ['suspended', 'silent'],
+		'open-input/false': ['suspended', 'silent'],
+		'created-open': ['suspended', 'silent'],
+		'exit-finished': ['suspended', 'silent'],
+	},
+	closed: {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed', 'silent'],
+		'open-input/true': ['opening', 'silent'],
+		'open-input/false': ['closed', 'silent'],
+		'created-open': ['closed, asked to open', 'silent'],
+		'exit-finished': ['closed', 'silent'],
+	},
+	'closed, asked to open': {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed, asked to open', 'silent'],
+		'open-input/true': ['opening', 'silent'],
+		'open-input/false': ['closed', 'silent'],
+		'created-open': ['closed, asked to open', 'silent'],
+		'exit-finished': ['closed, asked to open', 'silent'],
+	},
+	opening: {
+		suspend: ['closing, then suspended', 'asks open=false for disabled'],
+		resume: ['opening', 'silent'],
+		'open-input/true': ['opening', 'silent'],
+		'open-input/false': ['closing, then closed', 'silent'],
+		'created-open': ['opening', 'silent'],
+		'exit-finished': ['opening', 'silent'],
+	},
+	open: {
+		suspend: ['closing, then suspended', 'asks open=false for disabled'],
+		resume: ['open', 'silent'],
+		'open-input/true': ['open', 'silent'],
+		'open-input/false': ['closing, then closed', 'silent'],
+		'created-open': ['open', 'silent'],
+		'exit-finished': ['open', 'silent'],
+	},
+	'open, controlled': {
+		suspend: ['closing, then suspended', 'asks open=false for disabled'],
+		resume: ['open', 'silent'],
+		'open-input/true': ['open', 'silent'],
+		'open-input/false': ['closing, then closed', 'silent'],
+		'created-open': ['open', 'silent'],
+		'exit-finished': ['open', 'silent'],
+	},
+	closing: {
+		suspend: ['closing, then suspended', 'silent'],
+		resume: ['closing, then closed', 'silent'],
+		'open-input/true': ['open', 'silent'],
+		'open-input/false': ['closing, then closed', 'silent'],
+		'created-open': ['closing, then closed', 'silent'],
+		'exit-finished': ['closed', 'silent'],
+	},
+	'closing, then suspended': {
+		suspend: ['closing, then suspended', 'silent'],
+		resume: ['closing, then closed', 'silent'],
+		'open-input/true': ['closing, then suspended', 'silent'],
+		'open-input/false': ['closing, then suspended', 'silent'],
+		'created-open': ['closing, then suspended', 'silent'],
+		'exit-finished': ['suspended', 'silent'],
+	},
+	suspended: {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed', 'silent'],
+		'open-input/true': ['suspended', 'silent'],
+		'open-input/false': ['suspended', 'silent'],
+		'created-open': ['suspended', 'silent'],
+		'exit-finished': ['suspended', 'silent'],
+	},
+	'suspended, controlled with open still true': {
+		suspend: ['suspended', 'silent'],
+		resume: ['closed', 'silent'],
+		'open-input/true': ['suspended', 'silent'],
+		'open-input/false': ['suspended', 'silent'],
+		'created-open': ['suspended', 'silent'],
+		'exit-finished': ['suspended', 'silent'],
+	},
+};
+
+describe('the suspension of a popover, from every stage of its life', () => {
+	describe.each(Object.keys(suspensionTable) as SuspensionRow[])('from %s', (row) => {
+		it.each(Object.keys(suspensionColumns) as SuspensionColumn[])('%s gives the listed state and request', (column) => {
+			expect(suspensionOutcome(row, column)).toEqual(suspensionTable[row][column]);
+		});
+	});
+});

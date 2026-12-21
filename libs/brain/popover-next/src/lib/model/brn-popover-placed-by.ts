@@ -32,6 +32,7 @@ export function brnPopoverPlacedBy(state: BrnPopoverState): BrnPopoverPlacedBy {
 			return state.placedBy;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return 'engine';
 		}
@@ -101,6 +102,7 @@ export function brnPlacementStep(
 ): BrnPopoverStep {
 	switch (state.kind) {
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return { state, commands: [], request: null };
 		}

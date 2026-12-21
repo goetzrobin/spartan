@@ -33,6 +33,7 @@ function shows(state: BrnPopoverState): boolean {
 			return true;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return false;
 		}

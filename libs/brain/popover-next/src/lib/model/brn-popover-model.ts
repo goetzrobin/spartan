@@ -39,6 +39,8 @@ export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind
 
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
+export type BrnCloseEnd = 'closed' | 'suspended';
+
 export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
 
 export type BrnPatienceAtOpen = 'impatient' | 'held';
@@ -173,7 +175,9 @@ export type BrnPopoverState =
 			closes: number;
 			allowed: readonly number[];
 			pendingOpen: BrnPendingOpen | null;
+			end: BrnCloseEnd;
 	  }
+	| { kind: 'suspended'; lastTrigger: BrnTriggerId | null; kept: boolean; closes: number }
 	| { kind: 'destroyed' };
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -211,6 +215,7 @@ export type BrnPopoverEvent =
 	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason }
 	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
+	| { type: 'suspended-input'; suspended: boolean }
 	| { type: 'trigger-id-input'; target: BrnTriggerTarget }
 	| { type: 'trigger-mounted'; trigger: BrnTriggerId }
 	| { type: 'hold'; close: number }

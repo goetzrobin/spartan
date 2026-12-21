@@ -100,6 +100,9 @@ export function brnRenameTrigger(
 				pendingOpen: renamePending(state.pendingOpen, from, to),
 			});
 		}
+		case 'suspended': {
+			return unchanged({ ...state, lastTrigger: renamed(state.lastTrigger, from, to) });
+		}
 		case 'destroyed': {
 			return unchanged(state);
 		}
@@ -125,6 +128,7 @@ export function brnPayloadChanged(state: BrnPopoverState, trigger: BrnTriggerId)
 	switch (state.kind) {
 		case 'closed':
 		case 'closing':
+		case 'suspended':
 		case 'destroyed': {
 			return unchanged(state);
 		}

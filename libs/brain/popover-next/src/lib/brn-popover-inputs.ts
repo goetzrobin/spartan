@@ -120,7 +120,7 @@ export function brnPressInput(event: MouseEvent): BrnPressInput {
 	return event instanceof PointerEvent ? brnPointerTypeOf(event) : 'mouse';
 }
 
-interface BrnTriggerChoice {
+export interface BrnTriggerChoice {
 	triggerId(): string | null | undefined;
 	defaultTriggerId(): string | undefined;
 	readonly parts: { soleTrigger(): BrnTriggerId | undefined };

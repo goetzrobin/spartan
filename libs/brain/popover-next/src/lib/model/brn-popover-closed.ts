@@ -31,6 +31,7 @@ import {
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
+import { brnSuspendedWhileClosed } from './brn-popover-suspended';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type HoverEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' }>;
@@ -202,6 +203,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
 			if (kept !== null) return openFromClosed(state, kept, context, null, 'held');
 			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'impatient');
+		}
+		case 'suspended-input': {
+			return brnSuspendedWhileClosed(state, event.suspended);
 		}
 		case 'created-open': {
 			if (context.controlled) return unchanged(state);
