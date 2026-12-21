@@ -2086,11 +2086,13 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, skipIf mouse is not intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`). Out of the total as skipped upstream, by the owner's decision.
 6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   Needs an engine change: Base UI passes `outsidePressEvent: { mouse: 'sloppy', touch: 'sloppy' }` for the menu (MenuRoot.test.tsx:220) and skips a press on a scrollbar; popover-next closes on the click and has no scrollbar rule.
    New for the menu in v1.10.0.
 7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "closes on a press on $name when rendered in a shadow root".
    New for the menu in v1.10.0.
 8. `menu-818` **registers its document touch listeners as passive** (browser; gap)
+   Needs an engine change: the overlay tree listens to touchstart and touchmove only; Base UI also ends a touch on touchend.
    New for the menu in v1.10.0.
 9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
@@ -2110,6 +2112,7 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 ### outside press
 
 1. `menu-823` **closes on the outside $pointerType press, before its click** (browser; gap)
+   Needs an engine change: the overlay tree closes on the click, Base UI's menu on the press.
    New for the menu in v1.10.0.
 2. `menu-824` **closes on the click of an outside $pointerType press, not on the press** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
@@ -2144,23 +2147,30 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 3. `menu-836` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:837, registered only when touch is intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`). Out of the total as skipped upstream, by the owner's decision.
 4. `menu-837` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+   Needs an engine change: a modal menu has a backdrop, and `brnDraggedOutside` (popover-next `overlay-tree/brn-overlay-press.ts`) leaves an overlay with a backdrop out.
    New for the menu in v1.10.0.
 5. `menu-838` **$name when an outside touch that moved $distance px ends** (browser; gap)
+   Needs the same engine change as `menu-837`, and a touchend.
    New for the menu in v1.10.0.
 6. `menu-839` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+   Needs the same engine change as `menu-837`.
    New for the menu in v1.10.0.
 7. `menu-840` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+   Needs an engine change: a mousedown after a tap closes Base UI's menu; popover-next waits for the click.
    New for the menu in v1.10.0.
 8. `menu-841` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+   Needs the same engine change as `menu-840`, with Base UI's one second limit on a held touch.
    New for the menu in v1.10.0.
 9. `menu-842` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+   Holds today only because a modal menu ignores every outside touch drag, so a test cannot fail before the engine change of `menu-837`.
    New for the menu in v1.10.0.
 
 ## Shared suite: popupFocusConformanceTests
 
 Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusPropsTests), with `initialFocus: false` and `restoreFocus: 'tabbable'`.
 
-1. `menu-843` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
+1. `menu-843` **moves focus into the popup right away when a screen reader press opens it** (browser; covered)
+   brn-menu-screen-reader-focus.spec.ts: "moves focus into the popup right away when a screen reader press opens it".
    New for the menu in v1.10.0.
 
 ### prop: initialFocus
@@ -2191,7 +2201,8 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open".
    New for the menu in v1.10.0.
-2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "clears the keyboard close type before a programmatic close in the next keepMounted session".
    New for the menu in v1.10.0.
 3. `menu-856` **focuses the trigger by default** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "focuses the trigger by default".
@@ -2218,8 +2229,10 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
     brn-menu-final-focus-conformance.spec.ts: "does not move focus when `false`".
     New for the menu in v1.10.0.
 12. `menu-865` **passes the close type of a click without a pointer type and $name** (browser; gap)
+    Needs an engine change: `item-press` carries no press type, so `finalFocus` gets an empty close type (popover-next `model/brn-popover-close-type.ts`).
     New for the menu in v1.10.0.
 13. `menu-866` **passes the close type to a function** (browser; gap)
+    Needs the same engine change as `menu-865`.
     New for the menu in v1.10.0.
 
 ### Tab order
@@ -2244,8 +2257,10 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 ### focus recovery to a tabbable element
 
 1. `menu-875` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
+   Needs an engine change: the focus keeper moves focus to the popup; Base UI's menu recovers to a tabbable element (`restoreFocus`, MenuPopup.tsx:200).
    New for the menu in v1.10.0.
 2. `menu-876` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
+   Needs the same engine change as `menu-875`.
    New for the menu in v1.10.0.
 
 ### focus recovery
@@ -2270,7 +2285,8 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render".
    New for the menu in v1.10.0.
-4. `menu-882` **moves the popup when the container changes** (browser; gap)
+4. `menu-882` **moves the popup when the container changes** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "moves the popup when the container changes".
    New for the menu in v1.10.0.
 5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass".
@@ -2282,7 +2298,8 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
    New for the menu in v1.10.0.
 2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
    New for the menu in v1.10.0.
-3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "dispatches a bubbling event from the popup to the portal element once".
    New for the menu in v1.10.0.
 
 ### container resolution
