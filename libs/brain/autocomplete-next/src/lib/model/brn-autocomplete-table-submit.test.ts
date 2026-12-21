@@ -7,7 +7,7 @@ export const SUBMIT_ROWS: Record<
 	'open/picking-awaiting-submit': {
 		'item-added': 'same | - | -',
 		'item-added/first':
-			'open "a" [e a*@1/keyboard b d] submits="Apple" keyboard clicking=a reordering@0/render | - | await render',
+			'open "a" [e a*@1/keyboard b d] submits="Apple" keyboard clicking=a reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] submits="Apple" keyboard clicking=a | - | report none@-1 none',
@@ -25,7 +25,7 @@ export const SUBMIT_ROWS: Record<
 		'value-changed/auto': 'open "an" [b] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/picked': 'open "Cherry" [c] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/same': 'open "a" [a*@0/keyboard b d] keyboard clicking=a | - | -',
-		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a requeried@0/render | - | await render',
+		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a requeried@0 | - | await render',
 		'value-refused': 'open "a" [a*@0/keyboard b d] keyboard clicking=a | - | -',
 		'input-edited': 'open "a" [a*@0/keyboard b d] typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'open "a" [a*@0/keyboard b d] keyboard | - | propose "ch" input-change',

@@ -27,8 +27,6 @@ import {
 	brnAutocompleteOrdered,
 	brnAutocompleteReindexOf,
 	brnAutocompleteReindexed,
-	brnAutocompleteRenderAwaited,
-	brnAutocompleteRenderRequested,
 } from './brn-autocomplete-reindex';
 import {
 	BRN_AUTOCOMPLETE_JOINED_SETTLE,
@@ -211,7 +209,8 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 				const completion = completionOf(from, highlight, changed, rendered, settle.clearedBy, context);
 				const pending = brnAutocompleteReindexOf(before);
 				const reindexed = brnAutocompleteReindexed(pending, changed.reindex, from, highlight, cause);
-				const { reindex, awaits } = brnAutocompleteRenderRequested(reindexed.reindex);
+				const { reindex } = reindexed;
+				const awaits = pending.kind === 'settled' && reindex.kind !== 'settled';
 				return {
 					state: { ...changed, opening, highlight, completion, reindex },
 					reportFrom: reindexed.reportFrom,
@@ -275,7 +274,7 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 		}
 		case 'items-ordered': {
 			const entries = brnAutocompleteOrdered(state.entries, event.order);
-			const pending = brnAutocompleteRenderAwaited(brnAutocompleteReindexOf(state));
+			const pending = brnAutocompleteReindexOf(state).kind !== 'settled';
 			if (!pending && entries.every((entry, index) => entry === state.entries[index]))
 				return brnAutocompleteStepped(state);
 			return brnAutocompleteSettled(state, { ...state, entries }, context, BRN_AUTOCOMPLETE_ORDERED_SETTLE);

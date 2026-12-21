@@ -6,8 +6,7 @@ export const OPEN_PICK_ROWS: Record<
 > = {
 	'open/completing': {
 		'item-added': 'same | - | -',
-		'item-added/first':
-			'open "a" [e a*@1/keyboard b d] completes="Apple" keyboard reordering@0/render | - | await render',
+		'item-added/first': 'open "a" [e a*@1/keyboard b d] completes="Apple" keyboard reordering@0 | - | await render',
 		'item-changed': 'open "a" [a*@0/keyboard b d] completes="Apricot" keyboard | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] keyboard | - | report none@-1 none',
@@ -24,7 +23,7 @@ export const OPEN_PICK_ROWS: Record<
 		'value-changed/auto': 'open "an" [b] keyboard | - | report none@-1 none',
 		'value-changed/picked': 'open "Cherry" [c] keyboard | - | report none@-1 none',
 		'value-changed/same': 'open "a" [a*@0/keyboard b d] keyboard | - | -',
-		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard requeried@0/render | - | await render',
+		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard requeried@0 | - | await render',
 		'value-refused': 'same | - | -',
 		'input-edited': 'open "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'same | - | propose "ch" input-change',
@@ -90,7 +89,7 @@ export const OPEN_PICK_ROWS: Record<
 	},
 	'open/picking': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard clicking=a reordering@0/render | - | await render',
+		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard clicking=a reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] keyboard clicking=a | - | report none@-1 none',
@@ -107,7 +106,7 @@ export const OPEN_PICK_ROWS: Record<
 		'value-changed/auto': 'open "an" [b] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/picked': 'open "Cherry" [c] keyboard clicking=a | - | report none@-1 none',
 		'value-changed/same': 'same | - | -',
-		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a requeried@0/render | - | await render',
+		'value-changed/empty': 'open "" [a*@0/keyboard b c d] keyboard clicking=a requeried@0 | - | await render',
 		'value-refused': 'same | - | -',
 		'input-edited': 'open "a" [a*@0/keyboard b d] typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'open "a" [a*@0/keyboard b d] keyboard | - | propose "ch" input-change',

@@ -54,12 +54,10 @@ export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' 
 export type BrnAutocompletePick<Key, Cause> =
 	{ readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key; readonly cause: Cause };
 
-export type BrnAutocompleteRender = 'awaiting' | 'none';
-
 export type BrnAutocompleteReindex =
 	| { readonly kind: 'settled' }
-	| { readonly kind: 'reordering'; readonly reported: number; readonly render: BrnAutocompleteRender }
-	| { readonly kind: 'requeried'; readonly reported: number; readonly render: BrnAutocompleteRender };
+	| { readonly kind: 'reordering'; readonly reported: number }
+	| { readonly kind: 'requeried'; readonly reported: number };
 
 export const BRN_AUTOCOMPLETE_REINDEX_SETTLED: BrnAutocompleteReindex = { kind: 'settled' };
 
@@ -209,17 +207,9 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'request-submit'; readonly value: string }
-	| BrnAutocompleteAwaitRender;
+	| { readonly type: 'await-list-render' };
 
-export interface BrnAutocompleteAwaitRender {
-	readonly type: 'await-list-render';
-	readonly answer: Extract<BrnAutocompleteEvent<unknown, unknown, unknown>['type'], 'items-ordered'>;
-}
-
-export const BRN_AUTOCOMPLETE_AWAIT_RENDER: BrnAutocompleteAwaitRender = {
-	type: 'await-list-render',
-	answer: 'items-ordered',
-};
+export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };
 
 export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none' };
 
