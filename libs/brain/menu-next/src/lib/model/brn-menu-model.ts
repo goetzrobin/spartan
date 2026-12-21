@@ -160,6 +160,28 @@ export interface BrnMenuStep<Item> {
 	readonly result: BrnMenuResult;
 }
 
+export type BrnMenuFocusCommand<Item> = Extract<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
+
+/** A command a step sends besides its one focus. */
+export type BrnMenuStepCommand<Item> = Exclude<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
+
+/** The focus a step asks for, and why. */
+export interface BrnMenuFocusAsk<Item> {
+	readonly command: BrnMenuFocusCommand<Item>;
+	readonly reason: BrnHighlightReason;
+}
+
+/**
+ * What a step of a live menu decides. A step asks for at most one focus, so it cannot send two;
+ * `nextBrnMenuState` turns the ask into the first command and into the focus request.
+ */
+export interface BrnMenuStepped<Item> {
+	readonly state: BrnMenuState<Item>;
+	readonly commands: readonly BrnMenuStepCommand<Item>[];
+	readonly focus: BrnMenuFocusAsk<Item> | null;
+	readonly result: BrnMenuResult;
+}
+
 export const BRN_MENU_FREE: BrnMenuResult = { pointer: 'free' };
 
 export const BRN_MENU_BLOCKED: BrnMenuResult = { pointer: 'blocked' };

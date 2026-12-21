@@ -2,66 +2,46 @@ import type {
 	BrnHighlightReason,
 	BrnListAnchor,
 	BrnListHighlight,
-	BrnModifierKey,
 	BrnOrientation,
 	BrnPointerType,
 	BrnSequenceMove,
-	BrnTextCaret,
 	BrnTextDirection,
 } from '@spartan-ng/brain/core';
 
-export type BrnFilterGroupKey = string;
+import type {
+	BrnFilterEntry,
+	BrnFilterGroup,
+	BrnFilterGroupKey,
+	BrnFilterKeyAction,
+	BrnFilterKeyPress,
+	BrnFilterMatching,
+	BrnFilterResult,
+} from '@spartan-ng/brain/core/pure';
+
+export type {
+	BrnFilterCollator,
+	BrnFilterEntry,
+	BrnFilterGroup,
+	BrnFilterGroupKey,
+	BrnFilterKeyAction,
+	BrnFilterKeyPress,
+	BrnFilterMatching,
+	BrnFilterResult,
+	BrnFilterScore,
+	BrnFilterTest,
+} from '@spartan-ng/brain/core/pure';
+
 export type BrnFilterValueChangeReason = 'input-change' | 'input-clear' | 'clear-press' | 'popup-close';
 export type BrnFilterModality = 'keyboard' | 'pointer';
 export type BrnFilterFocusSource = 'item' | 'elsewhere';
 export type BrnFilterPointerExit = 'another-item' | 'outside';
-export type BrnFilterKeyAction =
-	'edit' | 'navigate' | 'enter-list' | 'submenu' | 'activate' | 'block' | 'close' | 'ignore';
 
-export interface BrnFilterCollator {
-	compare(a: string, b: string): number;
-}
-
-export type BrnFilterTest = (text: string, query: string, keywords: readonly string[]) => boolean;
 export type BrnFilterNormalizeQuery = (value: string) => string;
 export type BrnFilterHighlightFollows = 'position' | 'key';
-export type BrnFilterScore = (text: string, query: string, keywords: readonly string[]) => number;
-
-export type BrnFilterMatching =
-	| { readonly kind: 'off' }
-	| { readonly kind: 'test'; readonly test: BrnFilterTest }
-	| { readonly kind: 'score'; readonly score: BrnFilterScore };
-
-export interface BrnFilterEntry<Key> {
-	readonly key: Key;
-	readonly text: string | null;
-	readonly keywords: readonly string[];
-	readonly group: BrnFilterGroupKey | null;
-	readonly disabled: boolean;
-	readonly retained: boolean;
-	readonly opensSubmenu: boolean;
-}
-
-export interface BrnFilterGroup {
-	readonly key: BrnFilterGroupKey;
-	readonly parent: BrnFilterGroupKey | null;
-	readonly retained: boolean;
-}
-
-export type BrnFilterResult<Key> =
-	| { readonly kind: 'unfiltered' }
-	| { readonly kind: 'matched'; readonly keys: readonly Key[]; readonly sorted: boolean };
 
 export type BrnFilterHighlight<Key> = BrnListHighlight<Key>;
 
 export type BrnFilterAnchor<Key> = BrnListAnchor<Key>;
-
-export interface BrnFilterKeyPress {
-	readonly key: string;
-	readonly modifiers: readonly BrnModifierKey[];
-	readonly composing: boolean;
-	readonly caret: BrnTextCaret;
-}
 
 export interface BrnFilterContext {
 	readonly autoHighlight: boolean | 'always';
