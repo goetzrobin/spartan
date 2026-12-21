@@ -1,9 +1,27 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
-import { input, settle } from './brn-combobox-testing.test';
+import { find, get, input, settle, shownOnPage, until } from './brn-combobox-testing.test';
+
+@Component({
+	imports: [BrnComboboxImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm>
+			<div brnField name="test">
+				<div brnCombobox required>
+					<input brnComboboxInput data-testid="input" />
+				</div>
+				<div brnFieldError match="valueMissing" data-testid="error">required</div>
+			</div>
+			<button type="submit" data-testid="submit">Submit</button>
+		</form>
+	`,
+})
+class RequiredHost {}
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -39,6 +57,17 @@ describe('ComboboxRoot.test.tsx form submission on the rewrite', () => {
 
 	afterEach(() => {
 		fixture.destroy();
+	});
+
+	it('triggers native HTML validation on submit [cbx-581]', async () => {
+		fixture = TestBed.createComponent(RequiredHost);
+		await settle(fixture);
+		expect(shownOnPage(find('error'))).toBe(false);
+		await userEvent.click(get('submit'));
+		await until(fixture, () => {
+			expect(shownOnPage(find('error'))).toBe(true);
+		});
+		expect(get('error').textContent.trim()).toBe('required');
 	});
 
 	it('submits on Enter when no item is highlighted (does not prevent) [cbx-586]', async () => {
