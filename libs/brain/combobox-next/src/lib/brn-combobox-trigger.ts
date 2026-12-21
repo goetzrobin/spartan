@@ -32,6 +32,12 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
+		'[attr.data-touched]': '_store.control.touched() ? "" : null',
+		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
+		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
+		'[attr.data-filled]': '_store.filled() ? "" : null',
+		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
@@ -88,7 +94,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		const result = this._store.send({
+		const result = this._store.sendPlain({
 			type: 'trigger-key-pressed',
 			key: event.key,
 			triggerDisabled: this.disabled(),

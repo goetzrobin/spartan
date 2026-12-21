@@ -78,6 +78,7 @@ export interface BrnFormControlRef<Value> {
 	readonly valid: Signal<boolean | null>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
+	readonly inField: boolean;
 	readonly valueGiven: Signal<boolean>;
 	propose(
 		value: Value,
