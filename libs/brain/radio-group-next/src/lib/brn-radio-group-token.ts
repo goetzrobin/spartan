@@ -91,6 +91,7 @@ export function brnRadioGroupControlOptions(): BrnFormControlOptions<unknown> {
 	const injector = inject(Injector);
 	return {
 		idPrefix: ID_PREFIX,
+		equalProposal: 'refused',
 		empty: undefined,
 		touchesOnChange: true,
 		parse: (raw) => raw,

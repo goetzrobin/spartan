@@ -31,7 +31,7 @@ const HOST_SUFFIX = '-switch';
 	selector: '[brnSwitchRoot]',
 	exportAs: 'brnSwitchRoot',
 	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		{ provide: BRN_SWITCH, useExisting: forwardRef(() => BrnSwitchRoot) },
 		BrnSwitchProgram,
 	],
