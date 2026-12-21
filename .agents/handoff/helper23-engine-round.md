@@ -85,8 +85,6 @@ failing-first test "close before the frame fires does not focus", and the cell c
 
 ## Red tests on the head
 
-- drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`): with the faithful port
-  (`initialFocus` false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`)
 - drawer-next drw-247 (`brn-drawer-base-ui-keyboard-fallbacks.spec.ts`), an open drawer-next bug,
   reported to the lead. Do not change the test or the provider. With the faithful port (`initialFocus`
   false plus an input focused on init, as `DrawerVirtualKeyboardProvider.test.tsx:3908-3917`), the
