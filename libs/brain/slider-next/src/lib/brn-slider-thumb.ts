@@ -30,7 +30,6 @@ const NO_INDEX = -1;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'data-brn-slider-thumb': '',
-		'(keydown)': '_keyPressed($event)',
 		'[attr.id]': 'thumbId()',
 		'[attr.data-index]': 'index()',
 		'[style]': '_style()',
@@ -135,6 +134,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	);
 	protected readonly _observed = afterNextRender(() => {
 		this._observe();
+		this._listen();
 	});
 	protected readonly _ariaValueText = computed(() => {
 		const value = this.value();
@@ -163,7 +163,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 		this._slider.send({ type: 'thumb-disabled-changed', index: untracked(this.index), disabled: this.disabledInput() });
 	}
 
-	protected _keyPressed(event: KeyboardEvent): void {
+	private _keyPressed(event: KeyboardEvent): void {
 		if (event.target !== untracked(this.input).nativeElement) return;
 		this._slider.send({
 			type: 'thumb-key-pressed',
@@ -193,6 +193,16 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 
 	protected _blurred(): void {
 		this._slider.send({ type: 'thumb-blurred', index: untracked(this.index) });
+	}
+
+	private _listen(): void {
+		const pressed = (event: KeyboardEvent) => {
+			this._keyPressed(event);
+		};
+		this._element.addEventListener('keydown', pressed);
+		this._destroyRef.onDestroy(() => {
+			this._element.removeEventListener('keydown', pressed);
+		});
 	}
 
 	private _observe(): void {
