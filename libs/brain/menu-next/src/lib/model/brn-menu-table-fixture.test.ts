@@ -1,12 +1,9 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core';
 import {
-	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
-	type BrnMenuPointerMotion,
 	type BrnMenuState,
-	type BrnMenuStep,
 	brnInitialMenuState,
 } from './brn-menu-model';
 import { nextBrnMenuState } from './brn-menu-update';
@@ -43,6 +40,8 @@ export const INSIDE = { x: 150, y: 50 };
 export const INSIDE_NEXT = { x: 151, y: 50 };
 export const OUTSIDE = { x: 50, y: 10 };
 export const BESIDE_ROW = { x: 104, y: 50 };
+/** Inside the polygon and clear of every row, behind EXIT and INSIDE on the way to the submenu. */
+export const REVERSED = { x: 97, y: 75 };
 export const ROWS = [TRIGGER_BOX];
 
 export function after(...sent: TestEvent[]): TestState {
@@ -66,8 +65,11 @@ const leftTrigger: TestEvent = {
 	exit: EXIT,
 	from: TRIGGER_BOX,
 	to: SUBMENU_BOX,
+	pointerReversal: 'ignored',
 };
+const leftReversible: TestEvent = { ...leftTrigger, pointerReversal: 'closes' };
 const idling: TestEvent[] = [...browsing, leftTrigger];
+const idlingReversible: TestEvent[] = [...browsing, leftReversible];
 const armed: TestEvent[] = [...idling, { type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }];
 const resting: TestEvent[] = [...idling, { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false }];
 const deferred: TestEvent[] = [...browsing, { type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }];
@@ -104,6 +106,18 @@ export const starts = {
 	'browsing/idling/deferred': after(...idlingDeferred),
 	'browsing/armed/deferred': after(...idlingDeferred, ...restingOnB, { type: 'pointer-left-item', ...LEFT_B }),
 	'browsing/resting/deferred': after(...idlingDeferred, ...restingOnB),
+	'browsing/idling/reversible': after(...idlingReversible),
+	'browsing/armed/reversible': after(...idlingReversible, {
+		type: 'popup-pointer-moved',
+		point: BESIDE_ROW,
+		rows: ROWS,
+	}),
+	'browsing/resting/reversible': after(...idlingReversible, {
+		type: 'pointer-moved',
+		point: INSIDE,
+		item: 'a',
+		focusable: false,
+	}),
 	destroyed: after(...registered, { type: 'destroyed' }),
 } as const satisfies Record<string, TestState>;
 
@@ -152,6 +166,7 @@ export const columns = {
 		exit: EXIT,
 		from: TRIGGER_BOX,
 		to: SUBMENU_BOX,
+		pointerReversal: 'ignored',
 	}),
 	'trigger-pointer-left/to-submenu': sent({
 		type: 'trigger-pointer-left',
@@ -160,6 +175,7 @@ export const columns = {
 		exit: EXIT,
 		from: TRIGGER_BOX,
 		to: SUBMENU_BOX,
+		pointerReversal: 'ignored',
 	}),
 	'trigger-pointer-left/no-popup': sent({
 		type: 'trigger-pointer-left',
@@ -168,17 +184,36 @@ export const columns = {
 		exit: EXIT,
 		from: TRIGGER_BOX,
 		to: null,
+		pointerReversal: 'ignored',
+	}),
+	'trigger-pointer-left/reversal-closes': sent({
+		type: 'trigger-pointer-left',
+		item: 'c',
+		toSubmenu: false,
+		exit: EXIT,
+		from: TRIGGER_BOX,
+		to: SUBMENU_BOX,
+		pointerReversal: 'closes',
 	}),
 	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }),
+	'pointer-entered/reversed': sent({ type: 'pointer-entered', point: REVERSED, item: 'b', hover: 'immediate' }),
+	'pointer-entered/reversed-to-trigger': sent({
+		type: 'pointer-entered',
+		point: REVERSED,
+		item: 'c',
+		hover: 'immediate',
+	}),
 	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: false }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b', focusable: false }),
 	'pointer-moved/focusable': sent({ type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: true }),
 	'pointer-moved/stationary': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
+	'pointer-moved/reversed': sent({ type: 'pointer-moved', point: REVERSED, item: 'b', focusable: true }),
 	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'popup-pointer-moved/beside-row': sent({ type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }),
 	'popup-pointer-moved/outside': sent({ type: 'popup-pointer-moved', point: OUTSIDE, rows: ROWS }),
+	'popup-pointer-moved/reversed': sent({ type: 'popup-pointer-moved', point: REVERSED, rows: ROWS }),
 	'popup-pointer-left': sent({ type: 'popup-pointer-left' }),
 	'submenu-pointer-entered': sent({ type: 'submenu-pointer-entered', item: 'c' }),
 	'submenu-pointer-entered/other-item': sent({ type: 'submenu-pointer-entered', item: 'b' }),
@@ -192,81 +227,3 @@ export const columns = {
 } as const satisfies Record<string, Sent>;
 
 export type Column = keyof typeof columns;
-
-export function rowOf(state: TestState): string {
-	switch (state.kind) {
-		case 'idle':
-		case 'destroyed': {
-			return state.kind;
-		}
-		case 'opening': {
-			const highlighted = state.pending === 'none' && state.highlighted !== null ? '/highlighted' : '';
-			return `opening/${state.pending}${highlighted}`;
-		}
-		case 'browsing': {
-			return `browsing/${state.grace.kind}`;
-		}
-	}
-}
-
-function label(command: BrnMenuCommand<Item>): string {
-	switch (command.type) {
-		case 'focus-item': {
-			return `focus-item(${command.item},${command.scroll})`;
-		}
-		case 'start-timer': {
-			return `start-timer(${command.timer},${command.item ?? '-'},${command.ms})`;
-		}
-		case 'cancel-timer': {
-			return `cancel-timer(${command.timer})`;
-		}
-		case 'item-rested': {
-			return `item-rested(${command.item})`;
-		}
-		case 'item-abandoned': {
-			return `item-abandoned(${command.item})`;
-		}
-		case 'items-unhighlighted': {
-			return command.cause === 'moved-away'
-				? `items-unhighlighted(${command.items.join('')})`
-				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
-		}
-		case 'focus-popup':
-		case 'await-render': {
-			return command.type;
-		}
-	}
-}
-
-function motionOf(motion: BrnMenuPointerMotion<Item>): string {
-	switch (motion.kind) {
-		case 'unmoved': {
-			return motion.kind;
-		}
-		case 'moved': {
-			return motion.over === null ? 'moved' : `moved(${motion.over})`;
-		}
-		case 'entry-deferred': {
-			return `deferred(${motion.item})`;
-		}
-	}
-}
-
-function describeState(state: TestState): string {
-	if (state.kind === 'destroyed') return 'destroyed';
-	const focusing = state.focusing === null ? '' : ` fx=${state.focusing.item ?? 'popup'}:${state.focusing.reason}`;
-	const reason = state.highlightReason === 'none' ? '' : ` hr=${state.highlightReason}`;
-	const pointer = state.pointer === null ? '' : ` at=${state.pointer.x},${state.pointer.y}`;
-	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'}${reason} dir=${state.direction}${focusing}${pointer}`;
-	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
-}
-
-export function outcomeOf(step: BrnMenuStep<Item>): string {
-	const parts = [describeState(step.state), step.commands.map(label).join(', ')];
-	return step.result.pointer === 'free' ? parts.join(' | ') : [...parts, step.result.pointer].join(' | ');
-}
-
-export function outcome(row: Row, column: Column): string {
-	const { event, context: override } = columns[column];
-	return outcomeOf(nextBrnMenuState(starts[row], event, { ...context, ...override }));
-}

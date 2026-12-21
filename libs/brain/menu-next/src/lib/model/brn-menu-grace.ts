@@ -1,13 +1,7 @@
-import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
-import type { BrnMenuCorridor, BrnMenuGrace, BrnMenuStepCommand } from './brn-menu-model';
-import {
-	type BrnBox,
-	type BrnPoint,
-	brnPointInPolygon,
-	brnPointNearBox,
-	brnSafePolygon,
-	brnSideOf,
-} from './brn-menu-safe-polygon';
+import type { BrnMs, BrnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnMenuCorridor, BrnMenuGrace, BrnMenuPath, BrnMenuStepCommand } from './brn-menu-model';
+import { type BrnMenuPathStart, brnMenuPathMoved, brnMenuPathReversed, brnMenuPathStarted } from './brn-menu-path';
+import { type BrnBox, type BrnPoint, brnPointInPolygon, brnPointNearBox } from './brn-menu-safe-polygon';
 
 export interface BrnMenuGraceStep<Item> {
 	readonly grace: BrnMenuGrace<Item>;
@@ -22,11 +16,8 @@ export interface BrnMenuRest<Item> {
 	readonly focus: Item | null;
 }
 
-export interface BrnMenuGraceExit<Item> {
-	readonly item: Item;
+export interface BrnMenuGraceExit<Item> extends BrnMenuPathStart<Item> {
 	readonly toSubmenu: boolean;
-	readonly exit: BrnPoint;
-	readonly from: BrnBox;
 	readonly to: BrnBox | null;
 }
 
@@ -54,15 +45,21 @@ function ended<Item>(grace: BrnMenuGrace<Item>): BrnMenuGraceStep<Item> {
 	return { grace: { kind: 'none' }, commands: brnMenuGraceStopped(grace), blocked: false };
 }
 
-function idling<Item>(
-	before: BrnMenuGrace<Item>,
-	polygon: readonly BrnPoint[],
-	trigger: Item,
-	idleMs: BrnMs,
-): BrnMenuGraceStep<Item> {
+function idling<Item>(before: BrnMenuGrace<Item>, path: BrnMenuPath<Item>, idleMs: BrnMs): BrnMenuGraceStep<Item> {
 	return {
-		grace: { kind: 'idling', polygon, trigger },
-		commands: [...brnMenuGraceStopped(before), { type: 'start-timer', timer: 'grace-idle', ms: idleMs, item: trigger }],
+		grace: { kind: 'idling', path },
+		commands: [
+			...brnMenuGraceStopped(before),
+			{ type: 'start-timer', timer: 'grace-idle', ms: idleMs, item: path.trigger },
+		],
+		blocked: false,
+	};
+}
+
+function abandoned<Item>(grace: BrnMenuCorridor<Item>): BrnMenuGraceStep<Item> {
+	return {
+		grace: { kind: 'none' },
+		commands: [...brnMenuGraceStopped(grace), { type: 'item-abandoned', item: grace.path.trigger }],
 		blocked: false,
 	};
 }
@@ -73,7 +70,7 @@ export function brnMenuGraceStarted<Item>(
 	idleMs: BrnMs,
 ): BrnMenuGraceStep<Item> {
 	if (left.to === null || left.toSubmenu) return ended(grace);
-	return idling(grace, brnSafePolygon(left.exit, left.to, brnSideOf(left.from, left.to)), left.item, idleMs);
+	return idling(grace, brnMenuPathStarted(left, left.to), idleMs);
 }
 
 export function brnMenuGraceEnded<Item>(grace: BrnMenuGrace<Item>): BrnMenuGraceStep<Item> {
@@ -89,7 +86,7 @@ export function brnMenuGraceSubmenuEntered<Item>(grace: BrnMenuGrace<Item>, item
 		case 'armed':
 		case 'idling':
 		case 'resting': {
-			return grace.trigger === item ? ended(grace) : { grace, commands: [], blocked: false };
+			return grace.path.trigger === item ? ended(grace) : { grace, commands: [], blocked: false };
 		}
 	}
 }
@@ -104,7 +101,7 @@ export function brnMenuGraceLeftItem<Item>(grace: BrnMenuGrace<Item>, item: Item
 		case 'resting': {
 			if (grace.item !== item) return { grace, commands: [], blocked: false };
 			return {
-				grace: { kind: 'armed', polygon: grace.polygon, trigger: grace.trigger },
+				grace: { kind: 'armed', path: grace.path },
 				commands: brnMenuGraceStopped(grace),
 				blocked: false,
 			};
@@ -120,7 +117,7 @@ export function brnMenuGraceLeftPopup<Item>(grace: BrnMenuGrace<Item>, idleMs: B
 		case 'armed':
 		case 'idling':
 		case 'resting': {
-			return idling(grace, grace.polygon, grace.trigger, idleMs);
+			return idling(grace, grace.path, idleMs);
 		}
 	}
 }
@@ -131,9 +128,10 @@ function overItem<Item>(
 	item: Item | null,
 	restMs: BrnMs,
 ): BrnMenuGraceStep<Item> {
-	if (!brnPointInPolygon(point, grace.polygon)) return ended(grace);
+	if (item !== grace.path.trigger && brnMenuPathReversed(grace.path, point)) return abandoned(grace);
+	if (!brnPointInPolygon(point, grace.path.polygon)) return ended(grace);
 	return {
-		grace: { kind: 'resting', polygon: grace.polygon, trigger: grace.trigger, item },
+		grace: { kind: 'resting', path: brnMenuPathMoved(grace.path, point), item },
 		commands: [...brnMenuGraceStopped(grace), { type: 'start-timer', timer: 'grace-rest', ms: restMs, item }],
 		blocked: true,
 	};
@@ -163,19 +161,16 @@ function offItems<Item>(
 	rows: readonly BrnBox[],
 	surface: BrnMenuGraceSurface,
 ): BrnMenuGraceStep<Item> {
+	const path = brnMenuPathMoved(grace.path, point);
 	if (rows.some((row) => brnPointNearBox(point, row, surface.rowReach))) {
 		return {
-			grace: { kind: 'armed', polygon: grace.polygon, trigger: grace.trigger },
+			grace: { kind: 'armed', path },
 			commands: brnMenuGraceStopped(grace),
 			blocked: false,
 		};
 	}
-	if (brnPointInPolygon(point, grace.polygon)) return idling(grace, grace.polygon, grace.trigger, surface.idleMs);
-	return {
-		grace: { kind: 'none' },
-		commands: [...brnMenuGraceStopped(grace), { type: 'item-abandoned', item: grace.trigger }],
-		blocked: false,
-	};
+	const travels = brnPointInPolygon(point, path.polygon) && !brnMenuPathReversed(grace.path, point);
+	return travels ? idling(grace, path, surface.idleMs) : abandoned(grace);
 }
 
 export function brnMenuGraceSurfaceMoved<Item>(
@@ -219,7 +214,7 @@ export function brnMenuGraceIdled<Item>(grace: BrnMenuGrace<Item>): BrnMenuRest<
 			return null;
 		}
 		case 'idling': {
-			return { grace: { kind: 'none' }, commands: [{ type: 'item-abandoned', item: grace.trigger }], focus: null };
+			return { grace: { kind: 'none' }, commands: [{ type: 'item-abandoned', item: grace.path.trigger }], focus: null };
 		}
 	}
 }

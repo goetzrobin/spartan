@@ -32,7 +32,14 @@ const browsing: TestEvent[] = [
 	{ type: 'rendered', open: true, entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
-const LEFT = { item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
+const LEFT = {
+	item: 'c',
+	toSubmenu: false,
+	exit: EXIT,
+	from: TRIGGER_BOX,
+	to: SUBMENU_BOX,
+	pointerReversal: 'ignored',
+} as const;
 const started: TestEvent = { type: 'trigger-pointer-left', ...LEFT };
 const inside: TestEvent = { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false };
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);

@@ -10,7 +10,13 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, type BrnUnhighlightCause, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
+import {
+	type BrnMs,
+	type BrnUnhighlightCause,
+	brnBooleanOrTrue,
+	brnMs,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -23,6 +29,7 @@ import {
 	brnReleaseTimingOf,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { injectBrnMenuSettings } from './brn-menu-config';
 import {
 	BRN_MENU_ITEM_KIND,
 	BRN_MENU_ITEM_LIST,
@@ -90,6 +97,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
+	public readonly closeOnPointerReversal = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
+	private readonly _settings = injectBrnMenuSettings(this);
 
 	private readonly _submenu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -191,6 +202,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 				exit: { x: event.clientX, y: event.clientY },
 				from: this._element.getBoundingClientRect(),
 				to: this._submenu.content()?.getBoundingClientRect() ?? null,
+				pointerReversal: this._settings.pointerReversal(),
 			},
 			event,
 		);

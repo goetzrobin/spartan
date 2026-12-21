@@ -26,6 +26,12 @@ export {
 	type BrnMenuCheckboxItemChangeDetails,
 	type BrnMenuRadioGroupChangeDetails,
 } from './lib/brn-menu-checks';
+export {
+	BRN_MENU_DEFAULTS,
+	provideBrnMenuConfig,
+	provideBrnMenuConfigLayer,
+	type BrnMenuConfig,
+} from './lib/brn-menu-config';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export {

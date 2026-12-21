@@ -2,8 +2,10 @@ import type {
 	BrnHighlightReason,
 	BrnMs,
 	BrnOpenHighlight,
+	BrnPointerReversal,
 	BrnPx,
 	BrnTextDirection,
+	BrnTravelSide,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
@@ -18,16 +20,20 @@ export interface BrnMenuEntry<Item> {
 
 export type BrnMenuPending = BrnOpenHighlight;
 
+export type BrnMenuReversal =
+	{ readonly kind: 'ignored' } | { readonly kind: 'closes'; readonly toward: BrnTravelSide; readonly last: BrnPoint };
+
+export interface BrnMenuPath<Item> {
+	readonly polygon: readonly BrnPoint[];
+	readonly trigger: Item;
+	readonly reversal: BrnMenuReversal;
+}
+
 export type BrnMenuGrace<Item> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
-	| { readonly kind: 'idling'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
-	| {
-			readonly kind: 'resting';
-			readonly polygon: readonly BrnPoint[];
-			readonly trigger: Item;
-			readonly item: Item | null;
-	  };
+	| { readonly kind: 'armed'; readonly path: BrnMenuPath<Item> }
+	| { readonly kind: 'idling'; readonly path: BrnMenuPath<Item> }
+	| { readonly kind: 'resting'; readonly path: BrnMenuPath<Item>; readonly item: Item | null };
 
 export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind: 'none' }>;
 
@@ -97,6 +103,7 @@ export type BrnMenuEvent<Item> =
 			readonly exit: BrnPoint;
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
+			readonly pointerReversal: BrnPointerReversal;
 	  }
 	| {
 			readonly type: 'pointer-entered';
