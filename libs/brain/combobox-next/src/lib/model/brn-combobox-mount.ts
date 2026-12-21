@@ -20,11 +20,9 @@ export function brnComboboxAutofillEntry<Key, Value>(
 	match: BrnComboboxAutofillMatch = 'any',
 ): BrnComboboxEntry<Key, Value> | null {
 	const wanted = value.toLowerCase();
-	const serialized = entries.find(
-		(entry) =>
-			context.itemToStringValue(entry.value).toLowerCase() === wanted ||
-			context.itemToStringLabel(entry.value).toLowerCase() === wanted,
-	);
+	const serialized =
+		entries.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted) ??
+		entries.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
 	if (serialized !== undefined) return serialized;
 	switch (match) {
 		case 'serialized': {

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { brnInitialComboboxState } from './brn-combobox-steps';
-import { BESIDE, CONTEXT, describeCommand, describeState, single, step } from './brn-combobox-table-fixture.test';
+import {
+	BESIDE,
+	CONTEXT,
+	added,
+	describeCommand,
+	describeState,
+	entry,
+	single,
+	step,
+} from './brn-combobox-table-fixture.test';
 
 describe('combobox hidden input focus', () => {
 	it('forwards focus to the trigger while the input sits inside the popup', () => {
@@ -53,5 +62,20 @@ describe('combobox hidden input autofill against the collection', () => {
 		expect(byLabel.commands.map(describeCommand)).toEqual(['propose 2 none by input']);
 		const byValue = step(beside, { type: 'hidden-input-autofilled', value: '2', cause: 'input' }, context);
 		expect(byValue.commands.map(describeCommand)).toEqual(['propose 2 none by input']);
+	});
+
+	it('resolves an autofill to the same item whether or not the list is mounted', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const labels: Readonly<Record<string, string>> = { a: 'b', b: 'Bob' };
+		const context = { collection: ['a', 'b'], itemToStringLabel: (value: string) => labels[value] ?? value };
+		const autofill = { type: 'hidden-input-autofilled', value: 'b', cause: 'input' } as const;
+		const mounted = [
+			{ ...entry('a', 'b'), value: 'a' },
+			{ ...entry('b', 'Bob'), value: 'b' },
+		].reduce((state, item) => step(state, added(item), context).state, initial);
+		expect(step(initial, autofill, context).commands.map(describeCommand)).toEqual(['propose b none by input']);
+		expect(step(mounted, autofill, context).commands.map(describeCommand)).toContain('propose b none by input');
+		const uncollected = { ...context, collection: [] };
+		expect(step(mounted, autofill, uncollected).commands.map(describeCommand)).toContain('propose b none by input');
 	});
 });

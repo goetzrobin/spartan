@@ -63,6 +63,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_COMBOBOX_OPTIONS);
+	private readonly _collection = computed(() => brnComboboxCollectionValues(this._options.items()));
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
@@ -172,7 +173,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 					brnSelectStringLabel(value, options.itemToStringLabel()),
 				),
 			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
-			collection: brnComboboxCollectionValues(options.items()),
+			collection: this._collection(),
 		};
 	}
 
