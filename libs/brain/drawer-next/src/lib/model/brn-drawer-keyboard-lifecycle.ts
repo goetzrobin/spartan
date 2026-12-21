@@ -53,6 +53,7 @@ export function nextBrnDrawerKeyboardInactive<N>(
 			return step<N>({ ...state, root: null });
 		}
 		case 'session-read':
+		case 'base-settled':
 		case 'focused':
 		case 'focus-entered':
 		case 'focus-left':
@@ -81,7 +82,7 @@ function started<N>(
 ): Step<N> {
 	const session: Session<N> = {
 		root,
-		base: event.scroll,
+		base: { kind: 'pending', at: event.scroll },
 		memory: brnDrawerKeyboardMemory(event),
 		field: null,
 		preempted: null,
@@ -92,8 +93,11 @@ function started<N>(
 		realign: { kind: 'idle' },
 	};
 	const captured = brnDrawerKeyboardCaptured(session, event.active, context);
-	if (captured === null) return active({ session, commands: [{ type: 'listen' }] });
-	return active({ session: captured, commands: [{ type: 'listen' }, { type: 'request-frame' }] });
+	if (captured === null) return active({ session, commands: [{ type: 'listen' }, { type: 'settle-base' }] });
+	return active({
+		session: captured,
+		commands: [{ type: 'listen' }, { type: 'settle-base' }, { type: 'request-frame' }],
+	});
 }
 
 export function nextBrnDrawerKeyboardStarting<N>(
@@ -118,6 +122,7 @@ export function nextBrnDrawerKeyboardStarting<N>(
 			return step<N>({ kind: 'inactive', root: null });
 		}
 		case 'opened':
+		case 'base-settled':
 		case 'focused':
 		case 'focus-entered':
 		case 'focus-left':

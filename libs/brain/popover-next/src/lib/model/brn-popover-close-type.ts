@@ -1,4 +1,5 @@
 import type { BrnPressInput } from '@spartan-ng/brain/core/pure';
+import type { BrnFocusRing } from './brn-popover-focus-model';
 import type { BrnCloseBy } from './brn-popover-model';
 import type { BrnPopoverChangeReason } from './brn-popover-reason-model';
 
@@ -32,6 +33,10 @@ function reasonCloseType(reason: BrnPopoverChangeReason): BrnCloseType {
 			return null;
 		}
 	}
+}
+
+export function brnFocusRing(closeType: BrnCloseType): BrnFocusRing {
+	return closeType === 'keyboard' ? 'shown' : 'browser';
 }
 
 export function brnCloseType(reason: BrnPopoverChangeReason, by: BrnCloseBy): BrnCloseType {

@@ -244,6 +244,7 @@ export type BrnPopoverEvent =
 	| { type: 'behavior-keep-changed'; keep: boolean }
 	| { type: 'behavior-placement-changed'; owned: boolean }
 	| { type: 'positioned' }
+	| { type: 'popup-focus-lost' }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<
@@ -285,6 +286,6 @@ export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopover
 
 export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
 
-export type { BrnCloseFocus, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';
+export type { BrnCloseFocus, BrnFocusRing, BrnFocusTarget, BrnFocusWhen } from './brn-popover-focus-model';
 
 export type { BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';

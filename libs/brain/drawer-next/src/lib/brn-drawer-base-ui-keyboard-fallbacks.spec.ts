@@ -156,7 +156,8 @@ describe('BrnDrawerVirtualKeyboardProvider scroll containers and tap fallbacks, 
 		await renderKeyboard((host) => {
 			host.modal.set(true);
 			host.scrollStyle.set('');
-			host.initialFocus.set(() => document.querySelector<HTMLElement>('[data-testid="input"]'));
+			host.initialFocus.set(false);
+			host.autofocusInput.set(true);
 		});
 
 		expect(need('input')).toHaveFocus();

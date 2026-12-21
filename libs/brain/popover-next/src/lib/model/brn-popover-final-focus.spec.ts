@@ -26,16 +26,16 @@ describe('BrnPopover model, focus after close', () => {
 	it('focuses what had focus before opening when the trigger is gone [ngp-9]', () => {
 		const steps = run([press, { type: 'trigger-removed', trigger: T1 }, escape]);
 		expect(focusOf(steps[2])).toEqual([
-			{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
+			{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null, ring: 'shown' },
 		]);
 	});
 
 	it('hands a custom finalFocus the close reason, also after the trigger is removed [ngp-10, ngp-11, ngp-12]', () => {
 		expect(focusOf(run([press, { type: 'close-press', reason: 'close-press' }], custom)[1])).toEqual([
-			{ type: 'focus-final', reason: 'close-press', closeType: null, trigger: T1 },
+			{ type: 'focus-final', reason: 'close-press', closeType: null, trigger: T1, ring: 'browser' },
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], custom)[2])).toEqual([
-			{ type: 'focus-final', reason: 'escape-key', closeType: 'keyboard', trigger: null },
+			{ type: 'focus-final', reason: 'escape-key', closeType: 'keyboard', trigger: null, ring: 'shown' },
 		]);
 	});
 
@@ -70,6 +70,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'browser',
 			},
 		]);
 	});
@@ -94,6 +95,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'browser',
 			},
 		]);
 	});
@@ -111,6 +113,7 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'shown',
 			},
 		]);
 	});
@@ -125,10 +128,11 @@ describe('BrnPopover model, focus after close', () => {
 				when: 'lost',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'shown',
 			},
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], lost)[2])).toEqual([
-			{ type: 'focus', target: 'before-open', when: 'lost', trigger: null, source: null },
+			{ type: 'focus', target: 'before-open', when: 'lost', trigger: null, source: null, ring: 'shown' },
 		]);
 	});
 

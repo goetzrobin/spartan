@@ -48,7 +48,9 @@ const sessionRead: Event = {
 	layoutWidth: brnPx(400),
 	active: null,
 };
-const started: readonly Event[] = [{ type: 'opened' }, { type: 'viewport-attached', root: 'root' }, sessionRead];
+const baseSettled: Event = { type: 'base-settled', scroll: origin };
+const startedPending: readonly Event[] = [{ type: 'opened' }, { type: 'viewport-attached', root: 'root' }, sessionRead];
+const started: readonly Event[] = [...startedPending, baseSettled];
 const focused: Event = { type: 'focus-entered', field: 'input', viewport: keyboard };
 
 type Row =
@@ -59,17 +61,21 @@ type Row =
 	| 'starting'
 	| 'active'
 	| 'active/field'
-	| 'active/touch-pressed';
+	| 'active/touch-pressed'
+	| 'active/field/base-pending'
+	| 'inactive/closed-before-base';
 
 const rows: Record<Row, State> = {
 	inactive: brnInitialDrawerKeyboardState(),
 	'inactive/rooted': after([{ type: 'viewport-attached', root: 'root' }], closedContext),
 	'closed: inactive': brnInitialDrawerKeyboardState(),
 	'closed: inactive/rooted': after([{ type: 'viewport-attached', root: 'root' }], closedContext),
-	starting: after(started.slice(0, 2)),
+	starting: after(startedPending.slice(0, 2)),
 	active: after(started),
 	'active/field': after([...started, focused]),
 	'active/touch-pressed': after([...started, { type: 'touch-started', x: brnPx(10), y: brnPx(10) }]),
+	'active/field/base-pending': after([...startedPending, focused]),
+	'inactive/closed-before-base': after([...startedPending, { type: 'closed' }]),
 };
 
 const columns = {
@@ -81,6 +87,7 @@ const columns = {
 	'viewport-detached': { type: 'viewport-detached' },
 	'session-read': sessionRead,
 	'session-read/focused-field': { ...sessionRead, active: 'input' } as Event,
+	'base-settled': { type: 'base-settled', scroll: { x: brnPx(0), y: brnPx(25) } },
 	focused: { type: 'focused', target: 'input' },
 	'focus-entered': focused,
 	'focus-entered/outside': { type: 'focus-entered', field: null, viewport: keyboard },
@@ -149,6 +156,7 @@ function label(state: State): string {
 				'active',
 				state.field === null ? '' : 'field',
 				state.touch.kind === 'none' ? '' : `touch-${state.touch.kind}`,
+				state.base.kind === 'pending' ? 'base-pending' : '',
 			];
 			return parts.filter(Boolean).join('/');
 		}
@@ -170,6 +178,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | ',
 		'session-read': 'inactive | ',
 		'session-read/focused-field': 'inactive | ',
+		'base-settled': 'inactive | ',
 		focused: 'inactive | ',
 		'focus-entered': 'inactive | ',
 		'focus-entered/outside': 'inactive | ',
@@ -199,6 +208,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | ',
 		'session-read': 'inactive/rooted | ',
 		'session-read/focused-field': 'inactive/rooted | ',
+		'base-settled': 'inactive/rooted | ',
 		focused: 'inactive/rooted | ',
 		'focus-entered': 'inactive/rooted | ',
 		'focus-entered/outside': 'inactive/rooted | ',
@@ -228,6 +238,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | ',
 		'session-read': 'inactive | ',
 		'session-read/focused-field': 'inactive | ',
+		'base-settled': 'inactive | ',
 		focused: 'inactive | ',
 		'focus-entered': 'inactive | ',
 		'focus-entered/outside': 'inactive | ',
@@ -257,6 +268,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | ',
 		'session-read': 'inactive/rooted | ',
 		'session-read/focused-field': 'inactive/rooted | ',
+		'base-settled': 'inactive/rooted | ',
 		focused: 'inactive/rooted | ',
 		'focus-entered': 'inactive/rooted | ',
 		'focus-entered/outside': 'inactive/rooted | ',
@@ -284,8 +296,9 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-attached': 'starting | read-session',
 		'viewport-attached/other-root': 'starting | read-session',
 		'viewport-detached': 'inactive | ',
-		'session-read': 'active | listen',
-		'session-read/focused-field': 'active/field | listen request-frame',
+		'session-read': 'active/base-pending | listen settle-base',
+		'session-read/focused-field': 'active/field/base-pending | listen settle-base request-frame',
+		'base-settled': 'starting | ',
 		focused: 'starting | ',
 		'focus-entered': 'starting | ',
 		'focus-entered/outside': 'starting | ',
@@ -316,6 +329,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
 		'session-read': 'active | ',
 		'session-read/focused-field': 'active | ',
+		'base-settled': 'active | ',
 		focused: 'active | ',
 		'focus-entered': 'active/field | start-realign request-frame',
 		'focus-entered/outside': 'active | cancel-realign request-frame',
@@ -346,6 +360,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
 		'session-read': 'active/field | ',
 		'session-read/focused-field': 'active/field | ',
+		'base-settled': 'active/field | ',
 		focused: 'active/field | ',
 		'focus-entered': 'active/field | start-realign request-frame',
 		'focus-entered/outside': 'active | cancel-realign request-frame',
@@ -376,6 +391,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
 		'session-read': 'active/touch-pressed | ',
 		'session-read/focused-field': 'active/touch-pressed | ',
+		'base-settled': 'active/touch-pressed | ',
 		focused: 'active/touch-pressed | ',
 		'focus-entered': 'active/field/touch-pressed | start-realign request-frame',
 		'focus-entered/outside': 'active/touch-pressed | cancel-realign request-frame',
@@ -396,6 +412,67 @@ const table: Record<Row, Record<Column, string>> = {
 		'touch-cancelled': 'active | ',
 		'tap-focus-timer-elapsed': 'active/touch-pressed | ',
 	},
+	'active/field/base-pending': {
+		opened: 'active/field/base-pending | ',
+		closed: 'inactive/rooted | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
+		'provider-destroyed': 'inactive | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
+		'viewport-attached': 'active/field/base-pending | ',
+		'viewport-attached/other-root':
+			'starting | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset read-session',
+		'viewport-detached': 'inactive | unlisten cancel-frame cancel-realign cancel-tap-focus-timer remove-inset',
+		'session-read': 'active/field/base-pending | ',
+		'session-read/focused-field': 'active/field/base-pending | ',
+		'base-settled': 'active/field | ',
+		focused: 'active/field/base-pending | ',
+		'focus-entered': 'active/field/base-pending | start-realign request-frame',
+		'focus-entered/outside': 'active/base-pending | cancel-realign request-frame',
+		'focus-left': 'active/base-pending | cancel-realign request-frame',
+		'focus-left/to-field': 'active/field/base-pending | override-geometry request-frame',
+		'viewport-changed': 'active/field/base-pending | request-frame',
+		'viewport-changed/focused-field': 'active/field/base-pending | request-frame',
+		'page-scrolled': 'active/field/base-pending | ',
+		'pointer-pressed': 'active/field/base-pending | cancel-frame cancel-realign',
+		'frame-elapsed': 'active/field/base-pending | measure-page',
+		'realign-elapsed': 'active/field/base-pending | start-realign measure-page',
+		'page-measured': 'active/field/base-pending | measure-alignment',
+		'alignment-measured': 'active/field/base-pending | set-inset apply-slack measure-scroll',
+		'scroll-measured': 'active/field/base-pending | request-frame',
+		'touch-started': 'active/field/touch-pressed/base-pending | ',
+		'touch-moved': 'active/field/base-pending | ',
+		'touch-ended': 'active/field/base-pending | ',
+		'touch-cancelled': 'active/field/base-pending | ',
+		'tap-focus-timer-elapsed': 'active/field/base-pending | ',
+	},
+	'inactive/closed-before-base': {
+		opened: 'starting | read-session',
+		closed: 'inactive/rooted | ',
+		'provider-destroyed': 'inactive | ',
+		'viewport-attached': 'starting | read-session',
+		'viewport-attached/other-root': 'starting | read-session',
+		'viewport-detached': 'inactive | ',
+		'session-read': 'inactive/rooted | ',
+		'session-read/focused-field': 'inactive/rooted | ',
+		'base-settled': 'inactive/rooted | ',
+		focused: 'inactive/rooted | ',
+		'focus-entered': 'inactive/rooted | ',
+		'focus-entered/outside': 'inactive/rooted | ',
+		'focus-left': 'inactive/rooted | ',
+		'focus-left/to-field': 'inactive/rooted | ',
+		'viewport-changed': 'inactive/rooted | ',
+		'viewport-changed/focused-field': 'inactive/rooted | ',
+		'page-scrolled': 'inactive/rooted | ',
+		'pointer-pressed': 'inactive/rooted | ',
+		'frame-elapsed': 'inactive/rooted | ',
+		'realign-elapsed': 'inactive/rooted | ',
+		'page-measured': 'inactive/rooted | ',
+		'alignment-measured': 'inactive/rooted | ',
+		'scroll-measured': 'inactive/rooted | ',
+		'touch-started': 'inactive/rooted | ',
+		'touch-moved': 'inactive/rooted | ',
+		'touch-ended': 'inactive/rooted | ',
+		'touch-cancelled': 'inactive/rooted | ',
+		'tap-focus-timer-elapsed': 'inactive/rooted | ',
+	},
 };
 
 describe('brn drawer virtual keyboard transition table', () => {
@@ -411,6 +488,6 @@ describe('brn drawer virtual keyboard transition table', () => {
 		const kinds = new Set(Object.values(rows).map((state) => state.kind));
 		const types = new Set(Object.values(columns).map((event) => event.type));
 		expect([...kinds].sort()).toEqual(['active', 'inactive', 'starting']);
-		expect(types.size).toBe(22);
+		expect(types.size).toBe(23);
 	});
 });

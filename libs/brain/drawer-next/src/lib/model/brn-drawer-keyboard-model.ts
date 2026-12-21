@@ -56,9 +56,13 @@ export interface BrnDrawerKeyboardPreempted<N> {
 	readonly previous: BrnDrawerKeyboardInlineStyle;
 }
 
+export type BrnDrawerKeyboardBase =
+	| { readonly kind: 'pending'; readonly at: BrnDrawerKeyboardPoint }
+	| { readonly kind: 'settled'; readonly at: BrnDrawerKeyboardPoint };
+
 export interface BrnDrawerKeyboardSession<N> {
 	readonly root: N;
-	readonly base: BrnDrawerKeyboardPoint;
+	readonly base: BrnDrawerKeyboardBase;
 	readonly memory: BrnDrawerKeyboardMemory;
 	readonly field: N | null;
 	readonly preempted: BrnDrawerKeyboardPreempted<N> | null;
@@ -121,6 +125,7 @@ export type BrnDrawerKeyboardEvent<N> =
 	| { readonly type: 'viewport-attached'; readonly root: N }
 	| { readonly type: 'viewport-detached' }
 	| ({ readonly type: 'session-read' } & BrnDrawerKeyboardSessionReading<N>)
+	| { readonly type: 'base-settled'; readonly scroll: BrnDrawerKeyboardPoint }
 	| { readonly type: 'focused'; readonly target: N | null }
 	| { readonly type: 'focus-entered'; readonly field: N | null; readonly viewport: BrnDrawerKeyboardViewportReading }
 	| {
@@ -166,6 +171,7 @@ export type BrnDrawerKeyboardCommand<N> =
 	| { readonly type: 'listen' }
 	| { readonly type: 'unlisten' }
 	| { readonly type: 'read-session'; readonly root: N }
+	| { readonly type: 'settle-base' }
 	| { readonly type: 'measure-page'; readonly root: N; readonly field: N }
 	| { readonly type: 'measure-alignment'; readonly root: N; readonly field: N }
 	| { readonly type: 'measure-scroll'; readonly scroller: N; readonly field: N; readonly band: BrnDrawerKeyboardBand }
