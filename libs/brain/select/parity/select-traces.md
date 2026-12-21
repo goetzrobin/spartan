@@ -1273,9 +1273,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
 10. `sel-468` **ignores right clicks on the trigger and on items** (browser; covered)
-   rewrite brn-select-list-conformance-keys.spec.ts: "ignores right clicks on the trigger and on items". Fails when the trigger opens on any mouse button (its `button !== 0` check removed); a right click never clicks an item in the browser.
+    rewrite brn-select-list-conformance-keys.spec.ts: "ignores right clicks on the trigger and on items". Fails when the trigger opens on any mouse button (its `button !== 0` check removed); a right click never clicks an item in the browser.
 11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
-12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "does not scroll the list when hovering a partially visible item at either edge". Fails when a pointer highlight also scrolls the item into view (centred).
 
 ### opening
 
@@ -1292,7 +1293,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
 8. `sel-478` **opens on the selected item with %s** (browser)
 9. `sel-479` **marks only the selected item as selected** (browser)
-10. `sel-480` **reveals and highlights the selected item when opening** (browser; gap)
+10. `sel-480` **reveals and highlights the selected item when opening** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals and highlights the selected item when opening". Fails with the runner's scroll-into-view and focus scrolling turned off.
 
 ### keyboard
 
@@ -1305,13 +1307,16 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 5. `sel-485` **stops on a disabled item while navigating** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
-7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; gap)
+7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the last and first items into view with End and Home". Fails with the runner's scroll-into-view and focus scrolling turned off.
 8. `sel-488` **moves to disabled ends with End and Home** (browser; covered)
    rewrite brn-select-list-conformance-keys.spec.ts: "moves to disabled ends with End and Home". Fails when End and Home skip disabled items.
-9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
-10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
+9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the highlighted item into view in both directions, only as far as needed". Fails with `scrollIntoView({ block: 'center' })` in place of `'nearest'`.
+10. `sel-490` **reveals an item reached by typing its label** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals an item reached by typing its label". Fails with the runner's scroll-into-view and focus scrolling turned off.
 11. `sel-491` **starts a new typeahead search after a pause** (browser; covered)
-   rewrite brn-select-list-conformance-keys.spec.ts: "starts a new typeahead search after a pause". Fails with a 5s typeahead reset.
+    rewrite brn-select-list-conformance-keys.spec.ts: "starts a new typeahead search after a pause". Fails with a 5s typeahead reset.
 12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
     rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
