@@ -116,12 +116,21 @@ export function brnRecycleTrigger(
 	kept: boolean,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	if (state.kind === 'closed' || state.kind === 'closing') {
-		return unchanged(kept ? state : brnWithoutRequestFrom(state, trigger));
+	switch (state.kind) {
+		case 'closed':
+		case 'closing': {
+			return unchanged(kept ? state : brnWithoutRequestFrom(state, trigger));
+		}
+		case 'open': {
+			if (ownerTrigger(state.owner) !== trigger) return unchanged(state);
+			if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
+			return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
+		}
+		case 'suspended':
+		case 'destroyed': {
+			return unchanged(state);
+		}
 	}
-	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
-	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
-	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
 }
 
 export function brnPayloadChanged(state: BrnPopoverState, trigger: BrnTriggerId): BrnPopoverStep {

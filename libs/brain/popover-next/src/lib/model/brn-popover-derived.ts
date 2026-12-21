@@ -231,11 +231,11 @@ function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopo
 		case 'closing': {
 			return closeInstant(state.reason, state.by, rule);
 		}
-		case 'closed': {
+		case 'closed':
+		case 'suspended': {
 			if (state.lastClose === null) return null;
 			return closeInstant(state.lastClose.reason, state.lastClose.by, rule);
 		}
-		case 'suspended':
 		case 'destroyed': {
 			return null;
 		}
@@ -244,12 +244,6 @@ function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopo
 
 export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | null): string | null {
 	return titleId ?? brnPopoverActiveTrigger(state);
-}
-
-export function brnPopoverReason(state: BrnPopoverState): BrnPopoverChangeReason | null {
-	if (state.kind === 'closing') return state.reason;
-	if (state.kind === 'closed') return state.lastClose?.reason ?? null;
-	return null;
 }
 
 export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {

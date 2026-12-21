@@ -1,6 +1,5 @@
 import type { BrnMs, BrnPressInput, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
-import type { BrnPopoverCommand } from './brn-popover-command';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnPopoverPlacedBy } from './brn-popover-option-model';
@@ -56,11 +55,6 @@ export type BrnParentRelease = 'asked' | 'unasked';
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
 
 export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>;
-
-export type BrnHoverExitCommand = Extract<
-	BrnPopoverCommand,
-	{ type: 'track-hover-exit' } | { type: 'stop-hover-exit-tracking' }
->;
 
 export type BrnTriggerTarget =
 	{ kind: 'none' } | { kind: 'mounted'; trigger: BrnTriggerId } | { kind: 'unmounted'; trigger: BrnTriggerId };
@@ -177,7 +171,13 @@ export type BrnPopoverState =
 			pendingOpen: BrnPendingOpen | null;
 			end: BrnCloseEnd;
 	  }
-	| { kind: 'suspended'; lastTrigger: BrnTriggerId | null; kept: boolean; closes: number }
+	| {
+			kind: 'suspended';
+			lastClose: BrnLastClose | null;
+			lastTrigger: BrnTriggerId | null;
+			kept: boolean;
+			closes: number;
+	  }
 	| { kind: 'destroyed' };
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -216,7 +216,7 @@ export type BrnPopoverEvent =
 	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'open-input-initial'; open: boolean; entry: BrnInitialEntry }
-	| { type: 'suspended-input'; suspended: boolean }
+	| { type: 'suspended-input'; suspended: boolean; open: boolean | null }
 	| { type: 'trigger-id-input'; target: BrnTriggerTarget }
 	| { type: 'trigger-mounted'; trigger: BrnTriggerId }
 	| { type: 'hold'; close: number }
@@ -286,7 +286,7 @@ export type BrnPopoverOutsideEvent = Extract<
 	}
 >;
 
-export type { BrnPopoverCommand } from './brn-popover-command';
+export type { BrnHoverExitCommand, BrnPopoverCommand } from './brn-popover-command';
 
 export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopoverStep } from './brn-popover-step-model';
 

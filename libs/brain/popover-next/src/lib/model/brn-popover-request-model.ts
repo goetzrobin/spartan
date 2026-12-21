@@ -1,5 +1,5 @@
 import type { BrnCloseFocus } from './brn-popover-focus-model';
-import type { BrnCloseBy, BrnCloseCause, BrnHoverVia, BrnTriggerId } from './brn-popover-model';
+import type { BrnCloseBy, BrnCloseCause, BrnCloseEnd, BrnHoverVia, BrnTriggerId } from './brn-popover-model';
 import type { BrnCloseExit } from './brn-popover-option-model';
 import type { BrnPopoverChangeReason } from './brn-popover-reason-model';
 
@@ -21,4 +21,8 @@ export interface BrnCloseRequest {
 	by: BrnCloseBy;
 	exit: BrnCloseExit;
 	allowed: readonly number[];
+}
+
+export interface BrnDecidedClose extends BrnCloseRequest {
+	end: BrnCloseEnd;
 }

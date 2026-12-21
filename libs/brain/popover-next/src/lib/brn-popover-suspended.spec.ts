@@ -195,6 +195,42 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(host.changes).toEqual([]);
 	});
 
+	it('refuses an open input that turns true in the render after the one that suspended it', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.open.set(true);
+		fixture.detectChanges();
+		expect(find('popup')).toBeNull();
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(host.changes).toEqual([]);
+	});
+
+	it('refuses an open by its handle right after the render that suspended it', async () => {
+		const fixture = await create(SuspendedHost);
+		const host = fixture.componentInstance;
+		host.suspended.set(true);
+		fixture.detectChanges();
+		host.handle.open('suspended-trigger');
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(host.changes).toEqual([]);
+	});
+
+	it('reports nothing when it is destroyed before its close was reported', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		host.suspended.set(true);
+		fixture.detectChanges();
+		fixture.destroy();
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(host.changes).toEqual([]);
+	});
+
 	it('is not left suspended by a suspension that ended before it was taken', async () => {
 		const fixture = await create(ControlledHost);
 		const host = fixture.componentInstance;

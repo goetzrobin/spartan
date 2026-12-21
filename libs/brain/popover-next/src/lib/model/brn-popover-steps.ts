@@ -26,6 +26,7 @@ import type {
 import { anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
 import { brnPlacedByAtOpen } from './brn-popover-placed-by';
+import type { BrnDecidedClose } from './brn-popover-request-model';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -223,7 +224,7 @@ function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): Br
 
 export function closeFrom(
 	state: OpenState,
-	close: BrnCloseRequest,
+	close: BrnDecidedClose,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
@@ -248,7 +249,7 @@ export function closeFrom(
 			closes: state.closes,
 			allowed: close.allowed,
 			pendingOpen: null,
-			end: 'closed',
+			end: close.end,
 		},
 		commands,
 		...brnAsked(request),

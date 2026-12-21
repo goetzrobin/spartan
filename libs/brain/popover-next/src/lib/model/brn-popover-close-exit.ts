@@ -64,12 +64,13 @@ export function brnHeldClose(state: BrnPopoverState, close: number): BrnPopoverS
 
 function endOfClose(state: ClosingState, kept: boolean): BrnPopoverState {
 	const lastTrigger = brnLastTrigger(state.owner);
+	const lastClose = { reason: state.reason, by: state.by };
 	switch (state.end) {
 		case 'closed': {
 			return {
 				kind: 'closed',
 				openRequested: state.openRequested,
-				lastClose: { reason: state.reason, by: state.by },
+				lastClose,
 				lastTrigger,
 				kept,
 				pendingOpen: state.pendingOpen,
@@ -78,7 +79,7 @@ function endOfClose(state: ClosingState, kept: boolean): BrnPopoverState {
 			};
 		}
 		case 'suspended': {
-			return { kind: 'suspended', lastTrigger, kept, closes: state.closes };
+			return { kind: 'suspended', lastClose, lastTrigger, kept, closes: state.closes };
 		}
 	}
 }

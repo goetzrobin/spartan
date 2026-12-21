@@ -1,5 +1,5 @@
 import type { BrnClosedCause } from './brn-popover-command';
-import { brnPopoverMounted, brnPopoverReason } from './brn-popover-derived';
+import { brnPopoverMounted } from './brn-popover-derived';
 import type {
 	BrnPopoverCommand,
 	BrnPopoverEvent,
@@ -8,6 +8,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { ownerTrigger } from './brn-popover-owner';
+import { brnPopoverReason } from './brn-popover-reason';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 

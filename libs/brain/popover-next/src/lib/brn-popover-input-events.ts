@@ -3,9 +3,12 @@ import type { BrnInitialEntry } from './brn-popover-behavior-api';
 import { type BrnTriggerChoice, brnChangedLater, brnControlledTrigger } from './brn-popover-inputs';
 import type { BrnPopoverEvent, BrnTriggerId, BrnTriggerTarget } from './model/brn-popover-model';
 
-interface BrnObservedInputs extends BrnTriggerChoice {
+interface BrnOpenInputs {
 	open(): boolean | undefined;
 	suspended(): boolean;
+}
+
+interface BrnObservedInputs extends BrnTriggerChoice, BrnOpenInputs {
 	readonly parts: BrnTriggerChoice['parts'] & { triggerTarget(trigger: BrnTriggerId | null): BrnTriggerTarget };
 }
 
@@ -32,26 +35,20 @@ export type BrnObservedInputEvent = Extract<
 	{ type: 'open-input' | 'suspended-input' | 'trigger-id-input' }
 >;
 
-export interface BrnObservedInputEvents {
-	readonly now: readonly BrnObservedInputEvent[];
-	readonly afterRender: readonly (() => BrnObservedInputEvent)[];
+export function brnSuspendedInput(popover: BrnOpenInputs): Extract<BrnPopoverEvent, { type: 'suspended-input' }> {
+	return { type: 'suspended-input', suspended: popover.suspended(), open: popover.open() ?? null };
 }
 
 export function brnObservedInputEvents(
 	popover: BrnObservedInputs,
 	changes: BrnObservedChanges,
-): BrnObservedInputEvents {
+): readonly BrnObservedInputEvent[] {
+	const events: BrnObservedInputEvent[] = [];
 	const open = popover.open();
-	const asked: BrnObservedInputEvent[] =
-		brnChangedLater(changes.open) && open !== undefined ? [{ type: 'open-input', open }] : [];
-	const moved: BrnObservedInputEvent[] = brnChangedLater(changes.triggerId)
-		? [{ type: 'trigger-id-input', target: popover.parts.triggerTarget(brnControlledTrigger(popover)) }]
-		: [];
-	if (!brnChangedLater(changes.suspended)) return { now: [...asked, ...moved], afterRender: [] };
-	if (!popover.suspended()) {
-		return { now: [{ type: 'suspended-input', suspended: false }, ...asked, ...moved], afterRender: [] };
+	if (brnChangedLater(changes.suspended)) events.push(brnSuspendedInput(popover));
+	if (brnChangedLater(changes.open) && open !== undefined) events.push({ type: 'open-input', open });
+	if (brnChangedLater(changes.triggerId)) {
+		events.push({ type: 'trigger-id-input', target: popover.parts.triggerTarget(brnControlledTrigger(popover)) });
 	}
-	const suspend = (): BrnObservedInputEvent => ({ type: 'suspended-input', suspended: popover.suspended() });
-	if (asked.length === 0 || open === false) return { now: [...asked, ...moved], afterRender: [suspend] };
-	return { now: moved, afterRender: [suspend, () => ({ type: 'open-input', open: popover.open() === true })] };
+	return events;
 }

@@ -24,7 +24,7 @@ import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnInitialOpenInput, brnObservedInputEvents } from './brn-popover-input-events';
+import { brnInitialOpenInput, brnObservedInputEvents, brnSuspendedInput } from './brn-popover-input-events';
 import {
 	brnAlignInput,
 	brnAlignOffsetInput,
@@ -44,6 +44,7 @@ import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
+import { brnReportAfterRender } from './brn-popover-report';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
@@ -52,9 +53,9 @@ import {
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
 	brnPopoverPressOpened,
-	brnPopoverReason,
 } from './model/brn-popover-derived';
 import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
+import { brnPopoverReason } from './model/brn-popover-reason';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
@@ -183,6 +184,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
+		reportAfterRender: (command) => brnReportAfterRender(this, command),
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
 		hoverExit: (command) => {
@@ -222,16 +224,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
 		brnCheckPopoverInputs(changes.handle);
-		const observed = brnObservedInputEvents(this, changes);
-		for (const event of observed.now) this.send(event);
-		for (const event of observed.afterRender) this._runner.defer(event);
+		for (const event of brnObservedInputEvents(this, changes)) this.send(event);
 		if (brnChangedLater(changes.keepMounted)) this.send(brnKeepInput(this));
 	}
 
 	ngOnInit(): void {
 		this._settled = true;
 		this._relations.link(this, this.handle());
-		if (this.suspended()) this.send({ type: 'suspended-input', suspended: true });
+		if (this.suspended()) this.send(brnSuspendedInput(this));
 		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
 		if (this.open() === true) this._runner.defer(brnInitialOpenInput(this));
 		else if (opensByDefault) this.send({ type: 'created-open' });

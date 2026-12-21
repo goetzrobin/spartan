@@ -18,6 +18,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+import type { BrnPopoverChange } from './brn-popover-step-model';
 
 export type BrnClosedCause = 'owner-removed' | 'other';
 
@@ -57,6 +58,7 @@ export type BrnPopoverCommand =
 	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }
+	| { type: 'report-after-render'; change: BrnPopoverChange; close: number }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
@@ -68,3 +70,8 @@ export type BrnPopoverCommand =
 	| { type: 'announce-positioned' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };
+
+export type BrnHoverExitCommand = Extract<
+	BrnPopoverCommand,
+	{ type: 'track-hover-exit' } | { type: 'stop-hover-exit-tracking' }
+>;

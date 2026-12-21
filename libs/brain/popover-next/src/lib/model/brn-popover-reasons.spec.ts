@@ -1,8 +1,9 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
-import { brnPopoverActiveTrigger, brnPopoverInstant, brnPopoverReason } from './brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverInstant } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
+import { brnPopoverReason } from './brn-popover-reason';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');

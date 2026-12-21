@@ -199,6 +199,10 @@ export class BrnPopoverRunner {
 				this._host.completeChange(command.open);
 				return;
 			}
+			case 'report-after-render': {
+				this._host.reportAfterRender(command);
+				return;
+			}
 			case 'announce-mounted': {
 				this._host.behavior.mounted();
 				return;

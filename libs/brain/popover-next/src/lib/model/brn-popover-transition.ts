@@ -152,10 +152,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'open-input-initial': {
 			if (event.open) return unchanged(state);
 			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
-			return closeFrom(state, requested, context, null);
+			return closeFrom(state, { ...requested, end: 'closed' }, context, null);
 		}
 		case 'suspended-input': {
-			return brnSuspendedWhileOpen(state, event.suspended, context);
+			return brnSuspendedWhileOpen(state, event, context);
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);
