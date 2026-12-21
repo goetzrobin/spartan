@@ -14,10 +14,10 @@ import {
 	brnComboboxFollows,
 	brnComboboxListId,
 	brnComboboxMatch,
-	brnComboboxOpenModality,
 	brnComboboxRendered,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnPressInput, brnProgram } from '@spartan-ng/brain/core';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -40,18 +40,21 @@ import {
 	brnAutocompleteInputValue,
 	brnAutocompleteListEmpty,
 	brnAutocompletePressCause,
-	brnAutocompletePressing,
 	brnAutocompleteVisibleEntries,
 } from './model/brn-autocomplete-derived';
 import {
 	BRN_AUTOCOMPLETE_PASSED,
 	type BrnAutocompleteContext,
-	type BrnAutocompleteResult,
 	type BrnAutocompleteState,
+	type BrnAutocompleteStepResult,
 } from './model/brn-autocomplete-model';
 import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './model/brn-autocomplete-steps';
 
 type Item = BrnComboboxItemRef;
+
+function openModality(input: BrnPressInput | null): BrnFilterModality {
+	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
+}
 type State = BrnAutocompleteState<Item, unknown, Event>;
 
 @Injectable()
@@ -91,7 +94,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		State,
 		BrnAutocompleteProgramEvent,
 		BrnAutocompleteProgramCommand,
-		BrnAutocompleteResult
+		BrnAutocompleteStepResult<Item>
 	>({
 		initial: brnInitialAutocompleteState<Item, unknown, Event>(''),
 		update: (state, event) => nextBrnAutocompleteState(state, event, this.context()),
@@ -104,7 +107,6 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly state = this._program.state;
 	public readonly inputValue = computed(() => brnAutocompleteInputValue(this._program.state()));
 	public readonly highlighted = computed(() => brnAutocompleteHighlighted(this._program.state()));
-	public readonly pressing = computed(() => brnAutocompletePressing(this._program.state()));
 	public readonly empty = computed(() => brnAutocompleteListEmpty(this._program.state(), this.context()));
 	public readonly inputInsidePopup = computed(() => {
 		const state = this._program.state();
@@ -130,7 +132,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		});
 	}
 
-	public send(event: BrnAutocompleteProgramEvent): BrnAutocompleteResult {
+	public send(event: BrnAutocompleteProgramEvent): BrnAutocompleteStepResult<Item> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_AUTOCOMPLETE_PASSED;
 	}
@@ -251,7 +253,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				const modality = announcement.by === 'hover' ? 'pointer' : brnComboboxOpenModality(untracked(this._openInput));
+				const modality = announcement.by === 'hover' ? 'pointer' : openModality(untracked(this._openInput));
 				this.send({ type: 'popup-opened', modality });
 				return;
 			}

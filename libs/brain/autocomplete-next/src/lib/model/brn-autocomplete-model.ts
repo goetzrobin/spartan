@@ -5,6 +5,8 @@ import type {
 	BrnComboboxLinkTarget,
 	BrnComboboxRequest,
 	BrnComboboxResult,
+	BrnComboboxStepRequest,
+	BrnComboboxStepResult,
 } from '@spartan-ng/brain/combobox-next';
 import type {
 	BrnHighlightReason,
@@ -28,6 +30,8 @@ export type BrnAutocompleteValueReason = Extract<
 export type BrnAutocompleteEntry<Key, Value> = BrnComboboxEntry<Key, Value>;
 export type BrnAutocompleteRequest = BrnComboboxRequest;
 export type BrnAutocompleteResult = BrnComboboxResult;
+export type BrnAutocompleteStepRequest<Key> = BrnComboboxStepRequest<Key>;
+export type BrnAutocompleteStepResult<Key> = BrnComboboxStepResult<Key>;
 
 export interface BrnAutocompleteContext<Key, Value> {
 	readonly disabled: boolean;
@@ -216,7 +220,7 @@ export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none
 export interface BrnAutocompleteStep<Key, Value, Cause> {
 	readonly state: BrnAutocompleteState<Key, Value, Cause>;
 	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
-	readonly result: BrnAutocompleteResult;
+	readonly result: BrnAutocompleteStepResult<Key>;
 }
 
 export const BRN_AUTOCOMPLETE_PASSED: BrnAutocompleteResult = {
@@ -230,7 +234,7 @@ export const BRN_AUTOCOMPLETE_STOPPED: BrnAutocompleteResult = { ...BRN_AUTOCOMP
 
 export function brnAutocompleteRequesting<Key, Value, Cause>(
 	step: BrnAutocompleteStep<Key, Value, Cause>,
-	request: BrnAutocompleteRequest,
+	request: BrnAutocompleteStepRequest<Key>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
 }
@@ -238,7 +242,7 @@ export function brnAutocompleteRequesting<Key, Value, Cause>(
 export function brnAutocompleteStepped<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	commands: readonly BrnAutocompleteCommand<Key, Cause>[] = [],
-	result: BrnAutocompleteResult = BRN_AUTOCOMPLETE_PASSED,
+	result: BrnAutocompleteStepResult<Key> = BRN_AUTOCOMPLETE_PASSED,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return { state, commands, result };
 }

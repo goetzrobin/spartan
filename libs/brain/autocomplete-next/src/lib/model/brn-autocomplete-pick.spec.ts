@@ -13,11 +13,11 @@ describe('autocomplete keyboard pick', () => {
 			key: 'a',
 			cause: 'enter-key',
 		});
-		expect(entered.result.request).toEqual({ kind: 'press-highlighted' });
+		expect(entered.result.request).toEqual({ kind: 'press-highlighted', key: 'a' });
 
 		const answered = step(entered.state, { type: 'item-pressed', key: 'a', cause: 'click' });
 		expect(answered.state.kind === 'open' && answered.state.pick).toEqual({ kind: 'none' });
-		expect(answered.result.request).toEqual({ kind: 'close-on-item-press' });
+		expect(answered.result.request).toEqual({ kind: 'close', reason: 'item-press' });
 	});
 
 	it('holds the key event of an Enter in the list', () => {

@@ -11,9 +11,11 @@ import {
 } from '@angular/core';
 import {
 	type BrnComboboxInputPlacement,
+	type BrnComboboxItemRef,
 	brnComboboxKeyHandled,
 	brnComboboxKeyPress,
 	brnComboboxListId,
+	brnComboboxPressHighlighted,
 } from '@spartan-ng/brain/combobox-next';
 import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
 import {
@@ -24,7 +26,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-import type { BrnAutocompleteResult } from './model/brn-autocomplete-model';
+import type { BrnAutocompleteStepResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
 
@@ -137,11 +139,10 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed' }), event);
 	}
 
-	private _requested(result: BrnAutocompleteResult, cause: Event): void {
+	private _requested(result: BrnAutocompleteStepResult<BrnComboboxItemRef>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
-			case 'none':
-			case 'close-on-item-press': {
+			case 'none': {
 				return;
 			}
 			case 'open': {
@@ -149,12 +150,12 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'close': {
-				this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
+				if (request.reason === 'item-press') this._popover.send({ type: 'item-press' }, cause);
+				else this._popover.send({ type: 'owner-close', reason: request.reason }, cause);
 				return;
 			}
 			case 'press-highlighted': {
-				const pressing = this._store.pressing();
-				if (pressing !== null) pressing.element.click();
+				brnComboboxPressHighlighted(result);
 				return;
 			}
 		}

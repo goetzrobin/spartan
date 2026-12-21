@@ -139,7 +139,8 @@ function itemPressed<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	if (state.kind === 'open' && state.pick.kind === 'clicking' && state.pick.key === event.key) {
 		return brnAutocompleteRequesting(brnAutocompleteStepped({ ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING }), {
-			kind: 'close-on-item-press',
+			kind: 'close',
+			reason: 'item-press',
 		});
 	}
 	switch (state.kind) {
@@ -247,7 +248,8 @@ function live<Key, Value, Cause>(
 		case 'item-link-pressed': {
 			if (event.target === 'page' || state.kind !== 'open') return brnAutocompleteStepped(state);
 			return brnAutocompleteRequesting(brnAutocompleteStepped<Key, Value, Cause>(state), {
-				kind: 'close-on-item-press',
+				kind: 'close',
+				reason: 'item-press',
 			});
 		}
 		case 'list-enter-pressed': {

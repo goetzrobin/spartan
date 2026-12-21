@@ -56,13 +56,15 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 			const href = brnClosestLinkHref(event.target);
 			if (href !== null) {
 				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
-				if (link.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
+				if (link.request.kind === 'close' && link.request.reason === 'item-press')
+					this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
 			const result = this._store.send({ type: 'item-pressed', key: this, cause });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
-			if (result.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
+			if (result.request.kind === 'close' && result.request.reason === 'item-press')
+				this._popover.send({ type: 'item-press' }, cause);
 		};
 		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', pressed, { capture: true }));
 	}

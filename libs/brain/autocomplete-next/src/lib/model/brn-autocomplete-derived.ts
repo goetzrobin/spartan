@@ -9,10 +9,6 @@ export function brnAutocompleteHighlighted<Key, Value, Cause>(
 	return highlight.kind === 'item' ? highlight.key : null;
 }
 
-export function brnAutocompletePressing<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): Key | null {
-	return state.kind === 'open' && state.pick.kind === 'clicking' ? state.pick.key : null;
-}
-
 export function brnAutocompletePressCause<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	key: Key,

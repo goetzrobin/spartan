@@ -46,7 +46,7 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 	};
 	return brnAutocompleteStepped(picked, [...fill, ...submit], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
-		request: by === 'key' ? { kind: 'press-highlighted' } : { kind: 'close-on-item-press' },
+		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'close', reason: 'item-press' },
 	});
 }
 

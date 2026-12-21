@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnComboboxKeyHandled, brnComboboxListId } from '@spartan-ng/brain/combobox-next';
+import { brnComboboxKeyHandled, brnComboboxListId, brnComboboxPressHighlighted } from '@spartan-ng/brain/combobox-next';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -93,8 +93,7 @@ export class BrnAutocompleteList {
 		if (event.key !== 'Enter') return;
 		const result = this._store.send({ type: 'list-enter-pressed', cause: event });
 		brnComboboxKeyHandled(result, event);
-		const pressing = this._store.pressing();
-		if (result.request.kind === 'press-highlighted' && pressing !== null) pressing.element.click();
+		brnComboboxPressHighlighted(result);
 	}
 }
 
