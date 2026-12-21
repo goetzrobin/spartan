@@ -75,6 +75,10 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'input-area-pressed/no-click-open':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | handled | focus input',
 		'input-area-pressed/disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | handled | -',
+		'trigger-key-pressed':
+			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | focus input, open list-navigation',
+		'trigger-key-pressed/other': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'trigger-key-pressed/disabled': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'trigger-approached':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced close-query="" | - | keep mounted true',
 		'trigger-approached/mousedown':

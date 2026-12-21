@@ -131,6 +131,12 @@ export const columns = {
 		{ openOnInputClick: false },
 	),
 	'input-area-pressed/disabled': sent({ type: 'input-area-pressed', cause: 'mousedown' }, { disabled: true }),
+	'trigger-key-pressed': sent({ type: 'trigger-key-pressed', key: 'ArrowDown', cause: 'key' }),
+	'trigger-key-pressed/other': sent({ type: 'trigger-key-pressed', key: 'Enter', cause: 'key' }),
+	'trigger-key-pressed/disabled': sent(
+		{ type: 'trigger-key-pressed', key: 'ArrowUp', cause: 'key' },
+		{ disabled: true },
+	),
 	'trigger-approached': sent({ type: 'trigger-approached', by: 'focus' }),
 	'trigger-approached/mousedown': sent({ type: 'trigger-approached', by: 'mousedown' }),
 	'trigger-approached/disabled': sent({ type: 'trigger-approached', by: 'focus' }, { disabled: true }),

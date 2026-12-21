@@ -72,6 +72,9 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
+		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed/other': 'same | - | -',
+		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-approached':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced close-query="" | - | keep mounted true',
 		'trigger-approached/mousedown':
@@ -194,6 +197,9 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-area-pressed': 'same | handled | focus input, open input-press',
 		'input-area-pressed/no-click-open': 'same | handled | focus input',
 		'input-area-pressed/disabled': 'same | handled | -',
+		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed/other': 'same | - | -',
+		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-approached':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) forced close-query="" | - | keep mounted true',
 		'trigger-approached/mousedown':
