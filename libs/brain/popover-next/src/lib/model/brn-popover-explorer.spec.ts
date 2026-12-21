@@ -80,6 +80,8 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'destroyed' },
 ];
 
+const resumedOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
+
 const closedWorld: World = {
 	mounted: false,
 	shown: false,
@@ -253,7 +255,8 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 			before.state.kind !== 'open' &&
 			step.state.kind === 'open' &&
 			event.type !== 'open-input' &&
-			event.type !== 'open-input-initial'
+			event.type !== 'open-input-initial' &&
+			event !== resumedOpen
 				? `opens on its own while controlled, on ${event.type}`
 				: null,
 	];
@@ -321,7 +324,7 @@ describe('BrnPopover model, every event order', () => {
 	it.each(setups.map((context) => [JSON.stringify({ ...context, disabledTriggers: [] }), context] as const))(
 		'keeps its invariants in every reachable state: %s',
 		(_name, context) => {
-			const { states, violations } = explore(context);
+			const { states, violations } = explore(context, context.controlled ? [...events, resumedOpen] : events);
 			expect(states).toBeGreaterThan(5);
 			expect(violations.slice(0, 5)).toEqual([]);
 		},

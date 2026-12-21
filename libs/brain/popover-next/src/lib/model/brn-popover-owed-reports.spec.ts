@@ -11,9 +11,14 @@ const closed: BrnOwedReport = { type: 'report-after-render', change, close: 1 };
 const completed: BrnOwedReport = { type: 'complete-after-render', open: false };
 const details: BrnOwedOutput = { type: 'change-details', change, close: 1 };
 
-const states: { readonly [Kind in BrnOwedReportsState['kind']]: BrnOwedReportsState } = {
+const states: { readonly [Row in BrnOwedReportsState['kind'] | 'owing/half-told']: BrnOwedReportsState } = {
 	settled: { kind: 'settled' },
 	owing: { kind: 'owing', next: details, rest: [{ type: 'change', open: false }] },
+	'owing/half-told': {
+		kind: 'owing',
+		next: { type: 'change', open: false },
+		rest: [{ type: 'complete', open: false }],
+	},
 	destroyed: { kind: 'destroyed' },
 };
 const events: { readonly [Type in BrnOwedReportsEvent['type']]: BrnOwedReportsEvent } = {
@@ -37,6 +42,12 @@ const table: { readonly [Kind in StateKind]: { readonly [Type in EventType]: str
 		'report-owed': 'owing change-details change complete | - | -',
 		'next-output-taken': 'owing change | - | change-details',
 		'change-withdrawn': 'settled | - | -',
+		destroyed: 'destroyed | - | -',
+	},
+	'owing/half-told': {
+		'report-owed': 'owing change complete complete | - | -',
+		'next-output-taken': 'owing complete | - | change',
+		'change-withdrawn': 'owing change complete | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {

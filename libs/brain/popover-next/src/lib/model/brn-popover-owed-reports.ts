@@ -81,7 +81,9 @@ function whileOwing(
 			return stays(owing([state.next, ...state.rest, ...outputsOf(event.report)]));
 		}
 		case 'change-withdrawn': {
-			return stays(owing([state.next, ...state.rest].filter((output) => output.type === 'complete')));
+			const told = state.next.type === 'change' ? [state.next] : [];
+			const kept = [state.next, ...state.rest].filter((output) => output.type === 'complete');
+			return stays(owing([...told, ...kept]));
 		}
 		case 'next-output-taken': {
 			return { state: owing(state.rest), commands: [], result: state.next };
