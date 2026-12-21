@@ -56,7 +56,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `actionsRef` and no manual unmount.
 4. `ac-8` **ignores an opt-out on a canceled close** (browser; missing feature)
    No `actionsRef` and no manual unmount.
-5. `ac-9` **keeps the opt-out when a controlled close is applied in a transition** (react-only: React transitions)
+5. `ac-9` **keeps the opt-out when a controlled close is applied in a transition** (react-only: AutocompleteRoot.test.tsx:167, wraps the controlled close in `React.startTransition`)
 6. `ac-10` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
    No `actionsRef` and no manual unmount.
 7. `ac-11` **ignores `unmount` while the popup is open** (browser; missing feature)
@@ -83,10 +83,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### input inside popup composition
 
-1. `ac-19` **commits a keyboard selection, restores trigger focus, and preserves it on reopen** (browser; gap)
-   Ours puts the input inside the content with `brnAutocompleteSearch`.
-2. `ac-20` **preserves the typed value when the popup is dismissed with Escape** (browser; gap)
-   Ours puts the input inside the content with `brnAutocompleteSearch`.
+1. `ac-19` **commits a keyboard selection, restores trigger focus, and preserves it on reopen** (browser; covered)
+   brain next `brn-autocomplete-popup-input.spec.ts`: "commits a keyboard selection, restores trigger focus, and preserves it on reopen".
+2. `ac-20` **preserves the typed value when the popup is dismissed with Escape** (browser; covered)
+   brain next `brn-autocomplete-popup-input.spec.ts`: "preserves the typed value when the popup is dismissed with Escape".
 
 3. `ac-21` **should handle browser autofill** (browser; gap)
    Removed upstream in v1.10.0; its successor is `ac-109`.
@@ -115,21 +115,21 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### highlight when items change
 
-1. `ac-112` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): inline and both, each with and without keepHighlight.
-2. `ac-113` **updates the $mode keyboard completion when a moved item changes its label** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): inline, both.
-3. `ac-114` **accepts the first async result with $name** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): autoHighlight after typing, autoHighlight="always" on open.
-4. `ac-115` **resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query** (browser; missing feature)
-   New upstream in v1.10.0.
-5. `ac-116` **$name when refreshed results reorder the matches** (browser; missing feature)
-   New upstream in v1.10.0. A family (`each`): keeps the item under the same query, keeps the index under a new query.
+1. `ac-112` **preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "preserves the typed input when a hovered item moves in $mode mode (keepHighlight=$keepHighlight)". New upstream in v1.10.0. A family (`each`): inline and both, each with and without keepHighlight.
+2. `ac-113` **updates the $mode keyboard completion when a moved item changes its label** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "updates the $mode keyboard completion when a moved item changes its label". New upstream in v1.10.0. A family (`each`): inline, both.
+3. `ac-114` **accepts the first async result with $name** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "accepts the first async result with $name". New upstream in v1.10.0. A family (`each`): autoHighlight after typing, autoHighlight="always" on open.
+4. `ac-115` **resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "resets a keyboard highlight when typing restarts autoHighlight under the same trimmed query". New upstream in v1.10.0.
+5. `ac-116` **$name when refreshed results reorder the matches** (browser; covered)
+   brain next `brn-autocomplete-items-change.spec.ts`: "$name when refreshed results reorder the matches". New upstream in v1.10.0. A family (`each`): keeps the item under the same query, keeps the index under a new query.
 
 ### prop: onItemHighlighted
 
-1. `ac-30` **passes native mouse and pointer events for pointer highlights** (browser; missing feature)
-   No `onItemHighlighted` output.
+1. `ac-30` **passes native mouse and pointer events for pointer highlights** (browser; covered)
+   brain next `brn-autocomplete-highlight-event.spec.ts`: "passes native mouse and pointer events for pointer highlights". Recorded difference: the items listen to `pointermove` and `pointerleave`, where Base UI listens to `mousemove` and `pointerout`, so the test dispatches those; the details carry the event that was dispatched. Highlights that no pointer event caused report `event: null`.
 
 ### prop: autoHighlight
 
@@ -247,17 +247,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
 4. `ac-75` **submits the inline input value through native FormData** (browser; missing feature)
    No `mode` input: ours never fills the input inline, and the consumer filters the items.
-5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: React server rendering and hydration)
-6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: React server rendering and hydration)
+5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2698, renders with React's `renderToString`)
+6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2724, renders with React's `renderToString`)
 7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; missing feature)
    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: React server rendering and hydration)
+8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: AutocompleteRoot.test.tsx:2795, renders with React's `renderToString`)
 9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".
-10. `ac-81` **triggers native validation when required and empty** (browser; missing feature)
-    No `required` input.
-11. `ac-82` **clears external errors on change** (browser; not applicable)
-    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
+10. `ac-81` **triggers native validation when required and empty** (browser; covered)
+    brain next `brn-autocomplete-native-form.spec.ts`: "triggers native validation when required and empty". Recorded difference: the field error stays in the DOM with `hidden` while no error shows, where Base UI does not render it.
+11. `ac-82` **clears external errors on change** (browser; covered)
+    brain next `brn-autocomplete-field-validation.spec.ts`: "clears external errors on change". Recorded difference: the field error stays in the DOM with `hidden`, where Base UI removes it.
 12. `ac-83` **submits the input value directly (not selection value)** (browser; covered)
     brain next `brn-autocomplete-form.spec.ts`: "submits the input value directly (not selection value)".
 13. `ac-84` **Enter submits when no item is highlighted** (browser; covered)
@@ -300,14 +300,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-field.spec.ts`: "[data-invalid]".
 3. `ac-97` **[data-valid]** (browser; covered)
    brain next `brn-autocomplete-field.spec.ts`: "[data-valid]".
-4. `ac-98` **prop: validate** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-5. `ac-99` **prop: validationMode=onSubmit** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-6. `ac-100` **prop: validationMode=onChange** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
-7. `ac-101` **prop: validationMode=onBlur** (browser; not applicable)
-   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+4. `ac-98` **prop: validate** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validate".
+5. `ac-99` **prop: validationMode=onSubmit** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onSubmit".
+6. `ac-100` **prop: validationMode=onChange** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onChange". Upstream runs it in jsdom only (`it.skipIf(!isJSDOM)`, AutocompleteRoot.test.tsx:3454); ours runs in the browser.
+7. `ac-101` **prop: validationMode=onBlur** (browser; covered)
+   brain next `brn-autocomplete-field-validation.spec.ts`: "prop: validationMode=onBlur". Upstream runs it in jsdom only (`it.skipIf(!isJSDOM)`, AutocompleteRoot.test.tsx:3487); ours runs in the browser and also checks the error text.
 8. `ac-102` **Field.Label** (browser; covered)
    brain next `brn-autocomplete-field.spec.ts`: "Field.Label".
 9. `ac-103` **Field.Description** (browser; covered)
@@ -336,7 +336,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-ng-forms.spec.ts`: "reports a selection to the form control".
 3. `acng-3` **ignores option clicks once disabled while open, from its input or from the form control** (browser; covered)
    brain: "ignores option clicks after disabling through its %s".
-4. `acng-4` **reflects the state of the form control in data attributes and aria-invalid** (browser; gap)
+4. `acng-4` **reflects the state of the form control in data attributes and aria-invalid** (browser; covered)
+   brain next `brn-autocomplete-ng-forms.spec.ts`: "reflects the state of the form control in data attributes and aria-invalid". data-invalid is the shown state (`field-1x:data-invalid-shown`).
 5. `acng-5` **announces aria-invalid once the error state matcher reports the error** (browser; covered)
    helm aria-invalid: "is not announced while the error state matcher does not report the error". helm aria-invalid: "is announced once the error state matcher reports the error".
 6. `acng-6` **lets the consumer set aria-invalid, and an explicit false wins over the error state matcher** (browser; covered)
@@ -361,8 +362,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     brain next `brn-autocomplete-ng-forms.spec.ts`: "clears the value on Escape while closed, and leaves Escape alone when there is nothing to clear".
 16. `acng-16` **selects an option on click and shows its label in the input** (browser; covered)
     e2e: "should select an option". e2e: "should work within a form".
-17. `acng-17` **renders on the server without touching the DOM** (server; gap)
-    Reading: the item scrolls itself into view only in a browser.
+17. `acng-17` **renders on the server without touching the DOM** (server; covered)
+    brain next `brn-autocomplete.server.spec.ts`: "renders on the server without touching the DOM".
+
+Own test changed on purpose: `brn-autocomplete-keyboard.spec.ts:146`, "takes a real press on an item whose keyboard pick click never arrived". Before: after Enter with the item's click swallowed by a capture listener, the popup closed (`aria-expanded="false"`). After: it stays open (`aria-expanded="true"`). The close comes from the item's click, as in Base UI: the item's `onClick` commits the selection (`combobox/item/ComboboxItem.tsx:183-188`), and `handleSelection` closes the popup with reason `item-press` (`combobox/root/AriaCombobox.tsx:973`). Enter clicks the highlighted item (`combobox/utils/parts.ts:46-58`); when that click never reaches the item, nothing closes.
 
 ## 1.x
 

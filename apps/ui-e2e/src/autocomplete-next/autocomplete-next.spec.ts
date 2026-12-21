@@ -145,3 +145,59 @@ test.describe('autocomplete-next inline completion', () => {
 		await expect(input).toHaveValue('a');
 	});
 });
+
+test.describe('autocomplete-next in a form', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--in-a-form');
+	});
+
+	test('should work within a form [old-ac-20]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await expect(page.locator('form')).toHaveCount(1);
+		await expect(input).toHaveValue('Marty McFly');
+		await input.clear();
+		await input.pressSequentially('Doc');
+		await option(page, 'Doc Brown').click();
+		await expect(input).toHaveValue('Doc Brown');
+		await expect(page.getByTestId('form-value')).toHaveText('Doc Brown');
+	});
+
+	test('should close popup when tabbing out [old-ac-12]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.clear();
+		await input.pressSequentially('Doc');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await page.keyboard.press('Tab');
+		await expect(page.getByRole('button', { name: 'Save' })).toBeFocused();
+		await expect(page.getByRole('listbox')).toBeHidden();
+		await expect(input).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('should not select the highlighted option on tab out [old-ac-13]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.clear();
+		await input.pressSequentially('Doc');
+		await expectOptions(page, ['Doc Brown']);
+		await page.keyboard.press('ArrowDown');
+		await expect(option(page, 'Doc Brown')).toHaveAttribute('data-highlighted', '');
+		await page.keyboard.press('Tab');
+		await expect(page.getByRole('listbox')).toBeHidden();
+		await expect(input).toHaveValue('Doc');
+		await expect(page.getByTestId('form-value')).toHaveText('Doc');
+	});
+});
+
+test.describe('autocomplete-next async', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--async');
+	});
+
+	test('should show loading state [old-ac-21]', async ({ page }) => {
+		const input = page.getByRole('combobox');
+		await input.click();
+		await input.pressSequentially('test');
+		await expect(page.getByRole('status')).toHaveText('Loading…');
+		await expectOptions(page, ['test-1', 'test-2', 'test-3', 'test-4', 'test-5']);
+		await expect(page.getByRole('status')).toHaveCount(0);
+	});
+});

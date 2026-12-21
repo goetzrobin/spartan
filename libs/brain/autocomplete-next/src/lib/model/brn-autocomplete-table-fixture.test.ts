@@ -13,7 +13,7 @@ import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './brn-aut
 export type Key = string;
 export type Value = string;
 export type Cause = string;
-export type State = BrnAutocompleteState<Key, Value>;
+export type State = BrnAutocompleteState<Key, Value, Cause>;
 export type Event = BrnAutocompleteEvent<Key, Value, Cause>;
 export type Step = BrnAutocompleteStep<Key, Value, Cause>;
 export type Command = BrnAutocompleteCommand<Key, Cause>;
@@ -32,7 +32,9 @@ export type Row =
 	| 'closed/awaiting-submit'
 	| 'open/queried'
 	| 'open/awaiting-items'
-	| 'open/completing';
+	| 'open/completing'
+	| 'open/reordering'
+	| 'open/requeried';
 
 function contains(entries: readonly Entry[], query: string): readonly Entry[] {
 	const lower = query.toLocaleLowerCase();
@@ -89,7 +91,7 @@ export function added(item: Entry, order: readonly Key[] = []): Event {
 
 export function listed(value: string, context: Partial<Context> = {}): State {
 	return after(
-		brnInitialAutocompleteState<Key, Value>(value),
+		brnInitialAutocompleteState<Key, Value, Cause>(value),
 		ENTRIES.map((item) => added(item)),
 		context,
 	);
@@ -104,7 +106,9 @@ export const starts: Record<Row, State> = {
 	'closed/arrow-opening': after(listed('a'), [press('ArrowUp')]),
 	open,
 	'open/highlighted': after(open, [press('ArrowDown')]),
-	'open/hovered': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
+	'open/hovered': after(open, [
+		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true, cause: 'pointer' },
+	]),
 	'open/typing': after(open, [{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' }]),
 	'open/picking': after(open, [press('ArrowDown'), press('Enter')]),
 	'open/awaiting-submit': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
@@ -131,10 +135,12 @@ export const starts: Record<Row, State> = {
 		],
 		{ autoHighlight: 'when-filtered' },
 	),
-	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value>('a'), [press('ArrowDown'), OPENED], {
+	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value, Cause>('a'), [press('ArrowDown'), OPENED], {
 		autoHighlight: 'when-filtered',
 	}),
 	'open/completing': after(listed('a', BOTH), [OPENED, press('ArrowDown')], BOTH),
+	'open/reordering': after(open, [press('ArrowDown'), added(entry('e', 'Avocado'), ['e', 'a', 'b', 'c', 'd'])]),
+	'open/requeried': after(open, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	closing: after(open, [press('ArrowDown'), { type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -145,9 +151,12 @@ export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[num
 export function describeState(state: State, context: Partial<Context>): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnAutocompleteHighlightOf(state);
+	const origin = highlight.kind === 'item' && highlight.origin === 'auto' ? '~auto' : '';
 	const visible = brnAutocompleteVisibleEntries(state, { ...CONTEXT, ...context })
 		.map((item, index) =>
-			highlight.kind === 'item' && highlight.key === item.key ? `${item.key}*@${index}/${highlight.reason}` : item.key,
+			highlight.kind === 'item' && highlight.key === item.key
+				? `${item.key}*@${index}/${highlight.reason}${origin}`
+				: item.key,
 		)
 		.join(' ');
 	const parts = [state.kind, `"${state.value}"`, `[${visible}]`];
@@ -164,6 +173,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 			parts.push(state.modality);
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			if (state.reindex.kind !== 'settled') parts.push(`${state.reindex.kind}@${state.reindex.reported}`);
 			break;
 		}
 		case 'closing': {
@@ -178,14 +188,12 @@ export function describeCommand(command: Command): string {
 		case 'propose-value': {
 			return `propose "${command.value}" ${command.reason}`;
 		}
-		case 'report-highlight': {
+		case 'report-highlight':
+		case 'report-pointer-highlight': {
 			return `report ${command.key ?? 'none'}@${command.index} ${command.reason}`;
 		}
 		case 'scroll-into-view': {
 			return `scroll ${command.key}`;
-		}
-		case 'click-item': {
-			return `click ${command.key}`;
 		}
 		case 'move-caret': {
 			return `caret ${command.to}`;
@@ -195,6 +203,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'reset-scroll': {
 			return 'reset scroll';
+		}
+		case 'await-list-render': {
+			return 'await render';
 		}
 		case 'request-submit': {
 			return `submit "${command.value}"`;
@@ -212,6 +223,9 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		}
 		case 'close': {
 			return [`close ${result.request.reason}`];
+		}
+		case 'press-highlighted': {
+			return ['press highlighted'];
 		}
 	}
 }
@@ -231,6 +245,8 @@ export function rowOf(state: State): Row {
 	}
 	if (state.kind === 'closing') return awaiting ? 'closing/awaiting-submit' : 'closing';
 	if (state.pick.kind === 'clicking') return awaiting ? 'open/picking-awaiting-submit' : 'open/picking';
+	if (state.reindex.kind === 'reordering') return 'open/reordering';
+	if (state.reindex.kind === 'requeried') return 'open/requeried';
 	if (awaiting) return 'open/awaiting-submit';
 	if (state.typing === 'typed') return 'open/typing';
 	if (state.typing === 'queried') return 'open/queried';

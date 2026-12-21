@@ -12,10 +12,11 @@ export type BrnAutocompleteProgramCommand = BrnAutocompleteCommand<Item, Event>;
 
 export interface BrnAutocompleteRunTarget {
 	propose(value: string, reason: BrnAutocompleteValueReason, cause: Event | null): void;
-	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
+	highlighted(key: Item | null, index: number, reason: BrnHighlightReason, event: Event | null): void;
 	input(): HTMLInputElement | null;
 	list(): HTMLElement | null;
 	submit(value: string): void;
+	awaitRender(): void;
 }
 
 export function brnRunAutocompleteCommand(
@@ -28,15 +29,15 @@ export function brnRunAutocompleteCommand(
 			return;
 		}
 		case 'report-highlight': {
-			target.highlighted(command.key, command.index, command.reason);
+			target.highlighted(command.key, command.index, command.reason, null);
+			return;
+		}
+		case 'report-pointer-highlight': {
+			target.highlighted(command.key, command.index, command.reason, command.cause);
 			return;
 		}
 		case 'scroll-into-view': {
 			command.key.element.scrollIntoView({ block: 'nearest' });
-			return;
-		}
-		case 'click-item': {
-			command.key.element.click();
 			return;
 		}
 		case 'move-caret': {
@@ -60,6 +61,10 @@ export function brnRunAutocompleteCommand(
 		}
 		case 'request-submit': {
 			target.submit(command.value);
+			return;
+		}
+		case 'await-list-render': {
+			target.awaitRender();
 			return;
 		}
 	}

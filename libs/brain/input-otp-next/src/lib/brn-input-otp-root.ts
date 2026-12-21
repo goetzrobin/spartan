@@ -61,6 +61,7 @@ function parseValue(raw: unknown): string {
 	providers: [
 		provideBrnFormControl<string>({
 			idPrefix: ID_PREFIX,
+			equalProposal: 'refused',
 			empty: '',
 			parse: parseValue,
 			equal: (a, b) => a === b,
