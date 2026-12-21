@@ -1,8 +1,32 @@
 import { brnMenuFocusRecorded } from './brn-menu-focus-request';
-import type { BrnMenuContext, BrnMenuEvent, BrnMenuState, BrnMenuStep } from './brn-menu-model';
+import type {
+	BrnMenuContext,
+	BrnMenuEvent,
+	BrnMenuLive,
+	BrnMenuState,
+	BrnMenuStep,
+	BrnMenuStepped,
+} from './brn-menu-model';
 import { BRN_MENU_FREE } from './brn-menu-model';
 import { brnMenuPointerNoted, brnMenuStationary } from './brn-menu-pointer';
 import { brnMenuStepped } from './brn-menu-steps';
+import { brnMenuFocusVirtual } from './brn-menu-virtual-focus';
+
+function focusSettled<Item>(
+	state: BrnMenuLive<Item>,
+	event: BrnMenuEvent<Item>,
+	context: BrnMenuContext,
+	step: BrnMenuStepped<Item>,
+): BrnMenuStep<Item> {
+	switch (context.focusModel) {
+		case 'roving': {
+			return brnMenuFocusRecorded(state, event, step);
+		}
+		case 'virtual': {
+			return brnMenuFocusVirtual(step);
+		}
+	}
+}
 
 /**
  * The menu's update: a destroyed menu ignores every event, and so does an open one a stationary pointer
@@ -17,5 +41,5 @@ export function nextBrnMenuState<Item>(
 	if (state.kind === 'destroyed') return { state, commands: [], result: BRN_MENU_FREE };
 	const stationary = brnMenuStationary(state, event);
 	if (stationary !== null) return stationary;
-	return brnMenuPointerNoted(event, brnMenuFocusRecorded(state, event, brnMenuStepped(state, event, context)));
+	return brnMenuPointerNoted(event, focusSettled(state, event, context, brnMenuStepped(state, event, context)));
 }

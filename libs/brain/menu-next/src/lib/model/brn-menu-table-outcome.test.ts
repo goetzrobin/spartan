@@ -1,4 +1,4 @@
-import type { BrnMenuCommand, BrnMenuPointerMotion, BrnMenuStep } from './brn-menu-model';
+import type { BrnMenuCommand, BrnMenuFocusModel, BrnMenuPointerMotion, BrnMenuStep } from './brn-menu-model';
 import {
 	type Column,
 	columns,
@@ -47,6 +47,9 @@ function label(command: BrnMenuCommand<Item>): string {
 			return command.cause === 'moved-away'
 				? `items-unhighlighted(${command.items.join('')})`
 				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
+		}
+		case 'highlight-item': {
+			return `highlight-item(${command.item},${command.reason})`;
 		}
 		case 'focus-popup': {
 			return command.when === 'always' ? command.type : `${command.type}(${command.when})`;
@@ -98,7 +101,7 @@ export function outcomeOf(step: BrnMenuStep<Item>): string {
 	return step.result.pointer === 'free' ? parts.join(' | ') : [...parts, step.result.pointer].join(' | ');
 }
 
-export function outcome(row: Row, column: Column): string {
+export function outcome(row: Row, column: Column, focusModel: BrnMenuFocusModel = 'roving'): string {
 	const { event, context: override } = columns[column];
-	return outcomeOf(nextBrnMenuState(starts[row], event, { ...context, ...override }));
+	return outcomeOf(nextBrnMenuState(starts[row], event, { ...context, ...override, focusModel }));
 }

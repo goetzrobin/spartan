@@ -13,6 +13,7 @@ export type TestState = BrnMenuState<Item>;
 export type TestEvent = BrnMenuEvent<Item>;
 
 export const context: BrnMenuContext = {
+	focusModel: 'roving',
 	loopFocus: true,
 	skipDisabled: false,
 	disabled: false,

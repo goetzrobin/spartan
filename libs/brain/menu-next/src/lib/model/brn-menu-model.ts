@@ -139,6 +139,7 @@ export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
 	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[]; readonly cause: BrnUnhighlightCause }
 	| { readonly type: 'focus-popup'; readonly when: BrnMenuPopupFocusWhen }
+	| { readonly type: 'highlight-item'; readonly item: Item; readonly reason: BrnHighlightReason }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }
@@ -148,7 +149,11 @@ export type BrnMenuCommand<Item> =
 
 export type BrnMenuTimer = 'grace-rest' | 'grace-idle';
 
+/** `virtual`: a filter input keeps the focus and the filter highlights an item in its place. */
+export type BrnMenuFocusModel = 'roving' | 'virtual';
+
 export interface BrnMenuContext {
+	readonly focusModel: BrnMenuFocusModel;
 	readonly loopFocus: boolean;
 	readonly skipDisabled: boolean;
 	readonly disabled: boolean;
@@ -159,7 +164,7 @@ export interface BrnMenuContext {
 
 export type BrnMenuHoverTiming = 'immediate' | 'delayed';
 
-export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred' | 'focus';
+export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred' | 'focus' | 'highlight';
 
 export interface BrnMenuResult {
 	readonly pointer: BrnMenuPointerResult;
@@ -173,8 +178,13 @@ export interface BrnMenuStep<Item> {
 
 export type BrnMenuFocusCommand<Item> = Extract<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
 
+export type BrnMenuVirtualHighlight<Item> = Extract<BrnMenuCommand<Item>, { readonly type: 'highlight-item' }>;
+
 /** A command a step sends besides its one focus. */
-export type BrnMenuStepCommand<Item> = Exclude<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
+export type BrnMenuStepCommand<Item> = Exclude<
+	BrnMenuCommand<Item>,
+	{ readonly type: 'focus-item' | 'focus-popup' | 'highlight-item' }
+>;
 
 /** The focus a step asks for, and why. */
 export interface BrnMenuFocusAsk<Item> {
@@ -200,6 +210,8 @@ export const BRN_MENU_BLOCKED: BrnMenuResult = { pointer: 'blocked' };
 export const BRN_MENU_DEFERRED: BrnMenuResult = { pointer: 'deferred' };
 
 export const BRN_MENU_FOCUS: BrnMenuResult = { pointer: 'focus' };
+
+export const BRN_MENU_HIGHLIGHT: BrnMenuResult = { pointer: 'highlight' };
 
 export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
 	return delay > 0 ? 'delayed' : 'immediate';
