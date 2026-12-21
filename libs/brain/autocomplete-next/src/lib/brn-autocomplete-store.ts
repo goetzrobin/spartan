@@ -18,7 +18,6 @@ import {
 	brnComboboxRendered,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnPressInput, brnProgram } from '@spartan-ng/brain/core';
-import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -29,6 +28,7 @@ import {
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { brnAutocompleteFormBeside } from './brn-autocomplete-form-beside';
+import { brnAutocompleteOpenModality } from './brn-autocomplete-open-modality';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import {
 	type BrnAutocompleteProgramCommand,
@@ -56,9 +56,6 @@ import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './model/b
 
 type Item = BrnComboboxItemRef;
 
-function openModality(input: BrnPressInput | null): BrnFilterModality {
-	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
-}
 type State = BrnAutocompleteState<Item, unknown, Event>;
 
 @Injectable()
@@ -95,11 +92,14 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 			input.value = value;
 			input.form?.requestSubmit();
 		},
-		submitRendered: () => {
+		submitHidden: () => {
+			const form = brnAutocompleteFormBeside(this._host, untracked(this.control.form)) ?? this.input()?.form;
+			form?.requestSubmit();
+		},
+		awaitSubmitRender: () => {
 			afterNextRender(
 				() => {
-					const form = brnAutocompleteFormBeside(this._host, untracked(this.control.form)) ?? this.input()?.form;
-					form?.requestSubmit();
+					this.send({ type: 'submit-rendered' });
 				},
 				{ injector: this._injector },
 			);
@@ -278,7 +278,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				const modality = announcement.by === 'hover' ? 'pointer' : openModality(untracked(this._openInput));
+				const modality =
+					announcement.by === 'hover' ? 'pointer' : brnAutocompleteOpenModality(untracked(this._openInput));
 				this.send({ type: 'popup-opened', modality });
 				return;
 			}

@@ -6,7 +6,6 @@ import { CONTEXT, type Row, type State, starts } from './brn-autocomplete-table-
 
 const KEPT_BY_INLINE: readonly string[] = [
 	'inline-changed',
-	'input-focused',
 	'input-blurred',
 	'input-removed',
 	'disabled-changed',
@@ -26,7 +25,6 @@ function openViewOf(state: State): BrnAutocompleteOpen<string, string, string> |
 		typing: state.typing,
 		submit: state.submit,
 		inputPlacement: state.inputPlacement,
-		focus: state.focus,
 		highlight: state.highlight,
 		modality: state.modality,
 		pick: state.pick,

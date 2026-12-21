@@ -5,13 +5,11 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
-import { brnAutocompleteValueOwner } from './brn-autocomplete-hidden-input';
 import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_HANDLED,
 	BRN_AUTOCOMPLETE_NO_REQUEST,
-	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	BRN_AUTOCOMPLETE_PASSED,
 	BRN_AUTOCOMPLETE_STOPPED,
 	type BrnAutocompleteClosed,
@@ -29,6 +27,7 @@ import {
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
 import { BRN_AUTOCOMPLETE_HELD_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
+import { brnAutocompleteSubmitAfter } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -109,20 +108,17 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const typed = state.typing === 'typed';
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
-	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		state.submit.kind === 'awaiting-value' && state.submit.value === value
-			? [{ type: 'request-submit', value, through: brnAutocompleteValueOwner(state) }]
-			: [];
+	const submitting = brnAutocompleteSubmitAfter<Key, Value, Cause>(state, value);
 	const reset: Live<Key, Value, Cause> = {
 		...state,
 		value,
 		completion: '',
 		typing,
-		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
+		submit: submitting.submit,
 	};
 	const requeried = !typed && context.normalizeQuery(value) !== context.normalizeQuery(state.value);
 	const changed = requeried ? brnAutocompleteRequeried(reset) : reset;
-	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
+	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submitting.commands);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];
 	return brnAutocompleteSettled<Key, Value, Cause>(
@@ -135,7 +131,7 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 			clearedBy: 'none',
 			movedBy: requeried ? 'list' : 'user',
 		},
-		[...scroll, ...submit],
+		[...scroll, ...submitting.commands],
 	);
 }
 

@@ -67,7 +67,6 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(click)': 'onClick($event)',
-		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
 	},
 })
@@ -143,10 +142,6 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		const result = this._store.send({ type: 'key-pressed', press, cause: event });
 		brnComboboxKeyHandled(result, event);
 		this._requested(result, event);
-	}
-
-	protected onFocus(): void {
-		this._store.send({ type: 'input-focused' });
 	}
 
 	protected onBlur(): void {

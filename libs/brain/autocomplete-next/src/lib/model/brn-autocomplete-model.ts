@@ -52,7 +52,9 @@ export interface BrnAutocompleteContext<Key, Value> {
 }
 
 export type BrnAutocompleteSubmit =
-	{ readonly kind: 'idle' } | { readonly kind: 'awaiting-value'; readonly value: string };
+	| { readonly kind: 'idle' }
+	| { readonly kind: 'awaiting-value'; readonly value: string }
+	| { readonly kind: 'awaiting-render'; readonly value: string };
 
 export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' };
 
@@ -103,7 +105,6 @@ export interface BrnAutocompleteBase<Key, Value> {
 	readonly typing: BrnAutocompleteTyping;
 	readonly submit: BrnAutocompleteSubmit;
 	readonly inputPlacement: BrnComboboxInputPlacement;
-	readonly focus: BrnAutocompleteFocus;
 }
 
 export type BrnAutocompleteOpening =
@@ -133,8 +134,6 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 			readonly reindex: BrnAutocompleteReindex;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
-
-export type BrnAutocompleteFocus = 'inside' | 'outside';
 
 export type BrnAutocompleteValueOwner = 'hidden-input' | 'visible-input';
 
@@ -184,12 +183,12 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'inline-changed'; readonly inline: boolean }
-	| { readonly type: 'input-focused' }
 	| { readonly type: 'input-blurred' }
 	| { readonly type: 'input-removed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
+	| { readonly type: 'submit-rendered' }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'trigger-pressed' }
 	| {
@@ -236,7 +235,8 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget }
 	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'request-submit'; readonly value: string; readonly through: BrnAutocompleteValueOwner }
-	| { readonly type: 'await-list-render' };
+	| { readonly type: 'await-list-render' }
+	| { readonly type: 'await-submit-render' };
 
 export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };
 
@@ -282,6 +282,5 @@ export function brnAutocompleteBaseOf<Key, Value>(
 		typing: state.typing,
 		submit: state.submit,
 		inputPlacement: state.inputPlacement,
-		focus: state.focus,
 	};
 }

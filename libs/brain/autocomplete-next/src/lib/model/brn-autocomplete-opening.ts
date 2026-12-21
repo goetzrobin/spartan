@@ -17,7 +17,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'inline-changed':
 		case 'hidden-input-autofilled':
 		case 'hidden-input-focused':
-		case 'input-focused':
+		case 'submit-rendered':
 		case 'input-blurred':
 		case 'input-removed':
 		case 'disabled-changed': {

@@ -10,7 +10,6 @@ import {
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
-	type BrnAutocompleteFocus,
 	type BrnAutocompleteInline,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
@@ -115,16 +114,11 @@ function delegated<Key, Value, Cause>(
 	context: Context<Key, Value>,
 	open: BrnAutocompleteOpenPath<Key, Value, Cause>,
 ): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	const gated: Context<Key, Value> =
-		state.focus === 'outside' && context.autoHighlight !== 'always' ? { ...context, autoHighlight: 'off' } : context;
-	return backInline(state, open(asOpen(state), event, gated));
+	return backInline(state, open(asOpen(state), event, context));
 }
 
-function focused<Key, Value, Cause>(
-	state: Inline<Key, Value, Cause>,
-	focus: BrnAutocompleteFocus,
-): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	return inlineStepped(state.focus === focus ? state : { ...state, focus });
+function disarmed<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
+	return inlineStepped(state.typing === 'idle' ? state : { ...state, typing: 'idle' });
 }
 
 function leftInline<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
@@ -194,9 +188,6 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'inline-changed': {
 			return event.inline ? inlineStepped(state) : leftInline(state);
 		}
-		case 'input-focused': {
-			return focused(state, 'inside');
-		}
 		case 'hidden-input-autofilled': {
 			const step = brnAutocompleteHiddenInputAutofilled(state, event.value, event.cause, context);
 			return inlineStepped(step.state, step.commands);
@@ -207,10 +198,10 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		}
 		case 'input-blurred':
 		case 'input-removed': {
-			return focused(state, 'outside');
+			return disarmed(state);
 		}
 		case 'disabled-changed': {
-			return event.disabled ? focused(state, 'outside') : inlineStepped(state);
+			return event.disabled ? disarmed(state) : inlineStepped(state);
 		}
 		case 'popup-opened':
 		case 'popup-closed':
@@ -237,6 +228,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'item-pressed':
 		case 'item-link-pressed':
 		case 'input-pressed':
+		case 'submit-rendered':
 		case 'key-pressed':
 		case 'list-enter-pressed':
 		case 'trigger-pressed':

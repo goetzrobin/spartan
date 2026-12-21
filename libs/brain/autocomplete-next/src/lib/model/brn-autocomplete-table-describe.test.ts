@@ -27,6 +27,9 @@ export function describeCommand(command: Command): string {
 		case 'reset-scroll': {
 			return 'reset scroll';
 		}
+		case 'await-submit-render': {
+			return 'await submit render';
+		}
 		case 'await-list-render': {
 			return 'await render';
 		}

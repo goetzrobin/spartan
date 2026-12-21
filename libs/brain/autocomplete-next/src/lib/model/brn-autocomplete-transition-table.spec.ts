@@ -15,6 +15,7 @@ import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
 import { OPEN_PICK_ROWS } from './brn-autocomplete-table-open-pick.test';
 import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
 import { REINDEX_ROWS } from './brn-autocomplete-table-reindex.test';
+import { RENDER_ROWS } from './brn-autocomplete-table-render.test';
 import { SUBMIT_ROWS } from './brn-autocomplete-table-submit.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
@@ -24,6 +25,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...OPEN_OTHER_ROWS,
 	...OPEN_PICK_ROWS,
 	...SUBMIT_ROWS,
+	...RENDER_ROWS,
 	...REINDEX_ROWS,
 	...INLINE_ROWS,
 	...INLINE_PICK_ROWS,
@@ -49,7 +51,9 @@ const EXTRA_ROWS = [
 	'open/completing',
 	'open/reordering',
 	'open/requeried',
-	'inline/focused',
+	'open/awaiting-render',
+	'closing/awaiting-render',
+	'closed/awaiting-render',
 	'inline/highlighted',
 	'inline/hovered',
 	'inline/typing',

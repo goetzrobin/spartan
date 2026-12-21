@@ -18,7 +18,6 @@ import {
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
-	type BrnAutocompleteFocus,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteState,
@@ -39,6 +38,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
+import { brnAutocompleteSubmitRendered } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -55,16 +55,8 @@ export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): B
 		typing: 'idle',
 		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
 		inputPlacement: 'in-popup',
-		focus: 'outside',
 		opening: 'none',
 	};
-}
-
-function focusMoved<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	focus: BrnAutocompleteFocus,
-): Step<Key, Value, Cause> {
-	return brnAutocompleteStepped(state.focus === focus ? state : { ...state, focus });
 }
 
 function whenOpen<Key, Value, Cause>(
@@ -238,15 +230,13 @@ function live<Key, Value, Cause>(
 		case 'hidden-input-focused': {
 			return brnAutocompleteHiddenInputFocused(state);
 		}
-		case 'input-focused': {
-			return focusMoved(state, 'inside');
+		case 'submit-rendered': {
+			return brnAutocompleteSubmitRendered(state);
 		}
 		case 'input-blurred':
-		case 'input-removed': {
-			return focusMoved(state, 'outside');
-		}
+		case 'input-removed':
 		case 'disabled-changed': {
-			return event.disabled ? focusMoved(state, 'outside') : brnAutocompleteStepped(state);
+			return brnAutocompleteStepped(state);
 		}
 		case 'destroyed': {
 			return brnAutocompleteStepped({ kind: 'destroyed' });
