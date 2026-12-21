@@ -248,13 +248,8 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
 	}
 
-	public formWritten(): undefined {
-		return undefined;
-	}
-
-	public disabledChanged(): undefined {
-		return undefined;
-	}
+	public readonly formWritten = (): undefined => undefined;
+	public readonly disabledChanged = (): undefined => undefined;
 
 	public itemEqualityChanged(): void {
 		this.send({ type: 'item-equality-input' });
