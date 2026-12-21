@@ -21,6 +21,7 @@ export const IN_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, string>
 		'value-changed/picked': 'closed "Cherry" [c] in-popup | - | -',
 		'value-changed/same': 'same | - | -',
 		'value-changed/empty': 'closed "" [a b c d] in-popup | - | -',
+		'value-taken': 'same | - | -',
 		'value-refused': 'same | - | -',
 		'input-edited': 'closed "a" [a b d] typing in-popup | - | propose "ch" input-change, open input-change',
 		'input-edited/autofill': 'same | - | propose "ch" input-change',

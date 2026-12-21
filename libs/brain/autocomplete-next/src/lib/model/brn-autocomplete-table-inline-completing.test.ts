@@ -21,6 +21,7 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing', Record<ColumnNa
 		'value-changed/picked': 'inline "Cherry" [c] keyboard | - | report none@-1 none',
 		'value-changed/same': 'inline "a" [a*@0/keyboard b d] keyboard | - | -',
 		'value-changed/empty': 'inline "" [a*@0/keyboard b c d] keyboard requeried@0 | - | await render',
+		'value-taken': 'same | - | -',
 		'value-refused': 'same | - | -',
 		'input-edited': 'inline "a" [a*@0/keyboard b d] completes="Apple" typing keyboard | - | propose "ch" input-change',
 		'input-edited/autofill': 'same | - | propose "ch" input-change',

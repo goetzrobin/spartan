@@ -68,6 +68,19 @@ export function brnAutocompleteInputEdited<Key, Value, Cause>(
 	return brnAutocompleteRequesting(step, editRequest(state, value, typed, context));
 }
 
+export function brnAutocompleteInputEditedToSame<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	value: string,
+	typed: boolean,
+	context: BrnAutocompleteContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (!brnAutocompleteEditable(context)) return brnAutocompleteStepped(state);
+	return brnAutocompleteRequesting(
+		brnAutocompleteStepped<Key, Value, Cause>({ ...state, typing: 'idle' }),
+		editRequest(state, value, typed, context),
+	);
+}
+
 export function brnAutocompleteComposing<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	value: string,

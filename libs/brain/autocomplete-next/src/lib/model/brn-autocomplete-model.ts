@@ -171,6 +171,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'mode-changed' }
 	| { readonly type: 'read-only-changed' }
 	| { readonly type: 'value-changed'; readonly value: string }
+	| { readonly type: 'value-taken'; readonly value: string }
 	| { readonly type: 'value-refused' }
 	| {
 			readonly type: 'input-edited';

@@ -219,6 +219,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'read-only-changed':
 		case 'value-changed':
+		case 'value-taken':
 		case 'value-refused':
 		case 'input-edited':
 		case 'composition-ended':

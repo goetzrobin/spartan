@@ -6,6 +6,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 ): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'closed' || state.opening === 'none') return state;
 	switch (event.type) {
+		case 'value-taken':
 		case 'popup-opened':
 		case 'input-registered':
 		case 'item-added':

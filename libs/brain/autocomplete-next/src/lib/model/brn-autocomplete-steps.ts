@@ -1,4 +1,5 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteInputValue } from './brn-autocomplete-derived';
 import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
@@ -7,6 +8,7 @@ import { brnAutocompleteInlineEntered, brnAutocompleteInlineNext } from './brn-a
 import {
 	brnAutocompleteComposing,
 	brnAutocompleteInputEdited,
+	brnAutocompleteInputEditedToSame,
 	brnAutocompleteKeyPressed,
 	brnAutocompleteValueChanged,
 } from './brn-autocomplete-input';
@@ -38,7 +40,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
-import { brnAutocompleteSubmitRendered } from './brn-autocomplete-submit';
+import { brnAutocompleteSubmitRendered, brnAutocompleteValueTaken } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -156,6 +158,9 @@ function live<Key, Value, Cause>(
 		case 'value-changed': {
 			return brnAutocompleteValueChanged(state, event.value, context);
 		}
+		case 'value-taken': {
+			return brnAutocompleteValueTaken(state, event.value);
+		}
 		case 'value-refused': {
 			return brnAutocompleteStepped({
 				...state,
@@ -165,6 +170,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'input-edited': {
 			if (event.composing) return brnAutocompleteComposing<Key, Value, Cause>(state, event.value, context);
+			if (event.value === brnAutocompleteInputValue(state)) {
+				return brnAutocompleteInputEditedToSame(state, event.value, event.typed, context);
+			}
 			return brnAutocompleteInputEdited(state, event.value, event.typed, event.cause, context);
 		}
 		case 'composition-ended': {

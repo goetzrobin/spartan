@@ -65,6 +65,7 @@ export const columns = {
 	'value-changed/picked': column({ type: 'value-changed', value: 'Cherry' }),
 	'value-changed/same': column({ type: 'value-changed', value: 'a' }),
 	'value-changed/empty': column({ type: 'value-changed', value: '' }, { autoHighlight: 'when-filtered' }),
+	'value-taken': column({ type: 'value-taken', value: 'Cherry' }),
 	'value-refused': column({ type: 'value-refused' }),
 	'input-edited': column(edited('ch', true)),
 	'input-edited/autofill': column(edited('ch', false)),

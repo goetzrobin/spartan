@@ -25,7 +25,7 @@ export function brnAutocompleteHiddenInputAutofilled<Key, Value, Cause>(
 	cause: Cause,
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
-	if (!brnAutocompleteHiddenInputOwnsValue(state) || context.disabled || context.readOnly) {
+	if (!brnAutocompleteHiddenInputOwnsValue(state) || context.disabled || context.readOnly || value === state.value) {
 		return brnAutocompleteStepped(state);
 	}
 	return brnAutocompleteStepped(state, [{ type: 'propose-value', value, reason: 'none', cause }]);

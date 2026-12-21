@@ -68,7 +68,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
 			this.control.propose(value, reason, cause, (taken) => {
-				if (!taken) this.send({ type: 'value-refused' });
+				this.send(taken ? { type: 'value-taken', value } : { type: 'value-refused' });
 			});
 		},
 		highlighted: (key, index, reason, event) => {

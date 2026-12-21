@@ -3,7 +3,6 @@ import {
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	BRN_AUTOCOMPLETE_PASSED,
-	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteLive,
@@ -11,24 +10,11 @@ import {
 	type BrnAutocompleteStep,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
-import { type BrnAutocompleteSubmitting, brnAutocompleteSubmitting } from './brn-autocomplete-submit';
 
 export type BrnAutocompletePickedBy = 'press' | 'key';
 
 export function brnAutocompleteEditable<Key, Value>(context: BrnAutocompleteContext<Key, Value>): boolean {
 	return !context.disabled && !context.readOnly;
-}
-
-function submittingOf<Key, Value, Cause>(
-	state: BrnAutocompleteOpen<Key, Value, Cause>,
-	value: string,
-	proposes: boolean,
-	context: BrnAutocompleteContext<Key, Value>,
-): BrnAutocompleteSubmitting<Key, Cause> {
-	if (!context.submitOnItemClick) return { submit: BRN_AUTOCOMPLETE_NO_SUBMIT, commands: [] };
-	return proposes
-		? { submit: { kind: 'awaiting-value', value }, commands: [] }
-		: brnAutocompleteSubmitting(state, value);
 }
 
 export function brnAutocompletePicked<Key, Value, Cause>(
@@ -42,18 +28,13 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 	if (entry === undefined || entry.disabled || !brnAutocompleteEditable(context)) {
 		return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
 	}
-	const proposes = state.value !== entry.label;
-	const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = proposes
-		? [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }]
-		: [];
-	const submitting = submittingOf(state, entry.label, proposes, context);
 	const picked: BrnAutocompleteOpen<Key, Value, Cause> = {
 		...state,
-		completion: proposes ? state.completion : '',
-		submit: submitting.submit,
+		completion: state.value === entry.label ? '' : state.completion,
+		submit: context.submitOnItemClick ? { kind: 'awaiting-value', value: entry.label } : BRN_AUTOCOMPLETE_NO_SUBMIT,
 		pick: by === 'key' ? { kind: 'clicking', key, cause } : BRN_AUTOCOMPLETE_NOT_CLICKING,
 	};
-	return brnAutocompleteStepped(picked, [...fill, ...submitting.commands], {
+	return brnAutocompleteStepped(picked, [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
 		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'close', reason: 'item-press' },
 	});
@@ -82,6 +63,7 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'read-only-changed':
 		case 'value-changed':
+		case 'value-taken':
 		case 'value-refused':
 		case 'input-registered':
 		case 'item-hovered':
@@ -129,6 +111,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'read-only-changed':
 		case 'value-changed':
+		case 'value-taken':
 		case 'value-refused':
 		case 'input-registered':
 		case 'items-left':

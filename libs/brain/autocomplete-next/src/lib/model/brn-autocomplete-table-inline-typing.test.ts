@@ -21,6 +21,7 @@ export const INLINE_TYPING_ROWS: Record<'inline/typing', Record<ColumnName, stri
 		'value-changed/picked': 'inline "Cherry" [c] queried pointer | - | reset scroll',
 		'value-changed/same': 'inline "a" [a b d] queried pointer | - | -',
 		'value-changed/empty': 'inline "" [a b c d] pointer | - | reset scroll',
+		'value-taken': 'same | - | -',
 		'value-refused': 'inline "a" [a b d] pointer | - | -',
 		'input-edited': 'same | - | propose "ch" input-change',
 		'input-edited/autofill': 'inline "a" [a b d] pointer | - | propose "ch" input-change',
