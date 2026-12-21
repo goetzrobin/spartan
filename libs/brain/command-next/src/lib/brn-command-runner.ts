@@ -1,4 +1,4 @@
-import type { OutputEmitterRef } from '@angular/core';
+import { afterNextRender, type Injector, type OutputEmitterRef } from '@angular/core';
 import type { BrnHighlightReason } from '@spartan-ng/brain/core';
 import type { BrnFilterCommand, BrnFilterProgram } from '@spartan-ng/brain/filter-next';
 import type { BrnCommandItemRef } from './brn-command-token';
@@ -31,7 +31,9 @@ export interface BrnCommandRunTarget {
 	readonly searchChangeDetails: OutputEmitterRef<BrnCommandSearchChangeDetails>;
 	readonly valueChange: OutputEmitterRef<string | null>;
 	readonly valueChangeDetails: OutputEmitterRef<BrnCommandValueChangeDetails>;
+	readonly injector: Injector;
 	item(key: string): BrnCommandItemRef | null;
+	itemKeys(): readonly string[];
 	textOf(key: string): string | null;
 	send(event: BrnCommandEvent): void;
 }
@@ -72,6 +74,19 @@ export function brnRunCommandCommand(command: BrnCommandCommand, target: BrnComm
 		}
 		case 'notify-form-touch': {
 			command.listener();
+			return;
+		}
+		case 'await-render': {
+			afterNextRender(
+				() => {
+					target.send({ type: 'render-passed' });
+				},
+				{ injector: target.injector },
+			);
+			return;
+		}
+		case 'order-items': {
+			target.list.itemsOrdered(target.itemKeys());
 			return;
 		}
 	}

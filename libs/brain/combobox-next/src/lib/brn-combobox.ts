@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
 import {
+	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
@@ -177,6 +178,9 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
+	host: {
+		'[attr.data-disabled]': '_control.disabled() ? "" : null',
+	},
 })
 export class BrnCombobox implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
@@ -203,6 +207,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
 	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
 	private readonly _popover = inject(BrnPopover);
+	protected readonly _control = inject(BRN_FORM_CONTROL);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	private readonly _container = inject(ViewContainerRef);

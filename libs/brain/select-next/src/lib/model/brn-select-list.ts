@@ -15,7 +15,7 @@ import {
 } from './brn-select-model';
 import { brnSelectPartsWithout } from './brn-select-parts';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectFirstSelected, brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectIsSelected, brnSelectOrphanRepair } from './brn-select-selection';
 
 type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -28,11 +28,23 @@ type Listing<Key, Value, List, Mark, Part, Cause> = Extract<
 	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' }
 >;
 
+function selectsNewEntry<Key, Value, List, Mark, Part>(
+	state: BrnSelectOpen<Key, Value, List, Mark, Part>,
+	fresh: BrnSelectEntry<Key, Value> | null,
+	context: BrnSelectContext<Value>,
+): boolean {
+	if (fresh === null || !brnSelectIsSelected(state.value, fresh.value, context)) return false;
+	const before = state.entries.find((entry) => entry.key === fresh.key);
+	return before === undefined || !context.isItemEqualToValue(fresh.value, before.value);
+}
+
 function heldAfter<Key, Value, List, Mark, Part>(
 	state: BrnSelectOpen<Key, Value, List, Mark, Part>,
 	entries: Entries<Key, Value>,
+	fresh: BrnSelectEntry<Key, Value> | null,
 	context: BrnSelectContext<Value>,
 ): Key | null {
+	if (selectsNewEntry(state, fresh, context)) return brnSelectFirstSelected(entries, state.value, context);
 	const before = state.entries.find((entry) => entry.key === state.heldAnchor);
 	const after = entries.find((entry) => entry.key === state.heldAnchor);
 	if (before === undefined || after === undefined) return state.heldAnchor;
@@ -43,6 +55,7 @@ function heldAfter<Key, Value, List, Mark, Part>(
 function relisted<Key, Value, List, Mark, Part, Cause>(
 	state: Live<Key, Value, List, Mark, Part>,
 	entries: Entries<Key, Value>,
+	fresh: BrnSelectEntry<Key, Value> | null,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const repair = brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(state, entries, context);
@@ -52,7 +65,8 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectStepped({ ...state, entries }, repair);
 		}
 		case 'open': {
-			const highlight = brnSelectRelistedHighlight(state, entries, context);
+			const heldAnchor = heldAfter(state, entries, fresh, context);
+			const highlight = brnSelectRelistedHighlight({ ...state, heldAnchor }, entries, context);
 			const moved =
 				entries.length !== state.entries.length ||
 				entries.some((entry, index) => entry.key !== state.entries[index]?.key);
@@ -61,7 +75,6 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 				? [{ type: 'reset-aligned-height' }]
 				: [];
 			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
-			const heldAnchor = heldAfter(state, entries, context);
 			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor }, [
 				...repair,
 				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(state.highlight, highlight, 'none', context),
@@ -88,12 +101,12 @@ export function brnSelectListed<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (event.type) {
 		case 'item-added': {
-			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
+			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), event.entry, context);
 		}
 		case 'item-changed': {
 			const known = state.entries.find((entry) => entry.key === event.entry.key);
 			if (known === undefined) return brnSelectIgnored(state);
-			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), context);
+			return relisted(state, brnSelectPlaced(state.entries, event.entry, event.follows), event.entry, context);
 		}
 		case 'item-removed': {
 			const known = state.entries.some((entry) => entry.key === event.key);
@@ -105,6 +118,7 @@ export function brnSelectListed<Key, Value, List, Mark, Part, Cause>(
 					parts: brnSelectPartsWithout(state.parts, event.key),
 				},
 				state.entries.filter((entry) => entry.key !== event.key),
+				null,
 				context,
 			);
 		}

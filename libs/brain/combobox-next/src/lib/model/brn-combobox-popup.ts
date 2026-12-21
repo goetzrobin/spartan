@@ -56,12 +56,14 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
 					autofill: state.autofill,
-					highlight: state.highlight,
+					highlight: state.opening === 'none' ? state.highlight : BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
 				},
 				context,
-				BRN_COMBOBOX_LIST_SETTLE,
+				state.opening === 'none'
+					? BRN_COMBOBOX_LIST_SETTLE
+					: { cause: 'opened', opening: state.opening, clearedBy: 'none' },
 			);
 		}
 	}
@@ -77,19 +79,28 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'open': {
-			return brnComboboxStepped({
-				kind: 'closing',
-				entries: state.entries,
-				value: state.value,
-				inputValue: state.inputValue,
-				inputMode: state.inputMode,
-				pending: state.pending,
-				inputPlacement: state.inputPlacement,
-				mount: state.mount,
-				autofill: state.autofill,
-				highlight: state.highlight,
-				closeQuery: brnComboboxFilterQuery(state, context),
-			});
+			const clears =
+				state.value.kind === 'multiple' && state.inputPlacement === 'beside-trigger' && state.inputValue !== '';
+			const cleared: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
+				? [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }]
+				: [];
+			return brnComboboxStepped(
+				{
+					kind: 'closing',
+					entries: state.entries,
+					value: state.value,
+					inputValue: state.inputValue,
+					inputMode: state.inputMode,
+					pending: state.pending,
+					inputPlacement: state.inputPlacement,
+					mount: state.mount,
+					autofill: state.autofill,
+					highlight: state.highlight,
+					closeQuery: brnComboboxFilterQuery(state, context),
+					opening: 'none',
+				},
+				cleared,
+			);
 		}
 	}
 }

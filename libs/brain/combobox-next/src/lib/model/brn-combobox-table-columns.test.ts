@@ -1,4 +1,5 @@
 import type { BrnModifierKey } from '@spartan-ng/brain/core';
+import type { BrnComboboxChipsAround } from './brn-combobox-model';
 import {
 	type Context,
 	type Event,
@@ -31,12 +32,17 @@ function chipPressed(key: string, index = 1, count = 2): Event {
 	};
 }
 
-function pressed(key: string, modifiers: readonly BrnModifierKey[] = [], composing = false): Event {
+function pressed(
+	key: string,
+	modifiers: readonly BrnModifierKey[] = [],
+	composing = false,
+	chips: BrnComboboxChipsAround = { kind: 'outside' },
+): Event {
 	return {
 		type: 'key-pressed',
 		press: { key, modifiers, composing, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
 		direction: 'ltr',
-		chips: { kind: 'outside' },
+		chips,
 		cause: 'key',
 	};
 }
@@ -91,6 +97,8 @@ export const columns = {
 	'key-pressed/space': sent(pressed(' ')),
 	'key-pressed/escape': sent(pressed('Escape')),
 	'key-pressed/backspace': sent(pressed('Backspace')),
+	'key-pressed/backspace-first-chip': sent(pressed('Backspace', [], false, { kind: 'inside', count: 1 })),
+	'key-pressed/backspace-stale-chips': sent(pressed('Backspace', [], false, { kind: 'inside', count: 9 })),
 	'key-pressed/home': sent(pressed('Home')),
 	'key-pressed/end': sent(pressed('End')),
 	'key-pressed/character': sent(pressed('x')),
@@ -117,6 +125,29 @@ export const columns = {
 	'input-pressed/disabled': sent({ type: 'input-pressed', cause: 'click' }, { disabled: true }),
 	'trigger-pressed': sent({ type: 'trigger-pressed', cause: 'click' }),
 	'trigger-pressed/read-only': sent({ type: 'trigger-pressed', cause: 'click' }, { readOnly: true }),
+	'input-area-pressed': sent({ type: 'input-area-pressed', cause: 'mousedown' }),
+	'input-area-pressed/no-click-open': sent(
+		{ type: 'input-area-pressed', cause: 'mousedown' },
+		{ openOnInputClick: false },
+	),
+	'input-area-pressed/disabled': sent({ type: 'input-area-pressed', cause: 'mousedown' }, { disabled: true }),
+	'trigger-key-pressed': sent({ type: 'trigger-key-pressed', key: 'ArrowDown', triggerDisabled: false, cause: 'key' }),
+	'trigger-key-pressed/other': sent({
+		type: 'trigger-key-pressed',
+		key: 'Enter',
+		triggerDisabled: false,
+		cause: 'key',
+	}),
+	'trigger-key-pressed/disabled': sent(
+		{ type: 'trigger-key-pressed', key: 'ArrowUp', triggerDisabled: false, cause: 'key' },
+		{ disabled: true },
+	),
+	'trigger-key-pressed/trigger-disabled': sent({
+		type: 'trigger-key-pressed',
+		key: 'ArrowDown',
+		triggerDisabled: true,
+		cause: 'key',
+	}),
 	'trigger-approached': sent({ type: 'trigger-approached', by: 'focus' }),
 	'trigger-approached/mousedown': sent({ type: 'trigger-approached', by: 'mousedown' }),
 	'trigger-approached/disabled': sent({ type: 'trigger-approached', by: 'focus' }, { disabled: true }),

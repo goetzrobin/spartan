@@ -44,6 +44,8 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'key-pressed/escape':
 			'closed "" value=Banana [a b c d] pending=escape-key hidden-in-popup in-popup | stopped | input "" escape-key, propose null escape-key',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -62,6 +64,13 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'input-area-pressed': 'same | handled | focus input, open input-press',
+		'input-area-pressed/no-click-open': 'same | handled | focus input',
+		'input-area-pressed/disabled': 'same | handled | -',
+		'trigger-key-pressed': 'same | consumed | focus input, open list-navigation',
+		'trigger-key-pressed/other': 'same | - | -',
+		'trigger-key-pressed/disabled': 'same | - | -',
+		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup forced | - | keep mounted true',

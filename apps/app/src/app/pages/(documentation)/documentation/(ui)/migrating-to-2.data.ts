@@ -5391,6 +5391,41 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 		],
 	},
 	{
+		component: 'select',
+		label: 'Select',
+		from: {
+			version: '1.x',
+			brain: '@spartan-ng/brain/select',
+			helm: '@spartan-ng/helm/select',
+		},
+		to: {
+			version: '2.0',
+			brain: '@spartan-ng/brain/select-next',
+			helm: '@spartan-ng/helm/select-next',
+		},
+		healthChecks: [],
+		rows: [
+			{
+				id: 'touched-on-blur',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'the control is touched, and (touched) emits, when the popup closes',
+				to: 'the control is touched, and (touched) emits, only when focus leaves the select (the trigger and its popup)',
+				by: 'notice',
+				note: 'As Base UI and ng-primitives. Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger.',
+			},
+			{
+				id: 'data-attribute-presence',
+				kind: 'attribute',
+				lib: 'both',
+				from: 'data-touched="true", data-dirty="true" and data-matches-spartan-invalid="true" on the trigger, only with a form control',
+				to: 'data-touched, data-dirty, data-invalid, data-valid, data-filled and data-focused are present (empty) on the trigger while the state holds, also without a form',
+				by: 'notice',
+				note: 'As Base UI. A selector [data-touched="true"] becomes [data-touched]; Tailwind data-[touched=true]: becomes data-touched:. data-matches-spartan-invalid="true" is unchanged.',
+			},
+		],
+	},
+	{
 		component: 'separator',
 		label: 'Separator',
 		from: {

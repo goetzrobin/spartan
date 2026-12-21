@@ -445,34 +445,34 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### data-instant
 
-1. `sel-158` **is "dismiss" when Escape closes the popup** (browser; missing feature)
-   No `data-instant` attribute.
-2. `sel-159` **is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup** (browser; missing feature)
-   No `data-instant` attribute.
-3. `sel-160` **is "click" on the popup and the positioner when an arrow key opens the popup** (browser; missing feature)
-   No `data-instant` attribute.
+1. `sel-158` **is "dismiss" when Escape closes the popup** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is "dismiss" when Escape closes the popup". Read while the popup animates out (a 10s exit animation, `!important` because the test setup turns animations off). Fails with the popup's data-instant binding removed.
+2. `sel-159` **is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup". Fails with the popup's data-instant binding removed.
+3. `sel-160` **is "click" on the popup and the positioner when an arrow key opens the popup** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is "click" on the popup and the positioner when an arrow key opens the popup". Fails with the popup's data-instant binding removed.
 4. `sel-161` **is "click" when a keyboard press on an item closes the popup** (browser; missing feature)
-   No `data-instant` attribute.
-5. `sel-162` **is absent when a mouse press on an item closes the popup** (browser; missing feature)
-   No `data-instant` attribute.
-6. `sel-163` **is absent when a drag from the trigger releases on an item** (browser; missing feature)
-   No `data-instant` attribute.
-7. `sel-164` **is removed when a controlled `open` reopens the popup after a dismissal** (browser; missing feature)
-   No `data-instant` attribute.
+   Open: the popover engine gives `item-press` no instant (`brn-popover-press-instant.ts`), so a keyboard press on an item closes without `click`. Needs an engine change; reported to the owner.
+5. `sel-162` **is absent when a mouse press on an item closes the popup** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is absent when a mouse press on an item closes the popup". Read while the popup animates out. Fails with the popup's data-instant forced to "click".
+6. `sel-163` **is absent when a drag from the trigger releases on an item** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is absent when a drag from the trigger releases on an item". Fails with the popup's data-instant forced to "click".
+7. `sel-164` **is removed when a controlled `open` reopens the popup after a dismissal** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is removed when a controlled `open` reopens the popup after a dismissal". Fails with the popup's data-instant forced to "click".
 
 ### data-instant › controlled `open` prop
 
-1. `sel-165` **stays "dismiss" when the parent accepts an Escape close** (browser; missing feature)
-   No `data-instant` attribute.
-2. `sel-166` **is removed when the prop closes a popup that a keyboard press opened** (browser; missing feature)
-   No `data-instant` attribute.
-3. `sel-167` **is removed when the prop reopens the popup during a dismissal** (browser; missing feature)
-   No `data-instant` attribute.
+1. `sel-165` **stays "dismiss" when the parent accepts an Escape close** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "stays "dismiss" when the parent accepts an Escape close". Read while the popup animates out. Fails with the popup's data-instant binding removed.
+2. `sel-166` **is removed when the prop closes a popup that a keyboard press opened** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is removed when the prop closes a popup that a keyboard press opened". Fails with the popup's data-instant forced to "click".
+3. `sel-167` **is removed when the prop reopens the popup during a dismissal** (browser; covered)
+   rewrite brn-select-instant.spec.ts: "is removed when the prop reopens the popup during a dismissal". Fails with the popup's data-instant forced to "click".
 
 ### tabbing during the exit animation
 
 1. `sel-558` **moves focus out of the closing popup when tabbing backward** (browser; gap)
-   New upstream since c89b313.
+   Open: tried. In the rewrite, an Escape close returns focus to the trigger when the close starts, so Shift+Tab during the exit animation moves on to the element before the trigger. Base UI keeps focus in the popup until the exit ends, so Shift+Tab lands on the trigger. The popover-next focus return decides this; reported.
 
 ## SelectPositioner.test.tsx
 
@@ -541,10 +541,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-193` **uses itemToStringValue for form submission** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "uses itemToStringValue for form submission".
-2. `sel-194` **uses itemToStringValue for multiple selection form submission** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `sel-195` **does not invoke itemToStringValue with the value array in multiple mode** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `sel-194` **uses itemToStringValue for multiple selection form submission** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "uses itemToStringValue for multiple selection form submission". Fails when the per-value inputs ignore itemToStringValue.
+3. `sel-195` **does not invoke itemToStringValue with the value array in multiple mode** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not invoke itemToStringValue with the value array in multiple mode". Fails when the shared input serializes the value array.
 
 ### prop: itemToStringLabel
 
@@ -596,7 +596,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 18. `sel-217` **does not invoke isItemEqualToValue with the value array in multiple mode when empty** (browser; not applicable)
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
-19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; gap)
+19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; covered)
+    rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
 20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; missing feature)
@@ -694,25 +695,28 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### with Field.Root parent
 
-1. `sel-253` **applies the root id to the trigger** (browser; gap)
-2. `sel-254` **should receive disabled prop from Field.Root** (browser; gap)
-   Reading: `BrnField` passes no disabled state; the form control does.
-3. `sel-255` **should receive name prop from Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `sel-253` **applies the root id to the trigger** (browser; covered)
+   rewrite brn-select-label.spec.ts: "applies the root id to the trigger". The select now registers as the field's label target (`labelTarget: true`), so a field label's `for` names the trigger; fails with `labelTarget: false`.
+2. `sel-254` **should receive disabled prop from Field.Root** (browser; covered)
+   rewrite brn-select-label.spec.ts: "should receive disabled prop from Field.Root". Fails when the trigger ignores the control's disabled state.
+3. `sel-255` **should receive name prop from Field.Root** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "should receive name prop from Field.Root". Fails when the hidden input ignores the control's name.
 
-4. `sel-256` **resets selected index when value is set to null without a null item** (browser; gap)
-5. `sel-257` **does not force-mount the popup on a programmatic value change** (browser; gap)
+4. `sel-256` **resets selected index when value is set to null without a null item** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "resets selected index when value is set to null without a null item". The outside buttons are clicked with `element.click()`: the modal select blocks real pointer input outside it. Fails when the model ignores a null value-changed.
+5. `sel-257` **does not force-mount the popup on a programmatic value change** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "does not force-mount the popup on a programmatic value change". Fails with items always mounted.
 
 ### Form
 
-1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "submits stringified value to onFormSubmit when itemToStringValue is provided". The select provides form members (`provideBrnSelectMembers`): its hidden input is the validatable, the trigger the focus target, the itemToStringValue string the form value. Failed before the members existed (the raw object was submitted).
 2. `sel-259` **submits to an external form when `form` is provided** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "submits to an external form when `form` is provided".
-3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `sel-261` **triggers native HTML validation on submit** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "submits multiple values to an external form when `form` is provided". Fails without the per-value inputs' `form` attribute.
+4. `sel-261` **triggers native HTML validation on submit** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "triggers native HTML validation on submit". Failed before the members existed (no valueMissing error showed).
 5. `sel-262` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 6. `sel-263` **revalidates immediately after form submission errors** (browser; not applicable)
@@ -721,29 +725,29 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### Field
 
 1. `sel-264` **[data-touched]** (browser; covered)
-   e2e: "should have form validation classes and reflect control status".
+   rewrite brn-select-field-marks.spec.ts: "[data-touched]". The trigger carries the field state, as Base UI; fails with the trigger's data-touched binding removed.
 2. `sel-265` **[data-dirty]** (browser; covered)
-   e2e: "should have form validation classes and reflect control status".
+   rewrite brn-select-field-marks.spec.ts: "[data-dirty]". Fails with the trigger's data-dirty binding removed.
 
 ### Field › [data-filled]
 
-1. `sel-266` **adds [data-filled] attribute when filled** (browser; missing feature)
-   No `data-filled` attribute.
-2. `sel-267` **adds [data-filled] attribute when already filled** (browser; missing feature)
-   No `data-filled` attribute.
-3. `sel-268` **does not add [data-filled] attribute when single value serializes to empty string** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `sel-269` **does not add [data-filled] attribute when a non-string value serializes to empty string** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `sel-270` **does not add [data-filled] attribute when multiple value is empty** (browser; missing feature)
-   No `data-filled` attribute.
-6. `sel-271` **does not add [data-filled] attribute when multiple defaultValue is empty array** (browser; missing feature)
-   No `data-filled` attribute.
+1. `sel-266` **adds [data-filled] attribute when filled** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when filled". Fails with the trigger's data-filled binding removed.
+2. `sel-267` **adds [data-filled] attribute when already filled** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "adds [data-filled] attribute when already filled". Fails with the trigger's data-filled binding removed.
+3. `sel-268` **does not add [data-filled] attribute when single value serializes to empty string** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not add [data-filled] attribute when single value serializes to empty string". The select is filled when its value serializes to a non-empty string, or a multiple value is not empty, as Base UI; fails when every non-null value counts as filled.
+4. `sel-269` **does not add [data-filled] attribute when a non-string value serializes to empty string** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "does not add [data-filled] attribute when a non-string value serializes to empty string". Fails when every non-null value counts as filled.
+5. `sel-270` **does not add [data-filled] attribute when multiple value is empty** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "does not add [data-filled] attribute when multiple value is empty". Fails with the trigger's data-filled binding removed.
+6. `sel-271` **does not add [data-filled] attribute when multiple defaultValue is empty array** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "does not add [data-filled] attribute when multiple defaultValue is empty array". Fails with the trigger's data-filled binding removed.
 
 ### Field
 
-1. `sel-272` **[data-focused]** (browser; missing feature)
-   No `data-focused` attribute.
+1. `sel-272` **[data-focused]** (browser; covered)
+   rewrite brn-select-field-marks.spec.ts: "[data-focused]". Real focus and blur instead of synthetic events; fails with the trigger's data-focused binding removed.
 
 ### Field › [data-focused] without a blur event
 
@@ -774,11 +778,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 9. `sel-283` **Field.Label** (browser; covered)
    rewrite brn-select-field.spec.ts: "Field.Label".
 10. `sel-284` **Select.Label** (browser; covered)
-    e2e name: "is named by the label that targets it in a form".
+    rewrite brn-select-label.spec.ts: "Select.Label". New part `brnSelectLabel` (id `<root id>-label`, counted in the model as `label-added` / `label-removed`); the trigger names it only while one is rendered. Fails without the `label-added` or the `label-removed` send.
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
     rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
 12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
-13. `sel-287` **Select.Label focuses trigger without opening** (browser; gap)
+13. `sel-287` **Select.Label focuses trigger without opening** (browser; covered)
+    rewrite brn-select-label.spec.ts: "Select.Label focuses trigger without opening". Fails with the label's focus call removed.
 14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
 15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
 16. `sel-290` **Field.Description** (browser; covered)
@@ -786,7 +791,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### dynamic items
 
-1. `sel-291` **skips null items when navigating** (browser; gap)
+1. `sel-291` **skips null items when navigating** (browser; covered)
+   rewrite brn-select-root-value.spec.ts: "skips null items when navigating". The items are filtered on `(openChange)`. Fails when the model ignores item-removed.
 2. `sel-292` **unselects the selected item if removed** (browser; missing feature)
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; missing feature)
@@ -840,7 +846,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    The value is kept when its item is removed or replaced: the select does not check the value against its items.
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
    e2e manual: "should stay open after selecting an option in multi mode".
-4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; gap)
+4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; covered)
+   rewrite brn-select-multiple-anchor.spec.ts: "keeps the selection when items are added and none of the selected ones are removed". Fails when adding an item rewrites the selection.
 5. `sel-317` **should deselect items when clicked again in multiple mode** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should deselect items when clicked again in multiple mode".
 6. `sel-318` **should update selected items when the controlled value prop changes while open** (browser; covered)
@@ -849,9 +856,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the active index on a deselected item in multiple mode".
 8. `sel-320` **highlights the first selected item in rendered order regardless of value order** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "highlights the first selected item in rendered order regardless of value order".
-9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; gap)
-10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
-11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; gap)
+9. `sel-321` **re-elects the anchor when the anchor item value changes in place** (browser; covered)
+   rewrite brn-select-multiple-anchor.spec.ts: "re-elects the anchor when the anchor item value changes in place". Fails when the model ignores item-changed.
+10. `sel-322` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "moves the anchor to the next selected item when the anchor item leaves the list". Fails when the anchor is the last selected item instead of the first.
+11. `sel-323` **re-anchors backwards when a new isItemEqualToValue identity re-runs every item** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "re-anchors backwards when a new isItemEqualToValue identity re-runs every item". The comparer is replaced with a new function together with the value. Fails when the anchor is the last selected item instead of the first.
 12. `sel-324` **aligns the first selected item with the trigger when alignItemWithTrigger is active** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align.spec.ts`: "aligns the first selected item with the trigger when alignItemWithTrigger is active".
 13. `sel-325` **anchors to the first selected item when opened with the keyboard** (browser; covered)
@@ -860,7 +870,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list".
 15. `sel-327` **keeps the highlight on an item deselected with the keyboard** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "keeps the highlight on an item deselected with the keyboard".
-16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; gap)
+16. `sel-328` **anchors to the first selected item in rendered order across groups** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "anchors to the first selected item in rendered order across groups". Fails when the anchor is the last selected item instead of the first.
 17. `sel-329` **scrolls the first selected item into view on open** (browser; gap)
 18. `sel-330` **should handle defaultValue as array in multiple mode** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should handle defaultValue as array in multiple mode".
@@ -880,8 +891,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     e2e manual: "should close after selecting an option in single mode".
 26. `sel-338` **should update selected items when value prop changes** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-multiple.spec.ts`: "should update selected items when value prop changes".
-27. `sel-561` **keeps the highlight on an item deselected with the keyboard when item values are recreated** (browser; gap)
-    New upstream since c89b313.
+27. `sel-561` **keeps the highlight on an item deselected with the keyboard when item values are recreated** (browser; covered)
+    rewrite brn-select-multiple-anchor.spec.ts: "keeps the highlight on an item deselected with the keyboard when item values are recreated". Fails when multiple selection ignores isItemEqualToValue.
 
 ### prop: isItemEqualToValue
 
@@ -939,16 +950,16 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### selected index
 
-1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; gap)
-   New upstream since c89b313.
-2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; gap)
-   New upstream since c89b313.
-3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; gap)
-   New upstream since c89b313.
-4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; gap)
-   New upstream since c89b313.
+1. `sel-562` **highlights the selected item when it mounts after the value changed while open** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "highlights the selected item when it mounts after the value changed while open". As Base UI's positioner (an item that newly holds the value takes the selected index; items already there keep it), an added or changed item that holds the value moves the held anchor, and the highlight follows while it is anchored. Fails without that rule in `heldAfter` (brn-select-list.ts): the highlight stays on `a`.
+2. `sel-563` **highlights an open item whose value changes to the selected value** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "highlights an open item whose value changes to the selected value". Fails when the model ignores item-changed.
+3. `sel-564` **opens on the selected item after the controlled value changed while closed** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "opens on the selected item after the controlled value changed while closed". Fails when a closed select ignores value-changed.
+4. `sel-565` **opens on the selected item when item values are new objects on every render** (browser; covered)
+   rewrite brn-select-selected-index.spec.ts: "opens on the selected item when item values are new objects on every render". Fails when single selection ignores isItemEqualToValue.
 5. `sel-566` **opens on the $name value that onOpenChange sets as the popup opens** (browser; gap)
-   New upstream since c89b313.
+   Open: tried; a value set in `(openChange)` as the popup opens is not the item the popup opens on: focus and highlight stay on the old value.
 6. `sel-567` **opens on the value that onOpenChange sets when reopened during the exit animation** (browser; gap)
    New upstream since c89b313.
 
@@ -1023,7 +1034,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Ours uses `isSingleValuePresent` for a custom empty value.
 3. `sel-381` **should have the data-placeholder attribute when provided { value: null }** (browser)
 4. `sel-382` **should not have the data-placeholder attribute when provided a value** (browser)
-5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; gap)
+5. `sel-383` **should not have the data-placeholder attribute when multiple mode has a default value** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "should not have the data-placeholder attribute when multiple mode has a default value". Fails with the value's data-placeholder forced on.
 
 ### style hooks
 
@@ -1077,8 +1089,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### prop: itemToStringLabel
 
 1. `sel-400` **uses custom itemToStringLabel function** (browser)
-2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
+2. `sel-401` **falls back to label/value properties when functions are not provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "falls back to label/value properties when functions are not provided". Fails without the `{ label, value }` fallback of the serialization.
 
 ### prop: children (takes precedence over items)
 
@@ -1091,15 +1103,18 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: multiple
 
-1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+1. `sel-405` **displays comma-separated labels for multiple values with items object** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items object". The labels come from the root's `items`. Fails with the labels joined by ' | '.
+2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items array". The labels come from the root's `items`. Fails with the labels joined by ' | '.
 3. `sel-407` **supports ReactNode labels for multiple selections** (browser; missing feature)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-408` **falls back to raw values when no items are provided** (browser; gap)
-5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; gap)
-6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; gap)
+4. `sel-408` **falls back to raw values when no items are provided** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "falls back to raw values when no items are provided". Fails with the labels joined by ' | '.
+5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays single value when only one value is selected in multiple mode". Fails with the first selected value dropped from the labels.
+6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; covered)
+   rewrite brn-select-value-multiple.spec.ts: "displays empty when no values are selected in multiple mode". Fails when no selected value shows 'none'.
 7. `sel-411` **children function receives array of values in multiple mode** (browser; gap)
    Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
 8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; missing feature)
@@ -1145,31 +1160,30 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 1. `sel-426` **opens the popup with the `open` prop** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "opens the popup with the `open` prop".
-2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `sel-427` **reports every close request while `open={true}` keeps the popup open** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "reports every close request while `open={true}` keeps the popup open". Through `openChangeDetails`. Proof (temporary engine mutations, reverted): fails with every reason reported as `none`, and with the popover treated as uncontrolled.
 
 ### prop: defaultOpen
 
 1. `sel-428` **opens initially and remains uncontrolled** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "opens initially and remains uncontrolled".
-2. `sel-429` **is ignored when `open={false}` is passed** (browser; missing feature)
-   No separate `defaultOpen`: `state` is one input.
-3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; missing feature)
-   No separate `defaultOpen`: `state` is one input.
+2. `sel-429` **is ignored when `open={false}` is passed** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is ignored when `open={false}` is passed". Fails when only `open={true}` makes the popover controlled.
+3. `sel-430` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is ignored when `open={true}` is passed, so Escape cannot close". Fails with the popover treated as uncontrolled.
 
 ### prop: onOpenChange
 
-1. `sel-431` **is called with the new open state and the change details** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-   Changed upstream in v1.10.0: the change details carry the trigger only when the suite's `reportsTrigger` option is set.
-2. `sel-432` **keeps the popup closed when the open change is canceled** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-3. `sel-433` **is not called when the `close` action is called while closed** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-4. `sel-434` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-5. `sel-435` **is called when the `close` action is called while open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-431` **is called with the new open state and the change details** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is called with the new open state and the change details". Fails with every reason reported as `none`.
+2. `sel-432` **keeps the popup closed when the open change is canceled** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "keeps the popup closed when the open change is canceled". Fails with `cancel()` made a no-op, and with every reason reported as `none`.
+3. `sel-433` **is not called when the `close` action is called while closed** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is not called when the `close` action is called while closed". The `close` action is `api.close()`. Fails when `api.close()` always reports a close.
+4. `sel-434` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is not called when the `close` action is called after the `open` prop opened and closed the popup". Fails when `api.close()` always reports a close.
+5. `sel-435` **is called when the `close` action is called while open** (browser; covered)
+   rewrite brn-select-open-change.spec.ts: "is called when the `close` action is called while open". Fails with every reason reported as `none`.
 6. `sel-436` **cancels a pending hover open when the `close` action is called** (browser; not applicable)
    Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 7. `sel-437` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; not applicable)
@@ -1180,8 +1194,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
    Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 10. `sel-440` **opens once the hover delay ends without a `close` action** (browser; not applicable)
     Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
-11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    rewrite brn-select-open-change.spec.ts: "closes normally after a canceled close that asked to keep the popup mounted". Fails with `cancel()` made a no-op.
 12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
     `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 
@@ -1225,18 +1239,19 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### animations
 
-1. `sel-457` **removes the popup when there is no exit animation defined** (browser; gap)
+1. `sel-457` **removes the popup when there is no exit animation defined** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "removes the popup when there is no exit animation defined". Fails with the positioner always shown (`display: grid`).
 2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
 
 ### touch
 
-1. `sel-570` **opens on a tap on the trigger** (browser; gap)
-   New upstream since c89b313.
-2. `sel-571` **closes on another tap on the trigger** (browser; gap)
-   New upstream since c89b313.
+1. `sel-570` **opens on a tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "opens on a tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch.
+2. `sel-571` **closes on another tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "closes on another tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch (the tap cannot open the popup it then closes).
 3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; the upstream assertion (some `[role="presentation"]` element with `position: fixed`) also holds without any backdrop here, because the popover positioner is itself `role="presentation"` with `position: fixed` (`brn-popover-positioner.ts`); the ported test passed with the select made non-modal, so it proves nothing. Question for the owner: port with a narrower check (the internal backdrop), or keep open.
 
 ## Shared suite: popupListConformanceTests
 
@@ -1250,16 +1265,19 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Ours keeps the active option when the pointer leaves it.
 3. `sel-461` **continues keyboard navigation from the hovered item** (browser)
 4. `sel-462` **activates the hovered item with Enter** (browser)
-5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
+5. `sel-463` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "lets the pointer take the highlight back after keyboard navigation". Fails when a hovered item does not take the highlight.
 6. `sel-464` **keeps the highlight when a touch scroll starts on the highlighted item** (browser)
 7. `sel-465` **keeps the highlight when the pointer moves straight onto content inside another item** (browser)
 8. `sel-466` **clears the highlight when the pointer leaves an item to outside the document** (browser)
    Ours keeps the active option when the pointer leaves it.
 9. `sel-467` **does not activate a disabled item** (browser; covered)
    e2e: "should not be able to select a disabled option".
-10. `sel-468` **ignores right clicks on the trigger and on items** (browser; gap)
+10. `sel-468` **ignores right clicks on the trigger and on items** (browser; covered)
+    rewrite brn-select-list-conformance-keys.spec.ts: "ignores right clicks on the trigger and on items". Fails when the trigger opens on any mouse button (its `button !== 0` check removed); a right click never clicks an item in the browser.
 11. `sel-469` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser)
-12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+12. `sel-470` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "does not scroll the list when hovering a partially visible item at either edge". Fails when a pointer highlight also scrolls the item into view (centred).
 
 ### opening
 
@@ -1269,12 +1287,15 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-473` **opens on the last item with ArrowUp** (browser)
    Reading: ours makes the first option active on opening, then ArrowUp moves on from there.
 4. `sel-474` **scrolls the last item into view when opening with ArrowUp** (browser)
-5. `sel-475` **opens past a disabled first item** (browser; gap)
-6. `sel-476` **opens with %s without activating an item** (browser; gap)
+5. `sel-475` **opens past a disabled first item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens past a disabled first item". As Base UI's list navigation (useListNavigation.ts:451-461), the opening highlight skips disabled items and later navigation does not. Failed before the select passed `skipDisabled: true` to its opening anchor.
+6. `sel-476` **opens with %s without activating an item** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens with %s without activating an item". Fails when an Enter or Space open highlights nothing.
 7. `sel-477` **starts fresh when reopened after Escape** (browser)
 8. `sel-478` **opens on the selected item with %s** (browser)
 9. `sel-479` **marks only the selected item as selected** (browser)
-10. `sel-480` **reveals and highlights the selected item when opening** (browser; gap)
+10. `sel-480` **reveals and highlights the selected item when opening** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals and highlights the selected item when opening". Fails with the runner's scroll-into-view and focus scrolling turned off.
 
 ### keyboard
 
@@ -1283,16 +1304,21 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 3. `sel-483` **activates the highlighted item once with %s** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter". helm keyboard: "commits the active value and closes on Space".
-4. `sel-484` **does not submit a surrounding form** (browser; gap)
+4. `sel-484` **does not submit a surrounding form** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "does not submit a surrounding form". Fails with the trigger's `type` set to `submit`.
 5. `sel-485` **stops on a disabled item while navigating** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
-7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; gap)
-8. `sel-488` **moves to disabled ends with End and Home** (browser; gap)
-   Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
-9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
-10. `sel-490` **reveals an item reached by typing its label** (browser; gap)
-11. `sel-491` **starts a new typeahead search after a pause** (browser; gap)
+7. `sel-487` **scrolls the last and first items into view with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the last and first items into view with End and Home". Fails with the runner's scroll-into-view and focus scrolling turned off.
+8. `sel-488` **moves to disabled ends with End and Home** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "moves to disabled ends with End and Home". Fails when End and Home skip disabled items.
+9. `sel-489` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
+   rewrite brn-select-list-conformance-scroll.spec.ts: "scrolls the highlighted item into view in both directions, only as far as needed". Fails with `scrollIntoView({ block: 'center' })` in place of `'nearest'`.
+10. `sel-490` **reveals an item reached by typing its label** (browser; covered)
+    rewrite brn-select-list-conformance-scroll.spec.ts: "reveals an item reached by typing its label". Fails with the runner's scroll-into-view and focus scrolling turned off.
+11. `sel-491` **starts a new typeahead search after a pause** (browser; covered)
+    rewrite brn-select-list-conformance-keys.spec.ts: "starts a new typeahead search after a pause". Fails with a 5s typeahead reset.
 12. `sel-492` **prevents the default scrolling of navigation keys** (browser; covered)
     rewrite brn-select-popup-conformance.spec.ts: "prevents the default scrolling of navigation keys".
 
@@ -1305,8 +1331,10 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-495` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's select stops at the ends.
 4. `sel-496` **keeps a single item reachable** (browser)
-5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; gap)
-6. `sel-498` **does not activate anything when every item is disabled** (browser; gap)
+5. `sel-497` **opens and handles keys without losing focus when the list is empty** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "opens and handles keys without losing focus when the list is empty". Fails with the popup's tabindex removed (focus falls out of the select).
+6. `sel-498` **does not activate anything when every item is disabled** (browser; covered)
+   rewrite brn-select-list-conformance-keys.spec.ts: "does not activate anything when every item is disabled". Fails when the item's disabled state is ignored.
 
 ### dismissal
 
@@ -1318,10 +1346,11 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
-   Reading: the select is not modal, so the click reaches the page.
+   Open: tried; the ported test passes, but it also passes with the select made non-modal (`BRN_POPOVER_MODAL` false), where Base UI's page does receive the click, so no mutation shows it fails without the modal backdrop. Something in the engine keeps the click from the page either way; engine question, reported to the owner.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
-7. `sel-505` **closes only itself on Escape inside a dialog** (browser; gap)
+7. `sel-505` **closes only itself on Escape inside a dialog** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "closes only itself on Escape inside a dialog". Fails when the overlay tree gives Escape to the oldest open overlay (the dialog) in place of the newest.
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
 
@@ -1493,53 +1522,53 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 
 ### Escape key
 
-1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; gap)
-   New upstream since c89b313.
-2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; gap)
-   New upstream since c89b313.
-3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
-   New upstream since c89b313.
+1. `sel-584` **prevents the default action of the Escape key that closes it** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "prevents the default action of the Escape key that closes it". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+2. `sel-585` **passes the Escape keydown to onOpenChange** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "passes the Escape keydown to onOpenChange". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
+3. `sel-586` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "keeps the default action of an Escape key whose close is canceled". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 
 ### IME composition
 
-1. `sel-587` **dismisses on an Escape after the composition ends** (browser; gap)
-   New upstream since c89b313.
+1. `sel-587` **dismisses on an Escape after the composition ends** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "dismisses on an Escape after the composition ends". New upstream since c89b313. Fails with the overlay tree's Escape keydown listener returning early.
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
 
 ### outside press
 
-1. `sel-589` **closes on an outside click** (browser; gap)
-   New upstream since c89b313.
-2. `sel-590` **stays open on a click inside the popup** (browser; gap)
-   New upstream since c89b313.
-3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; gap)
-   New upstream since c89b313.
+1. `sel-589` **closes on an outside click** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside click". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
+2. `sel-590` **stays open on a click inside the popup** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "stays open on a click inside the popup". New upstream since c89b313. Fails when every click calls the outside press of every open overlay.
+3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
 4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New upstream since c89b313.
 5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
    New upstream since c89b313.
 6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
    New upstream since c89b313.
-7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; gap)
-   New upstream since c89b313.
+7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
+   rewrite brn-select-dismiss-conformance.spec.ts: "does not cancel the default action of an outside touchmove". New upstream since c89b313. Fails with the overlay tree's touchmove listener registered non-passive and calling preventDefault.
 8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; a click on an element added to the page while the popup is open closes it (with and without `modal`). Base UI ignores it: its modal select marks the outside elements when it opens, and an element added later is not marked. Engine (overlay tree) question, reported to the owner.
 9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
    New upstream since c89b313.
 10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; the modal select does not close on an outside touch that moves more than 10px (it does with `[modal]="false"`). Base UI's select is modal and closes (`outsidePressEvent: { touch: 'sloppy' }`). Engine (overlay tree, modal press) question, reported to the owner.
 11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
     New upstream since c89b313.
 12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
-    New upstream since c89b313.
+    New upstream since c89b313. Open: tried; as sel-598, the modal select never closes on the outside touch drag, so the second half fails (passes with `[modal]="false"`). Engine question, reported to the owner.
 13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
     New upstream since c89b313.
 14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
     New upstream since c89b313.
-15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; gap)
-    New upstream since c89b313.
+15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; covered)
+    rewrite brn-select-dismiss-conformance.spec.ts: "stays open when a touch that starts inside the popup moves away". New upstream since c89b313. Fails when a touch drag counts every open overlay as pressed outside.
 
 ## Shared suite: portalConformanceTests
 
@@ -2335,13 +2364,19 @@ Every 1.x test of the select, once, under its spec file, with its title word for
 7. `old-sel-37` **should toggle an item on keypress** (browser)
 8. `old-sel-38` **should not open if disabled** (browser)
 9. `old-sel-39` **should be scrollable** (browser)
+   ported: libs/helm/select-next/src/lib/hlm-select-scroll.spec.ts "should be scrollable": up arrow hidden at the top, both in the middle, down hidden at the end, both after scrolling back. Fails with the arrows forced visible.
 
 ### apps/ui-e2e/src/select/select.spec.ts
 
 1. `old-sel-40` **should not be able to select a disabled option** (browser)
 2. `old-sel-41` **should have form validation classes and reflect control status** (browser)
-3. `old-sel-42` **should have initial value set correctly when options are provided in a for loop** (browser)
-4. `old-sel-43` **should have form validation classes and reflect control status with label** (browser)
-5. `old-sel-44` **should have form validation classes and reflect control status when assigned with initial value** (browser)
-6. `old-sel-45` **should have form validation classes and reflect control status (2)** (browser)
+   ported: libs/brain/select-next/src/lib/brn-select-1x-form.spec.ts "should have form validation classes and reflect control status", with the 2.0 values: data-touched and data-dirty are present (''), as row select-1x:data-attribute-presence says. Fails with data-touched="true".
+3. `old-sel-42` **should have initial value set correctly when options are provided in a for loop** (browser; breaking select-1x:touched-on-blur)
+   Opening and closing with the trigger leaves the control untouched while focus stays on the trigger; the rest of the flow is old-sel-41 (select-1x:data-attribute-presence).
+4. `old-sel-43` **should have form validation classes and reflect control status with label** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 with a label; see old-sel-41 for the attribute values.
+5. `old-sel-44` **should have form validation classes and reflect control status when assigned with initial value** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 with an initial value; see old-sel-41 for the attribute values.
+6. `old-sel-45` **should have form validation classes and reflect control status (2)** (browser; breaking select-1x:touched-on-blur)
+   The same flow as old-sel-42 without a validator; see old-sel-41 for the attribute values.
 7. `old-sel-46` **should select an option with a falsy value on enter keypress** (browser)
