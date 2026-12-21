@@ -68,7 +68,11 @@ export type Row =
 	| 'open/echoing-released'
 	| 'open/activating'
 	| 'open/settled'
-	| 'open/reconciling';
+	| 'open/reconciling'
+	| 'open/settled-reconciling'
+	| 'closed/reconciling'
+	| 'closing/reconciling'
+	| 'closed/unknown-initial';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -171,6 +175,11 @@ export function relisting(state: State, entries: readonly BrnSelectEntry<Key, Va
 export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State {
 	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(value);
 	return after(empty, [...relisting(empty, entries), { type: 'items-settled' }]);
+}
+
+function unknownInitial(): State {
+	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana'), { kind: 'unknown' });
+	return after(empty, [...relisting(empty, ENTRIES), { type: 'items-settled' }]);
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
@@ -299,6 +308,10 @@ export const starts: Record<Row, State> = {
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
 	'open/settled': after(open, [{ type: 'opening-settled' }]),
 	'open/reconciling': after(open, [removed('b')]),
+	'open/settled-reconciling': after(open, [{ type: 'opening-settled' }, removed('b')]),
+	'closed/reconciling': after(closed, [removed('b')]),
+	'closing/reconciling': after(open, [{ type: 'popup-closed' }, removed('b')]),
+	'closed/unknown-initial': unknownInitial(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -662,6 +675,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 				`list=${state.list.kind === 'present' ? listName(state.list.ref, state.list.id) : ''}`,
 			],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
+			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
 				state.reconcile.kind === 'pending',
 				`reconcile=${state.reconcile.kind === 'pending' ? state.reconcile.from : ''}`,
@@ -785,10 +799,18 @@ export function describeCommands(commands: readonly Command[]): string {
 }
 
 export function rowOf(state: State): Row {
-	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
-	if (state.kind === 'closing') return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
+	if (state.kind === 'closed') {
+		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
+		if (state.reconcile.kind === 'pending') return 'closed/reconciling';
+		return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
+	}
+	if (state.kind === 'closing') {
+		if (state.reconcile.kind === 'pending') return 'closing/reconciling';
+		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
+	}
 	if (state.kind !== 'open') return state.kind;
-	if (state.phase === 'settled') return 'open/settled';
+	if (state.phase === 'settled')
+		return state.reconcile.kind === 'pending' ? 'open/settled-reconciling' : 'open/settled';
 	if (state.reconcile.kind === 'pending') return 'open/reconciling';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';

@@ -49,6 +49,12 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 		expect(step(unmounted(listed(single('banana'))), { type: 'items-settled' }).commands).toEqual([]);
 	});
 
+	it('resets the value when only its item leaves a closed select whose items stay mounted', () => {
+		const removal = step(listed(single('banana')), left[0]);
+		expect(describeCommands(removal.commands)).toBe('reconcile items');
+		expect(describeCommands(step(removal.state, { type: 'items-settled' }).commands)).toBe('propose null none');
+	});
+
 	it('keeps the value on the first registration of items', () => {
 		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
 		const first = step(empty, added(entry('a', 'Apple')));

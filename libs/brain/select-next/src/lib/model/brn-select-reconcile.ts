@@ -9,6 +9,8 @@ import {
 } from './brn-select-model';
 import { brnSelectOrphanRepair } from './brn-select-selection';
 
+export type BrnSelectListChange = 'element' | 'value';
+
 export interface BrnSelectReconcileMark<Key, Value, List, Mark, Part, Cause> {
 	readonly reconcile: BrnSelectReconcile;
 	readonly commands: readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[];
@@ -16,9 +18,21 @@ export interface BrnSelectReconcileMark<Key, Value, List, Mark, Part, Cause> {
 
 export function brnSelectReconcileMarked<Key, Value, List, Mark, Part, Cause>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
-	elements: boolean,
+	change: BrnSelectListChange,
 ): BrnSelectReconcileMark<Key, Value, List, Mark, Part, Cause> {
-	if (!elements) return { reconcile: state.reconcile, commands: [] };
+	switch (change) {
+		case 'value': {
+			return { reconcile: state.reconcile, commands: [] };
+		}
+		case 'element': {
+			return pending(state);
+		}
+	}
+}
+
+function pending<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+): BrnSelectReconcileMark<Key, Value, List, Mark, Part, Cause> {
 	switch (state.reconcile.kind) {
 		case 'idle': {
 			const from = state.entries.length === 0 ? 'empty' : 'items';
