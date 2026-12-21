@@ -15,11 +15,22 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
 
 ## Shas
 
-- **Last fully gated sha:** `4563d276`, the FINAL-2 that became draft PR 164.
-- **Head:** the `inline` work on top of `main` `fb17c1b1`. Every check is green except one, `pnpm ratchet`, which is RED (see "Red checks").
-  - The checks that pass at the head: lint, format check, typecheck, `nx build brain`, both parity checks, commitlint, the fence tests, the ratchet node tests, the eslint-rules tests and `nx test tools`.
-  - The vitest set passes 7002 tests. It covers autocomplete-next, combobox-next, form-control-next and core.
-  - e2e for autocomplete-next passes 28.
+- **Last fully gated sha:** `4563d276`, the FINAL-2 that became PR 164, which is now merged into `main`.
+- **Head:** the last commit on `claude/helper26-autocomplete`; it adds this note. The branch is merged with `main` up to `fb17c1b1`. It does NOT yet contain `main` `182fc11c` (PR 164) or `263b506c` (PR 165, select round 5). Merge `263b506c` first.
+  - PR 165 adds a required `equalProposal` line to the form-control provider, which is already `'refused'` in `brn-autocomplete.ts`. Expect a conflict or a compile error there.
+- **State of the checks at `ae552859`** (before notes 7, 6 and 8, helm `inline` and the hidden input):
+  - green: lint, format check, typecheck, `nx build brain`, both parity checks, commitlint, the fence tests, the ratchet node tests, the eslint-rules tests and `nx test tools`;
+  - the vitest set (autocomplete-next, combobox-next, form-control-next, core) passed 7002 tests;
+  - e2e for autocomplete-next passed 28;
+  - `pnpm ratchet` was RED (see "Red checks").
+- **Later commits, in order.** Each was checked with the autocomplete-next vitest suite and eslint on its own, with no full gate run:
+  - `af526671` note 7: inline rows `inline/reordering`, `inline/awaiting-submit` and `inline/completing` get a cell for every event. Escape while inline now goes through the shared step, so it ends a pending pick or submit, and it still bubbles.
+  - `3c71c2b0` note 6: `brn-autocomplete-inline-delegation.spec.ts` proves that the open path never leaves `open` for a delegated inline event, so the fallback in `backInline` is unreachable. That fallback now keeps the inline state with no commands and no request.
+  - `d69d94bb` note 8: the input sends `input-blurred` from `ngOnDestroy`. A test suppresses `blur` to simulate browsers that send none when a focused element is removed.
+  - `261f2042` helm `inline`: `hlmAutocomplete` forwards `inline`; there is a new story `InlineList` and its generated test page, plus the a11y baseline entry `autocomplete-next--inline-list` at 0. e2e passed 29 with that page, and it has 0 a11y violations.
+  - `9298d6e9`: the docs snapshot for the helm input.
+  - `48aec373` hidden input, model: the events `hidden-input-autofilled` and `hidden-input-focused`, the command `forward-focus` (target type `BrnComboboxFocusTarget`, reused from combobox), table columns, and a `closed/in-popup` row. The autocomplete suite passed 2488 tests.
+  - `7559e3b2` (`chore: wip`) hidden input, directives: `brn-autocomplete-inputs` is created by the root in `ngOnInit`, and the visible input keeps `name` only while it owns the value. The autocomplete suite passed 2488 tests. Its tests, traces and mutations are NOT done yet (see "Unfinished").
 
 Parity (autocomplete): Base UI 92/112, 1.x 21/21, own traces 17/17.
 
@@ -44,23 +55,35 @@ Parity (autocomplete): Base UI 92/112, 1.x 21/21, own traces 17/17.
 
 ## Unfinished, with the next concrete step
 
-1. **`inline`.** It is built: the model, the directives, 7 table rows and 4 columns, and `brn-autocomplete-inline.spec.ts`, which closes ac-39, ac-41 and ac-42. Open:
-   - the red ratchet above;
-   - **trigger:** the trigger directive does not forward its press to the popover while inline. It reads the model-derived `inline` signal. A review wants the model to decide this through a request, but that needs a new request kind in the shared combobox type, which belongs to the combobox work.
-   - **popover opened from outside while inline:** a review wants `inline × popup-opened` to request a close. That would cancel an engine output, which AGENTS.md forbids. Base UI also allows `open` together with `inline` (ac-39 renders `open inline`).
-   - **re-derived auto-highlight:** the inline path turns auto-highlight off by rewriting the context (`autoHighlight: 'off'`) while focus is outside, instead of passing focus to the highlight decision explicitly (a review note).
-   - **unreachable branch:** in `backInline`, the branch for a delegated step that leaves `open` keeps the delegated commands. It is unreachable today (a review note).
-2. **Hidden input** (approved design below).
-   - Next step: first check whether moving `name` off the visible input when it sits inside the popup changes any behaviour a 1.x user can see. If it does, write the migration row first.
-3. **Dialog composition around an inline list** (Base UI `AriaCombobox.tsx` around lines 369, 1013 and 1094).
-   - Do not build it and do not record a difference. Find its trace ids and give them to the owner.
+1. **Hidden input** (design below; model and directives are in `48aec373` and `7559e3b2`). Next steps:
+   - Port the tests: ac-74, ac-78, ac-109, ac-110, ac-111 (which also closes ac-22 and ac-27), and the full ac-28 assertion (the hidden input has an `id`, no `name` and no `autocomplete` while the visible input owns the value). Then remove ac-28's recorded difference.
+   - Prove each test with a mutation, update the trace notes, and run `pnpm parity --all --update` and `pnpm parity --map`.
+   - The 1.x check is done: 1.x autocomplete had no `name`, hidden input or native form submission, so moving `name` changes nothing a 1.x user sees and needs no migration row.
+2. **The red ratchet:** wait for the engine `suspended` input (see "Red checks"), then adopt it.
+3. **The press cause:** see "Queue".
 
 ## Red checks
 
-- **`pnpm ratchet`, rule `@nx/workspace-overlay-true-events`, `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts`.** The rule reports: "sends owner-close but listens to no DOM event".
+- **`pnpm ratchet`, rule `@nx/workspace-overlay-true-events`, `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts`.** The rule reports: "This file sends "owner-close" but listens to no DOM event".
   - What the root does: when its `inline` input turns on while the popup is open or opening, the model returns a `close` request (reason `none`), and the root sends `owner-close` to its popover. Without that close, the engine can stay open while the model is `inline` (a blocker from a review).
-  - Why the rule fires: an input change is not a DOM event, so the root is not allowed to send a popover event.
-  - What is needed: a decision on an engine-level way for an owner to close on a configuration change, or a rule decision by the owner. Do not weaken the rule.
+  - Why the rule fires: an input change is not a DOM event.
+  - **Decided fix (option a, an engine change):** popover-next gains an input the engine observes itself, `suspended`. helper23 builds it as one isolated popover-next commit; autocomplete adopts it once it is on `main`.
+  - Until then, keep the root's send. Removing it brings back the review blocker. The inline commits stay out of any PR while the ratchet is red.
+- **Design note sent to helper23** (text as sent):
+  - **Input.** The popover root gains a boolean input the engine observes, working name `suspended`. undefined/null = not set = false. It reaches the model as an engine-observed event, like the other input events (for example `suspended-input {suspended}`); no outside party sends it.
+  - **Entering suspended while open or opening:** the engine closes with its own reason. Proposal: reuse a BrnDismissReason such as 'disabled' if one fits, or add a new reason; helper23 decides. A new reason means a table column and an entry in `tools/ratchet/shared-vocabulary.json`. openChange / openChangeDetails fire as for any close: a true output, with nothing cancelled.
+  - **While suspended,** the engine refuses every open: trigger-press, open-input (controlled `open` = true), owner-open and api opens. Each refusal is an explicit table outcome: state unchanged, no output.
+  - **Leaving suspended:** the engine is closed and nothing reopens by itself. A later controlled `open` = true or an open request works as usual. Whether a controlled `open` that stayed true while suspended reopens on leave is helper23's call; the proposal is no, it takes a new open-input.
+  - **Table:** a `suspended-input` on/off column for every engine state, and a row (or sub-state) for suspended if it is a state rather than a context flag. The preference is a state field, so the refusal is a decided pair, not a guard.
+  - **How autocomplete adopts it:**
+    - the root binds the popover's `suspended` to its model-derived `inline` signal, and sends nothing to the popover;
+    - the trigger stops gating: it always sends its true `trigger-press`, the engine refuses it while suspended, and the store still gets `trigger-pressed` (which focuses the input);
+    - the model drops its `close` request on entering inline (from `open`, `closing`, and `closed` with an arrow open in flight), because the engine closes itself;
+    - the model's `popup-closed` / `popup-hidden` while inline stay no-ops.
+  - **Checks against this sketch:**
+    - An open from outside while inline (api, controlled `open`, a race with an arrow-key open in flight) is refused by the engine: no output is cancelled, and the engine and the model cannot disagree. This settles review finding 2.
+    - The trigger no longer decides in the directive. This settles review finding 3.
+    - Base UI ac-39 (`open inline`): the port asserts only the pointer highlight and aria-activedescendant across an outside blur. Both come from the model's `inline` state, and aria-expanded comes from `inline`, so ac-39 stays green with the engine suspended. It does not need the engine to report open while inline.
 
 ## Open review notes
 
@@ -101,7 +124,7 @@ The private one-line `openModality` in `brn-autocomplete-store.ts` copies the pr
     - closed, open and closing go to inline, keeping value, entries and highlight-or-none; pick none; reindex settled.
     - inline goes to closed.
   - **New, sent by the input:** `input-focused` and `input-blurred`.
-    - In the inline row, blur clears the highlight unless `autoHighlight` is `always` (ac-39, ac-42), and focus sets `focus: 'inside'` (ac-41).
+    - Correction from the build: blur does NOT clear the highlight. `focus` only gates the deferred auto-highlight when new items arrive (Base UI `AriaCombobox.tsx` 1109-1117; ac-39 keeps the pointer highlight across a blur). `focus` lives in every live state, not only inline.
     - In every other row they are explicit no-ops.
   - **In the inline row, the list and input events behave as in `open`:** value-changed, value-refused, input-edited, composition-ended, key-pressed, item-hovered, items-left, item-pressed, item-link-pressed, list-enter-pressed, item-added, item-changed, item-removed, items-ordered, matching-changed, clear-pressed, mode-changed, read-only-changed, input-registered.
   - **Escape and `aria-haspopup`:** port what the upstream tests assert, and cite file:line.
@@ -138,12 +161,18 @@ The private one-line `openModality` in `brn-autocomplete-store.ts` copies the pr
 
 ## Queue, in order
 
-1. Finish `inline`: the red ratchet and the two review questions above.
-2. The press-cause change.
-   - The approved type change: an `item-press-close` request kind carrying the cause, and `item-link-pressed` carrying the key and the cause.
-   - It lands first in combobox-next as one commit by the combobox work. Then autocomplete follows: its item directive always sends the click it observed, and `pressCause` goes.
-3. The hidden input (`brn-autocomplete-inputs`).
-4. Merge `main` after PR 164 lands. That PR adds the two new test pages (async, in-a-form) to `tools/ratchet/a11y-baseline.json`; do not add them on this branch.
+1. Notes 7, 6 and 8: done (`af526671`, `3c71c2b0`, `d69d94bb`).
+2. Helm `inline`: done (`261f2042`, `9298d6e9`).
+3. Adopt the press cause once combobox round 5 is on `main` (helper28's commit `8b9d320b`). Do it as ONE isolated commit in autocomplete-next:
+   - emit `item-press-close` (with its cause) instead of `close` with reason `item-press`;
+   - `item-link-pressed` gets `{ target, key, cause }`;
+   - the item directive always sends the click it observed;
+   - `pressCause` and `brnAutocompletePressCause` go.
+     This closes review finding 1 of PR 164. Then tell the lead, so helper28 can narrow `BrnComboboxCloseReason` to the owner reasons.
+4. The root-rendered hidden input (`brn-autocomplete-inputs`): finish it as described under "Unfinished".
+5. Adopt the engine `suspended` input once it is on `main`, which turns the ratchet green. Only then can the inline work go into a PR.
+
+The remaining review notes 5 (context rewrite for the focus gate) and 9 (`_expanded` in the input directive) stay recorded.
 
 Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 test asserts it.
 
