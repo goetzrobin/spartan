@@ -43,7 +43,12 @@ interface Group {
 				<div brnComboboxList>
 					<div *brnComboboxCollection="let group of groups()" brnComboboxGroup [items]="group.items">
 						<div brnComboboxGroupLabel [attr.data-testid]="group.value">{{ group.label }}</div>
-						<div *brnComboboxCollection="let item of group.items" brnComboboxItem [value]="item" [attr.data-testid]="item">
+						<div
+							*brnComboboxCollection="let item of group.items"
+							brnComboboxItem
+							[value]="item"
+							[attr.data-testid]="item"
+						>
 							{{ item }}
 						</div>
 					</div>

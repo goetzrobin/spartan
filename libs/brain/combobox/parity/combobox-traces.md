@@ -1448,24 +1448,32 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-556` **keeps the selected index unset when the selected item is outside the rendered limit** (browser; missing feature)
    No `limit` input.
-2. `cbx-557` **limits the number of items displayed when no groups are used** (browser; missing feature)
-   No `limit` input.
-3. `cbx-558` **limits the number of items displayed when groups are used** (browser; missing feature)
-   No `limit` input.
-4. `cbx-559` **respects limit when filtering items** (browser; missing feature)
-   No `limit` input.
+2. `cbx-557` **limits the number of items displayed when no groups are used** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "limits the number of items displayed when no groups are used [cbx-557]".
+   Proof: fails when the model renders every matched entry (no cap).
+3. `cbx-558` **limits the number of items displayed when groups are used** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "limits the number of items displayed when groups are used [cbx-558]".
+   Proof: fails when the model renders every matched entry (no cap).
+4. `cbx-559` **respects limit when filtering items** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "respects limit when filtering items [cbx-559]".
+   Proof: fails when the model renders every matched entry (no cap).
 5. `cbx-560` **stops filtering grouped items once the limit is reached** (browser; missing feature)
    No `limit` input.
-6. `cbx-561` **shows all items when limit is -1 (default)** (browser; missing feature)
-   No `limit` input.
-7. `cbx-562` **handles limit of 0 gracefully** (browser; missing feature)
-   No `limit` input.
-8. `cbx-563` **preserves order of items when applying limit across groups** (browser; missing feature)
-   No `limit` input.
-9. `cbx-564` **does not limit items when not using items prop** (browser; missing feature)
-   No `limit` input.
-10. `cbx-565` **updates displayed items when limit changes** (browser; missing feature)
-    No `limit` input.
+6. `cbx-561` **shows all items when limit is -1 (default)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "shows all items when limit is -1 (default) [cbx-561]".
+   Proof: fails when a negative `limit` is passed on as is (it caps at 0) instead of meaning no limit.
+7. `cbx-562` **handles limit of 0 gracefully** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "handles limit of 0 gracefully [cbx-562]".
+   Proof: fails when the model renders every matched entry (no cap).
+8. `cbx-563` **preserves order of items when applying limit across groups** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "preserves order of items when applying limit across groups [cbx-563]".
+   Proof: fails when the model renders every matched entry (no cap).
+9. `cbx-564` **does not limit items when not using items prop** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "does not limit items when not using items prop [cbx-564]".
+   Proof: fails when the limit applies without the `items` prop (the rule before this port).
+10. `cbx-565` **updates displayed items when limit changes** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-limit.spec.ts`: "updates displayed items when limit changes [cbx-565]".
+    Proof: fails when the model renders every matched entry (no cap).
 
 ### dialog pattern
 
