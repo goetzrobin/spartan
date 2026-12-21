@@ -1562,8 +1562,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Form
 
-1. `cbx-581` **triggers native HTML validation on submit** (browser; gap)
-   The hidden input exists (root-owned `BrnComboboxInputs`, required when the root is), but a port with `form[brnForm]`, `brnField` and `brnFieldError match="valueMissing"` does not show the error, while the same template passes for select-next (`brn-select-form-submit.spec.ts`). Root cause not found yet.
+1. `cbx-581` **triggers native HTML validation on submit** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "triggers native HTML validation on submit [cbx-581]".
+   Proof: fails when the root does not provide `BRN_FORM_CONTROL_MEMBERS` (`provideBrnComboboxMembers`): the hidden inputs sit after the root element, so the form control saw only the valid visible input. Failed first, before the provider existed.
 2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 3. `cbx-583` **submits when input renders a field-aware input** (browser; missing feature)
