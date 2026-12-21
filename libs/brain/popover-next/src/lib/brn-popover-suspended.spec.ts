@@ -138,6 +138,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		host.open.set(true);
 		await until(fixture, () => find('popup') !== null);
 		host.suspended.set(true);
+		fixture.detectChanges();
+		expect(host.changes).toEqual([]);
 		await until(fixture, () => find('popup') === null);
 		expect(host.changes).toEqual([false]);
 		expect(get('open').textContent).toBe('false');
