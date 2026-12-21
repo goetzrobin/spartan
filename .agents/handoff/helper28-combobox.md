@@ -12,16 +12,17 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 
 ## State
 
-- Combobox round 4 (keyboard pick, trigger arrow path, inside presses for the input group) is merged
-  on main (PR 160).
-- This branch carries round 5 on top of main. Parity at writing: 463/1127 traces, Base UI 384/843.
-- Last fully gated sha: `7bc75094` (lint, format:check, typecheck, `nx build brain --skip-nx-cache`,
-  ratchet, parity `--all --check` and `--map --check`, commitlint, the four CI-only checks:
-  `node --test tools/fence/__tests__/*.test.mjs`, `node --test tools/ratchet/__tests__/*.test.mjs`,
-  `vitest --config tools/eslint-rules/vitest.config.mts` (384 passed), `nx test tools`; vitest of
-  combobox-next + helm combobox-next + autocomplete-next: 114 files, 3307 tests passed).
-- After it: a merge of main `f7bdabbf` (no source conflict; PARITY.md regenerated) and this file.
-  Run the full gate before the next push.
+- Combobox round 4 is merged on main (PR 160). This branch carries round 5 on top of main
+  (`db29ba80` merged). Parity at writing: combobox 465/1127 (Base UI 386/843); select gained
+  sel-508 and sel-510.
+- Full gate on `7d1b5136`'s parent tree (the merge of main `db29ba80` plus the shared hidden input):
+  lint, format:check, typecheck, `nx build brain --skip-nx-cache`, ratchet, parity `--all --check`
+  and `--map --check`, commitlint, the four CI-only checks (fence tests, ratchet tests, eslint-rules
+  vitest 384 passed, `nx test tools` after the docs snapshot refresh); vitest groups:
+  combobox-next + helm combobox-next + autocomplete-next 115 files / 3309 tests;
+  select-next + helm select-next 83 files / 4567 tests; form-control-next + checkbox-next +
+  switch-next + calendar-next + field-next 163 files / 10596 tests. The last commit (`7d1b5136`, one
+  model line plus its test) was re-run with combobox-next: 102 files / 2079 tests.
 - No red tests.
 
 ## Done in round 5 (since main's round 4)
@@ -41,14 +42,14 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Traces closed in round 5: cbx-578, 579, 580, 581, 582, 586, 587, 589, 392, 398, 399, 400, 401,
   402 (and earlier on this branch: cbx-354, 355, 365, 366, 369, 378, 532-539 except 535, 84).
 
-## Unfinished: the shared hidden input (next concrete step)
+## The shared hidden input (built)
 
 Decided by the lead, final wording: "(i) Extend BrnFormControlInput; no second part. (ii) The 1px grow
 is MODEL state, not a direct style write: registered{input, shape: 'collapsed' | 'grown'}, changed by
 `invalid-reported`, bound to the host by the directive. (iii) `focusable` is an opt-in input, default
 off. Also include the in-field case: inside a Field the hidden input's type is text."
 
-Design (nothing built yet):
+Built as designed (form-control-next commits, then combobox, then select):
 
 1. form-control-next, pure model under `src/lib/model/`:
    - `brnHiddenInputType({ inField, named, autoCompleted, required, focusable }): 'hidden' | null`,
@@ -74,8 +75,13 @@ Design (nothing built yet):
    Base UI AriaCombobox.tsx:1695-1701 and 1613-1621), cbx-834 (browser spec of the rendered size).
 5. select-next uses it, touching only `brn-select-inputs.ts` and `brn-select-members.ts`: ports
    sel-508, sel-509, sel-510. Another helper owns the rest of select-next.
-6. Explicit-state review (`.agents/skills/explicit-state-review/SKILL.md`, fresh agent, diff only) on
-   the whole set, then the gate, then push.
+6. Done: explicit-state review on the whole set (pass with findings, no blockers; its should-fix,
+   a stale awaiting autofill after a collection match, is fixed in `7d1b5136`). Extra input on the
+   part: `valueElsewhere` (a multiple selection carried by other inputs drops `required`).
+   Checkbox, switch and calendar do not opt in (`hiddenValue` is off), so they are unchanged:
+   their suites ran 98 files / 6799 tests before and 99 / 6808 after (the new spec).
+   Closed: cbx-832, cbx-834, sel-508, sel-510. Still open: cbx-833 and sel-509 need an owner
+   decision on a root option that turns `focusable` on.
 
 ## Open review notes
 
@@ -89,7 +95,11 @@ Design (nothing built yet):
   `send` returns, not a runner command.
 - The press cause is resolved twice (the item reads `pressCause`, `update` rewrites the event);
   a follow-up could return the used cause in the step result.
-- `brn-combobox-members.ts` and `brn-select-members.ts` are near copies: replaced by step 3 above.
+- Notes from the hidden-input review, not acted on: the collection autofill match compares only the
+  serialised value while a mounted item also matches its label (Base UI matches the serialised value
+  from the collection); the member model holds one input (the last to register wins), by design;
+  no event shrinks `grown` back, as Base UI never shrinks it; `BrnFormControlMembersRegistry.input()`
+  reads untracked, which is right for its on-demand callers only.
 
 ## Decisions given (lead / owner)
 
@@ -111,7 +121,7 @@ Design (nothing built yet):
 
 Grouped mechanically from the trace notes; the trace file is authoritative.
 
-- Hidden input unit (above): cbx-832, cbx-833, cbx-834.
+- Hidden input: cbx-833 (and sel-509) need a root option for `focusable` (owner decision).
 - Owner / sequencing: cbx-540, 541, 544 (core cause), cbx-522 (engine must tell defaultOpen from
   owner-open), cbx-623, cbx-440, cbx-443 (inputValueChange at mount), cbx-620, cbx-483 (need a
   Combobox.Value part: design first), cbx-566..574 (need `inline`), cbx-11 (form-control
@@ -136,9 +146,8 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 
 ## Queue, in order
 
-1. Shared hidden input steps 1-6 above.
-2. Remaining hidden-input-list traces: cbx-575, 583, 584, 649, 650, 198-201, 390.
-3. Open Base UI gap traces in file order, then ng-primitives.
+1. Remaining hidden-input-list traces: cbx-575, 583, 584, 649, 650, 198-201, 390.
+2. Open Base UI gap traces in file order, then ng-primitives.
 
 ## Gotchas
 
