@@ -164,7 +164,6 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 	protected onClick(event: MouseEvent): void {
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._press(input, input === 'keyboard' ? 'first' : 'none', 'activate', event);
-		if (input !== 'keyboard' && this._active()) this._popover()?.send({ type: 'press-released-inside' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -178,7 +177,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		});
 		if (edge !== null) {
 			event.preventDefault();
-			if (menu.popover.isOpen()) menu.send({ type: 'key-moved', move: edge, entries: menu.entries() });
+			if (menu.popover.isOpen()) menu.send({ type: 'key-moved', move: edge, entries: menu.entries() }, event);
 			else this._press('keyboard', edge, 'list-navigation', event);
 			return;
 		}

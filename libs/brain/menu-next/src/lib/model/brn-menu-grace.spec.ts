@@ -29,11 +29,11 @@ const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
 	{ type: 'rendered', open: true, entries: ENTRIES },
-	{ type: 'item-focused', item: 'c' },
+	{ type: 'item-focused', item: 'c', by: 'other' },
 ];
 const LEFT = { item: 'c', toSubmenu: false, exit: EXIT, from: TRIGGER_BOX, to: SUBMENU_BOX };
 const started: TestEvent = { type: 'trigger-pointer-left', ...LEFT };
-const inside: TestEvent = { type: 'pointer-moved', point: INSIDE, item: 'a' };
+const inside: TestEvent = { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false };
 const send = (state: TestState, event: TestEvent) => nextBrnMenuState(state, event, context);
 const REST = brnMs(100);
 const IDLE = brnMs(150);
@@ -71,7 +71,12 @@ describe('grace inside', () => {
 	});
 
 	it('restarts the rest timer on every move inside, for the new item', () => {
-		const step = send(after(...browsing, started, inside), { type: 'pointer-moved', point: INSIDE, item: null });
+		const step = send(after(...browsing, started, inside), {
+			type: 'pointer-moved',
+			point: INSIDE,
+			item: null,
+			focusable: false,
+		});
 		expect(step.result).toEqual({ pointer: 'blocked' });
 		expect(step.commands).toEqual([
 			{ type: 'cancel-timer', timer: 'grace-rest' },
@@ -90,13 +95,23 @@ describe('grace inside', () => {
 
 describe('grace outside', () => {
 	it('ends the grace and lets the pointer through', () => {
-		const step = send(after(...browsing, started), { type: 'pointer-moved', point: OUTSIDE, item: 'a' });
+		const step = send(after(...browsing, started), {
+			type: 'pointer-moved',
+			point: OUTSIDE,
+			item: 'a',
+			focusable: false,
+		});
 		expect(step.result).toEqual({ pointer: 'free' });
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
 	it('cancels a pending rest when the pointer leaves the polygon', () => {
-		const step = send(after(...browsing, started, inside), { type: 'pointer-moved', point: OUTSIDE, item: 'a' });
+		const step = send(after(...browsing, started, inside), {
+			type: 'pointer-moved',
+			point: OUTSIDE,
+			item: 'a',
+			focusable: false,
+		});
 		expect(step.commands).toEqual([{ type: 'cancel-timer', timer: 'grace-rest' }]);
 	});
 
@@ -144,7 +159,7 @@ describe('grace rest', () => {
 		expect(step.commands).toEqual([restCancel]);
 		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
 		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
-		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b' });
+		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: false });
 		expect(next.result).toEqual({ pointer: 'blocked' });
 		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
 	});
@@ -161,7 +176,7 @@ describe('grace rest', () => {
 	});
 
 	it('only ends the grace when the pointer rested on no item', () => {
-		const resting = after(...browsing, started, { type: 'pointer-moved', point: INSIDE, item: null });
+		const resting = after(...browsing, started, { type: 'pointer-moved', point: INSIDE, item: null, focusable: false });
 		const step = send(resting, { type: 'rest-elapsed', item: null });
 		expect(step.commands).toEqual([]);
 		expect(brnMenuGraceActive(step.state)).toBe(false);

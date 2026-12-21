@@ -77,7 +77,7 @@ A family (`describe.for`, `it.each`) is one line.
 5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; covered)
    release: "stays open when the right click is released outside before 500ms".
 6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; covered)
-   release: "closes when the right click is held for 500ms and released outside". Differs from Base UI: the reason is imperative-action until the engine has a cancel-open reason.
+   release: "closes when the right click is held for 500ms and released outside". The context menu opens its popover with an area press that carries the release delay (BRN_RELEASE_CANCEL_MS, Base UI LONG_PRESS_DELAY) and reports where the right click was released; the popover's area owner closes on a release outside once the delay has passed, with the reason `cancel-open`, as Base UI ContextMenuTrigger.tsx:84-117.
 7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; covered)
    release: "stays open when the held right click is released inside the menu".
 8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; covered)

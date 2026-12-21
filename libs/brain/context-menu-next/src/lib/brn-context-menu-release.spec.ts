@@ -224,6 +224,29 @@ describe('BrnContextMenu release of the right click', () => {
 	});
 
 	describe('outside the menu', () => {
+		it('closes on a second right click held for 500ms and released outside, after the first release was used up', async () => {
+			await rightClick(200, 150);
+			mouseUp(document.body, 600, 500);
+			await settle();
+			await rightClick(210, 160);
+			await settle(520);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+			mouseUp(document.body, 600, 500);
+			await settle(30);
+			expect(find('menu')).toBeNull();
+			expect(host.reasons.at(-1)).toBe('cancel-open');
+		});
+
+		it('stays open on a quick second right click released outside, though the first one was held for 500ms', async () => {
+			await rightClick(200, 150);
+			await settle(520);
+			await rightClick(210, 160);
+			mouseUp(document.body, 600, 500);
+			await settle(30);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+			expect(host.changes).toEqual([true]);
+		});
+
 		it('stays open when the right click is released outside before 500ms [ctx-17]', async () => {
 			await rightClick(200, 150);
 			mouseUp(document.body, 600, 500);
@@ -242,6 +265,7 @@ describe('BrnContextMenu release of the right click', () => {
 			await settle(30);
 			expect(find('menu')).toBeNull();
 			expect(host.changes).toEqual([true, false]);
+			expect(host.reasons.at(-1)).toBe('cancel-open');
 		});
 
 		it('stays open when the held right click is released inside the menu [ctx-19]', async () => {

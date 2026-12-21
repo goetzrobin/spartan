@@ -27,6 +27,7 @@ import {
 import {
 	brnMenuEntered,
 	brnMenuMoved,
+	brnMenuMovedFocus,
 	brnMenuPointed,
 	brnMenuPointerGone,
 	brnMenuUnhighlightCause,
@@ -78,6 +79,7 @@ function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
 			highlighted: state.highlighted,
 			entry: null,
 			highlightedBy: 'none',
+			focusing: null,
 		},
 		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
 	);
@@ -102,6 +104,7 @@ function opened<Item>(
 			highlighted: state.highlighted,
 			entry: null,
 			highlightedBy: 'none',
+			focusing: null,
 		},
 		[...stopped, { type: 'await-render' }],
 	);
@@ -151,6 +154,7 @@ function rendered<Item>(
 				highlighted: state.highlighted,
 				entry: state.entry,
 				highlightedBy: state.highlightedBy,
+				focusing: state.focusing,
 			};
 			if (!open) return stepOf({ kind: 'idle', ...base });
 			const commands = entered(entries, state.pending, state.highlighted);
@@ -234,7 +238,7 @@ function stepped<Item>(
 			return brnMenuPointerGone(typed(state, event, context), null);
 		}
 		case 'item-focused': {
-			return focused(state, event.item);
+			return focused(state.focusing === null ? state : { ...state, focusing: null }, event.item);
 		}
 		case 'item-blurred': {
 			return stepOf(blurred(state, event.item));
@@ -249,7 +253,7 @@ function stepped<Item>(
 			return brnMenuEntered(state, event, brnMenuPointed(state, event, context));
 		}
 		case 'pointer-moved': {
-			return brnMenuMoved(state, brnMenuPointed(state, event, context), event.item);
+			return brnMenuMovedFocus(brnMenuMoved(state, brnMenuPointed(state, event, context), event.item), event);
 		}
 		case 'popup-pointer-moved': {
 			const step = graced(state, (grace) =>

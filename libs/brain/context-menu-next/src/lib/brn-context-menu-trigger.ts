@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
-import { BrnPopover, brnDecisionOpens, brnPointAnchor } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnPressInput, brnDecisionOpens, brnPointAnchor } from '@spartan-ng/brain/popover-next';
 import { BrnContextMenu } from './brn-context-menu';
 import {
 	BRN_RELEASE_OUTSIDE,
@@ -25,6 +25,7 @@ import {
 } from './brn-context-menu-release-target';
 import {
 	BRN_CONTEXT_MENU_IDLE,
+	BRN_RELEASE_CANCEL_MS,
 	type BrnContextMenuGesture,
 	type BrnContextMenuGestureCommand,
 	type BrnContextMenuGestureEvent,
@@ -57,6 +58,12 @@ interface BrnLongPress {
 type BrnLongPressTimer = BrnTimeCommand<BrnLongPress>;
 
 const LONG_PRESS = brnMs(BRN_LONG_PRESS_MS);
+const RELEASE_DELAY = brnMs(BRN_RELEASE_CANCEL_MS);
+const AREA_INPUT: { readonly [Key in BrnContextMenuOpening]: BrnPressInput } = {
+	'right-click': 'mouse',
+	'long-press': 'touch',
+	keyboard: 'keyboard',
+};
 
 @Directive({
 	selector: '[brnContextMenuTrigger]',
@@ -243,8 +250,10 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				if (release !== null && release.item !== null) brnActivateItem(release.item, release.cause);
 				return;
 			}
-			case 'cancel-open': {
-				this._popover.api.close();
+			case 'report-release': {
+				const cause = release?.cause ?? null;
+				if (command.place === 'outside') this._popover.send({ type: 'press-released-outside' }, cause);
+				else this._popover.send({ type: 'press-released-inside' }, cause);
 				return;
 			}
 		}
@@ -273,12 +282,13 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private _open(highlight: 'first' | null, by: BrnContextMenuOpening, target: EventTarget | null): void {
 		this._contextMenu.send({ type: 'open-gesture', by });
 		if (this._popover.isOpen()) {
+			this._popover.send({ type: 'area-press', input: AREA_INPUT[by], releaseDelay: RELEASE_DELAY });
 			if (highlight !== null) {
 				this._menu.send({ type: 'key-moved', move: highlight, entries: this._menu.entries() });
 			}
 		} else {
 			const before = this._popover.api.state();
-			const decision = this._popover.send({ type: 'program-open', trigger: null });
+			const decision = this._popover.send({ type: 'area-press', input: AREA_INPUT[by], releaseDelay: RELEASE_DELAY });
 			if (brnDecisionOpens(before, decision)) {
 				this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 			}
