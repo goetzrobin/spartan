@@ -172,7 +172,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	}
 
 	public trigger(): HTMLElement | null {
-		return this.popover.parts.triggerElements().find((element) => !(element instanceof HTMLInputElement)) ?? null;
+		return this._options.trigger();
 	}
 
 	public labelOf(value: unknown): string {
@@ -237,8 +237,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.send({ type: 'value-changed', value });
 	}
 
-	public disabledChanged(): undefined {
-		return undefined;
+	public disabledChanged(disabled: boolean): void {
+		this.send({ type: 'disabled-changed', disabled });
 	}
 
 	public matchingChanged(): void {

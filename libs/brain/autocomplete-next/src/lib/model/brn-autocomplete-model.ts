@@ -184,6 +184,8 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'inline-changed'; readonly inline: boolean }
 	| { readonly type: 'input-focused' }
 	| { readonly type: 'input-blurred' }
+	| { readonly type: 'input-removed' }
+	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'input-pressed' }

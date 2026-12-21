@@ -6,9 +6,11 @@ import {
 	type SimpleChanges,
 	ViewContainerRef,
 	booleanAttribute,
+	contentChildren,
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import {
 	BRN_COMBOBOX_CONTAINS,
@@ -32,6 +34,7 @@ import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
 import type { BrnAutocompleteOptions } from './brn-autocomplete-options';
 import { BrnAutocompleteStore, provideBrnAutocompleteStore } from './brn-autocomplete-store';
+import { BrnAutocompleteTrigger } from './brn-autocomplete-trigger';
 import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 
 export type BrnAutocompleteItemToString = (value: never) => string;
@@ -85,6 +88,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue(), autocomplete.locale()),
 		itemToStringValue: autocomplete.itemToStringValue,
+		trigger: () => untracked(autocomplete.triggers)[0]?.element ?? null,
 		itemHighlighted: (value, index, reason, event) => {
 			autocomplete.itemHighlighted.emit({ value, index, reason, event });
 		},
@@ -140,6 +144,7 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
 	public readonly locale = input<Intl.LocalesArgument | undefined>(undefined);
 
+	public readonly triggers = contentChildren(BrnAutocompleteTrigger, { descendants: true });
 	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);

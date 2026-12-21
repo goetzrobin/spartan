@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brnAutocompletePressCause } from './brn-autocomplete-derived';
 import { starts, step } from './brn-autocomplete-table-fixture.test';
 
 describe('autocomplete keyboard pick', () => {
@@ -27,5 +28,10 @@ describe('autocomplete keyboard pick', () => {
 			key: 'a',
 			cause: 'list-key',
 		});
+	});
+
+	it.each(['open/picking', 'inline/picking'] as const)('names the key event as the cause of the pick in %s', (row) => {
+		expect(brnAutocompletePressCause(starts[row], 'a')).toBe('key');
+		expect(brnAutocompletePressCause(starts[row], 'b')).toBeNull();
 	});
 });

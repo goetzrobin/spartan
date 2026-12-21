@@ -87,6 +87,8 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'hidden-input-focused':
 		case 'input-focused':
 		case 'input-blurred':
+		case 'input-removed':
+		case 'disabled-changed':
 		case 'destroyed': {
 			return state;
 		}
@@ -130,6 +132,8 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'hidden-input-focused':
 		case 'input-focused':
 		case 'input-blurred':
+		case 'input-removed':
+		case 'disabled-changed':
 		case 'destroyed': {
 			return state;
 		}

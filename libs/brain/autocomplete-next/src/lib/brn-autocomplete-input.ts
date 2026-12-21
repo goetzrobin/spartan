@@ -114,7 +114,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
-		this._store.send({ type: 'input-blurred' });
+		this._store.send({ type: 'input-removed' });
 	}
 
 	protected onInput(event: Event): void {

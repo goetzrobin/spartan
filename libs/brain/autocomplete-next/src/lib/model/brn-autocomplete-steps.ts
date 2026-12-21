@@ -18,6 +18,7 @@ import {
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
+	type BrnAutocompleteFocus,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteState,
@@ -57,6 +58,13 @@ export function brnInitialAutocompleteState<Key, Value, Cause>(value: string): B
 		focus: 'outside',
 		opening: 'none',
 	};
+}
+
+function focusMoved<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	focus: BrnAutocompleteFocus,
+): Step<Key, Value, Cause> {
+	return brnAutocompleteStepped(state.focus === focus ? state : { ...state, focus });
 }
 
 function whenOpen<Key, Value, Cause>(
@@ -231,10 +239,14 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteHiddenInputFocused(state);
 		}
 		case 'input-focused': {
-			return brnAutocompleteStepped(state.focus === 'inside' ? state : { ...state, focus: 'inside' });
+			return focusMoved(state, 'inside');
 		}
-		case 'input-blurred': {
-			return brnAutocompleteStepped(state.focus === 'outside' ? state : { ...state, focus: 'outside' });
+		case 'input-blurred':
+		case 'input-removed': {
+			return focusMoved(state, 'outside');
+		}
+		case 'disabled-changed': {
+			return event.disabled ? focusMoved(state, 'outside') : brnAutocompleteStepped(state);
 		}
 		case 'destroyed': {
 			return brnAutocompleteStepped({ kind: 'destroyed' });

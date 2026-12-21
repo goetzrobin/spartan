@@ -250,7 +250,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2698, renders with React's `renderToString`)
 6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2724, renders with React's `renderToString`)
 7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; covered)
-   brain next `brn-autocomplete-hidden-input-form.spec.ts`: "submits a default popup input value through native FormData before the popup opens". Fails when the model starts with the input beside the trigger, and when the hidden input has no value.
+   brain next `brn-autocomplete-hidden-input-form.spec.ts`: "submits a default popup input value through native FormData before the popup opens". Fails when the model starts with the input beside the trigger, and when the hidden input has no value. Base UI starts with the input in the popup (`AriaCombobox.tsx:417`).
 8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: AutocompleteRoot.test.tsx:2795, renders with React's `renderToString`)
 9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".

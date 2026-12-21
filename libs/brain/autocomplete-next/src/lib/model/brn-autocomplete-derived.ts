@@ -14,7 +14,17 @@ export function brnAutocompletePressCause<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	key: Key,
 ): Cause | null {
-	return state.kind === 'open' && state.pick.kind === 'clicking' && state.pick.key === key ? state.pick.cause : null;
+	switch (state.kind) {
+		case 'open':
+		case 'inline': {
+			return state.pick.kind === 'clicking' && state.pick.key === key ? state.pick.cause : null;
+		}
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return null;
+		}
+	}
 }
 
 export function brnAutocompleteInputValue<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): string {

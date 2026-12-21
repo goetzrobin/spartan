@@ -17,8 +17,10 @@ import { find, get, hiddenInput, input, settle } from './brn-autocomplete-testin
 			[readOnly]="readOnly()"
 			[disabled]="disabled()"
 			[defaultOpen]="defaultOpen()"
+			[defaultValue]="defaultValue()"
 			(valueChangeDetails)="changes.push($event)"
 		>
+			<button brnAutocompleteClear data-testid="clear">clear</button>
 			<button brnAutocompleteTrigger data-testid="trigger"><brn-autocomplete-value /></button>
 			<div brnAutocompletePopup *brnAutocompletePortal>
 				<input brnAutocompleteInput data-testid="input" />
@@ -34,6 +36,7 @@ class PopupInputHost {
 	public readonly readOnly = signal(false);
 	public readonly disabled = signal(false);
 	public readonly defaultOpen = signal(false);
+	public readonly defaultValue = signal<string | undefined>(undefined);
 	public readonly changes: BrnFormControlChangeDetails<string>[] = [];
 }
 
@@ -86,9 +89,7 @@ describe('BrnAutocomplete hidden input', () => {
 		autofill('beta');
 		await settle(fixture);
 
-		expect(host.changes.length).toBe(1);
-		expect(host.changes[0].value).toBe('beta');
-		expect(host.changes[0].reason).toBe('none');
+		expect(host.changes.map(({ value, reason }) => ({ value, reason }))).toEqual([{ value: 'beta', reason: 'none' }]);
 		expect(get('trigger').getAttribute('role')).toBe('combobox');
 		expect(get('trigger').textContent.trim()).toBe('beta');
 	});
@@ -127,11 +128,13 @@ describe('BrnAutocomplete hidden input', () => {
 		},
 	);
 
-	it('moves focus from the hidden input to the trigger while the input sits in the popup', async () => {
+	it('moves focus from the hidden input to the trigger, not to the clear button before it, while the input sits in the popup', async () => {
 		await create(PopupInputHost, (component) => {
+			component.defaultValue.set('al');
 			component.defaultOpen.set(true);
 		});
 		expect(find('input')).not.toBeNull();
+		expect(get('clear').hidden).toBe(false);
 
 		hiddenInput().focus();
 

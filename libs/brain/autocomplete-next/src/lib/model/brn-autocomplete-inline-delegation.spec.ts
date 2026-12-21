@@ -8,6 +8,8 @@ const KEPT_BY_INLINE: readonly string[] = [
 	'inline-changed',
 	'input-focused',
 	'input-blurred',
+	'input-removed',
+	'disabled-changed',
 	'popup-opened',
 	'popup-closed',
 	'popup-hidden',

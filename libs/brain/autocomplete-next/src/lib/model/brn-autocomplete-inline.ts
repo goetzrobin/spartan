@@ -129,7 +129,7 @@ function focused<Key, Value, Cause>(
 
 function leftInline<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
 	return inlineStepped<Key, Value, Cause>(
-		{ kind: 'closed', ...brnAutocompleteBaseOf(state), completion: '', opening: 'none' },
+		{ kind: 'closed', ...brnAutocompleteBaseOf(state), typing: 'idle', completion: '', opening: 'none' },
 		[
 			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
 			...brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
@@ -205,8 +205,12 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 			const step = brnAutocompleteHiddenInputFocused(state);
 			return inlineStepped(step.state, step.commands);
 		}
-		case 'input-blurred': {
+		case 'input-blurred':
+		case 'input-removed': {
 			return focused(state, 'outside');
+		}
+		case 'disabled-changed': {
+			return event.disabled ? focused(state, 'outside') : inlineStepped(state);
 		}
 		case 'popup-opened':
 		case 'popup-closed':

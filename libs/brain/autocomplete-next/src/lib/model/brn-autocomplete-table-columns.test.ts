@@ -123,6 +123,9 @@ export const columns = {
 	'inline-changed/off': column({ type: 'inline-changed', inline: false }),
 	'input-focused': column({ type: 'input-focused' }),
 	'input-blurred': column({ type: 'input-blurred' }),
+	'input-removed': column({ type: 'input-removed' }),
+	'disabled-changed/on': column({ type: 'disabled-changed', disabled: true }),
+	'disabled-changed/off': column({ type: 'disabled-changed', disabled: false }),
 	'hidden-input-autofilled': column({ type: 'hidden-input-autofilled', value: 'Banana', cause: 'autofill' }),
 	'hidden-input-autofilled/read-only': column(
 		{ type: 'hidden-input-autofilled', value: 'Banana', cause: 'autofill' },
@@ -157,6 +160,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'inline/focused': {},
 	'inline/highlighted': {},
 	'inline/hovered': {},
+	'inline/typing': {},
 	'inline/queried': { autoHighlight: 'when-filtered' },
 	'inline/picking': {},
 	'inline/requeried': {},

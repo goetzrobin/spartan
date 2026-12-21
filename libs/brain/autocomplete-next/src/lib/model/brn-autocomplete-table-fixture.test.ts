@@ -38,6 +38,7 @@ export type Row =
 	| 'inline/focused'
 	| 'inline/highlighted'
 	| 'inline/hovered'
+	| 'inline/typing'
 	| 'inline/queried'
 	| 'inline/picking'
 	| 'inline/requeried'
@@ -167,6 +168,9 @@ export const starts: Record<Row, State> = {
 	'inline/hovered': after(focusedInline, [
 		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true, cause: 'pointer' },
 	]),
+	'inline/typing': after(focusedInline, [
+		{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
+	]),
 	'inline/queried': after(
 		focusedInline,
 		[
@@ -270,6 +274,7 @@ function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
 	if (state.reindex.kind === 'reordering') return 'inline/reordering';
 	if (state.reindex.kind === 'requeried') return 'inline/requeried';
 	if (state.submit.kind === 'awaiting-value') return 'inline/awaiting-submit';
+	if (state.typing === 'typed') return 'inline/typing';
 	if (state.typing === 'queried') return 'inline/queried';
 	if (state.completion !== '') return 'inline/completing';
 	if (state.highlight.kind === 'item')
