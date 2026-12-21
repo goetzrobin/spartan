@@ -19,42 +19,17 @@ import type {
 	BrnCalendarStep,
 } from './brn-calendar-model';
 import { brnCalendarMonthPicked, brnCalendarMonthStepped } from './brn-calendar-month-steps';
-import { type BrnCalendarPlace, brnCalendarPlace, brnCalendarReach, brnCalendarWindow } from './brn-calendar-place';
+import {
+	brnCalendarFocusBeyond,
+	type BrnCalendarPlace,
+	brnCalendarPlace,
+	brnCalendarReach,
+	brnCalendarWindow,
+} from './brn-calendar-place';
 import { brnCalendarPicking, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import { brnCalendarDayDisabled } from './brn-calendar-views';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
-
-function dayFocused<D, Cause>(
-	state: BrnCalendarDaysState<D>,
-	context: BrnCalendarContext<D>,
-	focused: D,
-): BrnCalendarStep<D, Cause> {
-	const place = brnCalendarPlace(state, context);
-	if (!brnCalendarSameDay(context.dates, brnCalendarReach(context, place, focused), focused)) {
-		return brnCalendarIgnored(state);
-	}
-	const arrived = brnCalendarMoved<D, Cause>(
-		context,
-		place,
-		focused,
-		brnCalendarWindow(context, place.month, focused),
-		{ kind: 'on', date: focused },
-	);
-	switch (state.kind) {
-		case 'pristine':
-		case 'resting':
-		case 'arriving': {
-			return arrived;
-		}
-		case 'active': {
-			return brnCalendarSameDay(context.dates, state.focused, focused) ? brnCalendarIgnored(state) : arrived;
-		}
-		case 'moving': {
-			return brnCalendarSameDay(context.dates, state.focused, focused) ? arrived : brnCalendarIgnored(state);
-		}
-	}
-}
 
 function blurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
@@ -70,6 +45,34 @@ function blurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, C
 				commands: [],
 				result: 'accepted',
 			};
+		}
+	}
+}
+
+function dayFocused<D, Cause>(
+	state: BrnCalendarDaysState<D>,
+	context: BrnCalendarContext<D>,
+	focused: D,
+): BrnCalendarStep<D, Cause> {
+	const place = brnCalendarPlace(state, context);
+	if (brnCalendarFocusBeyond(context, place, focused)) {
+		return state.kind === 'moving' ? brnCalendarIgnored(state) : blurred(state);
+	}
+	if (!brnCalendarSameDay(context.dates, brnCalendarReach(context, place, focused), focused)) {
+		return brnCalendarIgnored(state);
+	}
+	const arrived = brnCalendarMoved<D, Cause>(context, place, focused, place.month, { kind: 'on', date: focused });
+	switch (state.kind) {
+		case 'pristine':
+		case 'resting':
+		case 'arriving': {
+			return arrived;
+		}
+		case 'active': {
+			return brnCalendarSameDay(context.dates, state.focused, focused) ? brnCalendarIgnored(state) : arrived;
+		}
+		case 'moving': {
+			return brnCalendarSameDay(context.dates, state.focused, focused) ? arrived : brnCalendarIgnored(state);
 		}
 	}
 }
