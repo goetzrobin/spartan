@@ -1,4 +1,75 @@
-# Handoff: helper15, menu (branch `claude/helper15-menu`)
+# Handoff: helper29, menu (branch `claude/helper29-menu`, taken over from helper15)
+
+## State on 21 December 2026 (helper29)
+
+- Branch started at helper15's `034b92c1a`; main `59698a8d` is merged in `ec75e1b3`. No menu library
+  has a form-control provider, so `equalProposal` needed nothing here.
+- **Last fully gated sha: `e8be9af7d`** (helper15). The gate of `ec75e1b3` is running; see "Gate" below.
+- Commits after the merge:
+  - `b99831c5` `feat(core)`: `brnPointerReversed`, `BrnPointerReversal` and `BrnTravelSide` in core/pure.
+    The popover's root half of `closeOnPointerReversal` should use the same three.
+  - `a896603f` `feat(dropdown-menu)`: `initialFocus` on `brnMenuPopup` and the six helm contents.
+  - `424071c0` `feat(dropdown-menu)`: `closeOnPointerReversal` on `brnSubmenuTrigger`, with
+    `provideBrnMenuConfig` / `provideBrnMenuConfigLayer` and the key in the three helm configs.
+  - `ddbaf701` `test(dropdown-menu)`: `menu-843`, `menu-855`, `menu-882`, `menu-886`; notes of the open
+    traces name the engine change each waits for.
+- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 of 285; total 665 -> 669 of 1,088.
+- Red: the 4 `menu-458` cases only (`brn-menu-transition-cycles.spec.ts`).
+
+### Engine changes the menu waits for (design notes for helper30, through the lead)
+
+The upstream tests are written already. They are in `.agents/handoff/helper29-menu-engine-tests/`; drop
+the `.txt` and move them to `libs/brain/menu-next/src/lib/`. The tests that pass without an engine
+change are committed; these are the red ones.
+
+1. `open-input-initial` for `menu-458`: the design is under "In progress" below.
+2. **Outside press policy** (`menu-816`, `818`, `823`, `837` to `842`, and `822`). Base UI's menu passes
+   `outsidePressEvent: { mouse: 'sloppy', touch: 'sloppy' }` (MenuRoot.test.tsx:220): it closes on the
+   press, on a touch that moves more than 10px, on the touchend after 5px, and on the mousedown that
+   follows a tap. Our tree closes on the click only, `brnDraggedOutside` leaves out every overlay with a
+   backdrop (so a modal menu ignores all touch drags), and there is no rule for a press on a scrollbar.
+   Shape: a behaviour `outsidePress: 'intentional' | 'sloppy'` per overlay registration, decided in
+   `model/brn-overlay-press.ts`. `menu-842` passes today for the wrong reason, so it is not tagged.
+3. **Close type of an item press** (`menu-865`, `866`): `item-press` carries no press type, so
+   `finalFocus` gets `''`. Shape: `{ type: 'item-press'; press: BrnPressInput | null }`; the item knows
+   the pointer type of its own pointerdown.
+4. **Focus recovery to a tabbable element** (`menu-875`, `876`): the keeper focuses the popup itself.
+   Base UI's menu sets `restoreFocus` (MenuPopup.tsx:200). Shape: a behaviour
+   `focusRecovery: 'popup' | 'tabbable'`.
+5. **Focus on a hover open**: `openingCommands` (`model/brn-popover-steps.ts`) sends the initial focus
+   for a pinned popover only. Base UI's root menu takes focus on a hover open too (MenuPopup.tsx:81,
+   FloatingFocusManager.tsx:694-716). The owner approved that default, with `[initialFocus]="false"` as
+   the way back, but the menu cannot do it alone. No migration row is written until it is true.
+   Shape: a behaviour `hoverOpenFocus: 'none' | 'initial'`.
+6. The root half of `closeOnPointerReversal`, then `ngmenu-88`.
+
+### Next
+
+- Checkbox and radio item indicators (`menu-130` to `132`, `488` to `490`): ours only toggle `hidden`;
+  upstream mounts and unmounts them with an exit animation. The checkbox library has the model
+  (`checkbox-next/src/lib/model/brn-checkbox-indicator-model.ts`), private to that library.
+- The ng-primitives hover traces that need no engine change: `ngmenu-70`, `72`, `82`, `95`.
+- Filterable menu, slices 1 to 3 (below).
+
+### Questions sent to the lead
+
+- `tools/ratchet/shared-vocabulary.json` should list `BrnPointerReversal`; `tools/` is outside this
+  branch's files.
+- `menu-884` and `menu-885` test React's synthetic event tree; an Angular portal has only the DOM tree.
+
+### Gotchas (helper29)
+
+- The container's browser is build 1243 and the repo's Playwright expects 1255. Point
+  `PLAYWRIGHT_BROWSERS_PATH` at a directory that links `chromium-1255`, `chromium_headless_shell-1255`
+  and `ffmpeg-1013` to the installed builds.
+- Lint and typecheck beside a browser run can use up the 16 GB.
+- The pre-commit hook rewrites 16 CLI templates on every helm commit. Put them back with
+  `git checkout origin/main -- libs/cli/src/generators/ui` and amend.
+- `git merge` stops at the commit-msg hook in a fresh clone; `git commit --no-edit` completes it.
+
+---
+
+# helper15's notes
 
 ## Scope
 
@@ -146,10 +217,10 @@ The highlight-origin and menu-522 failures of the first handoff are fixed (`0f70
 
 ## Queue (lead's order)
 
-1. The submenu half of closeOnPointerReversal.
+1. The submenu half of closeOnPointerReversal. DONE (helper29).
 2. The root half (popover-next commit) and the ngmenu-88 port.
 3. menu-458 (engine event `open-input-initial`, then the spec goes green).
-4. The initialFocus input (proposal 7).
+4. The initialFocus input (proposal 7). DONE (helper29), except focus on a hover open.
 5. Filterable slice 1, then 2, then 3.
 
 Before the queue: merge main `263b506c` and run the full gate (it takes over 2 hours; run its parts in
