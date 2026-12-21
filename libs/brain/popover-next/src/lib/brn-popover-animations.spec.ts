@@ -33,7 +33,30 @@ async function frames(fixture: ComponentFixture<unknown>, count = 3): Promise<vo
 	}
 }
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+function ownAnimations(element: Element | null = content()): Animation[] {
+	return element?.getAnimations() ?? [];
+}
+
+async function finishTransitions(
+	fixture: ComponentFixture<unknown>,
+	element: Element | null = content(),
+): Promise<void> {
+	const running = ownAnimations(element);
+	expect(running.length).toBeGreaterThan(0);
+	running.forEach((animation) => animation.finish());
+	await frames(fixture);
+}
+
+async function finishRunning(fixture: ComponentFixture<unknown>): Promise<void> {
+	ownAnimations().forEach((animation) => animation.finish());
+	await frames(fixture);
+}
+
+async function openAndSettle(fixture: ComponentFixture<unknown>): Promise<void> {
+	await pressTrigger(fixture);
+	await frames(fixture);
+	await finishTransitions(fixture);
+}
 
 async function pressTrigger(fixture: ComponentFixture<unknown>): Promise<void> {
 	const trigger = document.querySelector<HTMLElement>('[data-testid="trigger"]');
@@ -59,9 +82,9 @@ function watchStartingStyle(): { seen: () => number; stop: () => void } {
 
 // The test setup turns transitions off for every element; this popup needs a real one.
 const css = `
-	.panel { transition: opacity 100ms !important; }
+	.panel { transition: opacity 60s !important; }
 	.panel[data-starting-style], .panel[data-ending-style] { opacity: 0; }
-	.slow-child { transition: color 400ms !important; }
+	.slow-child { transition: color 120s !important; }
 	.panel[data-ending-style] .slow-child { color: red; }
 `;
 
@@ -95,50 +118,47 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(watcher.seen()).toBeGreaterThan(0);
 		expect(content()?.hasAttribute('data-starting-style')).toBe(false);
 		expect(fixture.componentInstance.completed).toEqual([]);
-		await wait(150);
-		await frames(fixture);
+		await finishTransitions(fixture);
 		expect(fixture.componentInstance.completed).toEqual([true]);
 		watcher.stop();
 	});
 
 	it('keeps the popup with data-ending-style until the exit transition ends, then removes it [root-1, conformance-29, old-pop-6]', async () => {
 		const fixture = await create();
-		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
+		await openAndSettle(fixture);
 		await pressTrigger(fixture);
 		await frames(fixture, 2);
 		expect(content()?.hasAttribute('data-ending-style')).toBe(true);
 		expect(fixture.componentInstance.completed).toEqual([true]);
-		await wait(150);
 		await frames(fixture);
+		expect(content()).not.toBeNull();
+		await finishTransitions(fixture);
 		expect(content()).toBeNull();
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
 	});
 
 	it('removes the popup when its own exit transition ends, without waiting for a longer one in a child', async () => {
 		const fixture = await create();
+		await openAndSettle(fixture);
 		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
-		await pressTrigger(fixture);
-		await wait(200);
-		await frames(fixture);
+		await frames(fixture, 2);
+		const child = content()?.querySelector('.slow-child') ?? null;
+		const childRunning = ownAnimations(child);
+		expect(childRunning.length).toBeGreaterThan(0);
+		await finishTransitions(fixture);
 		expect(content()).toBeNull();
+		expect(childRunning.some((animation) => animation.playState === 'finished')).toBe(false);
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
 	});
 
 	it('still removes the popup when its exit transition is cancelled', async () => {
 		const fixture = await create();
-		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
+		await openAndSettle(fixture);
 		await pressTrigger(fixture);
 		await frames(fixture, 2);
-		const running = content()?.getAnimations() ?? [];
+		const running = ownAnimations();
 		expect(running.length).toBeGreaterThan(0);
 		running.forEach((animation) => animation.cancel());
-		await wait(50);
 		await frames(fixture);
 		expect(content()).toBeNull();
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
@@ -152,32 +172,28 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		const running = element?.getAnimations() ?? [];
 		expect(running.length).toBeGreaterThan(0);
 		running.forEach((animation) => animation.cancel());
-		element?.animate([{ opacity: 0 }, { opacity: 1 }], 400);
-		await wait(200);
+		const replacement = element?.animate([{ opacity: 0 }, { opacity: 1 }], 60_000);
 		await frames(fixture);
 		expect(fixture.componentInstance.completed).toEqual([]);
-		await wait(300);
+		replacement?.finish();
 		await frames(fixture);
 		expect(fixture.componentInstance.completed).toEqual([true]);
 	});
 
 	it('waits again for the exit animation that replaces a cancelled one before it removes the popup', async () => {
 		const fixture = await create();
-		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
+		await openAndSettle(fixture);
 		await pressTrigger(fixture);
 		await frames(fixture, 2);
 		const element = content();
-		const running = element?.getAnimations() ?? [];
+		const running = ownAnimations(element);
 		expect(running.length).toBeGreaterThan(0);
 		running.forEach((animation) => animation.cancel());
-		element?.animate([{ opacity: 1 }, { opacity: 0 }], 400);
-		await wait(200);
+		const replacement = element?.animate([{ opacity: 1 }, { opacity: 0 }], 60_000);
 		await frames(fixture);
 		expect(content()).toBe(element);
 		expect(fixture.componentInstance.completed).toEqual([true]);
-		await wait(300);
+		replacement?.finish();
 		await frames(fixture);
 		expect(content()).toBeNull();
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
@@ -185,9 +201,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 
 	it('holds the last exit keyframe while closing and restores the fill mode on reopen [old-pop-7]', async () => {
 		const fixture = await create();
-		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
+		await openAndSettle(fixture);
 		content()?.style.setProperty('animation-fill-mode', 'backwards');
 		await pressTrigger(fixture);
 		await frames(fixture, 1);
@@ -199,14 +213,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 
 	it('keeps the popup open when it is reopened during the exit transition [old-pop-8]', async () => {
 		const fixture = await create();
-		await pressTrigger(fixture);
-		await wait(150);
-		await frames(fixture);
+		await openAndSettle(fixture);
 		await pressTrigger(fixture);
 		await frames(fixture, 1);
 		await pressTrigger(fixture);
-		await wait(200);
 		await frames(fixture);
+		await finishRunning(fixture);
 		expect(content()).not.toBeNull();
 		expect(content()?.hasAttribute('data-ending-style')).toBe(false);
 	});
@@ -224,16 +236,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		fixture.componentInstance.keepMounted.set(true);
 		await frames(fixture);
 		await pressTrigger(fixture);
-		await wait(150);
 		await frames(fixture);
+		await finishRunning(fixture);
 		const element = content();
 		await pressTrigger(fixture);
-		await wait(150);
 		await frames(fixture);
+		await finishRunning(fixture);
 		const watcher = watchStartingStyle();
 		await pressTrigger(fixture);
-		await wait(150);
 		await frames(fixture);
+		await finishRunning(fixture);
 		expect(content()).toBe(element);
 		expect(watcher.seen()).toBe(1);
 		watcher.stop();

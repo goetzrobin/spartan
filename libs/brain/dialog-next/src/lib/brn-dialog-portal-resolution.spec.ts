@@ -212,7 +212,7 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog portal container resolut
 		fixture.destroy();
 	});
 
-	it('moves the popup to a container that replaces a reference before it attaches', async () => {
+	it('moves the popup to a container that replaces a reference before it attaches [dlg-282]', async () => {
 		const fixture = TestBed.createComponent(ReplacedBeforeAttachHost);
 		await settleUntil(fixture, () => find('second')?.contains(find('popup')) === true);
 

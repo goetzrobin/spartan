@@ -764,7 +764,8 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
    New for the dialog in v1.10.0.
 2. `dlg-281` **mounts the popup once in a connected container when later updates replace its ref** (browser; covered)
    New for the dialog in v1.10.0.
-3. `dlg-282` **$name a container that replaces a ref before it attaches** (browser; gap)
+3. `dlg-282` **$name a container that replaces a ref before it attaches** (browser; covered)
+   brn-dialog-portal-resolution.spec.ts: "moves the popup to a container that replaces a reference before it attaches". Recorded difference, by the owner's decision: for the `clear` case Base UI keeps the popup unmounted while the container is an explicit `null`; ours mounts it in `<body>` and moves it into the container once one arrives. In Angular `null` and `undefined` both mean "nothing yet" (a `viewChild` before render, the `async` pipe before its first value), and the 2.x input rule reads `undefined` and `null` as not set. ng-primitives asserts `null` = body: ngdlg-63 ("renders into the body when the container option is null, despite the configured one") and ngdlg-134 ("renders into the body when the input is null, despite the configured container").
    New for the dialog in v1.10.0.
 4. `dlg-283` **renders the popup in the default container when a ref stays empty** (browser; covered)
    brn-dialog-portal-resolution.spec.ts: "renders the popup in the default container when a template reference stays empty". Ours has no portal element: the popup is the node the portal mounts, so its parent is checked.
@@ -781,10 +782,10 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 
 ### container resolution › during a view transition
 
-1. `dlg-288` **$name without canceling the transition** (browser; gap)
-   New for the dialog in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function')`, but that skip is false in its own CI at 37df60d: the dialog passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
-2. `dlg-289` **does not cancel a transition that reveals a hidden pending popup** (browser; gap)
-   New for the dialog in v1.10.0. Upstream guards it with `exhaustive && skipIf(isJSDOM || !React.ViewTransition || typeof document.startViewTransition !== 'function') && skipIf(!React.Activity)`, but that skip is false in its own CI at 37df60d: the dialog passes `exhaustive: true`, React 19.3.1 exports `ViewTransition` and `Activity`, and the browser tests run in Chromium, which has `document.startViewTransition`. So it runs upstream and stays in the total.
+1. `dlg-288` **$name without canceling the transition** (browser; react-only: packages/react/test/portalConformanceTests.tsx:562, the cases run inside a React `ViewTransition` and check that the portal's `flushSync` does not cancel it; Angular has no `ViewTransition` component or `flushSync`)
+   New for the dialog in v1.10.0. By the owner's decision the transition half is React-only. The container half (`clear`) is the recorded difference of dlg-282; the same mounts without a transition are dlg-280 (ancestor ref) and dlg-281 (replaced ref).
+2. `dlg-289` **does not cancel a transition that reveals a hidden pending popup** (browser; react-only: packages/react/test/portalConformanceTests.tsx:658, the pending popup is hidden by React `Activity` while a React `ViewTransition` runs; Angular has neither)
+   New for the dialog in v1.10.0. React-only by the owner's decision.
 
 ### prop: render › $name
 
