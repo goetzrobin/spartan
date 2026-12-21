@@ -1,0 +1,69 @@
+import { brnCloseType, brnFocusRing } from './brn-popover-close-type';
+import { type BrnFocusRing, type BrnFocusWhen, brnTargetFocus } from './brn-popover-focus-model';
+import type {
+	BrnCloseBy,
+	BrnCloseRequest,
+	BrnPopoverChangeReason,
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverOwner,
+} from './brn-popover-model';
+import { ownerSource, ownerTrigger } from './brn-popover-owner';
+
+function finalFocus(
+	owner: BrnPopoverOwner,
+	reason: BrnPopoverChangeReason,
+	by: BrnCloseBy,
+	context: BrnPopoverContext,
+): BrnPopoverCommand[] {
+	const rule = context.finalFocus;
+	switch (rule.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'custom': {
+			const closeType = brnCloseType(reason, by);
+			const ring = brnFocusRing(closeType);
+			return [{ type: 'focus-final', reason, closeType, trigger: ownerTrigger(owner), ring }];
+		}
+		case 'trigger': {
+			return rule.blockedBy.includes(reason)
+				? []
+				: [returnFocus(owner, rule.when, brnFocusRing(brnCloseType(reason, by)))];
+		}
+	}
+}
+
+function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen, ring: BrnFocusRing): BrnPopoverCommand {
+	switch (owner.kind) {
+		case 'trigger': {
+			return { type: 'focus', target: 'trigger', when, trigger: owner.trigger, source: ownerSource(owner), ring };
+		}
+		case 'program': {
+			const trigger = owner.trigger ?? owner.fallback;
+			return { type: 'focus', target: 'before-open', when, trigger, source: null, ring };
+		}
+		case 'area': {
+			return { type: 'focus', target: 'before-open', when, trigger: null, source: ownerSource(owner), ring };
+		}
+	}
+}
+
+export function brnCloseFocusCommands(
+	owner: BrnPopoverOwner,
+	close: BrnCloseRequest,
+	context: BrnPopoverContext,
+): BrnPopoverCommand[] {
+	const { focus, reason, by } = close;
+	if (focus === null) {
+		return [];
+	}
+	if (focus === 'final') {
+		return finalFocus(owner, reason, by, context);
+	}
+	if (typeof focus === 'object') {
+		return [{ type: 'focus', ...focus }];
+	}
+	const move = { when: 'always' as const, trigger: ownerTrigger(owner), source: ownerSource(owner) };
+	return [{ type: 'focus', ...brnTargetFocus(focus, move, 'browser') }];
+}

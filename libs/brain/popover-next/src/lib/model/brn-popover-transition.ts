@@ -5,6 +5,7 @@ import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
+import { brnPopupFocusLost } from './brn-popover-focus-lost';
 import { brnGuardWhileOpen } from './brn-popover-guard';
 import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
 import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -45,6 +46,7 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
 	if (event.type === 'trigger-recycled') return brnRecycleTrigger(state, event.trigger, event.kept, context);
 	if (event.type === 'payload-changed') return brnPayloadChanged(state, event.trigger);
+	if (event.type === 'popup-focus-lost') return brnPopupFocusLost(state);
 	if (event.type === 'behavior-placement-changed' || event.type === 'positioned') {
 		return brnPlacementStep(state, event, context);
 	}

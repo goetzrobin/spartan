@@ -1,12 +1,10 @@
-function lost(active: Element | null): boolean {
-	if (active === null || active === active.ownerDocument.body) return true;
-	return active instanceof HTMLElement && !active.checkVisibility();
-}
+import { brnActiveFocus, brnFocusGone } from './brn-popover-active-focus';
 
 export function brnKeepFocusInside(
 	popup: HTMLElement,
 	isOpen: () => boolean,
-	holdsFocus: () => boolean = () => false,
+	holdsFocus: () => boolean,
+	focusLost: () => void,
 ): () => void {
 	const document = popup.ownerDocument;
 	let holding = false;
@@ -19,13 +17,14 @@ export function brnKeepFocusInside(
 		if (holding && active instanceof HTMLElement) last = active;
 	};
 	const recover = () => {
-		if (!holding || !isOpen() || !lost(document.activeElement)) return;
+		if (!holding || !isOpen() || !brnFocusGone(brnActiveFocus(document, popup))) return;
 		popup.focus({ preventScroll: true });
+		focusLost();
 	};
 	const pressEnded = () => {
 		stopWaiting();
 		setTimeout(() => {
-			if (!popup.isConnected || !isOpen() || !holdsFocus() || !lost(document.activeElement)) return;
+			if (!popup.isConnected || !isOpen() || !holdsFocus() || !brnFocusGone(brnActiveFocus(document, popup))) return;
 			(last?.isConnected ? last : popup).focus({ preventScroll: true });
 		});
 	};

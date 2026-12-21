@@ -338,7 +338,7 @@ describe('BrnPopover model, focus in each open mode', () => {
 	it('a hover open without a trap returns focus to the trigger before the popup and closes after it', () => {
 		const { state, steps } = run(plain, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
 		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' } },
+			{ type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' }, ring: 'browser' },
 		]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 		expect(steps[3]?.commands[1]).toEqual({
@@ -353,7 +353,13 @@ describe('BrnPopover model, focus in each open mode', () => {
 	it('a pinned popover moves focus into the popup after the trigger and closes before it', () => {
 		const { steps } = run(dialog, [press(), guard('after-trigger'), guard('before-trigger')]);
 		expect(steps[1]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-initial', when: 'always', trigger: null, source: { kind: 'tab' } },
+			{
+				type: 'focus',
+				target: 'popup-first',
+				when: 'always',
+				trigger: null,
+				source: { kind: 'tab' },
+			},
 		]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 		expect(types(steps[2])).toEqual([
@@ -458,7 +464,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		const free = run(plain, [enter(), openTimer(), [press(), dialog], [guard('before-popup'), dialog]]);
 		expect(types(free.steps[2])).toEqual(['cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer']);
 		expect(free.steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' } },
+			{ type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' }, ring: 'browser' },
 		]);
 	});
 

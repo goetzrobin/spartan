@@ -157,6 +157,10 @@ function nextActive<N>(
 		case 'session-read': {
 			return step(state);
 		}
+		case 'base-settled': {
+			if (session.base.kind === 'settled') return step(state);
+			return active({ session: { ...session, base: { kind: 'settled', at: event.scroll } }, commands: [] });
+		}
 		case 'closed': {
 			return step({ kind: 'inactive', root: state.root }, brnDrawerKeyboardCleanedUp(session));
 		}
