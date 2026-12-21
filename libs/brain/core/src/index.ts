@@ -3,6 +3,7 @@ export * from './helpers/brn-class-value';
 export * from './helpers/brn-classes';
 export * from './helpers/brn-config';
 export * from './helpers/brn-ids';
+export * from './helpers/brn-pointer-type-of';
 export * from './helpers/brn-program';
 export * from './helpers/computed-previous';
 export * from './helpers/create-hover-observable';

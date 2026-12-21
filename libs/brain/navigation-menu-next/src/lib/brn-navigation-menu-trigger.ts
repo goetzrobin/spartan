@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnPointerType, type BrnPressInput } from '@spartan-ng/brain/core';
+import { type BrnPointerType, type BrnPressInput, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import {
 	BrnPopoverIds,
 	type BrnTriggerId,
@@ -93,8 +93,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	protected onPointerDown(event: PointerEvent): void {
 		this._menu.pointerLock.triggerPressed();
-		if (event.pointerType === 'touch') this._lastPointer = 'touch';
-		else this._lastPointer = event.pointerType === 'pen' ? 'pen' : 'mouse';
+		this._lastPointer = brnPointerTypeOf(event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

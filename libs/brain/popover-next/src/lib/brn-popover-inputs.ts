@@ -1,5 +1,5 @@
 import { type SimpleChange } from '@angular/core';
-import { type BrnMs, brnMs, brnOptionalBoolean, type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { type BrnMs, brnMs, brnOptionalBoolean, brnPointerTypeOf, type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnInitialEntry } from './brn-popover-behavior';
 import type { BrnPopoverInstant } from './model/brn-popover-derived';
@@ -117,10 +117,7 @@ export function brnFinalFocusMode(value: BrnFinalFocus, trigger: BrnPopoverFinal
 
 export function brnPressInput(event: MouseEvent): BrnPressInput {
 	if (event.type === 'click' && event.detail === 0) return 'keyboard';
-	if (!(event instanceof PointerEvent)) return 'mouse';
-	if (event.pointerType === 'touch') return 'touch';
-	if (event.pointerType === 'pen') return 'pen';
-	return 'mouse';
+	return event instanceof PointerEvent ? brnPointerTypeOf(event) : 'mouse';
 }
 
 interface BrnTriggerChoice {

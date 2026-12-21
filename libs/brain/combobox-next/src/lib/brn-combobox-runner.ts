@@ -1,5 +1,6 @@
 import type { BrnHighlightReason } from '@spartan-ng/brain/core';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import type { BrnComboboxTextField } from './brn-combobox-keys';
 import type {
 	BrnComboboxChangeReason,
 	BrnComboboxCommand,
@@ -24,7 +25,7 @@ export interface BrnComboboxRunTarget {
 	propose(value: BrnSelectedValue<unknown>, reason: BrnComboboxValueReason, cause: Event | null): void;
 	proposeInput(value: string, reason: BrnComboboxChangeReason, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
-	input(): HTMLInputElement | null;
+	input(): BrnComboboxTextField | null;
 	trigger(): HTMLElement | null;
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;

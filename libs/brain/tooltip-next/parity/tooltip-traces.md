@@ -351,8 +351,8 @@ Base UI's Provider is a component around a group of tooltips. Ours is the `brnTo
     New upstream in v1.10.0 (#6488, from FloatingDelayGroup). The instant mark is ours to test; the Strict Mode replay is React's.
 14. `tt-207` **waits for the opening delay after an Activity hides the provider during its timeout** (browser; react-only: packages/react/src/tooltip/provider/TooltipProvider.test.tsx:509, React Activity mode hidden keeps state and tears down effects. Angular has no Activity, and destroying a view drops its state)
     New upstream in v1.10.0. React `<Activity>`. Closed as react-only, by the owner's decision.
-15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; gap)
-    New upstream in v1.10.0 (#6488, from FloatingDelayGroup). Needs an engine change: the popover closes with reason `none` when its owning trigger leaves the DOM, and keeps a pending close open under a `removed` owner, so the tooltip cannot tell its group that the close came from the removal without guessing.
+15. `tt-208` **waits for the opening delay when the active trigger unmounts** (browser; covered)
+    New upstream in v1.10.0 (#6488, from FloatingDelayGroup).
 
 ## TooltipTrigger.test.tsx
 
@@ -639,7 +639,7 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
    New for the tooltip in v1.10.0.
 3. `tt-238` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the tooltip in v1.10.0.
-4. `tt-239` **moves the popup when the container changes** (browser; gap)
+4. `tt-239` **moves the popup when the container changes** (browser; covered)
    New for the tooltip in v1.10.0.
 5. `tt-240` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the tooltip in v1.10.0.
@@ -655,23 +655,23 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 
 ### container resolution
 
-1. `tt-244` **mounts inside an ancestor ref before the next paint** (browser; gap)
+1. `tt-244` **mounts inside an ancestor ref before the next paint** (browser; covered)
    New for the tooltip in v1.10.0.
-2. `tt-245` **mounts the popup once in a connected container when later updates replace its ref** (browser; gap)
+2. `tt-245` **mounts the popup once in a connected container when later updates replace its ref** (browser; covered)
    New for the tooltip in v1.10.0.
 3. `tt-246` **$name a container that replaces a ref before it attaches** (browser; gap)
    New for the tooltip in v1.10.0.
 4. `tt-247` **renders the popup in the default container when a ref stays empty** (browser; covered)
    brain (`brn-tooltip-portal-resolution.spec.ts`): "renders the popup in the default container when a template reference stays empty". The node the portal mounts is the positioner around the popup.
    New for the tooltip in v1.10.0.
-5. `tt-248` **mounts a popup $name inside the portal it is rendered in** (browser; gap)
+5. `tt-248` **mounts a popup $name inside the portal it is rendered in** (browser; covered)
    New for the tooltip in v1.10.0.
 6. `tt-249` **mounts deeply nested popups inside the refs of their ancestors** (browser; covered)
    brain (`brn-tooltip-portal-resolution.spec.ts`): "mounts deeply nested popups inside the template references of their ancestors".
    New for the tooltip in v1.10.0.
 7. `tt-250` **mounts sibling popups in their ancestor refs without a commit for each** (browser; react-only: packages/react/test/portalConformanceTests.tsx:463, counts React commits with React.Profiler. Angular has no commit to count)
    New for the tooltip in v1.10.0.
-8. `tt-251` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; gap)
+8. `tt-251` **keeps the popup connected when an exit animation removes its container in the same checkpoint** (browser; covered)
    New for the tooltip in v1.10.0.
 
 ### container resolution › during a view transition

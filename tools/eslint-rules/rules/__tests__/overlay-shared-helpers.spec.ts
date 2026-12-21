@@ -42,6 +42,31 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 		},
+		{
+			code: "import { brnPointerTypeOf } from '@spartan-ng/brain/core'; const input = brnPointerTypeOf(event);",
+			options,
+			filename: radio,
+		},
+		{
+			code: "export function brnPointerTypeOf(event) { return event.pointerType === 'pen' ? 'pen' : 'mouse'; }",
+			options,
+			filename: '/repo/libs/brain/core/src/helpers/brn-pointer-type-of.ts',
+		},
+		{
+			code: "if (event.pointerType === 'mouse') this.hover();",
+			options,
+			filename: radio,
+		},
+		{
+			code: "if (event.pointerType !== 'touch') this.hover();",
+			options,
+			filename: radio,
+		},
+		{
+			code: "const pen = tool.kind === 'pen';",
+			options,
+			filename: radio,
+		},
 	],
 	invalid: [
 		{
@@ -61,6 +86,24 @@ run(RULE_NAME, rule, {
 			options,
 			filename: radio,
 			errors: [{ messageId: 'focusStaysInside' }],
+		},
+		{
+			code: "if (event.pointerType === 'touch') last = 'touch'; else last = event.pointerType === 'pen' ? 'pen' : 'mouse';",
+			options,
+			filename: '/repo/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts',
+			errors: [{ messageId: 'pointerTypeOf' }],
+		},
+		{
+			code: "function input(event) { if ('pen' === event.pointerType) return 'pen'; return 'mouse'; }",
+			options,
+			filename: radio,
+			errors: [{ messageId: 'pointerTypeOf' }],
+		},
+		{
+			code: "const notPen = event.pointerType !== 'pen';",
+			options,
+			filename: radio,
+			errors: [{ messageId: 'pointerTypeOf' }],
 		},
 	],
 });

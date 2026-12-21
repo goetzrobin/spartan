@@ -19,19 +19,13 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import {
-	brnFocusStaysInside,
-	BrnIds,
-	brnOptional,
-	brnOwnEvent,
-	brnProgram,
-	type BrnUnset,
-} from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOwnEvent, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
 import { brnFormControlHandle } from './brn-form-control-handle';
 import { brnFormControlInputEvents } from './brn-form-control-input-events';
+import { BrnFormControlRegions } from './brn-form-control-regions';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
 import { brnFormControlContext, brnFormControlSignals } from './brn-form-control-signals';
 import {
@@ -185,6 +179,12 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
 	});
 
+	public readonly focusRegions = new BrnFormControlRegions(this._element, {
+		focused: (event: FocusEvent) => {
+			this._focusedIn(event);
+		},
+		blurred: () => this._program.send({ type: 'blurred' }),
+	});
 	public readonly state = this._program.state;
 	private readonly _views = brnFormControlSignals(this._program.state, this._options, this._governance, this._binding);
 	public readonly value = this._views.value;
@@ -294,6 +294,6 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
-		if (!brnFocusStaysInside(this._element, event)) this._program.send({ type: 'blurred' });
+		this.focusRegions.focusedOut(event);
 	}
 }
