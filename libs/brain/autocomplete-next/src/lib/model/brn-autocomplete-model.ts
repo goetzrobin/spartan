@@ -60,6 +60,8 @@ export type BrnAutocompleteReindex =
 
 export const BRN_AUTOCOMPLETE_REINDEX_SETTLED: BrnAutocompleteReindex = { kind: 'settled' };
 
+export type BrnAutocompleteHighlightOrigin = 'auto' | 'user';
+
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
@@ -87,8 +89,13 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 			readonly opening: BrnAutocompleteOpening;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
 			readonly reindex: BrnAutocompleteReindex;
+			readonly origin: BrnAutocompleteHighlightOrigin;
 	  } & BrnAutocompleteBase<Key, Value>)
-	| ({ readonly kind: 'closing'; readonly highlight: BrnListHighlight<Key> } & BrnAutocompleteBase<Key, Value>)
+	| ({
+			readonly kind: 'closing';
+			readonly highlight: BrnListHighlight<Key>;
+			readonly origin: BrnAutocompleteHighlightOrigin;
+	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
 export type BrnAutocompleteLive<Key, Value, Cause> = Exclude<

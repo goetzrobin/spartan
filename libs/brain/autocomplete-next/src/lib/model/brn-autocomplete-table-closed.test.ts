@@ -70,7 +70,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/arrow-opening', Record<Colum
 		'clear-pressed': 'same | - | propose "" clear-press, focus input',
 		'clear-pressed/read-only': 'same | - | -',
 		'popup-opened': 'open "a" [a b d] pointer | - | -',
-		'popup-opened/always': 'open "a" [a*@0/none b d] pointer | - | report a@0 none, scroll a',
+		'popup-opened/always': 'open "a" [a*@0/none~auto b d] pointer | - | report a@0 none, scroll a',
 		'popup-opened/auto': 'open "a" [a b d] pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',

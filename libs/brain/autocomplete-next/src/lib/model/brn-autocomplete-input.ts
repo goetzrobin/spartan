@@ -224,7 +224,7 @@ function navigated<Key, Value, Cause>(
 		case 'open': {
 			const step = brnAutocompleteSettled<Key, Value, Cause>(
 				state,
-				{ ...state, highlight: moved(state, key, context), modality: 'keyboard' },
+				{ ...state, highlight: moved(state, key, context), origin: 'user', modality: 'keyboard' },
 				context,
 				{ cause: 'list', opening: 'none', clearedBy: 'keyboard' },
 			);

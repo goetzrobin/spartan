@@ -43,6 +43,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
 					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 					reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
+					origin: 'auto',
 				},
 				context,
 				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
@@ -59,6 +60,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					opening: BRN_AUTOCOMPLETE_OPENING_SETTLED,
 					pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
 					reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
+					origin: state.origin,
 				},
 				context,
 				BRN_AUTOCOMPLETE_LIST_SETTLE,
@@ -77,7 +79,7 @@ export function brnAutocompletePopupClosed<Key, Value, Cause>(
 		}
 		case 'open': {
 			return brnAutocompleteStepped(
-				{ kind: 'closing', ...base(state), typing: 'idle', highlight: state.highlight },
+				{ kind: 'closing', ...base(state), typing: 'idle', highlight: state.highlight, origin: state.origin },
 				brnAutocompleteReindexFlushed(state.reindex, state.highlight),
 			);
 		}

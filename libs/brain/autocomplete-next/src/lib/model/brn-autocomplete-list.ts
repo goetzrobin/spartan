@@ -12,6 +12,7 @@ import {
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEntry,
 	type BrnAutocompleteEvent,
+	type BrnAutocompleteHighlightOrigin,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteOpening,
@@ -105,40 +106,46 @@ function kept<Key, Value>(highlight: BrnListHighlight<Key>, rendered: Entries<Ke
 	}
 }
 
+interface Placed<Key> {
+	readonly highlight: BrnListHighlight<Key>;
+	readonly origin: BrnAutocompleteHighlightOrigin;
+}
+
 function settledHighlight<Key, Value, Cause>(
 	state: BrnAutocompleteOpen<Key, Value, Cause>,
 	rendered: Entries<Key, Value>,
 	cause: BrnAutocompleteSettleCause,
 	opening: BrnOpenHighlight,
 	context: BrnAutocompleteContext<Key, Value>,
-): BrnListHighlight<Key> {
+): Placed<Key> {
 	const query = context.normalizeQuery(state.value);
 	const auto = brnListAutoHighlights(context.autoHighlight, state.typing === 'queried' ? query : '');
-	const first = auto ? brnListOpenHighlight(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT;
+	const first: Placed<Key> = {
+		highlight: auto ? brnListOpenHighlight(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT,
+		origin: 'auto',
+	};
+	const held: Placed<Key> = { highlight: kept(state.highlight, rendered), origin: state.origin };
 	switch (cause) {
 		case 'opened': {
 			if (opening === 'none' || context.autoHighlight === 'off') return first;
-			return brnListOpenHighlight(rendered, opening, 'keyboard');
+			return { highlight: brnListOpenHighlight(rendered, opening, 'keyboard'), origin: 'user' };
 		}
 		case 'typed': {
-			if (query !== '' || context.autoHighlight !== 'when-filtered') return first;
-			return kept(state.highlight, rendered);
+			return query !== '' || context.autoHighlight !== 'when-filtered' ? first : held;
 		}
 		case 'list':
 		case 'listed':
 		case 'joined':
 		case 'requeried': {
-			const held = kept(state.highlight, rendered);
-			return held.kind === 'item' ? held : first;
+			return held.highlight.kind === 'item' ? held : first;
 		}
 		case 'ordered': {
 			if (state.reindex.kind === 'requeried' && state.highlight.kind === 'item') {
 				const at = brnListHighlightAt(rendered, state.highlight.index, state.highlight.reason);
-				if (at.kind === 'item') return at;
+				if (at.kind === 'item') return { highlight: at, origin: state.origin };
 			}
-			const automatic = state.highlight.kind === 'item' && state.highlight.reason === 'none';
-			const held = kept(state.highlight, rendered);
-			return held.kind === 'item' && !(automatic && first.kind === 'item') ? held : first;
+			const automatic = state.origin === 'auto' && first.highlight.kind === 'item';
+			return held.highlight.kind === 'item' && !automatic ? held : first;
 		}
 	}
 }
@@ -200,7 +207,7 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 				const at = awaited(changed.opening, settle, changed.highlight);
 				const cause = at === null ? settle.cause : 'opened';
 				const opened = at ?? settle.opening;
-				const highlight = settledHighlight(changed, rendered, cause, opened, context);
+				const { highlight, origin } = settledHighlight(changed, rendered, cause, opened, context);
 				const opening: BrnAutocompleteOpening =
 					cause === 'opened' && opened !== 'none' && context.autoHighlight !== 'off' && highlight.kind === 'none'
 						? { kind: 'awaiting-items', at: opened }
@@ -208,7 +215,7 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 				const completion = completionOf(from, highlight, changed, rendered, settle.clearedBy, context);
 				const pending = brnAutocompleteReindexOf(before);
 				const { reindex, reportFrom } = brnAutocompleteReindexed(pending, changed.reindex, from, highlight, cause);
-				return { state: { ...changed, opening, highlight, completion, reindex }, reportFrom };
+				return { state: { ...changed, opening, highlight, origin, completion, reindex }, reportFrom };
 			}
 			case 'closing': {
 				const highlight = kept(changed.highlight, rendered);

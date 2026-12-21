@@ -164,4 +164,20 @@ describe('BrnAutocomplete highlight when items change', () => {
 		expect(highlighted('Apricot')).toBe(true);
 		expect(host.highlights).toEqual([{ value: 'Apricot', index: 0, reason: 'none', event: null }]);
 	});
+
+	it('keeps a keyboard highlight on its item when the list reorders under autoHighlight="always"', async () => {
+		const host = await create((component) => {
+			component.items.set(['Apple', 'Apricot', 'Avocado']);
+			component.autoHighlight.set('always');
+		});
+		await userEvent.click(input());
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(highlighted('Apricot')).toBe(true);
+
+		host.items.set(['Avocado', 'Apricot', 'Apple']);
+		await settle(fixture);
+
+		expect(highlighted('Apricot')).toBe(true);
+	});
 });

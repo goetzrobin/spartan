@@ -86,7 +86,12 @@ function hovered<Key, Value, Cause>(
 	if (!context.highlightItemOnHover) return brnAutocompleteStepped(pointed);
 	const highlight = brnListHighlightOf(brnAutocompleteRenderedOf(state, context), event.key, 'pointer');
 	if (highlight.kind === 'none') return brnAutocompleteStepped(pointed);
-	return brnAutocompleteSettled(state, { ...pointed, highlight }, context, BRN_AUTOCOMPLETE_LIST_SETTLE);
+	return brnAutocompleteSettled(
+		state,
+		{ ...pointed, highlight, origin: 'user' },
+		context,
+		BRN_AUTOCOMPLETE_LIST_SETTLE,
+	);
 }
 
 function pointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit): boolean {
