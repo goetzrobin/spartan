@@ -30,7 +30,7 @@ import { brnHiddenInputType } from './model/brn-form-control-member';
 		'[attr.type]': '_type()',
 		'[attr.autocomplete]': 'hiddenValue() ? (autoComplete() ?? null) : _staticAutoComplete',
 		'[disabled]': '_control.disabled()',
-		'[required]': '_control.required()',
+		'[required]': '_control.required() && !valueElsewhere()',
 		'[style]': '_style()',
 		'(invalid)': 'onInvalid()',
 	},
@@ -49,6 +49,7 @@ export class BrnFormControlInput implements OnInit {
 	public readonly hiddenValue = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly focusable = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autoComplete = input<string | null | undefined>(undefined);
+	public readonly valueElsewhere = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _named = computed(() => this.named() && this._control.name() !== null);
 

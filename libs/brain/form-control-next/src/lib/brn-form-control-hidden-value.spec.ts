@@ -63,6 +63,20 @@ class InFieldHost {}
 })
 class NativeHost {}
 
+@Component({
+	imports: [BrnFormControl, BrnFormControlInput],
+	providers: [provideBrnFormControl<boolean>({ idPrefix: 'elsewhere-', ...BRN_CHECKED_CONTROL })],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnFormControl required>
+			<input brnFormControlInput hiddenValue [valueElsewhere]="elsewhere()" data-testid="hidden" />
+		</div>
+	`,
+})
+class ElsewhereHost {
+	public readonly elsewhere = signal(false);
+}
+
 function hidden(): HTMLInputElement {
 	const element = document.querySelector<HTMLInputElement>('[data-testid="hidden"]');
 	if (element === null) throw new Error('no hidden input');
@@ -106,6 +120,16 @@ describe('BrnFormControlInput as the hidden value input', () => {
 		const fixture = TestBed.createComponent(NativeHost);
 		fixture.detectChanges();
 		expect(hidden().getAttribute('type')).toBe('checkbox');
+		fixture.destroy();
+	});
+
+	it('is not required while other inputs carry the value', () => {
+		const fixture = TestBed.createComponent(ElsewhereHost);
+		fixture.detectChanges();
+		expect(hidden().required).toBe(true);
+		fixture.componentInstance.elsewhere.set(true);
+		fixture.detectChanges();
+		expect(hidden().required).toBe(false);
 		fixture.destroy();
 	});
 
