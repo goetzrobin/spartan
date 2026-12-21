@@ -108,11 +108,11 @@ describe('BrnDrawerSwipeArea opening, from Base UI DrawerSwipeArea.test.tsx', ()
 
 	it('opens on a quick flick that lands its whole travel in a single touch move [drw-102]', async () => {
 		const area = need('swipe-area');
-		touch(area, 'touchstart', { x: 10, y: 120 });
+		touch(area, 'touchstart', { x: 10, y: 120 }, 1);
 		await step(fixture);
-		touch(area, 'touchmove', { x: 10, y: 40 });
+		touch(area, 'touchmove', { x: 10, y: 40 }, 17);
 		await step(fixture);
-		touch(area, 'touchend', { x: 10, y: 40 });
+		touch(area, 'touchend', { x: 10, y: 40 }, 33);
 		await settle(fixture);
 		expect(area).toHaveAttribute('data-open', '');
 	});

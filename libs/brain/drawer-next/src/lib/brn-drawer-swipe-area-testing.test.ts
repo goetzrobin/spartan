@@ -85,7 +85,7 @@ export function pointer(
 	return element.dispatchEvent(stamped(event, time));
 }
 
-export function touch(element: HTMLElement, type: string, point: Point): void {
+export function touch(element: HTMLElement, type: string, point: Point, time: number): void {
 	const item = brnTouch({ identifier: 1, target: element, clientX: point.x, clientY: point.y });
 	const ended = type === 'touchend' || type === 'touchcancel';
 	element.dispatchEvent(
@@ -94,6 +94,7 @@ export function touch(element: HTMLElement, type: string, point: Point): void {
 			cancelable: true,
 			touches: ended ? [] : [item],
 			changedTouches: [item],
+			timeStamp: time,
 		}),
 	);
 }
@@ -116,16 +117,16 @@ export async function swipe(
 	};
 	const timeStep = options.timeStepMs ?? 16;
 	if (options.input === 'touch') {
-		for (const [type, point] of [
-			['touchstart', start],
-			['touchmove', near],
-			['touchmove', end],
+		for (const [type, point, time] of [
+			['touchstart', start, 1],
+			['touchmove', near, 1 + timeStep],
+			['touchmove', end, 1 + 2 * timeStep],
 		] as const) {
-			touch(element, type, point);
+			touch(element, type, point, time);
 			await step(fixture);
 		}
 		await options.beforeRelease?.();
-		touch(element, 'touchend', end);
+		touch(element, 'touchend', end, 1 + 3 * timeStep);
 		await step(fixture);
 		return;
 	}
