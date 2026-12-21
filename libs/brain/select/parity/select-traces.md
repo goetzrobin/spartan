@@ -709,14 +709,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### Form
 
-1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
-   The hidden input exists, but the select provides no form members, so a `brnForm` submit reports the raw value object instead of the itemToStringValue string. Open.
+1. `sel-258` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "submits stringified value to onFormSubmit when itemToStringValue is provided". The select provides form members (`provideBrnSelectMembers`): its hidden input is the validatable, the trigger the focus target, the itemToStringValue string the form value. Failed before the members existed (the raw object was submitted).
 2. `sel-259` **submits to an external form when `form` is provided** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-form.spec.ts`: "submits to an external form when `form` is provided".
 3. `sel-260` **submits multiple values to an external form when `form` is provided** (browser; covered)
    rewrite brn-select-form-submit.spec.ts: "submits multiple values to an external form when `form` is provided". Fails without the per-value inputs' `form` attribute.
-4. `sel-261` **triggers native HTML validation on submit** (browser; missing feature)
-   The hidden input is required, but a `brnForm` submit does not show the field's valueMissing error for the select. Open.
+4. `sel-261` **triggers native HTML validation on submit** (browser; covered)
+   rewrite brn-select-form-submit.spec.ts: "triggers native HTML validation on submit". Failed before the members existed (no valueMissing error showed).
 5. `sel-262` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 6. `sel-263` **revalidates immediately after form submission errors** (browser; not applicable)

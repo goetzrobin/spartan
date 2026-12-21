@@ -28,6 +28,7 @@ import {
 	brnSelectSameValue,
 	brnSelectSerializedFilled,
 } from './brn-select-labels';
+import { provideBrnSelectMembers } from './brn-select-members';
 import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 import type { BrnSelectItemsMounted } from './model/brn-select-model';
@@ -76,6 +77,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnSelectStore(brnSelectOptions),
 		{ provide: BRN_FORM_CONTROL_OPTIONS, useFactory: brnSelectControlOptions },
+		provideBrnSelectMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],

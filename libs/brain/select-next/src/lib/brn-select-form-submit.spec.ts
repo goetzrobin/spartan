@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnFieldImports } from '@spartan-ng/brain/field-next';
-import { type BrnSelectItemToString, BrnSelectImports } from '../index';
-import { get, settle } from './brn-select-testing.test';
+import { BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
+import { userEvent } from 'vitest/browser';
+import { BrnSelectImports, type BrnSelectItemToString } from '../index';
+import { find, get, settle, until } from './brn-select-testing.test';
 
 interface Country {
 	readonly country: string;
@@ -137,6 +138,48 @@ class LabelValueHost {
 	];
 }
 
+@Component({
+	imports: [BrnSelectImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm (formSubmit)="submissions.push($event)">
+			<div brnField name="country">
+				<div brnSelect [defaultValue]="countries[0]" [itemToStringLabel]="byCountry" [itemToStringValue]="byCode">
+					<button brnSelectTrigger><brn-select-value /></button>
+					<div brnSelectPopup *brnSelectPortal>
+						<div brnSelectItem [value]="countries[0]">United States</div>
+						<div brnSelectItem [value]="countries[1]">Canada</div>
+					</div>
+				</div>
+			</div>
+			<button type="submit" data-testid="submit">Submit</button>
+		</form>
+	`,
+})
+class FieldSubmitHost {
+	public readonly countries = COUNTRIES;
+	public readonly byCountry = byCountry as BrnSelectItemToString;
+	public readonly byCode = byCode as BrnSelectItemToString;
+	public readonly submissions: BrnFormSubmitDetails[] = [];
+}
+
+@Component({
+	imports: [BrnSelectImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm>
+			<div brnField name="test">
+				<div brnSelect required>
+					<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+				</div>
+				<div brnFieldError match="valueMissing" data-testid="error">required</div>
+			</div>
+			<button type="submit" data-testid="submit">Submit</button>
+		</form>
+	`,
+})
+class ValidationHost {}
+
 async function render<Host>(host: new () => Host, setup: (host: Host) => void = () => undefined) {
 	const fixture: ComponentFixture<Host> = TestBed.createComponent(host);
 	setup(fixture.componentInstance);
@@ -206,5 +249,28 @@ describe('SelectRoot.test.tsx form submission on the rewrite', () => {
 
 		expect(get('value').textContent?.trim()).toBe('Canada');
 		expect(document.querySelector<HTMLInputElement>('brn-select-inputs input')?.value).toBe('CA');
+	});
+
+	it('submits stringified value to onFormSubmit when itemToStringValue is provided [sel-258]', async () => {
+		const fixture = await render(FieldSubmitHost);
+
+		await userEvent.click(get('submit'));
+		await settle(fixture);
+
+		const { submissions } = fixture.componentInstance;
+		expect(submissions).toHaveLength(1);
+		expect(submissions[0]?.values).toEqual({ country: 'US' });
+	});
+
+	it('triggers native HTML validation on submit [sel-261]', async () => {
+		const fixture = await render(ValidationHost);
+		expect(find('error')?.checkVisibility() ?? false).toBe(false);
+
+		await userEvent.click(get('submit'));
+
+		await until(fixture, () => {
+			expect(find('error')?.checkVisibility()).toBe(true);
+			expect(find('error')?.textContent?.trim()).toBe('required');
+		});
 	});
 });
