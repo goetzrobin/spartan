@@ -244,6 +244,7 @@ export type BrnPopoverEvent =
 	| { type: 'behavior-keep-changed'; keep: boolean }
 	| { type: 'behavior-placement-changed'; owned: boolean }
 	| { type: 'positioned' }
+	| { type: 'popup-focus-lost' }
 	| { type: 'destroyed' };
 
 export type BrnPopoverOutsideEvent = Extract<

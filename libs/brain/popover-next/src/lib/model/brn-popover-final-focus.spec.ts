@@ -32,10 +32,10 @@ describe('BrnPopover model, focus after close', () => {
 
 	it('hands a custom finalFocus the close reason, also after the trigger is removed [ngp-10, ngp-11, ngp-12]', () => {
 		expect(focusOf(run([press, { type: 'close-press', reason: 'close-press' }], custom)[1])).toEqual([
-			{ type: 'focus-final', reason: 'close-press', closeType: null, trigger: T1 },
+			{ type: 'focus-final', reason: 'close-press', closeType: null, trigger: T1, ring: 'browser' },
 		]);
 		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], custom)[2])).toEqual([
-			{ type: 'focus-final', reason: 'escape-key', closeType: 'keyboard', trigger: null },
+			{ type: 'focus-final', reason: 'escape-key', closeType: 'keyboard', trigger: null, ring: 'shown' },
 		]);
 	});
 

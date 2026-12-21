@@ -75,6 +75,7 @@ export class BrnPopoverRunner {
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
 			heldFocus: () => _host.tree.heldFocus(),
+			isOpen: () => _host.isOpen(),
 		});
 	}
 
@@ -124,7 +125,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus-final': {
-				this._focus.moveFinal(command.reason, command.closeType, command.trigger);
+				this._focus.moveFinal(command);
 				return;
 			}
 			case 'lock-scroll': {
@@ -185,7 +186,6 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'leave-tree': {
-				this._focus.dropPending();
 				this._leave();
 				return;
 			}

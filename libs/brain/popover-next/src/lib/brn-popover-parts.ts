@@ -1,7 +1,6 @@
 import {
 	booleanAttribute,
 	computed,
-	DestroyRef,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
@@ -11,8 +10,8 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { brnOptional, type BrnTimeCommand, BrnTimeExecutor, type BrnUnset } from '@spartan-ng/brain/core';
-import { brnKeepFocusInside, brnRefocusIfLost } from './brn-popover-focus-keeper';
+import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverPopupInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
@@ -21,8 +20,6 @@ import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class'
 import { brnPopupPressType } from './brn-popover-press-target';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
-
-type BrnRefocusFrame = Extract<BrnTimeCommand<null>, { type: 'after-frame' }>;
 
 @Directive({
 	selector: '[brnPopoverPopup]',
@@ -54,13 +51,6 @@ export class BrnPopoverPopup implements OnDestroy {
 		positionerClass: this.positionerClass,
 	});
 	private readonly _zone = inject(NgZone);
-	private readonly _frames = new BrnTimeExecutor<BrnRefocusFrame>({
-		destroyRef: inject(DestroyRef),
-		zone: this._zone,
-		finished: () => {
-			brnRefocusIfLost(this._element, () => this._popover.isOpen());
-		},
-	});
 	private readonly _release =
 		typeof MutationObserver === 'undefined'
 			? null
@@ -70,8 +60,7 @@ export class BrnPopoverPopup implements OnDestroy {
 						() => this._popover.isOpen(),
 						() => this._popover.activeModal() !== false,
 						() => {
-							this._frames.cancelAll();
-							this._frames.run({ type: 'after-frame', token: null });
+							this._zone.run(() => this._popover.send({ type: 'popup-focus-lost' }));
 						},
 					),
 				);

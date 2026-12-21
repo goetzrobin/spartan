@@ -4,13 +4,13 @@ export interface BrnFocusable {
 	focus(): void;
 }
 
-type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
+type BrnPopupFocus = 'popup' | 'popup-initial' | 'popup-first' | 'popup-last';
 
 type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
 
 export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
 
-export type BrnFocusWhen = 'always' | 'lost';
+export type BrnFocusWhen = 'always' | 'lost' | 'next-frame' | 'next-frame-if-dropped';
 
 export type BrnFocusRing = 'shown' | 'browser';
 
