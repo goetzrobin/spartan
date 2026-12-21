@@ -26,7 +26,7 @@ explicitly…`) and the owner-decision parity notes (`docs: record the owner's d
 - 2a58ec56d had targeted checks only: the 3 touched specs 44/44, commitlint, format, tsc, lint on the
   changed files, parity, fence, ratchet.
 - **76506eb61** (B3 + the proposal 14 B rework, merged with main f7bdabbf), gated except e2e:
-  - vitest of every `-next` lib plus core in groups of 150 spec files: 1190 files, 66,786 tests. One red:
+  - vitest of every `-next` lib plus core in groups of 150 spec files: 1190 files, 62,787 tests. One red:
     drw-247 (below). No unhandled errors except the browser's "ResizeObserver loop completed with
     undelivered notifications" console warning in navigation-menu-next's pointer-lock spec, which
     vitest does not count.
