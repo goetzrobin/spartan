@@ -21,7 +21,7 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
 - **Head:** the last commit on `claude/helper31-autocomplete`. It is merged with `main` `59698a8d` (PR 165) in `fcebf791`.
 - **State of the checks at `fcebf791`:** format, commitlint, fence, ratchet node tests, eslint-rules, both parity checks, typecheck, lint, `nx build brain` and helm-baseline are green. Red:
   - `pnpm ratchet` (see "Red checks");
-  - `pnpm nx test tools`: the generate-ui-docs snapshot lacks the entry `BrnAutocompleteInputs`. `tools/` is outside this branch's files, so the lead was asked who regenerates it.
+  - `pnpm nx test tools`: the generate-ui-docs snapshot lacked the entry `BrnAutocompleteInputs`. Fixed after it with the lead's permission.
 - **Commits after `fcebf791`:** the hidden-input tests with the corrected first placement, and the manual-unmount tests. The brain autocomplete suite passed 2497 tests with the hidden-input change, before the unmount spec was added.
 - **State of the checks at `ae552859`** (before notes 7, 6 and 8, helm `inline` and the hidden input):
   - green: lint, format check, typecheck, `nx build brain`, both parity checks, commitlint, the fence tests, the ratchet node tests, the eslint-rules tests and `nx test tools`;
@@ -86,6 +86,13 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
     - An open from outside while inline (api, controlled `open`, a race with an arrow-key open in flight) is refused by the engine: no output is cancelled, and the engine and the model cannot disagree. This settles review finding 2.
     - The trigger no longer decides in the directive. This settles review finding 3.
     - Base UI ac-39 (`open inline`): the port asserts only the pointer highlight and aria-activedescendant across an outside blur. Both come from the model's `inline` state, and aria-expanded comes from `inline`, so ac-39 stays green with the engine suspended. It does not need the engine to report open while inline.
+
+## Review of everything after `4563d276` (verdict on `963358ed`: changes needed)
+
+- Fixed: an input that is removed now reports `input-removed`, not a blur; leaving inline clears `typing`; `disabled-changed` ends the focus; the trigger is found by its directive, not by its tag; an inline pick names its key event; the table has the row `inline/typing`.
+- Waits for the engine's `suspended`: a popup opened from outside while inline (finding 2) and the gate in the trigger directive (finding 6).
+- Not changed: which input owns the form value (finding 5). It is Base UI's own rule, `inline || !inputInsidePopup` (`AriaCombobox.tsx:1561`), and Base UI starts with `inputInsidePopup: true` (`AriaCombobox.tsx:417`).
+- Notes left open: a runtime switch to inline with `autoHighlight: 'always'` highlights only at the next list event (finding 8); inline runs through the open path (finding 10). The input's own `disabled` (not the root's) is not reported to the model.
 
 ## Open review notes
 
