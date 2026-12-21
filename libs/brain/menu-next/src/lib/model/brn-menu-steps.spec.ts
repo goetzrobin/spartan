@@ -8,8 +8,8 @@ import {
 	brnMenuItems,
 	brnMenuPending,
 } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
 import { ENTRIES, type Item, type TestEvent, type TestState, after, context } from './brn-menu-table-fixture.test';
+import { nextBrnMenuState } from './brn-menu-update';
 
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
 
@@ -61,7 +61,7 @@ describe('pending highlight on open', () => {
 	});
 
 	it('moves focus to the popup when opened without a highlight while an item is highlighted', () => {
-		const state = opened('none', { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', { type: 'item-focused', item: 'b' });
 		expect(send(state, rendered()).commands).toEqual([{ type: 'focus-popup' }]);
 	});
 
@@ -98,42 +98,48 @@ describe('entry index', () => {
 });
 
 describe('move with loop and skip-disabled', () => {
-	const at = (item: Item): TestState => opened('first', rendered(), { type: 'item-focused', item, by: 'other' });
+	const at = (item: Item): TestState => opened('first', rendered(), { type: 'item-focused', item });
 	const move = (state: TestState, direction: 'next' | 'previous' | 'first' | 'last', override = {}) =>
 		send(state, { type: 'key-moved', move: direction, entries: ENTRIES }, override).commands;
 
 	it('moves to the next item, aria-disabled items included', () => {
-		expect(move(at('a'), 'next')).toEqual([{ type: 'focus-item', item: 'b', scroll: 'browser' }]);
+		expect(move(at('a'), 'next')).toEqual([{ type: 'focus-item', item: 'b', scroll: 'reveal' }]);
 	});
 
 	it('skips aria-disabled items when skipDisabled is on', () => {
 		expect(move(at('a'), 'next', { skipDisabled: true })).toEqual([
-			{ type: 'focus-item', item: 'c', scroll: 'browser' },
+			{ type: 'focus-item', item: 'c', scroll: 'reveal' },
 		]);
 	});
 
 	it('wraps at the end when loopFocus is on, and stays when it is off', () => {
-		expect(move(at('c'), 'next')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'browser' }]);
-		expect(move(at('c'), 'next', { loopFocus: false })).toEqual([{ type: 'focus-item', item: 'c', scroll: 'browser' }]);
+		expect(move(at('c'), 'next')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
+		expect(move(at('c'), 'next', { loopFocus: false })).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 	});
 
 	it('goes to the first and last items', () => {
-		expect(move(at('b'), 'first')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'browser' }]);
-		expect(move(at('b'), 'last')).toEqual([{ type: 'focus-item', item: 'c', scroll: 'browser' }]);
+		expect(move(at('b'), 'first')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
+		expect(move(at('b'), 'last')).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 	});
 
 	it('starts from the first item when nothing is highlighted', () => {
-		expect(move(opened('none', rendered()), 'next')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'browser' }]);
+		expect(move(opened('none', rendered()), 'next')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
 	});
 
 	it('never moves to a natively disabled item', () => {
 		const entries = [entry('a', 'enabled', 'A'), entry('b', 'native-disabled', 'B')];
 		const step = send(at('a'), { type: 'key-moved', move: 'next', entries }, { loopFocus: false });
-		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'browser' }]);
+		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
 	});
 
 	it('does nothing while the menu is disabled', () => {
 		expect(move(at('a'), 'next', { disabled: true })).toEqual([]);
+	});
+
+	it('scrolls an arrow move only as far as the item needs, as Base UI does, never as the browser focuses', () => {
+		for (const direction of ['next', 'previous', 'first', 'last'] as const) {
+			for (const command of move(at('b'), direction)) expect(command).toMatchObject({ scroll: 'reveal' });
+		}
 	});
 
 	it('does not change the highlight itself: the focus event does', () => {
@@ -146,7 +152,7 @@ describe('typeahead with idle reset on open', () => {
 
 	it('focuses the item whose label starts with the typed text', () => {
 		expect(send(opened('none', rendered()), typed('c', 10)).commands).toEqual([
-			{ type: 'focus-item', item: 'c', scroll: 'browser' },
+			{ type: 'focus-item', item: 'c', scroll: 'reveal' },
 		]);
 	});
 
@@ -170,7 +176,7 @@ describe('typeahead with idle reset on open', () => {
 	it('skips natively disabled items but matches aria-disabled ones', () => {
 		const entries = [entry('a', 'native-disabled', 'Bad'), entry('b', 'aria-disabled', 'Bold')];
 		const step = send(opened('none', rendered()), { type: 'typed', key: 'b', at: 10, entries });
-		expect(step.commands).toEqual([{ type: 'focus-item', item: 'b', scroll: 'browser' }]);
+		expect(step.commands).toEqual([{ type: 'focus-item', item: 'b', scroll: 'reveal' }]);
 	});
 
 	it('ignores keys while the menu is disabled or before it has rendered', () => {
@@ -181,17 +187,17 @@ describe('typeahead with idle reset on open', () => {
 
 describe('highlight set and clear', () => {
 	it('highlights the item that received focus', () => {
-		expect(brnMenuHighlighted(opened('none', { type: 'item-focused', item: 'b', by: 'other' }))).toBe('b');
+		expect(brnMenuHighlighted(opened('none', { type: 'item-focused', item: 'b' }))).toBe('b');
 	});
 
 	it('clears the highlight when the highlighted item blurs, not when another item does', () => {
-		const state = opened('none', { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', { type: 'item-focused', item: 'b' });
 		expect(brnMenuHighlighted(send(state, { type: 'item-blurred', item: 'a' }).state)).toBe('b');
 		expect(brnMenuHighlighted(send(state, { type: 'item-blurred', item: 'b' }).state)).toBeNull();
 	});
 
 	it('clears the highlight when the highlighted item unregisters and forgets the item', () => {
-		const state = send(opened('none', { type: 'item-focused', item: 'b', by: 'other' }), {
+		const state = send(opened('none', { type: 'item-focused', item: 'b' }), {
 			type: 'item-unregistered',
 			item: 'b',
 		}).state;
@@ -204,7 +210,7 @@ describe('highlight set and clear', () => {
 	});
 
 	it('focuses the popup when the pointer leaves the highlighted item for no other item', () => {
-		const state = opened('none', rendered(), { type: 'item-focused', item: 'b', by: 'other' });
+		const state = opened('none', rendered(), { type: 'item-focused', item: 'b' });
 		const leave = (toItem: boolean, submenuOpen: boolean): TestEvent => ({
 			type: 'pointer-left-item',
 			item: 'b',

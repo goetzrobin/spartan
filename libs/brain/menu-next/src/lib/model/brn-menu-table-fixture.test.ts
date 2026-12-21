@@ -9,7 +9,7 @@ import {
 	type BrnMenuStep,
 	brnInitialMenuState,
 } from './brn-menu-model';
-import { nextBrnMenuState } from './brn-menu-steps';
+import { nextBrnMenuState } from './brn-menu-update';
 
 export type Item = string;
 export type TestState = BrnMenuState<Item>;
@@ -39,6 +39,8 @@ export const TRIGGER_BOX = { left: 0, top: 40, right: 100, bottom: 60 };
 export const SUBMENU_BOX = { left: 100, top: 0, right: 200, bottom: 200 };
 export const EXIT = { x: 100, y: 50 };
 export const INSIDE = { x: 150, y: 50 };
+/** Inside too, beside INSIDE: a move from a pointer held at INSIDE that is not stationary. */
+export const INSIDE_NEXT = { x: 151, y: 50 };
 export const OUTSIDE = { x: 50, y: 10 };
 export const BESIDE_ROW = { x: 104, y: 50 };
 export const ROWS = [TRIGGER_BOX];
@@ -55,7 +57,7 @@ const browsing: TestEvent[] = [
 	...registered,
 	{ type: 'opening', highlight: 'first' },
 	rendered,
-	{ type: 'item-focused', item: 'c', by: 'other' },
+	{ type: 'item-focused', item: 'c' },
 ];
 const leftTrigger: TestEvent = {
 	type: 'trigger-pointer-left',
@@ -80,7 +82,7 @@ export const starts = {
 	'opening/none': after(...registered, { type: 'popup-mounted', direction: null }),
 	'opening/none/highlighted': after(
 		...registered,
-		{ type: 'item-focused', item: 'c', by: 'other' },
+		{ type: 'item-focused', item: 'c' },
 		{ type: 'popup-mounted', direction: null },
 	),
 	'browsing/none/entered': after(...registered, { type: 'opening', highlight: 'first' }, rendered),
@@ -89,6 +91,13 @@ export const starts = {
 	'browsing/none/moved': after(...browsing, { type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'browsing/none/over': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'a', focusable: false }),
 	'browsing/none/focusing': after(...browsing, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
+	'browsing/none/focusing-keyboard': after(...browsing, { type: 'key-moved', move: 'next', entries: ENTRIES }),
+	'browsing/none/focusing-popup': after(...browsing, {
+		type: 'pointer-left-item',
+		item: 'c',
+		toItem: false,
+		submenuOpen: false,
+	}),
 	'browsing/idling': after(...idling),
 	'browsing/armed': after(...armed),
 	'browsing/resting': after(...resting),
@@ -125,16 +134,17 @@ export const columns = {
 	typed: sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }),
 	'typed/no-match': sent({ type: 'typed', key: 'z', at: 1000, entries: ENTRIES }),
 	'typed/disabled': sent({ type: 'typed', key: 'b', at: 1000, entries: ENTRIES }, { disabled: true }),
-	'item-focused': sent({ type: 'item-focused', item: 'b', by: 'other' }),
-	'item-focused/rested': sent({ type: 'item-focused', item: 'a', by: 'other' }),
-	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c', by: 'other' }),
-	'item-focused/pointer': sent({ type: 'item-focused', item: 'b', by: 'pointer' }),
+	'item-focused': sent({ type: 'item-focused', item: 'b' }),
+	'item-focused/rested': sent({ type: 'item-focused', item: 'a' }),
+	'item-focused/highlighted': sent({ type: 'item-focused', item: 'c' }),
 	'item-blurred': sent({ type: 'item-blurred', item: 'c' }),
 	'item-blurred/rested': sent({ type: 'item-blurred', item: 'a' }),
+	'item-blurred/requested': sent({ type: 'item-blurred', item: 'b' }),
 	'pointer-left-item': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: false }),
 	'pointer-left-item/to-item': sent({ type: 'pointer-left-item', item: 'c', toItem: true, submenuOpen: false }),
 	'pointer-left-item/submenu-open': sent({ type: 'pointer-left-item', item: 'c', toItem: false, submenuOpen: true }),
 	'pointer-left-item/rested': sent({ type: 'pointer-left-item', item: 'a', toItem: false, submenuOpen: false }),
+	'pointer-left-item/requested': sent({ type: 'pointer-left-item', item: 'b', toItem: false, submenuOpen: false }),
 	'trigger-pointer-left': sent({
 		type: 'trigger-pointer-left',
 		item: 'c',
@@ -162,9 +172,10 @@ export const columns = {
 	'pointer-entered': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/outside': sent({ type: 'pointer-entered', point: OUTSIDE, item: 'b', hover: 'immediate' }),
 	'pointer-entered/waits': sent({ type: 'pointer-entered', point: INSIDE, item: 'b', hover: 'delayed' }),
-	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: false }),
+	'pointer-moved': sent({ type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: false }),
 	'pointer-moved/outside': sent({ type: 'pointer-moved', point: OUTSIDE, item: 'b', focusable: false }),
-	'pointer-moved/focusable': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
+	'pointer-moved/focusable': sent({ type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: true }),
+	'pointer-moved/stationary': sent({ type: 'pointer-moved', point: INSIDE, item: 'b', focusable: true }),
 	'popup-pointer-moved': sent({ type: 'popup-pointer-moved', point: INSIDE, rows: ROWS }),
 	'popup-pointer-moved/beside-row': sent({ type: 'popup-pointer-moved', point: BESIDE_ROW, rows: ROWS }),
 	'popup-pointer-moved/outside': sent({ type: 'popup-pointer-moved', point: OUTSIDE, rows: ROWS }),
@@ -243,8 +254,10 @@ function motionOf(motion: BrnMenuPointerMotion<Item>): string {
 
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	const focusing = state.focusing === null ? '' : ` fx=${state.focusing}`;
-	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'} dir=${state.direction}${focusing}`;
+	const focusing = state.focusing === null ? '' : ` fx=${state.focusing.item ?? 'popup'}:${state.focusing.reason}`;
+	const reason = state.highlightReason === 'none' ? '' : ` hr=${state.highlightReason}`;
+	const pointer = state.pointer === null ? '' : ` at=${state.pointer.x},${state.pointer.y}`;
+	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'}${reason} dir=${state.direction}${focusing}${pointer}`;
 	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}` : described;
 }
 
