@@ -153,6 +153,11 @@ function runAlignCommand(command: AlignCommand, target: BrnSelectRunTarget): voi
 	}
 }
 
+function afterRender(target: BrnSelectRunTarget, read: () => void): void {
+	if (target.destroyRef.destroyed) return;
+	afterNextRender({ read }, { injector: target.injector });
+}
+
 export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, target: BrnSelectRunTarget): void {
 	switch (ended.token) {
 		case 'selection-guard': {
@@ -207,15 +212,15 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			return;
 		}
 		case 'measure-list': {
-			if (target.destroyRef.destroyed) return;
-			afterNextRender(
-				{
-					read: () => {
-						target.measure(command.source);
-					},
-				},
-				{ injector: target.injector },
-			);
+			afterRender(target, () => {
+				target.measure(command.source);
+			});
+			return;
+		}
+		case 'settle-opening': {
+			afterRender(target, () => {
+				target.send({ type: 'opening-settled' });
+			});
 			return;
 		}
 		case 'measure-alignment':

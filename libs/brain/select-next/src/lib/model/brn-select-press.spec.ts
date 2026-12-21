@@ -31,7 +31,7 @@ function commandsOf(state: State, event: Event, context: Partial<Context> = {}):
 describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
 		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
-		expect(describeCommands(result.commands)).toBe('start selection-guard 400, lit b@1 none, focus b');
+		expect(describeCommands(result.commands)).toBe('start selection-guard 400, settle opening, lit b@1 none, focus b');
 	});
 
 	it('ignores a mouse release over an item until the guard has elapsed', () => {

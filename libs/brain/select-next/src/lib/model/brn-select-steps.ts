@@ -33,6 +33,7 @@ import {
 	brnSelectPopupMounted,
 	brnSelectTriggerFocused,
 } from './brn-select-mounting';
+import { brnSelectOpeningSettled, brnSelectValueWhileOpen } from './brn-select-opening-steps';
 import { brnSelectPartRegistered } from './brn-select-parts';
 import { brnSelectClosed, brnSelectHidden, brnSelectOpened, brnSelectTimersStopped } from './brn-select-popup';
 import {
@@ -71,7 +72,7 @@ function valueChanged<Key, Value, List, Mark, Part, Cause>(
 	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
 	switch (state.kind) {
 		case 'open': {
-			return brnSelectStepped({ ...state, value: event.value });
+			return brnSelectValueWhileOpen(state, event.value, context);
 		}
 		case 'closed':
 		case 'closing': {
@@ -142,6 +143,9 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'popup-opened': {
 			return brnSelectOpened(state, context);
+		}
+		case 'opening-settled': {
+			return brnSelectOpeningSettled(state);
 		}
 		case 'popup-closed': {
 			return brnSelectClosed(state, context);

@@ -66,7 +66,8 @@ export type Row =
 	| 'open/multiple'
 	| 'open/echoing'
 	| 'open/echoing-released'
-	| 'open/activating';
+	| 'open/activating'
+	| 'open/settled';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -173,6 +174,10 @@ export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
 	return after(listed(value), [{ type: 'popup-opened' }], context);
+}
+
+export function settled(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
+	return after(opened(value, context), [{ type: 'opening-settled' }], context);
 }
 
 function indicator(mark: string): Mark {
@@ -291,6 +296,7 @@ export const starts: Record<Row, State> = {
 	'open/echoing': echoing,
 	'open/echoing-released': after(echoing, [{ type: 'key-released', key: 'Enter' }]),
 	'open/activating': after(echoing, [{ type: 'echo-ended' }]),
+	'open/settled': after(open, [{ type: 'opening-settled' }]),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -435,6 +441,7 @@ export const columns = {
 	'scroll-tick-elapsed/no-scroller': sent({ type: 'scroll-tick-elapsed', measure: null }),
 	'popup-positioned': sent({ type: 'popup-positioned' }),
 	'popup-positioned/unaligned': sent({ type: 'popup-positioned' }, { alignItemWithTrigger: false }),
+	'opening-settled': sent({ type: 'opening-settled' }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
 	'alignment-sized': sent(SIZED),
 	'alignment-unmeasurable': sent({ type: 'alignment-unmeasurable' }),
@@ -533,6 +540,7 @@ export const columnsByType = {
 	'arrow-left': ['arrow-left'],
 	'scroll-tick-elapsed': ['scroll-tick-elapsed', 'scroll-tick-elapsed/edge', 'scroll-tick-elapsed/no-scroller'],
 	'popup-positioned': ['popup-positioned', 'popup-positioned/unaligned'],
+	'opening-settled': ['opening-settled'],
 	'alignment-measured': ['alignment-measured'],
 	'alignment-sized': ['alignment-sized'],
 	'alignment-unmeasurable': ['alignment-unmeasurable'],
@@ -668,6 +676,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.autoScroll !== null, `scrolling=${state.autoScroll?.direction ?? ''}`],
 		[state.highlight.kind === 'item', `lit=${brnSelectHighlightedKey(state) ?? ''}`],
 		[state.anchored, 'anchored'],
+		[state.phase === 'settled', 'settled'],
 		[state.modality === 'keyboard', 'keys'],
 		[
 			state.activation.kind === 'echoing' || state.activation.kind === 'held',
@@ -696,6 +705,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'focus-popup': {
 			return 'focus popup';
+		}
+		case 'settle-opening': {
+			return 'settle opening';
 		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
@@ -763,6 +775,7 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'closed') return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	if (state.kind === 'closing') return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	if (state.kind !== 'open') return state.kind;
+	if (state.phase === 'settled') return 'open/settled';
 	if (state.activation.kind === 'echoing-released') return 'open/echoing-released';
 	if (state.activation.kind === 'echoing') return 'open/echoing';
 	if (state.activation.kind === 'held') return 'open/activating';

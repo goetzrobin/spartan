@@ -53,11 +53,13 @@ export function brnSelectOpened<Key, Value, List, Mark, Part, Cause>(
 				arrows: BRN_SELECT_NO_ARROWS,
 				openedBy: context.openInput,
 				autoScroll: null,
+				phase: 'entering',
 			};
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
 			return brnSelectStepped({ ...dark, highlight }, [
 				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
 				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
+				{ type: 'settle-opening' },
 				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(dark.highlight, highlight, 'none', context),
 			]);
 		}

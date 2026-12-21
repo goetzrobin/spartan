@@ -1,0 +1,62 @@
+import type { BrnListHighlight, BrnOpenHighlight, BrnPressInput, BrnTypeaheadState } from '@spartan-ng/brain/core';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
+import type { BrnSelectActivation } from './brn-select-activation';
+import type { BrnSelectAlignment } from './brn-select-alignment';
+import type { BrnSelectGesture } from './brn-select-gesture';
+import type { BrnSelectListPart } from './brn-select-list-part';
+import type { BrnSelectIndicatorSlot, BrnSelectParts } from './brn-select-measured-part';
+import type { BrnSelectEntry, BrnSelectedValue } from './brn-select-model';
+import type { BrnSelectOpenPhase } from './brn-select-phase';
+import type { BrnSelectArrows, BrnSelectAutoScroll } from './brn-select-scroll-model';
+
+export interface BrnSelectBase<Key, Value, List, Mark, Part> {
+	readonly entries: readonly BrnSelectEntry<Key, Value>[];
+	readonly list: BrnSelectListPart<List>;
+	readonly indicators: readonly BrnSelectIndicatorSlot<Key, Mark>[];
+	readonly parts: BrnSelectParts<Key, Part>;
+	readonly value: BrnSelectedValue<Value>;
+	readonly initial: Value | null;
+	readonly typeahead: BrnTypeaheadState;
+	readonly opening: BrnOpenHighlight;
+}
+
+export type BrnSelectItemsPhase =
+	| { readonly kind: 'unwanted' }
+	| { readonly kind: 'mounting'; readonly autofill: string }
+	| { readonly kind: 'wanted' };
+
+export interface BrnSelectClosedFields<Key, Value, List, Mark, Part> extends BrnSelectBase<
+	Key,
+	Value,
+	List,
+	Mark,
+	Part
+> {
+	readonly items: BrnSelectItemsPhase;
+}
+
+export interface BrnSelectOpenFields<Key, Value, List, Mark, Part> extends BrnSelectBase<Key, Value, List, Mark, Part> {
+	readonly heldAnchor: Key | null;
+	readonly modality: BrnFilterModality;
+	readonly anchored: boolean;
+	readonly highlight: BrnListHighlight<Key>;
+	readonly activation: BrnSelectActivation<Key>;
+	readonly gesture: BrnSelectGesture<Key>;
+	readonly alignment: BrnSelectAlignment;
+	readonly arrows: BrnSelectArrows;
+	readonly openedBy: BrnPressInput | null;
+	readonly autoScroll: BrnSelectAutoScroll | null;
+	readonly phase: BrnSelectOpenPhase;
+}
+
+export interface BrnSelectClosingFields<Key, Value, List, Mark, Part> extends BrnSelectBase<
+	Key,
+	Value,
+	List,
+	Mark,
+	Part
+> {
+	readonly alignment: BrnSelectAlignment;
+	readonly arrows: BrnSelectArrows;
+	readonly openedBy: BrnPressInput | null;
+}

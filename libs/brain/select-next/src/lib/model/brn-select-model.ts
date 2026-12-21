@@ -1,38 +1,21 @@
-import type {
-	BrnDecision,
-	BrnListHighlight,
-	BrnModifierKey,
-	BrnMs,
-	BrnOpenHighlight,
-	BrnPointerType,
-	BrnPressInput,
-	BrnPx,
-	BrnTypeaheadState,
-} from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnModifierKey, BrnMs, BrnPointerType, BrnPressInput, BrnPx } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnPopoverPlacedBy, BrnPressAction } from '@spartan-ng/brain/popover-next';
-import type { BrnSelectActivation } from './brn-select-activation';
-import type {
-	BrnSelectAlignedScroll,
-	BrnSelectAlignment,
-	BrnSelectAlignmentMeasure,
-	BrnSelectScrollAxis,
-} from './brn-select-alignment';
+import type { BrnSelectAlignedScroll, BrnSelectAlignmentMeasure, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectCommand } from './brn-select-command';
-import type { BrnSelectGesture } from './brn-select-gesture';
-import type { BrnSelectListPart, BrnSelectListSource } from './brn-select-list-part';
-import type { BrnSelectIndicatorSlot, BrnSelectParts } from './brn-select-measured-part';
+import type { BrnSelectClosedFields, BrnSelectClosingFields, BrnSelectOpenFields } from './brn-select-fields';
+import type { BrnSelectListSource } from './brn-select-list-part';
 import type {
-	BrnSelectArrows,
-	BrnSelectAutoScroll,
 	BrnSelectScrollDirection,
 	BrnSelectScrollMeasure,
 	BrnSelectScrollMetrics,
 } from './brn-select-scroll-model';
 
 export * from './brn-select-command';
+export * from './brn-select-fields';
 export * from './brn-select-measured-part';
+export * from './brn-select-phase';
 export * from './brn-select-scroll-model';
 
 export type BrnSelectedValue<Value> =
@@ -86,57 +69,6 @@ export interface BrnSelectContext<Value> {
 	readonly scrollTickMs: BrnMs;
 	readonly dragThresholdPx: BrnPx;
 	readonly scrollEdgeTolerancePx: BrnPx;
-}
-
-export interface BrnSelectBase<Key, Value, List, Mark, Part> {
-	readonly entries: readonly BrnSelectEntry<Key, Value>[];
-	readonly list: BrnSelectListPart<List>;
-	readonly indicators: readonly BrnSelectIndicatorSlot<Key, Mark>[];
-	readonly parts: BrnSelectParts<Key, Part>;
-	readonly value: BrnSelectedValue<Value>;
-	readonly initial: Value | null;
-	readonly typeahead: BrnTypeaheadState;
-	readonly opening: BrnOpenHighlight;
-}
-
-export type BrnSelectItemsPhase =
-	| { readonly kind: 'unwanted' }
-	| { readonly kind: 'mounting'; readonly autofill: string }
-	| { readonly kind: 'wanted' };
-
-export interface BrnSelectClosedFields<Key, Value, List, Mark, Part> extends BrnSelectBase<
-	Key,
-	Value,
-	List,
-	Mark,
-	Part
-> {
-	readonly items: BrnSelectItemsPhase;
-}
-
-export interface BrnSelectOpenFields<Key, Value, List, Mark, Part> extends BrnSelectBase<Key, Value, List, Mark, Part> {
-	readonly heldAnchor: Key | null;
-	readonly modality: BrnFilterModality;
-	readonly anchored: boolean;
-	readonly highlight: BrnListHighlight<Key>;
-	readonly activation: BrnSelectActivation<Key>;
-	readonly gesture: BrnSelectGesture<Key>;
-	readonly alignment: BrnSelectAlignment;
-	readonly arrows: BrnSelectArrows;
-	readonly openedBy: BrnPressInput | null;
-	readonly autoScroll: BrnSelectAutoScroll | null;
-}
-
-export interface BrnSelectClosingFields<Key, Value, List, Mark, Part> extends BrnSelectBase<
-	Key,
-	Value,
-	List,
-	Mark,
-	Part
-> {
-	readonly alignment: BrnSelectAlignment;
-	readonly arrows: BrnSelectArrows;
-	readonly openedBy: BrnPressInput | null;
 }
 
 export type BrnSelectState<Key, Value, List, Mark, Part> =
@@ -220,6 +152,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'arrow-left' }
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-positioned' }
+	| { readonly type: 'opening-settled' }
 	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
 	| {
 			readonly type: 'alignment-sized';

@@ -23,6 +23,7 @@ import {
 	px,
 	relisting,
 	removed,
+	settled,
 	single,
 	SIZED,
 	step,
@@ -58,7 +59,7 @@ describe('select/store.ts selectors', () => {
 	});
 
 	it('isSelected: the value decides, not the remembered selected index', () => {
-		const state = step(opened(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
+		const state = step(settled(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
 		expect(brnSelectSelectedIndex(state, CONTEXT)).toBe(1);
 		expect(brnSelectItemSelected(state, 'b', CONTEXT)).toBe(false);
 		expect(brnSelectItemSelected(state, 'c', CONTEXT)).toBe(true);
@@ -77,7 +78,7 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex', () => {
 	});
 
 	it('defers the selected index while the popup is open and syncs it when the popup closes', () => {
-		const open = step(opened(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
+		const open = step(settled(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
 		expect(brnSelectSelectedIndex(open, CONTEXT)).toBe(1);
 		expect(brnSelectSelectedIndex(step(open, { type: 'popup-closed' }).state, CONTEXT)).toBe(2);
 	});
@@ -89,7 +90,7 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex', () => {
 
 describe('internals/itemEquality.ts resolveSelectedIndex', () => {
 	it('keeps the anchor of an open multiple select while it stays selected, also when an earlier item joins', () => {
-		const open = step(opened(multiple('banana')), { type: 'value-changed', value: multiple('banana', 'apple') }).state;
+		const open = step(settled(multiple('banana')), { type: 'value-changed', value: multiple('banana', 'apple') }).state;
 		const relisted = step(open, changed(entry('a', 'Apple'))).state;
 		expect(brnSelectSelectedIndex(relisted, CONTEXT)).toBe(1);
 	});
@@ -259,7 +260,7 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	const left = [removed('b'), removed('d')] as const;
 
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
-		const state = step(opened(single('apple')), { type: 'value-changed', value: single('banana') }).state;
+		const state = step(settled(single('apple')), { type: 'value-changed', value: single('banana') }).state;
 		const result = step(state, left[0]);
 		expect(describeCommands(result.commands)).toBe('propose apple none, reset aligned height');
 	});
