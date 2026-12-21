@@ -23,6 +23,7 @@ export type BrnPopoverAnnouncement = Extract<
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	closeWatcher(): boolean;
 	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;

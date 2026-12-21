@@ -9,6 +9,7 @@ const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverChangeReason, B
 	'focus-out': 'keeps',
 	'trigger-press': 'returns',
 	'escape-key': 'returns',
+	'close-watcher': 'returns',
 	'close-press': 'returns',
 	swipe: 'returns',
 	'item-press': 'returns',

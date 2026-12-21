@@ -12,7 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core';
+import { type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
@@ -21,9 +21,7 @@ import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
 
 function pointerTypeOf(event: MouseEvent): BrnPointerType {
-	if (!(event instanceof PointerEvent)) return 'mouse';
-	if (event.pointerType === 'touch') return 'touch';
-	return event.pointerType === 'pen' ? 'pen' : 'mouse';
+	return event instanceof PointerEvent ? brnPointerTypeOf(event) : 'mouse';
 }
 
 @Directive({

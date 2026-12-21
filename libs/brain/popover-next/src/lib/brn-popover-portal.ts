@@ -7,16 +7,20 @@ import {
 	type EmbeddedViewRef,
 	EnvironmentInjector,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	PLATFORM_ID,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 	createComponent,
 	inject,
 	input,
 	isDevMode,
+	untracked,
 } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
 import { provideBrnPopoverFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
@@ -25,6 +29,15 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BRN_POPOVER_PORTAL_OWNER, brnPlacePortalOwner } from './brn-popover-portal-owner';
 import { BrnPopoverPositioner } from './brn-popover-positioner';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
+import {
+	type BrnPortalMountCommand,
+	type BrnPortalMountEvent,
+	type BrnPortalMountResult,
+	type BrnPortalMountState,
+	type BrnPortalRequest,
+	brnPortalMountContainer,
+	nextBrnPortalMount,
+} from './model/brn-popover-portal-mount';
 
 export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('BrnPopoverContainer', {
 	factory: () => null,
@@ -44,52 +57,59 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 	);
 }
 
-type BrnPortalMount<TContext> =
-	| { readonly kind: 'unmounted' }
-	| { readonly kind: 'server' }
-	| { readonly kind: 'mounting'; readonly container: HTMLElement | ShadowRoot }
-	| {
-			readonly kind: 'placed';
-			readonly container: HTMLElement | ShadowRoot;
-			readonly view: EmbeddedViewRef<TContext>;
-	  }
-	| {
-			readonly kind: 'positioned';
-			readonly container: HTMLElement | ShadowRoot;
-			readonly view: EmbeddedViewRef<TContext>;
-			readonly positioner: ComponentRef<BrnPopoverPositioner>;
-			readonly owner: HTMLElement | null;
-	  };
+type BrnPortalContainer = HTMLElement | ShadowRoot;
 
-function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLElement | ShadowRoot | null {
-	switch (mount.kind) {
-		case 'unmounted':
-		case 'server': {
-			return null;
-		}
-		case 'mounting':
-		case 'placed':
-		case 'positioned': {
-			return mount.container;
-		}
-	}
-}
+type BrnPortalStateOf<TContext> = BrnPortalMountState<
+	BrnPortalContainer,
+	Node,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
 
-function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
-	switch (mount.kind) {
-		case 'unmounted':
-		case 'server':
-		case 'mounting': {
+type BrnPortalEventOf<TContext> = BrnPortalMountEvent<
+	BrnPortalContainer,
+	Node,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
+
+type BrnPortalCommandOf<TContext> = BrnPortalMountCommand<
+	BrnPortalContainer,
+	EmbeddedViewRef<TContext>,
+	ComponentRef<BrnPopoverPositioner>,
+	HTMLElement
+>;
+
+function brnRunMountCommand<TContext>(command: BrnPortalCommandOf<TContext>): void {
+	switch (command.type) {
+		case 'destroy-placed': {
+			command.view.destroy();
 			return;
 		}
-		case 'placed': {
-			mount.view.destroy();
+		case 'destroy-positioned': {
+			command.owner?.remove();
+			command.view.destroy();
+			command.positioner.destroy();
 			return;
 		}
-		case 'positioned': {
-			mount.owner?.remove();
-			mount.view.destroy();
-			mount.positioner.destroy();
+		case 'move-placed': {
+			for (const node of command.view.rootNodes) if (node instanceof Node) command.to.appendChild(node);
+			return;
+		}
+		case 'move-positioned': {
+			command.to.appendChild(command.positioner.location.nativeElement);
+			return;
+		}
+		case 'report-other-root': {
+			if (isDevMode()) {
+				console.warn(
+					'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
+						'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
+						'Fix: change `container` while the popover is closed, or keep it within one shadow root.',
+				);
+			}
 			return;
 		}
 	}
@@ -101,16 +121,15 @@ function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	providers: [provideBrnPopoverFormIsolation()],
 })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
-	implements OnInit, OnDestroy, BrnPopoverPortalRef
+	implements OnInit, OnChanges, OnDestroy, BrnPopoverPortalRef
 {
 	public readonly context = input<TContext | undefined>(undefined, { alias: 'brnPopoverPortalContext' });
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
 		alias: 'brnPopoverPortalHandle',
 	});
-	public readonly container = input<BrnPopoverContainer>(
-		inject(BrnPopoverPortal, { optional: true, skipSelf: true })?.mountedIn() ?? inject(BRN_POPOVER_CONTAINER),
-		{ alias: 'brnPopoverPortalContainer' },
-	);
+	public readonly container = input<BrnPopoverContainer | undefined>(undefined, { alias: 'brnPopoverPortalContainer' });
+	private readonly _parentPortal = inject(BrnPopoverPortal, { optional: true, skipSelf: true });
+	private readonly _defaultContainer = inject(BRN_POPOVER_CONTAINER);
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _environment = inject(EnvironmentInjector);
@@ -119,12 +138,16 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private readonly _ownerRole = inject(BRN_POPOVER_PORTAL_OWNER);
 	private readonly _ids = inject(BrnPopoverIds);
-	private readonly _idle: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = isPlatformServer(
-		inject(PLATFORM_ID),
-	)
-		? { kind: 'server' }
-		: { kind: 'unmounted' };
-	private _mount = this._idle;
+	private readonly _mount = brnProgram<
+		BrnPortalStateOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalEventOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalCommandOf<BrnPopoverPortalContext<TContext, TPayload>>,
+		BrnPortalMountResult
+	>({
+		initial: isPlatformServer(inject(PLATFORM_ID)) ? { kind: 'server' } : { kind: 'unmounted' },
+		update: nextBrnPortalMount,
+		run: brnRunMountCommand,
+	});
 	private _unregister: (() => void) | null = null;
 
 	static ngTemplateContextGuard<TContext extends object, TPayload>(
@@ -138,6 +161,13 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		this._unregister = this._popover.parts.registerPortal(this);
 	}
 
+	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
+		const container = changes.container;
+		if (container !== undefined && !container.firstChange) {
+			this._mount.send({ type: 'container-changed', ...this._request() });
+		}
+	}
+
 	ngOnDestroy(): void {
 		this.unmount();
 		this._unregister?.();
@@ -145,18 +175,18 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	mount(close: () => void): void {
-		if (this._mount.kind !== 'unmounted') return;
+		if (untracked(this._mount.state).kind !== 'unmounted') return;
 		const handle = this.handle();
 		const payload = {
 			get payload() {
 				return handle?.payload() ?? null;
 			},
 		};
-		const container = this._containerElement();
-		this._mount = { kind: 'mounting', container };
+		this._mount.send({ type: 'mount-started', ...this._request() });
+		const container = brnPortalMountContainer(untracked(this._mount.state)) ?? this._document.body;
 		if (this._popover.surface !== null) {
 			const view = this._embed(Object.assign(payload, this.context(), { close }), null);
-			this._mount = { kind: 'placed', container, view };
+			this._mount.send({ type: 'view-placed', view });
 			this._place(view, container);
 			return;
 		}
@@ -174,19 +204,17 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			host,
 			() => this._ids.next('portal'),
 		);
-		this._mount = { kind: 'positioned', container, view, positioner, owner };
+		this._mount.send({ type: 'view-positioned', view, positioner, owner });
 		this._place(view, host);
 		positioner.changeDetectorRef.detectChanges();
 	}
 
 	unmount(): void {
-		const mount = this._mount;
-		this._mount = this._idle;
-		brnDestroyMount(mount);
+		this._mount.send({ type: 'unmount-requested' });
 	}
 
 	mountedIn(): HTMLElement | ShadowRoot | null {
-		return brnMountContainer(this._mount);
+		return brnPortalMountContainer(untracked(this._mount.state));
 	}
 
 	private _place(view: EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>, parent: Node): void {
@@ -217,23 +245,35 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		try {
 			return this._viewContainer.createEmbeddedView(this._template, { $implicit: context });
 		} catch (error) {
-			this._mount = this._idle;
+			this._mount.send({ type: 'embed-failed' });
 			positioner?.destroy();
 			throw error;
 		}
 	}
 
-	private _containerElement(): HTMLElement | ShadowRoot {
-		const container = this.container();
-		if (typeof container !== 'string') return container ?? this._document.body;
+	private _request(): BrnPortalRequest<BrnPortalContainer, Node> {
+		const given = this.container();
+		const requested = given === null ? this._document.body : this._resolved(given);
+		const fallback = this._parentPortal?.mountedIn() ?? this._resolved(this._defaultContainer) ?? this._document.body;
+		return {
+			requested:
+				requested === null
+					? null
+					: { container: requested, root: requested.getRootNode(), connected: requested.isConnected },
+			fallback: { container: fallback, root: fallback.getRootNode() },
+		};
+	}
+
+	private _resolved(container: BrnPopoverContainer | undefined): HTMLElement | ShadowRoot | null {
+		if (typeof container !== 'string') return container ?? null;
 		const found = this._document.querySelector<HTMLElement>(container);
 		if (found === null && isDevMode()) {
 			console.warn(
-				`BrnPopover: no element matches the portal container "${container}", so <body> is used. ` +
+				`BrnPopover: no element matches the portal container "${container}", so the default container is used. ` +
 					'The selector is read when the popover opens. ' +
 					'Fix: point `container` at an element that exists when the popover opens.',
 			);
 		}
-		return found ?? this._document.body;
+		return found;
 	}
 }

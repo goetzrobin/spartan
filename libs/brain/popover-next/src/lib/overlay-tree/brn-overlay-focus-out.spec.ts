@@ -25,6 +25,7 @@ function open(tree: BrnOverlayTree, log: string[], name: string, openedIn: Eleme
 		holdsFocus: () => false,
 		kind: () => 'popup',
 		takesOutsidePress: () => true,
+		watchesCloseRequests: () => false,
 		onOutsidePress: () => undefined,
 		onEscape: () => ({ dismissed: false, propagation: 'allowed' }),
 		onFocusOut: () => {
@@ -119,6 +120,7 @@ describe('BrnOverlayTree focus leaving an overlay', () => {
 			holdsFocus: () => false,
 			kind: () => 'popup',
 			takesOutsidePress: () => true,
+			watchesCloseRequests: () => false,
 			onOutsidePress: () => undefined,
 			onEscape: () => ({ dismissed: false, propagation: 'allowed' }),
 			onFocusOut: () => {

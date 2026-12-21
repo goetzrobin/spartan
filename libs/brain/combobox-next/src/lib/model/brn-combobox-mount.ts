@@ -105,6 +105,8 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'input-registered':
 		case 'input-pressed':
 		case 'trigger-pressed':
+		case 'input-area-pressed':
+		case 'trigger-key-pressed':
 		case 'trigger-approached':
 		case 'item-hovered':
 		case 'items-left':

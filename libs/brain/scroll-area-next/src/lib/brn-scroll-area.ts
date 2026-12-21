@@ -11,13 +11,8 @@ import {
 	NgZone,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
-import {
-	brnInstallScrollAreaStyles,
-	brnMeasureScrollArea,
-	brnScrollAreaPointerTypeOf,
-	brnScrollAreaViewportRendered,
-} from './brn-scroll-area-dom';
+import { BrnIds, brnPointerTypeOf, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import { brnInstallScrollAreaStyles, brnMeasureScrollArea, brnScrollAreaViewportRendered } from './brn-scroll-area-dom';
 import {
 	brnRunScrollAreaCommand,
 	type BrnScrollAreaRunTarget,
@@ -152,11 +147,11 @@ export class BrnScrollArea {
 
 	protected _pointerMoved(event: PointerEvent): void {
 		const inside = event.target instanceof Node && this.element.contains(event.target);
-		this._program.send({ type: 'pointer-moved', pointerType: brnScrollAreaPointerTypeOf(event), inside });
+		this._program.send({ type: 'pointer-moved', pointerType: brnPointerTypeOf(event), inside });
 	}
 
 	protected _pointerPressed(event: PointerEvent): void {
-		this._program.send({ type: 'pointer-pressed', pointerType: brnScrollAreaPointerTypeOf(event) });
+		this._program.send({ type: 'pointer-pressed', pointerType: brnPointerTypeOf(event) });
 	}
 
 	protected _pointerLeft(): void {

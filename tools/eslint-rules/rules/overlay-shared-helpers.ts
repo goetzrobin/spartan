@@ -29,13 +29,27 @@ function containsArgument(node: TSESTree.Node): TSESTree.Node | null {
 	return call.arguments[0];
 }
 
-export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusStaysInside'>({
+function isPointerType(node: TSESTree.Node): boolean {
+	const member = unwrap(node);
+	return (
+		member.type === 'MemberExpression' &&
+		!member.computed &&
+		member.property.type === 'Identifier' &&
+		member.property.name === 'pointerType'
+	);
+}
+
+function isPen(node: TSESTree.Node): boolean {
+	return node.type === 'Literal' && node.value === 'pen';
+}
+
+export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusStaysInside' | 'pointerTypeOf'>({
 	name: RULE_NAME,
 	meta: {
 		type: 'problem',
 		docs: {
 			description:
-				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside',
+				'Disallow writing out a helper that @spartan-ng/brain/core owns instead of calling it, such as brnFocusStaysInside or brnPointerTypeOf',
 		},
 		schema: [
 			{
@@ -48,6 +62,8 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusSta
 		messages: {
 			focusStaysInside:
 				'This expression asks whether focus moved to a node inside an element, the question `brnFocusStaysInside` answers. A second copy drifts from the one core maintains. Fix: call `brnFocusStaysInside(host, event)` from `@spartan-ng/brain/core`.',
+			pointerTypeOf:
+				"This expression reads the pen out of a pointer event's pointerType, the parse `brnPointerTypeOf` owns. A second copy drifts from the one core maintains. Fix: call `brnPointerTypeOf(event)` from `@spartan-ng/brain/core` and compare its BrnPointerType.",
 		},
 	},
 	defaultOptions: [{ home: [] }],
@@ -55,6 +71,12 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, 'focusSta
 		if (matchesAny(posixPath(context.filename), home)) return {};
 		const source = context.sourceCode;
 		return {
+			BinaryExpression(node): void {
+				if (node.operator !== '===' && node.operator !== '!==') return;
+				const reads =
+					(isPointerType(node.left) && isPen(node.right)) || (isPen(node.left) && isPointerType(node.right));
+				if (reads) context.report({ node, messageId: 'pointerTypeOf' });
+			},
 			LogicalExpression(node): void {
 				if (node.operator !== '&&') return;
 				const guard = unwrap(lastOperand(node.left));

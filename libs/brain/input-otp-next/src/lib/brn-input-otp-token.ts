@@ -76,7 +76,8 @@ export function injectBrnInputOtp(part: string): BrnInputOtpRef {
 
 export function brnInputOtpHandled(outcome: BrnProgramOutcome<BrnInputOtpResult>): boolean {
 	switch (outcome.kind) {
-		case 'queued': {
+		case 'queued':
+		case 'disposed': {
 			return false;
 		}
 		case 'stepped': {

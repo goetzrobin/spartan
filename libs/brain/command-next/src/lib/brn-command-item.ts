@@ -14,7 +14,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptional, type BrnPointerType, type BrnUnset } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnPointerTypeOf, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnCommandTextOf } from './brn-command-dom';
 import type { BrnCommandSelectDetails } from './brn-command-runner';
 import {
@@ -27,10 +27,6 @@ import {
 import type { BrnCommandSelectReason } from './model/brn-command-model';
 
 const NO_KEYWORDS: readonly string[] = [];
-
-function pointerTypeOf(event: PointerEvent): BrnPointerType {
-	return event.pointerType === 'touch' || event.pointerType === 'pen' ? event.pointerType : 'mouse';
-}
 
 @Directive({
 	selector: '[brnCommandItem]',
@@ -70,7 +66,7 @@ export class BrnCommandItem implements BrnCommandItemRef, OnChanges, OnInit {
 	public readonly domId = computed(() => this.id() ?? this.key);
 	protected readonly _highlighted = computed(() => this._command.highlighted(this.key));
 	protected readonly _disabled = computed(() => this.disabled() || this._command.disabled());
-	protected readonly _pointerTypeOf = pointerTypeOf;
+	protected readonly _pointerTypeOf = brnPointerTypeOf;
 
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._command.itemRemoved(this.key);

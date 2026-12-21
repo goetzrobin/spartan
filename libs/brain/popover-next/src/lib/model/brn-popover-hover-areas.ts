@@ -12,7 +12,7 @@ export interface BrnHoverAreasStep<Area> {
 	readonly result: null;
 }
 
-function areasOf<Area>(state: BrnHoverAreasState<Area>): readonly Area[] {
+export function brnRegisteredAreas<Area>(state: BrnHoverAreasState<Area>): readonly Area[] {
 	switch (state.kind) {
 		case 'none': {
 			return [];
@@ -32,7 +32,7 @@ export function nextBrnHoverAreas<Area>(
 	state: BrnHoverAreasState<Area>,
 	event: BrnHoverAreasEvent<Area>,
 ): BrnHoverAreasStep<Area> {
-	const areas = areasOf(state);
+	const areas = brnRegisteredAreas(state);
 	switch (event.type) {
 		case 'area-added': {
 			return { state: stateOf([...areas, event.element]), commands: [], result: null };

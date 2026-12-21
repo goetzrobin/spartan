@@ -18,7 +18,7 @@ export interface BrnPopoverRunnerHost {
 	readonly size: BrnPopoverSizer;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
-	triggerElements(): readonly HTMLElement[];
+	insideElements(): readonly HTMLElement[];
 	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
@@ -29,10 +29,12 @@ export interface BrnPopoverRunnerHost {
 	startPositioning(): void;
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
-	closesOnOutsidePress(): boolean;
 	emit(event: BrnPopoverEvent, cause: Event | null): BrnPopoverDecision;
 	completeChange(open: boolean): void;
-	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged' | 'hoverExit' | 'mounted' | 'announced'>;
+	readonly behavior: Pick<
+		BrnPopoverBehaviors,
+		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'closeWatcher'
+	>;
 	viewport(): BrnPopoverViewportRef | null;
 	hoverExit(command: BrnHoverExitCommand): void;
 	readonly nesting: Pick<BrnPopoverNesting, 'run'>;
