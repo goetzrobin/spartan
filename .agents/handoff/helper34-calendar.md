@@ -5,57 +5,59 @@ they are open and what comes next.
 
 ## Scope
 
-- Allowed: `libs/brain/calendar-next`, `libs/helm/calendar-next`, `libs/brain/date-picker/parity`,
-  `PARITY.md` (generated), the calendar-next story and test pages, and a new page at 0 in
-  `tools/ratchet/a11y-baseline.json`.
-- Not allowed: every 1.x library, `tools/`, `.github`, the other `-next` libraries, `libs/cli`,
+- Allowed: `libs/brain/calendar-next`, `libs/helm/calendar-next`, `libs/brain/date-picker-next` (helm
+  later), `libs/brain/date-picker/parity`, `PARITY.md` (generated), the calendar-next story and test
+  pages, a new page at 0 in `tools/ratchet/a11y-baseline.json`, new entries in the ui docs snapshot
+  (own commit), and rows in `calendar-1x.json` with the docs data made from it.
+- Not allowed: every 1.x library, the rest of `tools/`, `.github`, the other `-next` libraries,
   `libs/brain/date-time`. A change one of them needs goes to the lead as a note.
 
 ## State
 
-- Last fully gated sha: `43c68803` (every check of the brief, main 6d31fa79 merged in). After it only the
-  text of two rows in `calendar-1x.json`, its generated docs data and this file; the migration checks
-  and `nx test cli` were run again on that.
-- Not run: the Playwright suite. The range story changed (`resetOnSelect` added).
-- Red tests: none.
-- Parity on this branch: 672 of 1,038 (react-day-picker 491 of 815, ng-primitives 89 of 89, 1.x 60 of 102).
+- Round 1 is merged (pull request 172, `50c6206f`). Round 2 is everything after it, with main
+  `fe0627fc` merged in. The gated sha is in the last report to the lead.
+- Not run here: the Playwright suite. A `RangeExtending` story, page and e2e test are new.
+- Parity on this branch: 673 of 1,038 (react-day-picker 491 of 815, ng-primitives 89 of 89, 1.x 61 of 102).
 
 ## Done
 
-- `resetOnSelect` is off by default, as upstream; the 1.x presses come back with the option.
-- Batch 1: Shift with the arrow keys, `resetOnSelect`, and the Keyboard, Range, Input, CustomWeek,
-  ModifiersToday, MultipleMonthsWithEndMonth, Disabled and DisabledSelectedDate examples, addToRange,
-  useRange, getFocusableDate, `ngdp-62` and `ngdp-63`.
+- Round 1: Shift with the arrow keys, `resetOnSelect` (off by default, as upstream), and the Keyboard,
+  Range, Input, CustomWeek, ModifiersToday, MultipleMonthsWithEndMonth, Disabled and
+  DisabledSelectedDate examples, addToRange, useRange, getFocusableDate, `ngdp-62`, `ngdp-63`.
+- Round 2: `monthPickFocus` (`old-cal-49`), focus stays on the month and year selects, the press on a
+  range decided once in `brnCalendarRangePressOf`, the calendar tested inside another form control,
+  and the text model of the date picker (`libs/brain/date-picker-next/src/lib/model`, no directives).
+
+## Open finding of the review
+
+A one-way owner that ignores the clear proposed for invalid text neither refuses nor changes the value
+(`brn-form-control-owner.ts:66-77` settles as taken), so the field shows the invalid text over a kept
+date. Fix it with the directives: a state for the unanswered clear, settled by an event that reports the
+value the owner kept, and a test with a real form control.
 
 ## Queue
 
-1. `old-cal-49` (decided): keep focus on the month select by default, add a calendar option that moves
-   focus to a day of the new month as 1.x did, with a row in `calendar-1x.json`; the test runs with it.
-   The place is `brnCalendarMonthPicked` in `model/brn-calendar-month-steps.ts` (its focus source).
-2. date-picker-next, partial go: first prove that the calendar's own `BrnFormControl` inside a picker
-   does not register with the field or form around the picker. `BrnFieldBinding` looks for a parent
-   binding and can take over its `NgControl` (`_outer`, `brn-field-binding.ts`), so this can fail. Stop
-   and report if form-control-next or field-next needs a change. Then the text model and its transition
-   table, single mode only: `showing`, `focused`, `editing { text }`, `rejected { text }`.
-3. Send the lead the public API of the date picker root before building any directive.
-4. `rdp-655`: a focused day that becomes disabled should keep focus, with `aria-disabled` instead of
-   `disabled` (upstream `DayPicker.tsx:770-780`). Needs table columns.
-5. `rdp-71`, `rdp-72`: short month names in the select are shadcn's design: a recorded difference.
-6. `rdp-134`, `rdp-135`, `rdp-204`: label functions for the month buttons and the weekdays.
-7. `rdp-908`: a caption formatter over the Jalali adapter. `rdp-508`: the default end month.
-8. Review notes: table columns for `move-start`, `collapse`, `reopen` and `keep`; a story for a range
-   without `resetOnSelect`.
+1. Date picker, single mode: the fix above, directives, helm, stories (closing variants set
+   `closeOnSelect`), e2e, config, migration rows, "Enter does not submit the form". The calendar in the
+   popup needs `BRN_FIELD`, `BRN_FIELD_ITEM` and `BRN_LABELABLE` provided as null on its element.
+2. When it is gated, send the lead the design note for the four calendar adapters; build after the answer.
+3. Date picker, multiple and range modes. `date-picked` must then say whether the pick is complete.
+4. Day names as upstream (`rdp-194`, `195`, `199`), with labels that can be translated.
+5. Month animation (`rdp-232` to `rdp-286`).
+6. Differences recorded as tests: `rdp-67`, `68` (Spanish caption), `rdp-138`, `139`, `203`, `211` and
+   the Persian and Amharic labels (no language packs).
+7. `rdp-655` (a focused day that becomes disabled keeps focus, `DayPicker.tsx:770-780`), `rdp-71`, `72`
+   (short month names), `rdp-134`, `135`, `204` (label functions), `rdp-908`, `rdp-508`.
 
-## Waiting for a decision
+## Decisions of the owner
 
-- With the owner: one date picker with a mode or one component per mode, and whether the month-year
-  picker comes now. Build nothing that depends on either.
-- `rdp-67`, `rdp-68`: the Spanish caption is "noviembre de 2022" (Intl), upstream "noviembre 2022".
-- `rdp-194`, `rdp-195`, `rdp-199`: upstream adds "Today, " and ", selected" to the name of a day.
-- The Buddhist, Ethiopic, Hebrew and Hijri calendars (about 230 traces) need date adapters in
-  `libs/brain/date-time`; the locale packs (`rdp-138`, `139`, `203`, `211`) need a home.
-- The month animation (`rdp-232` to `rdp-286`) and the broadcast calendar (`rdp-79` to `81`, `97`,
-  `189`) are features that do not exist yet.
+- One date picker with a `mode`. The month-year picker is a later unit of its own.
+- `closeOnSelect` is false in every mode. The app writes the calendar inside the popup.
+- A typed date outside min and max is refused; a config option accepts it as 1.x did (migration row).
+- `transformDate` is dropped; the migration row says to do it in `valueChange`.
+- The Spanish caption and English labels stay, as recorded differences.
+- Ethiopic, Hijri, Hebrew and Buddhist calendars (236 traces) are built and stay in the total.
+- Not decided: the broadcast calendar (`rdp-79` to `81`, `97`, `189`).
 
 ## Gotchas
 
