@@ -47,10 +47,6 @@ export function brnMenuReachable(focusability: BrnMenuItemFocusability, via: Brn
 	}
 }
 
-export function brnPointerMoved(event: { readonly movementX: number; readonly movementY: number }): boolean {
-	return event.movementX !== 0 || event.movementY !== 0;
-}
-
 export interface BrnMenuPress {
 	readonly pointerType: string;
 	readonly width: number;

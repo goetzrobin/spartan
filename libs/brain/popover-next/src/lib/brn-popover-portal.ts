@@ -163,7 +163,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			console.warn(
 				'BrnPopover: the portal container moved into another shadow root while the popup was mounted, so the popup stays where it is. ' +
 					'The overlay listens for presses and focus in the shadow roots it had when it opened. ' +
-					'Fix: change the container while the popover is closed, or keep it within one shadow root.',
+					'Fix: change `container` while the popover is closed, or keep it within one shadow root.',
 			);
 		}
 	}

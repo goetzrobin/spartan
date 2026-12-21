@@ -1,11 +1,10 @@
-import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverCloseWatch } from './brn-popover-close-watch';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { brnWatchOriginLoss } from './brn-popover-origin-watch';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
-import { brnPopoverTimers, type BrnPopoverTimers } from './brn-popover-timers';
+import { BrnPopoverTimers } from './brn-popover-timers';
 import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
@@ -59,9 +58,7 @@ export class BrnPopoverRunner {
 	};
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {
-		this._timers = brnPopoverTimers(_host.injector, (elapsed) => {
-			this._host.emit(elapsed, null);
-		});
+		this._timers = new BrnPopoverTimers(_host);
 		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._closeWatch = new BrnPopoverCloseWatch(_host);
 		this._size = _host.size;
@@ -145,16 +142,11 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'start-timer': {
-				this._timers[command.timer].cancelAll();
-				this._timers[command.timer].run({
-					type: 'after-delay',
-					delay: brnMs(command.ms),
-					token: { type: 'timer-elapsed', timer: command.timer, trigger: command.trigger },
-				});
+				this._timers.start(command);
 				return;
 			}
 			case 'cancel-timer': {
-				this._timers[command.timer].cancelAll();
+				this._timers.cancel(command.timer);
 				return;
 			}
 			case 'track-hover-exit':
@@ -280,6 +272,6 @@ export class BrnPopoverRunner {
 		this._leave();
 		this._scroll.stop();
 		this._page.destroy();
-		for (const timer of Object.values(this._timers)) timer.cancelAll();
+		this._timers.cancelAll();
 	}
 }

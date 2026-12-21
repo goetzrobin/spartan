@@ -34,10 +34,6 @@ function focusItem<Item extends BrnMenuRunItem>(
 ): void {
 	const element = command.item.element;
 	switch (command.scroll) {
-		case 'browser': {
-			element.focus();
-			return;
-		}
 		case 'reveal': {
 			element.focus({ preventScroll: true });
 			brnRevealInList(target.content(), element);
