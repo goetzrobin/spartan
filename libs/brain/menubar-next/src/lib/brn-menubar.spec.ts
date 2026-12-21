@@ -362,7 +362,8 @@ describe('BrnMenubar', () => {
 
 		it('closes the menu and its submenu on one press outside [mb-25]', async () => {
 			await click('file');
-			await click('share');
+			await hover('share');
+			await expect.poll(() => find('share-menu')).not.toBeNull();
 			expect(get('share-menu').hasAttribute('data-open')).toBe(true);
 			await userEvent.click(document.querySelector('[data-brn-popover-backdrop]') as HTMLElement, {
 				position: { x: 5, y: 400 },

@@ -10,6 +10,7 @@ import {
 	inject,
 } from '@angular/core';
 import {
+	type BrnHighlightReason,
 	type BrnTextDirection,
 	BrnTimeExecutor,
 	type BrnUnhighlightCause,
@@ -37,18 +38,35 @@ import {
 	brnInitialMenuState,
 	brnMenuDirection,
 	brnMenuGraceActive,
+	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
 } from './model/brn-menu-model';
 import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
-import { nextBrnMenuState } from './model/brn-menu-steps';
+import { nextBrnMenuState } from './model/brn-menu-update';
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
 export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
 export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
 
 export type { BrnMenuItemFocusability };
+
+export interface BrnMenuHighlightDetails {
+	/** The item now highlighted, or null when no item is. */
+	readonly item: HTMLElement | null;
+	readonly reason: BrnHighlightReason;
+	/** The DOM event that led to the change, or null when none did. */
+	readonly event: Event | null;
+	readonly label: string | null;
+}
+
+export interface BrnMenuHighlightReporter {
+	reportHighlight(details: BrnMenuHighlightDetails): void;
+}
+
+/** Provided by the directive that owns a menu's store and reports its highlight changes. */
+export const BRN_MENU_HIGHLIGHT_REPORTER = new InjectionToken<BrnMenuHighlightReporter>('BrnMenuHighlightReporter');
 
 export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
@@ -86,6 +104,7 @@ export class BrnMenuStore {
 	public readonly parent = inject(BRN_MENU_PARENT);
 	private readonly _options = inject(BRN_MENU_OPTIONS);
 	private readonly _host: Node = inject<ElementRef<Node>>(ElementRef).nativeElement;
+	private readonly _highlights = inject(BRN_MENU_HIGHLIGHT_REPORTER, { self: true, optional: true });
 	private readonly _target: BrnMenuRunTarget<Item> = {
 		injector: inject(Injector),
 		destroyRef: inject(DestroyRef),
@@ -129,9 +148,20 @@ export class BrnMenuStore {
 		});
 	}
 
-	public send(event: BrnMenuEvent<BrnMenuItemRef>): BrnMenuResult {
+	public send(event: BrnMenuEvent<BrnMenuItemRef>, cause: Event | null = null): BrnMenuResult {
+		const before = brnMenuHighlighted(this._program.state());
 		const outcome = this._program.send(event);
-		return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
+		if (outcome.kind !== 'stepped') return BRN_MENU_FREE;
+		const after = brnMenuHighlighted(this._program.state());
+		if (after !== before) {
+			this._highlights?.reportHighlight({
+				item: after?.element ?? null,
+				reason: brnMenuHighlightReasonOf(this._program.state()),
+				event: cause,
+				label: after?.label() ?? null,
+			});
+		}
+		return outcome.result;
 	}
 
 	public orientation(): BrnMenuOrientation {

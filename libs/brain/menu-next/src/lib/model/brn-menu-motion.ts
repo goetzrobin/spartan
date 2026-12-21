@@ -3,6 +3,7 @@ import { type BrnMenuGraceStep, brnMenuGracePointer } from './brn-menu-grace';
 import {
 	BRN_MENU_BLOCKED,
 	BRN_MENU_DEFERRED,
+	BRN_MENU_FOCUS,
 	BRN_MENU_FREE,
 	type BrnMenuContext,
 	type BrnMenuEvent,
@@ -129,4 +130,23 @@ export function brnMenuUnhighlightCause<Item>(state: BrnMenuLive<Item>, item: It
 			return 'moved-away';
 		}
 	}
+}
+
+/**
+ * A free pointer move onto an item that may take focus and is not highlighted yet asks the item to focus itself:
+ * the result is `focus` and the state keeps the request until an item reports a focus.
+ */
+export function brnMenuMovedFocus<Item>(
+	step: BrnMenuStep<Item>,
+	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-moved' }>,
+): BrnMenuStep<Item> {
+	if (step.state.kind === 'destroyed') return step;
+	const item = event.item;
+	const focuses = item !== null && event.focusable && step.result.pointer === 'free' && step.state.highlighted !== item;
+	const pending = step.state.focusing;
+	const unchanged = focuses ? pending?.item === item && pending.reason === 'pointer' : pending === null;
+	const state = unchanged
+		? step.state
+		: { ...step.state, focusing: focuses ? { item, reason: 'pointer' as const } : null };
+	return { state, commands: step.commands, result: focuses ? BRN_MENU_FOCUS : step.result };
 }

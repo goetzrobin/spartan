@@ -1,6 +1,6 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnCloseBy,
-	BrnGestureRelease,
 	BrnHoverEndReason,
 	BrnHoverReason,
 	BrnHoverVia,
@@ -96,16 +96,12 @@ export function ownerSource(owner: BrnPopoverOwner): BrnInputSource | null {
 	}
 }
 
-export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
-	return { kind: 'area', trigger: null, input };
-}
-
-function pressRelease(input: BrnPressInput): BrnGestureRelease {
-	return input === 'keyboard' ? 'consumed' : 'pending';
+export function brnAreaOwner(press: { readonly input: BrnPressInput; readonly releaseDelay: BrnMs }): BrnPopoverOwner {
+	return { kind: 'area', trigger: null, input: press.input, release: 'waiting', releaseDelay: press.releaseDelay };
 }
 
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action), release: pressRelease(input) };
+	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action), release: 'consumed' };
 }
 
 export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {

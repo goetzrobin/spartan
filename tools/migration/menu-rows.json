@@ -385,6 +385,15 @@
 			"step": "Delete side=\"right\" and align=\"start\" from the submenu trigger: a submenu opens there. For another side, set side and align on the element with hlm%Name%Sub."
 		},
 		{
+			"id": "submenu-trigger-click",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a mouse click on a submenu trigger opened its submenu, and a second click closed it",
+			"to": "a submenu opens on hover, and a mouse click on its trigger neither opens nor closes it, while a touch tap, the keyboard or a click with hover opening off still toggles it",
+			"by": "notice",
+			"note": "As in Base UI, whose submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open. A test or flow that opens a submenu with a mouse click now hovers its trigger first, or presses Enter, Space or ArrowRight on it."
+		},
+		{
 			"id": "item-disabled",
 			"kind": "behaviour",
 			"lib": "helm",

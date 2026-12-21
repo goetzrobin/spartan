@@ -13,6 +13,7 @@ import type {
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 type CrossEvent = Extract<BrnPopoverEvent, { type: 'hover-cross' }>;
 type AimEvent = Extract<BrnPopoverEvent, { type: 'hover-aim' }>;
 type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
@@ -77,7 +78,24 @@ function untrackedMode(mode: BrnPopoverMode): BrnPopoverMode {
 			return { ...mode, exit: 'untracked' };
 		}
 		case 'hovering': {
-			return mode.phase === 'crossing' ? { kind: 'hovering', phase: mode.patience } : mode;
+			return untrackedHovering(mode);
+		}
+	}
+}
+
+function untrackedHovering(mode: HoveringMode): BrnPopoverMode {
+	switch (mode.phase) {
+		case 'crossing': {
+			return { kind: 'hovering', phase: mode.patience };
+		}
+		case 'leaving': {
+			return mode.returnsTo === 'following' ? mode : { ...mode, exit: 'untracked' };
+		}
+		case 'impatient':
+		case 'held':
+		case 'patient':
+		case 'interacted': {
+			return mode;
 		}
 	}
 }
@@ -103,7 +121,24 @@ function modeTracked(mode: BrnPopoverMode): boolean {
 			return mode.exit === 'tracked';
 		}
 		case 'hovering': {
-			return mode.phase === 'crossing';
+			return hoveringTracked(mode);
+		}
+	}
+}
+
+function hoveringTracked(mode: HoveringMode): boolean {
+	switch (mode.phase) {
+		case 'crossing': {
+			return true;
+		}
+		case 'leaving': {
+			return mode.returnsTo !== 'following' && mode.exit === 'tracked';
+		}
+		case 'impatient':
+		case 'held':
+		case 'patient':
+		case 'interacted': {
+			return false;
 		}
 	}
 }

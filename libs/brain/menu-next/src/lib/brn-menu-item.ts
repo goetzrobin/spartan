@@ -15,7 +15,7 @@ import { type BrnUnhighlightCause, brnBooleanOrTrue, brnOptionalBoolean } from '
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
+import { brnMenuReachable } from './model/brn-menu-navigation';
 import { brnMenuMergeTokens } from './model/brn-menu-tokens';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuStore>('BrnMenuItemList');
@@ -81,7 +81,7 @@ function staticAttribute(name: string): string | null {
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
-		'(focusin)': 'onFocusIn()',
+		'(focusin)': 'onFocusIn($event)',
 		'(focusout)': 'onFocusOut($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
@@ -162,14 +162,14 @@ export class BrnMenuItem implements OnDestroy {
 		this.menu.send({ type: 'item-unregistered', item: this.ref });
 	}
 
-	protected onFocusIn(): void {
-		this.menu.send({ type: 'item-focused', item: this.ref });
+	protected onFocusIn(event: FocusEvent): void {
+		this.menu.send({ type: 'item-focused', item: this.ref }, event);
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
 		const to = event.relatedTarget;
 		if (to instanceof Node && this.element.contains(to)) return;
-		this.menu.send({ type: 'item-blurred', item: this.ref });
+		this.menu.send({ type: 'item-blurred', item: this.ref }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -199,15 +199,13 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
-		if (!brnPointerMoved(event)) return;
 		const moved = this.menu.send({
 			type: 'pointer-moved',
 			point: { x: event.clientX, y: event.clientY },
 			item: this.ref,
+			focusable: !this._textEntryFocused() && brnMenuReachable(this._focusability(), 'pointer'),
 		});
-		if (moved.pointer === 'blocked') return;
-		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
-		this.element.focus({ preventScroll: true });
+		if (moved.pointer === 'focus') this.element.focus({ preventScroll: true });
 	}
 
 	private _textEntryFocused(): boolean {
@@ -226,12 +224,15 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this.menu.send({
-			type: 'pointer-left-item',
-			item: this.ref,
-			toItem: this.menu.itemAt(event.relatedTarget) !== null,
-			submenuOpen: this._submenuOpen(),
-		});
+		this.menu.send(
+			{
+				type: 'pointer-left-item',
+				item: this.ref,
+				toItem: this.menu.itemAt(event.relatedTarget) !== null,
+				submenuOpen: this._submenuOpen(),
+			},
+			event,
+		);
 	}
 
 	private _submenuOpen(): boolean {

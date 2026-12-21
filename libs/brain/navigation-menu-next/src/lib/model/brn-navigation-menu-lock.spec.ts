@@ -218,7 +218,7 @@ describe('nextBrnNavigationMenuLock', () => {
 			closes: 0,
 		};
 		const pinned = (since: 'trigger-press' | 'program') =>
-			popover({ mode: { kind: 'pinned', since, pendingOpen: null, exit: 'untracked' } });
+			popover({ mode: { kind: 'pinned', since, pendingOpen: null, exit: 'untracked', source: null } });
 		expect([closed, popover({}), pinned('program'), pinned('trigger-press')].map(brnNavigationMenuLockMenu)).toEqual([
 			'closed',
 			'open',
