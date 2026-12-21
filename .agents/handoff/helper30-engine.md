@@ -50,6 +50,19 @@ apply. This file holds what changed since.
   request pending records `at-once`; the parent's `open=false` then closes and unmounts in one step.
 - The next close request drops it. A late hold does not take it back.
 
+## Unit 4: `pointerReversal`
+
+- Behaviour member, `'ignored'` by default. The crossing stores `side` and `lastOnPath`; the rule is
+  `brnPointerReversed` in core/pure. A crossing from the popup has no side and is never judged.
+- The points are stored only under `'closes'`, so the default does not write the state on every move.
+
+## Focus of a popup, after the round 6 review
+
+- The focus keeper only reports a lost focus. The model answers with `popup-now` and then with
+  `next-frame-if-dropped` or `recovered`.
+- `hoverOpenFocus: 'initial'` makes a hover-opened popup hold focus (`brnHoldsFocus`): focus-out closes it
+  and the trigger's guards work.
+
 ## Open bug
 
 A popover that closes during its parent's render (`open` going false, or a suspension) releases its open
@@ -60,8 +73,9 @@ for the render. Its own unit, after round 6.
 
 ## Queue
 
-1. Unit 4, the root half of `closeOnPointerReversal`. Wait for the core commit of helper29
-   (`brnPointerReversed`, `BrnPointerReversal`, `BrnTravelSide` in core/pure); no second copy.
+1. The menu side of unit 4 is helper29's: `behavior.use({ pointerReversal })` from the root trigger's
+   `closeOnPointerReversal`, with a test for ngmenu-88. The vocabulary entry for `BrnSide` waits until
+   the `BrnPolygonSide` of menu-next is gone from main.
 2. From helper29, a design note to the lead first for each:
    a. outside press policy `intentional | sloppy` per overlay (menu-816, 818, 822, 823, 837 to 842);
    b. a required `press` on `item-press` (menu-865, 866; also sel-521, sel-581);
