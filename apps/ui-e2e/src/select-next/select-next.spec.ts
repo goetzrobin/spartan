@@ -220,6 +220,7 @@ test.describe('select-next scroll arrows', () => {
 		await page.clock.runFor(500);
 		await expect(page.locator('#zone-list')).toBeVisible();
 		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1));
 	});
 
 	test.afterEach(async ({ page }) => {
