@@ -75,6 +75,15 @@ describe('BrnCombobox keyboard pick of the highlighted item', () => {
 		expectPickedByKey(host);
 	});
 
+	it('clicks the highlighted item on Space with an empty input, through the same pick as Enter', async () => {
+		const host = await highlighted();
+		await userEvent.keyboard(' ');
+		await until(fixture, () => {
+			expect(input().getAttribute('aria-expanded')).toBe('false');
+		});
+		expectPickedByKey(host);
+	});
+
 	it('gives a pointer press of an item its own mouse event', async () => {
 		const host = await highlighted();
 		await userEvent.click(get('list').querySelectorAll<HTMLElement>('[role="option"]')[1] as HTMLElement);
