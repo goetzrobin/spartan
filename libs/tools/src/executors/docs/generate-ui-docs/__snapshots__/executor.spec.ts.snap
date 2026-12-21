@@ -2315,6 +2315,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnAutocompleteInputGroup]",
       },
+      "BrnAutocompleteInputs": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-autocomplete-inputs",
+      },
       "BrnAutocompleteItem": {
         "exportAs": "brnAutocompleteItem",
         "inputs": [
