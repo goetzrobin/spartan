@@ -1065,12 +1065,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "does not force-mount the list when autofill matches a serialized value with the items prop [cbx-399]".
     Proof: fails when autofill does not match a serialised value against the items collection (the list is then force-mounted). Fixed in this round: the model's context carries the collection values.
-23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-24. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-25. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "marks the field dirty and validates after successful autofill [cbx-400]".
+    Proof: fails when the input beside the trigger drops its `data-dirty` binding (added in this round with the other field state attributes).
+24. `cbx-401` **does not update field state when autofill is canceled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "does not update field state when autofill is canceled [cbx-401]".
+    Proof: fails when the form control ignores a canceled change (temporary mutation of `brn-form-control-runner.ts`, reverted).
+25. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "does not mark the field dirty when input autofill is canceled [cbx-402]".
+    Proof: fails when the form control ignores a canceled change (temporary mutation of `brn-form-control-runner.ts`, reverted).
 26. `cbx-403` **should pass autoComplete to the hidden input** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should pass autoComplete to the hidden input [cbx-403]".
 
