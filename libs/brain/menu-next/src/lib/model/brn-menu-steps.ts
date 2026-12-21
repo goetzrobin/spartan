@@ -1,4 +1,3 @@
-import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	type BrnMenuRest,
 	brnMenuGraceEnded,
@@ -11,18 +10,15 @@ import {
 	brnMenuGraceSubmenuEntered,
 	brnMenuGraceSurfaceMoved,
 } from './brn-menu-grace';
+import { brnMenuClosed, brnMenuOpened, brnMenuRendered, brnMenuStepOf as stepOf } from './brn-menu-lifecycle';
 import {
-	BRN_MENU_FREE,
 	type BrnMenuCommand,
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
 	type BrnMenuGrace,
 	type BrnMenuLive,
-	type BrnMenuPending,
-	type BrnMenuState,
 	type BrnMenuStep,
-	brnMenuBrowsing,
 } from './brn-menu-model';
 import {
 	brnMenuEntered,
@@ -34,12 +30,8 @@ import {
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
-import { type BrnMenuMove, brnMenuEntryIndex, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
-import { BRN_TYPEAHEAD_IDLE, brnTypeahead } from './brn-menu-typeahead';
-
-function stepOf<Item>(state: BrnMenuState<Item>, commands: readonly BrnMenuCommand<Item>[] = []): BrnMenuStep<Item> {
-	return { state, commands, result: BRN_MENU_FREE };
-}
+import { type BrnMenuMove, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
+import { brnTypeahead } from './brn-menu-typeahead';
 
 function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null): number {
 	return item === null ? -1 : entries.findIndex((entry) => entry.item === item);
@@ -70,103 +62,8 @@ function focused<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStep<Item> 
 	);
 }
 
-function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
-	return stepOf(
-		{
-			kind: 'idle',
-			items: state.items,
-			direction: state.direction,
-			highlighted: state.highlighted,
-			entry: null,
-			highlightedBy: 'none',
-			focusing: null,
-			highlightReason: state.highlightReason,
-			pointer: null,
-		},
-		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
-	);
-}
-
 function blurred<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
 	return { ...state, highlighted: state.highlighted === item ? null : state.highlighted };
-}
-
-function opened<Item>(
-	state: BrnMenuLive<Item>,
-	pending: BrnMenuPending,
-	direction: BrnTextDirection | null,
-): BrnMenuStep<Item> {
-	const stopped = state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [];
-	return stepOf(
-		{
-			kind: 'opening',
-			pending,
-			items: state.items,
-			direction: direction ?? state.direction,
-			highlighted: state.highlighted,
-			entry: null,
-			highlightedBy: 'none',
-			focusing: null,
-			highlightReason: state.highlightReason,
-			pointer: null,
-		},
-		[...stopped, { type: 'await-render' }],
-	);
-}
-
-function entered<Item>(
-	entries: readonly BrnMenuEntry<Item>[],
-	pending: BrnMenuPending,
-	highlighted: Item | null,
-): readonly BrnMenuCommand<Item>[] {
-	switch (pending) {
-		case 'first':
-		case 'last': {
-			const reachable = entries.map((entry) => brnMenuReachable(entry.focusability, 'entry'));
-			const entry = entries[brnMenuEntryIndex(reachable, pending)];
-			return entry === undefined
-				? [{ type: 'focus-popup' }]
-				: [{ type: 'focus-item', item: entry.item, scroll: 'reveal' }];
-		}
-		case 'none': {
-			return highlighted === null ? [] : [{ type: 'focus-popup' }];
-		}
-	}
-}
-
-function entryOf<Item>(commands: readonly BrnMenuCommand<Item>[]): Item | null {
-	for (const command of commands) if (command.type === 'focus-item') return command.item;
-	return null;
-}
-
-function rendered<Item>(
-	state: BrnMenuLive<Item>,
-	open: boolean,
-	entries: readonly BrnMenuEntry<Item>[],
-): BrnMenuStep<Item> {
-	switch (state.kind) {
-		case 'idle': {
-			return stepOf(state);
-		}
-		case 'browsing': {
-			return stepOf({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
-		}
-		case 'opening': {
-			const base = {
-				items: state.items,
-				direction: state.direction,
-				highlighted: state.highlighted,
-				entry: state.entry,
-				highlightedBy: state.highlightedBy,
-				focusing: state.focusing,
-				highlightReason: state.highlightReason,
-				pointer: state.pointer,
-			};
-			if (!open) return stepOf({ kind: 'idle', ...base });
-			const commands = entered(entries, state.pending, state.highlighted);
-			return stepOf(brnMenuBrowsing({ ...base, entry: entryOf(commands) }), commands);
-		}
-	}
 }
 
 function moved<Item>(
@@ -230,13 +127,13 @@ export function brnMenuStepped<Item>(
 			return removed(state, event.item);
 		}
 		case 'opening': {
-			return opened(state, event.highlight, null);
+			return brnMenuOpened(state, event.highlight, null);
 		}
 		case 'popup-mounted': {
-			return opened(state, state.kind === 'opening' ? state.pending : 'none', event.direction);
+			return brnMenuOpened(state, state.kind === 'opening' ? state.pending : 'none', event.direction);
 		}
 		case 'rendered': {
-			return rendered(state, event.open, event.entries);
+			return brnMenuRendered(state, event.open, event.entries);
 		}
 		case 'key-moved': {
 			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);
@@ -290,7 +187,7 @@ export function brnMenuStepped<Item>(
 			return timed(state, brnMenuGraceIdled);
 		}
 		case 'closed': {
-			return closed(state);
+			return brnMenuClosed(state);
 		}
 		case 'destroyed': {
 			return stepOf({ kind: 'destroyed' }, state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : []);
