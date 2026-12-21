@@ -34,8 +34,12 @@ const columns = {
 	'display-changed/hidden': { type: 'display-changed', shown: false },
 	'frame-passed': { type: 'frame-passed', change: CHANGE },
 	'frame-passed/stale': { type: 'frame-passed', change: STALE },
+	'frame-unavailable': { type: 'frame-unavailable', change: CHANGE },
+	'frame-unavailable/stale': { type: 'frame-unavailable', change: STALE },
 	'animations-finished': { type: 'animations-finished', change: CHANGE },
 	'animations-finished/stale': { type: 'animations-finished', change: STALE },
+	'animations-interrupted': { type: 'animations-interrupted', change: CHANGE },
+	'animations-interrupted/stale': { type: 'animations-interrupted', change: STALE },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnIndicatorPresenceEvent>;
 
@@ -55,8 +59,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	hidden: {
@@ -69,8 +77,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	'hidden/kept': {
@@ -83,8 +95,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	starting: {
@@ -97,8 +113,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': 'ending#4 | [{"type":"await-animations","change":4}]',
 		'frame-passed': 'shown#3 | []',
 		'frame-passed/stale': SAME,
+		'frame-unavailable': 'shown#3 | []',
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	'starting/kept': {
@@ -111,8 +131,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': 'ending/kept#4 | [{"type":"await-animations","change":4}]',
 		'frame-passed': 'shown/kept#3 | []',
 		'frame-passed/stale': SAME,
+		'frame-unavailable': 'shown/kept#3 | []',
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	shown: {
@@ -125,8 +149,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': 'ending#4 | [{"type":"await-animations","change":4}]',
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	'shown/kept': {
@@ -139,8 +167,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': 'ending/kept#4 | [{"type":"await-animations","change":4}]',
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	ending: {
@@ -153,8 +185,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': 'hidden#3 | [{"type":"unmount"}]',
 		'animations-finished/stale': SAME,
+		'animations-interrupted': 'hidden#3 | [{"type":"unmount"}]',
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	'ending/kept': {
@@ -167,8 +203,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': 'hidden/kept#3 | []',
 		'animations-finished/stale': SAME,
+		'animations-interrupted': 'hidden/kept#3 | []',
+		'animations-interrupted/stale': SAME,
 		destroyed: 'destroyed | []',
 	},
 	destroyed: {
@@ -181,8 +221,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'display-changed/hidden': SAME,
 		'frame-passed': SAME,
 		'frame-passed/stale': SAME,
+		'frame-unavailable': SAME,
+		'frame-unavailable/stale': SAME,
 		'animations-finished': SAME,
 		'animations-finished/stale': SAME,
+		'animations-interrupted': SAME,
+		'animations-interrupted/stale': SAME,
 		destroyed: SAME,
 	},
 };
@@ -262,13 +306,13 @@ describe('indicator presence transition table', () => {
 
 	test('settles at once when no frame can be awaited: a refused frame shows the indicator', () => {
 		const refused = brnIndicatorPresenceWaitEnded({ command: 'after-frame', token: CHANGE, outcome: 'refused' });
-		expect(refused).toEqual(columns['frame-passed']);
+		expect(refused).toEqual(columns['frame-unavailable']);
 		expect(nextBrnIndicatorPresenceState(starts.starting, refused).state).toEqual(starts.shown);
 		expect(
 			(['completed', 'interrupted'] as const).map((outcome) =>
 				brnIndicatorPresenceWaitEnded({ command: 'after-animations', token: CHANGE, outcome }),
 			),
-		).toEqual([columns['animations-finished'], columns['animations-finished']]);
+		).toEqual([columns['animations-finished'], columns['animations-interrupted']]);
 	});
 
 	describe('coverage', () => {

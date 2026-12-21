@@ -29,7 +29,9 @@ function detached(state: BrnIndicatorPresenceState, event: BrnIndicatorPresenceE
 		case 'keep-mounted-input-changed':
 		case 'display-changed':
 		case 'frame-passed':
-		case 'animations-finished': {
+		case 'frame-unavailable':
+		case 'animations-finished':
+		case 'animations-interrupted': {
 			return stay(state);
 		}
 	}
@@ -84,11 +86,13 @@ function live(state: Live, event: BrnIndicatorPresenceEvent): BrnIndicatorPresen
 		case 'display-changed': {
 			return displayChanged(state, event.shown);
 		}
-		case 'frame-passed': {
+		case 'frame-passed':
+		case 'frame-unavailable': {
 			if (state.kind !== 'starting' || state.change !== event.change) return stay(state);
 			return { state: { kind: 'shown', ...settings(state) }, commands: [] };
 		}
-		case 'animations-finished': {
+		case 'animations-finished':
+		case 'animations-interrupted': {
 			if (state.kind !== 'ending' || state.change !== event.change) return stay(state);
 			return {
 				state: { kind: 'hidden', ...settings(state) },
@@ -139,18 +143,22 @@ export type BrnIndicatorPresenceWaitEnd =
 
 function framePassed(change: number, outcome: BrnTimeOutcomes['after-frame']): BrnIndicatorPresenceEvent {
 	switch (outcome) {
-		case 'completed':
-		case 'refused': {
+		case 'completed': {
 			return { type: 'frame-passed', change };
+		}
+		case 'refused': {
+			return { type: 'frame-unavailable', change };
 		}
 	}
 }
 
 function animationsFinished(change: number, outcome: BrnTimeOutcomes['after-animations']): BrnIndicatorPresenceEvent {
 	switch (outcome) {
-		case 'completed':
-		case 'interrupted': {
+		case 'completed': {
 			return { type: 'animations-finished', change };
+		}
+		case 'interrupted': {
+			return { type: 'animations-interrupted', change };
 		}
 	}
 }

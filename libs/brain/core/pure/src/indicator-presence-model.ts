@@ -16,10 +16,15 @@ export type BrnIndicatorPresenceEvent =
 	| { readonly type: 'keep-mounted-input-changed'; readonly keepMounted: boolean }
 	| { readonly type: 'display-changed'; readonly shown: boolean }
 	| { readonly type: 'frame-passed'; readonly change: number }
+	| { readonly type: 'frame-unavailable'; readonly change: number }
 	| { readonly type: 'animations-finished'; readonly change: number }
+	| { readonly type: 'animations-interrupted'; readonly change: number }
 	| { readonly type: 'destroyed' };
 
-export type BrnIndicatorPresenceOutsideEvent = never;
+export type BrnIndicatorPresenceOutsideEvent = Extract<
+	BrnIndicatorPresenceEvent,
+	{ readonly type: 'attached' | 'keep-mounted-input-changed' | 'display-changed' | 'destroyed' }
+>;
 
 export type BrnIndicatorPresenceCommand =
 	| { readonly type: 'mount' }
