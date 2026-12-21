@@ -1,7 +1,7 @@
-# Handoff: combobox-next (helper28)
+# Handoff: combobox-next (helper33, after helper28)
 
 Plain notes for whoever continues this work with GitHub access only. Everything is on branch
-`claude/helper28-combobox`. Read `AGENTS.md` first; it wins over these notes.
+`claude/helper33-combobox`. Read `AGENTS.md` first; it wins over these notes.
 
 ## Scope
 
@@ -12,34 +12,18 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 
 ## State
 
-- Combobox round 4 is merged on main (PR 160). This branch carries round 5 on top of main
-  (`fb17c1b1` merged). Parity at writing: combobox 465/1127 (Base UI 386/843); select gained
-  sel-508 and sel-510.
-- Full gate on `7d1b5136`'s parent tree (the merge of main `db29ba80` plus the shared hidden input):
-  lint, format:check, typecheck, `nx build brain --skip-nx-cache`, ratchet, parity `--all --check`
-  and `--map --check`, commitlint, the four CI-only checks (fence tests, ratchet tests, eslint-rules
-  vitest 384 passed, `nx test tools` after the docs snapshot refresh); vitest groups:
-  combobox-next + helm combobox-next + autocomplete-next 115 files / 3309 tests;
-  select-next + helm select-next 83 files / 4567 tests; form-control-next + checkbox-next +
-  switch-next + calendar-next + field-next 163 files / 10596 tests. The last commit (`7d1b5136`, one
-  model line plus its test) was re-run with combobox-next: 102 files / 2079 tests.
-- Since then: main `fb17c1b1` merged; helper27's `equalProposal` option cherry-picked (combobox
-  uses 'announced'); the press cause moved into the model (below). Full gate re-run on the press-cause commit:
-  all green; vitest brain combobox-next + autocomplete-next + form-control-next + select-next
-  10637 tests, helm combobox-next + autocomplete-next + select-next 53 tests.
-- Last fully gated sha: `02ca38f0` (pushed). Commits after it, none gated as a set:
-  - `af1aae9c` test(combobox): ports cbx-575 and cbx-583 (`brn-combobox-form-values.spec.ts`).
-  - `82bea777` fix(combobox): an autofill matches the collection's labels after its values
-    (Base UI AriaCombobox.tsx:1643-1664); ports cbx-198 to 201
-    (`brn-combobox-collection-serialize.spec.ts`) plus a model test of the order.
-  - `f879ca6f` chore: wip, the trace notes for those six traces with their proofs; PARITY.md and the
-    combobox baseline regenerated (done 465 -> 471, Base UI 392/843).
-    Run on these: the touched specs and their mutations, eslint on the touched files, parity
-    `--all --check` and `--map --check`. Not run: the full gate.
-- No red tests known. Main is `263b506c` (PR 164 and 165 merged) and is NOT merged into this branch.
-- The lead accepted removing the pick spec test "names the item being pressed": its function is gone,
-  and the new cause tests in `brn-combobox-pick.spec.ts` replace it. Name that pair in the round
-  report.
+- Combobox round 4 is on main (PR 160). This branch is round 5 plus what follows it: combobox 471/1127
+  (Base UI 392/843), select 559/884.
+- helper33 took over at `a1a2f438`. Since then, in order:
+  - main merged twice. The first merge had no text conflict but did not compile: autocomplete round 2
+    reads `BrnComboboxStepRequest<Key>` with one type argument. The shared type has that shape again and
+    the request with the press cause is `BrnComboboxPressRequest<Key, Cause>` (`000bf7ec`).
+  - `137dbfc4` fix(field): only a control's own hidden value input registers as its member. A checkbox,
+    switch or calendar inside a combobox or select used to replace the root's hidden input. This is also
+    review note 3 (queue item 2 of the lead's brief).
+  - `54014267` and the commit after `181b15e4`, fix(combobox): one autofill order (collection, then
+    items; every value before any label), also for a waiting autofill when the collection arrives late.
+- Gate: see the last report to the lead; no red test known.
 
 ## Done in round 5 (since main's round 4)
 
@@ -177,32 +161,31 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 
 ## Queue, in order
 
-1. Merge `origin/main` (`263b506c`). `634832a6` has the same patch as main's `8a8f6366` (patch-id
-   `7acd93bb`), so no conflict is expected there. Take main's PARITY.md, then
-   `pnpm parity --all --update` and `pnpm parity --map`, regenerate the combobox table dumps, run
-   the full gate. That gated sha is combobox round 5; send it to the lead.
-2. Review note 3: in form-control-next, only an input that opted in with `hiddenValue` registers as
-   the member. Today every `BrnFormControlInput` registers, and the last one wins the single slot.
-   Put the rule in the model (member-registered only from `hiddenValue` inputs), with a failing-first
-   test of a visible and a hidden input in one control. One isolated form-control-next commit.
-3. Review note 5: `brn-combobox-item.ts` re-derives the link press from `href`. The directive sends
-   the observed click with the facts (href and target as event data), the model's result says what
-   kind of press it was, and the directive reads that. One isolated combobox-next commit, failing-first test.
-4. Traces:
-   - cbx-584 is open. Base UI wraps an input inside the popup in an empty field context
-     (ComboboxInput.tsx:421-424), so a field-aware input there gets no `name`. Ours (`brnFieldControl`
-     beside `brnComboboxInput`) still takes the field's name. That needs a field-next change, which
-     is outside this branch's files: ask the lead. The trace note still says "no hidden input"
-     (stale, not reworded).
-   - cbx-649 and 650 test Autocomplete (helper26's library): report, do not port here.
-   - cbx-390 is not started.
-5. Narrow `BrnComboboxCloseReason` to the owner reasons only after autocomplete-next adopts the press
-   cause (`8b9d320b`). The lead sequences it.
-6. cbx-833 / sel-509 (root option that turns `focusable` on) wait for the owner. Do not build them.
-7. Then the open Base UI gap traces in file order, then ng-primitives.
+1. Round 5: gated sha to the lead, who opens the pull request.
+2. `hiddenInputFocusable` (owner's decision, name approved by the lead): opt-in root option on the
+   combobox and select roots, default off, that turns the hidden input's `focusable` on. Closes cbx-833
+   (combobox commit) and sel-509 (select commit: only `brn-select-inputs.ts`, the root's inputs and a new
+   spec). Helm roots forward it; docs snapshot in its own commit.
+3. Review note 5: `brn-combobox-item.ts` must not work out a link press from `href`; the directive sends
+   the click with the facts as event data and the model's result says what kind of press it was.
+4. Traces: cbx-390; cbx-584 (design note to the lead first, it needs field-next; Base UI
+   ComboboxInput.tsx:421-424); cbx-649 and 650 test Autocomplete: send the lead file, line and assertion.
+5. The open Base UI traces by upstream file, then ng-primitives, then 1.x. cbx-285 stays open: its engine
+   gap (close and unmount in one batch) is with the engine helper.
+6. Narrow `BrnComboboxCloseReason` to the owner reasons only after autocomplete-next has adopted
+   `BrnComboboxPressRequest`; the lead sequences it. Then delete the `close` / `item-press` branch in
+   `brn-combobox-input.ts`.
+
+Open review findings: without an `items` collection a waiting autofill settles on the first registered
+item whose label matches, before a later item whose value matches has registered (main does the same).
+Fixing it needs an event that says the forced list has rendered; the lead has the question. Notes: `send`
+returns the widest request type; the focus target is decided in the model and again in
+`brn-combobox-members.ts`; the table has no column for an autofill found in the collection; `hiddenValue`
+is read once when the input registers.
 
 ## Gotchas
 
+- `pnpm ratchet` beside `nx run-many` ran a 16 GB machine out of memory; run them one after the other.
 - Commit before running mutations; restore with `git checkout -- <file>`.
 - The pre-commit hook regenerates stale CLI templates under `libs/cli`; check
   `git diff origin/main...HEAD -- libs/cli` is empty before pushing (a merge once picked them up).
