@@ -1160,7 +1160,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-437` **updates derived input when controlled value changes externally** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-labels.spec.ts`: "updates derived input when controlled value changes externally [cbx-437]".
 2. `cbx-438` **does not force-mount the list when controlled value changes externally (strict: %s)** (react-only: Strict Mode)
-3. `cbx-439` **re-derives input when items array changes** (browser; gap)
+3. `cbx-439` **re-derives input when items array changes** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-input-sync.spec.ts`: "re-derives input when items array changes [cbx-439]".
+   Proof: fails when neither a value change nor a relabel writes the selected label into a mirroring input.
 4. `cbx-440` **restores the selected label after a one-step clear and items reload** (browser; gap)
    Reading: ours does not make the selected option active when the list opens.
 5. `cbx-441` **reports a single input value change when the controlled value changes** (browser; covered)
