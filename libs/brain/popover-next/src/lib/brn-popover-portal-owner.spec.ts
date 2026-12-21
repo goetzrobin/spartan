@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverImports, type BrnPortalOwnerRole, provideBrnPopoverPortalOwner } from '../index';
+import { BrnPopoverImports, BrnPopoverPortal, type BrnPortalOwnerRole, provideBrnPopoverPortalOwner } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
@@ -15,7 +15,9 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		</div>
 	`,
 })
-class PortalOwnerHost {}
+class PortalOwnerHost {
+	public readonly portal = viewChild.required(BrnPopoverPortal);
+}
 
 async function render(role: BrnPortalOwnerRole | null): Promise<ComponentFixture<PortalOwnerHost>> {
 	if (role !== null)
@@ -57,6 +59,15 @@ describe.each(brnChangeDetectionModes)('BrnPopoverPortal owner (%s)', (_mode, pr
 		const owner = document.querySelector('[data-testid="bar"] span[aria-owns]');
 		expect(owner?.getAttribute('aria-owns')).toBe(positionerId());
 		expect(owner?.getAttribute('role')).toBe('group');
+		fixture.destroy();
+	});
+
+	it('embeds nothing more when it is asked to mount while its popup is already mounted', async () => {
+		const fixture = await render(null);
+		fixture.componentInstance.portal().mount(() => undefined);
+		fixture.detectChanges();
+		expect(document.querySelectorAll('[data-testid="content"]')).toHaveLength(1);
+		expect(document.querySelectorAll('[data-brn-popover-positioner]')).toHaveLength(1);
 		fixture.destroy();
 	});
 });
