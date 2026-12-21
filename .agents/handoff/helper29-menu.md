@@ -13,7 +13,9 @@
     `provideBrnMenuConfig` / `provideBrnMenuConfigLayer` and the key in the three helm configs.
   - `ddbaf701` `test(dropdown-menu)`: `menu-843`, `menu-855`, `menu-882`, `menu-886`; notes of the open
     traces name the engine change each waits for.
-- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 of 285; total 665 -> 669 of 1,088.
+  - The next two commits: the review fixes (`focus-popup` says when it moves focus; two table cells
+    changed, `opening/first` and `opening/last` x `rendered/unreachable`), and `ngmenu-70`, `72`, `82`, `95`.
+- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 673 of 1,088.
 - Red: the 4 `menu-458` cases only (`brn-menu-transition-cycles.spec.ts`).
 
 ### Engine changes the menu waits for (design notes for helper30, through the lead)
@@ -42,13 +44,14 @@ change are committed; these are the red ones.
    the way back, but the menu cannot do it alone. No migration row is written until it is true.
    Shape: a behaviour `hoverOpenFocus: 'none' | 'initial'`.
 6. The root half of `closeOnPointerReversal`, then `ngmenu-88`.
+7. A popup's `initialFocus` belongs in `parts.registerContent`, so it goes away with the popup; today it
+   is a `behavior.use()` closure that outlives it (review finding, no path reads a stale one).
 
 ### Next
 
 - Checkbox and radio item indicators (`menu-130` to `132`, `488` to `490`): ours only toggle `hidden`;
   upstream mounts and unmounts them with an exit animation. The checkbox library has the model
   (`checkbox-next/src/lib/model/brn-checkbox-indicator-model.ts`), private to that library.
-- The ng-primitives hover traces that need no engine change: `ngmenu-70`, `72`, `82`, `95`.
 - Filterable menu, slices 1 to 3 (below).
 
 ### Questions sent to the lead

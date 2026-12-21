@@ -2523,15 +2523,15 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-bridge-nested-independence.test.ts
 
-1. `ngmenu-70` **a nested corridor suppresses its own sibling without leaving the root group inert** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-70` **a nested corridor suppresses its own sibling without leaving the root group inert** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "a nested corridor suppresses its own sibling without leaving the root group inert".
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
 1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu trigger while the pointer transits toward the open submenu".
-2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)". Recorded difference: ng-primitives sets `pointer-events: none` on the parent menu during the corridor, so the crossed row cannot be hit (menu-hover-bridge-sibling-triggers.test.ts, same title; `internal/src/hover-bridge/hover-bridge-controller.ts`, suppressSiblingPointerEvents). Ours leaves the row hit-testable and holds the corridor in the model: the test asserts that the row is hit and neither opens nor takes focus.
 3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
 4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)
@@ -2553,8 +2553,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-trigger-hover.spec.ts: "closes the menu when the pointer leaves the trigger and never reaches the panel".
 3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu" and "closes the submenu when the pointer leaves the path to it".
-4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "keeps the menu open once the pointer reaches the panel (FEII-580 crossing)".
 5. `ngmenu-83` **keeps the menu open and drops the bridge when the pointer returns to the trigger** (browser; covered)
    brn-menu-trigger-hover.spec.ts: "keeps the menu open and drops the bridge when the pointer returns to the trigger".
 6. `ngmenu-84` **keeps the submenu open once the pointer reaches the submenu panel** (browser; covered)
@@ -2582,8 +2582,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-hover-focus.spec.ts: "leaves focus where it was when the pointer moves away".
 2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; covered)
    brn-menu-hover-focus.spec.ts: "does not focus the trigger when nothing had focus before the hover".
-3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "leaves focus where it was across a trigger group handoff". The upstream trigger group with one menu is one `brnMenu` with two triggers here.
 4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; covered)
    brn-menu-hover-focus.spec.ts: "leaves focus where it was when another menu opens before the first one has closed". The test asserts the end ng-primitives checks: focus back on the element that had it. On the step in between, for the owner: ng-primitives waits for focus on menu A's item (menu-hover-focus.test.ts:133); Base UI moves focus into a hover-opened root menu's list, since a hover open sets no open method (useOpenInteractionType.ts:13-25) yet the initial-focus effect runs on every open (FloatingFocusManager.tsx:694-716) and resolves to the list element (MenuPopup.tsx:80-91); spartan leaves focus where it was. Whether spartan follows Base UI here is open.
 
