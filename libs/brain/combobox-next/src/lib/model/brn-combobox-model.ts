@@ -128,6 +128,7 @@ export interface BrnComboboxOpenFields<Key, Value> extends BrnComboboxBase<Key, 
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly closeQuery: string;
+	readonly opening: BrnOpenHighlight;
 }
 
 export type BrnComboboxState<Key, Value> =
@@ -183,6 +184,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
 	| { readonly type: 'input-pressed'; readonly cause: Cause }
 	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
+	| { readonly type: 'input-area-pressed'; readonly cause: Cause }
 	| { readonly type: 'trigger-approached'; readonly by: 'focus' | 'mousedown' }
 	| {
 			readonly type: 'item-hovered';

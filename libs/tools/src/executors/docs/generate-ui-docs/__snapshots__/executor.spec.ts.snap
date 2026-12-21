@@ -7203,7 +7203,14 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "input[brnComboboxInput]",
+        "selector": "input[brnComboboxInput],textarea[brnComboboxInput]",
+      },
+      "BrnComboboxInputGroup": {
+        "exportAs": "brnComboboxInputGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxInputGroup]",
       },
       "BrnComboboxInputs": {
         "inputs": [],

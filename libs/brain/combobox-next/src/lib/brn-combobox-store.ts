@@ -15,6 +15,7 @@ import {
 	brnSelectStringValue,
 	brnSelectValues,
 } from '@spartan-ng/brain/select-next';
+import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
 import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
 import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions, brnComboboxEqualityOf } from './brn-combobox-options';
 import {
@@ -114,7 +115,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		this.popover.behavior.use({
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
-			initialFocus: () => false,
+			initialFocus: () =>
+				untracked(this.inputInsidePopup) ? (input) => (input === 'touch' ? true : (this.input() ?? true)) : false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);
@@ -144,7 +146,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			openOnInputClick: options.openOnInputClick(),
 			inputValueGiven: options.inputValue() !== undefined,
 			inputValueSeeded: (options.inputValue() ?? options.defaultInputValue()) !== undefined,
-			limit: options.limit(),
+			limit: options.items() === null ? null : options.limit(),
 			normalizeQuery: (text) => text.trim(),
 			textEquals: brnComboboxTextEquals,
 			match: (entries, query) => brnComboboxMatch(entries, query, matching),
@@ -157,9 +159,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		};
 	}
 
-	public input(): HTMLInputElement | null {
-		const input = this.popover.parts.triggerElements().find((element) => element instanceof HTMLInputElement);
-		return input instanceof HTMLInputElement ? input : null;
+	public input(): BrnComboboxTextField | null {
+		return this.popover.parts.triggerElements().find(brnComboboxIsTextField) ?? null;
 	}
 
 	public trigger(): HTMLElement | null {

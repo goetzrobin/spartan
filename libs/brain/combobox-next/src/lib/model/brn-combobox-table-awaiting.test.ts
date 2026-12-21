@@ -41,6 +41,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -60,6 +62,9 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'input-area-pressed': 'same | handled | focus input',
+		'input-area-pressed/no-click-open': 'same | handled | focus input',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-approached': 'open "Banana" value=Banana [] forced pointer awaiting-items=none | - | keep mounted true',
 		'trigger-approached/mousedown':
 			'open "Banana" value=Banana [] forced pointer awaiting-items=none | - | keep mounted true',

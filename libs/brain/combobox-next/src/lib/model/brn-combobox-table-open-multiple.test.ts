@@ -52,6 +52,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace':
 			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Banana] none',
+		'key-pressed/backspace-first-chip':
+			'open "" value=[Banana Cherry] [a b c d] pending=none user-query pointer | - | report none@-1 keyboard, propose [Cherry] none',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -73,6 +76,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'input-area-pressed': 'same | handled | focus input',
+		'input-area-pressed/no-click-open': 'same | handled | focus input',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-approached':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown':
@@ -169,6 +175,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
 		'key-pressed/backspace': 'same | - | -',
+		'key-pressed/backspace-first-chip': 'same | - | -',
+		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',
@@ -191,6 +199,9 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
+		'input-area-pressed': 'same | handled | focus input',
+		'input-area-pressed/no-click-open': 'same | handled | focus input',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-approached':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query forced pointer | - | keep mounted true',
 		'trigger-approached/mousedown':
@@ -231,7 +242,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':
-			'closing "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query close-query="a" | - | -',
+			'closing "" value=[Banana Cherry] [a b d] pending=item-press(close) user-query close-query="a" | - | input "" input-clear',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},

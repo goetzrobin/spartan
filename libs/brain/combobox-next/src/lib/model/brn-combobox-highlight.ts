@@ -67,7 +67,8 @@ export function brnComboboxSettledHighlight<Key, Value>(
 				return brnListHighlightOf(rendered, held.key, 'none');
 			}
 			const selected = selectedHighlight(state, rendered, context);
-			return selected.kind === 'item' ? selected : first;
+			if (selected.kind === 'item') return selected;
+			return context.autoHighlight !== 'off' && held.kind === 'item' ? held : first;
 		}
 		case 'list':
 		case 'listed': {
