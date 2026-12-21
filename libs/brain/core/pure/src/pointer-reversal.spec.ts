@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type BrnTravelSide, brnPointerReversed } from './pointer-reversal';
+import { brnPointerReversed } from './pointer-reversal';
+import type { BrnSide } from './side';
 
 const LAST = { x: 100, y: 100 };
 
-const AWAY: readonly { toward: BrnTravelSide; x: number; y: number }[] = [
+const AWAY: readonly { toward: BrnSide; x: number; y: number }[] = [
 	{ toward: 'top', x: 0, y: 1 },
 	{ toward: 'bottom', x: 0, y: -1 },
 	{ toward: 'left', x: 1, y: 0 },
