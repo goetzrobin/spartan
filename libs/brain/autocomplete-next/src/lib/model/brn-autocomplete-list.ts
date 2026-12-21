@@ -127,7 +127,7 @@ function settledHighlight<Key, Value, Cause>(
 		case 'typed': {
 			return query !== '' || context.autoHighlight !== 'when-filtered' ? first : held;
 		}
-		case 'list':
+		case 'held':
 		case 'listed':
 		case 'joined':
 		case 'requeried': {

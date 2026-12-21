@@ -11,7 +11,7 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
+import { BRN_AUTOCOMPLETE_HELD_SETTLE } from './brn-autocomplete-settle';
 
 function base<Key, Value, Cause>(state: BrnAutocompleteLive<Key, Value, Cause>) {
 	return {
@@ -62,7 +62,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 				},
 				context,
-				BRN_AUTOCOMPLETE_LIST_SETTLE,
+				BRN_AUTOCOMPLETE_HELD_SETTLE,
 			);
 		}
 	}

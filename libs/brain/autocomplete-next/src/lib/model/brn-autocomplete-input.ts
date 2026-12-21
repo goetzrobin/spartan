@@ -27,7 +27,7 @@ import {
 } from './brn-autocomplete-model';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
+import { BRN_AUTOCOMPLETE_HELD_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -79,7 +79,7 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 		case 'open': {
 			const keeps = context.autoHighlight !== 'off' && query !== '';
 			const cleared = keeps ? state : { ...state, highlight: BRN_LIST_NO_HIGHLIGHT };
-			const step = brnAutocompleteSettled<Key, Value, Cause>(state, cleared, context, BRN_AUTOCOMPLETE_LIST_SETTLE);
+			const step = brnAutocompleteSettled<Key, Value, Cause>(state, cleared, context, BRN_AUTOCOMPLETE_HELD_SETTLE);
 			return brnAutocompleteRequesting(
 				step,
 				clearCloses(state, value, context) ? { kind: 'close', reason: 'input-clear' } : BRN_AUTOCOMPLETE_NO_REQUEST,
@@ -98,7 +98,7 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 
 function valueChangeCause(typed: boolean, requeried: boolean): BrnAutocompleteSettleCause {
 	if (typed) return 'typed';
-	return requeried ? 'requeried' : 'list';
+	return requeried ? 'requeried' : 'held';
 }
 
 export function brnAutocompleteValueChanged<Key, Value, Cause>(
@@ -228,7 +228,7 @@ function navigated<Key, Value, Cause>(
 				state,
 				{ ...state, highlight: brnAutocompleteHighlightWith(moved(state, key, context), 'user'), modality: 'keyboard' },
 				context,
-				{ cause: 'list', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
+				{ cause: 'held', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
 			);
 			return { ...step, result: BRN_AUTOCOMPLETE_HANDLED };
 		}

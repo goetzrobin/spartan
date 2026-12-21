@@ -10,7 +10,7 @@ import {
 	brnAutocompleteHighlightWith,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE } from './brn-autocomplete-settle';
+import { BRN_AUTOCOMPLETE_HELD_SETTLE } from './brn-autocomplete-settle';
 
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnAutocompleteStep<Key, Value, Cause>;
@@ -31,7 +31,7 @@ export function brnAutocompleteHovered<Key, Value, Cause>(
 		state,
 		{ ...pointed, highlight: brnAutocompleteHighlightWith(highlight, 'user') },
 		context,
-		BRN_AUTOCOMPLETE_LIST_SETTLE,
+		BRN_AUTOCOMPLETE_HELD_SETTLE,
 	);
 }
 

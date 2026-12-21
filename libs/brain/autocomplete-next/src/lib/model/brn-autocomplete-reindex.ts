@@ -73,7 +73,7 @@ export function brnAutocompleteReindexed<Key>(
 		}
 		case 'opened':
 		case 'typed':
-		case 'list':
+		case 'held':
 		case 'listed': {
 			return pending.kind === 'reordering' && sameItem(from, to) ? { reindex: pending, reportFrom: null } : settled;
 		}
