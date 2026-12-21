@@ -2,15 +2,9 @@ import { afterNextRender, DestroyRef, type Injector, NgZone, untracked } from '@
 import { brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { type BrnActiveFocus, brnActiveFocus, brnDeepActiveElement, brnFocusFree } from './brn-popover-active-focus';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
-import {
-	type BrnPopupFocusTarget,
-	firstTabbable,
-	popupElement,
-	returnFocusOptions,
-	sourceInput,
-} from './brn-popover-focus-targets';
+import { firstTabbable, popupElement, returnFocusOptions, sourceInput } from './brn-popover-focus-targets';
 import { brnTabbables } from './brn-popover-tabbables';
-import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
+import type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
 import {
 	BRN_NO_RETURN_TARGET,
@@ -197,10 +191,10 @@ export class BrnFocusMover {
 		return before?.isConnected ? before : this._host.returnTarget();
 	}
 
-	private _focusPopup(target: BrnPopupFocusTarget, source: BrnInputSource | null): void {
+	private _focusPopup(target: BrnPopupFocus, source: BrnInputSource | null): void {
 		const content = this._host.content();
 		if (content === null) return;
-		if (target === 'popup-initial' && content.contains(this._host.document.activeElement)) return;
+		if (target === 'popup-initial' && this._activeFocus() === 'inside') return;
 		const asked = target === 'popup-initial' ? this._initialFocus(source) : true;
 		if (asked === false) return;
 		(asked === true ? popupElement(content, target, source) : asked).focus({ preventScroll: true });

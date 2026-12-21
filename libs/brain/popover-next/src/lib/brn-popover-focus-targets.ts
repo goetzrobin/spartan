@@ -1,9 +1,7 @@
 import { brnTabbables } from './brn-popover-tabbables';
-import type { BrnFocusRing } from './model/brn-popover-focus-model';
+import type { BrnFocusRing, BrnPopupFocus } from './model/brn-popover-focus-model';
 import type { BrnInputSource, BrnPopoverInput, BrnTriggerGesture } from './model/brn-popover-model';
 import { brnByTouch } from './model/brn-popover-owner';
-
-export type BrnPopupFocusTarget = 'popup' | 'popup-initial' | 'popup-first' | 'popup-last';
 
 export interface BrnReturnFocusOptions extends FocusOptions {
 	readonly focusVisible?: boolean;
@@ -53,11 +51,7 @@ export function sourceInput(source: BrnInputSource | null): BrnPopoverInput | nu
 	}
 }
 
-export function popupElement(
-	content: HTMLElement,
-	target: BrnPopupFocusTarget,
-	source: BrnInputSource | null,
-): HTMLElement {
+export function popupElement(content: HTMLElement, target: BrnPopupFocus, source: BrnInputSource | null): HTMLElement {
 	const inside = brnTabbables(content);
 	switch (target) {
 		case 'popup': {

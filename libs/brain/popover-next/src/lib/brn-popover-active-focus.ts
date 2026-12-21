@@ -10,7 +10,7 @@ export function brnActiveFocus(document: Document, popup: Element | null): BrnAc
 	const active = brnDeepActiveElement(document);
 	if (active === null || active === document.body) return 'dropped';
 	const hidden = active instanceof HTMLElement && !active.checkVisibility();
-	if (popup?.contains(active) === true) return hidden ? 'inside-hidden' : 'inside';
+	if (popup?.contains(document.activeElement) === true) return hidden ? 'inside-hidden' : 'inside';
 	return hidden ? 'elsewhere-hidden' : 'elsewhere';
 }
 
