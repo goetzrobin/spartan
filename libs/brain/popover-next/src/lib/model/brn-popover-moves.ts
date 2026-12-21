@@ -195,7 +195,13 @@ export function brnAnchorPressed(state: OpenState, pressed: BrnPressedControl): 
 	const commands: BrnPopoverCommand[] = [{ type: 'remember-pressed', pressed }];
 	if (state.mode.kind === 'pinned') {
 		const trigger = ownerTrigger(state.owner);
-		commands.push({ type: 'focus', target: 'popup-initial', when: 'lost', trigger, source: ownerSource(state.owner) });
+		commands.push({
+			type: 'focus',
+			target: 'popup-initial',
+			when: 'lost',
+			trigger,
+			source: ownerSource(state.owner),
+		});
 	}
 	return { state, commands, request: null };
 }

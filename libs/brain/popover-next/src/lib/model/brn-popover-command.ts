@@ -1,7 +1,12 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
 import type { BrnAimPoint } from './brn-popover-aim';
 import type { BrnCloseType } from './brn-popover-close-type';
-import type { BrnPressedControl, BrnPressedControlFocus, BrnTargetFocus } from './brn-popover-focus-model';
+import type {
+	BrnFocusRing,
+	BrnPressedControl,
+	BrnPressedControlFocus,
+	BrnTargetFocus,
+} from './brn-popover-focus-model';
 import type {
 	BrnHoverSource,
 	BrnHoverTimer,
@@ -30,7 +35,13 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
-	| { type: 'focus-final'; reason: BrnPopoverChangeReason; closeType: BrnCloseType; trigger: BrnTriggerId | null }
+	| {
+			type: 'focus-final';
+			reason: BrnPopoverChangeReason;
+			closeType: BrnCloseType;
+			trigger: BrnTriggerId | null;
+			ring: BrnFocusRing;
+	  }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }

@@ -108,6 +108,7 @@ async function nestedCountsWhileOpening(trigger: string, popup: string): Promise
 	});
 	observer.observe(parentPopup, { attributeFilter: ['style'], attributes: true });
 
+	await settle(fixture);
 	expect(parentPopup.style.getPropertyValue('--nested-drawers')).toBe('1');
 	expect(parentPopup).toHaveAttribute('data-nested-drawer-open', '');
 	expect(childPopup.style.getPropertyValue('--nested-drawers')).toBe('0');
