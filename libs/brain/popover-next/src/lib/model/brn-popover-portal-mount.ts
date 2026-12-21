@@ -122,17 +122,7 @@ function changedWhile<C, R, V, P, O>(
 	state: State<C, R, V, P, O>,
 	request: BrnPortalRequest<C, R>,
 ): Step<C, R, V, P, O> {
-	switch (state.kind) {
-		case 'unmounted':
-		case 'server':
-		case 'mounting': {
-			return ignored(state);
-		}
-		case 'placed':
-		case 'positioned': {
-			return containerChanged(state, request);
-		}
-	}
+	return brnPortalMountMoves(state) ? containerChanged(state, request) : ignored(state);
 }
 
 function unmounted<C, R, V, P, O>(state: State<C, R, V, P, O>): Step<C, R, V, P, O> {
@@ -160,7 +150,7 @@ export function nextBrnPortalMount<C, R, V, P, O>(
 ): Step<C, R, V, P, O> {
 	switch (event.type) {
 		case 'mount-started': {
-			if (state.kind !== 'unmounted') return ignored(state);
+			if (!brnPortalMountStarts(state)) return ignored(state);
 			return { state: { kind: 'mounting', place: brnPortalResolved(event) }, commands: [], result: 'started' };
 		}
 		case 'view-placed': {
@@ -200,4 +190,8 @@ export function brnPortalMountContainer<C, R, V, P, O>(state: State<C, R, V, P, 
 
 export function brnPortalMountStarts<C, R, V, P, O>(state: State<C, R, V, P, O>): boolean {
 	return state.kind === 'unmounted';
+}
+
+export function brnPortalMountMoves<C, R, V, P, O>(state: State<C, R, V, P, O>): state is Mounted<C, R, V, P, O> {
+	return state.kind === 'placed' || state.kind === 'positioned';
 }

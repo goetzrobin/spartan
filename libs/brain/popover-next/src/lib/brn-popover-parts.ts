@@ -50,14 +50,18 @@ export class BrnPopoverPopup implements OnDestroy {
 		instant: computed(() => this._instant()),
 		positionerClass: this.positionerClass,
 	});
+	private readonly _zone = inject(NgZone);
 	private readonly _release =
 		typeof MutationObserver === 'undefined'
 			? null
-			: inject(NgZone).runOutsideAngular(() =>
+			: this._zone.runOutsideAngular(() =>
 					brnKeepFocusInside(
 						this._element,
 						() => this._popover.isOpen(),
 						() => this._popover.activeModal() !== false,
+						() => {
+							this._zone.run(() => this._popover.send({ type: 'popup-focus-lost' }));
+						},
 					),
 				);
 

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Directive, InjectionToken, NgZone, inject } from '@angular/core';
+import { DestroyRef, Directive, InjectionToken, Injector, NgZone, afterNextRender, inject } from '@angular/core';
 import { BrnTimeExecutor, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import {
@@ -65,6 +65,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 	private readonly _popover = inject(BrnPopover);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _view = this._document.defaultView;
+	private readonly _injector = inject(Injector);
 	private readonly _visual = this._view?.visualViewport ?? null;
 	private readonly _time = new BrnTimeExecutor<BrnDrawerKeyboardTimeCommand>({
 		destroyRef: inject(DestroyRef),
@@ -97,6 +98,9 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 			: {
 					view: this._view,
 					time: this._time,
+					afterRender: (read) => {
+						afterNextRender({ read }, { injector: this._injector });
+					},
 					listen: () => {
 						this._listen(true);
 					},

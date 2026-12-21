@@ -164,6 +164,7 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse', action: 'activate' } },
+				ring: 'browser',
 			});
 			expect(itemAt(steps, 2, 'steps').commands).toContainEqual({ type: 'hide-view' });
 		});
@@ -198,7 +199,13 @@ describe('BrnPopover model', () => {
 			expect(step.state).toMatchObject({ kind: 'open' });
 			expect(step.request).toBeNull();
 			expect(step.commands).toEqual([
-				{ type: 'focus', target: 'after-trigger', when: 'always', trigger: T1, source: { kind: 'tab' } },
+				{
+					type: 'focus',
+					target: 'after-trigger',
+					when: 'always',
+					trigger: T1,
+					source: { kind: 'tab' },
+				},
 			]);
 		});
 
@@ -215,10 +222,11 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T1,
 				source: { kind: 'tab' },
+				ring: 'browser',
 			});
 			expect(itemAt(steps, 2, 'steps').commands).toContainEqual({
 				type: 'focus',
-				target: 'popup-initial',
+				target: 'popup-first',
 				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },
@@ -360,6 +368,7 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: null,
 				source: null,
+				ring: 'browser',
 			});
 		});
 
@@ -420,6 +429,7 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T1,
 				source: null,
+				ring: 'shown',
 			});
 		});
 	});
@@ -449,6 +459,7 @@ describe('BrnPopover model', () => {
 				when: 'always',
 				trigger: T2,
 				source: null,
+				ring: 'browser',
 			});
 		});
 
@@ -742,7 +753,9 @@ describe('BrnPopover model', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'window-resize' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'window-resize' });
 			expect(step.request).toEqual({ open: false, reason: 'window-resize', trigger: T1 });
-			expect(step.commands).toContainEqual(expect.objectContaining({ type: 'focus', target: 'trigger' }));
+			expect(step.commands).toContainEqual(
+				expect.objectContaining({ type: 'focus', target: 'trigger', ring: 'browser' }),
+			);
 		});
 
 		it('a focus on the trigger closes a painted popover whose behavior says a trigger focus closes, for the reason none', () => {
@@ -926,7 +939,9 @@ describe('BrnPopover model, facts the glue reports', () => {
 			{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' },
 			context(),
 		);
-		expect(elsewhere.commands).toContainEqual(expect.objectContaining({ type: 'focus', target: 'trigger' }));
+		expect(elsewhere.commands).toContainEqual(
+			expect.objectContaining({ type: 'focus', target: 'trigger', ring: 'browser' }),
+		);
 	});
 
 	it('a controlled close focuses the control of the press that asked for it, whenever the parent applies it [ngp-13]', () => {

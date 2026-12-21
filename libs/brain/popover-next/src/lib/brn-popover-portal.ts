@@ -37,6 +37,7 @@ import {
 	type BrnPortalRequest,
 	type BrnPortalRequested,
 	brnPortalMountContainer,
+	brnPortalMountMoves,
 	brnPortalMountStarts,
 	nextBrnPortalMount,
 } from './model/brn-popover-portal-mount';
@@ -156,7 +157,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	ngOnChanges(changes: SimpleChanges<BrnPopoverPortal<TContext, TPayload>>): void {
 		const container = changes.container;
 		if (container === undefined || container.firstChange) return;
-		if (brnPortalMountContainer(untracked(this._mount.state)) === null) return;
+		if (!brnPortalMountMoves(untracked(this._mount.state))) return;
 		const outcome = this._mount.send({ type: 'container-changed', ...this._request() });
 		if (outcome.kind === 'stepped' && outcome.result === 'kept' && isDevMode()) {
 			console.warn(

@@ -8,6 +8,7 @@ import {
 	brnDrawerKeyboardMaxScroll,
 } from './brn-drawer-keyboard-align';
 import type {
+	BrnDrawerKeyboardBase,
 	BrnDrawerKeyboardCommand,
 	BrnDrawerKeyboardContext,
 	BrnDrawerKeyboardPoint,
@@ -99,6 +100,17 @@ function brnDrawerKeyboardInsetCleared<N>(session: Session<N>): Step<N> {
 	};
 }
 
+function brnDrawerKeyboardSettledBase(base: BrnDrawerKeyboardBase): BrnDrawerKeyboardPoint | null {
+	switch (base.kind) {
+		case 'pending': {
+			return null;
+		}
+		case 'settled': {
+			return base.at;
+		}
+	}
+}
+
 export function brnDrawerKeyboardWindowRestore<N>(
 	session: Session<N>,
 	scroll: BrnDrawerKeyboardPoint,
@@ -106,10 +118,11 @@ export function brnDrawerKeyboardWindowRestore<N>(
 	context: BrnDrawerKeyboardContext,
 ): Step<N> {
 	if (!context.modal || context.nestedOpen || session.field === null) return { session, commands: [] };
-	if (scroll.x === session.base.x && scroll.y === session.base.y) return { session, commands: [] };
+	const base = brnDrawerKeyboardSettledBase(session.base);
+	if (base === null || (scroll.x === base.x && scroll.y === base.y)) return { session, commands: [] };
 	const detected = brnDrawerKeyboardDetected(session, reading, context);
 	if (detected.viewport === null) return { session: detected.session, commands: [] };
-	return { session: detected.session, commands: [{ type: 'scroll-window', x: session.base.x, y: session.base.y }] };
+	return { session: detected.session, commands: [{ type: 'scroll-window', x: base.x, y: base.y }] };
 }
 
 export function brnDrawerKeyboardAlignStarted<N>(session: Session<N>, context: BrnDrawerKeyboardContext): Step<N> {

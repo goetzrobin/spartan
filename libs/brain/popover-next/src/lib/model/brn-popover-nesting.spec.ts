@@ -130,7 +130,13 @@ describe('a Tab out of the popup', () => {
 		const closed = step(plain, after(plain, press), { type: 'popup-tab', backward: false });
 		expect(closed.request?.reason).toBe('focus-out');
 		expect(of(closed.commands, 'focus')).toEqual([
-			{ type: 'focus', target: 'after-trigger', when: 'always', trigger: T1, source: expect.anything() },
+			{
+				type: 'focus',
+				target: 'after-trigger',
+				when: 'always',
+				trigger: T1,
+				source: expect.anything(),
+			},
 		]);
 	});
 
@@ -147,7 +153,14 @@ describe('a Tab out of the popup', () => {
 	});
 
 	it('moves focus to the trigger going backward when the close is taken, and leaves it when the close is refused', () => {
-		const focus = { type: 'focus', target: 'trigger', when: 'always', trigger: T1, source: { kind: 'tab' } };
+		const focus = {
+			type: 'focus',
+			target: 'trigger',
+			when: 'always',
+			trigger: T1,
+			source: { kind: 'tab' },
+			ring: 'browser',
+		};
 		const closed = step(plain, after(plain, press), { type: 'popup-tab', backward: true });
 		expect(closed.state.kind).toBe('closing');
 		expect(of(closed.commands, 'focus')).toEqual([focus]);
@@ -161,7 +174,7 @@ describe('a Tab out of the popup', () => {
 		expect(asked.state.kind).toBe('open');
 		expect(asked.request).toMatchObject({ open: false, reason: 'focus-out' });
 		expect(asked.commands).toEqual([
-			{ type: 'focus', target: 'trigger', when: 'always', trigger: null, source: { kind: 'tab' } },
+			{ type: 'focus', target: 'trigger', when: 'always', trigger: null, source: { kind: 'tab' }, ring: 'browser' },
 		]);
 	});
 

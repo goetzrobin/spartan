@@ -3,6 +3,7 @@ import {
 	type BrnPortalMountState,
 	type BrnPortalRequest,
 	brnPortalMountContainer,
+	brnPortalMountMoves,
 	brnPortalMountStarts,
 	nextBrnPortalMount,
 } from './brn-popover-portal-mount';
@@ -146,6 +147,11 @@ describe('portal mount transition table', () => {
 	it('starts a mount only while unmounted, so the server state reads no DOM for a request', () => {
 		const starting = (Object.keys(starts) as Row[]).filter((row) => brnPortalMountStarts(starts[row]));
 		expect(starting).toEqual(['unmounted']);
+	});
+
+	it('acts on a container change only once the popup is placed or positioned', () => {
+		const moving = (Object.keys(starts) as Row[]).filter((row) => brnPortalMountMoves(starts[row]));
+		expect(moving).toEqual(['placed', 'positioned']);
 	});
 
 	it('moves a popup it kept in place once the container changes again within the same root', () => {

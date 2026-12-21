@@ -25,6 +25,7 @@ export type BrnDrawerKeyboardTimeCommand = Extract<
 export interface BrnDrawerKeyboardRunTarget {
 	readonly view: Window;
 	readonly time: BrnTimeExecutor<BrnDrawerKeyboardTimeCommand>;
+	afterRender(read: () => void): void;
 	listen(): void;
 	unlisten(): void;
 	send(event: BrnDrawerKeyboardEvent<HTMLElement>): void;
@@ -142,6 +143,12 @@ export function brnRunDrawerKeyboardCommand(
 		}
 		case 'unlisten': {
 			target.unlisten();
+			return;
+		}
+		case 'settle-base': {
+			target.afterRender(() => {
+				target.send({ type: 'base-settled', scroll: brnDrawerPageScroll(target.view) });
+			});
 			return;
 		}
 		case 'read-session':
