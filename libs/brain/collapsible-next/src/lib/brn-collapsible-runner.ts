@@ -3,6 +3,7 @@ import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/cor
 import {
 	BRN_COLLAPSIBLE_KEPT_MOUNTED,
 	BRN_COLLAPSIBLE_SECOND_PANEL,
+	brnCommitCollapsibleSize,
 	brnMeasureCollapsibleNatural,
 	brnMeasureCollapsiblePanel,
 	brnRehideCollapsiblePanel,
@@ -122,6 +123,10 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 				panel: command.panel,
 				restore: brnSuppressCollapsibleAnimation(command.panel.element),
 			});
+			return;
+		}
+		case 'commit-size': {
+			brnCommitCollapsibleSize(command.panel.element);
 			return;
 		}
 		case 'reveal-panel': {

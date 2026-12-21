@@ -1246,7 +1246,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/opening-frame': 'leaving | {} | []',
 		'wait-ended/entered': 'leaving | {} | []',
 		'wait-ended/closing-frame':
-			'ending/painting | {"kind":"ending","step":"painting"} | [{"type":"await-frame","wait":{"kind":"ending-frame","change":3}}]',
+			'ending/painting | {"kind":"ending","step":"painting"} | [{"type":"commit-size","panel":"p"},{"type":"await-frame","wait":{"kind":"ending-frame","change":3}}]',
 		'wait-ended/ending-frame': 'leaving | {} | []',
 		'wait-ended/exited': 'leaving | {} | []',
 		'wait-ended/reveal-decision': 'leaving | {} | []',

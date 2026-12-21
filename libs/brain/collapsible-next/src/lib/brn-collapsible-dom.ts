@@ -85,6 +85,10 @@ export function brnSuppressCollapsibleAnimation(element: HTMLElement): BrnCollap
 	return replaced(element, 'animation-name', 'none', '');
 }
 
+export function brnCommitCollapsibleSize(element: HTMLElement): string {
+	return getComputedStyle(element).height;
+}
+
 export function brnRevealCollapsiblePanel(element: HTMLElement): void {
 	element.removeAttribute(STARTING_STYLE);
 }

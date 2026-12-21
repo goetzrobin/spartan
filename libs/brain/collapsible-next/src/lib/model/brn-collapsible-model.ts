@@ -209,6 +209,7 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 	| { readonly type: 'measure-natural'; readonly panel: Panel }
 	| { readonly type: 'restore-styles'; readonly panel: Panel; readonly styles: readonly BrnCollapsibleInlineStyle[] }
 	| { readonly type: 'reveal-panel'; readonly panel: Panel }
+	| { readonly type: 'commit-size'; readonly panel: Panel }
 	| { readonly type: 'suppress-animation'; readonly panel: Panel }
 	| { readonly type: 'rehide-panel'; readonly panel: Panel; readonly startingStyle: boolean }
 	| { readonly type: 'await-frame'; readonly wait: BrnCollapsibleWait<BrnCollapsibleFrameWait> }
