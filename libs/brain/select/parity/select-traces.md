@@ -1239,18 +1239,19 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### animations
 
-1. `sel-457` **removes the popup when there is no exit animation defined** (browser; gap)
+1. `sel-457` **removes the popup when there is no exit animation defined** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "removes the popup when there is no exit animation defined". Fails with the positioner always shown (`display: grid`).
 2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
 
 ### touch
 
-1. `sel-570` **opens on a tap on the trigger** (browser; gap)
-   New upstream since c89b313.
-2. `sel-571` **closes on another tap on the trigger** (browser; gap)
-   New upstream since c89b313.
+1. `sel-570` **opens on a tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "opens on a tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch.
+2. `sel-571` **closes on another tap on the trigger** (browser; covered)
+   rewrite brn-select-touch-tap.spec.ts: "closes on another tap on the trigger". New upstream since c89b313. Fails when the trigger ignores a press whose last input was touch (the tap cannot open the popup it then closes).
 3. `sel-572` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since c89b313.
+   New upstream since c89b313. Open: tried; the upstream assertion (some `[role="presentation"]` element with `position: fixed`) also holds without any backdrop here, because the popover positioner is itself `role="presentation"` with `position: fixed` (`brn-popover-positioner.ts`); the ported test passed with the select made non-modal, so it proves nothing. Question for the owner: port with a narrower check (the internal backdrop), or keep open.
 
 ## Shared suite: popupListConformanceTests
 
