@@ -67,6 +67,7 @@ class ControlledHost {
 	public synchronous = false;
 	public busy = false;
 	public closes = 0;
+	public readonly held = held();
 	public readonly completed: boolean[] = [];
 
 	public async details(details: BrnTooltipChangeDetails): Promise<void> {
@@ -78,7 +79,7 @@ class ControlledHost {
 		if (this.busy) return;
 		this.busy = true;
 		if (this.synchronous) details.preventUnmountOnClose();
-		await wait(50);
+		await this.held.promise;
 		if (!this.synchronous) details.preventUnmountOnClose();
 		this.open.set(false);
 	}
@@ -128,6 +129,12 @@ function get(id: string): HTMLElement {
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function held(): { readonly promise: Promise<void>; readonly resolve: () => void } {
+	const release: (() => void)[] = [];
+	const promise = new Promise<void>((resolve) => release.push(resolve));
+	return { promise, resolve: () => release.forEach((resolve) => resolve()) };
+}
 
 async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void> {
 	if (ms > 0) await wait(ms);
@@ -296,6 +303,7 @@ describe('BrnTooltip preventUnmountOnClose() after an await', () => {
 		expect(contentOpen()).toBe(true);
 		for (let close = 0; close < closes; close++) await userEvent.keyboard('{Escape}');
 		expect(host.closes).toBe(closes);
+		host.held.resolve();
 		await settle(fixture, 100);
 		expect(triggerOpen()).toBe(false);
 		expect(host.completed).not.toContain(false);
@@ -307,6 +315,7 @@ describe('BrnTooltip preventUnmountOnClose() after an await', () => {
 		host = fixture.componentInstance;
 		await settle(fixture, 20);
 		await userEvent.keyboard('{Escape}');
+		host.held.resolve();
 		await settle(fixture, 150);
 		expect(host.open()).toBe(false);
 		expect(host.completed).not.toContain(false);

@@ -30,7 +30,8 @@ export function injectBrnSwitch(part: string): BrnSwitchRef {
 
 export function brnSwitchBlocked(outcome: BrnProgramOutcome<BrnSwitchResult>): boolean {
 	switch (outcome.kind) {
-		case 'queued': {
+		case 'queued':
+		case 'disposed': {
 			return false;
 		}
 		case 'stepped': {

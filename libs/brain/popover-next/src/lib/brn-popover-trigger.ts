@@ -115,6 +115,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _popover = this._cell.popover;
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
+	private readonly _requestedId = computed(() => toBrnTriggerId(this.id() ?? this._generatedId));
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	private readonly _ownTabIndex = this._element.getAttribute('tabindex');
@@ -122,7 +123,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (this.disabled() && !this._native) return '-1';
 		return this._ownTabIndex ?? (this._native ? null : '0');
 	});
-	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
+	public readonly triggerId = computed(() => this._registered() ?? this._requestedId());
 	protected readonly _status = computed(() => {
 		const id = this._registered();
 		const popover = this._popover();
@@ -140,7 +141,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.rename(this._requestedId());
 	}
 
 	ngOnInit(): void {
@@ -148,7 +149,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (owner === undefined) {
 			throw new Error(this._orphanMessage);
 		}
-		this._cell.register(owner, toBrnTriggerId(this.id() ?? this._generatedId));
+		this._cell.register(owner, this._requestedId());
 	}
 
 	ngOnDestroy(): void {

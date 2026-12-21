@@ -10,7 +10,7 @@ import {
 	brnComboboxInputValueChanged,
 	brnComboboxKeyPressed,
 } from './brn-combobox-input';
-import { brnComboboxInputAreaPressed } from './brn-combobox-input-area';
+import { brnComboboxInputAreaPressed, brnComboboxTriggerKeyPressed } from './brn-combobox-input-area';
 import { brnComboboxInputRegistered, brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import {
 	BRN_COMBOBOX_LIST_SETTLE,
@@ -197,6 +197,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'input-area-pressed': {
 			return brnComboboxInputAreaPressed(state, context);
+		}
+		case 'trigger-key-pressed': {
+			return brnComboboxTriggerKeyPressed(state, event.key, event.triggerDisabled, context);
 		}
 		case 'trigger-approached': {
 			if (context.disabled) return brnComboboxUnchanged(state);

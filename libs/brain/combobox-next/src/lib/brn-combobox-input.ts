@@ -9,7 +9,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -48,6 +49,8 @@ function typedInput(event: Event): boolean {
 		'[attr.aria-expanded]': '_aria() ? _popover.isOpen() : null',
 		'[attr.aria-controls]': '_popover.isOpen() ? _listId() : null',
 		'[attr.aria-activedescendant]': '_activeDescendant()',
+		'[attr.aria-labelledby]': '_labelledBy()',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_store.control.required() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
@@ -66,6 +69,18 @@ function typedInput(event: Event): boolean {
 export class BrnComboboxInput implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -83,6 +98,12 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._store.control.labelId()),
+	);
+	protected readonly _describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
+	);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();

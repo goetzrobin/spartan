@@ -41,12 +41,15 @@ export interface BrnCommandForms {
 	readonly touch: BrnCommandTouchFn | null;
 }
 
+export type BrnCommandOrdering = 'settled' | 'pending';
+
 export type BrnCommandState =
 	| {
 			readonly kind: 'live';
 			readonly disabled: BrnCommandDisabled;
 			readonly forms: BrnCommandForms;
 			readonly boundValue: string | null;
+			readonly ordering: BrnCommandOrdering;
 	  }
 	| { readonly kind: 'destroyed' };
 
@@ -67,6 +70,8 @@ export type BrnCommandEvent =
 	| { readonly type: 'form-change-registered'; readonly listener: BrnCommandChangeFn }
 	| { readonly type: 'form-touch-registered'; readonly listener: BrnCommandTouchFn }
 	| { readonly type: 'input-blurred' }
+	| { readonly type: 'items-rendered' }
+	| { readonly type: 'render-passed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnCommandOutsideEvent = never;
@@ -79,7 +84,9 @@ export type BrnCommandCommand =
 	| { readonly type: 'accept-search'; readonly value: string; readonly reason: BrnCommandSearchReason }
 	| { readonly type: 'apply-search'; readonly value: string }
 	| { readonly type: 'notify-form-change'; readonly listener: BrnCommandChangeFn; readonly value: string }
-	| { readonly type: 'notify-form-touch'; readonly listener: BrnCommandTouchFn };
+	| { readonly type: 'notify-form-touch'; readonly listener: BrnCommandTouchFn }
+	| { readonly type: 'await-render' }
+	| { readonly type: 'order-items' };
 
 export interface BrnCommandResult {
 	readonly preventDefault: boolean;
@@ -94,7 +101,13 @@ export interface BrnCommandStep {
 export const BRN_COMMAND_NO_FORMS: BrnCommandForms = { change: null, touch: null };
 
 export function brnInitialCommandState(): BrnCommandState {
-	return { kind: 'live', disabled: { input: false, form: false }, forms: BRN_COMMAND_NO_FORMS, boundValue: null };
+	return {
+		kind: 'live',
+		disabled: { input: false, form: false },
+		forms: BRN_COMMAND_NO_FORMS,
+		boundValue: null,
+		ordering: 'settled',
+	};
 }
 
 export function brnCommandDisabled(state: BrnCommandState): boolean {
