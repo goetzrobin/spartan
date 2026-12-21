@@ -1562,8 +1562,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Form
 
-1. `cbx-581` **triggers native HTML validation on submit** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `cbx-581` **triggers native HTML validation on submit** (browser; gap)
+   The hidden input exists (root-owned `BrnComboboxInputs`, required when the root is), but a port with `form[brnForm]`, `brnField` and `brnFieldError match="valueMissing"` does not show the error, while the same template passes for select-next (`brn-select-form-submit.spec.ts`). Root cause not found yet.
 2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 3. `cbx-583` **submits when input renders a field-aware input** (browser; missing feature)
@@ -1572,10 +1572,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 5. `cbx-585` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
-6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-7. `cbx-587` **prevents submit on Enter when an item is highlighted** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "submits on Enter when no item is highlighted (does not prevent) [cbx-586]".
+   Proof: fails when Enter without a highlight prevents the default. Plain native form: the upstream `Form`/`Field.Root` wrappers add nothing to this assertion.
+7. `cbx-587` **prevents submit on Enter when an item is highlighted** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "prevents submit on Enter when an item is highlighted [cbx-587]".
+   Proof: fails when the keyboard pick lets Enter through (`brnComboboxPicking` returns PASSED). Plain native form, as cbx-586.
 
 ### Field
 
