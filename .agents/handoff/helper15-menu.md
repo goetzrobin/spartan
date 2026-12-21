@@ -1,0 +1,182 @@
+# Handoff: helper15, menu (branch `claude/helper15-menu`)
+
+## Scope
+
+The menu rewrite on the explicit-state architecture, scored against Base UI, ng-primitives and the 1.x
+tests in `libs/brain/menu-next/parity/menu-traces.md`.
+
+Files this branch may touch:
+
+- `libs/brain/menu-next`, `libs/brain/menubar-next`, `libs/brain/context-menu-next` and their helm twins
+  (`libs/helm/dropdown-menu-next`, `libs/helm/menubar-next`, `libs/helm/context-menu-next`).
+- `libs/brain/popover-next`: only in isolated commits the lead approved; it is helper23's area, so
+  helper23 reviews them.
+- `libs/brain/core/pure`: only for moves the lead approved (the filter code) and shared-vocabulary lines
+  in `tools/ratchet/shared-vocabulary.json`.
+- `tools/migration/menu-rows.json`, `libs/cli/src/generators/healthcheck/migrations/*-menu*-1x.json`
+  and `menubar-1x.json`, through `pnpm migration-docs`.
+- Generated parity files (`PARITY.md`, `*/parity/baseline.json`).
+
+Never: the 1.x libraries, `libs/cli` beyond the migration maps, `tools/**` beyond the two files above,
+`.github`. Do not touch select-next, combobox-next, drawer-next, toast-next or calendar-next
+behaviour.
+
+## Shas
+
+- **Last fully gated: `e8be9af7d`** (slice 0, merged to main as menu round 5).
+  - The full gate ran on `af61e9195`, with only a notes commit on top. It passed:
+    - vitest over the 17 brain consumers of the popover (47 chunks, 43026 tests, 0 failed);
+    - the helm consumers and the server specs;
+    - e2e in chromium and with `VERIFY_ZONELESS=1`;
+    - the eslint-rules vitest, `nx test tools`, `nx build brain`;
+    - lint, typecheck, format, ratchet, parity `--all --check` and `--map --check`, migration-docs, the
+      node tests of fence/ratchet/parity/migration, commitlint.
+- **Head**: the commit that adds this file. Everything after `e8be9af7d` is round 6 and has NOT had a full
+  gate.
+- Partial run on the round-6 head before the last two commits: vitest of menu-next, menubar-next,
+  context-menu-next and drawer-next (14 chunks). 2 tests failed (see "Red tests").
+
+## Done in round 6 (after `e8be9af7d`)
+
+- Merges of main up to `21bfcdb8` (engine round 2). Main has moved on (`f7bdabbf` at handoff). Merge it
+  with the git default message.
+- **menu-519, menu-520** (screen reader press on a submenu trigger), as Base UI's useClick
+  (`packages/react/src/utils/popups/interactions/useClick.ts:95-200`):
+  - The popover-next trigger-cell model gains `press: 'none' | 'virtual'` and three events:
+    - `virtual-press`;
+    - `key-down`, which ends the press, as Base UI's onKeyDown;
+    - `clicked`, sent for every click, whose result is `consumed` only for the click that trails a
+      virtual press.
+  - The submenu trigger opens at a virtual pointerdown, focusing itself first, and ignores the press when
+    disabled.
+  - Table: `libs/brain/popover-next/src/lib/model/brn-popover-trigger-cell.spec.ts`.
+- **Parity decisions by the owner:**
+  - menu-122 is `react-only` (MenuRoot.test.tsx:4921).
+  - menu-104, 105, 106, 112, 114 and 123 are recorded differences, each with a test that sets up the
+    upstream scenario and asserts what ours does.
+  - ngmenu-117 is tagged on the old-menu-9 test.
+  - Counts: Base UI 407/793, ng-primitives 247/285.
+- **Filter code to core/pure:**
+  - The filter list helpers (`brnFilterEntriesReplaced`, `brnFilterEntriesOrdered`, `brnFilterGroupsWith`)
+    move to `libs/brain/core/pure/src/filter-list.ts`. The key and match specs move to core/pure.
+  - `brnFilterListAfter` stays in filter-next, because it switches over the filter model's own types.
+  - menu-778..781 and 784 are on the `unit` layer.
+- **The submenu popup takes no initial focus** (`brn-menu-store.ts`, `initialFocus: () => (this.parent ===
+null ? this.content() : false)`), as Base UI MenuPopup.tsx:81-82. A tap test proves it. helper23's
+  drw-289 needs this.
+- **menu-458 spec** (`brn-menu-transition-cycles.spec.ts`, 16 cases) is committed. Its 4 controlled
+  cases that open from the start are red until the engine change below.
+
+## Red tests on the head
+
+1. `brn-menu-highlight-origin.spec.ts`, "releases and closes a submenu opened by program when the highlight
+   of its parent moves to a sibling".
+   - Cause: the new submenu default (no initial focus). The test expects a program-opened submenu to take
+     focus (`recent-menu`) as a step on the way.
+   - Next step: ask the lead whether the test follows Base UI's default (focus stays in the parent) or the
+     submenu needs an explicit initial focus there. Do not change the assertion without that answer.
+2. `brn-menu-position-click.spec.ts`, "leaves the submenu closed on a mouse click with no hover before it,
+   with hover opening on [menu-522]".
+   - Cause: not found yet. It also fails without the focus default.
+   - Suspects: the virtual-press change, if `userEvent.click`'s pointerdown in this browser matches
+     `brnMenuVirtualPress` (width 1, height 1, pressure 0, buttons 0, detail 0); or the engine round 2
+     merge.
+   - Next step: run the test at `74edf9b84^` and at `74edf9b84` to bisect.
+3. `brn-menu-transition-cycles.spec.ts`: the 4 `controlled=true, defaultOpen=true` cases (menu-458;
+   expected, see the queue).
+
+## In progress / not built
+
+- **menu-458 engine change** (lead's decision D): a new popover event `open-input-initial {open}`.
+  - The `ngOnInit` of `libs/brain/popover-next/src/lib/brn-popover.ts` defers it in place of today's
+    `open-input`.
+  - Closed state × `open-input-initial {open: true}` under `controlled` opens with `entering = false`
+    (`openFromClosed(..., false)`).
+  - Every table with an `open-input` column gets the new column, one outcome per row.
+  - The explorer invariant "a controlled popover opens only on its open input" stays true, counting the new
+    event as the open input. Show the lead that diff line if its wording changes.
+  - ONE commit touching only popover-next (model, tables, the ngOnInit send,
+    `brn-popover-initial-entry.spec.ts`), then menu-458's spec turns green.
+  - Two other designs failed:
+    - `created-open` under controlled breaks the explorer invariant and conformance-7.
+    - Clearing the entry on a later `parts-settled` comes too late: the view mounts and enter-started
+      runs first.
+  - No migration row: 1.x had no starting style. Its entry was keyframes, and they still play.
+- **closeOnPointerReversal** (owner's name; one input on `brnMenuTrigger` and `brnSubmenuTrigger`, one
+  config key; order: input, helm config, brain config, default false).
+  - Submenu half (menu grace):
+    - the corridor kinds `armed | idling | resting` in `model/brn-menu-grace.ts` get a required
+      `last: BrnPoint`, set on each pointer move;
+    - a context field `pointerReversal: 'ignored' | 'closes'`;
+    - a move back along the trigger→submenu axis by more than 2px abandons the item at once;
+    - table variants for the reversed moves;
+    - a submenu test with ngmenu-88's geometry.
+  - Root half: ONE popover-next commit, reviewed by helper23.
+    - `side: BrnAimSide` on `hover-cross` (from `brnAimSide(triggerBox, popupBox)`), stored only in
+      `BrnCrossingMode` (required, set in `crossingFrom`).
+    - A pure `brnAimReversed(side, last, point): boolean` beside `brnAimSide` in
+      `model/brn-popover-aim.ts`, with `BRN_AIM_REVERSAL_PX = brnPx(2)` and its own unit test.
+    - The context `pointerReversal: 'ignored' | 'closes'`.
+    - A table column `hover-aim/reversed` plus the context variant; only the crossing rows change.
+    - The outcome is `leaveHovering`, reason `trigger-hover`.
+  - The rule comes from ng-primitives `internal/src/hover-bridge/hover-bridge-controller.ts:300-307`
+    (isMovingAway) and `hover-bridge.ts:11` (2px tolerance).
+  - ngmenu-88 (`menu/src/menu/tests/menu-hover-bridge.test.ts:331-358`, a root menu opened on hover)
+    stays open until the root half lands, then it is ported with its real geometry.
+- **initialFocus input on brnMenuPopup** (owner: proposal 7, approved).
+  - The engine's `BrnInitialFocus` shape. The default is Base UI's: true for a root, false for a submenu
+    (the default is already in).
+  - `[initialFocus]="false"` restores the 1.x behaviour for a hover-opened root.
+  - Migration row: "a hover-opened menu now takes focus, as Base UI; set initialFocus to false on the popup
+    to keep it where it was".
+  - Port the upstream assertions, each with a fail proof.
+- **Filterable menu, slices 1 to 3** (286 traces "No filterable menu"). The lead's decisions:
+  - Filtered-out items get `hidden`, as command-next does; record that as a difference.
+  - The focus model is derived from the filter sub-state (filter on with an attached input = virtual
+    focus), not stored.
+  - No relay-key: the model handles `input-key-pressed` itself. An `activate-item` command runs a real
+    `.click()`.
+  - Closing a submenu whose trigger is filtered out needs an engine event: design it first. If the trigger
+    is removed, unregistration is the event; if hidden, the submenu trigger observes its own visibility.
+  - Each slice is its own report with a review verdict. Base UI source:
+    `packages/react/src/menu/filter-*`, `input`, `list`, `empty`, `clear`.
+
+## Queue (lead's order)
+
+1. The submenu half of closeOnPointerReversal.
+2. The root half (popover-next commit) and the ngmenu-88 port.
+3. menu-458 (engine event `open-input-initial`, then the spec goes green).
+4. The initialFocus input (proposal 7).
+5. Filterable slice 1, then 2, then 3.
+
+Before each push: merge main, run the full gate, and send the lead the sha with the check list and a fresh
+explicit-state review verdict for `libs/brain/*-next` changes.
+
+## Owner and lead decisions to keep
+
+- "explicit over implicit any time": a new event kind over a flag on an existing event.
+- Recorded differences count as done: a test of ours in the upstream scenario, tagged, upstream title
+  kept, the difference and the upstream file:line in the note (the `button-traces.md:309` pattern). Not
+  `not applicable`, which takes the trace out of the total.
+- "closeOnPointerReversal" (owner's name), on both triggers, one config key, default false (Base UI).
+- Upstream default plus an option for the old behaviour: proposal 7, `initialFocus`.
+- ngmenu-123: focus stays in the submenu, on its popup, as Base UI (`useListNavigation.ts:692-723`).
+
+## Gotchas
+
+- Never run two vitest processes at once. The brain table specs are large: the popover transition table
+  spec alone runs about 20000 tests.
+- To regenerate a transition table:
+  1. Append a temporary describe that prints the outcomes as JSON.
+  2. Run vitest with `-t` on it.
+  3. Rebuild the table literal in the existing row and column order, then prettier.
+  4. Diff old against new cells and list every change.
+- The parity tool counts a trace as out only when one `;`-separated part is exactly `not applicable` or
+  contains `react-only`. A test's layer comes from its path: `model` only under `/model/`, otherwise
+  `browser`; `unit` is satisfied by any tagged test.
+- The pre-commit hook regenerates libs/cli templates when helm changes. Keep `libs/cli` as on main except
+  the migration maps.
+- commitlint: header and body lines at most 100 characters. The ratchet counts JSDoc on non-exported
+  functions as comment lines. Model files stay under 300 lines; split behaviour-neutrally in a commit of
+  their own.
+- Firefox is not installed in this container; the CI jobs of the PR cover it.
