@@ -178,6 +178,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'inline/hovered': {},
 	'inline/typing': {},
 	'inline/queried': { autoHighlight: 'when-filtered' },
+	'inline/queried-unfocused': { autoHighlight: 'when-filtered' },
 	'inline/picking': {},
 	'inline/requeried': {},
 	'inline/reordering': {},

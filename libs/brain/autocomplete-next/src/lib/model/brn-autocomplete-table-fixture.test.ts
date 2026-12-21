@@ -39,6 +39,7 @@ export type Row =
 	| 'inline/highlighted'
 	| 'inline/focused'
 	| 'inline/left'
+	| 'inline/queried-unfocused'
 	| 'inline/awaiting-render'
 	| 'inline/hovered'
 	| 'inline/typing'
@@ -129,6 +130,15 @@ const awaitingRender = after(
 	{ submitOnItemClick: true },
 );
 
+const queriedInline = after(
+	focusedInline,
+	[
+		{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
+		{ type: 'value-changed', value: 'an' },
+	],
+	{ autoHighlight: 'when-filtered' },
+);
+
 export const starts: Record<Row, State> = {
 	closed: listed('a'),
 	'closed/arrow-opening': after(listed('a'), [press('ArrowUp')]),
@@ -189,14 +199,8 @@ export const starts: Record<Row, State> = {
 	'inline/typing': after(focusedInline, [
 		{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
 	]),
-	'inline/queried': after(
-		focusedInline,
-		[
-			{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
-			{ type: 'value-changed', value: 'an' },
-		],
-		{ autoHighlight: 'when-filtered' },
-	),
+	'inline/queried': queriedInline,
+	'inline/queried-unfocused': after(queriedInline, [{ type: 'input-blurred', to: 'page' }]),
 	'inline/picking': after(focusedInline, [press('ArrowDown'), press('Enter')]),
 	'inline/requeried': after(focusedInline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
 	'inline/reordering': after(focusedInline, [
@@ -252,7 +256,7 @@ function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
 	if (state.reindex.kind === 'requeried') return 'inline/requeried';
 	if (state.submit.kind === 'awaiting-value') return 'inline/awaiting-submit';
 	if (state.typing === 'typed') return 'inline/typing';
-	if (state.typing === 'queried') return 'inline/queried';
+	if (state.typing === 'queried') return state.focus === 'inside' ? 'inline/queried' : 'inline/queried-unfocused';
 	if (state.completion !== '') return 'inline/completing';
 	if (state.highlight.kind === 'item')
 		return state.highlight.reason === 'pointer' ? 'inline/hovered' : 'inline/highlighted';

@@ -1,6 +1,7 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightAt, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import { brnAutocompleteCompletes, brnAutocompleteRenderedOf } from './brn-autocomplete-list';
 import {
+	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteFocus,
@@ -48,6 +49,7 @@ function highlightLeft<Key, Value, Cause>(
 			highlight: BRN_LIST_NO_HIGHLIGHT,
 			left: state.highlight,
 			completion: state.highlight.reason === 'pointer' ? state.completion : '',
+			reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 		},
 		[
 			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
@@ -99,8 +101,48 @@ export function brnAutocompleteInlineFocused<Key, Value, Cause>(
 
 export function brnAutocompleteInlineArmed<Key, Value, Cause>(
 	state: Inline<Key, Value, Cause>,
+	event: BrnAutocompleteEvent<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Inline<Key, Value, Cause> {
-	const keeps = state.focus === 'inside' || context.autoHighlight === 'always' || state.typing === 'idle';
-	return keeps ? state : { ...state, typing: 'idle' };
+	if (state.focus === 'inside' || context.autoHighlight === 'always' || state.typing === 'idle') return state;
+	switch (event.type) {
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'items-ordered':
+		case 'matching-changed':
+		case 'mode-changed':
+		case 'value-changed':
+		case 'value-taken': {
+			return { ...state, typing: 'idle' };
+		}
+		case 'read-only-changed':
+		case 'value-refused':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'input-registered':
+		case 'inline-changed':
+		case 'input-focused':
+		case 'input-blurred':
+		case 'input-removed':
+		case 'disabled-changed':
+		case 'hidden-input-autofilled':
+		case 'hidden-input-focused':
+		case 'submit-rendered':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'item-hovered':
+		case 'items-left':
+		case 'item-pressed':
+		case 'item-link-pressed':
+		case 'list-enter-pressed':
+		case 'clear-pressed':
+		case 'popup-opened':
+		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return state;
+		}
+	}
 }

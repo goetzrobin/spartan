@@ -118,7 +118,7 @@ function delegated<Key, Value, Cause>(
 	context: Context<Key, Value>,
 	open: BrnAutocompleteOpenPath<Key, Value, Cause>,
 ): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	const armed = brnAutocompleteInlineArmed(state, context);
+	const armed = brnAutocompleteInlineArmed(state, event, context);
 	return backInline(armed, open(asOpen(armed), event, context));
 }
 

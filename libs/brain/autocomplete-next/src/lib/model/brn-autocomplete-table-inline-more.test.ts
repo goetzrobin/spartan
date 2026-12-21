@@ -91,14 +91,13 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'submit-rendered': 'same | - | -',
 		'input-focused': 'same | - | -',
 		'input-blurred':
-			'inline "a" [e a b d] keyboard unfocused left=1/keyboard reordering@0 | - | report a@1 none, report none@-1 none',
+			'inline "a" [e a b d] keyboard unfocused left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'input-blurred/always': 'inline "a" [e a*@1/keyboard b d] keyboard unfocused reordering@0 | - | -',
-		'input-blurred/window':
-			'inline "a" [e a b d] keyboard left=1/keyboard reordering@0 | - | report a@1 none, report none@-1 none',
+		'input-blurred/window': 'inline "a" [e a b d] keyboard left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'input-removed':
-			'inline "a" [e a b d] keyboard unfocused left=1/keyboard reordering@0 | - | report a@1 none, report none@-1 none',
+			'inline "a" [e a b d] keyboard unfocused left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'disabled-changed/on':
-			'inline "a" [e a b d] keyboard unfocused left=1/keyboard reordering@0 | - | report a@1 none, report none@-1 none',
+			'inline "a" [e a b d] keyboard unfocused left=1/keyboard | - | report a@1 none, report none@-1 none',
 		'disabled-changed/off': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
 		'hidden-input-autofilled/read-only': 'same | - | -',

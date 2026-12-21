@@ -59,6 +59,7 @@ const EXTRA_ROWS = [
 	'inline/highlighted',
 	'inline/focused',
 	'inline/left',
+	'inline/queried-unfocused',
 	'inline/awaiting-render',
 	'inline/hovered',
 	'inline/typing',
