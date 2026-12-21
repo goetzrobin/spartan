@@ -1493,23 +1493,24 @@ Called from SelectPositioner.test.tsx with `stableState: false` and no Viewport.
 
 ### prop: $prop
 
-1. `sel-541` **offsets the positioner when a number is specified** (browser; gap)
-   Ours takes `sideOffset` on the popover.
-2. `sel-542` **offsets the positioner when a function is specified** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-3. `sel-543` **reads $description inside the function** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+1. `sel-541` **offsets the positioner when a number is specified** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "offsets the positioner when a number is specified". Fails when a number offset resolves to 0.
+2. `sel-542` **offsets the positioner when a function is specified** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "offsets the positioner when a function is specified". Fails when a function offset resolves to 0.
+3. `sel-543` **reads $description inside the function** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "reads $description inside the function". Fails with the raw physical side in the data (logical cases) and with the data read from the initial placement (flip cases).
 
-4. `sel-544` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-5. `sel-545` **places the popup on the default side when it fits** (browser; gap)
+4. `sel-544` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "rests exactly at collisionPadding from the colliding edge". `fallbackAxisSide: 'none'` as upstream's `collisionAvoidance`, on the select's new `fallbackAxisSide` input. Fails with the collision padding raised by 5000px.
+5. `sel-545` **places the popup on the default side when it fits** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "places the popup on the default side when it fits". Fails when a rendered bottom side reports top.
 
 ### prop: collisionAvoidance
 
-1. `sel-546` **uses the dropdown default when the prop is not set** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-2. `sel-547` **uses the prop over the default** (browser; missing feature)
-   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+1. `sel-546` **uses the dropdown default when the prop is not set** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "uses the dropdown default when the prop is not set". Fails with flipping turned off.
+2. `sel-547` **uses the prop over the default** (browser; covered)
+   rewrite brn-select-positioner-conformance.spec.ts: "uses the prop over the default". Uses the select's new `fallbackAxisSide` input, forwarded to the popover. Fails with flipping turned off, and with the fallback axis direction forced to none.
 
 3. `sel-548` **passes the same state object while nothing it holds changes** (browser; not applicable)
    Not applicable: the select calls the suite with `stableState: false`, which skips it.
