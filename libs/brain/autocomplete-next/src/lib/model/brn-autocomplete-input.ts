@@ -129,7 +129,12 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 		state,
 		changed,
 		context,
-		{ cause: valueChangeCause(typed, requeried), opening: 'none', clearedBy: 'none' },
+		{
+			cause: valueChangeCause(typed, requeried),
+			opening: 'none',
+			clearedBy: 'none',
+			movedBy: requeried && !typed ? 'list' : 'user',
+		},
 		[...scroll, ...submit],
 	);
 }
@@ -226,7 +231,7 @@ function navigated<Key, Value, Cause>(
 				state,
 				{ ...state, highlight: moved(state, key, context), origin: 'user', modality: 'keyboard' },
 				context,
-				{ cause: 'list', opening: 'none', clearedBy: 'keyboard' },
+				{ cause: 'list', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
 			);
 			return { ...step, result: BRN_AUTOCOMPLETE_HANDLED };
 		}

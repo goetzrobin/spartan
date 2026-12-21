@@ -46,7 +46,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 					origin: 'auto',
 				},
 				context,
-				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
+				{ cause: 'opened', opening: state.opening, clearedBy: 'none', movedBy: 'user' },
 			);
 		}
 		case 'closing': {

@@ -33,16 +33,20 @@ export interface BrnAutocompleteSettle {
 	readonly cause: BrnAutocompleteSettleCause;
 	readonly opening: BrnOpenHighlight;
 	readonly clearedBy: BrnHighlightReason;
+	readonly movedBy: BrnAutocompleteMovedBy;
 }
+
+export type BrnAutocompleteMovedBy = 'user' | 'list';
 
 export const BRN_AUTOCOMPLETE_LIST_SETTLE: BrnAutocompleteSettle = {
 	cause: 'list',
 	opening: 'none',
 	clearedBy: 'none',
+	movedBy: 'user',
 };
-const LISTED_SETTLE: BrnAutocompleteSettle = { cause: 'listed', opening: 'none', clearedBy: 'none' };
-const ORDERED_SETTLE: BrnAutocompleteSettle = { cause: 'ordered', opening: 'none', clearedBy: 'none' };
-const JOINED_SETTLE: BrnAutocompleteSettle = { cause: 'joined', opening: 'none', clearedBy: 'none' };
+const LISTED_SETTLE: BrnAutocompleteSettle = { cause: 'listed', opening: 'none', clearedBy: 'none', movedBy: 'list' };
+const ORDERED_SETTLE: BrnAutocompleteSettle = { cause: 'ordered', opening: 'none', clearedBy: 'none', movedBy: 'list' };
+const JOINED_SETTLE: BrnAutocompleteSettle = { cause: 'joined', opening: 'none', clearedBy: 'none', movedBy: 'list' };
 
 type Entries<Key, Value> = readonly BrnAutocompleteEntry<Key, Value>[];
 

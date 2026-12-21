@@ -14,22 +14,6 @@ export interface BrnAutocompleteReindexed<Key> {
 	readonly reportFrom: BrnListHighlight<Key> | null;
 }
 
-function listDriven(cause: BrnAutocompleteSettleCause): boolean {
-	switch (cause) {
-		case 'joined':
-		case 'listed':
-		case 'ordered':
-		case 'requeried': {
-			return true;
-		}
-		case 'opened':
-		case 'typed':
-		case 'list': {
-			return false;
-		}
-	}
-}
-
 function sameItem<Key>(from: BrnListHighlight<Key>, to: BrnListHighlight<Key>): boolean {
 	return from.kind === 'item' && to.kind === 'item' && from.key === to.key;
 }
@@ -103,7 +87,7 @@ export function brnAutocompleteHighlightCommands<Key, Cause>(
 ): readonly BrnAutocompleteCommand<Key, Cause>[] {
 	if (from === null) return [];
 	const commands = brnListHighlightCommands(from, to, settle.clearedBy);
-	if (!listDriven(settle.cause) || !sameItem(from, to)) return commands;
+	if (settle.movedBy === 'user' || !sameItem(from, to)) return commands;
 	return commands.map((command) => (command.type === 'report-highlight' ? { ...command, reason: 'none' } : command));
 }
 
