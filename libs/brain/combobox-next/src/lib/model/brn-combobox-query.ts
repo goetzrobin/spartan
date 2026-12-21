@@ -43,8 +43,8 @@ export function brnComboboxTypedQuery<Key, Value>(
 	}
 }
 
-export function brnComboboxFilterQuery<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+export function brnComboboxFilterQuery<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): string {
 	switch (state.kind) {
@@ -58,8 +58,8 @@ export function brnComboboxFilterQuery<Key, Value>(
 	}
 }
 
-export function brnComboboxMatched<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+export function brnComboboxMatched<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnFilterResult<Key> {
 	const query = brnComboboxFilterQuery(state, context);
@@ -84,15 +84,15 @@ export function brnComboboxRendered<Key, Value>(
 	}
 }
 
-export function brnComboboxRenderedOf<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+export function brnComboboxRenderedOf<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): readonly BrnComboboxEntry<Key, Value>[] {
 	return brnComboboxRendered(state.entries, brnComboboxMatched(state, context), context.limit);
 }
 
-export function brnComboboxVisibleEntries<Key, Value>(
-	state: BrnComboboxState<Key, Value>,
+export function brnComboboxVisibleEntries<Key, Value, Cause>(
+	state: BrnComboboxState<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): readonly BrnComboboxEntry<Key, Value>[] {
 	switch (state.kind) {
@@ -118,8 +118,8 @@ export function brnComboboxValues<Value>(value: BrnSelectedValue<Value>): readon
 	}
 }
 
-export function brnComboboxSelectedKeys<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+export function brnComboboxSelectedKeys<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): readonly Key[] {
 	const chosen = brnComboboxValues(state.value);
@@ -128,8 +128,8 @@ export function brnComboboxSelectedKeys<Key, Value>(
 		.map((entry) => entry.key);
 }
 
-export function brnComboboxClearCloses<Key, Value>(
-	state: BrnComboboxLive<Key, Value>,
+export function brnComboboxClearCloses<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
 	value: string,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {

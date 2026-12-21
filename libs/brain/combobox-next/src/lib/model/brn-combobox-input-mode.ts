@@ -12,7 +12,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxLabelOf } from './brn-combobox-query';
 
-type Live<Key, Value> = BrnComboboxLive<Key, Value>;
+type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
 
 export function brnComboboxRestingInputMode<Key, Value>(
@@ -31,8 +31,8 @@ export function brnComboboxRestingInputMode<Key, Value>(
 	}
 }
 
-export function brnComboboxInputModeAfter<Key, Value>(
-	state: Live<Key, Value>,
+export function brnComboboxInputModeAfter<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 	value: string,
 	reason: BrnComboboxChangeReason,
 	typed: boolean,
@@ -43,7 +43,7 @@ export function brnComboboxInputModeAfter<Key, Value>(
 }
 
 export function brnComboboxInputRegistered<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	placement: BrnComboboxInputPlacement,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -53,7 +53,7 @@ export function brnComboboxInputRegistered<Key, Value, Cause>(
 	if (state.inputPlacement === placement && state.inputMode === inputMode && target === state.inputValue) {
 		return brnComboboxUnchanged(state);
 	}
-	const placed: Live<Key, Value> = { ...state, inputPlacement: placement, inputMode };
+	const placed: Live<Key, Value, Cause> = { ...state, inputPlacement: placement, inputMode };
 	const filled: readonly BrnComboboxCommand<Key, Value, Cause>[] =
 		target === state.inputValue
 			? []
@@ -63,8 +63,8 @@ export function brnComboboxInputRegistered<Key, Value, Cause>(
 	return brnComboboxStepped(placed, [...filled, ...renamed]);
 }
 
-function registeredInputValue<Key, Value>(
-	state: Live<Key, Value>,
+function registeredInputValue<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 	placement: BrnComboboxInputPlacement,
 	resting: BrnComboboxInputMode,
 	context: BrnComboboxContext<Key, Value>,
