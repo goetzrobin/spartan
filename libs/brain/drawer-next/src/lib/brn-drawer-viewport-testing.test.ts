@@ -5,7 +5,13 @@ export interface TouchPoint {
 
 type TouchType = 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel';
 
-export function fireTouch(target: Element, type: TouchType, points: readonly TouchPoint[], cancelable = true): boolean {
+export function fireTouch(
+	target: Element,
+	type: TouchType,
+	points: readonly TouchPoint[],
+	cancelable = true,
+	timeStamp?: number,
+): boolean {
 	const touches = points.map((point) => new Touch({ identifier: 1, target, ...point }));
 	const ending = type === 'touchend' || type === 'touchcancel';
 	const event = new TouchEvent(type, {
@@ -16,6 +22,7 @@ export function fireTouch(target: Element, type: TouchType, points: readonly Tou
 		targetTouches: ending ? [] : touches,
 		changedTouches: touches,
 	});
+	if (timeStamp !== undefined) Object.defineProperty(event, 'timeStamp', { value: timeStamp });
 	return target.dispatchEvent(event);
 }
 
