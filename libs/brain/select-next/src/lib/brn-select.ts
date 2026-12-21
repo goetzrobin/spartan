@@ -62,6 +62,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 	const options = inject(BRN_SELECT_OPTIONS);
 	return {
 		idPrefix: 'brn-select-',
+		equalProposal: 'announced',
 		empty: null,
 		labelTarget: true,
 		parse: (raw: unknown) => raw ?? null,

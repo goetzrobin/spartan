@@ -4,7 +4,7 @@ import { BRN_CHECKED_CONTROL, BrnFormControl, BrnFormControlInput, provideBrnFor
 
 @Component({
 	imports: [BrnFormControl, BrnFormControlInput],
-	providers: [provideBrnFormControl<boolean>({ idPrefix: 'named-', ...BRN_CHECKED_CONTROL })],
+	providers: [provideBrnFormControl<boolean>({ idPrefix: 'named-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnFormControl name="terms">
