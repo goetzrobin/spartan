@@ -48,29 +48,29 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### manual unmount lifecycle
 
-1. `ac-5` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-2. `ac-6` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-3. `ac-7` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-4. `ac-8` **ignores an opt-out on a canceled close** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `ac-5` **automatically unmounts with an actions ref and completes closing once** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "automatically unmounts with an actions ref and completes closing once". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` on a closed popup completes the close again.
+2. `ac-6` **keeps the popup mounted until the unmount action completes closing** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "keeps the popup mounted until the unmount action completes closing". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` does nothing, when the opt-out is ignored, and when a close through `open` keeps an old opt-out.
+3. `ac-7` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "clears the opt-out when a controlled reopen interrupts a pending unmount". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when the opt-out is ignored, and when a close through `open` keeps an old opt-out.
+4. `ac-8` **ignores an opt-out on a canceled close** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "ignores an opt-out on a canceled close". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `cancel()` is ignored, and when a later close keeps an old opt-out.
 5. `ac-9` **keeps the opt-out when a controlled close is applied in a transition** (react-only: AutocompleteRoot.test.tsx:167, wraps the controlled close in `React.startTransition`)
-6. `ac-10` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-7. `ac-11` **ignores `unmount` while the popup is open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+6. `ac-10` **closes through the `close` action so `onOpenChange` can opt out** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "closes through the `close` action so `onOpenChange` can opt out". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `close()` or `unmount()` does nothing, and when the opt-out is ignored.
+7. `ac-11` **ignores `unmount` while the popup is open** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "ignores `unmount` while the popup is open". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` closes an open popup.
 8. `ac-12` **unmounts when `close` and `unmount` are called in one batch** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-9. `ac-13` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-10. `ac-14` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
-11. `ac-15` **does not call `onOpenChange` when the `close` action is called while closed** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
-12. `ac-16` **completes closing once when `unmount` is called twice in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
+   The popover engine lacks this. With a controlled `open`, `close()` waits for the consumer to set `open` to false, and `unmount()` before that is ignored while the popup counts as open, so an opted-out close stays mounted. Needs an engine change in `libs/brain/popover-next`.
+9. `ac-13` **still unmounts on a later close after `unmount` was called while open** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "still unmounts on a later close after `unmount` was called while open". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` closes an open popup, and when a later close holds the popup.
+10. `ac-14` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; covered)
+    brain next `brn-autocomplete-unmount.spec.ts`: "still unmounts on a later close after `unmount` and a reopen in one batch". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `close()` or `unmount()` does nothing, and when a later close holds the popup.
+11. `ac-15` **does not call `onOpenChange` when the `close` action is called while closed** (browser; covered)
+    brain next `brn-autocomplete-unmount.spec.ts`: "does not call `onOpenChange` when the `close` action is called while closed". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `close()` on a closed popup asks for a change.
+12. `ac-16` **completes closing once when `unmount` is called twice in one batch** (browser; covered)
+    brain next `brn-autocomplete-unmount.spec.ts`: "completes closing once when `unmount` is called twice in one batch". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` does nothing or completes a closed popup again, and when the opt-out is ignored.
 
 ### keyboard interactions
 
@@ -88,16 +88,16 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `ac-20` **preserves the typed value when the popup is dismissed with Escape** (browser; covered)
    brain next `brn-autocomplete-popup-input.spec.ts`: "preserves the typed value when the popup is dismissed with Escape".
 
-3. `ac-21` **should handle browser autofill** (browser; gap)
-   Removed upstream in v1.10.0; its successor is `ac-109`.
-4. `ac-109` **applies hidden-input autofill to the popup input value** (browser; missing feature)
-   New upstream in v1.10.0, in place of `ac-21`.
-5. `ac-110` **ignores hidden-input autofill when the visible input owns the form value** (browser; missing feature)
-   New upstream in v1.10.0.
-6. `ac-111` **ignores hidden-input autofill when $name** (browser; missing feature)
-   New upstream in v1.10.0, in place of `ac-22` and `ac-27`. A family (`each`): readOnly, disabled.
-7. `ac-22` **ignores hidden-input autofill when readOnly** (browser; missing feature)
-   No `readOnly` input. Removed upstream in v1.10.0; its successor is `ac-111`.
+3. `ac-21` **should handle browser autofill** (browser; covered)
+   brain next `brn-autocomplete-hidden-input.spec.ts`: "applies hidden-input autofill to the popup input value". Removed upstream in v1.10.0; its successor `ac-109` has the same test.
+4. `ac-109` **applies hidden-input autofill to the popup input value** (browser; covered)
+   brain next `brn-autocomplete-hidden-input.spec.ts`: "applies hidden-input autofill to the popup input value". New upstream in v1.10.0, in place of `ac-21`. The root renders the hidden input; the model proposes the autofilled value. Fails when the model proposes nothing or another reason, and when the model starts with the input beside the trigger.
+5. `ac-110` **ignores hidden-input autofill when the visible input owns the form value** (browser; covered)
+   brain next `brn-autocomplete-hidden-input.spec.ts`: "ignores hidden-input autofill when the visible input owns the form value". New upstream in v1.10.0. Fails when the model does not ask which input owns the form value.
+6. `ac-111` **ignores hidden-input autofill when $name** (browser; covered)
+   brain next `brn-autocomplete-hidden-input.spec.ts`: "ignores hidden-input autofill when %s". New upstream in v1.10.0, in place of `ac-22` and `ac-27`. A family (`each`): readOnly, disabled. Fails when neither the autocomplete model nor the form control refuses the value; each of the two refuses it alone.
+7. `ac-22` **ignores hidden-input autofill when readOnly** (browser; covered)
+   brain next `brn-autocomplete-hidden-input.spec.ts`: "ignores hidden-input autofill when %s". Removed upstream in v1.10.0; its successor is `ac-111`.
 8. `ac-23` **opens the list with the arrow keys but does not commit on item press when readOnly** (browser; covered)
    brain next `brn-autocomplete-read-only.spec.ts`: "opens the list with the arrow keys but does not commit on item press when readOnly".
 9. `ac-24` **does not fill the input with the highlighted item when readOnly** (browser; covered)
@@ -106,10 +106,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     brain next `brn-autocomplete-read-only.spec.ts`: "drops a pending inline completion when readOnly is turned on".
 11. `ac-26` **exposes aria-autocomplete="none" when readOnly** (browser; covered)
     brain next `brn-autocomplete-read-only.spec.ts`: "exposes aria-autocomplete="none" when readOnly".
-12. `ac-27` **ignores hidden-input autofill when disabled** (browser; missing feature)
-    No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only. Removed upstream in v1.10.0; its successor is `ac-111`.
+12. `ac-27` **ignores hidden-input autofill when disabled** (browser; covered)
+    brain next `brn-autocomplete-hidden-input.spec.ts`: "ignores hidden-input autofill when %s". Removed upstream in v1.10.0; its successor is `ac-111`.
 13. `ac-28` **should pass autoComplete to the visible input** (browser; covered)
-    brain next `brn-autocomplete-read-only.spec.ts`: "should pass autoComplete to the visible input". Recorded difference: Base UI also renders a hidden input here and the test checks that it has an id, no name and no autocomplete; ours renders no hidden input beside the visible one, so the test checks that exactly one input carries the name.
+    brain next `brn-autocomplete-read-only.spec.ts`: "should pass autoComplete to the visible input". Fails when the hidden input keeps the name, when the visible one has none, and when the hidden input has no id.
 14. `ac-29` **does not expose data-placeholder on Trigger or InputGroup** (browser; covered)
     brain next `brn-autocomplete-read-only.spec.ts`: "does not expose data-placeholder on Trigger or InputGroup".
 
@@ -243,14 +243,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-form.spec.ts`: "submits the typed input value when wrapped in Field.Root".
 2. `ac-73` **submits the typed input value when name is provided on Autocomplete.Root** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits the typed input value when name is provided on Autocomplete.Root".
-3. `ac-74` **submits the popup input value through native FormData when rendering a field-aware input** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `ac-75` **submits the inline input value through native FormData** (browser; missing feature)
-   No `mode` input: ours never fills the input inline, and the consumer filters the items.
+3. `ac-74` **submits the popup input value through native FormData when rendering a field-aware input** (browser; covered)
+   brain next `brn-autocomplete-hidden-input-form.spec.ts`: "submits the popup input value through native FormData when rendering a field-aware input". The field-aware input is `brnInput` on the same element. Fails when the input in the popup keeps the name, and when the hidden input has no value.
+4. `ac-75` **submits the inline input value through native FormData** (browser; covered)
+   brain next `brn-autocomplete-hidden-input-form.spec.ts`: "submits the inline input value through native FormData". Fails when the hidden input keeps the name, and when the visible one has none.
 5. `ac-76` **server-renders only the inline input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2698, renders with React's `renderToString`)
 6. `ac-77` **server-renders only the outside-popup input name for native FormData** (react-only: AutocompleteRoot.test.tsx:2724, renders with React's `renderToString`)
-7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; missing feature)
-   No `name`, hidden input or native form submission: the value reaches a form through `ControlValueAccessor` only.
+7. `ac-78` **submits a default popup input value through native FormData before the popup opens** (browser; covered)
+   brain next `brn-autocomplete-hidden-input-form.spec.ts`: "submits a default popup input value through native FormData before the popup opens". Fails when the model starts with the input beside the trigger, and when the hidden input has no value.
 8. `ac-79` **server-renders the default popup input value without a form name before hydration** (react-only: AutocompleteRoot.test.tsx:2795, renders with React's `renderToString`)
 9. `ac-80` **submits to an external form when `form` is provided** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits to an external form when `form` is provided".
