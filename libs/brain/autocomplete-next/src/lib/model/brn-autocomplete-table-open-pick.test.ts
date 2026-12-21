@@ -6,7 +6,7 @@ export const OPEN_PICK_ROWS: Record<
 > = {
 	'open/completing': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/keyboard b d] completes="Apple" keyboard reordering@0 | - | -',
+		'item-added/first': 'open "a" [e a*@1/keyboard b d] completes="Apple" keyboard reordering@0 | - | await render',
 		'item-changed': 'open "a" [a*@0/keyboard b d] completes="Apricot" keyboard | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] keyboard | - | report none@-1 none',
@@ -91,7 +91,7 @@ export const OPEN_PICK_ROWS: Record<
 	},
 	'open/picking': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard clicking=a reordering@0 | - | -',
+		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard clicking=a reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] keyboard clicking=a | - | report none@-1 none',

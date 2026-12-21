@@ -216,7 +216,8 @@ export function brnAutocompleteSettled<Key, Value, Cause>(
 			}
 		}
 	})();
-	const awaits = settle.cause === 'requeried' && brnAutocompleteReindexOf(settled.state).kind === 'requeried';
+	const next = brnAutocompleteReindexOf(settled.state).kind;
+	const awaits = next !== 'settled' && (settle.cause === 'requeried' || next !== brnAutocompleteReindexOf(before).kind);
 	return brnAutocompleteStepped(settled.state, [
 		...commands,
 		...(awaits ? [BRN_AUTOCOMPLETE_AWAIT_RENDER] : []),

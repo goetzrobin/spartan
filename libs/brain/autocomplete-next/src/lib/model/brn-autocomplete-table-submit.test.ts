@@ -6,7 +6,8 @@ export const SUBMIT_ROWS: Record<
 > = {
 	'open/picking-awaiting-submit': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/keyboard b d] submits="Apple" keyboard clicking=a reordering@0 | - | -',
+		'item-added/first':
+			'open "a" [e a*@1/keyboard b d] submits="Apple" keyboard clicking=a reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] submits="Apple" keyboard clicking=a | - | report none@-1 none',

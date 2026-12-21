@@ -82,7 +82,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 	},
 	'open/highlighted': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard reordering@0 | - | -',
+		'item-added/first': 'open "a" [e a*@1/keyboard b d] keyboard reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] keyboard | - | report none@-1 none',
@@ -164,7 +164,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 	},
 	'open/hovered': {
 		'item-added': 'same | - | -',
-		'item-added/first': 'open "a" [e a*@1/pointer b d] pointer reordering@0 | - | -',
+		'item-added/first': 'open "a" [e a*@1/pointer b d] pointer reordering@0 | - | await render',
 		'item-changed': 'same | - | -',
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "a" [b d] pointer | - | report none@-1 none',
