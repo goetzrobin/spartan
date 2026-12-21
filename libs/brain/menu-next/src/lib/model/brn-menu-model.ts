@@ -21,6 +21,8 @@ export interface BrnMenuEntry<Item> {
 
 export type BrnMenuPending = BrnOpenHighlight;
 
+export type BrnMenuRenderedFocus = 'inside' | 'outside';
+
 export type BrnMenuReversal =
 	{ readonly kind: 'ignored' } | { readonly kind: 'closes'; readonly toward: BrnSide; readonly lastOnPath: BrnPoint };
 
@@ -86,7 +88,13 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'item-unregistered'; readonly item: Item }
 	| { readonly type: 'opening'; readonly highlight: BrnMenuPending }
 	| { readonly type: 'popup-mounted'; readonly direction: BrnTextDirection | null }
-	| { readonly type: 'rendered'; readonly open: boolean; readonly entries: readonly BrnMenuEntry<Item>[] }
+	| {
+			readonly type: 'rendered';
+			readonly open: boolean;
+			/** Where focus is once the popup rendered: `inside` when its `initialFocus` has moved it there. */
+			readonly focus: BrnMenuRenderedFocus;
+			readonly entries: readonly BrnMenuEntry<Item>[];
+	  }
 	| { readonly type: 'key-moved'; readonly move: BrnMenuMove; readonly entries: readonly BrnMenuEntry<Item>[] }
 	| {
 			readonly type: 'typed';
@@ -132,13 +140,10 @@ export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'openin
 
 export type BrnMenuFocusScroll = 'reveal' | 'none';
 
-/** `focus-outside`: leave a focus that is inside the popup already, such as its `initialFocus`, where it is. */
-export type BrnMenuPopupFocusWhen = 'always' | 'focus-outside';
-
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
 	| { readonly type: 'items-unhighlighted'; readonly items: readonly Item[]; readonly cause: BrnUnhighlightCause }
-	| { readonly type: 'focus-popup'; readonly when: BrnMenuPopupFocusWhen }
+	| { readonly type: 'focus-popup' }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }

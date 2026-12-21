@@ -51,7 +51,7 @@ export function after(...sent: TestEvent[]): TestState {
 }
 
 const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-registered', item }));
-const rendered: TestEvent = { type: 'rendered', open: true, entries: ENTRIES };
+const rendered: TestEvent = { type: 'rendered', open: true, focus: 'outside', entries: ENTRIES };
 const browsing: TestEvent[] = [
 	...registered,
 	{ type: 'opening', highlight: 'first' },
@@ -140,8 +140,14 @@ export const columns = {
 	'popup-mounted': sent({ type: 'popup-mounted', direction: 'rtl' }),
 	'popup-mounted/no-direction': sent({ type: 'popup-mounted', direction: null }),
 	rendered: sent(rendered),
-	'rendered/closed': sent({ type: 'rendered', open: false, entries: ENTRIES }),
-	'rendered/unreachable': sent({ type: 'rendered', open: true, entries: UNREACHABLE }),
+	'rendered/closed': sent({ type: 'rendered', open: false, focus: 'outside', entries: ENTRIES }),
+	'rendered/unreachable': sent({ type: 'rendered', open: true, focus: 'outside', entries: UNREACHABLE }),
+	'rendered/unreachable-focus-inside': sent({
+		type: 'rendered',
+		open: true,
+		focus: 'inside',
+		entries: UNREACHABLE,
+	}),
 	'key-moved': sent({ type: 'key-moved', move: 'next', entries: ENTRIES }),
 	'key-moved/skip-disabled': sent({ type: 'key-moved', move: 'previous', entries: ENTRIES }, { skipDisabled: true }),
 	'key-moved/disabled': sent({ type: 'key-moved', move: 'next', entries: ENTRIES }, { disabled: true }),

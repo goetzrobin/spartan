@@ -102,7 +102,7 @@ function leftItem<Item>(
 ): BrnMenuStepped<Item> {
 	const left = graced(state, (grace) => brnMenuGraceLeftItem(grace, event.item));
 	if (state.highlighted !== event.item || event.toItem || event.submenuOpen) return left;
-	return { ...left, focus: { command: { type: 'focus-popup', when: 'always' }, reason: 'pointer' } };
+	return { ...left, focus: { command: { type: 'focus-popup' }, reason: 'pointer' } };
 }
 
 function timed<Item>(
@@ -140,7 +140,7 @@ export function brnMenuStepped<Item>(
 			return brnMenuOpened(state, state.kind === 'opening' ? state.pending : 'none', event.direction);
 		}
 		case 'rendered': {
-			return brnMenuRendered(state, event.open, event.entries);
+			return brnMenuRendered(state, event);
 		}
 		case 'key-moved': {
 			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);

@@ -16,6 +16,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'idle items=abc hl=- dir=ltr | ',
 		'rendered/closed': 'idle items=abc hl=- dir=ltr | ',
 		'rendered/unreachable': 'idle items=abc hl=- dir=ltr | ',
+		'rendered/unreachable-focus-inside': 'idle items=abc hl=- dir=ltr | ',
 		'key-moved': 'idle items=abc hl=- dir=ltr | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'idle items=abc hl=- dir=ltr | focus-item(c,reveal)',
 		'key-moved/disabled': 'idle items=abc hl=- dir=ltr | ',
@@ -73,7 +74,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'popup-mounted/no-direction': 'opening/first items=abc hl=- dir=ltr | await-render',
 		rendered: 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-item(a,reveal)',
 		'rendered/closed': 'idle items=abc hl=- dir=ltr | ',
-		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-popup(focus-outside)',
+		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-popup',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'key-moved': 'opening/first items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'opening/first items=abc hl=- dir=ltr fx=c:keyboard | focus-item(c,reveal)',
 		'key-moved/disabled': 'opening/first items=abc hl=- dir=ltr | ',
@@ -131,7 +133,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'popup-mounted/no-direction': 'opening/last items=abc hl=- dir=ltr | await-render',
 		rendered: 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-item(c,reveal)',
 		'rendered/closed': 'idle items=abc hl=- dir=ltr | ',
-		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-popup(focus-outside)',
+		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | focus-popup',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'key-moved': 'opening/last items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'opening/last items=abc hl=- dir=ltr fx=c:keyboard | focus-item(c,reveal)',
 		'key-moved/disabled': 'opening/last items=abc hl=- dir=ltr | ',
@@ -190,6 +193,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'rendered/closed': 'idle items=abc hl=- dir=ltr | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'key-moved': 'opening/none items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'opening/none items=abc hl=- dir=ltr fx=c:keyboard | focus-item(c,reveal)',
 		'key-moved/disabled': 'opening/none items=abc hl=- dir=ltr | ',
@@ -248,6 +252,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | focus-popup',
 		'rendered/closed': 'idle items=abc hl=c dir=ltr | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | focus-popup',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | focus-popup',
 		'key-moved': 'opening/none/highlighted items=abc hl=c dir=ltr fx=a:keyboard | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'opening/none/highlighted items=abc hl=c dir=ltr fx=a:keyboard | focus-item(a,reveal)',
 		'key-moved/disabled': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
@@ -306,6 +311,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'rendered/closed': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'key-moved': 'browsing/none items=abc hl=- dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'browsing/none items=abc hl=- dir=ltr fx=c:keyboard ptr=unmoved | focus-item(c,reveal)',
 		'key-moved/disabled': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
@@ -365,6 +371,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/disabled': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
@@ -424,6 +431,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
@@ -487,6 +495,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
@@ -548,6 +557,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
@@ -611,6 +621,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
@@ -677,6 +688,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/disabled': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
@@ -738,6 +750,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'rendered/closed': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'rendered/unreachable': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'key-moved': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/skip-disabled': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/disabled': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
@@ -800,6 +813,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rendered/closed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rendered/unreachable': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
+		'rendered/unreachable-focus-inside': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'key-moved': 'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
@@ -875,6 +889,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'rendered/closed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'rendered/unreachable': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
+		'rendered/unreachable-focus-inside': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'key-moved': 'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved | focus-item(a,reveal)',
@@ -946,6 +961,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rendered/closed': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rendered/unreachable': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
+		'rendered/unreachable-focus-inside': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'key-moved': 'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
@@ -1024,6 +1040,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/closed': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/unreachable': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'rendered/unreachable-focus-inside': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'key-moved': 'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
@@ -1101,6 +1118,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/closed': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/unreachable': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'rendered/unreachable-focus-inside': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'key-moved': 'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
@@ -1171,6 +1189,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/closed': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rendered/unreachable': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'rendered/unreachable-focus-inside': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'key-moved': 'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
 			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
@@ -1250,6 +1269,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'rendered/closed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'rendered/unreachable': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
+		'rendered/unreachable-focus-inside': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'key-moved':
 			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved rev=right@100,50 | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
@@ -1329,6 +1349,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'rendered/closed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'rendered/unreachable': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
+		'rendered/unreachable-focus-inside':
+			'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'key-moved':
 			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved rev=right@104,50 | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
@@ -1408,6 +1430,8 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
 		'rendered/closed': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
 		'rendered/unreachable': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
+		'rendered/unreachable-focus-inside':
+			'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
 		'key-moved':
 			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved rev=right@150,50 | focus-item(a,reveal)',
 		'key-moved/skip-disabled':
@@ -1494,6 +1518,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		rendered: 'destroyed | ',
 		'rendered/closed': 'destroyed | ',
 		'rendered/unreachable': 'destroyed | ',
+		'rendered/unreachable-focus-inside': 'destroyed | ',
 		'key-moved': 'destroyed | ',
 		'key-moved/skip-disabled': 'destroyed | ',
 		'key-moved/disabled': 'destroyed | ',

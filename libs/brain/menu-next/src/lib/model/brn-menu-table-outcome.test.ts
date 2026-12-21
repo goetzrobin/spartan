@@ -48,9 +48,7 @@ function label(command: BrnMenuCommand<Item>): string {
 				? `items-unhighlighted(${command.items.join('')})`
 				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
 		}
-		case 'focus-popup': {
-			return command.when === 'always' ? command.type : `${command.type}(${command.when})`;
-		}
+		case 'focus-popup':
 		case 'await-render': {
 			return command.type;
 		}
