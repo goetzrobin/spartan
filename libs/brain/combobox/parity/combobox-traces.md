@@ -1540,8 +1540,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Field
 
-1. `cbx-588` **should receive disabled prop from Field.Root** (browser; gap)
-   Reading: `BrnField` passes no disabled state; the form control does.
+1. `cbx-588` **should receive disabled prop from Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "should receive disabled prop from Field.Root [cbx-588]".
+   Proof: fails when the input's `[disabled]` and the trigger's `[attr.disabled]` bindings are removed.
 2. `cbx-589` **should receive name prop from Field.Root** (browser; missing feature)
    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
 3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
@@ -1655,10 +1656,14 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-632` **allows an attempted open to be canceled** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-2. `cbx-633` **handles closing after a changed query is cleared** (browser; gap)
+2. `cbx-633` **handles closing after a changed query is cleared** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "handles closing after a changed query is cleared [cbx-633]".
+   Proof: fails when the store's popover behaviour stops closing on Escape.
 3. `cbx-634` **clears a multiple inline query on close** (browser; missing feature)
    No inline list: the list always sits in the popover content.
-4. `cbx-635` **normalizes a controlled null value when selecting in multiple mode** (browser; gap)
+4. `cbx-635` **normalizes a controlled null value when selecting in multiple mode** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "normalizes a controlled null value when selecting in multiple mode [cbx-635]".
+   Proof: fails when the store keeps a controlled null multiple value as `[null]` instead of `[]`.
 5. `cbx-636` **normalizes a controlled null value while closed in multiple mode** (browser; gap)
 6. `cbx-637` **does not seed an initial highlight for an unmatched inline value** (browser; missing feature)
    No inline list: the list always sits in the popover content.
@@ -1666,8 +1671,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No inline list: the list always sits in the popover content.
 8. `cbx-639` **restores the first highlight after an always-highlighted query becomes empty** (browser; missing feature)
    `autoHighlight` is a boolean: no `'always'` mode.
-9. `cbx-640` **omits groups with no matching items** (browser; gap)
-   Ours hides a group with `data-hidden` when none of its items is visible.
+9. `cbx-640` **omits groups with no matching items** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "omits groups with no matching items [cbx-640]".
+   Proof: fails when the store never hides a group whose items are all filtered out.
 10. `cbx-641` **exposes an unmount action that is ignored while open** (browser; missing feature)
     No `actionsRef` and no manual unmount.
 11. `cbx-642` **moves focus from the hidden control to an external input** (browser; covered)
