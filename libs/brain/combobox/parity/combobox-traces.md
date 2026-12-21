@@ -2467,27 +2467,32 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ## combobox-dropdown-press.test.ts
 
-1. `ngcbx-74` **stays open and keeps focus on the input when non-focusable content is pressed** (browser; gap)
-   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+1. `ngcbx-74` **stays open and keeps focus on the input when non-focusable content is pressed** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-dropdown-press.spec.ts`: "stays open and keeps focus on the input when non-focusable content is pressed [ngcbx-74]".
+   Proof: fails when the popup's mousedown no longer prevents the default focus move.
 2. `ngcbx-75` **stays open when the press lands between two buttons** (browser; gap)
    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
-3. `ngcbx-76` **runs a button and stays open, with focus still on the input** (browser; gap)
-   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
-4. `ngcbx-77` **keeps focus on the input when an option is pressed** (browser; gap)
-   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+3. `ngcbx-76` **runs a button and stays open, with focus still on the input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-dropdown-press.spec.ts`: "runs a button and stays open, with focus still on the input [ngcbx-76]".
+   Proof: fails when the popup's mousedown no longer prevents the default focus move.
+4. `ngcbx-77` **keeps focus on the input when an option is pressed** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-dropdown-press.spec.ts`: "keeps focus on the input when an option is pressed [ngcbx-77]".
+   Proof: fails when the popup's and the item's mousedown no longer prevent the default focus move.
 5. `ngcbx-78` **toggles a checkbox and stays open, with focus still on the input** (browser; gap)
    Differs from ng-primitives, Base UI wins: Base UI's popup leaves a press on a checkbox outside the list alone, so the checkbox takes focus (`popup/ComboboxPopup.tsx:83`, focus returns to the input only from the list or the popup itself); ours does the same. No test, as the trace asserts that focus stays on the input.
    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
-6. `ngcbx-79` **lets a text field inside the dropdown take focus** (browser; gap)
-   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+6. `ngcbx-79` **lets a text field inside the dropdown take focus** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-dropdown-press.spec.ts`: "lets a text field inside the dropdown take focus [ngcbx-79]".
+   Proof: fails when the popup's mousedown also prevents the focus move on a text field.
 7. `ngcbx-80` **stays open when the dropdown is rendered inside the combobox** (browser; missing feature)
    No container input: the content always moves to the CDK overlay container.
 8. `ngcbx-81` **leaves the keys of a text field to the field when rendered inside the combobox** (browser; missing feature)
    No container input: the content always moves to the CDK overlay container.
 9. `ngcbx-82` **stays open and keeps focus on the combobox without an input** (browser; missing feature)
    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-10. `ngcbx-83` **still closes on an outside click** (browser; gap)
-    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+10. `ngcbx-83` **still closes on an outside click** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-dropdown-press.spec.ts`: "still closes on an outside click [ngcbx-83]".
+    Proof: fails when the store's popover behaviour closes neither on an outside press nor on focus out.
 
 ## combobox-forms.test.ts
 
