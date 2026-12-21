@@ -936,8 +936,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-anchor.spec.ts`: "anchors to the first selected item in rendered order across groups [cbx-349]".
 6. `cbx-350` **keeps the highlight on an item a controlled value refused to select** (browser; missing feature)
    `value` is a `model()`: a selection updates it even when the parent does not take the change.
-7. `cbx-351` **anchors to the first selected item when opened with the keyboard** (browser; gap)
-   Not ported: an arrow key on the trigger does not open the popup; the trigger handles no keys.
+7. `cbx-351` **anchors to the first selected item when opened with the keyboard** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-keys.spec.ts`: "anchors to the first selected item when opened with the keyboard [cbx-351]".
+   Proof: fails when the trigger's `(keydown)` binding is removed.
 8. `cbx-352` **continues arrow navigation from the anchor rather than the top of the list** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-multiple-anchor.spec.ts`: "continues arrow navigation from the anchor rather than the top of the list [cbx-352]".
 9. `cbx-353` **keeps the toggled item highlighted when selecting with the keyboard while filtering** (browser; covered)
@@ -1774,8 +1775,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "applies the data-readonly style hook only when readOnly [cbx-679]".
 2. `cbx-680` **opens the popup when readOnly** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-read-only.spec.ts`: "opens the popup when readOnly [cbx-680]".
-3. `cbx-681` **opens on $name when readOnly** (browser; missing feature)
-   Not ported: the family includes ArrowDown and ArrowUp on the trigger, which handles no keys.
+3. `cbx-681` **opens on $name when readOnly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-keys.spec.ts`: "opens on ${name} when readOnly [cbx-681]".
+   Proof: fails when the trigger's `(keydown)` binding is removed. (its ArrowDown and ArrowUp cases; Enter and Space are the native button's click).
 4. `cbx-682` **does not commit a value with typeahead on a closed trigger** (browser; missing feature)
    No `readOnly` input.
 5. `cbx-683` **should not toggle when readOnly=false (control)** (browser; covered)
@@ -1786,11 +1788,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-684` **should toggle popup when enabled** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should toggle popup when enabled [cbx-684]".
    Upstream checks that no accessible listbox is left; ours checks that the list is not shown, since a trigger mousedown keeps the popup mounted. Proof: fails when a click on the open trigger sends no press.
-2. `cbx-685` **closes a popup opened with an arrow key** (browser; gap)
+2. `cbx-685` **closes a popup opened with an arrow key** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-keys.spec.ts`: "closes a popup opened with an arrow key [cbx-685]".
+   Proof: fails when a click on the open trigger sends no press.
 3. `cbx-686` **should call onOpenChange when toggling** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should call onOpenChange when toggling [cbx-686]".
    Proof: fails when the root stops forwarding the popover's `openChange`.
-4. `cbx-687` **opens popup when pressing ArrowDown or ArrowUp** (browser; gap)
+4. `cbx-687` **opens popup when pressing ArrowDown or ArrowUp** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-keys.spec.ts`: "opens popup when pressing ArrowDown or ArrowUp [cbx-687]".
+   Proof: fails when the trigger's `(keydown)` binding is removed.
 5. `cbx-688` **does not open on ArrowDown/ArrowUp when reference is a textarea** (browser; missing feature)
    The input is always an `input` element (`input[brnComboboxInput]`).
 6. `cbx-689` **fires with reason trigger-press when Trigger is clicked** (browser; covered)
