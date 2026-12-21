@@ -36,6 +36,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'closed v=banana anchor=b [a b c d] scroll-arrows=1 | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'closed v=banana anchor=b [a b c d] labels=1 | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'closed v=cherry anchor=c [a b c d] | - | selection -b +c',
@@ -158,6 +160,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'closed v=banana anchor=b [a b c d] scroll-arrows=1 mounting="Apple" | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'closed v=banana anchor=b [a b c d] labels=1 mounting="Apple" | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'closed v=cherry anchor=c [a b c d] mounting="Apple" | - | selection -b +c',
@@ -280,6 +284,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'closed v=banana anchor=b [a b c d] scroll-arrows=1 wanted | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'closed v=banana anchor=b [a b c d] labels=1 wanted | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'closed v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
@@ -403,6 +409,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'open v=banana anchor=b [a b c d] labels=1 wanted aligned lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'open v=cherry anchor=b [a b c d] wanted aligned lit=b anchored | - | selection -b +c',
@@ -548,6 +556,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -703,6 +714,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -859,6 +873,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned sizing selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned sizing selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -1015,6 +1032,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -1169,6 +1189,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -1323,6 +1346,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok scrolling=down | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok scrolling=down | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -1471,6 +1497,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'open v=[banana] anchor=b [a b c d] scroll-arrows=1 wanted aligned lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'open v=[banana] anchor=b [a b c d] labels=1 wanted aligned lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'same | ignored | -',
@@ -1616,6 +1644,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=[banana] anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=[banana] anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'same | ignored | -',
@@ -1772,6 +1803,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=[banana] anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=[banana] anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok lit=b anchored echo=c | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'same | ignored | -',
@@ -1927,6 +1961,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=[banana] anchor=b [a b c d] scroll-arrows=1 wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=[banana] anchor=b [a b c d] labels=1 wanted aligned selected-ok unselected-ok lit=b anchored activating=c | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'same | ignored | -',
@@ -2070,6 +2107,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'closing v=banana anchor=b [a b c d] scroll-arrows=1 wanted | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'closing v=banana anchor=b [a b c d] labels=1 wanted | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
@@ -2191,6 +2230,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'same | ignored | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'same | ignored | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | ignored | -',
 		'item-equality-input/by-length': 'same | ignored | -',
 		'value-changed': 'same | ignored | -',
@@ -2321,6 +2362,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -2475,6 +2519,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted refused selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added':
+			'open v=banana anchor=b [a b c d] labels=1 wanted refused selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -2619,6 +2666,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'item-text-removed/unknown': 'same | ignored | -',
 		'scroll-arrow-added': 'closing v=banana anchor=b [a b c d] scroll-arrows=1 wanted | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'closing v=banana anchor=b [a b c d] labels=1 wanted | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed': 'closing v=cherry anchor=c [a b c d] wanted | - | selection -b +c',
@@ -2748,6 +2797,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted selected-ok unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'open v=banana anchor=b [a b c d] labels=1 wanted selected-ok unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':
@@ -2901,6 +2952,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'scroll-arrow-added':
 			'open v=banana anchor=b [a b c d] scroll-arrows=1 wanted aligned unselected-ok lit=b anchored | - | -',
 		'scroll-arrow-removed': 'same | ignored | -',
+		'label-added': 'open v=banana anchor=b [a b c d] labels=1 wanted aligned unselected-ok lit=b anchored | - | -',
+		'label-removed': 'same | ignored | -',
 		'item-equality-input': 'same | - | selection -a +b -c -d',
 		'item-equality-input/by-length': 'same | - | selection -a +b +c -d',
 		'value-changed':

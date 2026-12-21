@@ -7,6 +7,7 @@ export interface BrnSelectParts<Key, Part> {
 	readonly value: Part | null;
 	readonly texts: readonly BrnSelectTextSlot<Key, Part>[];
 	readonly scrollArrows: number;
+	readonly labels: number;
 }
 
 export interface BrnSelectIndicatorSlot<Key, Mark> {
