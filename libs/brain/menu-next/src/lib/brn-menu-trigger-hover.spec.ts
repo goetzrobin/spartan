@@ -98,13 +98,13 @@ class GapHost {}
 })
 class ControlledHost {
 	public readonly open = signal(false);
-	public readonly hover = signal<'apply' | 'cancel'>('apply');
+	public readonly hover = signal<'apply' | 'cancel' | 'decline'>('apply');
 	public readonly calls = signal<readonly (readonly [boolean, string])[]>([]);
 
 	public onOpenChange(details: BrnPopoverChangeDetails): void {
 		this.calls.set([...this.calls(), [details.open, details.reason]]);
 		if (details.reason !== 'trigger-hover' || this.hover() === 'apply') this.open.set(details.open);
-		else details.cancel();
+		else if (this.hover() === 'cancel') details.cancel();
 	}
 }
 
@@ -310,6 +310,22 @@ describe('BrnMenuTrigger openOnHover', () => {
 		pointer('pointermove', sibling);
 		await until(fixture, () => expect(find('submenu')).toBeNull());
 		expect(performance.now() - started).toBeLessThan(250 + 400 - 50);
+		fixture.destroy();
+	});
+
+	it('reports a close after the parent declined a hover open without canceling it [menu-112]', async () => {
+		const fixture = TestBed.createComponent(ControlledHost);
+		fixture.componentInstance.hover.set('decline');
+		await settle(fixture);
+		const trigger = get('trigger');
+
+		enterWithMouse(trigger);
+		await until(fixture, () => expect(fixture.componentInstance.calls()).toContainEqual([true, 'trigger-hover']));
+		expect(find('menu')).toBeNull();
+		leaveWithMouse(trigger);
+		await settle(fixture, 100);
+
+		expect(fixture.componentInstance.calls()).toEqual([[true, 'trigger-hover']]);
 		fixture.destroy();
 	});
 
