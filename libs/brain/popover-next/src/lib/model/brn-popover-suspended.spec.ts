@@ -23,6 +23,8 @@ const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', ope
 const DISABLED = { reason: 'disabled', by: { kind: 'request', press: null } };
 const suspend: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: null };
 const resume: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: null };
+const resumeOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
+const resumeClosed: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: false };
 const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
 function after(context: BrnPopoverContext, ...events: BrnPopoverEvent[]): BrnPopoverState {
@@ -138,10 +140,19 @@ describe('a suspended popover', () => {
 		expect(step(controlled, suspend, press).request).toBeNull();
 	});
 
-	it('stays closed when it is resumed, also when its popup still closes or its open input stayed true', () => {
+	it('stays closed when it is resumed, also when its popup still closes or its parent keeps it closed', () => {
 		expect(after(free, press, suspend, exit, resume)).toMatchObject({ kind: 'closed', lastTrigger: T1, closes: 1 });
 		expect(after(free, press, suspend, resume, exit)).toMatchObject({ kind: 'closed', lastTrigger: T1, closes: 1 });
-		expect(after(controlled, openInput(true), suspend, exit, resume).kind).toBe('closed');
+		expect(after(controlled, openInput(true), suspend, exit, resumeClosed).kind).toBe('closed');
+	});
+
+	it('opens when it is resumed while its open input is true, asking its parent nothing', () => {
+		const opened = step(controlled, openInput(true), suspend, exit, resumeOpen);
+		expect(opened.state).toMatchObject({ kind: 'open', entering: { kind: 'own' } });
+		expect(opened.request).toBeNull();
+		const reopened = step(controlled, openInput(true), suspend, resumeOpen);
+		expect(reopened.state.kind).toBe('open');
+		expect(reopened.request).toBeNull();
 	});
 
 	it('follows a rename of its last trigger', () => {
@@ -176,7 +187,14 @@ type SuspensionRow =
 	| 'suspended'
 	| 'suspended, controlled with open still true';
 type SuspensionColumn =
-	'suspend' | 'resume' | 'open-input/true' | 'open-input/false' | 'created-open' | 'exit-finished';
+	| 'suspend'
+	| 'resume'
+	| 'resume/open input true'
+	| 'resume/open input false'
+	| 'open-input/true'
+	| 'open-input/false'
+	| 'created-open'
+	| 'exit-finished';
 
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 const painted: BrnPopoverEvent = { type: 'enter-started' };
@@ -198,6 +216,8 @@ const suspensionStarts: { readonly [Key in SuspensionRow]: readonly [BrnPopoverC
 const suspensionColumns: { readonly [Key in SuspensionColumn]: BrnPopoverEvent } = {
 	suspend,
 	resume,
+	'resume/open input true': resumeOpen,
+	'resume/open input false': resumeClosed,
 	'open-input/true': openInput(true),
 	'open-input/false': openInput(false),
 	'created-open': { type: 'created-open' },
@@ -235,6 +255,8 @@ const suspensionTable: {
 	'mounted suspended': {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed', 'silent'],
+		'resume/open input true': ['opening', 'silent'],
+		'resume/open input false': ['closed', 'silent'],
 		'open-input/true': ['suspended', 'silent'],
 		'open-input/false': ['suspended', 'silent'],
 		'created-open': ['suspended', 'silent'],
@@ -243,6 +265,8 @@ const suspensionTable: {
 	'mounted suspended, controlled': {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed', 'silent'],
+		'resume/open input true': ['opening', 'silent'],
+		'resume/open input false': ['closed', 'silent'],
 		'open-input/true': ['suspended', 'silent'],
 		'open-input/false': ['suspended', 'silent'],
 		'created-open': ['suspended', 'silent'],
@@ -251,6 +275,8 @@ const suspensionTable: {
 	closed: {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed', 'silent'],
+		'resume/open input true': ['closed', 'silent'],
+		'resume/open input false': ['closed', 'silent'],
 		'open-input/true': ['opening', 'silent'],
 		'open-input/false': ['closed', 'silent'],
 		'created-open': ['closed, asked to open', 'silent'],
@@ -259,6 +285,8 @@ const suspensionTable: {
 	'closed, asked to open': {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed, asked to open', 'silent'],
+		'resume/open input true': ['closed, asked to open', 'silent'],
+		'resume/open input false': ['closed, asked to open', 'silent'],
 		'open-input/true': ['opening', 'silent'],
 		'open-input/false': ['closed', 'silent'],
 		'created-open': ['closed, asked to open', 'silent'],
@@ -267,6 +295,8 @@ const suspensionTable: {
 	opening: {
 		suspend: ['closing, then suspended', 'reports open=false for disabled'],
 		resume: ['opening', 'silent'],
+		'resume/open input true': ['opening', 'silent'],
+		'resume/open input false': ['opening', 'silent'],
 		'open-input/true': ['opening', 'silent'],
 		'open-input/false': ['closing, then closed', 'silent'],
 		'created-open': ['opening', 'silent'],
@@ -275,6 +305,8 @@ const suspensionTable: {
 	open: {
 		suspend: ['closing, then suspended', 'reports open=false for disabled'],
 		resume: ['open', 'silent'],
+		'resume/open input true': ['open', 'silent'],
+		'resume/open input false': ['open', 'silent'],
 		'open-input/true': ['open', 'silent'],
 		'open-input/false': ['closing, then closed', 'silent'],
 		'created-open': ['open', 'silent'],
@@ -283,6 +315,8 @@ const suspensionTable: {
 	'open, controlled': {
 		suspend: ['closing, then suspended', 'reports open=false for disabled'],
 		resume: ['open', 'silent'],
+		'resume/open input true': ['open', 'silent'],
+		'resume/open input false': ['open', 'silent'],
 		'open-input/true': ['open', 'silent'],
 		'open-input/false': ['closing, then closed', 'silent'],
 		'created-open': ['open', 'silent'],
@@ -291,6 +325,8 @@ const suspensionTable: {
 	closing: {
 		suspend: ['closing, then suspended', 'silent'],
 		resume: ['closing, then closed', 'silent'],
+		'resume/open input true': ['closing, then closed', 'silent'],
+		'resume/open input false': ['closing, then closed', 'silent'],
 		'open-input/true': ['open', 'silent'],
 		'open-input/false': ['closing, then closed', 'silent'],
 		'created-open': ['closing, then closed', 'silent'],
@@ -299,6 +335,8 @@ const suspensionTable: {
 	'closing, then suspended': {
 		suspend: ['closing, then suspended', 'silent'],
 		resume: ['closing, then closed', 'silent'],
+		'resume/open input true': ['open', 'silent'],
+		'resume/open input false': ['closing, then closed', 'silent'],
 		'open-input/true': ['closing, then suspended', 'silent'],
 		'open-input/false': ['closing, then suspended', 'silent'],
 		'created-open': ['closing, then suspended', 'silent'],
@@ -307,6 +345,8 @@ const suspensionTable: {
 	suspended: {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed', 'silent'],
+		'resume/open input true': ['opening', 'silent'],
+		'resume/open input false': ['closed', 'silent'],
 		'open-input/true': ['suspended', 'silent'],
 		'open-input/false': ['suspended', 'silent'],
 		'created-open': ['suspended', 'silent'],
@@ -315,6 +355,8 @@ const suspensionTable: {
 	'suspended, controlled with open still true': {
 		suspend: ['suspended', 'silent'],
 		resume: ['closed', 'silent'],
+		'resume/open input true': ['opening', 'silent'],
+		'resume/open input false': ['closed', 'silent'],
 		'open-input/true': ['suspended', 'silent'],
 		'open-input/false': ['suspended', 'silent'],
 		'created-open': ['suspended', 'silent'],

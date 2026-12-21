@@ -38,7 +38,13 @@ class SuspendedHost {
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [suspended]="suspended()" [open]="open()" (openChange)="changed($event)">
+		<div
+			brnPopover
+			[suspended]="suspended()"
+			[open]="open()"
+			(openChange)="changed($event)"
+			(openChangeComplete)="completed.push($event)"
+		>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><input data-testid="inside" /></div>
 		</div>
@@ -51,6 +57,7 @@ class ControlledHost {
 	public readonly open = signal(ControlledHost.createdOpen);
 	public readonly follows = signal(true);
 	public readonly changes: boolean[] = [];
+	public readonly completed: boolean[] = [];
 
 	public changed(open: boolean): void {
 		this.changes.push(open);
@@ -150,14 +157,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(fixture.componentInstance.changes).toEqual([]);
 	});
 
-	it('does not open under an open input that is true when it is created suspended, nor when it is resumed', async () => {
+	it('opens under an open input that is true once the suspension it was created with ends', async () => {
 		ControlledHost.createdOpen = true;
 		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
 		expect(find('popup')).toBeNull();
-		fixture.componentInstance.suspended.set(false);
+		host.suspended.set(false);
+		await until(fixture, () => find('popup') !== null);
 		await settle(fixture);
-		expect(find('popup')).toBeNull();
-		expect(fixture.componentInstance.changes).toEqual([]);
+		expect(host.changes).toEqual([]);
+		expect(host.completed).toEqual([true]);
 	});
 
 	it('closes a controlled popover and tells its parent once, after the render that suspended it', async () => {
@@ -173,10 +182,25 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(get('open').textContent).toBe('false');
 	});
 
-	it('stays closed under an open input that stays true, until the input asks again', async () => {
+	it('opens again when it is resumed under an open input that stayed true, and does not loop', async () => {
 		const fixture = await create(ControlledHost);
 		const host = fixture.componentInstance;
 		host.follows.set(false);
+		host.open.set(true);
+		await until(fixture, () => find('popup') !== null);
+		await settle(fixture);
+		host.suspended.set(true);
+		await until(fixture, () => find('popup') === null);
+		host.suspended.set(false);
+		await until(fixture, () => find('popup') !== null);
+		await settle(fixture);
+		expect(host.changes).toEqual([false]);
+		expect(host.completed).toEqual([true, false, true]);
+	});
+
+	it('stays closed when it is resumed after its parent took the close', async () => {
+		const fixture = await create(ControlledHost);
+		const host = fixture.componentInstance;
 		host.open.set(true);
 		await until(fixture, () => find('popup') !== null);
 		host.suspended.set(true);
@@ -184,10 +208,6 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		host.suspended.set(false);
 		await settle(fixture);
 		expect(find('popup')).toBeNull();
-		host.open.set(false);
-		await settle(fixture);
-		host.open.set(true);
-		await until(fixture, () => find('popup') !== null);
 		expect(host.changes).toEqual([false]);
 	});
 
@@ -280,15 +300,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover suspended (%s)', (_mode, prov
 		expect(find('popup')).not.toBeNull();
 	});
 
-	it('stays closed when it is resumed in the task that created it suspended and open', async () => {
+	it('opens once when it is resumed in the task that created it suspended and open', async () => {
 		ControlledHost.createdOpen = true;
 		const fixture = TestBed.createComponent(ControlledHost);
 		fixture.detectChanges();
 		fixture.componentInstance.suspended.set(false);
 		fixture.detectChanges();
+		await until(fixture, () => find('popup') !== null);
 		await settle(fixture);
-		expect(find('popup')).toBeNull();
 		expect(fixture.componentInstance.changes).toEqual([]);
+		expect(fixture.componentInstance.completed).toEqual([true]);
 	});
 
 	it('finishes the report of its close before an open that a listener of that report asks for', async () => {

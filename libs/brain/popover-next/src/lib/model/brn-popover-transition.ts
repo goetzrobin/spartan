@@ -35,6 +35,7 @@ import { brnRefusalSettled } from './brn-popover-refusal';
 import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
+import { brnSuspensionWhileClosing, brnSuspensionWhileSuspended } from './brn-popover-resume';
 import { brnSettled } from './brn-popover-settle';
 import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
@@ -60,9 +61,11 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 			return fromOpen(state, event, context);
 		}
 		case 'closing': {
+			if (event.type === 'suspended-input') return brnSuspensionWhileClosing(state, event, context);
 			return brnClosingRefuses(state, event) ? unchanged(state) : fromClosing(state, event, context);
 		}
 		case 'suspended': {
+			if (event.type === 'suspended-input') return brnSuspensionWhileSuspended(state, event, context);
 			return fromSuspended(state, event, context);
 		}
 		case 'destroyed': {
