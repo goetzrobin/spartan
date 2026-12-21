@@ -353,9 +353,9 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
-const COLUMN_SETTINGS: Partial<Record<ColumnName, Pick<BrnFormControlContext<boolean>, 'equalProposal'>>> = {
-	'change-proposed/same-announced': { equalProposal: 'announced' },
-};
+function columnContext(column: ColumnName, under: BrnFormControlContext<boolean>): BrnFormControlContext<boolean> {
+	return column === 'change-proposed/same-announced' ? { ...under, equalProposal: 'announced' } : under;
+}
 
 export function outcomeOf(
 	row: Row,
@@ -363,7 +363,7 @@ export function outcomeOf(
 	under: BrnFormControlContext<boolean> = context,
 	before: TestState = starts[row],
 ): string {
-	const step = nextBrnFormControlState(before, columns[column] as TestEvent, { ...under, ...COLUMN_SETTINGS[column] });
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, columnContext(column, under));
 	return [
 		rowOf(step.state),
 		step.result.decision,

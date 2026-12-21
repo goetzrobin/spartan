@@ -49,7 +49,11 @@ const ID_PREFIX = 'brn-toggle-group-';
 	selector: '[brnToggleGroup],brn-toggle-group',
 	exportAs: 'brnToggleGroup',
 	providers: [
-		provideBrnFormControl<readonly unknown[]>({ idPrefix: ID_PREFIX, ...BRN_TOGGLE_GROUP_CONTROL }),
+		provideBrnFormControl<readonly unknown[]>({
+			idPrefix: ID_PREFIX,
+			equalProposal: 'refused',
+			...BRN_TOGGLE_GROUP_CONTROL,
+		}),
 		provideBrnCompositeConfig(() => {
 			const group = inject(BrnToggleGroup);
 			return {
