@@ -24,7 +24,7 @@
 			"from": "a month or year picked in a select moves the focused day to that month, clamped to min/max; the select then shows the focused month",
 			"to": "a month or year picked in a select whose month lies outside min/max shows the nearest month inside min/max, and the selects show that month",
 			"by": "notice",
-			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves focus with it. A month whose every day is rejected by dateDisabled still leaves the shown months where they are."
+			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves the focused day with it. A month whose every day is rejected by dateDisabled still leaves the shown months where they are."
 		},
 		{
 			"id": "calendar-range-one-day-clear",
@@ -96,7 +96,7 @@
 			"from": "a month or year picked in a select moves focus to a day of the new month",
 			"to": "focus stays on the select, as in react-day-picker",
 			"by": "notice",
-			"note": "Set monthPickFocus=\"day\" on the calendar, or monthPickFocus: 'day' in provideHlmCalendarConfig or provideBrnCalendarConfig, to move focus to the day as in 1.x."
+			"note": "Set monthPickFocus=\"day\" on the calendar, or monthPickFocus: 'day' in provideHlmCalendarConfig or provideBrnCalendarConfig, to move focus to the day as in 1.x. In a brain template that puts the selects inside the loop over the months, track that loop by $index: tracked by the month, the select is created again on every pick and loses focus."
 		},
 		{
 			"id": "calendar-year-dropdown-bounds",
