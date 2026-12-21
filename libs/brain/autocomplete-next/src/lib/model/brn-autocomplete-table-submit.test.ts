@@ -83,7 +83,7 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] submits="Apple" | - | -',
 		'popup-hidden': 'same | - | -',
-		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] submits="Apple" pointer outside | - | close none',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] submits="Apple" keyboard outside clicking=a | - | close none',
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] submits="Apple" focused keyboard clicking=a | - | -',
 		'input-blurred': 'same | - | -',

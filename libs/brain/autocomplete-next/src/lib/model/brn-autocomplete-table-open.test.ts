@@ -160,7 +160,7 @@ export const OPEN_ROWS: Record<'open' | 'open/highlighted' | 'open/hovered', Rec
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] | - | -',
 		'popup-hidden': 'same | - | -',
-		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer outside | - | close none',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] keyboard outside | - | close none',
 		'inline-changed/off': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] focused keyboard | - | -',
 		'input-blurred': 'same | - | -',

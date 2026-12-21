@@ -20,6 +20,7 @@ import { get, input, option, settle, until } from './brn-autocomplete-testing.te
 				(openChangeDetails)="openChanges.push($event)"
 			>
 				<input brnAutocompleteInput data-testid="input" />
+				<button brnAutocompleteTrigger type="button" data-testid="trigger">open</button>
 				<div brnAutocompleteList data-testid="list">
 					@for (item of items(); track item) {
 						<div brnAutocompleteItem [value]="item">{{ item }}</div>
@@ -163,6 +164,16 @@ describe('BrnAutocomplete inline', () => {
 		await userEvent.keyboard('{Escape}');
 
 		expect(host.outerKeys.filter((key) => key === 'Escape')).toHaveLength(1);
+	});
+
+	it('does not open the popup from the trigger while the list is inline', async () => {
+		const host = await create((component) => {
+			component.items.set(['apple']);
+		});
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+
+		expect(host.openChanges).toEqual([]);
 	});
 
 	it('keeps the input expanded when rendered inline without the `open` prop', async () => {

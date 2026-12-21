@@ -149,6 +149,7 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 	if (!inline) return brnAutocompleteStepped(state);
 	const entered = (
 		highlight: Inline<Key, Value, Cause>['highlight'],
+		carried: Pick<Inline<Key, Value, Cause>, 'modality' | 'pick'>,
 		commands: readonly BrnAutocompleteCommand<Key, Cause>[],
 	): BrnAutocompleteStep<Key, Value, Cause> =>
 		brnAutocompleteStepped<Key, Value, Cause>(
@@ -156,25 +157,33 @@ export function brnAutocompleteInlineEntered<Key, Value, Cause>(
 				kind: 'inline',
 				...baseOf(state),
 				highlight,
-				modality: 'pointer',
-				pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
+				modality: carried.modality,
+				pick: carried.pick,
 				reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 			},
 			commands,
 		);
+	const fresh: Pick<Inline<Key, Value, Cause>, 'modality' | 'pick'> = {
+		modality: 'pointer',
+		pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
+	};
 	const closing = (step: BrnAutocompleteStep<Key, Value, Cause>): BrnAutocompleteStep<Key, Value, Cause> =>
 		brnAutocompleteRequesting(step, { kind: 'close', reason: 'none' });
 	switch (state.kind) {
 		case 'closed': {
-			return entered(BRN_LIST_NO_HIGHLIGHT, []);
+			return entered(BRN_LIST_NO_HIGHLIGHT, fresh, []);
 		}
 		case 'open': {
 			return closing(
-				entered(state.highlight, brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight)),
+				entered(
+					state.highlight,
+					{ modality: state.modality, pick: state.pick },
+					brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
+				),
 			);
 		}
 		case 'closing': {
-			return closing(entered(state.highlight, []));
+			return closing(entered(state.highlight, fresh, []));
 		}
 	}
 }
