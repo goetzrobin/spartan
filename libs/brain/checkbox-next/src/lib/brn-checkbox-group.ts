@@ -23,7 +23,12 @@ const NO_VALUES: readonly string[] = [];
 	selector: '[brnCheckboxGroup],brn-checkbox-group',
 	exportAs: 'brnCheckboxGroup',
 	providers: [
-		provideBrnFormControl<readonly string[]>({ idPrefix: ID_PREFIX, labelTarget: false, ...BRN_VALUES_CONTROL }),
+		provideBrnFormControl<readonly string[]>({
+			idPrefix: ID_PREFIX,
+			equalProposal: 'refused',
+			labelTarget: false,
+			...BRN_VALUES_CONTROL,
+		}),
 		{ provide: BRN_CHECKBOX_GROUP, useExisting: forwardRef(() => BrnCheckboxGroup) },
 		BrnCheckboxGroupProgram,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnCheckboxGroupProgram },
