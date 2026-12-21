@@ -127,6 +127,15 @@ describe('what freezes the initial value of a select', () => {
 		expect(picked).toMatchObject({ initial: { kind: 'known', value: single(null) } });
 	});
 
+	it('freezes the value held before a change that is proposed before the first render', () => {
+		const picked = step(listedWithoutInitial(single('banana')), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'proposed',
+		}).state;
+		expect(picked).toMatchObject({ initial: { kind: 'known', value: single('banana') } });
+	});
+
 	it('keeps the value a form wrote when the select changes its mode before a pick', () => {
 		const list = after(listedWithoutInitial(multiple()), [{ type: 'form-written', value: multiple() }]);
 		const changedMode = step(list, { type: 'mode-changed', value: single('banana') }).state;

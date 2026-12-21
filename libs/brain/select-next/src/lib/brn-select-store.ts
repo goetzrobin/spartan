@@ -147,7 +147,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
 		this._destroyRef.onDestroy(() => this.send({ type: 'destroyed' }));
-		this.send({ type: 'created' });
 	}
 
 	public send(event: Event): BrnSelectResult {

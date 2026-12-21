@@ -57,6 +57,22 @@ class LateControlledTriggerHost {
 }
 
 @Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<span data-testid="aligned">{{ select.aligned() }}</span>
+		<div brnSelect #select="brnSelect" defaultValue="b">
+			@if (ready()) {
+				<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			}
+		</div>
+	`,
+})
+class LateTriggerReadHost {
+	public readonly ready = signal(false);
+}
+
+@Component({
 	imports: [BrnSelectImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -140,6 +156,7 @@ describe('select-next: a form or a trigger that arrives after the first render',
 		['an uncontrolled', LateTriggerHost],
 		['a controlled', LateControlledTriggerHost],
 		['a form-bound', LateFormTriggerHost],
+		['an already read', LateTriggerReadHost],
 	])('%s select renders without parts and takes a trigger that comes later', async (_, host) => {
 		const fixture: ComponentFixture<{ readonly ready: WritableSignal<boolean> }> = TestBed.createComponent<{
 			readonly ready: WritableSignal<boolean>;
