@@ -64,15 +64,17 @@ export function brnAutocompleteFilters<Key, Value>(context: BrnAutocompleteConte
 	}
 }
 
-export function brnAutocompleteRenderedOf<Key, Value>(
-	state: BrnAutocompleteLive<Key, Value>,
+export function brnAutocompleteRenderedOf<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Entries<Key, Value> {
 	const query = brnAutocompleteFilters(context) ? context.normalizeQuery(state.value) : '';
 	return context.rendered(state.entries, query);
 }
 
-export function brnAutocompleteHighlightOf<Key, Value>(state: BrnAutocompleteState<Key, Value>): BrnListHighlight<Key> {
+export function brnAutocompleteHighlightOf<Key, Value, Cause>(
+	state: BrnAutocompleteState<Key, Value, Cause>,
+): BrnListHighlight<Key> {
 	switch (state.kind) {
 		case 'open':
 		case 'closing': {
@@ -96,8 +98,8 @@ function kept<Key, Value>(highlight: BrnListHighlight<Key>, rendered: Entries<Ke
 	}
 }
 
-function settledHighlight<Key, Value>(
-	state: BrnAutocompleteOpen<Key, Value>,
+function settledHighlight<Key, Value, Cause>(
+	state: BrnAutocompleteOpen<Key, Value, Cause>,
 	rendered: Entries<Key, Value>,
 	cause: BrnAutocompleteSettleCause,
 	opening: BrnOpenHighlight,
@@ -143,10 +145,10 @@ function awaited<Key>(
 	}
 }
 
-function completionOf<Key, Value>(
+function completionOf<Key, Value, Cause>(
 	before: BrnListHighlight<Key>,
 	after: BrnListHighlight<Key>,
-	changed: BrnAutocompleteLive<Key, Value>,
+	changed: BrnAutocompleteLive<Key, Value, Cause>,
 	rendered: Entries<Key, Value>,
 	clearedBy: BrnHighlightReason,
 	context: BrnAutocompleteContext<Key, Value>,
@@ -176,15 +178,15 @@ function highlightCommands<Key, Cause>(
 }
 
 export function brnAutocompleteSettled<Key, Value, Cause>(
-	before: BrnAutocompleteLive<Key, Value>,
-	changed: BrnAutocompleteLive<Key, Value>,
+	before: BrnAutocompleteLive<Key, Value, Cause>,
+	changed: BrnAutocompleteLive<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 	settle: BrnAutocompleteSettle,
 	commands: readonly BrnAutocompleteCommand<Key, Cause>[] = [],
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	const rendered = brnAutocompleteRenderedOf(changed, context);
 	const from = brnAutocompleteHighlightOf(before);
-	const settled = ((): BrnAutocompleteLive<Key, Value> => {
+	const settled = ((): BrnAutocompleteLive<Key, Value, Cause> => {
 		switch (changed.kind) {
 			case 'closed': {
 				return changed;
@@ -237,7 +239,7 @@ export type BrnAutocompleteListEvent<Key, Value, Cause> = Extract<
 >;
 
 export function brnAutocompleteListed<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	event: BrnAutocompleteListEvent<Key, Value, Cause>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
@@ -268,11 +270,11 @@ export function brnAutocompleteListed<Key, Value, Cause>(
 	}
 }
 
-function brnAutocompleteRelabelled<Key, Value>(
-	state: BrnAutocompleteLive<Key, Value>,
+function brnAutocompleteRelabelled<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	entry: BrnAutocompleteEntry<Key, Value>,
 	context: BrnAutocompleteContext<Key, Value>,
-): BrnAutocompleteLive<Key, Value> {
+): BrnAutocompleteLive<Key, Value, Cause> {
 	const highlight = brnAutocompleteHighlightOf(state);
 	const completing = brnAutocompleteCompletes(context) && state.completion !== '';
 	if (!completing || highlight.kind !== 'item' || highlight.key !== entry.key) return state;

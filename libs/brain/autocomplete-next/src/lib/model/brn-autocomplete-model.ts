@@ -50,7 +50,8 @@ export type BrnAutocompleteSubmit =
 
 export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' };
 
-export type BrnAutocompletePick<Key> = { readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key };
+export type BrnAutocompletePick<Key, Cause> =
+	{ readonly kind: 'none' } | { readonly kind: 'clicking'; readonly key: Key; readonly cause: Cause };
 
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
@@ -70,21 +71,30 @@ export type BrnAutocompleteOpening =
 
 export const BRN_AUTOCOMPLETE_OPENING_SETTLED: BrnAutocompleteOpening = { kind: 'settled' };
 
-export type BrnAutocompleteState<Key, Value> =
+export type BrnAutocompleteState<Key, Value, Cause> =
 	| ({ readonly kind: 'closed'; readonly opening: BrnOpenHighlight } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'open';
 			readonly highlight: BrnListHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
-			readonly pick: BrnAutocompletePick<Key>;
+			readonly pick: BrnAutocompletePick<Key, Cause>;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({ readonly kind: 'closing'; readonly highlight: BrnListHighlight<Key> } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
-export type BrnAutocompleteLive<Key, Value> = Exclude<BrnAutocompleteState<Key, Value>, { readonly kind: 'destroyed' }>;
-export type BrnAutocompleteOpen<Key, Value> = Extract<BrnAutocompleteState<Key, Value>, { readonly kind: 'open' }>;
-export type BrnAutocompleteClosed<Key, Value> = Extract<BrnAutocompleteState<Key, Value>, { readonly kind: 'closed' }>;
+export type BrnAutocompleteLive<Key, Value, Cause> = Exclude<
+	BrnAutocompleteState<Key, Value, Cause>,
+	{ readonly kind: 'destroyed' }
+>;
+export type BrnAutocompleteOpen<Key, Value, Cause> = Extract<
+	BrnAutocompleteState<Key, Value, Cause>,
+	{ readonly kind: 'open' }
+>;
+export type BrnAutocompleteClosed<Key, Value, Cause> = Extract<
+	BrnAutocompleteState<Key, Value, Cause>,
+	{ readonly kind: 'closed' }
+>;
 
 export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| {
@@ -163,7 +173,7 @@ export type BrnAutocompleteCommand<Key, Cause> =
 export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none' };
 
 export interface BrnAutocompleteStep<Key, Value, Cause> {
-	readonly state: BrnAutocompleteState<Key, Value>;
+	readonly state: BrnAutocompleteState<Key, Value, Cause>;
 	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
 	readonly result: BrnAutocompleteResult;
 }
@@ -185,7 +195,7 @@ export function brnAutocompleteRequesting<Key, Value, Cause>(
 }
 
 export function brnAutocompleteStepped<Key, Value, Cause>(
-	state: BrnAutocompleteState<Key, Value>,
+	state: BrnAutocompleteState<Key, Value, Cause>,
 	commands: readonly BrnAutocompleteCommand<Key, Cause>[] = [],
 	result: BrnAutocompleteResult = BRN_AUTOCOMPLETE_PASSED,
 ): BrnAutocompleteStep<Key, Value, Cause> {

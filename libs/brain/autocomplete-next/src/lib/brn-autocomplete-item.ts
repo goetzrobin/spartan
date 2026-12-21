@@ -13,7 +13,7 @@ import {
 	input,
 } from '@angular/core';
 import type { BrnComboboxItemRef } from '@spartan-ng/brain/combobox-next';
-import { brnClosestLinkHref, brnPointerTypeOf, brnPressCause } from '@spartan-ng/brain/core';
+import { brnClosestLinkHref, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteGroup } from './brn-autocomplete-group';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -52,14 +52,14 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 
 	constructor() {
 		const pressed = (event: MouseEvent): void => {
-			const cause = brnPressCause(event);
+			const cause = this._store.pressCause(this) ?? event;
 			const href = brnClosestLinkHref(event.target);
 			if (href !== null) {
 				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
 				if (link.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
-			const result = this._store.send({ type: 'item-pressed', key: this, cause });
+			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
 			if (result.request.kind === 'close-on-item-press') this._popover.send({ type: 'item-press' }, cause);

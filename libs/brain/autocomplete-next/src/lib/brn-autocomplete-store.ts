@@ -30,6 +30,7 @@ import {
 	brnAutocompleteHighlighted,
 	brnAutocompleteInputValue,
 	brnAutocompleteListEmpty,
+	brnAutocompletePressCause,
 	brnAutocompletePressing,
 	brnAutocompleteVisibleEntries,
 } from './model/brn-autocomplete-derived';
@@ -42,7 +43,7 @@ import {
 import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './model/brn-autocomplete-steps';
 
 type Item = BrnComboboxItemRef;
-type State = BrnAutocompleteState<Item, unknown>;
+type State = BrnAutocompleteState<Item, unknown, Event>;
 
 @Injectable()
 export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
@@ -74,7 +75,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		BrnAutocompleteProgramCommand,
 		BrnAutocompleteResult
 	>({
-		initial: brnInitialAutocompleteState<Item, unknown>(''),
+		initial: brnInitialAutocompleteState<Item, unknown, Event>(''),
 		update: (state, event) => nextBrnAutocompleteState(state, event, this.context()),
 		run: (command) => {
 			brnRunAutocompleteCommand(command, this._target);
@@ -160,6 +161,10 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		const state = untracked(this._program.state);
 		if (state.kind === 'destroyed') return [];
 		return state.entries.map((entry) => entry.key).sort((a, b) => (brnComboboxFollows(a, b) ? 1 : -1));
+	}
+
+	public pressCause(item: Item): Event | null {
+		return brnAutocompletePressCause(untracked(this._program.state), item);
 	}
 
 	public visible(item: Item): boolean {

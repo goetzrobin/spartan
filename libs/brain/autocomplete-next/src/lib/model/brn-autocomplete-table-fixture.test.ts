@@ -13,7 +13,7 @@ import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './brn-aut
 export type Key = string;
 export type Value = string;
 export type Cause = string;
-export type State = BrnAutocompleteState<Key, Value>;
+export type State = BrnAutocompleteState<Key, Value, Cause>;
 export type Event = BrnAutocompleteEvent<Key, Value, Cause>;
 export type Step = BrnAutocompleteStep<Key, Value, Cause>;
 export type Command = BrnAutocompleteCommand<Key, Cause>;
@@ -89,7 +89,7 @@ export function added(item: Entry, order: readonly Key[] = []): Event {
 
 export function listed(value: string, context: Partial<Context> = {}): State {
 	return after(
-		brnInitialAutocompleteState<Key, Value>(value),
+		brnInitialAutocompleteState<Key, Value, Cause>(value),
 		ENTRIES.map((item) => added(item)),
 		context,
 	);
@@ -133,7 +133,7 @@ export const starts: Record<Row, State> = {
 		],
 		{ autoHighlight: 'when-filtered' },
 	),
-	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value>('a'), [press('ArrowDown'), OPENED], {
+	'open/awaiting-items': after(brnInitialAutocompleteState<Key, Value, Cause>('a'), [press('ArrowDown'), OPENED], {
 		autoHighlight: 'when-filtered',
 	}),
 	'open/completing': after(listed('a', BOTH), [OPENED, press('ArrowDown')], BOTH),

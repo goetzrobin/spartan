@@ -15,7 +15,7 @@ import {
 	brnComboboxKeyPress,
 	brnComboboxListId,
 } from '@spartan-ng/brain/combobox-next';
-import { brnClickFromKey, brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -155,7 +155,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 			}
 			case 'press-highlighted': {
 				const pressing = this._store.pressing();
-				if (pressing !== null) brnClickFromKey(pressing.element, cause);
+				if (pressing !== null) pressing.element.click();
 				return;
 			}
 		}

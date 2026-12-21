@@ -10,7 +10,7 @@ import {
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 
-function base<Key, Value>(state: BrnAutocompleteLive<Key, Value>) {
+function base<Key, Value, Cause>(state: BrnAutocompleteLive<Key, Value, Cause>) {
 	return {
 		entries: state.entries,
 		value: state.value,
@@ -22,7 +22,7 @@ function base<Key, Value>(state: BrnAutocompleteLive<Key, Value>) {
 }
 
 export function brnAutocompletePopupOpened<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	modality: BrnFilterModality,
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
@@ -64,7 +64,7 @@ export function brnAutocompletePopupOpened<Key, Value, Cause>(
 }
 
 export function brnAutocompletePopupClosed<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'closed':
@@ -78,7 +78,7 @@ export function brnAutocompletePopupClosed<Key, Value, Cause>(
 }
 
 export function brnAutocompletePopupHidden<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	switch (state.kind) {
 		case 'closed':

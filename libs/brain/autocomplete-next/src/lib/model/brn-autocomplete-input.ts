@@ -30,20 +30,20 @@ import {
 } from './brn-autocomplete-model';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 
-type Live<Key, Value> = BrnAutocompleteLive<Key, Value>;
-type Open<Key, Value> = BrnAutocompleteOpen<Key, Value>;
+type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
+type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnAutocompleteStep<Key, Value, Cause>;
 
-function clearCloses<Key, Value>(
-	state: Live<Key, Value>,
+function clearCloses<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 	value: string,
 	context: BrnAutocompleteContext<Key, Value>,
 ): boolean {
 	return value === '' && !context.openOnInputClick && state.inputPlacement !== 'in-popup';
 }
 
-function editRequest<Key, Value>(
-	state: Live<Key, Value>,
+function editRequest<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
 	value: string,
 	typed: boolean,
 	context: BrnAutocompleteContext<Key, Value>,
@@ -56,7 +56,7 @@ function editRequest<Key, Value>(
 }
 
 export function brnAutocompleteInputEdited<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	value: string,
 	typed: boolean,
 	cause: Cause,
@@ -70,7 +70,7 @@ export function brnAutocompleteInputEdited<Key, Value, Cause>(
 }
 
 export function brnAutocompleteComposing<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	value: string,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -98,7 +98,7 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 }
 
 export function brnAutocompleteValueChanged<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	value: string,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -106,7 +106,13 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		state.submit.kind === 'awaiting-value' && state.submit.value === value ? [{ type: 'request-submit', value }] : [];
-	const changed: Live<Key, Value> = { ...state, value, completion: '', typing, submit: BRN_AUTOCOMPLETE_NO_SUBMIT };
+	const changed: Live<Key, Value, Cause> = {
+		...state,
+		value,
+		completion: '',
+		typing,
+		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
+	};
 	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];
@@ -119,8 +125,8 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 	);
 }
 
-function moved<Key, Value>(
-	state: Open<Key, Value>,
+function moved<Key, Value, Cause>(
+	state: Open<Key, Value, Cause>,
 	key: 'ArrowDown' | 'ArrowUp',
 	context: BrnAutocompleteContext<Key, Value>,
 ): BrnListHighlight<Key> {
@@ -139,7 +145,7 @@ function moved<Key, Value>(
 }
 
 function openKey<Key, Value, Cause>(
-	state: Open<Key, Value>,
+	state: Open<Key, Value, Cause>,
 	key: string,
 	cause: Cause,
 	context: BrnAutocompleteContext<Key, Value>,
@@ -165,7 +171,7 @@ function openKey<Key, Value, Cause>(
 }
 
 function closedKey<Key, Value, Cause>(
-	state: BrnAutocompleteClosed<Key, Value>,
+	state: BrnAutocompleteClosed<Key, Value, Cause>,
 	key: string,
 	cause: Cause,
 ): Step<Key, Value, Cause> {
@@ -183,7 +189,7 @@ function closedKey<Key, Value, Cause>(
 }
 
 function browsed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	key: string,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -201,7 +207,7 @@ function browsed<Key, Value, Cause>(
 }
 
 function navigated<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	key: 'ArrowDown' | 'ArrowUp',
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -228,7 +234,7 @@ function navigated<Key, Value, Cause>(
 }
 
 export function brnAutocompleteKeyPressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	event: Extract<BrnAutocompleteEvent<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Step<Key, Value, Cause> {

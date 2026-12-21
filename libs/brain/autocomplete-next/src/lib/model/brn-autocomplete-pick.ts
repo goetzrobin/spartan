@@ -19,7 +19,7 @@ export function brnAutocompleteEditable<Key, Value>(context: BrnAutocompleteCont
 }
 
 export function brnAutocompletePicked<Key, Value, Cause>(
-	state: BrnAutocompleteOpen<Key, Value>,
+	state: BrnAutocompleteOpen<Key, Value, Cause>,
 	key: Key,
 	cause: Cause,
 	by: BrnAutocompletePickedBy,
@@ -35,14 +35,14 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 		: [];
 	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		context.submitOnItemClick && !proposes ? [{ type: 'request-submit', value: entry.label }] : [];
-	const picked: BrnAutocompleteOpen<Key, Value> = {
+	const picked: BrnAutocompleteOpen<Key, Value, Cause> = {
 		...state,
 		completion: proposes ? state.completion : '',
 		submit:
 			context.submitOnItemClick && proposes
 				? { kind: 'awaiting-value', value: entry.label }
 				: BRN_AUTOCOMPLETE_NO_SUBMIT,
-		pick: by === 'key' ? { kind: 'clicking', key } : BRN_AUTOCOMPLETE_NOT_CLICKING,
+		pick: by === 'key' ? { kind: 'clicking', key, cause } : BRN_AUTOCOMPLETE_NOT_CLICKING,
 	};
 	return brnAutocompleteStepped(picked, [...fill, ...submit], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
@@ -51,9 +51,9 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 }
 
 export function brnAutocompleteDisarmed<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
-): BrnAutocompleteLive<Key, Value> {
+): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.submit.kind === 'idle') return state;
 	switch (event.type) {
 		case 'input-edited':
@@ -89,9 +89,9 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 }
 
 export function brnAutocompletePickEnded<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value>,
+	state: BrnAutocompleteLive<Key, Value, Cause>,
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
-): BrnAutocompleteLive<Key, Value> {
+): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
 	switch (event.type) {
 		case 'item-link-pressed':
