@@ -4,6 +4,7 @@ import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
 import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
 import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
+import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
 import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
@@ -19,6 +20,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...OPEN_MULTIPLE_ROWS,
 	...AWAITING_ROWS,
 	...CLOSING_ROWS,
+	...CLOSING_ARROW_ROWS,
 	...DESTROYED_ROWS,
 };
 
@@ -32,6 +34,7 @@ const EXTRA_ROWS = [
 	'open/multiple',
 	'open/multiple-picking',
 	'closing/proposing',
+	'closing/arrow-opening',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
@@ -73,7 +76,7 @@ describe('combobox transition table', () => {
 			expect(source).toContain('export type BrnComboboxEvent');
 		});
 
-		it('has a row for every state kind, for a typed query, for a pending value proposal and for multiple selection closed, open and with a pending pick, and for a close with a pending pick', () => {
+		it('has a row for every state kind, for a typed query, for a pending value proposal and for multiple selection closed, open and with a pending pick, and for a close with a pending pick or an arrow reopen', () => {
 			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnComboboxState', 'kind'));
 			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});

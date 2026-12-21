@@ -2,6 +2,7 @@ import { Directive, ElementRef, booleanAttribute, computed, inject, input } from
 import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxResult } from './model/brn-combobox-model';
@@ -11,11 +12,19 @@ import type { BrnComboboxResult } from './model/brn-combobox-model';
 	exportAs: 'brnComboboxChips',
 	host: {
 		'[attr.role]': '_store.selectedValues().length > 0 ? "toolbar" : null',
+		'(mousedown)': 'onMouseDown($event)',
 	},
 })
 export class BrnComboboxChips {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
+	private readonly _popover = inject(BrnPopover);
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
+		const request = brnComboboxSendInputAreaPress(this._store, event).request;
+		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+	}
 }
 
 @Directive({
@@ -60,6 +69,16 @@ export class BrnComboboxChip {
 	}
 }
 
+export const BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP =
+	'BrnComboboxChipRemove: it is not inside a brnComboboxChip. ' +
+	'It removes the value of the chip around it. ' +
+	'Fix: place the `button[brnComboboxChipRemove]` inside an element with `brnComboboxChip`.';
+
+function brnComboboxChipAround(chip: BrnComboboxChip | null): BrnComboboxChip {
+	if (chip === null) throw new Error(BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP);
+	return chip;
+}
+
 @Directive({
 	selector: 'button[brnComboboxChipRemove]',
 	exportAs: 'brnComboboxChipRemove',
@@ -77,7 +96,7 @@ export class BrnComboboxChipRemove {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnComboboxStore);
-	private readonly _chip = inject(BrnComboboxChip);
+	private readonly _chip = brnComboboxChipAround(inject(BrnComboboxChip, { optional: true }));
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 
 	protected onMouseDown(event: MouseEvent): void {
