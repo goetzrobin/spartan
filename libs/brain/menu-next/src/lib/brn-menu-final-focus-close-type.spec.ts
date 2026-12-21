@@ -22,6 +22,7 @@ import { find, get, settle, until } from './brn-menu-testing.test';
 				<div brnMenuItem data-testid="close">Close</div>
 			</div>
 		</div>
+		<div data-testid="wrapper"><button data-testid="wrapper-target">Wrapper target</button></div>
 	`,
 })
 class CloseTypeHost {
@@ -84,5 +85,44 @@ describe('BrnMenu popup focus conformance, close types', () => {
 		expect(types).toEqual(['keyboard', '']);
 		expect(get('popup')).toBe(popup);
 		expect(closed()).toBe(true);
+	});
+
+	it('focuses the first tabbable element inside a target that is not focusable [menu-859]', async () => {
+		host.finalFocus.set(get('wrapper'));
+		await open();
+		get('inside-1').focus();
+
+		await userEvent.click(get('close'));
+
+		await until(fixture, () => expect(document.activeElement).toBe(get('wrapper-target')));
+	});
+
+	it.each([
+		{ name: 'shows', closeWith: 'keyboard', close: () => userEvent.keyboard('{Escape}'), focusVisible: true },
+		{ name: 'leaves', closeWith: 'pointer', close: () => userEvent.click(get('close')), focusVisible: undefined },
+	])(
+		'$name the focus ring of the trigger it returns to after a $closeWith close [menu-862]',
+		async ({ close, focusVisible }) => {
+			await open();
+			get('inside-1').focus();
+			const focus = vi.spyOn(get('trigger'), 'focus');
+
+			await close();
+
+			await until(fixture, () => expect(document.activeElement).toBe(get('trigger')));
+			const options: (FocusOptions & { focusVisible?: boolean }) | undefined = focus.mock.lastCall?.[0];
+			expect(options?.focusVisible).toBe(focusVisible);
+		},
+	);
+
+	it('does not scroll the page to the trigger it returns focus to [menu-863]', async () => {
+		await open();
+		get('inside-1').focus();
+		const focus = vi.spyOn(get('trigger'), 'focus');
+
+		await userEvent.keyboard('{Escape}');
+
+		await until(fixture, () => expect(document.activeElement).toBe(get('trigger')));
+		expect(focus.mock.lastCall?.[0]?.preventScroll).toBe(true);
 	});
 });

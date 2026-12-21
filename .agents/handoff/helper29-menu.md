@@ -15,7 +15,7 @@
     traces name the engine change each waits for.
   - The next two commits: the review fixes (`focus-popup` says when it moves focus; two table cells
     changed, `opening/first` and `opening/last` x `rendered/unreachable`), and `ngmenu-70`, `72`, `82`, `95`.
-- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 673 of 1,088.
+- Parity: Base UI 408 -> 412 of 793; ng-primitives 247 -> 251 of 285; total 665 -> 676 of 1,088 (Base UI 415 with `menu-859`, `862`, `863` on engine round 4).
 - Red: the 4 `menu-458` cases only (`brn-menu-transition-cycles.spec.ts`).
 
 ### Engine changes the menu waits for (design notes for helper30, through the lead)
@@ -56,8 +56,9 @@ change are committed; these are the red ones.
 
 ### Questions sent to the lead
 
-- `tools/ratchet/shared-vocabulary.json` should list `BrnPointerReversal`; `tools/` is outside this
-  branch's files.
+- `tools/ratchet/shared-vocabulary.json` should list `BrnPointerReversal` and `BrnTravelSide` (the lead
+  allows it). Not added: either entry raises popover-next above its baseline of 0 (2 and 2 findings),
+  so it has to land with helper30's change.
 - `menu-884` and `menu-885` test React's synthetic event tree; an Angular portal has only the DOM tree.
 
 ### Gotchas (helper29)
@@ -66,8 +67,8 @@ change are committed; these are the red ones.
   `PLAYWRIGHT_BROWSERS_PATH` at a directory that links `chromium-1255`, `chromium_headless_shell-1255`
   and `ffmpeg-1013` to the installed builds.
 - Lint and typecheck beside a browser run can use up the 16 GB.
-- The pre-commit hook rewrites 16 CLI templates on every helm commit. Put them back with
-  `git checkout origin/main -- libs/cli/src/generators/ui` and amend.
+- The pre-commit hook regenerates the CLI templates on a helm commit. Since main `6d31fa79` they are up to
+  date, so what it stages belongs in the commit.
 - `git merge` stops at the commit-msg hook in a fresh clone; `git commit --no-edit` completes it.
 
 ---

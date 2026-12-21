@@ -2213,7 +2213,8 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 5. `menu-858` **focuses the right element when a function returns $name** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name".
    New for the menu in v1.10.0.
-6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the menu in v1.10.0.
 7. `menu-860` **does not move focus when a function returns $name** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "does not move focus when a function returns $name".
@@ -2221,9 +2222,11 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the menu in v1.10.0.
-9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
    New for the menu in v1.10.0.
-10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    brn-menu-final-focus-close-type.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the menu in v1.10.0.
 11. `menu-864` **does not move focus when `false`** (browser; covered)
     brn-menu-final-focus-conformance.spec.ts: "does not move focus when `false`".
