@@ -13,15 +13,10 @@ import {
 	input,
 } from '@angular/core';
 import type { BrnComboboxItemRef } from '@spartan-ng/brain/combobox-next';
-import { brnPointerTypeOf } from '@spartan-ng/brain/core';
+import { brnClosestLinkHref, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteGroup } from './brn-autocomplete-group';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-
-function linkOf(target: EventTarget | null): string | null {
-	const href = target instanceof Element ? (target.closest('a')?.getAttribute('href') ?? null) : null;
-	return href === '' ? null : href;
-}
 
 @Directive({
 	selector: '[brnAutocompleteItem]',
@@ -57,16 +52,19 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 
 	constructor() {
 		const pressed = (event: MouseEvent): void => {
-			const href = linkOf(event.target);
+			const cause = this._store.pressCause(this) ?? event;
+			const href = brnClosestLinkHref(event.target);
 			if (href !== null) {
 				const link = this._store.send({ type: 'item-link-pressed', target: href.startsWith('#') ? 'hash' : 'page' });
-				if (link.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+				if (link.request.kind === 'close' && link.request.reason === 'item-press')
+					this._popover.send({ type: 'item-press' }, cause);
 				return;
 			}
-			const result = this._store.send({ type: 'item-pressed', key: this, cause: event });
+			const result = this._store.send({ type: 'item-pressed', key: this, cause });
 			if (result.preventDefault) event.preventDefault();
 			if (result.stopPropagation) event.stopImmediatePropagation();
-			if (result.request.kind === 'close') this._popover.send({ type: 'item-press' }, event);
+			if (result.request.kind === 'close' && result.request.reason === 'item-press')
+				this._popover.send({ type: 'item-press' }, cause);
 		};
 		inject(DestroyRef).onDestroy(inject(Renderer2).listen(this.element, 'click', pressed, { capture: true }));
 	}
@@ -114,6 +112,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 			key: this,
 			pointerType: brnPointerTypeOf(event),
 			moved: event.movementX !== 0 || event.movementY !== 0,
+			cause: event,
 		});
 	}
 
@@ -124,6 +123,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 			type: 'items-left',
 			pointerType: brnPointerTypeOf(event),
 			to: onItem ? 'another-item' : 'outside',
+			cause: event,
 		});
 	}
 }

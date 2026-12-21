@@ -95,6 +95,13 @@ describe('BrnAutocomplete read-only and attributes', () => {
 		expect(document.querySelectorAll('input[name="search"]').length).toBe(1);
 	});
 
+	it('leaves the type attribute of the input to the consumer', async () => {
+		await create();
+
+		expect(input().hasAttribute('type')).toBe(false);
+		expect(input().type).toBe('text');
+	});
+
 	it('does not expose data-placeholder on Trigger or InputGroup [ac-29]', async () => {
 		await create((component) => {
 			component.openOnInputClick.set(true);

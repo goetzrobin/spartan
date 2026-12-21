@@ -32,8 +32,19 @@ const edited = (value: string, typed: boolean, composing = false): Event => ({
 	composing,
 	cause: 'input',
 });
-const hovered = (moved: boolean): Event => ({ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved });
-const leftBy = (pointerType: 'mouse' | 'touch'): Event => ({ type: 'items-left', pointerType, to: 'outside' });
+const hovered = (moved: boolean): Event => ({
+	type: 'item-hovered',
+	key: 'b',
+	pointerType: 'mouse',
+	moved,
+	cause: 'pointer',
+});
+const leftBy = (pointerType: 'mouse' | 'touch'): Event => ({
+	type: 'items-left',
+	pointerType,
+	to: 'outside',
+	cause: 'pointer',
+});
 const pressed = (key: string): Event => ({ type: 'item-pressed', key, cause: 'click' });
 
 export const columns = {
@@ -43,6 +54,9 @@ export const columns = {
 	'item-changed/unknown': column({ type: 'item-changed', entry: entry('z', 'Zucchini'), follows: () => true }),
 	'item-removed': column({ type: 'item-removed', key: 'a' }),
 	'item-removed/unknown': column({ type: 'item-removed', key: 'z' }),
+	'items-ordered': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }),
+	'items-ordered/same': column({ type: 'items-ordered', order: ['a', 'b', 'd'] }),
+	'items-ordered/always': column({ type: 'items-ordered', order: ['d', 'b', 'a'] }, { autoHighlight: 'always' }),
 	'matching-changed': column({ type: 'matching-changed' }, { rendered: (entries) => entries.slice(1) }),
 	'mode-changed': column({ type: 'mode-changed' }, { mode: 'none' }),
 	'mode-changed/completing': column({ type: 'mode-changed' }, { mode: 'inline' }),
@@ -89,7 +103,7 @@ export const columns = {
 	'items-left': column(leftBy('mouse')),
 	'items-left/keep-highlight': column(leftBy('mouse'), { keepHighlight: true }),
 	'items-left/touch': column(leftBy('touch')),
-	'items-left/another-item': column({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
+	'items-left/another-item': column({ type: 'items-left', pointerType: 'mouse', to: 'another-item', cause: 'pointer' }),
 	'item-pressed': column(pressed('c')),
 	'item-pressed/highlighted': column(pressed('a')),
 	'item-pressed/disabled-item': column(pressed('d')),
@@ -127,6 +141,8 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'open/queried': { autoHighlight: 'when-filtered' },
 	'open/awaiting-items': {},
 	'open/completing': BOTH,
+	'open/reordering': {},
+	'open/requeried': {},
 	closing: {},
 	destroyed: {},
 };
