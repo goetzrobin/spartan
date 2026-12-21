@@ -1,4 +1,11 @@
-import type { BrnMs, BrnOpenHighlight, BrnPx, BrnTextDirection, BrnUnhighlightCause } from '@spartan-ng/brain/core';
+import type {
+	BrnHighlightReason,
+	BrnMs,
+	BrnOpenHighlight,
+	BrnPx,
+	BrnTextDirection,
+	BrnUnhighlightCause,
+} from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
 import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
@@ -31,14 +38,25 @@ export type BrnMenuPointerMotion<Item> =
 	| { readonly kind: 'entry-deferred'; readonly item: Item }
 	| { readonly kind: 'moved'; readonly over: Item | null };
 
+/** Focus the model asked for, and why, until an item reports a focus or a blur answers it. */
+export interface BrnMenuFocusRequest<Item> {
+	/** The item asked to take focus, or null when the popup was. */
+	readonly item: Item | null;
+	readonly reason: Exclude<BrnHighlightReason, 'none'>;
+}
+
 export interface BrnMenuBase<Item> {
 	readonly items: readonly Item[];
 	readonly direction: BrnTextDirection;
 	readonly highlighted: Item | null;
 	readonly entry: Item | null;
 	readonly highlightedBy: BrnMenuHighlightOrigin;
-	/** The item a pointer move asked to focus, until that item reports the focus. */
-	readonly focusing: Item | null;
+	/** The focus a step asked for, until an item reports a focus or a blur answers it. */
+	readonly focusing: BrnMenuFocusRequest<Item> | null;
+	/** Why `highlighted` last changed, recorded by the step that changed it. */
+	readonly highlightReason: BrnHighlightReason;
+	/** Where the pointer last moved over the open menu; a move to the same point is stationary. */
+	readonly pointer: BrnPoint | null;
 }
 
 export type BrnMenuState<Item> =
@@ -69,12 +87,7 @@ export type BrnMenuEvent<Item> =
 			readonly at: number;
 			readonly entries: readonly BrnMenuEntry<Item>[];
 	  }
-	| {
-			readonly type: 'item-focused';
-			readonly item: Item;
-			/** 'pointer' when the item focused itself after its own pointer move asked for it. */
-			readonly by: 'pointer' | 'other';
-	  }
+	| { readonly type: 'item-focused'; readonly item: Item }
 	| { readonly type: 'item-blurred'; readonly item: Item }
 	| { readonly type: 'pointer-left-item'; readonly item: Item; readonly toItem: boolean; readonly submenuOpen: boolean }
 	| {
@@ -109,7 +122,7 @@ export type BrnMenuEvent<Item> =
 
 export type BrnMenuOutsideEvent = Extract<BrnMenuEvent<unknown>, { type: 'opening' | 'key-moved' }>;
 
-export type BrnMenuFocusScroll = 'browser' | 'reveal' | 'none';
+export type BrnMenuFocusScroll = 'reveal' | 'none';
 
 export type BrnMenuCommand<Item> =
 	| { readonly type: 'focus-item'; readonly item: Item; readonly scroll: BrnMenuFocusScroll }
@@ -168,6 +181,8 @@ export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
 		entry: null,
 		highlightedBy: 'none',
 		focusing: null,
+		highlightReason: 'none',
+		pointer: null,
 	};
 }
 
@@ -180,6 +195,8 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		entry: base.entry,
 		highlightedBy: base.highlightedBy,
 		focusing: base.focusing,
+		highlightReason: base.highlightReason,
+		pointer: base.pointer,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
 		motion: { kind: 'unmoved' },
@@ -190,8 +207,8 @@ export function brnMenuHighlighted<Item>(state: BrnMenuState<Item>): Item | null
 	return state.kind === 'destroyed' ? null : state.highlighted;
 }
 
-export function brnMenuFocusing<Item>(state: BrnMenuState<Item>): Item | null {
-	return state.kind === 'destroyed' ? null : state.focusing;
+export function brnMenuHighlightReasonOf<Item>(state: BrnMenuState<Item>): BrnHighlightReason {
+	return state.kind === 'destroyed' ? 'none' : state.highlightReason;
 }
 
 export function brnMenuHighlightMoved<Item>(state: BrnMenuState<Item>): boolean {
