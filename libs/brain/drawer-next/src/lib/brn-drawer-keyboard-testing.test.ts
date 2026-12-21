@@ -1,10 +1,29 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	ElementRef,
+	inject,
+	input,
+	signal,
+	type OnInit,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnDrawerImports, type BrnDrawerChangeDetails } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
 
+@Directive({ selector: '[brnTestFocusOnInit]' })
+class FocusOnInit implements OnInit {
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly brnTestFocusOnInit = input(false);
+
+	ngOnInit(): void {
+		if (this.brnTestFocusOnInit()) this._element.focus();
+	}
+}
+
 @Component({
-	imports: [BrnDrawerImports],
+	imports: [BrnDrawerImports, FocusOnInit],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div
@@ -22,7 +41,7 @@ import { need, settle } from './brn-drawer-testing.test';
 						<div brnDrawerPopup data-testid="popup" [style]="popupStyle()">
 							<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
 								<div style="height: 900px"></div>
-								<input data-testid="input" type="text" />
+								<input data-testid="input" type="text" [brnTestFocusOnInit]="autofocusInput()" />
 							</div>
 						</div>
 					</div>
@@ -32,7 +51,7 @@ import { need, settle } from './brn-drawer-testing.test';
 					<div brnDrawerPopup data-testid="popup" [style]="popupStyle()">
 						<div brnDrawerContent data-testid="scroll" [style]="scrollStyle()">
 							<div style="height: 900px"></div>
-							<input data-testid="input" type="text" />
+							<input data-testid="input" type="text" [brnTestFocusOnInit]="autofocusInput()" />
 						</div>
 					</div>
 				</div>
@@ -41,6 +60,7 @@ import { need, settle } from './brn-drawer-testing.test';
 	`,
 })
 export class KeyboardHost {
+	public readonly autofocusInput = signal(false);
 	public readonly open = signal(true);
 	public readonly modal = signal<boolean | 'trap-focus'>(false);
 	public readonly provider = signal(true);

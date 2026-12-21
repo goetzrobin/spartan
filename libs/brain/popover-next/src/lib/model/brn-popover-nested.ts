@@ -52,6 +52,7 @@ function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopo
 		when: 'always',
 		trigger,
 		source: { kind: 'tab' },
+		ring: 'browser',
 	};
 	const step = requestCloseFor(
 		state,
