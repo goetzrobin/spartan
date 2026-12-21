@@ -82,6 +82,19 @@ describe('BrnMenu items under the pointer', () => {
 		expect(get('duplicate').matches(':focus-visible')).toBe(false);
 	});
 
+	it('keeps focus in an open submenu when the pointer goes back over its trigger [ngmenu-123]', async () => {
+		await openWithClick();
+		await userEvent.hover(get('share'));
+		await expect.poll(() => find('submenu')).not.toBeNull();
+		await userEvent.hover(get('link'));
+		await settle(fixture);
+		expect(focused()).toBe('link');
+		await userEvent.hover(get('share'));
+		await settle(fixture);
+		expect(find('submenu')).not.toBeNull();
+		expect(focused()).toBe('submenu');
+	});
+
 	it('focuses an item on the first pointer move after a keyboard open, even without movement [old-menu-9]', async () => {
 		get('trigger').focus();
 		await userEvent.keyboard('{Enter}');

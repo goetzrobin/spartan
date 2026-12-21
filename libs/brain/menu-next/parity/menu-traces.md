@@ -2632,8 +2632,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    list: "does not focus a natively disabled item under the pointer" (a disabled item with `focusableWhenDisabled` off). An item that stays focusable when disabled is still highlighted by the pointer, as Base UI does (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
    hover: "does not focus an item a touch passes over".
-10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
-    Missing: no menu test for this yet.
+10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; covered)
+    hover: "keeps focus in an open submenu when the pointer goes back over its trigger". Base UI wins and the difference is recorded: ng-primitives keeps focus on the submenu item the pointer left (menu-item-hover.test.ts:216-227); Base UI resets the highlight when the pointer leaves an item for something outside the list and moves focus to the popup (useListNavigation.ts:692-723, resetOnPointerLeave defaults to true in MenuRoot.tsx:62), so focus stays in the open submenu, on its popup, and the trigger does not take it.
 11. `ngmenu-124` **focuses the hovered item of a context menu** (browser; covered)
     brn-menu-misc-focus.spec.ts: "focuses the item the pointer moves over".
 
