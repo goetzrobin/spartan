@@ -1060,10 +1060,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: children
 
-1. `sel-388` **accepts a function with a value parameter** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple).
-2. `sel-389` **overrides the text when children is a string** (browser; gap)
-   Ours renders a template (`brnSelectValueTemplate`) in place of the text.
+1. `sel-388` **accepts a function with a value parameter** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "accepts a function with a value parameter". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+2. `sel-389` **overrides the text when children is a string** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "overrides the text when children is a string". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
 ### prop: items (object format)
 
@@ -1073,8 +1073,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 3. `sel-392` **falls back to raw value when value is not in items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-393` **supports ReactNode labels in items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+4. `sel-393` **supports ReactNode labels in items object** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels in items object". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:143`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 5. `sel-394` **can lookup null value** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
@@ -1086,8 +1086,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 3. `sel-397` **falls back to raw value when value is not in items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-398` **supports ReactNode labels in items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+4. `sel-398` **supports ReactNode labels in items array** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels in items array". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:260`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 5. `sel-399` **is not stale after being updated** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
@@ -1099,12 +1099,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: children (takes precedence over items)
 
-1. `sel-402` **uses children string over items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-403` **uses children function over items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+1. `sel-402` **uses children string over items object** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "uses children string over items object". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+2. `sel-403` **uses children function over items array** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "uses children function over items array". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
-3. `sel-404` **changes text when the value changes** (browser; gap)
+3. `sel-404` **changes text when the value changes** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "changes text when the value changes". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
 ### prop: multiple
 
@@ -1112,19 +1113,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items object". The labels come from the root's `items`. Fails with the labels joined by ' | '.
 2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items array". The labels come from the root's `items`. Fails with the labels joined by ' | '.
-3. `sel-407` **supports ReactNode labels for multiple selections** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+3. `sel-407` **supports ReactNode labels for multiple selections** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels for multiple selections". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:508`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 4. `sel-408` **falls back to raw values when no items are provided** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "falls back to raw values when no items are provided". Fails with the labels joined by ' | '.
 5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays single value when only one value is selected in multiple mode". Fails with the first selected value dropped from the labels.
 6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays empty when no values are selected in multiple mode". Fails when no selected value shows 'none'.
-7. `sel-411` **children function receives array of values in multiple mode** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
-8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-9. `sel-413` **defaults to empty array when no value is provided** (browser; gap)
+7. `sel-411` **children function receives array of values in multiple mode** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children function receives array of values in multiple mode". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children prop takes precedence over items in multiple mode". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+9. `sel-413` **defaults to empty array when no value is provided** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "defaults to empty array when no value is provided". Fails when the value of a multiple select is not turned into a list.
 
 ### prop: placeholder
 
@@ -1133,10 +1135,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `sel-415` **displays placeholder when value is null** (browser)
 3. `sel-416` **does not display placeholder when value is selected** (browser; covered)
    helm placeholder: "hides the placeholder once a value is selected".
-4. `sel-417` **children prop takes precedence over placeholder** (browser; gap)
-   Ours renders a template (`brnSelectValueTemplate`) in place of the text.
-5. `sel-418` **children function takes precedence over placeholder** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
+4. `sel-417` **children prop takes precedence over placeholder** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children prop takes precedence over placeholder". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+5. `sel-418` **children function takes precedence over placeholder** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children function takes precedence over placeholder". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 6. `sel-419` **null item label in items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 7. `sel-420` **uses placeholder when items have null value without label** (browser)
@@ -1145,8 +1147,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 9. `sel-422` **null key label in object items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-10. `sel-423` **supports ReactNode as placeholder** (browser; gap)
-    Ours projects any content in `brnSelectPlaceholder`.
+10. `sel-423` **supports ReactNode as placeholder** (browser; covered)
+    rewrite brn-select-value-content.spec.ts: "supports ReactNode as placeholder". Recorded difference: Base UI takes a ReactNode placeholder (`packages/react/src/select/value/SelectValue.test.tsx:752`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 
 ## Shared suite: popupConformanceTests
 
