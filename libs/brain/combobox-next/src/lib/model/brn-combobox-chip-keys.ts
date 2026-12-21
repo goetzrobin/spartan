@@ -19,7 +19,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxProposed } from './brn-combobox-selection';
 
-type Live<Key, Value> = BrnComboboxLive<Key, Value>;
+type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
 type Command<Key, Value, Cause> = BrnComboboxCommand<Key, Value, Cause>;
 
@@ -39,7 +39,7 @@ function focusChip<Key, Value, Cause>(index: number, count: number): Command<Key
 }
 
 export function brnComboboxTowardChips<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	press: BrnFilterKeyPress,
 	direction: BrnTextDirection,
 	chips: BrnComboboxChipsAround,
@@ -53,7 +53,7 @@ export function brnComboboxTowardChips<Key, Value, Cause>(
 }
 
 function removed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	press: BrnComboboxChipKeyPress<Cause>,
 ): Step<Key, Value, Cause> {
 	const { index, count, cause } = press;
@@ -62,7 +62,8 @@ function removed<Key, Value, Cause>(
 		return brnComboboxStepped(state, [focus], BRN_COMBOBOX_CONSUMED);
 	}
 	const values = state.value.values.filter((_, at) => at !== index);
-	const cleared: Live<Key, Value> = state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
+	const cleared: Live<Key, Value, Cause> =
+		state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT } : state;
 	const highlight = brnComboboxHighlightCommands<Key, Value, Cause>(
 		brnComboboxHighlightOf(state),
 		brnComboboxHighlightOf(cleared),
@@ -80,7 +81,7 @@ function printable(press: BrnComboboxChipKeyPress<unknown>): boolean {
 }
 
 export function brnComboboxChipKeyPressed<Key, Value, Cause>(
-	state: Live<Key, Value>,
+	state: Live<Key, Value, Cause>,
 	press: BrnComboboxChipKeyPress<Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {

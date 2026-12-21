@@ -51,10 +51,6 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			command.key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 			return;
 		}
-		case 'click-item': {
-			command.key.element.click();
-			return;
-		}
 		case 'move-caret': {
 			const input = target.input();
 			if (input === null) return;

@@ -3,6 +3,7 @@ import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
+	BRN_COMBOBOX_NOT_PICKING,
 	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
@@ -14,7 +15,7 @@ import {
 import { brnComboboxFilterQuery, brnComboboxLabelOf } from './brn-combobox-query';
 
 export function brnComboboxPopupOpened<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	modality: BrnFilterModality,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
@@ -38,6 +39,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					highlight: BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
+					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
 				context,
 				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
@@ -59,6 +61,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					highlight: state.opening === 'none' ? state.highlight : BRN_LIST_NO_HIGHLIGHT,
 					modality,
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
+					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
 				context,
 				state.opening === 'none'
@@ -70,7 +73,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 }
 
 export function brnComboboxPopupClosed<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	switch (state.kind) {
@@ -106,7 +109,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 }
 
 export function brnComboboxResetInput<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): readonly BrnComboboxCommand<Key, Value, Cause>[] {
 	const target = state.inputPlacement === 'in-popup' ? '' : brnComboboxLabelOf(state.value, context);
@@ -123,7 +126,7 @@ export function brnComboboxResetInput<Key, Value, Cause>(
 }
 
 export function brnComboboxPopupHidden<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value>,
+	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	switch (state.kind) {
