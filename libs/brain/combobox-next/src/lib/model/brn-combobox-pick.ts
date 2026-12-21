@@ -51,7 +51,8 @@ function disarms<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>):
 		case 'trigger-pressed':
 		case 'popup-closed':
 		case 'popup-hidden':
-		case 'item-hovered': {
+		case 'item-hovered':
+		case 'item-link-pressed': {
 			return true;
 		}
 		case 'item-added':
@@ -71,7 +72,6 @@ function disarms<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>):
 		case 'trigger-key-pressed':
 		case 'trigger-approached':
 		case 'items-left':
-		case 'item-link-pressed':
 		case 'list-enter-pressed':
 		case 'hidden-input-autofilled':
 		case 'hidden-input-focused':
@@ -87,6 +87,8 @@ export function brnComboboxPickDisarmed<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value, Cause> {
-	if (state.kind !== 'open' || state.pick.kind === 'none' || !disarms(event)) return state;
+	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
+	const removed = event.type === 'item-removed' && event.key === state.pick.key;
+	if (!removed && !disarms(event)) return state;
 	return { ...state, pick: BRN_COMBOBOX_NOT_PICKING };
 }

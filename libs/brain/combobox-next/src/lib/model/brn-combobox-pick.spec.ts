@@ -70,7 +70,7 @@ describe('combobox keyboard pick', () => {
 		]);
 	});
 
-	it('ends the pick on an edit, a key, a clear, an input or trigger press, a hover and a close', () => {
+	it('ends the pick on an edit, a key, a clear, a press, a hover, a link press, a close and its removal', () => {
 		const ending: readonly Event[] = [
 			{ type: 'input-edited', value: 'b', typed: true, composing: false, cause: 'input' },
 			key('ArrowDown'),
@@ -79,12 +79,19 @@ describe('combobox keyboard pick', () => {
 			{ type: 'trigger-pressed', cause: 'click' },
 			{ type: 'item-hovered', key: 'c', pointerType: 'mouse', moved: true },
 			{ type: 'popup-hidden' },
+			{ type: 'item-link-pressed', target: 'page' },
+			{ type: 'item-removed', key: 'b' },
 		];
 		for (const event of ending) expect(pickOf(step(picking, event).state)).toEqual({ kind: 'none' });
 		expect(step(picking, { type: 'popup-closed' }).state.kind).toBe('closing');
 	});
 
 	it('keeps the pick through a list change that does not answer it', () => {
+		expect(pickOf(step(picking, { type: 'item-removed', key: 'c' }).state)).toEqual({
+			kind: 'clicking',
+			key: 'b',
+			cause: 'enter-key',
+		});
 		expect(pickOf(step(picking, { type: 'matching-changed' }).state)).toEqual({
 			kind: 'clicking',
 			key: 'b',

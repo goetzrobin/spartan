@@ -7,7 +7,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 			'open "Banana" value=Banana [e a b*@2/none c d] pointer clicking=b/key | - | report b@2 none, scroll b',
 		'item-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/key | - | -',
 		'item-changed/unknown': 'same | - | -',
-		'item-removed': 'open "Banana" value=Banana [a c d] pointer clicking=b/key | - | report none@-1 none',
+		'item-removed': 'open "Banana" value=Banana [a c d] pointer | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/key | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [b*@0/none] pointer clicking=b/key | - | input "Blueberry" none',
@@ -97,9 +97,10 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Banana item-press, close item-press',
 		'item-pressed/disabled-item': 'open "Banana" value=Banana [a b*@1/none c d] pointer | consumed | -',
 		'item-pressed/read-only': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
-		'item-link-pressed': 'same | - | close item-press',
-		'item-link-pressed/page': 'same | - | -',
-		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
+		'item-link-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | close item-press',
+		'item-link-pressed/page': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'item-link-pressed/skips-item-pressed':
+			'open "Banana" value=Banana [a b*@1/none c d] pointer | - | close item-press',
 		'list-enter-pressed':
 			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled':
