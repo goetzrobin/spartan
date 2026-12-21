@@ -22,8 +22,10 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Shas
 
-- Last fully gated sha: `ef4ef624` (helper27). The gate of select round 6 is the next step; its sha
-  replaces this one when every check has passed.
+- Last fully gated sha: `4aa73f6a` (select round 6), on main 6d31fa79. Every check passed. Vitest:
+  select-next 5927, form-control-next 2837, field-next 3786, combobox-next 2060, autocomplete-next 1459,
+  checkbox + radio-group + switch 1739, input-otp + slider 1785, toggle + toggle-group + pagination 535,
+  calendar-next 3119, the helm libraries of all of them 564. Explicit-state review: pass.
 - Main 6d31fa79 is merged (55b75fb5).
 - Commits of round 6, after `ef4ef624`:
   - `bad6e33f`, `1fb2dbcb` `chore: wip`: the initial value of the select under a form.
@@ -31,7 +33,9 @@ This file records the state of the select work for whoever continues it. `pnpm p
     note of sel-296.
   - `942ffaeb`: fourth kind `captured`; `ngModel` inside a `<form>` binds after the first render.
   - `64abd455`: what Base UI does for an autofill and for the reset of a removed item.
-  - the commit after it: the initial value keeps its shape (single or multiple).
+  - `4874c0fe`: the initial value keeps its shape (single or multiple) across a mode change.
+  - `924fd645`, `4aa73f6a`: `created` is sent from `BrnSelect.ngOnInit`; from the store's constructor it threw when
+    `aligned()` was read before a part existed.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
@@ -51,7 +55,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 
 ## Unfinished, with the next concrete step
 
-1. Select round 6, the initial value (built, being gated). The rule: `unknown | captured | written |
+1. Select round 6, the initial value (done, gated). The rule: `unknown | captured | written |
 known`.
    - `captured` is the value held after the first render. A first form write replaces it, any other
      written value does not.
