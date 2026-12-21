@@ -110,6 +110,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 			key: this,
 			pointerType: brnPointerTypeOf(event),
 			moved: event.movementX !== 0 || event.movementY !== 0,
+			cause: event,
 		});
 	}
 
@@ -120,6 +121,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 			type: 'items-left',
 			pointerType: brnPointerTypeOf(event),
 			to: onItem ? 'another-item' : 'outside',
+			cause: event,
 		});
 	}
 }

@@ -128,8 +128,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: onItemHighlighted
 
-1. `ac-30` **passes native mouse and pointer events for pointer highlights** (browser; missing feature)
-   No `onItemHighlighted` output.
+1. `ac-30` **passes native mouse and pointer events for pointer highlights** (browser; covered)
+   brain next `brn-autocomplete-highlight-event.spec.ts`: "passes native mouse and pointer events for pointer highlights". Recorded difference: the items listen to `pointermove` and `pointerleave`, where Base UI listens to `mousemove` and `pointerout`, so the test dispatches those; the details carry the event that was dispatched. Highlights that no pointer event caused report `event: null`.
 
 ### prop: autoHighlight
 

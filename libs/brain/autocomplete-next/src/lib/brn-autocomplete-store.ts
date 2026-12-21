@@ -55,8 +55,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 				if (!taken) this.send({ type: 'value-refused' });
 			});
 		},
-		highlighted: (key, index, reason) => {
-			this._options.itemHighlighted(key?.value(), index, reason);
+		highlighted: (key, index, reason, event) => {
+			this._options.itemHighlighted(key?.value(), index, reason, event);
 		},
 		input: () => this.input(),
 		list: () =>

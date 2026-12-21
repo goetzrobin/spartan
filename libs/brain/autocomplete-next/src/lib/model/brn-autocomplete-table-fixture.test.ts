@@ -104,7 +104,9 @@ export const starts: Record<Row, State> = {
 	'closed/arrow-opening': after(listed('a'), [press('ArrowUp')]),
 	open,
 	'open/highlighted': after(open, [press('ArrowDown')]),
-	'open/hovered': after(open, [{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true }]),
+	'open/hovered': after(open, [
+		{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true, cause: 'pointer' },
+	]),
 	'open/typing': after(open, [{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' }]),
 	'open/picking': after(open, [press('ArrowDown'), press('Enter')]),
 	'open/awaiting-submit': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }], {
@@ -178,7 +180,8 @@ export function describeCommand(command: Command): string {
 		case 'propose-value': {
 			return `propose "${command.value}" ${command.reason}`;
 		}
-		case 'report-highlight': {
+		case 'report-highlight':
+		case 'report-pointer-highlight': {
 			return `report ${command.key ?? 'none'}@${command.index} ${command.reason}`;
 		}
 		case 'scroll-into-view': {

@@ -48,7 +48,7 @@ describe('BrnAutocomplete highlight when items change', () => {
 
 			expect(highlighted('Avocado')).toBe(true);
 			expect(input().value).toBe('a');
-			expect(host.highlights).toEqual([{ value: 'Avocado', index: 0, reason: 'none' }]);
+			expect(host.highlights).toEqual([{ value: 'Avocado', index: 0, reason: 'none', event: null }]);
 
 			await userEvent.keyboard('{Enter}');
 			await settle(fixture);

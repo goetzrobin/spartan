@@ -32,8 +32,19 @@ const edited = (value: string, typed: boolean, composing = false): Event => ({
 	composing,
 	cause: 'input',
 });
-const hovered = (moved: boolean): Event => ({ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved });
-const leftBy = (pointerType: 'mouse' | 'touch'): Event => ({ type: 'items-left', pointerType, to: 'outside' });
+const hovered = (moved: boolean): Event => ({
+	type: 'item-hovered',
+	key: 'b',
+	pointerType: 'mouse',
+	moved,
+	cause: 'pointer',
+});
+const leftBy = (pointerType: 'mouse' | 'touch'): Event => ({
+	type: 'items-left',
+	pointerType,
+	to: 'outside',
+	cause: 'pointer',
+});
 const pressed = (key: string): Event => ({ type: 'item-pressed', key, cause: 'click' });
 
 export const columns = {
@@ -91,7 +102,7 @@ export const columns = {
 	'items-left': column(leftBy('mouse')),
 	'items-left/keep-highlight': column(leftBy('mouse'), { keepHighlight: true }),
 	'items-left/touch': column(leftBy('touch')),
-	'items-left/another-item': column({ type: 'items-left', pointerType: 'mouse', to: 'another-item' }),
+	'items-left/another-item': column({ type: 'items-left', pointerType: 'mouse', to: 'another-item', cause: 'pointer' }),
 	'item-pressed': column(pressed('c')),
 	'item-pressed/highlighted': column(pressed('a')),
 	'item-pressed/disabled-item': column(pressed('d')),

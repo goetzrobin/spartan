@@ -34,6 +34,7 @@ export interface BrnAutocompleteHighlightDetails {
 	readonly value: unknown;
 	readonly index: number;
 	readonly reason: BrnHighlightReason;
+	readonly event: Event | null;
 }
 
 const MODES: readonly BrnAutocompleteMode[] = ['list', 'both', 'inline', 'none'];
@@ -78,8 +79,8 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue(), autocomplete.locale()),
 		itemToStringValue: autocomplete.itemToStringValue,
-		itemHighlighted: (value, index, reason) => {
-			autocomplete.itemHighlighted.emit({ value, index, reason });
+		itemHighlighted: (value, index, reason, event) => {
+			autocomplete.itemHighlighted.emit({ value, index, reason, event });
 		},
 	};
 }

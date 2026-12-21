@@ -147,6 +147,15 @@ function itemPressed<Key, Value, Cause>(
 	}
 }
 
+function pointed<Key, Value, Cause>(step: Step<Key, Value, Cause>, cause: Cause): Step<Key, Value, Cause> {
+	return {
+		...step,
+		commands: step.commands.map((command) =>
+			command.type === 'report-highlight' ? { ...command, type: 'report-pointer-highlight', cause } : command,
+		),
+	};
+}
+
 function clearPressed<Key, Value, Cause>(
 	state: Live<Key, Value>,
 	event: Of<Key, Value, Cause, 'clear-pressed'>,
@@ -215,10 +224,16 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteStepped(state, [{ type: 'focus-input' }]);
 		}
 		case 'item-hovered': {
-			return whenOpen(state, (open) => hovered(open, event, context));
+			return pointed(
+				whenOpen(state, (open) => hovered(open, event, context)),
+				event.cause,
+			);
 		}
 		case 'items-left': {
-			return whenOpen(state, (open) => left(open, event, context));
+			return pointed(
+				whenOpen(state, (open) => left(open, event, context)),
+				event.cause,
+			);
 		}
 		case 'item-pressed': {
 			return itemPressed(state, event, context);

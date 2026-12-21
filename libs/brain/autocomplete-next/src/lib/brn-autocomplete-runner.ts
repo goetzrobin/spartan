@@ -12,7 +12,7 @@ export type BrnAutocompleteProgramCommand = BrnAutocompleteCommand<Item, Event>;
 
 export interface BrnAutocompleteRunTarget {
 	propose(value: string, reason: BrnAutocompleteValueReason, cause: Event | null): void;
-	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
+	highlighted(key: Item | null, index: number, reason: BrnHighlightReason, event: Event | null): void;
 	input(): HTMLInputElement | null;
 	list(): HTMLElement | null;
 	submit(value: string): void;
@@ -28,7 +28,11 @@ export function brnRunAutocompleteCommand(
 			return;
 		}
 		case 'report-highlight': {
-			target.highlighted(command.key, command.index, command.reason);
+			target.highlighted(command.key, command.index, command.reason, null);
+			return;
+		}
+		case 'report-pointer-highlight': {
+			target.highlighted(command.key, command.index, command.reason, command.cause);
 			return;
 		}
 		case 'scroll-into-view': {

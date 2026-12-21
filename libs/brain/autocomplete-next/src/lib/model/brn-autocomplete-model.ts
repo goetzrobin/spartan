@@ -7,6 +7,7 @@ import type {
 	BrnComboboxResult,
 } from '@spartan-ng/brain/combobox-next';
 import type {
+	BrnHighlightReason,
 	BrnListAutoHighlight,
 	BrnListHighlight,
 	BrnListHighlightCommand,
@@ -120,8 +121,14 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 			readonly key: Key;
 			readonly pointerType: BrnPointerType;
 			readonly moved: boolean;
+			readonly cause: Cause;
 	  }
-	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
+	| {
+			readonly type: 'items-left';
+			readonly pointerType: BrnPointerType;
+			readonly to: BrnFilterPointerExit;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
 	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
 	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
@@ -135,6 +142,13 @@ export type BrnAutocompleteOutsideEvent = never;
 
 export type BrnAutocompleteCommand<Key, Cause> =
 	| BrnListHighlightCommand<Key>
+	| {
+			readonly type: 'report-pointer-highlight';
+			readonly key: Key | null;
+			readonly index: number;
+			readonly reason: BrnHighlightReason;
+			readonly cause: Cause;
+	  }
 	| {
 			readonly type: 'propose-value';
 			readonly value: string;
