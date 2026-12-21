@@ -7190,10 +7190,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "aria-label",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-labelledby",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
-        "selector": "input[brnComboboxInput]",
+        "selector": "input[brnComboboxInput],textarea[brnComboboxInput]",
+      },
+      "BrnComboboxInputGroup": {
+        "exportAs": "brnComboboxInputGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxInputGroup]",
       },
       "BrnComboboxInputs": {
         "inputs": [],
@@ -23610,6 +23632,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnSelectItemText]",
+      },
+      "BrnSelectLabel": {
+        "exportAs": "brnSelectLabel",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectLabel]",
       },
       "BrnSelectList": {
         "exportAs": "brnSelectList",

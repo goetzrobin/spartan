@@ -68,10 +68,20 @@ export function restoreAll(): void {
 	for (const restore of restores.splice(0)) restore();
 }
 
-export function swipe(target: HTMLElement, points: readonly TouchPoint[]): boolean[] {
+export const TOUCH_STEP_MS = 20;
+
+export function swipe(target: HTMLElement, points: readonly TouchPoint[], start?: number): boolean[] {
 	restores.push(pointHitsAt(() => target));
-	fireTouch(target, 'touchstart', [{ clientX: 100, clientY: 100 }]);
-	return points.map((point) => fireTouch(target, 'touchmove', [point]));
+	fireTouch(target, 'touchstart', [{ clientX: 100, clientY: 100 }], true, start);
+	return points.map((point, index) =>
+		fireTouch(
+			target,
+			'touchmove',
+			[point],
+			true,
+			start === undefined ? undefined : start + TOUCH_STEP_MS * (index + 1),
+		),
+	);
 }
 
 export function fakeOverflow(element: HTMLElement, axis: 'x' | 'y', scroll: number, client: number): void {

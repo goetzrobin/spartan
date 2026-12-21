@@ -16,18 +16,20 @@ import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { injectBrnSelectConfig } from './brn-select-config';
 import { BrnSelectInputs } from './brn-select-inputs';
 import {
-	brnSelectFilled,
 	type BrnSelectItemEquality,
 	type BrnSelectItems,
 	type BrnSelectItemToString,
 	brnSelectSameValue,
+	brnSelectSerializedFilled,
 } from './brn-select-labels';
-import { type BrnSelectOptions } from './brn-select-options';
+import { provideBrnSelectMembers } from './brn-select-members';
+import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
 import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
@@ -56,23 +58,26 @@ function brnSelectOptions(): BrnSelectOptions {
 	};
 }
 
+function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
+	const options = inject(BRN_SELECT_OPTIONS);
+	return {
+		idPrefix: 'brn-select-',
+		empty: null,
+		labelTarget: true,
+		parse: (raw: unknown) => raw ?? null,
+		equal: brnSelectSameValue,
+		filled: (value: unknown) => brnSelectSerializedFilled(value, options.itemToStringValue()),
+	};
+}
+
 @Directive({
 	selector: '[brnSelect],brn-select',
 	exportAs: 'brnSelect',
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
-		{
-			provide: BRN_FORM_CONTROL_OPTIONS,
-			useValue: {
-				idPrefix: 'brn-select-',
-				empty: null,
-				labelTarget: false,
-				parse: (raw: unknown) => raw ?? null,
-				equal: brnSelectSameValue,
-				filled: brnSelectFilled,
-			},
-		},
 		provideBrnSelectStore(brnSelectOptions),
+		{ provide: BRN_FORM_CONTROL_OPTIONS, useFactory: brnSelectControlOptions },
+		provideBrnSelectMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],
