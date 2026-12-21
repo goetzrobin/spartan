@@ -151,7 +151,7 @@ export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[num
 export function describeState(state: State, context: Partial<Context>): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnAutocompleteHighlightOf(state);
-	const origin = state.kind !== 'closed' && state.origin === 'auto' ? '~auto' : '';
+	const origin = highlight.kind === 'item' && highlight.origin === 'auto' ? '~auto' : '';
 	const visible = brnAutocompleteVisibleEntries(state, { ...CONTEXT, ...context })
 		.map((item, index) =>
 			highlight.kind === 'item' && highlight.key === item.key

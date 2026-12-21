@@ -21,6 +21,7 @@ import {
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteRequest,
 	type BrnAutocompleteStep,
+	brnAutocompleteHighlightWith,
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
@@ -225,7 +226,7 @@ function navigated<Key, Value, Cause>(
 		case 'open': {
 			const step = brnAutocompleteSettled<Key, Value, Cause>(
 				state,
-				{ ...state, highlight: moved(state, key, context), origin: 'user', modality: 'keyboard' },
+				{ ...state, highlight: brnAutocompleteHighlightWith(moved(state, key, context), 'user'), modality: 'keyboard' },
 				context,
 				{ cause: 'list', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
 			);

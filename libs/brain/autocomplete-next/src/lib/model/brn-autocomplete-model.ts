@@ -14,6 +14,7 @@ import type {
 	BrnOpenHighlight,
 	BrnPointerType,
 } from '@spartan-ng/brain/core';
+import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterKeyPress, BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 
@@ -62,6 +63,30 @@ export const BRN_AUTOCOMPLETE_REINDEX_SETTLED: BrnAutocompleteReindex = { kind: 
 
 export type BrnAutocompleteHighlightOrigin = 'auto' | 'user';
 
+export type BrnAutocompleteHighlight<Key> =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'item';
+			readonly key: Key;
+			readonly index: number;
+			readonly reason: BrnHighlightReason;
+			readonly origin: BrnAutocompleteHighlightOrigin;
+	  };
+
+export function brnAutocompleteHighlightWith<Key>(
+	highlight: BrnListHighlight<Key>,
+	origin: BrnAutocompleteHighlightOrigin,
+): BrnAutocompleteHighlight<Key> {
+	switch (highlight.kind) {
+		case 'none': {
+			return BRN_LIST_NO_HIGHLIGHT;
+		}
+		case 'item': {
+			return { kind: 'item', key: highlight.key, index: highlight.index, reason: highlight.reason, origin };
+		}
+	}
+}
+
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
@@ -84,17 +109,15 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 	| ({ readonly kind: 'closed'; readonly opening: BrnOpenHighlight } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'open';
-			readonly highlight: BrnListHighlight<Key>;
+			readonly highlight: BrnAutocompleteHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
 			readonly pick: BrnAutocompletePick<Key, Cause>;
 			readonly reindex: BrnAutocompleteReindex;
-			readonly origin: BrnAutocompleteHighlightOrigin;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'closing';
-			readonly highlight: BrnListHighlight<Key>;
-			readonly origin: BrnAutocompleteHighlightOrigin;
+			readonly highlight: BrnAutocompleteHighlight<Key>;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
 

@@ -25,6 +25,7 @@ import {
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
+	brnAutocompleteHighlightWith,
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
@@ -88,7 +89,7 @@ function hovered<Key, Value, Cause>(
 	if (highlight.kind === 'none') return brnAutocompleteStepped(pointed);
 	return brnAutocompleteSettled(
 		state,
-		{ ...pointed, highlight, origin: 'user' },
+		{ ...pointed, highlight: brnAutocompleteHighlightWith(highlight, 'user') },
 		context,
 		BRN_AUTOCOMPLETE_LIST_SETTLE,
 	);
