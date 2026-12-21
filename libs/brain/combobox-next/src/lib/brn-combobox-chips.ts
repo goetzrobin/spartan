@@ -72,7 +72,7 @@ export class BrnComboboxChip {
 export const BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP =
 	'BrnComboboxChipRemove: it is not inside a brnComboboxChip. ' +
 	'It removes the value of the chip around it. ' +
-	'Fix: place the button[brnComboboxChipRemove] inside an element with brnComboboxChip.';
+	'Fix: place the `button[brnComboboxChipRemove]` inside an element with `brnComboboxChip`.';
 
 function brnComboboxChipAround(chip: BrnComboboxChip | null): BrnComboboxChip {
 	if (chip === null) throw new Error(BRN_COMBOBOX_CHIP_REMOVE_OUTSIDE_CHIP);
