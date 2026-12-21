@@ -43,6 +43,7 @@ import {
 	brnSelectItemPointerDown,
 	brnSelectItemReleased,
 } from './brn-select-press';
+import { brnSelectInitialised, brnSelectItemsSettled } from './brn-select-reconcile';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
@@ -146,6 +147,12 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'opening-settled': {
 			return brnSelectOpeningSettled(state);
+		}
+		case 'items-settled': {
+			return brnSelectItemsSettled(state, context);
+		}
+		case 'initialised': {
+			return brnSelectInitialised(state);
 		}
 		case 'popup-closed': {
 			return brnSelectClosed(state, context);

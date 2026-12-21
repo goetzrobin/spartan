@@ -43,6 +43,7 @@ export function brnSelectOpened<Key, Value, List, Mark, Part, Cause>(
 				initial: state.initial,
 				typeahead: BRN_TYPEAHEAD_IDLE,
 				opening: brnSelectOpenHighlight(state, context),
+				reconcile: state.reconcile,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
 				anchored: true,
@@ -106,6 +107,7 @@ function baseOf<Key, Value, List, Mark, Part>(
 		initial: state.initial,
 		typeahead: state.typeahead,
 		opening: 'none',
+		reconcile: state.reconcile,
 	};
 }
 

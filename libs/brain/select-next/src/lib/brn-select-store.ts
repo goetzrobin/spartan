@@ -107,7 +107,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		},
 	};
 	private readonly _program = brnProgram<State, Event, BrnSelectProgramCommand, BrnSelectResult>({
-		initial: brnInitialSelectState({ kind: 'single', value: null }),
+		initial: brnInitialSelectState({ kind: 'single', value: null }, { kind: 'unknown' }),
 		update: (state, event) => nextBrnSelectState(state, event, this.context()),
 		run: (command) => {
 			brnRunSelectCommand(command, this._target);

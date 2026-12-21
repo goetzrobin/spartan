@@ -793,29 +793,30 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-291` **skips null items when navigating** (browser; covered)
    rewrite brn-select-root-value.spec.ts: "skips null items when navigating". The items are filtered on `(openChange)`. Fails when the model ignores item-removed.
-2. `sel-292` **unselects the selected item if removed** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-4. `sel-294` **resets the value when every item is replaced and the item count is unchanged** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+2. `sel-292` **unselects the selected item if removed** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "unselects the selected item if removed". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+3. `sel-293` **resets the value when the selected item is replaced and the item count is unchanged** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets the value when the selected item is replaced and the item count is unchanged". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+4. `sel-294` **resets the value when every item is replaced and the item count is unchanged** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets the value when every item is replaced and the item count is unchanged". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
 5. `sel-295` **keeps the value when the items are only reordered** (browser; gap)
-6. `sel-296` **resets to default when the selected item is removed from the list** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+   Open: tried; the port passes, but also with every relist reconciling and the repair dropping the value: a reorder in an Angular `@for` moves the item views without an item-added or item-removed event, so nothing is reconciled and no mutation can make the test fail.
+6. `sel-296` **resets to default when the selected item is removed from the list** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets to default when the selected item is removed from the list". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). The initial value is the one the select holds after its first render (event `initialised`). Fails when that event is ignored (the value falls to null), and when no element change marks the select for reconciling.
+7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "resets via onValueChange and does not break in controlled mode when the selected item is removed". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when every item is marked selected while the value is set.
 8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning after controlled value reset and option replacement". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
 9. `sel-299` **resets aligned positioning when value reset, option replacement, and controlled open happen together** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when value reset, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll.
 10. `sel-300` **resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align-reset.spec.ts`: "resets aligned positioning when a stale controlled value, option replacement, and controlled open happen together". Ours renders 80 options where Base UI renders 40, so that the list is longer than the 896px test viewport and has to scroll. The popup lets go of the item it opened on once that item takes another value, so the stale value aligns with nothing.
-11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; missing feature)
-    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; missing feature)
-    The value is kept when its item is removed or replaced: the select does not check the value against its items.
-13. `sel-560` **keeps the value when item values are recreated without isItemEqualToValue** (browser; gap)
-    New upstream since c89b313.
+11. `sel-301` **falls back to null when both selected and initial default are removed (uncontrolled)** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "falls back to null when both selected and initial default are removed (uncontrolled)". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
+12. `sel-302` **falls back to null when both selected and initial default are removed (controlled)** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "falls back to null when both selected and initial default are removed (controlled)". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when every item is marked selected while the value is set.
+13. `sel-560` **keeps the value when item values are recreated without isItemEqualToValue** (browser; covered)
+    rewrite brn-select-dynamic-items.spec.ts: "keeps the value when item values are recreated without isItemEqualToValue". New upstream since c89b313. Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). A value-only change of an item (`item-changed`) does not reconcile, as Base UI's positioner checks only element changes. Fails when an item change also reconciles.
 
 ### typeahead
 
@@ -840,10 +841,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: multiple
 
-1. `sel-313` **removes selections that no longer exist** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
-2. `sel-314` **removes selections replaced without changing the item count** (browser; missing feature)
-   The value is kept when its item is removed or replaced: the select does not check the value against its items.
+1. `sel-313` **removes selections that no longer exist** (browser; gap)
+   Open: tried; the port passes without any reconciling: the items unmount when the popup closes, so removals while closed are not seen, and the reopened popup marks nothing for a value without items. Base UI keeps the items mounted after the first open, so its value really changes; ours keeps `[a, c]`.
+2. `sel-314` **removes selections replaced without changing the item count** (browser; covered)
+   rewrite brn-select-dynamic-items.spec.ts: "removes selections replaced without changing the item count". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when no element change marks the select for reconciling.
 3. `sel-315` **should allow multiple selections when multiple is true** (browser; covered)
    e2e manual: "should stay open after selecting an option in multi mode".
 4. `sel-316` **keeps the selection when items are added and none of the selected ones are removed** (browser; covered)

@@ -1,4 +1,5 @@
 import {
+	afterNextRender,
 	booleanAttribute,
 	computed,
 	Directive,
@@ -134,5 +135,9 @@ export class BrnSelect implements OnChanges, OnInit {
 
 	ngOnInit(): void {
 		this._container.createComponent(BrnSelectInputs, { injector: this._injector });
+		afterNextRender(
+			{ read: () => this._injector.get(BrnSelectStore).send({ type: 'initialised' }) },
+			{ injector: this._injector },
+		);
 	}
 }

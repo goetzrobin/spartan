@@ -223,6 +223,12 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			});
 			return;
 		}
+		case 'reconcile-items': {
+			afterRender(target, () => {
+				target.send({ type: 'items-settled' });
+			});
+			return;
+		}
 		case 'measure-alignment':
 		case 'size-aligned-popup':
 		case 'place-aligned-popup':

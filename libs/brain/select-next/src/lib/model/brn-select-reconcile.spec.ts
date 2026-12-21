@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import {
+	added,
+	after,
+	changed,
+	describeCommands,
+	entry,
+	listed,
+	MEASURE,
+	multiple,
+	opened,
+	px,
+	removed,
+	settled,
+	single,
+	SIZED,
+	type State,
+	step,
+} from './brn-select-table-fixture.test';
+
+describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
+	const left = [removed('b'), removed('d')] as const;
+
+	it('resets a single value whose item left to the initial value when that still has an item', () => {
+		const state = step(settled(single('apple')), { type: 'value-changed', value: single('banana') }).state;
+		const removal = step(state, left[0]);
+		expect(describeCommands(removal.commands)).toBe('reconcile items, reset aligned height');
+		expect(describeCommands(step(removal.state, { type: 'items-settled' }).commands)).toBe('propose apple none');
+	});
+
+	it('resets a single value whose item left to null when the initial value has no item either', () => {
+		const result = step(opened(single('banana')), left[0]);
+		expect(describeCommands(result.commands)).toBe(
+			'reconcile items, lit none@-1 none, focus popup, reset aligned height',
+		);
+		expect(describeCommands(step(result.state, { type: 'items-settled' }).commands)).toBe('propose null none');
+	});
+
+	it('drops the values of a multiple select whose items left', () => {
+		const result = step(opened(multiple('banana', 'cherry')), left[0]);
+		expect(describeCommands(result.commands)).toBe('reconcile items, lit c@1 none, focus c, reset aligned height');
+		expect(describeCommands(step(result.state, { type: 'items-settled' }).commands)).toBe('propose [cherry] none');
+	});
+
+	it('keeps the value when the items of a popup that is not open unmount', () => {
+		const closing = step(opened(single('banana')), { type: 'popup-closed' }).state;
+		const unmounted = (state: State): State => after(state, ['a', 'b', 'c', 'd'].map(removed));
+		expect(step(unmounted(closing), { type: 'items-settled' }).commands).toEqual([]);
+		expect(step(unmounted(listed(single('banana'))), { type: 'items-settled' }).commands).toEqual([]);
+	});
+
+	it('keeps the value on the first registration of items', () => {
+		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
+		const first = step(empty, added(entry('a', 'Apple')));
+		expect(describeCommands(first.commands)).toBe('reconcile items, reset aligned height');
+		expect(step(first.state, { type: 'items-settled' }).commands).toEqual([]);
+		const off = { alignItemWithTrigger: false };
+		const anchored = after(listed(single('banana'), []), [{ type: 'popup-opened' }], off);
+		const unaligned = step(anchored, added(entry('a', 'Apple')), off);
+		expect(describeCommands(unaligned.commands)).toBe('reconcile items');
+		expect(step(unaligned.state, { type: 'items-settled' }, off).commands).toEqual([]);
+	});
+
+	it('keeps the value of a filterable select, whose filter unmounts options', () => {
+		const result = step(opened(single('banana'), { filterable: true }), left[0], { filterable: true });
+		expect(describeCommands(result.commands)).toBe('reconcile items, lit none@-1 none');
+		expect(step(result.state, { type: 'items-settled' }, { filterable: true }).commands).toEqual([]);
+	});
+
+	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {
+		const scrolled = after(opened(single('banana')), [
+			{ type: 'popup-positioned' },
+			{ type: 'alignment-measured', measure: MEASURE },
+			SIZED,
+			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
+		]);
+		expect(scrolled).toMatchObject({ arrows: { up: true, down: true } });
+		const result = step(scrolled, removed('a'));
+		expect(result.state).toMatchObject({ arrows: { up: false, down: false } });
+		expect(describeCommands(result.commands)).toBe('reconcile items, reset aligned height');
+	});
+
+	it('keeps the arrows and the height of an item-aligned popup when an item only changes', () => {
+		const scrolled = after(opened(single('banana')), [
+			{ type: 'popup-positioned' },
+			{ type: 'alignment-measured', measure: MEASURE },
+			SIZED,
+			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
+		]);
+		const result = step(scrolled, changed(entry('a', 'Apple')));
+		expect(result.state).toMatchObject({ arrows: { up: true, down: true } });
+		expect(result.commands).toEqual([]);
+	});
+});

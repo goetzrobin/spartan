@@ -8,7 +8,6 @@ import {
 	brnSelectToggled,
 } from './brn-select-selection';
 import {
-	added,
 	after,
 	changed,
 	CONTEXT,
@@ -17,15 +16,11 @@ import {
 	ENTRIES,
 	entry,
 	listed,
-	MEASURE,
 	multiple,
 	opened,
-	px,
 	relisting,
-	removed,
 	settled,
 	single,
-	SIZED,
 	step,
 } from './brn-select-table-fixture.test';
 
@@ -253,73 +248,5 @@ describe('select/root/SelectRoot.tsx hidden input', () => {
 			'stop keeping items mounted',
 		);
 		expect(describeCommands(step(closed, changed, { itemsMounted: 'always' }).commands)).toBe('keep items mounted');
-	});
-});
-
-describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
-	const left = [removed('b'), removed('d')] as const;
-
-	it('resets a single value whose item left to the initial value when that still has an item', () => {
-		const state = step(settled(single('apple')), { type: 'value-changed', value: single('banana') }).state;
-		const result = step(state, left[0]);
-		expect(describeCommands(result.commands)).toBe('propose apple none, reset aligned height');
-	});
-
-	it('resets a single value whose item left to null when the initial value has no item either', () => {
-		const result = step(opened(single('banana')), left[0]);
-		expect(describeCommands(result.commands)).toBe(
-			'propose null none, lit none@-1 none, focus popup, reset aligned height',
-		);
-	});
-
-	it('drops the values of a multiple select whose items left', () => {
-		const result = step(opened(multiple('banana', 'cherry')), left[0]);
-		expect(describeCommands(result.commands)).toBe(
-			'propose [cherry] none, lit c@1 none, focus c, reset aligned height',
-		);
-	});
-
-	it('keeps the value when the items of a popup that is not open unmount', () => {
-		const closing = step(opened(single('banana')), { type: 'popup-closed' }).state;
-		expect(step(closing, left[0]).commands).toEqual([]);
-		expect(step(listed(single('banana')), left[0]).commands).toEqual([]);
-	});
-
-	it('keeps the value on the first registration of items', () => {
-		const empty = after(listed(single('banana'), []), [{ type: 'popup-opened' }]);
-		expect(describeCommands(step(empty, added(entry('a', 'Apple'))).commands)).toBe('reset aligned height');
-		const off = { alignItemWithTrigger: false };
-		const anchored = after(listed(single('banana'), []), [{ type: 'popup-opened' }], off);
-		expect(step(anchored, added(entry('a', 'Apple')), off).commands).toEqual([]);
-	});
-
-	it('keeps the value of a filterable select, whose filter unmounts options', () => {
-		const result = step(opened(single('banana'), { filterable: true }), left[0], { filterable: true });
-		expect(describeCommands(result.commands)).toBe('lit none@-1 none');
-	});
-
-	it('hides both scroll arrows of an item-aligned popup until it is measured again', () => {
-		const scrolled = after(opened(single('banana')), [
-			{ type: 'popup-positioned' },
-			{ type: 'alignment-measured', measure: MEASURE },
-			SIZED,
-			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
-		]);
-		expect(scrolled).toMatchObject({ arrows: { up: true, down: true } });
-		const result = step(scrolled, removed('a'));
-		expect(result.state).toMatchObject({ arrows: { up: false, down: false } });
-		expect(describeCommands(result.commands)).toBe('reset aligned height');
-	});
-
-	it('keeps the arrows and the height of an item-aligned popup when an item only changes', () => {
-		const scrolled = after(opened(single('banana')), [
-			{ type: 'popup-positioned' },
-			{ type: 'alignment-measured', measure: MEASURE },
-			SIZED,
-			{ type: 'aligned-list-settled', source: { kind: 'popup' }, metrics: { scrollTop: px(20), maxScrollTop: px(60) } },
-		]);
-		const result = step(scrolled, changed(entry('a', 'Apple')));
-		expect(result.state).toMatchObject({ arrows: { up: true, down: true } });
-		expect(result.commands).toEqual([]);
 	});
 });

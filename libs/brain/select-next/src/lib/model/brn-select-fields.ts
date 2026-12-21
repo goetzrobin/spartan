@@ -6,7 +6,7 @@ import type { BrnSelectGesture } from './brn-select-gesture';
 import type { BrnSelectListPart } from './brn-select-list-part';
 import type { BrnSelectIndicatorSlot, BrnSelectParts } from './brn-select-measured-part';
 import type { BrnSelectEntry, BrnSelectedValue } from './brn-select-model';
-import type { BrnSelectOpenPhase } from './brn-select-phase';
+import type { BrnSelectInitial, BrnSelectOpenPhase, BrnSelectReconcile } from './brn-select-phase';
 import type { BrnSelectArrows, BrnSelectAutoScroll } from './brn-select-scroll-model';
 
 export interface BrnSelectBase<Key, Value, List, Mark, Part> {
@@ -15,9 +15,10 @@ export interface BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly indicators: readonly BrnSelectIndicatorSlot<Key, Mark>[];
 	readonly parts: BrnSelectParts<Key, Part>;
 	readonly value: BrnSelectedValue<Value>;
-	readonly initial: Value | null;
+	readonly initial: BrnSelectInitial<Value>;
 	readonly typeahead: BrnTypeaheadState;
 	readonly opening: BrnOpenHighlight;
+	readonly reconcile: BrnSelectReconcile;
 }
 
 export type BrnSelectItemsPhase =

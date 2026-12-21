@@ -14,8 +14,9 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 import { brnSelectPartsWithout } from './brn-select-parts';
+import { brnSelectReconcileMarked } from './brn-select-reconcile';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
-import { brnSelectFirstSelected, brnSelectIsSelected, brnSelectOrphanRepair } from './brn-select-selection';
+import { brnSelectFirstSelected, brnSelectIsSelected } from './brn-select-selection';
 
 type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
@@ -58,11 +59,15 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 	fresh: BrnSelectEntry<Key, Value> | null,
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	const repair = brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(state, entries, context);
+	const elements = fresh === null || !state.entries.some((entry) => entry.key === fresh.key);
+	const { reconcile, commands: repair } = brnSelectReconcileMarked<Key, Value, List, Mark, Part, Cause>(
+		state,
+		elements,
+	);
 	switch (state.kind) {
 		case 'closed':
 		case 'closing': {
-			return brnSelectStepped({ ...state, entries }, repair);
+			return brnSelectStepped({ ...state, entries, reconcile }, repair);
 		}
 		case 'open': {
 			const heldAnchor = heldAfter(state, entries, fresh, context);
@@ -75,7 +80,7 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 				? [{ type: 'reset-aligned-height' }]
 				: [];
 			const arrows = resets ? BRN_SELECT_NO_ARROWS : state.arrows;
-			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor }, [
+			return brnSelectStepped({ ...state, entries, highlight, arrows, heldAnchor, reconcile }, [
 				...repair,
 				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(state.highlight, highlight, 'none', context),
 				...reset,

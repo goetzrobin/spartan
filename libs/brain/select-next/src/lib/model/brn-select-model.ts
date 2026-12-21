@@ -6,6 +6,7 @@ import type { BrnSelectAlignedScroll, BrnSelectAlignmentMeasure, BrnSelectScroll
 import type { BrnSelectCommand } from './brn-select-command';
 import type { BrnSelectClosedFields, BrnSelectClosingFields, BrnSelectOpenFields } from './brn-select-fields';
 import type { BrnSelectListSource } from './brn-select-list-part';
+import type { BrnSelectInitial } from './brn-select-phase';
 import type {
 	BrnSelectScrollDirection,
 	BrnSelectScrollMeasure,
@@ -153,6 +154,8 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'scroll-tick-elapsed'; readonly measure: BrnSelectScrollMeasure | null }
 	| { readonly type: 'popup-positioned' }
 	| { readonly type: 'opening-settled' }
+	| { readonly type: 'items-settled' }
+	| { readonly type: 'initialised' }
 	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
 	| {
 			readonly type: 'alignment-sized';
@@ -193,8 +196,8 @@ export interface BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 
 export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 	value: BrnSelectedValue<Value>,
+	initial: BrnSelectInitial<Value> = { kind: 'known', value: value.kind === 'single' ? value.value : null },
 ): BrnSelectState<Key, Value, List, Mark, Part> {
-	const initial = value.kind === 'single' ? value.value : null;
 	return {
 		kind: 'closed',
 		entries: [],
@@ -206,6 +209,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		items: { kind: 'unwanted' },
 		opening: 'none',
+		reconcile: { kind: 'idle' },
 	};
 }
 
