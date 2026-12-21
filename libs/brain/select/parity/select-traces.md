@@ -1039,10 +1039,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### style hooks
 
-1. `sel-384` **sets data-popup-side to the current popup side** (browser; missing feature)
-   No `data-popup-side` attribute.
-2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-384` **sets data-popup-side to the current popup side** (browser; covered)
+   rewrite brn-select-popup-side.spec.ts: "sets data-popup-side to the current popup side". The trigger reads the popover placement's side while the popup is open or animating out, as Base UI's trigger reads `popupSide` while mounted. Failed before the trigger had the attribute.
+2. `sel-385` **sets data-popup-side to the resolved side when alignItemWithTrigger is active** (browser; covered)
+   rewrite brn-select-popup-side.spec.ts: "sets data-popup-side to the resolved side when alignItemWithTrigger is active". The positioner reports `data-side="none"` while the trigger reports the placement's resolved side. Failed before the trigger had the attribute.
 3. `sel-386` **should have the data-popup-open and data-pressed attributes when open** (browser)
    No `data-popup-open` or `data-pressed` attribute on the trigger; it sets `aria-expanded`.
 
