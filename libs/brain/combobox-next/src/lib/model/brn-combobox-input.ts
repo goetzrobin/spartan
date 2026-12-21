@@ -13,7 +13,6 @@ import {
 	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_HANDLED,
 	BRN_COMBOBOX_NO_REQUEST,
-	BRN_COMBOBOX_PRESS_HIGHLIGHTED,
 	type BrnComboboxChangeReason,
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
@@ -170,7 +169,7 @@ function openKey<Key, Value, Cause>(
 					reason: 'none',
 				});
 			}
-			return brnComboboxStepped(state, [], { ...BRN_COMBOBOX_CONSUMED, request: BRN_COMBOBOX_PRESS_HIGHLIGHTED });
+			return brnComboboxStepped(state, [], { ...BRN_COMBOBOX_CONSUMED, request: { kind: 'press-highlighted' } });
 		}
 		case 'space': {
 			if (state.inputValue !== '') return brnComboboxUnchanged(state);

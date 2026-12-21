@@ -256,7 +256,6 @@ export type BrnComboboxRequest =
 	| { readonly kind: 'press-highlighted' };
 
 export const BRN_COMBOBOX_NO_REQUEST: BrnComboboxRequest = { kind: 'none' };
-export const BRN_COMBOBOX_PRESS_HIGHLIGHTED: BrnComboboxRequest = { kind: 'press-highlighted' };
 
 export interface BrnComboboxResult {
 	readonly preventDefault: boolean;

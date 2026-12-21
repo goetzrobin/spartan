@@ -9,13 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import {
-	type BrnUnset,
-	brnClickFromKey,
-	brnOptional,
-	brnTextDirectionOf,
-	brnTypedInput,
-} from '@spartan-ng/brain/core';
+import { type BrnUnset, brnClickFromKey, brnOptional, brnTextDirectionOf, brnTypedInput } from '@spartan-ng/brain/core';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
