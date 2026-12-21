@@ -45,7 +45,7 @@ import {
 	type BrnComboboxStepResult,
 } from './model/brn-combobox-model';
 import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
-import { brnComboboxPressCause, brnComboboxPressing } from './model/brn-combobox-pick';
+import { brnComboboxPressCause } from './model/brn-combobox-pick';
 import { brnComboboxVisibleEntries } from './model/brn-combobox-query';
 import { brnInitialComboboxState, nextBrnComboboxState } from './model/brn-combobox-steps';
 
@@ -91,7 +91,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		State,
 		BrnComboboxProgramEvent,
 		BrnComboboxProgramCommand,
-		BrnComboboxStepResult
+		BrnComboboxStepResult<Item>
 	>({
 		initial: brnInitialComboboxState<Item, unknown, Event>({ kind: 'single', value: null }, null, this.context()),
 		update: (state, event) => nextBrnComboboxState(state, event, this.context()),
@@ -104,7 +104,6 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public readonly state = this._program.state;
 	public readonly inputValue = computed(() => brnComboboxInputValue(this._program.state()));
 	public readonly highlighted = computed(() => brnComboboxHighlighted(this._program.state()));
-	public readonly pressing = computed(() => brnComboboxPressing(this._program.state()));
 	public readonly filled = computed(() => brnComboboxFilled(this._program.state()));
 	public readonly empty = computed(() => brnComboboxListEmpty(this._program.state(), this.context()));
 	public readonly multiple = computed(() => {
@@ -138,7 +137,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
-	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult {
+	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult<Item> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_COMBOBOX_PASSED;
 	}

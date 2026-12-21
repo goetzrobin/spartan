@@ -1,7 +1,6 @@
 import {
 	BRN_COMBOBOX_CONSUMED,
 	BRN_COMBOBOX_NOT_PICKING,
-	BRN_COMBOBOX_PRESS_HIGHLIGHTED,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxOpen,
@@ -17,12 +16,8 @@ export function brnComboboxPicking<Key, Value, Cause>(
 ): BrnComboboxStep<Key, Value, Cause> {
 	return brnComboboxStepped({ ...state, pick: { kind: 'clicking', key, cause } }, [], {
 		...BRN_COMBOBOX_CONSUMED,
-		request: BRN_COMBOBOX_PRESS_HIGHLIGHTED,
+		request: { kind: 'press-highlighted', key },
 	});
-}
-
-export function brnComboboxPressing<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>): Key | null {
-	return state.kind === 'open' && state.pick.kind === 'clicking' ? state.pick.key : null;
 }
 
 export function brnComboboxPressCause<Key, Value, Cause>(

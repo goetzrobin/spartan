@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brnComboboxPressCause, brnComboboxPressing } from './brn-combobox-pick';
+import { brnComboboxPressCause } from './brn-combobox-pick';
 import { type Event, type State, after, multiple, opened, single, step } from './brn-combobox-table-fixture.test';
 
 function key(name: string, cause = 'key'): Event {
@@ -27,7 +27,7 @@ describe('combobox keyboard pick', () => {
 		expect(result.result).toEqual({
 			preventDefault: true,
 			stopPropagation: true,
-			request: { kind: 'press-highlighted' },
+			request: { kind: 'press-highlighted', key: 'b' },
 		});
 	});
 
@@ -36,21 +36,21 @@ describe('combobox keyboard pick', () => {
 		const result = step(start, key(' ', 'space-key'));
 		expect(pickOf(result.state)).toEqual({ kind: 'clicking', key: 'b', cause: 'space-key' });
 		expect(result.commands).toEqual([]);
-		expect(result.result.request).toEqual({ kind: 'press-highlighted' });
+		expect(result.result.request).toEqual({ kind: 'press-highlighted', key: 'b' });
 	});
 
 	it('holds Enter in the list as a pick with the list key event as its cause', () => {
 		const result = step(open, { type: 'list-enter-pressed', cause: 'list-enter' });
 		expect(pickOf(result.state)).toEqual({ kind: 'clicking', key: 'b', cause: 'list-enter' });
 		expect(result.commands).toEqual([]);
-		expect(result.result.request).toEqual({ kind: 'press-highlighted' });
+		expect(result.result.request).toEqual({ kind: 'press-highlighted', key: 'b' });
 	});
 
 	it('names the item being pressed and the key event that pressed it', () => {
-		expect(brnComboboxPressing(picking)).toBe('b');
+		expect(pickOf(picking)).toEqual({ kind: 'clicking', key: 'b', cause: 'enter-key' });
 		expect(brnComboboxPressCause(picking, 'b')).toBe('enter-key');
 		expect(brnComboboxPressCause(picking, 'c')).toBeNull();
-		expect(brnComboboxPressing(open)).toBeNull();
+		expect(pickOf(open)).toEqual({ kind: 'none' });
 	});
 
 	it('answers the press of the picked item with the key event as the cause, and ends the pick', () => {

@@ -19,6 +19,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnComboboxChips } from './brn-combobox-chips';
 import { type BrnComboboxTextField, brnComboboxKeyHandled, brnComboboxKeyPress } from './brn-combobox-keys';
+import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxStepResult } from './model/brn-combobox-model';
 
@@ -162,7 +163,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 
-	private _requested(result: BrnComboboxStepResult, cause: Event): void {
+	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -178,7 +179,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'press-highlighted': {
-				this._store.pressing()?.element.click();
+				request.key.element.click();
 				return;
 			}
 		}

@@ -71,7 +71,7 @@ export class BrnComboboxList {
 		if (event.key !== 'Enter') return;
 		const result = this._store.send({ type: 'list-enter-pressed', cause: event });
 		brnComboboxKeyHandled(result, event);
-		if (result.request.kind === 'press-highlighted') this._store.pressing()?.element.click();
+		if (result.request.kind === 'press-highlighted') result.request.key.element.click();
 	}
 }
 
