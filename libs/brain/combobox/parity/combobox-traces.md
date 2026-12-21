@@ -1736,20 +1736,29 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxTrigger.test.tsx
 
-1. `cbx-669` **sets tabIndex to -1 when not used as the main anchor** (browser; gap)
+1. `cbx-669` **sets tabIndex to -1 when not used as the main anchor** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "sets tabIndex to -1 when not used as the main anchor [cbx-669]".
+   Proof: fails when the trigger's `tabindex` is always 0.
 
 ### prop: disabled
 
-1. `cbx-670` **should render aria-disabled attribute when disabled** (browser; gap)
-2. `cbx-671` **should inherit disabled state from ComboboxRoot** (browser; gap)
-3. `cbx-672` **should inherit disabled state from Field.Root** (browser; gap)
-   Reading: `BrnField` passes no disabled state; the form control does.
-4. `cbx-673` **should not open popup when disabled** (browser)
-   1.x only, no test of the rewrite yet: brain popover trigger: "does nothing on click when the combobox is disabled". The brain test drives the part against a stubbed combobox.
+1. `cbx-670` **should render aria-disabled attribute when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should render aria-disabled attribute when disabled [cbx-670]".
+   Proof: fails when the trigger ignores its own `disabled` input.
+2. `cbx-671` **should inherit disabled state from ComboboxRoot** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should inherit disabled state from ComboboxRoot [cbx-671]".
+   Proof: fails when the trigger ignores the root's disabled state.
+3. `cbx-672` **should inherit disabled state from Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should inherit disabled state from Field.Root [cbx-672]".
+   Proof: fails when the trigger ignores the root's disabled state (which carries Field.Root's).
+4. `cbx-673` **should not open popup when disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should not open popup when disabled [cbx-673]".
+   Proof: fails when the trigger ignores its own `disabled` input.
 5. `cbx-674` **ignores native keydown events on a disabled non-native trigger** (browser; not applicable)
    Not applicable: the trigger is always a native `button` (`button[brnComboboxTrigger]`).
-6. `cbx-675` **should prioritize local disabled over root disabled** (browser; missing feature)
-   The trigger has no `disabled` input of its own; it takes the state of the root.
+6. `cbx-675` **should prioritize local disabled over root disabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should prioritize local disabled over root disabled [cbx-675]".
+   Proof: fails when the trigger ignores its own `disabled` input.
 
 7. `cbx-676` **validates the $name value when blurred** (browser; not applicable)
    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
@@ -1773,15 +1782,19 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### interaction behavior
 
-1. `cbx-684` **should toggle popup when enabled** (browser)
-   1.x only, no test of the rewrite yet: brain popover trigger: "toggles the overlay on click when closeOnTriggerClick is true (button trigger)". e2e: "clicking the button trigger again should close the content (closeOnTriggerClick is true)".
+1. `cbx-684` **should toggle popup when enabled** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should toggle popup when enabled [cbx-684]".
+   Upstream checks that no accessible listbox is left; ours checks that the list is not shown, since a trigger mousedown keeps the popup mounted. Proof: fails when a click on the open trigger sends no press.
 2. `cbx-685` **closes a popup opened with an arrow key** (browser; gap)
-3. `cbx-686` **should call onOpenChange when toggling** (browser; gap)
-   Ours reports it through `stateChanged` on the popover.
+3. `cbx-686` **should call onOpenChange when toggling** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "should call onOpenChange when toggling [cbx-686]".
+   Proof: fails when the root stops forwarding the popover's `openChange`.
 4. `cbx-687` **opens popup when pressing ArrowDown or ArrowUp** (browser; gap)
 5. `cbx-688` **does not open on ArrowDown/ArrowUp when reference is a textarea** (browser; missing feature)
    The input is always an `input` element (`input[brnComboboxInput]`).
-6. `cbx-689` **fires with reason trigger-press when Trigger is clicked** (browser; gap)
+6. `cbx-689` **fires with reason trigger-press when Trigger is clicked** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-ports.spec.ts`: "fires with reason trigger-press when Trigger is clicked [cbx-689]".
+   Proof: fails when the root stops forwarding the popover's `openChangeDetails`.
 7. `cbx-690` **keeps focus on the input after a screen reader press** (browser; gap)
 
 ### drag selection
