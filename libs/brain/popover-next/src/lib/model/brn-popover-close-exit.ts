@@ -1,5 +1,6 @@
 import type {
 	BrnCloseRequest,
+	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverOwner,
 	BrnPopoverState,
@@ -29,6 +30,7 @@ export function brnCloseNumber(state: BrnPopoverState): number | null {
 			return state.closes;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return null;
 		}
@@ -37,7 +39,7 @@ export function brnCloseNumber(state: BrnPopoverState): number | null {
 
 export function brnHeldRequest(state: OpenState, close: number): OpenState {
 	const requested = state.closeRequested;
-	if (!requested?.allowed.includes(close)) return state;
+	if (!requested?.allowed.includes(close) || requested.exit === 'at-once') return state;
 	return { ...state, closeRequested: { ...requested, exit: 'hold' } };
 }
 
@@ -54,10 +56,41 @@ export function brnHeldClose(state: BrnPopoverState, close: number): BrnPopoverS
 			return brnHeldClosing(state, close);
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return state;
 		}
 	}
+}
+
+function endOfClose(state: ClosingState, kept: boolean): BrnPopoverState {
+	const lastTrigger = brnLastTrigger(state.owner);
+	const lastClose = { reason: state.reason, by: state.by };
+	switch (state.end) {
+		case 'closed': {
+			return {
+				kind: 'closed',
+				openRequested: state.openRequested,
+				lastClose,
+				lastTrigger,
+				kept,
+				pendingOpen: state.pendingOpen,
+				pressed: state.pressed,
+				closes: state.closes,
+			};
+		}
+		case 'suspended': {
+			return { kind: 'suspended', lastClose, lastTrigger, kept, closes: state.closes };
+		}
+	}
+}
+
+function ended(state: ClosingState, keep: boolean, complete: BrnPopoverCommand): BrnPopoverStep {
+	return {
+		state: endOfClose(state, keep),
+		commands: [{ type: 'stop-positioning' }, { type: keep ? 'hide-view' : 'unmount-view' }, complete],
+		request: null,
+	};
 }
 
 export function finishClose(state: ClosingState, context: BrnPopoverContext, force: boolean): BrnPopoverStep {
@@ -65,24 +98,11 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 		return { state, commands: [], request: null };
 	}
 	const keep = (context.keepMounted || context.behaviorKeepsMounted) && !force;
-	return {
-		state: {
-			kind: 'closed',
-			openRequested: state.openRequested,
-			lastClose: { reason: state.reason, by: state.by },
-			lastTrigger: brnLastTrigger(state.owner),
-			kept: keep,
-			pendingOpen: state.pendingOpen,
-			pressed: state.pressed,
-			closes: state.closes,
-		},
-		commands: [
-			{ type: 'stop-positioning' },
-			{ type: keep ? 'hide-view' : 'unmount-view' },
-			{ type: 'emit-change-complete', open: false },
-		],
-		request: null,
-	};
+	return ended(state, keep, { type: 'emit-change-complete', open: false });
+}
+
+export function finishAtOnce(state: ClosingState): BrnPopoverStep {
+	return ended(state, false, { type: 'complete-after-render', open: false });
 }
 
 export function brnForgetPendingHover(state: ClosingState): BrnPopoverStep {

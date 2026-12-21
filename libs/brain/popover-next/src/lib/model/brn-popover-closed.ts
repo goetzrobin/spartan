@@ -1,4 +1,5 @@
 import { brnKeepMountedWhileClosed } from './brn-popover-closed-keep';
+import { brnEntersInitially } from './brn-popover-entering';
 import { brnInheritingEntry } from './brn-popover-initial';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
@@ -31,6 +32,7 @@ import {
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
+import { brnSuspendedWhileClosed } from './brn-popover-suspended';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type HoverEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' }>;
@@ -148,6 +150,20 @@ function pressWhileClosed(
 	}
 }
 
+function openInputWhileClosed(
+	state: ClosedState,
+	open: boolean,
+	context: BrnPopoverContext,
+	entering: boolean,
+): BrnPopoverStep {
+	if (!open) return unchanged(brnWithoutRequest(state));
+	if (state.openRequested !== null) return openRequested(state, state.openRequested, context, entering);
+	const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
+	if (kept !== null) return openFromClosed(state, kept, context, null, 'held', entering);
+	const owner = programOwner(context.triggerId, state.lastTrigger);
+	return openFromClosed(state, owner, context, null, 'impatient', entering);
+}
+
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -195,13 +211,13 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return withoutPendingHover(state, requestOpen(state, owner, asked.reason, context));
 		}
 		case 'open-input': {
-			if (!event.open) {
-				return unchanged(brnWithoutRequest(state));
-			}
-			if (state.openRequested !== null) return openRequested(state, state.openRequested, context);
-			const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
-			if (kept !== null) return openFromClosed(state, kept, context, null, 'held');
-			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'impatient');
+			return openInputWhileClosed(state, event.open, context, true);
+		}
+		case 'open-input-initial': {
+			return openInputWhileClosed(state, event.open, context, brnEntersInitially(event.entry));
+		}
+		case 'suspended-input': {
+			return brnSuspendedWhileClosed(state, event.suspended);
 		}
 		case 'created-open': {
 			if (context.controlled) return unchanged(state);

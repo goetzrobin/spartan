@@ -1,10 +1,11 @@
-import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnAimPoint } from './brn-popover-aim';
+import type { BrnMs, BrnPoint } from '@spartan-ng/brain/core';
 import type { BrnCloseType } from './brn-popover-close-type';
 import type {
 	BrnFocusRing,
+	BrnPopupFocusNow,
 	BrnPressedControl,
 	BrnPressedControlFocus,
+	BrnRecoveredFocus,
 	BrnTargetFocus,
 } from './brn-popover-focus-model';
 import type {
@@ -18,6 +19,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+import type { BrnPopoverChange } from './brn-popover-step-model';
 
 export type BrnClosedCause = 'owner-removed' | 'other';
 
@@ -35,6 +37,8 @@ export type BrnPopoverCommand =
 	| { type: 'remount-view' }
 	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
+	| ({ type: 'focus' } & BrnPopupFocusNow)
+	| ({ type: 'focus' } & BrnRecoveredFocus)
 	| {
 			type: 'focus-final';
 			reason: BrnPopoverChangeReason;
@@ -52,13 +56,17 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
+	| { type: 'cancel-focus-frame' }
 	| { type: 'release-children'; as: BrnChildRelease; release: BrnParentRelease }
 	| { type: 'bubble'; event: BrnBubbledEvent }
 	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }
+	| { type: 'complete-after-render'; open: boolean }
+	| { type: 'withdraw-report' }
+	| { type: 'report-after-render'; change: BrnPopoverChange; close: number }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
-	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
+	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnPoint }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
@@ -67,3 +75,8 @@ export type BrnPopoverCommand =
 	| { type: 'announce-positioned' }
 	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
 	| { type: 'payload-changed'; trigger: BrnTriggerId };
+
+export type BrnHoverExitCommand = Extract<
+	BrnPopoverCommand,
+	{ type: 'track-hover-exit' } | { type: 'stop-hover-exit-tracking' }
+>;

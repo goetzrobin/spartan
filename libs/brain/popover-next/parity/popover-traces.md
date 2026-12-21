@@ -576,7 +576,8 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 3. `conformance-4` **controlled `open` opens it** (model): open-input(true) → `open{program}`.
 4. `conformance-5` **with `open` held true, every close request is reported and it stays open** (model): escape twice → two request-change(close, escape), state unchanged.
 5. `conformance-6` **`defaultOpen` opens and stays uncontrolled** (model)
-6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start. Setting both used to throw; now `defaultOpen` is ignored, as in Base UI, for every overlay built on the popover.
+6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start. Setting both used to throw; now `defaultOpen` is ignored, as in Base UI, for every overlay built on the popover. A popup that is open at creation, by `defaultOpen` or by `open`, shows without `data-starting-style` and completes its open once (event `open-input-initial`), as Base UI: `useTransitionStatus` starts `mounted` with `open` and no `'starting'` (`internals/useTransitionStatus.mjs:20` of the published @base-ui/react 1.10.0). A CSS keyframe entry still plays. A menu inside a parent that is entering still enters with it (`menu/root/MenuRoot.mjs:104`).
+   The `suspended` input follows Base UI's disabled tooltip root: nothing is shown and no open is taken while it is on, and when it ends the popover opens again if its controlled `open` is still true (`open = !disabled && openState`, `utils/popups/popupRoot.mjs:71`, of the same published package). An uncontrolled popover stays closed: brn-popover-suspended.spec.ts.
 7. `conformance-8` **`defaultOpen` is ignored when `open` is true, so Escape cannot close** (model)
 8. `conformance-9` **the change event carries the new state, the reason and the trigger** (model): open by press → request-change(open, trigger-press, T); escape → request-change(close, escape-key, T).
 9. `conformance-10` **cancelling an open keeps it closed, without `data-popup-open`** (model)
@@ -808,15 +809,20 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
    brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-6. `focus-conformance-7` **focuses the element of a ref** (browser; gap)
+6. `focus-conformance-7` **focuses the element of a ref** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the element of a ref". The element is given as a template reference.
    New for the popover in v1.10.0.
-7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; gap)
+7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the right element when a function returns $name".
    New for the popover in v1.10.0.
-8. `focus-conformance-9` **does not move focus when `false`** (browser; gap)
+8. `focus-conformance-9` **does not move focus when `false`** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "does not move focus when false".
    New for the popover in v1.10.0.
-9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; gap)
+9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "passes the interaction type to a function, and does nothing when it returns undefined". Ours passes null for an open from code.
    New for the popover in v1.10.0.
-10. `focus-conformance-11` **is not called again when the popup closes** (browser; gap)
+10. `focus-conformance-11` **is not called again when the popup closes** (browser; covered)
+    brn-popover-initial-focus.spec.ts: "is not called again when the popup closes".
     New for the popover in v1.10.0.
 
 ### prop: finalFocus
@@ -880,10 +886,10 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 ### focus recovery
 
 1. `focus-conformance-33` **$name** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "$name".
+   brn-popover-focus-frames.spec.ts: "$name". The re-check runs one frame after the focus loss, and a close or a teardown cancels it (the `cancel-focus-frame` command), so it cannot move focus in a popover that has opened again since: "drops the focus re-check of a popover that closed before its frame, also when it reopens".
    New for the popover in v1.10.0.
 2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed".
+   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed". That is the default `focusRecovery: 'popup'`, which Base UI's Popover, Dialog and Drawer pass as `restoreFocus: "popup"`. An overlay whose behavior says `'tabbable'` moves focus to the element that last had it if that is still tabbable, else to the last tabbable element, else to the popup, as Base UI's Menu and Select (`restoreFocus: true`, `utils/popups/focus/FloatingFocusManager.mjs:306-311` of the published @base-ui/react 1.10.0): brn-popover-focus-recovery.spec.ts.
    New for the popover in v1.10.0.
 
 ## Shared suite: portalConformanceTests

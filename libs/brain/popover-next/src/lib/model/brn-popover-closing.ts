@@ -28,6 +28,7 @@ import {
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
+import { brnSuspendedWhileClosing } from './brn-popover-suspended';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
@@ -36,6 +37,18 @@ function reopenRequested(state: ClosingState, owner: BrnPopoverOwner, context: B
 	const step = brnReopen(state, owner, context, null, 'impatient');
 	if (state.pressed === null) return step;
 	return { ...step, commands: [...step.commands, { type: 'remember-pressed', pressed: state.pressed }] };
+}
+
+function openedByInput(state: ClosingState, context: BrnPopoverContext): BrnPopoverStep {
+	if (state.openRequested !== null) return reopenRequested(state, state.openRequested, context);
+	const kept = brnPropReopen(state.by);
+	if (kept !== null) return brnReopen(state, kept, context, null, 'held');
+	return brnReopen(state, programOwner(context.triggerId, ownerTrigger(state.owner)), context, null, 'impatient');
+}
+
+function reopenByInput(state: ClosingState, context: BrnPopoverContext): BrnPopoverStep {
+	const step = openedByInput(state, context);
+	return { ...step, commands: [{ type: 'withdraw-report' }, ...step.commands] };
 }
 
 function enterAfterDismiss(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -231,12 +244,12 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 				? brnAskToReopen(state, owner, request)
 				: brnReopen(state, owner, context, request, 'impatient');
 		}
-		case 'open-input': {
-			if (!event.open) return unchanged(brnWithoutRequest(state));
-			if (state.openRequested !== null) return reopenRequested(state, state.openRequested, context);
-			const kept = brnPropReopen(state.by);
-			if (kept !== null) return brnReopen(state, kept, context, null, 'held');
-			return brnReopen(state, programOwner(context.triggerId, ownerTrigger(state.owner)), context, null, 'impatient');
+		case 'open-input':
+		case 'open-input-initial': {
+			return event.open ? reopenByInput(state, context) : unchanged(brnWithoutRequest(state));
+		}
+		case 'suspended-input': {
+			return brnSuspendedWhileClosing(state, event.suspended);
 		}
 		case 'trigger-id-input': {
 			return triggerIdWhileClosing(state, event.target);

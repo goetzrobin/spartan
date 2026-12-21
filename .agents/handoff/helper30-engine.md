@@ -1,0 +1,119 @@
+# Handoff: engine round (helper30)
+
+Continues `.agents/handoff/helper23-engine-round.md`: its decisions, gotchas and queue details still
+apply. This file holds what changed since.
+
+## Shas
+
+- Branch `claude/helper30-engine`, started from `origin/claude/helper23-engine-round` (e6d3e8f7).
+- Last fully gated sha: d29c6bbfe (engine round 4, PR 166). See "Gate" for the head.
+- 8b62c255 merges main 59698a8d.
+- 2052062d `fix(popover)`: unit 1, the cancelled focus re-check. The code is in 0ccedbdf (`chore: wip`).
+- 40fef654 `feat(popover)`: unit 2, the `suspended` input. 79670d24 adds one assertion to its test.
+- a9f24443 `feat(popover)`: unit 3, the event `open-input-initial`.
+- 718d4a2a `refactor(drawer)`: unit 5, the unread `pending.at`.
+- 54304b38 `fix(popover)`: unit 2 again, after the review: the suspension is sent at once and only its
+  report waits for the render.
+- f506d8cd `fix(popover)`: unit 3b, close and unmount in one batch.
+- 5a6f5cbf merges main 6d31fa79.
+- 61e4fc91 and a9ed8f12 `fix(popover)`: unit 2 after the second and third review: the owed-reports model
+  (`model/brn-popover-owed-reports.ts`), the answered close, the open refused at creation.
+- **a9ed8f12 is the round 5 head.** The lead gets its gate and its four review verdicts.
+- Round 6 follows it: 09f25b7d (open again after a suspension when the controlled `open` is still true),
+  9c2eec0e (`focusRecovery`), 09bbbeba (`hoverOpenFocus`), 2e6c53e0 (withdraw an owed close report).
+- 7e28ded0 `feat(popover)`: the `outsidePress` setting (input, configuration, behaviour member). Nothing
+  reads it yet: `brnOutsidePressPolicies` in `model/brn-popover-outside-press.ts` is for the overlay tree,
+  which helper35 changes. Do not release it before that change. The helm library does not forward it yet.
+
+## Unit 2: `suspended`
+
+- State kind `suspended` (`lastTrigger`, `kept`, `closes`). `closing` has `end: 'closed' | 'suspended'`.
+- Model in `model/brn-popover-suspended.ts`. `BrnPopover` sends the event when it observes the input. The
+  close asks nobody; the command `report-after-render` tells the parent (`brn-popover-report.ts`), because
+  an output during the parent's render breaks its change detection.
+- The event carries the open input: a parent that closed the popover in the same render hears nothing.
+- Reason `disabled`, cannot be cancelled, does not wait for a controlled parent, focus returns as for any
+  close.
+- Leaving opens the popover again only when its controlled `open` is still true, as Base UI's disabled
+  tooltip root (09f25b7d, round 6). In round 5 leaving never reopens.
+- Autocomplete adopts it with the host directive mapping `suspended: inline`.
+
+## Unit 3: `open-input-initial`
+
+- `BrnPopover.ngOnInit` sends it, deferred, with `open` and `entry: 'still' | 'with-parent'`. The entry is
+  the behaviour's `initialEntry()`: a menu created open inside a parent that is entering enters with it.
+- menu-458 (4 red cases on `claude/helper15-menu`) needs this commit.
+
+## Unit 3b: close and unmount in one batch (ac-12, cbx-285, sel-179)
+
+- `closeRequested.exit` is a `BrnRequestedExit`: `unmount`, `hold` or `at-once`. `program-unmount` with a
+  request pending records `at-once`; the parent's `open=false` then closes and unmounts in one step.
+- The next close request drops it. A late hold does not take it back.
+
+## Unit 4: `pointerReversal`
+
+- Behaviour member, `'ignored'` by default. The crossing stores `turnsFrom`, `hover-aim` carries the side; the rule is
+  `brnPointerReversed` in core/pure.
+- The points are stored only under `'closes'`, so the default does not write the state on every move.
+
+## Focus of a popup, after the round 6 review
+
+- The focus keeper only reports a lost focus. The model answers with `popup-now` and then with
+  `next-frame-if-dropped` or `recovered`.
+- `hoverFocus: 'none' | 'taken'` on the open state says whether a hover open took the focus (behaviour
+  member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
+  it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
+- A close by a suspension keeps the owner (`by: { kind: 'suspension', keeps }`), so a hovered popover
+  opens again as hovered. `model/brn-popover-suspended-owner.ts` says which events end that memory.
+
+## Open bug
+
+A popover that closes during its parent's render (`open` going false, or a suspension) releases its open
+child popovers in the same step, and they emit `openChange` in the middle of that render. Only the
+popover's own report waits. Red test, not run in a gate: `helper30-engine-tests/brn-popover-released-child.spec.ts`
+(copy it to `libs/brain/popover-next/src/lib/`). Agreed fix: `parent-released` says whether outputs wait
+for the render. Its own unit, after round 6.
+
+## Gate
+
+The helm specs need their own config: `vitest run -c libs/helm/vite.config.mts libs/helm/<name>-next`. With
+the brain config they are skipped without a word.
+
+## Queue
+
+1. The menu side of unit 4 is helper29's: `behavior.use({ pointerReversal })` from the root trigger's
+   `closeOnPointerReversal`, with a test for ngmenu-88. The vocabulary entry for `BrnSide` waits until
+   the `BrnPolygonSide` of menu-next is gone from main. resizable-next declares its own `BrnPoint`
+   (`model/brn-resizable-hit-regions.ts`), a duplicate the rule cannot see: it checks unions only.
+2. From helper29, a design note to the lead first for each:
+   a. outside press policy `intentional | sloppy` per overlay (menu-816, 818, 822, 823, 837 to 842);
+   b. a required `press` on `item-press` (menu-865, 866; also sel-521, sel-581);
+   c. focus recovery to a tabbable element (menu-875, 876; also sel-582, sel-583);
+   d. the initial focus of a hover open;
+   e. done: the popup's `initialFocus`. helper29 replaces the `null` in `brn-menu-popup.ts` with the
+   menu popup's input and drops its `behavior.use` source.
+3. The rest of the queue in helper23's file, from its item 4.
+
+4. `overlay-true-events` and the indicator driver (`core/src/time/brn-indicator-presence.ts`). The lead
+   approved: one `send(event: BrnIndicatorPresenceEvent)`, no named methods, `markForCheck` inside it, the
+   driver sends `destroyed` itself, and the outside contract names `attached`,
+   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner still decides
+   whether a model may declare events that are observed outside the DOM. Build nothing before that.
+5. root-89 (note 12 of helper35): after a press opened the popup, entering another trigger waits out that
+   trigger's delay; Base UI moves at once (`enterAnotherTrigger`, the pinned case). The red test is in
+   `.agents/handoff/helper35-engine-tests/` on `claude/helper35-engine-users`.
+6. Two titles (note 13 of helper35): with a conditional old title above a static new one, the popup is
+   labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
+   description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
+7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
+
+## Gotchas
+
+- The repository's Playwright wants a newer Chromium than some containers have. Point
+  `PLAYWRIGHT_BROWSERS_PATH` at a folder outside the repository that links the expected build name to the
+  installed one. CI is the proof for the pinned version.
+- The transition table spec takes six minutes in vitest. Its assertions are pure: bundle it with esbuild
+  (alias `@spartan-ng/brain/core` to `core/pure`), define `describe`, `it` and `expect` as globals, and it
+  runs in under a second. Use that to iterate and the real run to gate.
+- A merge commit made by `git merge` stops at the commit-message hook. Finish it with
+  `git commit --no-edit`.
