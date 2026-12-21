@@ -22,7 +22,11 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	const left = [removed('b'), removed('d')] as const;
 
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
-		const state = step(settled(single('apple')), { type: 'value-changed', value: single('banana') }).state;
+		const state = step(settled(single('apple')), {
+			type: 'value-changed',
+			value: single('banana'),
+			source: 'written',
+		}).state;
 		const removal = step(state, left[0]);
 		expect(describeCommands(removal.commands)).toBe('reconcile items, reset aligned height');
 		expect(describeCommands(step(removal.state, { type: 'items-settled' }).commands)).toBe('propose apple none');

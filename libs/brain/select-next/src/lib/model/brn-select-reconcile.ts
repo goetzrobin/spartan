@@ -1,12 +1,15 @@
+import type { BrnFormControlValueSource } from '@spartan-ng/brain/form-control-next';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectLive,
 	type BrnSelectReconcile,
 	type BrnSelectStep,
+	type BrnSelectedValue,
 	brnSelectIgnored,
 	brnSelectStepped,
 } from './brn-select-model';
+import type { BrnSelectInitial } from './brn-select-phase';
 import { brnSelectOrphanRepair } from './brn-select-selection';
 
 export type BrnSelectListChange = 'element' | 'value';
@@ -44,16 +47,85 @@ function pending<Key, Value, List, Mark, Part, Cause>(
 	}
 }
 
-export function brnSelectInitialised<Key, Value, List, Mark, Part, Cause>(
+export function brnSelectCreated<Key, Value, List, Mark, Part, Cause>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	if (state.initial.kind === 'known') return brnSelectIgnored(state);
-	const value = state.value.kind === 'single' ? state.value.value : null;
+	switch (state.initial.kind) {
+		case 'unknown': {
+			return brnSelectStepped(state, [{ type: 'capture-initial' }]);
+		}
+		case 'written':
+		case 'known': {
+			return brnSelectIgnored(state);
+		}
+	}
+}
+
+export function brnSelectInitialised<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	if (context.valueOwner === 'form' || state.initial.kind !== 'unknown') return brnSelectIgnored(state);
+	return withInitial(state, { kind: 'known', value: singleOf(state.value) });
+}
+
+export function brnSelectFormWritten<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+	value: BrnSelectedValue<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	switch (state.initial.kind) {
+		case 'unknown':
+		case 'written': {
+			return withInitial(state, { kind: 'written', value: singleOf(value) });
+		}
+		case 'known': {
+			return brnSelectIgnored(state);
+		}
+	}
+}
+
+export function brnSelectInitialAfterValue<Value>(
+	initial: BrnSelectInitial<Value>,
+	before: BrnSelectedValue<Value>,
+	after: BrnSelectedValue<Value>,
+	source: BrnFormControlValueSource,
+	context: BrnSelectContext<Value>,
+): BrnSelectInitial<Value> {
+	switch (source) {
+		case 'proposed': {
+			switch (initial.kind) {
+				case 'unknown': {
+					return { kind: 'known', value: singleOf(before) };
+				}
+				case 'written': {
+					return { kind: 'known', value: initial.value };
+				}
+				case 'known': {
+					return initial;
+				}
+			}
+		}
+		case 'written': {
+			if (initial.kind === 'known') return initial;
+			if (initial.kind === 'unknown' && context.valueOwner === 'self') return initial;
+			return { kind: 'written', value: singleOf(after) };
+		}
+	}
+}
+
+function singleOf<Value>(value: BrnSelectedValue<Value>): Value | null {
+	return value.kind === 'single' ? value.value : null;
+}
+
+function withInitial<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+	initial: BrnSelectInitial<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.kind) {
 		case 'closed':
 		case 'closing':
 		case 'open': {
-			return brnSelectStepped({ ...state, initial: { kind: 'known', value } });
+			return brnSelectStepped({ ...state, initial });
 		}
 	}
 }

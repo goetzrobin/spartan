@@ -5,6 +5,7 @@ import type {
 	BrnSelectLive,
 	BrnSelectedValue,
 } from './brn-select-model';
+import { brnSelectInitialValue } from './brn-select-phase';
 
 type Entries<Key, Value> = readonly BrnSelectEntry<Key, Value>[];
 
@@ -132,7 +133,7 @@ export function brnSelectOrphanRepair<Key, Value, List, Mark, Part, Cause>(
 		case 'single': {
 			const current = state.value.value;
 			if (current === null || brnSelectHasItem(entries, current, context)) return [];
-			const initial = state.initial.kind === 'known' ? state.initial.value : null;
+			const initial = brnSelectInitialValue(state.initial);
 			const value = initial !== null && brnSelectHasItem(entries, initial, context) ? initial : null;
 			return [{ type: 'propose-change', value: { kind: 'single', value }, reason: 'none', cause: null, toggled: null }];
 		}

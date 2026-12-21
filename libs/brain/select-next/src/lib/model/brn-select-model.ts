@@ -1,6 +1,7 @@
 import type { BrnDecision, BrnModifierKey, BrnMs, BrnPointerType, BrnPressInput, BrnPx } from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import type { BrnFormControlValueSource } from '@spartan-ng/brain/form-control-next';
 import type { BrnPopoverPlacedBy, BrnPressAction } from '@spartan-ng/brain/popover-next';
 import type { BrnSelectAlignedScroll, BrnSelectAlignmentMeasure, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectCommand } from './brn-select-command';
@@ -51,8 +52,11 @@ export type BrnSelectClick =
 	| { readonly kind: 'pointer'; readonly pointerType: BrnPointerType }
 	| { readonly kind: 'virtual'; readonly pointerData: boolean };
 
+export type BrnSelectValueOwner = 'form' | 'self';
+
 export interface BrnSelectContext<Value> {
 	readonly disabled: boolean;
+	readonly valueOwner: BrnSelectValueOwner;
 	readonly readOnly: boolean;
 	readonly filterable: boolean;
 	readonly highlightItemOnHover: boolean;
@@ -111,7 +115,12 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'item-text-removed'; readonly text: Part }
 	| { readonly type: 'scroll-arrow-added' | 'scroll-arrow-removed' | 'label-added' | 'label-removed' }
 	| { readonly type: 'item-equality-input' }
-	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
+	| {
+			readonly type: 'value-changed';
+			readonly value: BrnSelectedValue<Value>;
+			readonly source: BrnFormControlValueSource;
+	  }
+	| { readonly type: 'form-written'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed' }
@@ -155,6 +164,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'popup-positioned' }
 	| { readonly type: 'opening-settled'; readonly opening: number }
 	| { readonly type: 'items-settled' }
+	| { readonly type: 'created' }
 	| { readonly type: 'initialised' }
 	| { readonly type: 'alignment-measured'; readonly measure: BrnSelectAlignmentMeasure }
 	| {

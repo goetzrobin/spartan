@@ -43,7 +43,13 @@ import {
 	brnSelectItemPointerDown,
 	brnSelectItemReleased,
 } from './brn-select-press';
-import { brnSelectInitialised, brnSelectItemsSettled } from './brn-select-reconcile';
+import {
+	brnSelectCreated,
+	brnSelectFormWritten,
+	brnSelectInitialAfterValue,
+	brnSelectInitialised,
+	brnSelectItemsSettled,
+} from './brn-select-reconcile';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
@@ -71,6 +77,15 @@ function valueChanged<Key, Value, List, Mark, Part, Cause>(
 	context: BrnSelectContext<Value>,
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	if (event.value.kind !== state.value.kind) return brnSelectIgnored(state);
+	const initial = brnSelectInitialAfterValue(state.initial, state.value, event.value, event.source, context);
+	return valueApplied({ ...state, initial }, event, context);
+}
+
+function valueApplied<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	event: Extract<BrnSelectEvent<Key, Value, List, Mark, Part, Cause>, { readonly type: 'value-changed' }>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (state.kind) {
 		case 'open': {
 			return brnSelectValueWhileOpen(state, event.value, context);
@@ -139,7 +154,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'mode-changed': {
 			if (event.value.kind === state.value.kind)
-				return valueChanged(state, { ...event, type: 'value-changed' }, context);
+				return valueChanged(state, { ...event, type: 'value-changed', source: 'written' }, context);
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value: event.value }, context));
 		}
 		case 'popup-opened': {
@@ -151,8 +166,14 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		case 'items-settled': {
 			return brnSelectItemsSettled(state, context);
 		}
+		case 'created': {
+			return brnSelectCreated(state);
+		}
 		case 'initialised': {
-			return brnSelectInitialised(state);
+			return brnSelectInitialised(state, context);
+		}
+		case 'form-written': {
+			return brnSelectFormWritten(state, event.value);
 		}
 		case 'popup-closed': {
 			return brnSelectClosed(state, context);
