@@ -15,7 +15,7 @@ function hiddenInputOf(container: ViewContainerRef): HTMLInputElement | null {
 		const view = container.get(index) as EmbeddedViewRef<unknown> | null;
 		const host = view?.rootNodes.find((node): node is HTMLElement => node instanceof HTMLElement) ?? null;
 		const input = host?.matches('brn-combobox-inputs') ? host.querySelector('input') : null;
-		if (input !== null && input !== undefined) return input;
+		if (input !== null) return input;
 	}
 	return null;
 }
