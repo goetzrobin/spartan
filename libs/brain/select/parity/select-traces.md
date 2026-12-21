@@ -1303,7 +1303,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 3. `sel-483` **activates the highlighted item once with %s** (browser; covered)
    helm keyboard: "commits the active value and closes on Enter". helm keyboard: "commits the active value and closes on Space".
-4. `sel-484` **does not submit a surrounding form** (browser; gap)
+4. `sel-484` **does not submit a surrounding form** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "does not submit a surrounding form". Fails with the trigger's `type` set to `submit`.
 5. `sel-485` **stops on a disabled item while navigating** (browser)
    Ours skips disabled options while navigating (`skipPredicate`), so a disabled option is never active.
 6. `sel-486` **moves the highlight to the last and first items with End and Home** (browser)
@@ -1344,10 +1345,11 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
 5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
-   Reading: the select is not modal, so the click reaches the page.
+   Open: tried; the ported test passes, but it also passes with the select made non-modal (`BRN_POPOVER_MODAL` false), where Base UI's page does receive the click, so no mutation shows it fails without the modal backdrop. Something in the engine keeps the click from the page either way; engine question, reported to the owner.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
-7. `sel-505` **closes only itself on Escape inside a dialog** (browser; gap)
+7. `sel-505` **closes only itself on Escape inside a dialog** (browser; covered)
+   rewrite brn-select-list-conformance-dismiss.spec.ts: "closes only itself on Escape inside a dialog". Fails when the overlay tree gives Escape to the oldest open overlay (the dialog) in place of the newest.
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
 
