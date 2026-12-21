@@ -59,6 +59,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 	itemToStringValue: (value) => value,
+	collection: [],
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };

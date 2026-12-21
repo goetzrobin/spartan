@@ -79,6 +79,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringLabel: (value: Value) => string;
 	readonly itemToStringValue: (value: Value) => string;
+	readonly collection: readonly Value[];
 }
 
 export type BrnComboboxProposal =

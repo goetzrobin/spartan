@@ -37,7 +37,7 @@ import {
 	brnComboboxItemVisible,
 	brnComboboxListEmpty,
 } from './model/brn-combobox-derived';
-import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
+import { brnComboboxCollectionLabel, brnComboboxCollectionValues } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
@@ -173,6 +173,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 					brnSelectStringLabel(value, options.itemToStringLabel()),
 				),
 			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
+			collection: brnComboboxCollectionValues(options.items()),
 		};
 	}
 

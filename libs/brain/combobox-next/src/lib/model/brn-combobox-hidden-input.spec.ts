@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { brnInitialComboboxState } from './brn-combobox-steps';
-import { BESIDE, CONTEXT, describeCommand, single, step } from './brn-combobox-table-fixture.test';
+import { BESIDE, CONTEXT, describeCommand, describeState, single, step } from './brn-combobox-table-fixture.test';
 
 describe('combobox hidden input focus', () => {
 	it('forwards focus to the trigger while the input sits inside the popup', () => {
@@ -14,5 +14,20 @@ describe('combobox hidden input focus', () => {
 		const beside = step(initial, BESIDE).state;
 		const result = step(beside, { type: 'hidden-input-focused' });
 		expect(result.commands.map(describeCommand)).toEqual(['forward focus input-or-trigger']);
+	});
+});
+
+describe('combobox hidden input autofill against the collection', () => {
+	it('proposes a value whose serialised form matches the collection without forcing the list to mount', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const beside = step(initial, BESIDE).state;
+		const result = step(
+			beside,
+			{ type: 'hidden-input-autofilled', value: 'ca', cause: 'input' },
+			{ collection: ['US', 'CA'] },
+		);
+		expect(result.commands.map(describeCommand)).toEqual(['propose CA none by input']);
+		expect(describeState(result.state)).not.toContain('forced');
+		expect(describeState(result.state)).not.toContain('autofill=');
 	});
 });

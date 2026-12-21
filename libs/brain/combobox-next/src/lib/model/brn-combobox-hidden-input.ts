@@ -10,8 +10,14 @@ export function brnComboboxHiddenInputAutofilled<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	if (context.disabled || context.readOnly || state.value.kind === 'multiple') return brnComboboxUnchanged(state);
+	const wanted = value.toLowerCase();
+	const known = context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted);
+	const listed = brnComboboxAutofillEntry(state.entries, value, context);
+	if (listed === null && known !== undefined) {
+		return brnComboboxProposed(state, { kind: 'single', value: known }, { reason: 'none' }, cause);
+	}
 	const forced = brnComboboxForced(state);
-	const matched = brnComboboxAutofillEntry(state.entries, value, context);
+	const matched = listed;
 	if (matched === null) {
 		return brnComboboxStepped({ ...forced.state, autofill: { kind: 'awaiting', value } }, forced.commands);
 	}
