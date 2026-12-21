@@ -55,6 +55,8 @@ export interface BrnMenuBase<Item> {
 	readonly focusing: BrnMenuFocusRequest<Item> | null;
 	/** Why `highlighted` last changed, recorded by the step that changed it. */
 	readonly highlightReason: BrnHighlightReason;
+	/** Where the pointer last moved over the open menu; a move to the same point is stationary. */
+	readonly pointer: BrnPoint | null;
 }
 
 export type BrnMenuState<Item> =
@@ -180,6 +182,7 @@ export function brnInitialMenuState<Item>(): BrnMenuState<Item> {
 		highlightedBy: 'none',
 		focusing: null,
 		highlightReason: 'none',
+		pointer: null,
 	};
 }
 
@@ -193,6 +196,7 @@ export function brnMenuBrowsing<Item>(base: BrnMenuBase<Item>): BrnMenuBrowsing<
 		highlightedBy: base.highlightedBy,
 		focusing: base.focusing,
 		highlightReason: base.highlightReason,
+		pointer: base.pointer,
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		grace: { kind: 'none' },
 		motion: { kind: 'unmoved' },

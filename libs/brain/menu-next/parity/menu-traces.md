@@ -1767,7 +1767,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 10. `menu-604` **ignores right clicks on the trigger and on items** (browser; covered)
     brain: "ignores a right click on the trigger and on an item".
 11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; covered)
-    list: "keeps the keyboard highlight while the list scrolls under a resting pointer".
+    list: "keeps the keyboard highlight while the list scrolls under a resting pointer". The menu ignores a pointer move to the point it holds (model/brn-menu-pointer.ts). A recorded difference: a WebKit list scrolling under a pointer that never moved since the menu opened holds no point, so that first stationary move counts; Base UI drops it by platform (isStationaryWebKitPointer, utils/popups/event.ts:65-70).
 12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
     list: "does not scroll the list when hovering a partially visible item at either edge".
 
@@ -2620,8 +2620,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; covered)
-   hover: "does not focus an item under a pointer that has not moved".
+4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; not applicable: Base UI wins, packages/react/src/utils/popups/interactions/useListNavigation.ts:682)
+   A recorded difference. ng-primitives drops any pointermove with zero movement. Base UI drops one only on WebKit (useListNavigation.ts:682-689 and 778-782, isStationaryWebKitPointer in utils/popups/event.ts:65-70, mui/base-ui#4002) and takes every other move, so a first move with no earlier point counts: Firefox and WebKit report zero movement for the first move after the pointer enters the document (old-menu-9). The menu holds the last point instead and ignores a move to it ("keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]").
 5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; covered)
    hover: "leaves focus in the text field %s of the menu".
 6. `ngmenu-119` **takes focus from a control of the menu that is not a text field** (browser; covered)

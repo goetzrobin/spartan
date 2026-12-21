@@ -15,7 +15,7 @@ import { type BrnUnhighlightCause, brnBooleanOrTrue, brnOptionalBoolean } from '
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
+import { brnMenuReachable } from './model/brn-menu-navigation';
 import { brnMenuMergeTokens } from './model/brn-menu-tokens';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuStore>('BrnMenuItemList');
@@ -199,7 +199,6 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
-		if (!brnPointerMoved(event)) return;
 		const moved = this.menu.send({
 			type: 'pointer-moved',
 			point: { x: event.clientX, y: event.clientY },

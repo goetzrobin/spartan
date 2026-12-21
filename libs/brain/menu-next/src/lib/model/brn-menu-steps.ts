@@ -81,6 +81,7 @@ function closed<Item>(state: BrnMenuLive<Item>): BrnMenuStep<Item> {
 			highlightedBy: 'none',
 			focusing: null,
 			highlightReason: state.highlightReason,
+			pointer: null,
 		},
 		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
 	);
@@ -107,6 +108,7 @@ function opened<Item>(
 			highlightedBy: 'none',
 			focusing: null,
 			highlightReason: state.highlightReason,
+			pointer: null,
 		},
 		[...stopped, { type: 'await-render' }],
 	);
@@ -158,6 +160,7 @@ function rendered<Item>(
 				highlightedBy: state.highlightedBy,
 				focusing: state.focusing,
 				highlightReason: state.highlightReason,
+				pointer: state.pointer,
 			};
 			if (!open) return stepOf({ kind: 'idle', ...base });
 			const commands = entered(entries, state.pending, state.highlighted);

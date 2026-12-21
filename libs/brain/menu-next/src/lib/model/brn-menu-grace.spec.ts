@@ -15,6 +15,7 @@ import {
 	ENTRIES,
 	EXIT,
 	INSIDE,
+	INSIDE_NEXT,
 	type Item,
 	OUTSIDE,
 	ROWS,
@@ -73,7 +74,7 @@ describe('grace inside', () => {
 	it('restarts the rest timer on every move inside, for the new item', () => {
 		const step = send(after(...browsing, started, inside), {
 			type: 'pointer-moved',
-			point: INSIDE,
+			point: INSIDE_NEXT,
 			item: null,
 			focusable: false,
 		});
@@ -159,7 +160,7 @@ describe('grace rest', () => {
 		expect(step.commands).toEqual([restCancel]);
 		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
 		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
-		const next = send(step.state, { type: 'pointer-moved', point: INSIDE, item: 'b', focusable: false });
+		const next = send(step.state, { type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: false });
 		expect(next.result).toEqual({ pointer: 'blocked' });
 		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
 	});

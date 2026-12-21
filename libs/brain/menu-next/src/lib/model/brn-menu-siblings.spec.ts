@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { after, context, ENTRIES, INSIDE, type TestEvent, type TestState } from './brn-menu-table-fixture.test';
+import {
+	after,
+	context,
+	ENTRIES,
+	INSIDE,
+	INSIDE_NEXT,
+	type TestEvent,
+	type TestState,
+} from './brn-menu-table-fixture.test';
 import { nextBrnMenuState } from './brn-menu-update';
 
 const browsing: TestEvent[] = [
@@ -37,7 +45,8 @@ describe('the cause a menu gives the items it unhighlights', () => {
 		const first = send(after(...browsing), moved('a'));
 		expect(first.state).toMatchObject({ motion: { kind: 'moved', over: 'a' } });
 		expect(send(first.state, moved('a')).state).toEqual(first.state);
-		expect(send(first.state, moved(null)).state).toMatchObject({ motion: { kind: 'moved', over: null } });
+		const surface: TestEvent = { type: 'pointer-moved', point: INSIDE_NEXT, item: null, focusable: false };
+		expect(send(first.state, surface).state).toMatchObject({ motion: { kind: 'moved', over: null } });
 	});
 
 	it.each([
