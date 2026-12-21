@@ -67,9 +67,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should remove chip on click when enabled [cbx-6]".
 2. `cbx-7` **should focus input after removing chip** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should focus input after removing chip [cbx-7]".
-3. `cbx-8` **should keep the popup open while removing a chip** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "should keep the popup open while removing a chip [cbx-8]".
-   Proof: fails when `brnComboboxChips` does not register as an inside element of the popover (`parts.registerInside`).
+3. `cbx-8` **should keep the popup open while removing a chip** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 4. `cbx-9` **keeps a popup input focused when removing a chip rendered outside the popup** (browser; gap)
 5. `cbx-10` **should prevent event propagation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should prevent event propagation [cbx-10]".
@@ -80,15 +79,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 8. `cbx-13` **removes a chip with Space but ignores unrelated keys** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "removes a chip with Space, while ArrowDown removes nothing and the chip handles it [cbx-13]".
    Upstream asserts only that ArrowDown removes nothing (ComboboxChipRemove.test.tsx:369). Ours also asserts `defaultPrevented`: the key bubbles to the chip, which stops it and opens the list, as ComboboxChip.tsx:69-70 does.
-9. `cbx-14` **keeps a different active item highlighted when removing a chip** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "keeps a different active item highlighted when removing a chip [cbx-14]".
-   Proof: fails when `brnComboboxChips` does not register as an inside element of the popover (`parts.registerInside`). The remove press is a dispatched click, as upstream's `fireEvent.click`.
-10. `cbx-15` **removes a filtered-out chip without clearing the visible highlight** (browser; covered)
-    `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "removes a filtered-out chip without clearing the visible highlight [cbx-15]".
-    Proof: fails when `brnComboboxChips` does not register as an inside element of the popover (`parts.registerInside`). The remove press is a dispatched click, as upstream's `fireEvent.click`.
-11. `cbx-16` **records pointer-origin removal when clearing the highlighted item** (browser; covered)
-    `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "records pointer-origin removal when clearing the highlighted item [cbx-16]".
-    Proof: fails when `brnComboboxChips` does not register as an inside element of the popover (`parts.registerInside`), and when chip removal keeps the highlight of the removed item.
+9. `cbx-14` **keeps a different active item highlighted when removing a chip** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
+10. `cbx-15` **removes a filtered-out chip without clearing the visible highlight** (browser; gap)
+    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
+11. `cbx-16` **records pointer-origin removal when clearing the highlighted item** (browser; gap)
+    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 12. `cbx-17` **should handle keyboard activation** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-chips-states.spec.ts`: "should handle keyboard activation [cbx-17]".
 13. `cbx-18` **should have proper tab index** (browser; covered)
@@ -130,9 +126,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### interaction behavior
 
-1. `cbx-28` **does not dismiss the popup when clicking a chip (outsidePress is blocked)** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-inside-press.spec.ts`: "does not dismiss the popup when clicking a chip (outsidePress is blocked) [cbx-28]".
-   Proof: fails when `brnComboboxChips` does not register as an inside element of the popover (`parts.registerInside`).
+1. `cbx-28` **does not dismiss the popup when clicking a chip (outsidePress is blocked)** (browser; gap)
+   Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 2. `cbx-29` **closes the popup when a chip receives focus** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chip-nav.spec.ts`: "closes the popup when a chip receives focus [cbx-29]".
 3. `cbx-30` **should handle keyboard navigation when enabled** (browser; covered)
