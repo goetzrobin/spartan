@@ -133,7 +133,7 @@ function unregistered<Cause>(state: Live, id: string): BrnSliderStep<Cause> {
 			lastUsed: shifted(state.lastUsed, removed),
 			gesture,
 		},
-		commands: [],
+		commands: state.active === removed ? [{ type: 'release-focus' }] : [],
 		result: BRN_SLIDER_ACCEPTED,
 	};
 }
