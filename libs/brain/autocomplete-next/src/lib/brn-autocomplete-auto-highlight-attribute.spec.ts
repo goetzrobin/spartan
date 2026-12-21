@@ -5,21 +5,19 @@ import { userEvent } from 'vitest/browser';
 import { BrnAutocompleteImports } from '../index';
 import { input, option, settle, until } from './brn-autocomplete-testing.test';
 
-const LIST = `
-	<input brnAutocompleteInput data-testid="input" />
-	<div brnAutocompletePopup *brnAutocompletePortal>
-		<div brnAutocompleteList>
-			<div brnAutocompleteItem value="alpha">alpha</div>
-			<div brnAutocompleteItem value="alpine">alpine</div>
-		</div>
-	</div>
-`;
-
 @Component({
 	imports: [BrnAutocompleteImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete autoHighlight>${LIST}</div>
+		<div brnAutocomplete autoHighlight>
+			<input brnAutocompleteInput data-testid="input" />
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteList>
+					<div brnAutocompleteItem value="alpha">alpha</div>
+					<div brnAutocompleteItem value="alpine">alpine</div>
+				</div>
+			</div>
+		</div>
 	`,
 })
 class BareAttributeHost {}
@@ -28,7 +26,15 @@ class BareAttributeHost {}
 	imports: [BrnAutocompleteImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete autoHighlight="false">${LIST}</div>
+		<div brnAutocomplete autoHighlight="false">
+			<input brnAutocompleteInput data-testid="input" />
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteList>
+					<div brnAutocompleteItem value="alpha">alpha</div>
+					<div brnAutocompleteItem value="alpine">alpine</div>
+				</div>
+			</div>
+		</div>
 	`,
 })
 class FalseAttributeHost {}
