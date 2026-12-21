@@ -16,7 +16,7 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export type BrnNestedEvent = Extract<
 	BrnPopoverEvent,
-	{ type: 'escape-key' | 'item-press' | 'popup-tab' | 'trigger-unhighlighted' }
+	{ type: 'escape-key' | 'close-requested' | 'item-press' | 'popup-tab' | 'trigger-unhighlighted' }
 >;
 
 function bubbling(step: BrnPopoverStep, event: BrnBubbledEvent): BrnPopoverStep {
@@ -28,6 +28,11 @@ function escapeWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopov
 	if (!context.closeOnEscape) return unchanged(state);
 	const step = requestClose(state, 'escape-key', 'final', context);
 	return context.bubbles.escapeKey ? bubbling(step, { type: 'escape-key' }) : step;
+}
+
+function closeRequestedWhileOpen(state: OpenState, cancelable: boolean, context: BrnPopoverContext): BrnPopoverStep {
+	const step = requestClose(state, 'close-watcher', 'final', context);
+	return cancelable || step.request === null ? step : { ...step, refused: { kind: 'not-cancelable' } };
 }
 
 function itemPressWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
@@ -81,6 +86,9 @@ export function brnNestedWhileOpen(
 	switch (event.type) {
 		case 'escape-key': {
 			return escapeWhileOpen(state, context);
+		}
+		case 'close-requested': {
+			return closeRequestedWhileOpen(state, event.cancelable, context);
 		}
 		case 'item-press': {
 			return itemPressWhileOpen(state, context);

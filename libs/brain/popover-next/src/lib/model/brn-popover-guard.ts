@@ -1,6 +1,7 @@
 import { requestClose } from './brn-popover-close-request';
 import type {
 	BrnInputSource,
+	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverState,
@@ -60,7 +61,15 @@ function popupGuard(
 					};
 				}
 				case 'after-popup': {
-					return requestClose(state, 'focus-out', 'after-trigger', context);
+					if (context.closeOnFocusOut) return requestClose(state, 'focus-out', 'after-trigger', context);
+					const after: BrnPopoverCommand = {
+						type: 'focus',
+						target: 'after-trigger',
+						when: 'always',
+						trigger: ownerTrigger(state.owner),
+						source: TAB,
+					};
+					return { state, commands: [after], request: null };
 				}
 			}
 		}

@@ -121,6 +121,8 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'scroll-arrow-added':
 		case 'scroll-arrow-removed':
+		case 'label-added':
+		case 'label-removed':
 		case 'value-part-added':
 		case 'value-part-removed':
 		case 'item-text-added':

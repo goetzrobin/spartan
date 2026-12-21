@@ -17,7 +17,9 @@ type Registering<Key, Value, List, Mark, Part, Cause> = Extract<
 			| 'item-text-added'
 			| 'item-text-removed'
 			| 'scroll-arrow-added'
-			| 'scroll-arrow-removed';
+			| 'scroll-arrow-removed'
+			| 'label-added'
+			| 'label-removed';
 	}
 >;
 
@@ -58,6 +60,13 @@ export function brnSelectPartRegistered<Key, Value, List, Mark, Part, Cause>(
 		case 'scroll-arrow-removed': {
 			if (parts.scrollArrows === 0) return brnSelectIgnored(state);
 			return brnSelectStepped({ ...state, parts: { ...parts, scrollArrows: parts.scrollArrows - 1 } });
+		}
+		case 'label-added': {
+			return brnSelectStepped({ ...state, parts: { ...parts, labels: parts.labels + 1 } });
+		}
+		case 'label-removed': {
+			if (parts.labels === 0) return brnSelectIgnored(state);
+			return brnSelectStepped({ ...state, parts: { ...parts, labels: parts.labels - 1 } });
 		}
 	}
 }

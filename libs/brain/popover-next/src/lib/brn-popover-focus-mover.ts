@@ -1,6 +1,8 @@
-import { type Injector, afterNextRender } from '@angular/core';
+import { type Injector, afterNextRender, untracked } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnCloseType } from './model/brn-popover-close-type';
 import type { BrnFocusable, BrnPressedControl } from './model/brn-popover-focus-model';
 import type {
 	BrnFocusTarget,
@@ -13,6 +15,13 @@ import type {
 	BrnTriggerId,
 } from './model/brn-popover-model';
 import { brnByTouch } from './model/brn-popover-owner';
+import {
+	BRN_NO_RETURN_TARGET,
+	type BrnReturnTarget,
+	type BrnReturnTargetEvent,
+	brnReturnElement,
+	nextBrnReturnTarget,
+} from './model/brn-popover-return-target';
 
 export interface BrnFocusHost {
 	readonly injector: Injector;
@@ -69,12 +78,10 @@ function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, source:
 	}
 }
 
-type BrnFocusBefore =
-	| { readonly seen: 'at-open'; readonly element: HTMLElement | null }
-	| { readonly seen: 'at-press'; readonly element: HTMLElement | null };
-
 export class BrnFocusMover {
-	private _beforeOpen: BrnFocusBefore = { seen: 'at-open', element: null };
+	private readonly _returnTo = brnProgram<BrnReturnTarget<HTMLElement>, BrnReturnTargetEvent<HTMLElement>, never, null>(
+		{ initial: BRN_NO_RETURN_TARGET, update: nextBrnReturnTarget, run: () => undefined },
+	);
 
 	constructor(private readonly _host: BrnFocusHost) {}
 
@@ -83,22 +90,23 @@ export class BrnFocusMover {
 		const active = document.activeElement;
 		const lostToBody = active === null || active === document.body;
 		const element = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
-		this._beforeOpen = { seen: 'at-open', element };
+		this._returnTo.send({ type: 'focus-seen-at-open', element });
 	}
 
 	public rememberPressed(pressed: BrnPressedControl): void {
 		if (pressed.kind === 'control') {
-			this._beforeOpen = { seen: 'at-press', element: pressed.element instanceof HTMLElement ? pressed.element : null };
+			const element = pressed.element instanceof HTMLElement ? pressed.element : null;
+			this._returnTo.send({ type: 'focus-seen-at-press', element });
 			return;
 		}
 		const body = this._host.document.body;
 		const active = this._activeElement();
 		const outside = active instanceof HTMLElement && active !== body && this._host.content()?.contains(active) !== true;
-		this._beforeOpen = { seen: 'at-press', element: outside ? active : body };
+		this._returnTo.send({ type: 'focus-seen-at-press', element: outside ? active : body });
 	}
 
 	public beforeOpen(): HTMLElement | null {
-		return this._beforeOpen.element;
+		return brnReturnElement(untracked(this._returnTo.state));
 	}
 
 	run(command: Extract<BrnPopoverCommand, { type: 'focus' }>): void {
@@ -132,9 +140,9 @@ export class BrnFocusMover {
 		);
 	}
 
-	moveFinal(reason: BrnPopoverChangeReason, trigger: BrnTriggerId | null): void {
+	moveFinal(reason: BrnPopoverChangeReason, closeType: BrnCloseType, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
-		const picked = typeof value === 'function' ? value(reason) : value;
+		const picked = typeof value === 'function' ? value(reason, closeType ?? '') : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;
 		if (target === true) {
 			this.move('trigger', 'always', trigger, null);
@@ -189,10 +197,11 @@ export class BrnFocusMover {
 
 	private _focusedBeforeOpen(): HTMLElement | null {
 		const before = this._returnTarget();
-		switch (this._beforeOpen.seen) {
+		switch (untracked(this._returnTo.state).seen) {
 			case 'at-press': {
 				return before;
 			}
+			case 'nothing':
 			case 'at-open': {
 				return before === this._host.document.body ? null : before;
 			}
@@ -200,8 +209,8 @@ export class BrnFocusMover {
 	}
 
 	private _returnTarget(): HTMLElement | null {
-		const { element } = this._beforeOpen;
-		return element?.isConnected ? element : this._host.returnTarget();
+		const before = this.beforeOpen();
+		return before?.isConnected ? before : this._host.returnTarget();
 	}
 
 	private _focusPopup(target: BrnPopupFocusTarget, source: BrnInputSource | null): void {

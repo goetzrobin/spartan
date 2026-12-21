@@ -44,6 +44,13 @@ import { BrnSelectStore } from './brn-select-store';
 		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
 		'[attr.data-required]': '_select.control.required() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
+		'[attr.data-touched]': '_select.control.touched() ? "" : null',
+		'[attr.data-dirty]': '_select.control.dirty() ? "" : null',
+		'[attr.data-valid]': '_select.control.valid() === true ? "" : null',
+		'[attr.data-invalid]': '_select.control.invalid() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_select.control.invalid() ? "true" : null',
+		'[attr.data-filled]': '_select.filled() ? "" : null',
+		'[attr.data-focused]': '_select.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.tabindex]': '_disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
@@ -89,8 +96,11 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	private readonly _ownId = computed(() => this.id() ?? this._select.control.controlId());
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 	public readonly invalid = computed(() => this.ariaInvalid() ?? this._select.control.invalid());
+	private readonly _labelId = computed(
+		() => this._select.control.labelId() ?? (this._select.labelled() ? this._select.labelId() : null),
+	);
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._select.control.labelId()),
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._labelId()),
 	);
 	public readonly describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),

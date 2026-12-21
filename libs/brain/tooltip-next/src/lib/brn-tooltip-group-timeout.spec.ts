@@ -26,6 +26,28 @@ class GroupedTooltips {
 	public readonly changes: BrnPopoverChangeDetails[] = [];
 }
 
+@Component({
+	imports: [BrnTooltipImports, Group],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTestGroup style="margin: 150px; display: flex; gap: 32px">
+			<span brnTooltip>
+				@if (showFirst()) {
+					<button brnTooltipTrigger data-testid="One">One</button>
+				}
+				<span brnTooltipPopup *brnTooltipPortal data-testid="popup-One">Content One</span>
+			</span>
+			<span brnTooltip>
+				<button brnTooltipTrigger data-testid="Two">Two</button>
+				<span brnTooltipPopup *brnTooltipPortal data-testid="popup-Two">Content Two</span>
+			</span>
+		</div>
+	`,
+})
+class RemovableTrigger {
+	public readonly showFirst = signal(true);
+}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -138,5 +160,25 @@ describe('BrnTooltip group timeout', () => {
 		hover('Two');
 		await settle(fixture, 150);
 		expect(get('popup-Two').hasAttribute('data-instant')).toBe(false);
+	});
+});
+
+describe('BrnTooltip group timeout, when the active trigger goes', () => {
+	it('waits for the opening delay when the active trigger unmounts [tt-208]', async () => {
+		const fixture = TestBed.createComponent(RemovableTrigger);
+		await settle(fixture);
+		hover('One');
+		await settle(fixture, 150);
+		expect(get('One').hasAttribute('data-popup-open')).toBe(true);
+
+		fixture.componentInstance.showFirst.set(false);
+		await settle(fixture);
+		expect(find('One')).toBeNull();
+		hover('Two');
+		await settle(fixture, 40);
+		expect(get('Two').hasAttribute('data-popup-open')).toBe(false);
+		await settle(fixture, 120);
+		expect(get('Two').hasAttribute('data-popup-open')).toBe(true);
+		fixture.destroy();
 	});
 });

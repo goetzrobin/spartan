@@ -225,6 +225,9 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 			case 'queued': {
 				return { kind: 'queued' };
 			}
+			case 'disposed': {
+				return { kind: 'disposed' };
+			}
 			case 'stepped': {
 				return { kind: 'applied', layout: outcome.result.layout };
 			}

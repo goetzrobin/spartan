@@ -132,6 +132,9 @@ function refusedState(state: BrnPopoverState, event: BrnPopoverEvent, context: B
 		case 'step': {
 			return step.refused.state;
 		}
+		case 'not-cancelable': {
+			throw new Error(`${event.type} asked for a close that cannot be refused`);
+		}
 	}
 }
 
