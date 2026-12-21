@@ -1399,10 +1399,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    No `onItemHighlighted` output.
 2. `cbx-541` **passes native mouse and pointer events for pointer highlights** (browser; missing feature)
    No `onItemHighlighted` output.
-3. `cbx-542` **reports a pointer highlight after keyboard navigation** (browser; missing feature)
-   No `onItemHighlighted` output.
-4. `cbx-543` **reports no keyboard reason when typing clears the highlight** (browser; missing feature)
-   No `onItemHighlighted` output.
+3. `cbx-542` **reports a pointer highlight after keyboard navigation** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-events.spec.ts`: "reports a pointer highlight after keyboard navigation [cbx-542]".
+   Ours reports `{ value, index, reason }` without the native event. Proof: fails when every highlight is reported with the reason 'keyboard'.
+4. `cbx-543` **reports no keyboard reason when typing clears the highlight** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-events.spec.ts`: "reports no keyboard reason when typing clears the highlight [cbx-543]".
+   Ours reports `{ value, index, reason }` without the native event. Proof: fails when every highlight is reported with the reason 'keyboard' or 'pointer'.
 5. `cbx-544` **reports no keyboard reason when the clear button clears the highlight** (browser; missing feature)
    No `onItemHighlighted` output.
 
@@ -1423,8 +1425,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: open
 
-1. `cbx-549` **controls the open state** (browser; missing feature)
-   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+1. `cbx-549` **controls the open state** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-events.spec.ts`: "controls the open state [cbx-549]".
+   Proof: fails when the root stops forwarding `open` to the popover.
 2. `cbx-550` **keeps filtering responsive after selection when inline and open is controlled** (browser; missing feature)
    No inline list: the list always sits in the popover content.
 3. `cbx-551` **releases filtering when a controlled popup ignores a close request** (browser; missing feature)
@@ -1439,8 +1442,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: onOpenChange
 
-1. `cbx-554` **fires when opening and closing** (browser; gap)
-   Ours reports it through `stateChanged` on the popover.
+1. `cbx-554` **fires when opening and closing** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-highlight-events.spec.ts`: "fires when opening and closing [cbx-554]".
+   Proof: fails when the root stops forwarding the popover's `openChange`.
 2. `cbx-555` **ignores a request to open an open popup before anything is notified** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 
