@@ -19,6 +19,7 @@ export * from './press-input';
 export * from './registrations';
 export * from './sequence-index';
 export * from './sequence-move';
+export * from './side';
 export * from './text-caret';
 export * from './text-direction';
 export * from './transition-vocabulary';

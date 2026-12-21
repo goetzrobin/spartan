@@ -4,8 +4,8 @@ import type {
 	BrnOpenHighlight,
 	BrnPointerReversal,
 	BrnPx,
+	BrnSide,
 	BrnTextDirection,
-	BrnTravelSide,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
@@ -21,8 +21,7 @@ export interface BrnMenuEntry<Item> {
 export type BrnMenuPending = BrnOpenHighlight;
 
 export type BrnMenuReversal =
-	| { readonly kind: 'ignored' }
-	| { readonly kind: 'closes'; readonly toward: BrnTravelSide; readonly lastOnPath: BrnPoint };
+	{ readonly kind: 'ignored' } | { readonly kind: 'closes'; readonly toward: BrnSide; readonly lastOnPath: BrnPoint };
 
 export interface BrnMenuPath<Item> {
 	readonly polygon: readonly BrnPoint[];

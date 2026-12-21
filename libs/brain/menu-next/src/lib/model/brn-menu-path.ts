@@ -1,4 +1,4 @@
-import { type BrnPointerReversal, type BrnTravelSide, brnPointerReversed } from '@spartan-ng/brain/core/pure';
+import { type BrnPointerReversal, type BrnSide, brnPointerReversed } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuPath, BrnMenuReversal } from './brn-menu-model';
 import { type BrnBox, type BrnPoint, brnSafePolygon, brnSideOf } from './brn-menu-safe-polygon';
 
@@ -9,7 +9,7 @@ export interface BrnMenuPathStart<Item> {
 	readonly pointerReversal: BrnPointerReversal;
 }
 
-function reversalFrom(kind: BrnPointerReversal, toward: BrnTravelSide, exit: BrnPoint): BrnMenuReversal {
+function reversalFrom(kind: BrnPointerReversal, toward: BrnSide, exit: BrnPoint): BrnMenuReversal {
 	switch (kind) {
 		case 'ignored': {
 			return { kind };

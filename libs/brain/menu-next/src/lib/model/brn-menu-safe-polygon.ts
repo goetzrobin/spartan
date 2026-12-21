@@ -1,4 +1,4 @@
-import type { BrnPx, BrnTravelPoint, BrnTravelSide } from '@spartan-ng/brain/core/pure';
+import type { BrnPx, BrnSide, BrnTravelPoint } from '@spartan-ng/brain/core/pure';
 
 export type BrnPoint = BrnTravelPoint;
 
@@ -11,7 +11,7 @@ export interface BrnBox {
 
 export const BRN_SAFE_POLYGON_BLEED = 5;
 
-export function brnSideOf(from: BrnBox, target: BrnBox): BrnTravelSide {
+export function brnSideOf(from: BrnBox, target: BrnBox): BrnSide {
 	if (target.left >= from.right - 1) return 'right';
 	if (target.right <= from.left + 1) return 'left';
 	return target.top >= from.top ? 'bottom' : 'top';
@@ -20,7 +20,7 @@ export function brnSideOf(from: BrnBox, target: BrnBox): BrnTravelSide {
 export function brnSafePolygon(
 	exit: BrnPoint,
 	target: BrnBox,
-	side: BrnTravelSide,
+	side: BrnSide,
 	bleed = BRN_SAFE_POLYGON_BLEED,
 ): readonly BrnPoint[] {
 	const { left, top, right, bottom } = target;

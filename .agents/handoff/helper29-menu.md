@@ -6,7 +6,7 @@
   has a form-control provider, so `equalProposal` needed nothing here.
 - **Last fully gated sha: `e8be9af7d`** (helper15). The gate of `ec75e1b3` is running; see "Gate" below.
 - Commits after the merge:
-  - `b99831c5` `feat(core)`: `brnPointerReversed`, `BrnPointerReversal` and `BrnTravelSide` in core/pure.
+  - `b99831c5` `feat(core)`: `brnPointerReversed`, `BrnPointerReversal` and `BrnSide` in core/pure.
     The popover's root half of `closeOnPointerReversal` should use the same three.
   - `a896603f` `feat(dropdown-menu)`: `initialFocus` on `brnMenuPopup` and the six helm contents.
   - `424071c0` `feat(dropdown-menu)`: `closeOnPointerReversal` on `brnSubmenuTrigger`, with
@@ -56,9 +56,11 @@ change are committed; these are the red ones.
 
 ### Questions sent to the lead
 
-- `tools/ratchet/shared-vocabulary.json` should list `BrnPointerReversal` and `BrnTravelSide` (the lead
-  allows it). Not added: either entry raises popover-next above its baseline of 0 (2 and 2 findings),
-  so it has to land with helper30's change.
+- Shared vocabulary: `BrnSide` (core/pure `side.ts`) is the one side type, by the lead's rule. Its entry in
+  `tools/ratchet/shared-vocabulary.json` lands with helper30's change, which replaces popover-next's
+  `BrnSide` and `BrnAimSide`; adding it earlier raises popover-next above 0. `BrnPointerReversal` shares
+  its words with `BrnTriggerPress` and `BrnTriggerFocused`, which are other concepts: asked the lead
+  whether to rename its members or leave the entry out.
 - `menu-884` and `menu-885` test React's synthetic event tree; an Angular portal has only the DOM tree.
 
 ### Gotchas (helper29)
