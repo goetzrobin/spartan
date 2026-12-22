@@ -607,3 +607,103 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
  - No new `eslint-disable`, `any` or `as unknown as` in `autocomplete-next`, and no allowlist change.
  - I did not run `pnpm ratchet`.
 ```
+
+## Review of the fixes above (`4e4b8825..b846c82a`)
+
+Fixed after it: the owed report of finding 3 and finding 4. Findings 1 and 2 are open: they need the
+form control to say whether the owner still has to answer.
+
+```text
+explicit-state: changes needed
+
+I read `git diff 4e4b8825e HEAD` for the two scoped paths at `b846c82a9`, the changed non-spec files, and the form-control, popover-announce and Base UI code they depend on. I ran nothing and changed nothing. "Traced" means followed by reading; nothing was reproduced in a browser.
+
+There is no blocker. The reported sequences are fixed and I found no new double proposal. What remains is that `typing === 'typed'` stands in for "a proposal is unanswered", and several steps clear it, or never set it, while one is still open.
+
+Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one level up.
+
+## Findings
+
+**1. `brnAutocompleteHolds` still drops a change when the open proposal is not a typed one, or when `typing` was reset. Should fix (item 2). Traced. Not a regression: these were dropped before too.**
+
+- **Where:** `brn-autocomplete-derived.ts:24-29`.
+- **Hidden state:** "a proposal is still unanswered".
+- **Main case, typed text, controlled `[value]`, popup open, value `'a'`:**
+  1. The user deletes everything. The model proposes `''`, sets `typing: 'typed'` and asks for `close input-clear`.
+  2. `onInput` sends that close at once, so `popup-closed` sets `typing: 'idle'` (`brn-autocomplete-popup.ts:77`). The value is still `'a'`.
+  3. The user types `'a'` again before the parent has answered. `Holds` is true, so nothing is proposed.
+  4. The parent's `''` arrives and the input is emptied. The last edit is lost.
+- **When it happens:** a delete-and-reinsert before a render, or at normal typing speed if the parent answers late (debounced or async). A controlled `open` that stays true, or `openOnInputClick`, avoids it.
+- **Same defect, other ways in:**
+
+| Way in | Where | Effect |
+|---|---|---|
+| Autofill (`typed: false`) | `brn-autocomplete-input.ts:66` | Sets `'idle'` while proposing. A following edit back, Escape or clear is dropped. |
+| Autofill after an unanswered typed edit | same line | Also switches the protection off. |
+| Hidden-input autofill | `brn-autocomplete-hidden-input.ts:42` | Never sets `typing`. |
+| Clear button | `brn-autocomplete-steps.ts:147` | Sets `'idle'` together with its own `''`. An edit back to the shown text is dropped. |
+| Item pick | `brn-autocomplete-pick.ts` | Never sets `typing`. From value `''`, clear before the answer is silent and the pick lands. |
+| Second edit cancelled while the first is unanswered | `value-refused`, `brn-autocomplete-steps.ts:180-186` | Clears the marker of the first edit. |
+
+- **Explicit form:** a field `proposal: none | { kind: 'pending'; value }`, separate from `typing`. Every `propose-value` sets it and only an answer ends it. `Holds` then compares with the pending value. A smaller option is to drop the shortcut and let the form control's `equalProposal` decide, since it already knows the awaited value.
+- **Tests:** `brn-autocomplete-unanswered-edit.spec.ts` covers only `typed: true` and never sends `popup-closed`.
+
+**2. Escape or clear on an unanswered first letter can leave that letter in the input. Should fix, conditional (item 1). The model part is traced; the DOM result is inferred from how Angular bindings work.**
+
+- **Steps:** controlled, value `''`. The user types `b` and the parent sets `'b'`. Escape follows before the render, and the parent sets `''`.
+- **Result:** the `[value]` host binding (`brn-autocomplete-input.ts`) last wrote `''` and sees `''` again, so it writes nothing. The input shows `b` while the value is `''`. I found no code that writes the text back.
+- **Compared with before:** the clear was lost, but text and value agreed. An uncontrolled root already had this gap.
+- **When it happens:** only if both events come before one render (zoneless or event coalescing).
+- **Hidden state:** the text the DOM shows when it differs from the model.
+- **Explicit form:** a command that writes the shown text to the input when Escape or clear answers an unanswered edit.
+
+**3. Refocus settles the reindex too bluntly. Note (item 2). Traced.**
+
+- **Where:** `brn-autocomplete-focus.ts:113`. The reported double report is fixed, but two narrow cases get worse if focus lands between a list change and its render:
+  - **Owed report lost:** the hovered item moves from index 0 to 2 (`reordering, reported: 0`), and the remembered index is also 2. Before and after are the same item at the same index, so no command goes out, and the owed 0 to 2 report is dropped. `away()` flushes this case; `returned()` does not.
+  - **Index not kept:** after a requery, `items-ordered` normally keeps the highlight by index. With the reindex settled it follows the item instead. That Base UI keeps the index here is my guess.
+- **Explicit form:** keep a pending `requeried` with `reported: at.index`, and compare with the last reported index when the same item is restored.
+
+**4. The early focus report does not check `disabled`. Note (item 3).**
+
+- **Where:** `brn-autocomplete-input.ts`, `_focusedEarly`.
+- **Traced:** `ngOnChanges` sends `disabled-changed`, which sets the focus to outside. If the element is still `activeElement` in the read phase, `input-focused` then sets it to inside, because the model does not check `disabled` for that event.
+- **Guess:** that the browser still reports a just-disabled input as active at that moment, and sends no blur later.
+- **Explicit form:** report only when `!untracked(this._disabled)`.
+
+## Traced and found sound
+
+**`brnAutocompleteHolds`**
+- **Uncontrolled and form-bound:** the value is stored in the same send, so `typing` is already settled and an equal edit stays silent.
+- **Controlled:** the edit back proposes once. `value-taken` then ends `typed`, so a trailing equal `input` event is silent.
+- **`announceEqualValue: false`:** the form control compares with the awaited value, so the way back is announced. Once the render has passed it is silent.
+- **Announced, after a parent that ignored the edit:** one extra equal proposal, as the handoff records.
+- **Refusing:** a single cancelled edit returns to `idle`, and the value never changed.
+- **Composing:** composing edits do not propose, `composition-ended` always does, and Escape is ignored meanwhile.
+
+**Inline Escape**
+- It proposes once and clears the completion. If the change is refused, the typed value shows again. Base UI also clears the inline text before the handler can cancel (`AutocompleteRoot.tsx`, `handleValueChange`).
+
+**Focus report**
+- **Truth:** it reads `activeElement`, including in a shadow root.
+- **Twice:** a second `input-focused` while already inside changes nothing, in every state.
+- **Server:** Angular returns a no-op there.
+- **Input removed before the render:** the callback is tied to the directive's `DestroyRef`, and a detached input is not active.
+- **Input in a popup:** same path, harmless.
+- **Hydration:** it should cover the reported case. The spec imitates it by swallowing the `focus` event, so real hydration remains a guess.
+
+**Other changes**
+- **Hidden input:** `brnFormControlAutofilled` does the same steps in the same order as the old code.
+- **`requestSubmit` check and `brnAutocompleteExpanded`:** behaviour is otherwise unchanged, and no user of the removed `store.inline` is left.
+- **Migration rows:** they match the config's exports. A row with the same `from` and `to` is already used in the combobox and select maps.
+
+## Checklist
+
+1. **Stored state outside the model:** finding 2. No new mutable field, container, timer, effect or writable signal.
+2. **Re-derived modes:** findings 1 and 3.
+3. **Untrue events:** finding 4, conditional. Otherwise none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state kind, event type, `default:` or optional state field. The three changed table cells are right.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. `tools/ratchet` is unchanged in this range, and I saw no new `eslint-disable`. I did not run the ratchet.
+```
