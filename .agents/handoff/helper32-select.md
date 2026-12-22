@@ -212,8 +212,8 @@ None known.
   is uncommitted.
 - The e2e clock in `apps/ui-e2e/src/select-next/select-next.spec.ts` is installed and paused at fixed
   dates; `afterEach` moves the mouse to 0,0 and resumes the clock before the final screenshot.
-- After merging main, run `pnpm parity --all --update` and `pnpm parity --map`. Resolve a `PARITY.md`
-  conflict by taking main's copy and regenerating.
+- After merging main, run `pnpm parity --all --update`. `PARITY.md` is not in git any more: `pnpm parity --map` writes
+  it, CI prints it. Do not add it back when a merge reports a conflict in it.
 - The pre-commit hook regenerates CLI templates; leave those out of commits.
 - `pnpm nx test tools` holds a docs snapshot. Run `pnpm update-ui-docs-snapshot` when an input is added.
 - ngModel writes twice: `setUpControl` writes the still-empty FormControl value (`null`)
