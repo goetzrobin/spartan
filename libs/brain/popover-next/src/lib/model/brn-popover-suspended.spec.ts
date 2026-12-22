@@ -22,6 +22,7 @@ const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open',
 const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
 const DISABLED = { reason: 'disabled', by: { kind: 'request', press: null } };
 const suspendOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: true };
+const suspendClosed: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: false };
 const suspend: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: null };
 const resume: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: null };
 const resumeOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
@@ -381,22 +382,27 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		from: { kind: 'trigger', trigger: T1 },
 		via: 'hover',
 	};
-	const PROGRAM = {
+	const programAt = (trigger: typeof T1 | null) => ({
 		kind: 'open',
-		owner: { kind: 'program', trigger: null },
+		owner: { kind: 'program', trigger },
 		mode: { kind: 'pinned', since: 'program' },
-	};
+	});
 
-	it.each([
+	describe.each([
 		['a hover', hovered],
 		['a hover whose pointer had left', [...hovered, left]],
 		['a hover that a press made sticky', [...hovered, press]],
 		['a press', [press, openInput(true)]],
-		['the program', [openInput(true)]],
-		['a hover, closed by the parent and suspended during its exit', [...hovered, openInput(false)]],
-	] as const)('is the parent, as for any open by its input, after %s opened it', (_name, opened) => {
-		expect(after(controlled, ...opened, suspendOpen, exit, resumeOpen)).toMatchObject(PROGRAM);
-		expect(after(controlled, ...opened, suspendOpen, resumeOpen)).toMatchObject(PROGRAM);
+	] as const)('opened by %s', (_name, opened) => {
+		it('is the parent, as for any open by its input, after the exit', () => {
+			expect(after(controlled, ...opened, suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
+		});
+
+		it('is the parent during the exit, and the popup stays at its trigger', () => {
+			const resumed = step(controlled, ...opened, suspendOpen, resumeOpen);
+			expect(resumed.state).toMatchObject(programAt(T1));
+			expect(resumed.commands.map((command) => command.type)).not.toContain('start-positioning');
+		});
 	});
 
 	it.each([
@@ -405,14 +411,34 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		['the pointer leaves', left],
 		['the pointer comes back', enter],
 	] as const)('is the parent also when %s while it is suspended', (_name, event) => {
-		expect(after(controlled, ...hovered, suspendOpen, exit, event, resumeOpen)).toMatchObject(PROGRAM);
+		expect(after(controlled, ...hovered, suspendOpen, exit, event, resumeOpen)).toMatchObject(programAt(null));
 	});
 
-	it('is the trigger that its trigger id names', () => {
+	it.each([
+		['after the exit', [exit]],
+		['during the exit', []],
+	] as const)('is the trigger that its trigger id names, %s', (_when, during) => {
 		const named: BrnPopoverContext = { ...controlled, triggerId: T2 };
-		expect(after(named, ...hovered, suspendOpen, exit, resumeOpen)).toMatchObject({
-			kind: 'open',
-			owner: { kind: 'program', trigger: T2 },
+		expect(after(named, ...hovered, suspendOpen, ...during, resumeOpen)).toMatchObject(programAt(T2));
+	});
+
+	const closedThenSuspended = [
+		['in the render after the one that closed it', [openInput(false), suspendClosed]],
+		['in the render that closed it', [suspendClosed]],
+		['after its exit', [openInput(false), exit, suspendClosed]],
+	] as const;
+
+	describe.each(closedThenSuspended)('after the parent closed it and it was suspended %s', (_when, closed) => {
+		it.each([
+			['with the end of the suspension', [exit, resumeOpen]],
+			['after the end of the suspension', [exit, resumeClosed, openInput(true)]],
+			['after the end of the suspension, during its exit', [resumeClosed, openInput(true)]],
+		] as const)('is the parent when it opens again %s', (_how, opened) => {
+			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject({
+				kind: 'open',
+				owner: { kind: 'program' },
+				mode: { kind: 'pinned' },
+			});
 		});
 	});
 });

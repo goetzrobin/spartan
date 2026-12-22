@@ -23,7 +23,7 @@ export function brnSuspendedWhileClosed(state: ClosedState, suspended: boolean):
 	return {
 		state: {
 			kind: 'suspended',
-			lastClose: state.lastClose,
+			lastClose: state.lastClose === null ? null : { ...state.lastClose, by: BRN_BY_REQUEST },
 			lastTrigger: state.lastTrigger,
 			kept: state.kept,
 			closes: state.closes,
@@ -33,13 +33,17 @@ export function brnSuspendedWhileClosed(state: ClosedState, suspended: boolean):
 	};
 }
 
+function ownerForgotten(step: BrnPopoverStep): BrnPopoverStep {
+	return step.state.kind === 'closing' ? { ...step, state: { ...step.state, by: BRN_BY_REQUEST } } : step;
+}
+
 export function brnSuspendedWhileOpen(
 	state: OpenState,
 	event: Extract<BrnPopoverEvent, { type: 'suspended-input' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	if (!event.suspended) return unchanged(state);
-	if (event.open === false) return brnCloseAnswered(state, 'suspended', context);
+	if (event.open === false) return ownerForgotten(brnCloseAnswered(state, 'suspended', context));
 	return closeWithoutAsking(
 		state,
 		{
@@ -56,7 +60,7 @@ export function brnSuspendedWhileOpen(
 export function brnSuspendedWhileClosing(state: ClosingState, suspended: boolean): BrnPopoverStep {
 	if (!suspended) return unchanged({ ...state, end: 'closed' });
 	return {
-		state: { ...state, end: 'suspended', openRequested: null, pressed: null, pendingOpen: null },
+		state: { ...state, by: BRN_BY_REQUEST, end: 'suspended', openRequested: null, pressed: null, pendingOpen: null },
 		commands: state.pendingOpen === null ? [] : [FORGET_HOVER],
 		request: null,
 	};

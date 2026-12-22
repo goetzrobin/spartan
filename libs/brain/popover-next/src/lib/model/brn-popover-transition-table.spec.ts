@@ -39363,10 +39363,9 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'suspended-input/off/open': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'suspended-input/off': ['closing/dismissed then closed'],
 		'trigger-id-input': ['closing/dismissed then suspended'],
@@ -39519,10 +39518,9 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'suspended-input/off/open': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'suspended-input/off': ['closing/hover-ended then closed'],
 		'trigger-id-input': ['closing/hover-ended then suspended'],
