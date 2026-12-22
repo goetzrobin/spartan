@@ -5767,7 +5767,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: "rangeDrag: 'none' (default), 'range' or 'only'",
 				by: 'agent',
 				note: "Base UI has no range drag. The range now follows the pointer from the point where it was pressed and rounds to the nearest step; 1.x added up the moves and cut off to the last step. A range with a disabled thumb does not move; 1.x thumbs had no disabled input. With 'only', Page Up, Page Down and Shift with an arrow move the range by largeStep; 1.x moved it ten steps. A press that does not move only moves the focus to the closest thumb.",
-				step: 'Replace draggableRange with rangeDrag="range", and draggableRange with draggableRangeOnly with rangeDrag="only". Drop draggableRangeOnly without draggableRange: it did nothing. Replace the data-draggable-range attribute of the range with data-range-drag.',
+				step: 'Replace draggableRange with rangeDrag="range", and draggableRange with draggableRangeOnly with rangeDrag="only". Drop draggableRangeOnly without draggableRange: it did nothing. Replace the data-draggable-range attribute of the range with data-range-drag. hlm-slider no longer sets a move cursor on the range; add one for [data-range-drag] in the app if it is wanted.',
 			},
 			{
 				id: 'ticks',
