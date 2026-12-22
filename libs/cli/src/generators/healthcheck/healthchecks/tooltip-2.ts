@@ -58,7 +58,7 @@ type TooltipRow = (typeof TOOLTIP_ROWS_COVERED)[number];
 
 /**
  * Lists the 1.x tooltips. The one sign of a 1.x tooltip is the text or template on the attribute: `hlmTooltip` alone
- * is the root of 2.0, which has `sideOffset` too. A fixed text gets the edits that make it a 2.0 tooltip, where the
+ * is the root of 2.0, which has `sideOffset` too. What is surely a text gets the edits that make it a 2.0 tooltip, where the
  * template and its `component` show that nothing else changes. The inputs beside it are then part of those edits.
  */
 export function findTooltipMigrations(
@@ -169,5 +169,5 @@ export const tooltip2Healthcheck: Healthcheck = {
 		return true;
 	},
 	prompt:
-		'Would you like to write the tooltips with a fixed text as 2.0 tooltips? They keep the delay and the arrow of 1.x: delay="0" on the trigger and <hlm-tooltip-arrow /> in the content. Remove the two afterwards to get the 2.0 defaults, a delay of 600ms and no arrow. It also replaces the tooltip helm files you did not change.',
+		'Would you like to write the tooltips that surely hold a text as 2.0 tooltips? They keep the delay and the arrow of 1.x: delay="0" on the trigger and <hlm-tooltip-arrow /> in the content. Remove the two afterwards to get the 2.0 defaults, a delay of 600ms and no arrow. It also replaces the tooltip helm files you did not change.',
 };

@@ -2,6 +2,7 @@ import type { DecoratedClass } from './component-parts';
 import { closeTagStart, type Edit, openTagEnd, removeAttribute, renameAttribute } from './overlay-migration';
 import { type TemplateAttribute, type TemplateTag, VOID_ELEMENTS } from './template-tags';
 import type { TemplateAncestor, TemplateElement } from './template-tree';
+import { tooltipText } from './tooltip-text';
 
 /** Where the 1.x inputs beside the text go. The outputs `show` and `hide` have no counterpart of their own. */
 const TO_ROOT: Record<string, string> = { position: 'side', sideOffset: 'sideOffset', tooltipDisabled: 'disabled' };
@@ -20,8 +21,8 @@ const NEUTRAL_ELEMENTS = ['ng-icon', 'hlm-icon', 'hlm-spinner', 'ng-container'];
 const SELECTING = /^hlm-?(?:avatar|carousel|radio|command|scroll-?area|date)/i;
 /** Elements that give their content another namespace, where the tooltip content cannot be an HTML element. */
 const OPAQUE = ['svg', 'math'];
-/** Characters that text content reads as syntax and an attribute does not. */
-const SYNTAX = /[{}@<]/;
+/** The trigger of a 2.0 menu, which has no value. It and the trigger of the tooltip work on one element. */
+const MENU_TRIGGER = 'hlmDropdownMenuTrigger';
 
 const isNative = (name: string) => !name.includes('-');
 const isBound = ({ kind }: TemplateAttribute) => kind === 'input' || kind === 'two-way';
@@ -51,10 +52,12 @@ export const importsTooltipParts = (owner: DecoratedClass | null | undefined) =>
 	/\bHlmTooltipImports\b/.test(owner?.imports ?? '');
 
 /**
- * The edits that make a 1.x tooltip with a fixed text a 2.0 one, or null when the template does not show that the
- * element keeps working: a root around it, the trigger on it and the text in a portal behind it. `text` is the
+ * The edits that make a 1.x tooltip a 2.0 one, or null when the template does not show that it holds a text and that
+ * the element keeps working: a root around it, the trigger on it and the text in a portal behind it. `text` is the
  * template the elements come from. The trigger gets the delay of 0 that 1.x had, and the content its arrow. An app
- * with a delay of its own (`hasOwnDelay`) gets no delay written, because that would win over its config.
+ * with a delay of its own (`hasOwnDelay`) gets no delay written, because that would win over its config. A text that
+ * can be empty disables the root while it is, and a `[disabled]` that the trigger would take from a plain element
+ * becomes the attribute.
  */
 export function tooltipRewrite(
 	text: string,
@@ -64,15 +67,16 @@ export function tooltipRewrite(
 	hasOwnDelay: boolean,
 ): Edit[] | null {
 	const { attributes } = tag;
-	const value = content.value ?? '';
-	if (content.name !== 'hlmTooltip' || content.kind !== 'plain' || value.trim() === '' || SYNTAX.test(value))
-		return null;
+	const shown = tooltipText(content);
+	if (content.name !== 'hlmTooltip' || shown === null) return null;
+	if (shown.maybeEmpty !== null && attributes.some(({ name }) => name === 'tooltipDisabled')) return null;
 
 	const own = [content.name, ...Object.keys(TO_ROOT), ...Object.keys(TO_TRIGGER)];
 	const isInput = ({ kind }: TemplateAttribute) => kind === 'plain' || kind === 'input';
 	const isOwn = (attribute: TemplateAttribute) => own.includes(attribute.name) && isInput(attribute);
 	const others = attributes.filter((attribute) => !isOwn(attribute));
-	if (!isNeutral({ ...tag, attributes: others }) || tag.name === 'ng-container' || !keepsChildren(ancestors))
+	const beside = others.filter(({ name, value }) => name !== MENU_TRIGGER || value !== null);
+	if (!isNeutral({ ...tag, attributes: beside }) || tag.name === 'ng-container' || !keepsChildren(ancestors))
 		return null;
 	if (attributes.filter(({ name, kind }) => name === content.name && kind !== 'ref').length > 1) return null;
 	if (
@@ -80,7 +84,8 @@ export function tooltipRewrite(
 	) {
 		return null;
 	}
-	const isButton = others.some(({ name }) => name === 'hlmBtn');
+	const passesDisabled = others.some(({ name }) => name === 'hlmBtn');
+	const disabled = passesDisabled ? [] : others.filter((own) => own.name === 'disabled' && isBound(own));
 	const blocks = ({ name, kind, value: target }: TemplateAttribute) =>
 		(kind === 'ref' && /Tooltip$/.test(target ?? '')) ||
 		(kind === 'star' && !MOVABLE.includes(name)) ||
@@ -88,11 +93,8 @@ export function tooltipRewrite(
 		name === 'i18n-hlmTooltip' ||
 		TRIGGER_INPUTS.includes(name) ||
 		TRIGGER_ATTRIBUTES.includes(name);
-	if (
-		others.some((attribute) => blocks(attribute) || (attribute.name === 'disabled' && isBound(attribute) && !isButton))
-	) {
+	if (others.some(blocks) || disabled.some(({ kind, value }) => kind !== 'input' || !value || !isNative(tag.name)))
 		return null;
-	}
 
 	const openEnd = openTagEnd(text, tag);
 	if (openEnd === -1) return null;
@@ -115,6 +117,7 @@ export function tooltipRewrite(
 	});
 	const quote = text[content.valueStart - 1];
 	if (quote !== '"' && quote !== "'") return null;
+	if (shown.maybeEmpty !== null) moved.push(` [disabled]=${quote}!(${shown.maybeEmpty})${quote}`);
 	const needsDelay = !hasOwnDelay && !attributes.some(({ name }) => name === 'showDelay');
 	return [
 		{ start: tag.start, end: tag.start, text: `<ng-container hlmTooltip${moved.join('')}>` },
@@ -127,10 +130,15 @@ export function tooltipRewrite(
 		...attributes
 			.filter((attribute) => attribute.name in TO_TRIGGER && isInput(attribute))
 			.map((attribute) => renameAttribute(attribute, TO_TRIGGER[attribute.name])),
+		...disabled.map((attribute) => ({
+			start: attribute.start,
+			end: attribute.end,
+			text: `[attr.disabled]=${quote}(${attribute.value}) || null${quote}`,
+		})),
 		{
 			start: end,
 			end,
-			text: `<hlm-tooltip-content *hlmTooltipPortal>${value}<hlm-tooltip-arrow /></hlm-tooltip-content></ng-container>`,
+			text: `<hlm-tooltip-content *hlmTooltipPortal>${shown.content}<hlm-tooltip-arrow /></hlm-tooltip-content></ng-container>`,
 		},
 	];
 }
