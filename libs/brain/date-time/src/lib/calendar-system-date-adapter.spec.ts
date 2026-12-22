@@ -93,6 +93,27 @@ describe('calendar system date adapters', () => {
 		expect(buddhist.add(new Date(2024, 0, 31), { months: 1 })).toEqual(new Date(2024, 1, 29));
 	});
 
+	it('counts the months of the year of the date', () => {
+		expect(buddhist.monthsInYear(new Date(2024, 0, 1))).toBe(12);
+		expect(ethiopic.monthsInYear(new Date(2024, 0, 1))).toBe(13);
+		expect(hebrew.monthsInYear(new Date(2024, 9, 2))).toBe(13);
+		expect(hebrew.monthsInYear(new Date(2024, 9, 3))).toBe(12);
+		expect(ethiopic.monthsInYear(new Date(Number.NaN))).toBeNaN();
+	});
+
+	it('cuts the thirteenth month back when the new Hebrew year has only 12', () => {
+		const elul = hebrew.create({ year: 5784, month: 12, day: 29 });
+		expect(fieldsOf(hebrew, hebrew.set(elul, { year: 5785 }))).toEqual([5785, 11, 29]);
+		expect(fieldsOf(hebrew, hebrew.add(elul, { years: 1 }))).toEqual([5785, 11, 29]);
+	});
+
+	it('keeps the last month of the year in the calendars whose years all have the same months', () => {
+		const pagume = ethiopic.create({ year: 2015, month: 12, day: 6 });
+		expect(fieldsOf(ethiopic, ethiopic.set(pagume, { year: 2016 }))).toEqual([2016, 12, 5]);
+		const december = buddhist.create({ year: 2567, month: 11, day: 31 });
+		expect(fieldsOf(buddhist, buddhist.set(december, { year: 2568 }))).toEqual([2568, 11, 31]);
+	});
+
 	it('moves from Adar I to Adar in a common year and back to Adar II', () => {
 		const adarOne = hebrew.create({ year: 5784, month: 5, day: 1 });
 		const adar = hebrew.set(adarOne, { year: 5785 });

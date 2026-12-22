@@ -78,6 +78,10 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 		return this._day(date).month;
 	}
 
+	monthsInYear(date: Date): number {
+		return isInvalid(date) ? Number.NaN : this._system.monthsInYear(this.getYear(date));
+	}
+
 	getDate(date: Date): number {
 		return this._day(date).day;
 	}
