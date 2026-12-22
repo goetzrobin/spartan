@@ -494,3 +494,116 @@ I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no r
    - `a11y-baseline.json` gained three autocomplete-next stories, all at 0.
    - No allowlist grew, no rule changed, and I saw no `eslint-disable` in the files I read.
    - `explicitState` has no `autocomplete-next` entry, before or after this change. `ratchet.mjs` applies `startAtZero` to that section, which I take to mean a limit of 0. I did not confirm the current counts, and I cannot tell from the diff whether the baseline was edited by hand.
+
+## Review of the whole branch, on `4e4b8825`
+
+After it: 1 to 5 are fixed, each with a test that fails without the fix (3 is text). Of 6, the expanded state, the shared autofill helper and the `requestSubmit` check are done. 7 is older and needs a form-control change.
+
+```text
+explicit-state: changes needed
+
+Reviewed `4e4b8825e` against `origin/claude/form-control-round-1` (`478f64a89`) and `origin/main` (`22af4ff23`). I only read code: no test, build, lint or ratchet run, and no file changed. "Traced" means I followed the code by reading. Nothing was reproduced in a browser.
+
+I found no blocker. There are 3 "should fix" findings that this branch introduces, 1 conditional "should fix", 1 older "should fix", and notes.
+
+Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one level up.
+
+## Introduced by this branch
+
+**1. An edit that returns to the old text is dropped while a controlled parent still has to answer. Should fix (item 2). Traced.**
+- **Where:** `model/brn-autocomplete-steps.ts:188-190` and `model/brn-autocomplete-input.ts:71-82`.
+- **Steps:**
+1. The app binds `[value]="v()"` with `v = 'a'` and sets `v` from `(valueChange)`.
+2. An input event brings the text `'ab'`. The model proposes it, `typing` becomes `'typed'`, and the parent sets `v = 'ab'`, not rendered yet.
+3. Before that render, a second input event brings `'a'` (delete and reinsert by an IME or autocorrect, or event coalescing or zoneless).
+4. `event.value === brnAutocompleteInputValue(state)` compares with the old rendered value `'a'`, so the model sets `typing: 'idle'` and proposes nothing.
+5. The render delivers `'ab'`.
+- **Result:** the input jumps back to `'ab'` and the user's last edit is lost. `'a'` should be proposed. Base UI's `onChange` has no such check.
+- **Compared with the bases:**
+- On form-control-round-1 the edit is announced: autocomplete always proposes there, and `brnLatestValue` compares with the awaited `'ab'`. This branch undoes that.
+- `origin/main` shows the same symptom for another reason: its form control refuses the edit as equal to `state.value`.
+- **The table pins the wrong outcome:** `open/typing` × `input-edited/same` (`brn-autocomplete-table-open-other.test.ts:36`) and `inline/typing` × the same column (`brn-autocomplete-table-inline-typing.test.ts:33`).
+- **Hidden state:** "a proposal is still unanswered".
+- **Form:** take the short cut only when no edit is pending (`typing !== 'typed'`). Better is an explicit `proposal: none | { kind: 'pending'; by: 'typing' | 'pick'; value }` field, compared with its value. That field also replaces the test in `brnAutocompleteValueTaken` (`brn-autocomplete-input.ts:156`), which works out "pending" from `typing` and `submit`.
+- **Same shape:** the new inline Escape (`brn-autocomplete-inline.ts:136`) is dropped when `state.value === ''` while a first letter is pending. Clear and closed Escape have the same test, already on `origin/main`.
+
+**2. Refocus leaves the old reindex pending, so the highlight is reported twice. Should fix, small (item 2). Traced.**
+- **Where:** `model/brn-autocomplete-focus.ts:96-116` (`returned`).
+- **Steps:** inline, `keepHighlight`, `mode="none"`.
+1. ArrowDown highlights `a` (index 0), then the input blurs. The model remembers `a`.
+2. The pointer hovers `b` (index 1) and leaves; `keepHighlight` keeps `b`.
+3. A button handler runs `control.setValue('x'); input.focus()`.
+4. The write gives `reindex: requeried, reported: 1` and waits for the render.
+5. Focus restores `a` and reports `a@0`, but keeps the reindex that belonged to `b`.
+6. After the render, `items-ordered` compares `a` with reported index 1.
+- **Result:** `itemHighlighted` fires a second time for `a@0`, and the item is scrolled to again. It should fire once.
+- `away()` settles the reindex; `returned()` does not. The case in `brn-autocomplete-refocus.spec.ts` starts with no highlight after the blur, so it misses this.
+- **Form:** set `reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED` when a highlight is restored, and add a table row for "inline, outside, hovered, requeried".
+
+**3. The migration map says 2.0 has no config, and this branch adds one. Should fix (documentation).**
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:185-212`.
+- `sym-config-type`, `sym-provide-config` and `sym-inject-config` have `"to": null` and tell the reader to remove the provider because "2.0 has no autocomplete config".
+- `brn-autocomplete-config.ts` exports exactly those three names, and row `equal-value-announced` (line 41) recommends `provideBrnAutocompleteConfig`. Someone following the file gets both instructions.
+- The same text is in `apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts:411-431`.
+- **Form:** keep the three names, and say that the 1.x keys move to root inputs and the 2.0 config holds only `announceEqualValue`.
+
+**4. An input that is focused before its directive listens stays "outside". Should fix, conditional (item 1).**
+- **Where:** `brn-autocomplete-input.ts:71,149`. Only the `focus` event sends `input-focused`, and the initial state is `focus: 'outside'`.
+- **Steps:** a server-rendered inline list with `autoHighlight`. The user focuses the input before hydration, then types `ap` afterwards.
+- **Result:** `brnAutocompleteInlineArmed` (`brn-autocomplete-focus.ts:142`) resets `typing` when the value arrives, so nothing is highlighted until the user leaves and returns. Base UI reads `activeElement` at that moment (`AriaCombobox.tsx`, `syncHighlight`), so it highlights.
+- **Certainty:** the model part is traced. The hydration part is a guess, not reproduced. It needs hydration without event replay. The docs app calls `provideClientHydration()` without `withEventReplay()`, and in the installed 21.2.26 that is a separate feature.
+- **Form:** report the focus once after the first render, as an `input-focused` event or as a `focus` field on `input-registered`.
+
+**5. Escape does not clear an inline completion when the typed value is empty. Note, a Base UI difference. Traced.**
+- **Where:** `model/brn-autocomplete-inline.ts:136`.
+- **Steps:** inline, `mode="both"`, empty input. ArrowDown shows `Apple` as a completion with value `''`; then Escape.
+- **Result:** the function returns early and `Apple` stays. Base UI calls `setInputValue('')`, which clears the inline text (`AutocompleteRoot.tsx`, `handleValueChange`). The `inline/completing` row only covers value `'a'`.
+- **Form:** test the shown text (`brnAutocompleteInputValue`), and clear `completion` when the value is already empty.
+
+**6. Smaller notes**
+- `brn-autocomplete-input.ts:106` (item 2): `_expanded = isOpen() || inline()` works out a mode in a directive. Move it to `brn-autocomplete-derived.ts`. The handoff already lists it.
+- `model/brn-autocomplete-focus.ts:142-152` (item 2): "may still auto-highlight" is recorded by overwriting `typing` with `'idle'`. The handoff keeps this on purpose; I still count it as a re-derived mode.
+- `model/brn-autocomplete-inline.ts` (`asOpen`, `backInline`): inline is passed off as `open` with a made-up `inputPlacement`. This is sound today, because the delegation spec proves the fallback is unreachable.
+- `model/brn-autocomplete-inline-switch.ts`, `case 'open'`: with `suspended`, the popover announces `popup-closed` first, so the model is `closing` or `closed` when `inline-changed` arrives. I found no real path into this branch. Rows such as `inline/awaiting-render` are built through it.
+- `brn-autocomplete-inputs.ts:42-50` repeats `brnFormControlAutofilled`, which is on `origin/main` and used by select and combobox. The handoff queues it.
+- `brn-autocomplete-store.ts:94-96`: `form?.requestSubmit()` throws where the method is missing; Base UI checks first. Also queued.
+
+## Already on origin/main (checked there)
+
+**7. A submit armed by a pick survives a parent that ignores the change. Should fix (item 2). Traced.**
+- **Steps:** controlled `[value]`, `submitOnItemClick`.
+1. The user picks `Cherry`; the parent keeps its value without cancelling.
+2. `submit: awaiting-value 'Cherry'` stays through `closing` and `closed`.
+3. Later the app sets the value to `Cherry` itself.
+- **Result:** the form is submitted without a user action.
+- **What this branch changes:** it extends this to inline and to the hidden input. `typing: 'typed'` can stay armed the same way.
+- **Form:** the form control now knows the parent did not answer (`owner-render-passed`) but does not tell its governor. An `unanswered` outcome could end both. That is a form-control change.
+
+## Traced and found sound
+- **Suspended popover:**
+- Going inline closes the popup without asking.
+- A controlled `open` that stayed true reopens on leaving. That open reaches the model while it is still inline, is kept in `popup`, and leaving goes to `open`.
+- Toggling back during the exit animation works for both controlled and free popups.
+- **Requests while inline:** `inlineRequest` lets only `press-highlighted` through, so typing, Enter, item and hash-link presses never ask the popover to open or close.
+- **Picks:**
+- Click and Enter each propose once and submit once.
+- The close carries the stored key event as its cause.
+- `item-press-close` comes only from item events.
+- **Equal picks:** on and off, controlled, free and form-bound, each submits once. A cancelled change ends the submit.
+- **Hidden input:** in every live state either the hidden or the visible input owns the name. The render wait means a controlled value is in the form before it submits. A refused autofill is put back.
+- **Destroy:** when a value handler destroys the component, `destroyed` is queued before the value events, so no render callback is registered on a dead injector.
+- **Blur, window blur, disabled and removed input while inline:** these match `ComboboxInput.tsx` `onFocus` / `onBlur`, apart from finding 2.
+- **Late items:** they highlight only while focused, or with `'always'`, as in Base UI.
+
+## Checklist
+1. **Stored state outside the model:** finding 4. No mutable field, module container, timer, effect or writable signal found.
+2. **Re-derived modes:** findings 1, 2, 7 and the first two notes in 6.
+3. **Untrue events:** none found. The store's `disabled-changed: false` ignores the input's own `disabled`, which is harmless because `false` changes nothing.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none missing, by reading the coverage test. Two cells pin the wrong outcome (finding 1), and two situations have no row (findings 2 and 5). No `default:` and no optional state field.
+6. **Coordination outside a model:** none found. The old trigger gate is gone.
+7. **Ratchet:** none found, by reading only.
+ - `a11y-baseline.json` gains one story at 0, and `baseline.json` is unchanged.
+ - No new `eslint-disable`, `any` or `as unknown as` in `autocomplete-next`, and no allowlist change.
+ - I did not run `pnpm ratchet`.
+```
