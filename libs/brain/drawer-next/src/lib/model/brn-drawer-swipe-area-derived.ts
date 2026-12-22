@@ -1,12 +1,7 @@
-import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core/pure';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
-import { brnDrawerDisplacement } from './brn-drawer-gesture';
-import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
-import type {
-	BrnDrawerSwipeAreaContext,
-	BrnDrawerSwipeAreaKey,
-	BrnDrawerSwipeAreaState,
-} from './brn-drawer-swipe-area';
+import { type BrnPointerType, type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import type { BrnDrawerState, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
+import { brnDrawerSameSource } from './brn-drawer-step-helpers';
+import type { BrnDrawerSwipeAreaContext, BrnDrawerSwipeAreaState } from './brn-drawer-swipe-area';
 import {
 	brnDrawerSwipeAreaClosedDistance,
 	brnDrawerSwipeAreaPopupSize,
@@ -14,13 +9,32 @@ import {
 } from './brn-drawer-swipe-area-geometry';
 
 export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean): BrnDrawerSwipeAreaContext {
-	return state.kind === 'destroyed'
+	return state.kind === 'destroyed' || state.popup === 'unmounted'
 		? { open, popupWidth: brnPx(0), popupHeight: brnPx(0) }
 		: { open, popupWidth: state.layout.popupWidth, popupHeight: state.layout.popupHeight };
 }
 
-export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState, area: BrnDrawerSwipeAreaKey): boolean {
-	return state.kind === 'swiping' && state.area === area;
+export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState): boolean {
+	return state.kind === 'swiping';
+}
+
+export function brnDrawerSwipeAreaRunBy(state: BrnDrawerSwipeAreaState, source: BrnDrawerSwipeSource): boolean {
+	return state.kind === 'swiping' && brnDrawerSameSource(state.source, source);
+}
+
+export function brnDrawerSwipeAreaReadsControl(state: BrnDrawerSwipeAreaState): boolean {
+	switch (state.kind) {
+		case 'awaiting-axis':
+		case 'awaiting-scroll-edge':
+		case 'awaiting-clear-point': {
+			return true;
+		}
+		case 'idle':
+		case 'left-to-browser':
+		case 'swiping': {
+			return false;
+		}
+	}
 }
 
 export function brnDrawerSwipeAreaEnabled(disabled: boolean, open: boolean, swiping: boolean): boolean {
@@ -34,7 +48,7 @@ export function brnDrawerPointerInput(pointerType: string): BrnDrawerPointerInpu
 }
 
 export interface BrnDrawerSwipeAreaVisual {
-	readonly movement: BrnDrawerPoint;
+	readonly movement: BrnPxPoint;
 	readonly progress: number;
 }
 
@@ -63,9 +77,10 @@ export function brnDrawerSwipeAreaVisual(
 	state: BrnDrawerSwipeAreaState,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaVisual | null {
-	if (state.kind === 'idle' || !context.open || state.axis !== 'open-axis') {
+	if (state.kind !== 'swiping' || !context.open || state.shown.kind === 'none') {
 		return null;
 	}
+	const { offset } = state.shown;
 	const closedOffset = brnDrawerSwipeAreaClosedDistance(
 		state.closed,
 		brnDrawerSwipeAreaPopupSize(state.direction, context),
@@ -73,7 +88,7 @@ export function brnDrawerSwipeAreaVisual(
 	if (closedOffset <= 0) {
 		return null;
 	}
-	const displacement = Math.max(0, brnDrawerDisplacement(state.direction, state.offset.x, state.offset.y));
+	const displacement = Math.max(0, brnSwipeDisplacement(state.direction, offset.x, offset.y));
 	const damped = displacement > closedOffset ? closedOffset + Math.sqrt(displacement - closedOffset) : displacement;
 	const along = (closedOffset - damped) * towardDismissal(state.direction);
 	return {

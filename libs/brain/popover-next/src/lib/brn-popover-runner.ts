@@ -157,6 +157,8 @@ export class BrnPopoverRunner {
 			}
 			case 'track-hover-exit':
 			case 'track-nested-exit':
+			case 'track-nested-return':
+			case 'stop-nested-return':
 			case 'stop-hover-exit-tracking': {
 				this._host.hoverExit(command);
 				this._host.behavior.hoverExit(command);
