@@ -4,13 +4,12 @@ import { describe, expect, it } from 'vitest';
 import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
+import type { BrnDrawerSwipeAreaContext, BrnDrawerSwipeAreaEvent } from './brn-drawer-swipe-area';
 import {
-	type BrnDrawerSwipeAreaContext,
-	type BrnDrawerSwipeAreaEvent,
-	type BrnDrawerSwipeAreaState,
-	brnInitialDrawerSwipeArea,
-	nextBrnDrawerSwipeArea,
-} from './brn-drawer-swipe-area';
+	type BrnDrawerSwipeAreasState,
+	brnInitialDrawerSwipeAreas,
+	nextBrnDrawerSwipeAreas,
+} from './brn-drawer-swipe-areas';
 import {
 	brnDrawerDriverBackdropProgress,
 	brnDrawerDriverHoldsTransition,
@@ -71,27 +70,27 @@ const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
 		area: 'area',
 		source: mouse,
 		pointer: at(250, 16),
-		overControl: false,
+		control: { kind: 'observed', over: false },
 		defaultPrevented: false,
 		scrollEdge: { kind: 'not-observed' },
 	},
 ];
 
-const areaSwiping = areaEvents.reduce<BrnDrawerSwipeAreaState>(
-	(state, event) => nextBrnDrawerSwipeArea(state, event, { ...areaOpen, open: false }).state,
-	brnInitialDrawerSwipeArea(),
+const areaSwiping = areaEvents.reduce<BrnDrawerSwipeAreasState>(
+	(state, event) => nextBrnDrawerSwipeAreas(state, event, { ...areaOpen, open: false }).state,
+	brnInitialDrawerSwipeAreas(),
 );
 
 describe('BrnDrawer swipe driver', () => {
 	it('names no driver while neither the popup nor a swipe area swipes', () => {
-		const driver = brnDrawerSwipeDriver(resting, brnInitialDrawerSwipeArea(), areaOpen);
+		const driver = brnDrawerSwipeDriver(resting, brnInitialDrawerSwipeAreas(), areaOpen);
 		expect(driver).toEqual({ kind: 'none' });
 		expect(brnDrawerDriverSwiping(driver)).toBe(false);
 		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
 	});
 
 	it('names the popup while the popup swipes, and moves it by its own offset', () => {
-		const driver = brnDrawerSwipeDriver(popupSwiping, brnInitialDrawerSwipeArea(), areaOpen);
+		const driver = brnDrawerSwipeDriver(popupSwiping, brnInitialDrawerSwipeAreas(), areaOpen);
 		expect(driver).toEqual({ kind: 'popup' });
 		expect(brnDrawerDriverSwiping(driver)).toBe(true);
 		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
@@ -101,7 +100,7 @@ describe('BrnDrawer swipe driver', () => {
 	});
 
 	it('names a pressed driver from the press, before the drag is attributed, which marks swiping but does not move', () => {
-		const driver = brnDrawerSwipeDriver(popupPressed, brnInitialDrawerSwipeArea(), areaOpen);
+		const driver = brnDrawerSwipeDriver(popupPressed, brnInitialDrawerSwipeAreas(), areaOpen);
 		expect(driver).toEqual({ kind: 'pressed' });
 		expect(brnDrawerDriverSwiping(driver)).toBe(true);
 		expect(brnDrawerDriverHoldsTransition(driver)).toBe(false);
@@ -127,7 +126,7 @@ describe('BrnDrawer swipe driver', () => {
 
 	it('decides every pair of a drawer and a swipe-area gesture: an area that moves the open popup wins', () => {
 		const drawers = { resting, popupPressed, popupSwiping } as const;
-		const areas = { idle: brnInitialDrawerSwipeArea(), areaSwiping } as const;
+		const areas = { idle: brnInitialDrawerSwipeAreas(), areaSwiping } as const;
 		const table: Record<keyof typeof drawers, Record<keyof typeof areas, string>> = {
 			resting: { idle: 'none', areaSwiping: 'area' },
 			popupPressed: { idle: 'pressed', areaSwiping: 'area' },

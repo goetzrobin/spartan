@@ -26,6 +26,9 @@ export type BrnDrawerSwipeAreaPhase = 'unlocked' | 'open-axis' | 'opened';
 
 export type BrnDrawerSwipeAreaKey = BrnPopoverSwipeGuardSource;
 
+export type BrnDrawerSwipeAreaControlReading =
+	{ readonly kind: 'not-observed' } | { readonly kind: 'observed'; readonly over: boolean };
+
 export interface BrnDrawerSwipeAreaTouch {
 	readonly area: BrnDrawerSwipeAreaKey;
 	readonly source: BrnDrawerSwipeSource;
@@ -75,7 +78,7 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly area: BrnDrawerSwipeAreaKey;
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
-			readonly overControl: boolean;
+			readonly control: BrnDrawerSwipeAreaControlReading;
 			readonly defaultPrevented: boolean;
 			readonly scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading;
 	  }
@@ -158,7 +161,7 @@ function whileHeld(
 			return brnDrawerSwipeAreaOpened(state);
 		}
 		case 'area-disabled': {
-			return brnDrawerSwipeAreaDisabled(state, event.area);
+			return brnDrawerSwipeAreaDisabled(state);
 		}
 		case 'area-popup-mounted': {
 			return { state: brnDrawerSwipeAreaPopupMounted(state, event.popupTransform, context), commands: [] };

@@ -214,19 +214,24 @@ How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-
 - A press that still waits ends when something else opens the drawer, also when the drawer closes again before the next
   move (`DrawerSwipeArea.tsx:138`, `388-397`).
 - A move with two fingers does not swipe, but the scroll edge is judged from where it ended (`useSwipeDismiss.ts:960-963`).
-- Moves and ends count only for the area that saw them, since each area of Base UI has its own `useSwipeDismiss`.
+- Every area of a drawer has a gesture of its own, as every area of Base UI has its own `useSwipeDismiss`. The area that
+  moved the popup last shows where it is.
+- The popup follows a swipe from 1px on and stays where it was before that (`DrawerSwipeArea.tsx`, `onProgress`).
 - A press on a button, link, field or label inside the area waits until the point is beside it (`useSwipeDismiss.ts:41`,
   `418-421`, `619-632`, `882-930`). A touch then keeps the travel since the press, a mouse swipe starts where it left the
   control and captures the pointer only then. A prevented move ends the wait of a mouse (`useSwipeDismiss.ts:883-889`).
 - A release and a cancel are decided from the last move (`useSwipeDismiss.ts:761-764`). A move without a held button is
   a move and then a release (`useSwipeDismiss.ts:869-879`, `937-943`), so a short one opens the drawer and closes it.
-- Any finger of an area drives its touch swipe, as in Base UI. Mouse and pen are told apart by their id, where Base UI takes the move
-  and the end of either.
+- Any finger of an area drives its touch swipe, as in Base UI.
+
+Recorded difference: a mouse and a pen are told apart by their id, where Base UI takes the move and the end of either
+(`useSwipeDismiss.ts:756`, `842`). The test is in `brn-drawer-swipe-area-sharing.spec.ts`.
 
 These commands replay random gestures through Base UI's own `DrawerSwipeArea` and through the model, with 0 mismatches for
-one finger, two fingers, a second finger outside the area, an area disabled meanwhile and a control inside the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at
-the pinned commit. Not covered: three fingers. Known to differ: a drawer that something else opens during a running swipe,
-and a parent that refuses the opening of a swipe whose only move no longer holds the button.
+one finger, two fingers on one area or on two, a finger outside the area, an area disabled meanwhile and a control inside
+the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at the pinned commit. Not covered: three fingers.
+Known to differ: a drawer that something else opens and closes during a running swipe, and a parent that refuses the
+opening of a swipe whose only move no longer holds the button.
 
 ```bash
 export BASE_UI_DIR=../base-ui OUT=/tmp/swipe-area-replay.mjs

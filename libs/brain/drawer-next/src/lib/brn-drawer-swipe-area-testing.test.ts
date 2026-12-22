@@ -68,13 +68,13 @@ export function pointer(
 	type: string,
 	point: Point,
 	time: number,
-	init: { readonly buttons: number; readonly pointerType?: string },
+	init: { readonly buttons: number; readonly pointerType?: string; readonly pointerId?: number },
 ): boolean {
 	const event = new PointerEvent(type, {
 		bubbles: true,
 		cancelable: true,
 		composed: true,
-		pointerId: 1,
+		pointerId: init.pointerId ?? 1,
 		pointerType: init.pointerType ?? 'mouse',
 		button: type === 'pointermove' ? -1 : 0,
 		buttons: init.buttons,

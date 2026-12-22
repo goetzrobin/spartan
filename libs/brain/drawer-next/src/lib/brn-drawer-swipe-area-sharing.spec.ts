@@ -9,7 +9,7 @@ import { need, settle } from './brn-drawer-testing.test';
 	imports: [BrnDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnDrawer (openChange)="changes.push($event)">
+		<div brnDrawer style="padding-top: 150px" (openChange)="changes.push($event)">
 			<div brnDrawerSwipeArea data-testid="first" style="width: 200px; height: 200px">
 				<button type="button" data-testid="button" style="display: block; width: 200px; height: 100px">Action</button>
 			</div>
@@ -58,7 +58,7 @@ describe('BrnDrawerSwipeArea beside other areas, fingers and openings, from Base
 	});
 
 	it('goes on with the swipe of one area when a finger on another area lifts', async () => {
-		const one: Finger = { id: 1, target: need('first'), x: 50, y: 180 };
+		const one: Finger = { id: 1, target: need('first'), x: 50, y: 300 };
 		const two: Finger = { id: 2, target: need('second'), x: 50, y: 300 };
 		fingers('touchstart', [one], one);
 		await step(fixture);
@@ -67,20 +67,39 @@ describe('BrnDrawerSwipeArea beside other areas, fingers and openings, from Base
 		fingers('touchend', [one], two);
 		await step(fixture);
 		expect(need('first')).toHaveAttribute('data-swiping', '');
-		const up = { ...one, y: 120 };
+		const up = { ...one, y: 240 };
 		fingers('touchmove', [up], up);
 		await step(fixture);
 		expect(changes).toEqual([true]);
 	});
 
+	it.each(['sideways', 'button'])(
+		'keeps the wait of a touch over the %s when another area is tapped',
+		async (waiting) => {
+			const target = need(waiting);
+			const one: Finger = { id: 1, target, x: 50, y: target.getBoundingClientRect().top + 50 };
+			const two: Finger = { id: 2, target: need('second'), x: 50, y: 300 };
+			fingers('touchstart', [one], one);
+			await step(fixture);
+			fingers('touchstart', [one, two], two);
+			await step(fixture);
+			fingers('touchend', [one], two);
+			await step(fixture);
+			const up = { ...one, y: one.y - 100 };
+			fingers('touchmove', [up], up);
+			await step(fixture);
+			expect(changes).toEqual([true]);
+		},
+	);
+
 	it('does not start the swipe of a button in one area from a move over another area', async () => {
 		const [first, second] = [need('first'), need('second')];
-		pointer(need('button'), 'pointerdown', { x: 50, y: 50 }, 1, { buttons: 1 });
+		pointer(need('button'), 'pointerdown', { x: 50, y: 200 }, 1, { buttons: 1 });
 		await step(fixture);
-		pointer(second, 'pointermove', { x: 50, y: 300 }, 17, { buttons: 1 });
+		pointer(second, 'pointermove', { x: 50, y: 330 }, 17, { buttons: 1 });
 		await step(fixture);
 		expect(first).not.toHaveAttribute('data-swiping');
-		pointer(second, 'pointermove', { x: 50, y: 250 }, 33, { buttons: 1 });
+		pointer(second, 'pointermove', { x: 50, y: 290 }, 33, { buttons: 1 });
 		await step(fixture);
 		expect(changes).toEqual([]);
 	});
@@ -144,5 +163,17 @@ describe('BrnDrawerSwipeArea beside other areas, fingers and openings, from Base
 		await step(fixture);
 		expect(pointer(area, 'pointermove', { x: 60, y: 300 }, 17, { buttons: 1 })).toBe(false);
 		expect(pointer(area, 'pointermove', { x: 60, y: 300 }, 33, { buttons: 0 })).toBe(false);
+	});
+
+	it('matches a mouse and a pen by their id, where Base UI takes either (useSwipeDismiss.ts:756, 842)', async () => {
+		const area = need('second');
+		pointer(area, 'pointerdown', { x: 50, y: 300 }, 1, { buttons: 1 });
+		await step(fixture);
+		pointer(area, 'pointermove', { x: 50, y: 200 }, 17, { buttons: 1, pointerType: 'pen', pointerId: 2 });
+		await step(fixture);
+		pointer(area, 'pointerup', { x: 50, y: 200 }, 33, { buttons: 0, pointerType: 'pen', pointerId: 2 });
+		await step(fixture);
+		expect(changes).toEqual([]);
+		expect(area).toHaveAttribute('data-swiping', '');
 	});
 });

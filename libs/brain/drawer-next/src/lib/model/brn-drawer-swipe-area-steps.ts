@@ -13,7 +13,6 @@ import type {
 	BrnDrawerSwipeAreaContext,
 	BrnDrawerSwipeAreaEvent,
 	BrnDrawerSwipeAreaHeld,
-	BrnDrawerSwipeAreaKey,
 	BrnDrawerSwipeAreaPress,
 	BrnDrawerSwipeAreaState,
 	BrnDrawerSwipeAreaStep,
@@ -54,11 +53,11 @@ function unchanged(state: BrnDrawerSwipeAreaState): BrnDrawerSwipeAreaStep {
 }
 
 function follows(state: BrnDrawerSwipeAreaHeld, event: BrnDrawerSwipeAreaTouch): boolean {
-	return state.area === event.area && brnDrawerTracksSource(state.source, event.source);
+	return brnDrawerTracksSource(state.source, event.source);
 }
 
 function followsPointer(state: BrnDrawerSwipeAreaHeld, event: BrnDrawerSwipeAreaTouch): boolean {
-	return state.area === event.area && brnDrawerSameSource(state.source, event.source);
+	return brnDrawerSameSource(state.source, event.source);
 }
 
 function pressOf(state: BrnDrawerSwipeAreaPress): BrnDrawerSwipeAreaPress {
@@ -75,18 +74,16 @@ function dragged(state: Swiping, pointer: BrnDrawerPointerSample, context: BrnDr
 	const offset = offsetOf(state.origin, pointer);
 	const takes = state.phase !== 'unlocked' || brnDrawerDragToward(direction, false, offset) === direction;
 	const sample = { offset: brnDrawerDragOffset(direction, false, offset), time: pointer.time };
+	const along = brnSwipeDisplacement(direction, offset.x, offset.y);
+	const shows = takes && (state.phase === 'opened' || along >= BRN_DRAWER_SWIPE_OPEN_START);
 	const next: Swiping = {
 		...state,
 		offset,
 		phase: state.phase === 'unlocked' && takes ? 'open-axis' : state.phase,
-		shown: takes ? { kind: 'none' } : state.shown,
+		shown: shows ? { kind: 'kept', offset } : state.shown,
 		track: brnDrawerRecordSample(state.track, sample),
 	};
-	const opening =
-		takes &&
-		state.phase !== 'opened' &&
-		!context.open &&
-		brnSwipeDisplacement(direction, offset.x, offset.y) >= BRN_DRAWER_SWIPE_OPEN_START;
+	const opening = shows && state.phase !== 'opened' && !context.open;
 	return opening
 		? {
 				state: { ...next, phase: 'opened' },
@@ -103,7 +100,8 @@ function startOf(state: Awaiting, pointer: BrnDrawerPointerSample): BrnDrawerSwi
 }
 
 function begun(state: Awaiting, event: Moved, context: BrnDrawerSwipeAreaContext): BrnDrawerSwipeAreaStep {
-	if (event.overControl) return unchanged({ ...pressOf(state), kind: 'awaiting-clear-point' });
+	if (event.control.kind === 'observed' && event.control.over)
+		return unchanged({ ...pressOf(state), kind: 'awaiting-clear-point' });
 	const started = brnDrawerSwipeAreaSwipeFrom(startOf(state, event.pointer));
 	const step = dragged(started, event.pointer, context);
 	return { state: step.state, commands: [...brnDrawerSwipeAreaStartCommands(started), ...step.commands] };
@@ -249,11 +247,8 @@ export function brnDrawerSwipeAreaInterrupted(
 	return followsPointer(state, event) ? letGo(state) : unchanged(state);
 }
 
-export function brnDrawerSwipeAreaDisabled(
-	state: BrnDrawerSwipeAreaHeld,
-	area: BrnDrawerSwipeAreaKey,
-): BrnDrawerSwipeAreaStep {
-	return area === state.area ? finished(state) : unchanged(state);
+export function brnDrawerSwipeAreaDisabled(state: BrnDrawerSwipeAreaHeld): BrnDrawerSwipeAreaStep {
+	return finished(state);
 }
 
 export function brnDrawerSwipeAreaPopupMounted(

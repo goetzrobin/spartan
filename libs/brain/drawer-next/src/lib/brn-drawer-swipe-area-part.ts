@@ -25,20 +25,24 @@ import {
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
 import {
+	type BrnDrawerScreenPoint,
 	brnDrawerSwipeAreaCrossTarget,
 	brnDrawerSwipeAreaOverControl,
 	brnDrawerSwipeAreaScroller,
 } from './brn-drawer-swipe-area-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
+import type { BrnDrawerSwipeAreaControlReading } from './model/brn-drawer-swipe-area';
 import {
 	type BrnDrawerPointerInput,
 	brnDrawerOppositeDirection,
 	brnDrawerPointerInput,
 	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaReadsControl,
 	brnDrawerSwipeAreaRunBy,
 	brnDrawerSwipeAreaSwiping,
 } from './model/brn-drawer-swipe-area-derived';
+import { brnDrawerSwipeAreaOf } from './model/brn-drawer-swipe-areas';
 
 @Directive({
 	selector: '[brnDrawerSwipeArea]',
@@ -87,9 +91,8 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		() => this.swipeDirection() ?? brnDrawerOppositeDirection(this._drawer.swipeDirection()),
 	);
 	protected readonly _horizontal = computed(() => this._direction() === 'left' || this._direction() === 'right');
-	protected readonly _swiping = computed(() =>
-		brnDrawerSwipeAreaSwiping(this._drawer.swipeAreaState(), this._generatedId),
-	);
+	private readonly _gesture = computed(() => brnDrawerSwipeAreaOf(this._drawer.swipeAreas(), this._generatedId));
+	protected readonly _swiping = computed(() => brnDrawerSwipeAreaSwiping(this._gesture()));
 	protected readonly _enabled = computed(() =>
 		brnDrawerSwipeAreaEnabled(this.disabled(), this._popover.isOpen(), this._swiping()),
 	);
@@ -139,7 +142,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 				area: this._generatedId,
 				source,
 				pointer: brnDrawerPointerSample(event),
-				overControl: brnDrawerSwipeAreaOverControl(event, event, this._element),
+				control: this._control(event, event),
 				defaultPrevented: event.defaultPrevented,
 				scrollEdge: { kind: 'not-observed' },
 			});
@@ -207,7 +210,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			area: this._generatedId,
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
-			overControl: brnDrawerSwipeAreaOverControl(event, touch, this._element),
+			control: this._control(event, touch),
 			defaultPrevented: event.defaultPrevented,
 			scrollEdge: { kind: 'observed', atScrollEdge },
 		});
@@ -235,8 +238,14 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		});
 	}
 
+	private _control(event: Event, point: BrnDrawerScreenPoint): BrnDrawerSwipeAreaControlReading {
+		return brnDrawerSwipeAreaReadsControl(this._gesture())
+			? { kind: 'observed', over: brnDrawerSwipeAreaOverControl(event, point, this._element) }
+			: { kind: 'not-observed' };
+	}
+
 	private _runs(source: BrnDrawerSwipeSource): boolean {
-		return brnDrawerSwipeAreaRunBy(this._drawer.swipeAreaState(), this._generatedId, source);
+		return brnDrawerSwipeAreaRunBy(this._gesture(), source);
 	}
 
 	private _press(source: BrnDrawerSwipeSource, input: BrnDrawerPointerInput, event: PointerEvent) {

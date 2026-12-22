@@ -5,7 +5,6 @@ import type {
 	BrnDrawerSwipeAreaEvent,
 	BrnDrawerSwipeAreaHeld,
 	BrnDrawerSwipeAreaPress,
-	BrnDrawerSwipeAreaShown,
 	BrnDrawerSwipeAreaState,
 	BrnDrawerSwipeAreaStep,
 } from './brn-drawer-swipe-area';
@@ -58,13 +57,9 @@ function held(event: Pressed): BrnDrawerSwipeAreaHeld {
 	}
 }
 
-function shownBy(state: BrnDrawerSwipeAreaSwiping): BrnDrawerSwipeAreaShown {
-	return state.phase === 'unlocked' ? state.shown : { kind: 'kept', offset: state.offset };
-}
-
 export function brnDrawerSwipeAreaPressed(state: BrnDrawerSwipeAreaState, event: Pressed): BrnDrawerSwipeAreaStep {
 	const next = held(event);
 	if (state.kind !== 'swiping') return { state: next, commands: brnDrawerSwipeAreaStartCommands(next) };
-	if (state.area !== event.area || next.kind !== 'swiping') return { state, commands: [] };
-	return { state: { ...next, closed: state.closed, shown: shownBy(state) }, commands: captured(next) };
+	if (next.kind !== 'swiping') return { state, commands: [] };
+	return { state: { ...next, closed: state.closed, shown: state.shown }, commands: captured(next) };
 }

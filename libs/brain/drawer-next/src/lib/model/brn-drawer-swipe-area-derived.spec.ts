@@ -15,6 +15,7 @@ import {
 	brnDrawerPointerInput,
 	brnDrawerSwipeAreaContextOf,
 	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaReadsControl,
 	brnDrawerSwipeAreaRunBy,
 	brnDrawerSwipeAreaSwiping,
 	brnDrawerSwipeAreaVisual,
@@ -47,7 +48,7 @@ function moved(x: number, y: number, time: number, source = mouse): BrnDrawerSwi
 		area: 'area',
 		source,
 		pointer: at(x, y, time),
-		overControl: false,
+		control: { kind: 'observed', over: false },
 		defaultPrevented: false,
 		scrollEdge: { kind: 'not-observed' },
 	};
@@ -91,7 +92,7 @@ describe('BrnDrawer swipe area derived values', () => {
 		expect(brnDrawerSwipeAreaVisual(movedTo(250), { ...opened, popupHeight: brnPx(0) })).toBeNull();
 	});
 
-	it('keeps the popup where it was when a second finger restarts the swipe, until the new swipe takes its axis', () => {
+	it('keeps the popup where it was when a second finger restarts the swipe, until the new swipe has gone 1px', () => {
 		const finger = (touchId: number): BrnDrawerSwipeSource => ({ kind: 'touch', touchId });
 		const running = after([{ ...pressed, source: finger(1) }, moved(10, 250, 16, finger(1))]);
 		const before = brnDrawerSwipeAreaVisual(running, opened);
@@ -99,8 +100,11 @@ describe('BrnDrawer swipe area derived values', () => {
 		expect(restarted).toMatchObject({ phase: 'unlocked' });
 		expect(before).toMatchObject({ movement: { y: 150 } });
 		expect(brnDrawerSwipeAreaVisual(restarted, opened)).toEqual(before);
+		const barely = nextBrnDrawerSwipeArea(restarted, moved(10, 299.5, 24, finger(2)), opened).state;
+		expect(barely).toMatchObject({ phase: 'open-axis' });
+		expect(brnDrawerSwipeAreaVisual(barely, opened)).toEqual(before);
 		const taken = nextBrnDrawerSwipeArea(restarted, moved(10, 290, 32, finger(2)), opened).state;
-		expect(taken).toMatchObject({ phase: 'open-axis', shown: { kind: 'none' } });
+		expect(taken).toMatchObject({ phase: 'open-axis', shown: { kind: 'kept', offset: { x: 0, y: -10 } } });
 		expect(brnDrawerSwipeAreaVisual(taken, opened)).toMatchObject({ movement: { y: 190 } });
 	});
 
@@ -112,18 +116,23 @@ describe('BrnDrawer swipe area derived values', () => {
 		expect(brnDrawerSwipeAreaEnabled(true, true, true)).toBe(false);
 	});
 
-	it('reports a swipe only for the area that pressed', () => {
-		expect(brnDrawerSwipeAreaSwiping(rows['swiping/unlocked'], 'area')).toBe(true);
-		expect(brnDrawerSwipeAreaSwiping(rows['swiping/unlocked'], 'sibling')).toBe(false);
-		expect(brnDrawerSwipeAreaSwiping(rows.idle, 'area')).toBe(false);
+	it('reports a swipe only while the gesture swipes', () => {
+		expect(brnDrawerSwipeAreaSwiping(rows['swiping/unlocked'])).toBe(true);
+		expect(brnDrawerSwipeAreaSwiping(after([{ ...pressed, overControl: true }]))).toBe(false);
+		expect(brnDrawerSwipeAreaSwiping(rows.idle)).toBe(false);
 	});
 
-	it('knows which area and pointer run a swipe', () => {
+	it('knows which pointer runs a swipe', () => {
 		const running = rows['swiping/unlocked'];
-		expect(brnDrawerSwipeAreaRunBy(running, 'area', mouse)).toBe(true);
-		expect(brnDrawerSwipeAreaRunBy(running, 'area', { kind: 'pointer', pointerId: 2 })).toBe(false);
-		expect(brnDrawerSwipeAreaRunBy(running, 'sibling', mouse)).toBe(false);
-		expect(brnDrawerSwipeAreaRunBy(after([{ ...pressed, overControl: true }]), 'area', mouse)).toBe(false);
+		expect(brnDrawerSwipeAreaRunBy(running, mouse)).toBe(true);
+		expect(brnDrawerSwipeAreaRunBy(running, { kind: 'pointer', pointerId: 2 })).toBe(false);
+		expect(brnDrawerSwipeAreaRunBy(after([{ ...pressed, overControl: true }]), mouse)).toBe(false);
+	});
+
+	it('needs to know about a control under the point only while a press waits', () => {
+		expect(brnDrawerSwipeAreaReadsControl(after([{ ...pressed, overControl: true }]))).toBe(true);
+		expect(brnDrawerSwipeAreaReadsControl(rows['swiping/unlocked'])).toBe(false);
+		expect(brnDrawerSwipeAreaReadsControl(rows.idle)).toBe(false);
 	});
 
 	it('reads a pen as a pen and every other non-touch pointer as a mouse', () => {

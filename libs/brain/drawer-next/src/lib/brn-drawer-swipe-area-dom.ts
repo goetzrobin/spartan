@@ -10,7 +10,7 @@ import {
 } from './brn-drawer-dom';
 import type { BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 
-interface ScreenPoint {
+export interface BrnDrawerScreenPoint {
 	readonly clientX: number;
 	readonly clientY: number;
 }
@@ -26,7 +26,7 @@ function closestAcrossRoots(node: Node | null, selector: string): Element | null
 	return closestAcrossRoots(parentAcrossRoots(node), selector);
 }
 
-function touchedElement(event: Event, point: ScreenPoint, area: HTMLElement): Element | null {
+function touchedElement(event: Event, point: BrnDrawerScreenPoint, area: HTMLElement): Element | null {
 	const target = event.composedPath().find((node) => node instanceof Element) ?? null;
 	return brnDrawerElementAt(area, point.clientX, point.clientY) ?? target;
 }
@@ -67,6 +67,6 @@ export function brnDrawerSwipeAreaCrossTarget(
 	);
 }
 
-export function brnDrawerSwipeAreaOverControl(event: Event, point: ScreenPoint, area: HTMLElement): boolean {
+export function brnDrawerSwipeAreaOverControl(event: Event, point: BrnDrawerScreenPoint, area: HTMLElement): boolean {
 	return closestAcrossRoots(touchedElement(event, point, area), BRN_DRAWER_INTERACTIVE) !== null;
 }
