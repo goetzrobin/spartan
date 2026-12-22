@@ -1,8 +1,8 @@
 import { brnDefaultContext } from './brn-popover-context';
 import { brnDecisionAwaitsOpenInput, brnDecisionCloses, brnPopoverDecision } from './brn-popover-decision';
-import { brnPopoverReason } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
+import { brnPopoverReason } from './brn-popover-reason';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');

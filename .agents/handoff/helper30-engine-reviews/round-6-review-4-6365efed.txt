@@ -1,0 +1,113 @@
+explicit-state: changes needed
+
+I read the code only. Nothing was run, so every order of events below is traced by hand through `git show 6365efed:`. Paths are under `libs/brain/popover-next/src/lib/` unless they start with `libs/` or `tools/`.
+
+## Findings
+
+**1. `model/brn-popover-suspended.ts:44` (item 2). Severity: should fix. Introduced by this round.**
+
+`by = { kind: 'suspension', keeps: state.owner }` stores the owner and drops `state.mode`. When the suspension ends, `keptHover` (`model/brn-popover-owner.ts:243`) decides from `owner.gesture` alone, and the popover always opens as `hovering/held`. The owner's gesture says how the popover was opened. It does not say what holds it open now. `6365efed` makes the memory follow a leave that comes after the suspension, but not one that came before it.
+
+*The pointer had already left.*
+1. Controlled popover: hover T1, and the parent sets `open` to true.
+2. The pointer leaves T1 toward the popup or away from it. The mode is `crossing`, or `leaving` with the `hover-close` timer running. The owner is still hover T1.
+3. `suspended-input {suspended: true, open: true}`. `brnSettled` stops the exit tracking and cancels the close timer, so no further leave event can come. The parent was never asked to close for the hover.
+4. `exit-finished`, then `suspended-input {suspended: false, open: true}`.
+5. The popover opens with owner T1 in `hovering/held`, with the pointer nowhere near it. No leave will come, so hover never closes it.
+
+If the leave comes just after step 3 instead, the result is a program-owned pinned popover. One fact therefore has two outcomes, depending on order.
+
+*The popover was pinned.*
+1. Hover T1, and the parent sets `open` to true.
+2. Click T1 within 500 ms, or press inside the popup. `brnStick` (`model/brn-popover-hover.ts:67`) pins the popover and leaves `owner` as hover T1.
+3. Suspend with `open: true`, exit, resume with `open: true`.
+4. The popover returns as `hovering/held`, not pinned. A modal one no longer blocks or locks the page, and the next pointer leave closes it.
+
+`brn-popover-suspended.spec.ts` ("is the program when a press had opened it") covers only a press that opened the popover, not a press that pinned a hovered one.
+
+*The pointer was on the popup.* The popup is unmounted at `exit-finished`. The model has no record that the pointer was there and not on T1, so it also reopens as `held` by T1.
+
+- Hidden state: "whether the pointer still held the popover when it was suspended".
+- Explicit form: build the memory from `mode` as well as `owner`, for example `keeps: { kind: 'hovered', owner } | { kind: 'nothing' }`. Use `hovered` only for a hovering mode that is not `leaving` or `crossing`. Knowing that the pointer was on the popup needs its own field, because the engine reports a popup enter as `hover-enter` of the trigger.
+
+**2. `model/brn-popover-suspended-owner.ts:79` (item 2). Severity: should fix. Introduced by 6365efed.**
+
+`hover-leave` and `hover-cross` end the memory, but `hover-enter` is listed as "no change". The memory is therefore true only until the first leave.
+
+1. Controlled modal popover: hover T1, `open` is true, suspend with `open: true`.
+2. The pointer leaves T1. The memory becomes `BRN_BY_REQUEST`.
+3. The pointer comes back to T1. `hover-enter` is ignored.
+4. Resume with `open: true` while the pointer rests on T1.
+5. The popover opens with `programOwner(null, …)`, pinned. It takes the focus and locks the page. With no `triggerId` set, `ownerLeft` never matches, so leaving T1 does not close it.
+
+The same happens when the pointer goes from the closing popup back to T1. `popupLeft` looks up the active trigger, which is null while closing, so it sends a `hover-leave` from the popup. The `hover-enter` that follows is ignored.
+
+- Hidden state: "which trigger the pointer or focus is on while the popover is suspended".
+- Explicit form: a field on the suspension that `hover-enter`, `hover-leave` and `hover-cross` all update, for example `hold: { kind: 'none' } | { kind: 'trigger'; trigger; via; warm }`.
+
+**3. `model/brn-popover-suspended-owner.ts:31` (items 2 and 5). Severity: should fix. Introduced by 6365efed.**
+
+The memory ends on `trigger-disabled`, but only the tooltip trigger and the hover card trigger send that event (`brn-tooltip-trigger.ts:142`, `brn-hover-card-trigger.ts:97`). Neither the tooltip nor the hover card exposes `suspended`. `BrnPopoverTrigger`, which belongs to the popover that does expose it, sends nothing when `disabled` changes.
+
+1. `brnPopover` with `[open]`, `[suspended]` and an `openOnHover` trigger T1. Hover T1, and `open` is true.
+2. Suspend with `open: true`.
+3. T1's `disabled` becomes true. No event reaches the model.
+4. Resume with `open: true`. The popover opens as hovered by the disabled trigger T1.
+
+The unit test passes because it sends the event by hand.
+
+- Explicit form: check `context.disabledTriggers` where the kept owner is taken back (`brnPropReopen` in `fromClosed` and `fromClosing`), as `hoverWhileClosed` already does. The alternative is for `BrnPopoverTrigger` to report the change.
+
+**4. `model/brn-popover-suspended-owner.ts:109` and `model/brn-popover-closed.ts:161` (item 2). Severity: should fix. The fault existed at a9ed8f12; this round adds a second way to reach it.**
+
+`closedBy` returns a `prop` memory unchanged. `by: { kind: 'prop', keeps }` has the same staleness that `6365efed` fixes for `suspension`: no rename, removal, disabling or leave touches it.
+
+- Existing order: hover T1, `open-input true`, `open-input false` (closes with `by.prop` keeping T1), exit. The pointer leaves and T1 is removed. `open-input true` then opens the popover as hovered by T1, which no longer exists.
+- New order: the same up to the removal, then `suspended-input` on. `brnSuspendedWhileClosed` copies `lastClose`. The parent sets `open` to true, and the suspension ends with `open: true`. `brn-popover-resume.ts` runs `fromClosed(…, OPEN_INPUT)` and reopens on the stale T1.
+
+- Hidden state: "whether the trigger remembered from a prop close still holds the popover".
+- Explicit form: apply the same `keptAfter` rules to `prop`, and apply them in `closed` as well as in `closing` and `suspended`.
+
+**5. `model/brn-popover-transition-table.spec.ts:329` and `:39292` (item 5). Severity: should fix. Introduced by this round.**
+
+`BrnCloseBy` gained the kind `suspension`, and its behaviour now depends on every event type, but no table row starts from it.
+- The `suspended` row starts from a closed popover with `lastClose: null`. Both `endStarts` rows suspend with `open: null`, which gives `BRN_BY_REQUEST`.
+- `brn-popover-suspended.spec.ts` checks 13 hand-picked cases. The other events are decided only by the long fall-through case in the source.
+- Example of an unasserted decision: `trigger-abandoned` keeps the memory, although `fromOpen` treats it as the end of the hover. No component that sends it exposes `suspended` today.
+- `hoverFocus: 'taken'` also has no row. Only selected events are covered in `brn-popover-hover-open-focus.spec.ts`.
+
+Explicit form: add rows `closing/… then suspended, remembering T1` and `suspended, remembering T1` against every column, asserting `by`. Add one hovering row with `hoverFocus: 'taken'`.
+
+**6. `brn-popover.ts:101` (no checklist item). Severity: note. Introduced by this round.**
+
+`outsidePress` is a public input, a config setting and a behaviour member, but nothing reads it. `brnOutsidePressPolicies` is called only from its spec.
+
+Order: set `[outsidePress]="'sloppy'"` and press outside. The result is the same as with no setting. Either connect it in the same change or leave the input out until the overlay tree reads it.
+
+**7. `tools/ratchet/shared-vocabulary.json` (item 7). Severity: note. Introduced by this round.**
+
+`BrnSide` moved to `core/pure/src/side.ts` as a shared type but was not added to this file. `BrnPressPolicy` and `BrnCloseReaction` were. AGENTS.md asks for both in the same change. Without the entry, a new spelling of `'top' | 'bottom' | 'left' | 'right'` in a `-next` library is not reported.
+
+**8. `model/brn-popover-suspended-owner.ts:125` (no checklist item). Severity: note. Introduced by 6365efed.**
+
+`brnSuspendedOwnerKept` returns a new object for every event while `closing`, and while `suspended` with a `lastClose`, even when `by` did not change. `BrnPopover.send` writes it to the `_state` signal.
+
+Order: a popover is closing and the pointer moves over a hover trigger. Each `hover-move` now notifies every reader of `api.state`, where the old step returned the same object. Return `state` when `by` is unchanged.
+
+## What I checked and found sound
+
+- **Pointer reversal:** the side now comes with each `hover-aim`, from the same two boxes as the zone, so a popup that flips sides is judged correctly.
+- **Base UI comparison, focus recovery:** the order in `brn-popover-focus-lost.ts` and `recoveredElement` matches `FloatingFocusManager.mjs` of 1.10.0: popup first, then the last tabbable element, then the final one.
+- **Base UI comparison, resuming:** opening again under a controlled `open` that stayed true matches `popupRoot.mjs` (`!disabled && openState`).
+- **Withdrawn report:** `withdraw-report` drops only a close whose details were not told yet. An exit that finishes first emits the owed report before it completes.
+
+## Checklist
+
+1. **Stored state outside the model:** none new. The remembered focus elements moved into a `brnProgram` (`brn-popover-focus-keeper.ts:19`). The `let holding` and `let waiting` at `:18` and `:24` existed at a9ed8f12.
+2. **Re-derived modes:** findings 1 to 4. `hoverFocusAtOpen` (`model/brn-popover-steps.ts:135`) combines two conditions, but it stores the result once at open, which is acceptable.
+3. **Untrue events:** none found. `popup-focus-lost` and `hover-aim` are sent by the code that observed them, to its own popover.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** finding 5, and the undecided disabled case in finding 3. No `default:` branch and no optional field on a state type was added. `BrnFocusMemory` declares its outside event as `never`.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** no number in `tools/ratchet/baseline.json` or `a11y-baseline.json` changed, no allowlist grew and no `eslint-disable` was added. The parity `done` count went from 336 to 341, matching the five `initialFocus` traces now covered. The assertions removed from the suspended specs were replaced to match the new resume behaviour. Finding 7 is the only gap.
+

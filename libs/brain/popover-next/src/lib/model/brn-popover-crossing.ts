@@ -1,10 +1,11 @@
 import type { BrnCrossingMode } from './brn-popover-aim';
-import { BRN_AIM_INTENT_MS, brnAimLatest, brnAimTooSlow } from './brn-popover-aim';
+import { BRN_AIM_INTENT_MS, brnAimLatest, brnAimOnPath, brnAimReversed, brnAimTooSlow } from './brn-popover-aim';
 import { leaveHovering } from './brn-popover-hover';
 import type {
 	BrnHoverPatience,
 	BrnHoverVia,
 	BrnPopoverCommand,
+	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverMode,
 	BrnPopoverState,
@@ -42,6 +43,7 @@ function crossingFrom(patience: BrnHoverPatience, event: CrossEvent): BrnCrossin
 		patience,
 		aim: 'trough',
 		last: { kind: 'unseen' },
+		turnsFrom: event.exit,
 		closeDelay: event.closeDelay,
 	};
 }
@@ -183,8 +185,22 @@ function aimWhileCrossing(state: OpenState, mode: BrnCrossingMode, event: AimEve
 	}
 }
 
-export function brnAimWhileOpen(state: OpenState, event: AimEvent): BrnPopoverStep {
+function reversibleAim(state: OpenState, mode: BrnCrossingMode, event: AimEvent): BrnPopoverStep {
+	if (brnAimReversed(mode, event.side, event.sample))
+		return leaveHovering(state, mode, mode.closeDelay, 'trigger-hover');
+	const onPath = brnAimOnPath(mode, event.sample);
+	return aimWhileCrossing({ ...state, mode: onPath }, onPath, event);
+}
+
+export function brnAimWhileOpen(state: OpenState, event: AimEvent, context: BrnPopoverContext): BrnPopoverStep {
 	const mode = state.mode;
 	if (mode.kind === 'pinned' || mode.phase !== 'crossing') return unchanged(state);
-	return aimWhileCrossing(state, mode, event);
+	switch (context.pointerReversal) {
+		case 'ignored': {
+			return aimWhileCrossing(state, mode, event);
+		}
+		case 'closes': {
+			return reversibleAim(state, mode, event);
+		}
+	}
 }

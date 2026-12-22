@@ -8,6 +8,7 @@ import {
 	ElementRef,
 	inject,
 	input,
+	NgZone,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
@@ -17,6 +18,7 @@ import {
 import { BrnIds, brnOptional, brnPx, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnSliderInputStyle, brnSliderThumbPosition } from './brn-slider-thumb-dom';
 import { injectBrnSlider } from './brn-slider-token';
+import { brnSliderThumbIndex } from './model/brn-slider-numbers';
 import { brnSliderDefaultValueText, brnSliderMark, brnSliderThumbStyle } from './model/brn-slider-views';
 
 export type BrnSliderThumbLabelFn = (index: number) => string;
@@ -30,7 +32,6 @@ const NO_INDEX = -1;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'data-brn-slider-thumb': '',
-		'(keydown)': '_keyPressed($event)',
 		'[attr.id]': 'thumbId()',
 		'[attr.data-index]': 'index()',
 		'[style]': '_style()',
@@ -77,6 +78,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	protected readonly _slider = injectBrnSlider('BrnSliderThumb');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _zone = inject(NgZone);
 	private readonly _generatedId = inject(BrnIds).next('brn-slider-thumb-');
 
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
@@ -113,7 +115,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	public readonly index = computed(() => {
 		const state = this._slider.state();
 		const index = state.kind === 'live' ? state.thumbs.findIndex((thumb) => thumb.id === this.thumbId()) : NO_INDEX;
-		return this._slider.values().length > 1 || index === NO_INDEX ? index : 0;
+		return brnSliderThumbIndex(index, this._slider.values());
 	});
 	public readonly value = computed(() => this._slider.values()[this.index()] ?? null);
 	public readonly disabled = computed(() => this.disabledInput() || this._slider.disabled());
@@ -135,6 +137,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	);
 	protected readonly _observed = afterNextRender(() => {
 		this._observe();
+		this._listen();
 	});
 	protected readonly _ariaValueText = computed(() => {
 		const value = this.value();
@@ -154,16 +157,17 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 			type: 'thumb-registered',
 			id,
 			position: brnSliderThumbPosition(this._slider.element, this._element),
+			disabled: this.disabledInput(),
 		});
 		this._destroyRef.onDestroy(() => this._slider.send({ type: 'thumb-unregistered', id }));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnSliderThumb>): void {
 		if (changes.disabledInput === undefined || changes.disabledInput.firstChange) return;
-		this._slider.send({ type: 'thumb-disabled-changed', index: untracked(this.index), disabled: this.disabledInput() });
+		this._slider.send({ type: 'thumb-disabled-changed', id: untracked(this.thumbId), disabled: this.disabledInput() });
 	}
 
-	protected _keyPressed(event: KeyboardEvent): void {
+	private _keyPressed(event: KeyboardEvent): void {
 		if (event.target !== untracked(this.input).nativeElement) return;
 		this._slider.send({
 			type: 'thumb-key-pressed',
@@ -193,6 +197,18 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 
 	protected _blurred(): void {
 		this._slider.send({ type: 'thumb-blurred', index: untracked(this.index) });
+	}
+
+	private _listen(): void {
+		const pressed = (event: KeyboardEvent) => {
+			this._zone.run(() => {
+				this._keyPressed(event);
+			});
+		};
+		this._element.addEventListener('keydown', pressed);
+		this._destroyRef.onDestroy(() => {
+			this._element.removeEventListener('keydown', pressed);
+		});
 	}
 
 	private _observe(): void {

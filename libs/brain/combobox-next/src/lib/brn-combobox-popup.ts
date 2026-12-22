@@ -49,6 +49,7 @@ export class BrnComboboxPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: null,
 	});
 
 	ngOnDestroy(): void {

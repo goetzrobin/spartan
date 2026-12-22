@@ -17,7 +17,7 @@ import {
 	brnPressOpenInstant,
 	type BrnPopoverInstant,
 } from './brn-popover-press-instant';
-import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
+import { anchorTrigger, brnHoldsFocus, ownerTrigger } from './brn-popover-steps';
 
 export type { BrnPopoverInstant } from './brn-popover-press-instant';
 
@@ -59,6 +59,10 @@ function pinnedStatus(since: BrnPinnedSince): BrnTriggerStatus {
 	}
 }
 
+export function brnPopoverTakesTab(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && brnHoldsFocus(state);
+}
+
 export function brnPopoverFollowsHover(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && state.mode.kind === 'hovering';
 }
@@ -86,7 +90,8 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 		case 'closing': {
 			return true;
 		}
-		case 'closed': {
+		case 'closed':
+		case 'suspended': {
 			return state.kept;
 		}
 		case 'destroyed': {
@@ -210,6 +215,7 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 			return true;
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return false;
 		}
@@ -229,7 +235,8 @@ function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopo
 		case 'closing': {
 			return closeInstant(state.reason, state.by, rule);
 		}
-		case 'closed': {
+		case 'closed':
+		case 'suspended': {
 			if (state.lastClose === null) return null;
 			return closeInstant(state.lastClose.reason, state.lastClose.by, rule);
 		}
@@ -241,12 +248,6 @@ function ruleInstant(state: BrnPopoverState, rule: BrnShownInstantRule): BrnPopo
 
 export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | null): string | null {
 	return titleId ?? brnPopoverActiveTrigger(state);
-}
-
-export function brnPopoverReason(state: BrnPopoverState): BrnPopoverChangeReason | null {
-	if (state.kind === 'closing') return state.reason;
-	if (state.kind === 'closed') return state.lastClose?.reason ?? null;
-	return null;
 }
 
 export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
