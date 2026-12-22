@@ -173,3 +173,95 @@ No library acts differently on the two today. Proposed form: carry the outcome o
 - The visible effects in findings 1 and 2.
 - How often two input events really land before one render in a browser.
 ```
+
+## The review of the fix after it, unedited
+
+A fresh agent read the change from b61c5dc2a to f1ebba511.
+
+```text
+explicit-state: changes needed
+
+There is no blocker and no "should fix". The verdict follows the skill's rule that `pass` needs every item to be "none found", and I have three notes. Note 1 comes from this diff. I would not hold the branch for any of them.
+
+I only read `git diff b61c5dc2a HEAD` at f1ebba511. I ran no test, build, lint or ratchet. "Traced" means followed through our code and the installed Angular 21.2.26 source.
+
+## Findings
+
+### 1. Note: the render hook can now fire before the listener has applied the change
+**Where:** `libs/brain/form-control-next/src/lib/model/brn-form-control-changes.ts:201-207` (item 1)
+
+**Hidden state:** "the render that passed came before the owner had a chance to answer".
+
+**Steps**
+1. The control has only a `value` input, value `a`, with `equalProposal: 'refused'`. `propose('b')` registers the hook, then emits.
+2. The listener runs a full application tick before it applies the value, for example `appRef.tick(); value.set('b')`.
+3. The hook fires inside that tick. `owner-render-passed` is queued by `brnProgram` and processed after the emit commands. The id matches, so the wait ends.
+4. Before the next render, `propose('a')` compares with the old `a`, settles as `equal` and is not emitted. The parent ends on `b`. A second `propose('b')` would be emitted twice.
+
+With the old order, the hook was registered after the listener, so the wait held until the next render.
+
+**How it can happen**
+- `appRef.tick()` in the listener: traced.
+- With zone.js, a proposal made outside the zone whose listener calls `ngZone.run(...)` and applies the value only afterwards, or in a second subscriber. `checkStable` emits `onMicrotaskEmpty` synchronously. That this leads to a tick is Angular's known behaviour; I did not trace the subscriber.
+- A local `cdr.detectChanges()` is safe. It only hands the hook to the manager, and only a tick runs it.
+- Applying the value first and then ticking is safe, because the `value` event is queued before the render event.
+
+I found no `ApplicationRef.tick()` in non-spec code of `libs/brain` or `libs/helm`, so this needs unusual app code. The old order had the worse failure (waiting for good after a throw), so the trade is reasonable.
+
+**Explicit form, either one:**
+- Add one line to "Limits for controlled inputs" in the handoff.
+- Let the runner emit in `try` and register the render in `finally`, as `announce-change` already does. For example, `emit-change` could carry the id to wait for. That covers both the throw and the early tick.
+
+### 2. Note, older than this diff: a throwing `settle` can still block the control when another proposal is queued
+**Where:** `model/brn-form-control-changes.ts`, `announced()` (items 1 and 5)
+
+**Hidden state:** "the next change is marked as announcing, but was never announced".
+
+**Steps**
+1. A `valueChangeDetails` listener for `b` proposes `c`, so `c` is queued.
+2. `change-announced` stores `pending: announcing c` and returns `[await, emit b, settle b, announce c]`.
+3. `settle b` throws, so `announce c` never runs.
+4. `pending` stays `announcing`. Every later proposal is only queued, and no render ends that.
+
+Main has the same `announced(...)` structure, so this diff did not cause it. The new spec covers a throw with nothing queued. The handoff's "finding 1 is fixed" is right for the render wait, but not for every throw while emitting.
+
+**Explicit form:** a decision in `brnProgram` about the remaining commands after a throw (engine change), or a guarded `settle-proposal` in the runner. Status: traced, not run.
+
+### 3. Note: the handoff's list for `refused` is slightly short
+**Where:** `.agents/handoff/helper31-form-control.md`, "The outcome of a proposal"
+
+A toggle group that may not be empty also answers `refused` when its last item is switched off (`brn-toggle-group-update.ts:29`). The note lists only disabled, read-only, vetoed, canceled and the queued group member.
+
+## The render hook, case by case
+
+| Case | Result | Status |
+|---|---|---|
+| Listener destroys the control | Safe. The hook is registered before the destroy, and its `DestroyRef` callback removes it from both the manager and the view's list. If the control is already destroyed, `afterRender` registers nothing. | traced |
+| Listener applies the change | Safe. The input is refreshed before the hooks run, so the value ends the wait and the late render event is ignored. | traced |
+| Listener refuses it | Safe. Registering marks the view and notifies the scheduler, so a render comes and ends the wait. | traced |
+| Listener proposes again | Safe. The new change gets its own id and hook; the first hook's event is ignored by id. A way back to the rendered value ends the wait at once. | traced |
+| Listener calls `setValue` | Safe. The event is queued until the commands are done, then ends the wait. The later render event is ignored. | event order traced; that `setValue` ends the wait is from the older review |
+| `settle` throws, or `ErrorHandler` rethrows | Fixed. The hook is already registered, and `brnProgram` clears its queue, so the later event is accepted. | traced |
+| Server rendering | Unchanged. `afterNextRender` does nothing there, so a wait never ends on the server, as before. | traced |
+| Zoneless | Safe. The scheduler's tick is asynchronous, so it cannot fire inside the listener. Only an explicit `tick()` can (finding 1). | asynchronous scheduling is from knowledge, not traced |
+
+**Side effect, a guess:** if registering the hook itself threw (the environment injector destroyed while the view lives), the change would now not be emitted at all. I found no realistic way to reach this.
+
+## Handoff note against the code
+Apart from finding 3, the changed statements match:
+- **`'reported'`:** settles as `equal`.
+- **"Open" list:** I confirmed the rendered-value comparisons in slider, pagination, calendar, both groups, and the clear, Escape and item press of autocomplete. I did not recheck input-otp or the standalone toggles.
+- **Autocomplete:** the `typing: 'typed'` paragraph fits `brn-autocomplete-store.ts:70` and `brn-autocomplete-input.ts:109`.
+- **Groups:** a queued member whose value is already there gets `refused`.
+- **Details:** the slider and grouped members announce before the outcome is known.
+- **Unchanged part:** no library uses `'reported'` or `focusScope: 'registered'` yet, as stated.
+
+## Checklist
+1. **Stored state outside the model:** no new fields, flags or timers. The hook's timing is finding 1; finding 2 is older.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. In finding 1 a render really did pass; it was just too early to count as the owner's answer.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no new state or event. The table row and the model spec carry the new order. The region-focus runner now switches over `command.type` with its only case and no `default:`. The queued throw path is uncovered (finding 2).
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** no change under `tools/`, no new suppression, no assertion weakened. The two changed expectations only reorder commands, and one spec was added. The ratchet report was not run.
+```
