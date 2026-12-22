@@ -345,8 +345,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### style hooks
 
 1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser)
-2. `sel-121` **should apply data-selected attribute when item is selected** (browser)
-   No `data-selected` attribute; the item sets `aria-selected`.
+2. `sel-121` **should apply data-selected attribute when item is selected** (browser; covered)
+   rewrite brn-select-listbox.ngp.spec.ts: "should apply data-selected attribute when item is selected". Fails without the attribute.
 
 ## SelectLabel.test.tsx
 
@@ -1654,11 +1654,11 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 2. `ngsel-16` **stays open when the press lands between two buttons** (browser; covered)
    rewrite brn-select-popup-content.ngp.spec.ts: "stays open when the press lands between two buttons". Recorded difference: DOM focus is in the popup, as in Base UI (`packages/react/src/select/root/SelectRoot.test.tsx:5025`), where ng-primitives keeps it on the select. Fails when the popup cannot take focus.
 3. `ngsel-17` **runs a button and stays open, with focus still on the select** (browser; covered)
-   rewrite brn-select-popup-content.ngp.spec.ts: "runs a button and stays open, with the focus on the button". Recorded difference: DOM focus is in the popup, as in Base UI (`packages/react/src/select/root/SelectRoot.test.tsx:5025`), where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
+   rewrite brn-select-popup-content.ngp.spec.ts: "runs a button and stays open, with the focus on the button". Recorded difference: the pressed control takes the focus, as the browser does by itself, where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
 4. `ngsel-18` **toggles a checkbox and stays open, with focus still on the select** (browser; covered)
-   rewrite brn-select-popup-content.ngp.spec.ts: "toggles a checkbox and stays open, with the focus on the checkbox". Recorded difference: DOM focus is in the popup, as in Base UI (`packages/react/src/select/root/SelectRoot.test.tsx:5025`), where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
+   rewrite brn-select-popup-content.ngp.spec.ts: "toggles a checkbox and stays open, with the focus on the checkbox". Recorded difference: the pressed control takes the focus, as the browser does by itself, where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
 5. `ngsel-19` **lets a text field inside the dropdown take focus** (browser; covered)
-   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Fails when the popup prevents the default of a press.
+   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Focus only: a typed character still goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`), so a text field in the popup is not usable (ngsel-28). Fails when the popup prevents the default of a press.
 6. `ngsel-20` **still closes on an outside click** (browser; covered)
    rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
@@ -1732,12 +1732,12 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ## select-modal.test.ts
 
-1. `ngsel-46` **makes the rest of the page inert, but not the select** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-2. `ngsel-47` **keeps the select usable, so clicking it closes the dropdown** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
-3. `ngsel-48` **closes on a click outside without letting the click through** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+1. `ngsel-46` **makes the rest of the page inert, but not the select** (browser; covered)
+   rewrite brn-select-lifecycle.ngp.spec.ts: "covers the page but not the trigger or the popup, where ng-primitives makes the page inert". Recorded difference: a backdrop with a hole for the trigger, as in Base UI (`packages/react/src/select/positioner/SelectPositioner.tsx:266`). Fails in a non-modal select, and without the hole.
+2. `ngsel-47` **keeps the select usable, so clicking it closes the dropdown** (browser; covered)
+   rewrite brn-select-lifecycle.ngp.spec.ts: "closes on a click on the trigger of a modal select". Fails without the hole in the backdrop.
+3. `ngsel-48` **closes on a click outside without letting the click through** (browser; covered)
+   rewrite brn-select-lifecycle.ngp.spec.ts: "closes on a click outside without letting the click through". Fails in a non-modal select.
 4. `ngsel-49` **lets the click through when it is not modal** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "lets the click through when it is not modal". Fails in a modal select.
 5. `ngsel-50` **moves on to the next field on Tab** (browser; covered)
@@ -1747,7 +1747,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 7. `ngsel-52` **moves on to the next field on Tab from a search input rendered inside the select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 8. `ngsel-53` **can be made modal from the config** (browser; missing feature)
-   No `modal` option: the select never makes the page inert, locks scrolling or adds a backdrop.
+   A select has the `modal` input, but `provideBrnSelectConfig` has no default for it.
 
 ## select-primitive.test.ts
 
@@ -1779,9 +1779,9 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 3. `ngsel-64` **should activate the last option when ArrowUp opens the dropdown** (browser; covered)
    rewrite brn-select-ng-listbox-state.spec.ts: "opens the popup on ArrowUp, on the last option".
 4. `ngsel-65` **should scroll the last option into view when ArrowUp opens the dropdown** (browser; covered)
-   rewrite brn-select-lifecycle.ngp.spec.ts: "should scroll the last option into view when ArrowUp opens the popup". Fails when the highlight scrolls nothing into view.
+   rewrite brn-select-lifecycle.ngp.spec.ts: "should scroll the last option into view when ArrowUp opens the popup". It also shows that the scroll count of ngsel-66 sees a scroll. Fails when the highlight scrolls nothing into view.
 5. `ngsel-66` **should not scroll when ArrowUp opens a dropdown with no activatable option** (browser; covered)
-   rewrite brn-select-lifecycle.ngp.spec.ts: "should not scroll when ArrowUp opens a popup without options". Fails when the opening scrolls the popup.
+   rewrite brn-select-lifecycle.ngp.spec.ts: "should not scroll when ArrowUp opens a popup without options". It counts scroll events of the page and the popup on a page that can scroll. Fails when the opening scrolls the page.
 6. `ngsel-67` **should keep the selected option active when ArrowUp opens the dropdown** (browser; covered)
    rewrite brn-select-ng-listbox-state.spec.ts: "should keep the selected option active when ArrowUp opens the popup".
 7. `ngsel-68` **should open dropdown when Enter is pressed** (browser; covered)
@@ -1863,7 +1863,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 2. `ngsel-96` **should have correct aria-controls when dropdown is open** (browser; covered)
    rewrite brn-select-1x-keyboard.spec.ts: "links the trigger to the listbox via aria-controls while expanded".
 3. `ngsel-97` **should have correct aria-activedescendant when option is active** (browser; covered)
-   rewrite brn-select-lifecycle.ngp.spec.ts: "moves DOM focus to the active option, where ng-primitives points aria-activedescendant at it". Recorded difference: DOM focus is in the popup, as in Base UI (`packages/react/src/select/root/SelectRoot.test.tsx:5025`), where ng-primitives keeps it on the select. Fails with an `aria-activedescendant`.
+   rewrite brn-select-lifecycle.ngp.spec.ts: "moves DOM focus to the active option, where ng-primitives points aria-activedescendant at it". Recorded difference: DOM focus is on the active option, as in Base UI (`packages/react/src/select/item/SelectItem.test.tsx:243`), where ng-primitives keeps it on the select or its list. Fails with an `aria-activedescendant`.
 4. `ngsel-98` **should validate aria-activedescendant when the active option is filtered out while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 5. `ngsel-99` **should clear aria-activedescendant when filtering to no options while open** (browser; missing feature)
@@ -1874,10 +1874,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-ng-select.spec.ts: "should set aria-selected on selected options".
 8. `ngsel-102` **should have listbox role on dropdown** (browser; covered)
    rewrite brn-select-1x-keyboard.spec.ts: "opens on ArrowDown".
-9. `ngsel-103` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; missing feature)
-   The list sets no `aria-multiselectable`.
-10. `ngsel-104` **should set aria-multiselectable="true" on the dropdown in multiple selection mode** (browser; missing feature)
-    The list sets no `aria-multiselectable`.
+9. `ngsel-103` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; covered)
+   rewrite brn-select-listbox.ngp.spec.ts: "leaves aria-multiselectable out in single mode, where ng-primitives writes false". Recorded difference as nglb-25. Fails when it is always set.
+10. `ngsel-104` **should set aria-multiselectable="true" on the dropdown in multiple selection mode** (browser; covered)
+    rewrite brn-select-listbox.ngp.spec.ts: "should set aria-multiselectable when multiple". Fails without the attribute.
 11. `ngsel-105` **should have option role on options** (browser; covered)
     rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 
@@ -1948,7 +1948,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; covered)
    rewrite brn-select-ng-select.spec.ts: "should emit on Escape key after selecting an option in multi-select".
 5. `ngsel-132` **should emit openChange false when destroyed while open** (browser; covered)
-   rewrite brn-select-lifecycle.ngp.spec.ts: "emits nothing when destroyed while open, unlike ng-primitives". Recorded difference: `openChange` asks for a change, and a destroyed select has no parent left to answer it. Fails when the destroy emits.
+   rewrite brn-select-lifecycle.ngp.spec.ts: "emits nothing when destroyed while open, unlike ng-primitives". Recorded difference: an output of a destroyed directive cannot emit, it is Angular's NG0953 error (popover trace ngp-24). A parent that lives on keeps its `open` value, so the select comes back open when it is rendered again ("comes back open when a parent that kept its open value renders it again"). Fails when the destroy emits.
 6. `ngsel-133` **should not emit openChange on destroy when already closed** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "should not emit openChange on destroy when already closed". Fails when the destroy emits.
 
@@ -2040,7 +2040,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 2. `nglb-2` **forwards aria-label onto the listbox element** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
 3. `nglb-3` **renders with initial unselected state** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with a unique id and nothing selected". Fails when the list has no id, and when every option is selected.
+   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with an id and nothing selected". Fails when the list has no id, and when every option is selected.
 4. `nglb-4` **selects an option on click** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should select option on click".
 5. `nglb-5` **moves selection when a different option is clicked (single mode)** (browser; covered)
@@ -2078,7 +2078,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 ### roles & attributes
 
 1. `nglb-18` **should initialise correctly** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with a unique id and nothing selected". Fails when the list has no id, and when every option is selected.
+   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with an id and nothing selected". Fails when the list has no id, and when every option is selected.
 2. `nglb-19` **should set role="listbox" on the container** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "sets role="listbox" on the popup and role="option" on each option".
 3. `nglb-20` **should set role="option" on each option** (browser; covered)
@@ -2094,12 +2094,12 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 8. `nglb-25` **should set aria-multiselectable to false in single mode** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "leaves aria-multiselectable out in single mode, where ng-primitives writes false". Recorded difference: as in Base UI (`packages/react/src/select/popup/SelectPopup.tsx:438`). Fails when it is always set.
 9. `nglb-26` **should assign a unique id to the listbox** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with a unique id and nothing selected". Fails when the list has no id, and when every option is selected.
+   rewrite brn-select-listbox.ngp.spec.ts: "should initialise with an id and nothing selected". Fails when the list has no id, and when every option is selected.
 
 ### keyboard navigation
 
 1. `nglb-27` **should set aria-activedescendant to the active option** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "moves DOM focus to the active option, where ng-primitives sets aria-activedescendant". Recorded difference: DOM focus is in the popup, as in Base UI (`packages/react/src/select/root/SelectRoot.test.tsx:5025`), where ng-primitives keeps it on the select. Fails with an `aria-activedescendant`.
+   rewrite brn-select-listbox.ngp.spec.ts: "moves DOM focus to the active option, where ng-primitives sets aria-activedescendant". Recorded difference: DOM focus is on the active option, as in Base UI (`packages/react/src/select/item/SelectItem.test.tsx:243`), where ng-primitives keeps it on the select or its list. Fails with an `aria-activedescendant`.
 2. `nglb-28` **should navigate options with ArrowDown** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should navigate options with ArrowDown".
 3. `nglb-29` **should navigate options with ArrowUp** (browser; covered)
@@ -2136,7 +2136,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 4. `nglb-43` **should replace the selection when a different option is clicked** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should replace the selection when a different option is clicked".
 5. `nglb-44` **should reflect data-selected from the value input** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should reflect the value input on the options". Fails when the options do not follow the value.
+   rewrite brn-select-listbox.ngp.spec.ts: "should reflect the value input on the options". It reads `aria-selected` and `data-selected`. Fails when the options do not follow the value.
 6. `nglb-45` **should set aria-selected on every option and move it with the selection** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should set aria-selected on every option and move it with the selection".
 7. `nglb-46` **should move aria-selected with a selection made from the keyboard** (browser; covered)
@@ -2166,7 +2166,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 5. `nglb-55` **should skip disabled options during keyboard navigation** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "stops on a disabled option with the arrow keys, where ng-primitives skips it". Recorded difference: Base UI stops on it too (`packages/react/src/select/item/SelectItem.test.tsx:220`). Fails when the arrow keys skip it.
 6. `nglb-56` **should not activate a disabled option on mouseenter** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "highlights a disabled option under the pointer, where ng-primitives does not". Recorded difference: a disabled option takes the highlight, as with the arrow keys (nglb-55). Fails when the pointer skips it.
+   rewrite brn-select-listbox.ngp.spec.ts: "highlights a disabled option under the pointer, where ng-primitives does not". Recorded difference: Base UI highlights it too (`packages/react/src/select/root/SelectRoot.tsx:382`, no disabled indices). Fails when the pointer skips it.
 
 ### disabled listbox
 
@@ -2191,7 +2191,7 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 1. `nglb-63` **should preserve the active option when items are appended** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "should preserve the active option when items are appended". Fails when a changed list drops the highlight.
 2. `nglb-64` **should navigate in DOM order after options are filtered out and re-created** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should navigate in DOM order after options are removed and re-created". Fails when new options go to the end of the list.
+   rewrite brn-select-listbox.ngp.spec.ts: "goes back to the first option when options are re-created right after opening, where ng-primitives keeps the active one". Recorded difference: until the user moves the highlight, it follows the opening rule, so it is the first option of whatever the list holds. Base UI keeps the highlight as an index (`packages/react/src/select/root/SelectRoot.tsx:247`), which is the first option too (read, not run). After a move it stays on its option ("should navigate in DOM order after options around the active one are re-created"). Fails when a changed list ignores the opening rule.
 3. `nglb-65` **should move to the first rendered option with Home after options are re-created** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "should move to the first rendered option with Home after options are re-created". Fails when new options go to the end of the list.
 4. `nglb-66` **should keep the active option when an earlier option is removed** (browser; covered)
@@ -2229,14 +2229,14 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 2. `nglb-76` **should update the DOM when a controlled value changes via two-way binding on click** (browser; covered)
    rewrite brn-select-ng-listbox-state.spec.ts: "should update the DOM when a controlled value changes via two-way binding on click".
 3. `nglb-77` **should emit valueChange on click but not update the DOM when the parent does not update the binding** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should emit valueChange on click but keep the bound value when the parent does not take it". Fails when the options do not follow the value.
+   rewrite brn-select-listbox.ngp.spec.ts: "should emit valueChange on click but keep the bound value when the parent does not take it". It uses a multiple select; brn-select-1x-value.spec.ts has the single one. Fails when the options do not follow the value.
 
 ### defaultValue (uncontrolled)
 
 1. `nglb-78` **should select the default value on init** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "should select the default value on init and let a click override it". Fails when the options do not follow the value.
 2. `nglb-79` **should let a click override the default value (uncontrolled)** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should select the default value on init and let a click override it". Fails when the options do not follow the value.
+   rewrite brn-select-listbox.ngp.spec.ts: "should select the default value on init and let a click override it". It uses a multiple select; brn-select-1x-value.spec.ts has the single one. Fails when the options do not follow the value.
 3. `nglb-80` **should prefer a controlled value over the default value when both are provided** (browser; covered)
    rewrite brn-select-listbox.ngp.spec.ts: "should prefer a controlled value over the default value". Fails when the options do not follow the value.
 

@@ -490,7 +490,7 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "the page behind an open select stays usable",
-			"to": "an open select makes the rest of the page inert and locks its scrolling",
+			"to": "an open select covers the rest of the page, so a click there only closes it, and locks its scrolling",
 			"by": "notice",
 			"note": "As Base UI. Set [modal]=\"false\" on the root for the 1.x behaviour."
 		},

@@ -72,7 +72,7 @@ async function press(fixture: Fixture, keys: string, expected: string): Promise<
 }
 
 describe('ng-primitives listbox › roles & attributes', () => {
-	it('should initialise with a unique id and nothing selected [nglb-3, nglb-18, nglb-26]', async () => {
+	it('should initialise with an id and nothing selected [nglb-3, nglb-18, nglb-26]', async () => {
 		await open();
 
 		expect(listbox().id).not.toBe('');
@@ -80,13 +80,13 @@ describe('ng-primitives listbox › roles & attributes', () => {
 		expect(chosen()).toEqual([]);
 	});
 
-	it('should set aria-multiselectable when multiple [nglb-24]', async () => {
+	it('should set aria-multiselectable when multiple [nglb-24, ngsel-104]', async () => {
 		await open((host) => host.multiple.set(true));
 
 		expect(listbox().getAttribute('aria-multiselectable')).toBe('true');
 	});
 
-	it('leaves aria-multiselectable out in single mode, where ng-primitives writes false [nglb-25]', async () => {
+	it('leaves aria-multiselectable out in single mode, where ng-primitives writes false [nglb-25, ngsel-103]', async () => {
 		await open();
 
 		expect(listbox().hasAttribute('aria-multiselectable')).toBe(false);
@@ -114,6 +114,19 @@ describe('ng-primitives listbox › selection', () => {
 		await open((host) => host.value.set('Two'));
 
 		expect(chosen()).toEqual(['Two']);
+		expect(get('Two').getAttribute('data-selected')).toBe('');
+		expect(get('One').hasAttribute('data-selected')).toBe(false);
+	});
+
+	it('should apply data-selected attribute when item is selected [sel-121]', async () => {
+		const fixture = await open();
+		await userEvent.click(get('One'));
+		await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('false'));
+		await until(fixture, () => expect(accessible('listbox')).toBeNull());
+
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => expect(get('One').getAttribute('data-selected')).toBe(''));
+		expect(get('Two').hasAttribute('data-selected')).toBe(false);
 	});
 
 	it('should emit valueChange on click but keep the bound value when the parent does not take it [nglb-77]', async () => {
@@ -183,7 +196,21 @@ describe('ng-primitives listbox › dynamic options', () => {
 		await press(fixture, '{ArrowDown}', 'Four');
 	});
 
-	it('should navigate in DOM order after options are removed and re-created [nglb-64]', async () => {
+	it('goes back to the first option when options are re-created right after opening, where ng-primitives keeps the active one [nglb-64]', async () => {
+		const all = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
+		const fixture = await open((host) => host.items.set(all));
+		await until(fixture, () => expect(lit()).toBe('Alpha'));
+
+		fixture.componentInstance.items.set(['Charlie']);
+		await until(fixture, () => expect(lit()).toBe('Charlie'));
+		fixture.componentInstance.items.set(all);
+		await until(fixture, () => expect(find('Alpha')).not.toBeNull());
+
+		await until(fixture, () => expect(lit()).toBe('Alpha'));
+		await press(fixture, '{ArrowDown}', 'Bravo');
+	});
+
+	it('should navigate in DOM order after options around the active one are re-created', async () => {
 		const all = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
 		const fixture = await open((host) => host.items.set(all));
 		await press(fixture, '{ArrowDown}{ArrowDown}', 'Charlie');

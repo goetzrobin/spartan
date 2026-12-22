@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
 import { accessible, find, focused, get, settle, until } from './brn-select-testing.test';
@@ -30,6 +31,7 @@ const EXIT_ANIMATION = `
 			</div>
 		</div>
 		<input data-testid="next" aria-label="Next" style="margin: 260px 0 0 200px" />
+		<div [style.height.px]="tall() ? 3000 : 0"></div>
 		<button data-testid="page" (click)="clicks.set(clicks() + 1)">Page</button>
 	`,
 })
@@ -37,12 +39,48 @@ class LifecycleHost {
 	public readonly modal = signal(true);
 	public readonly disabled = signal(false);
 	public readonly animated = signal(false);
+	public readonly tall = signal(false);
 	public readonly items = signal(['Apple', 'Banana']);
 	public readonly clicks = signal(0);
 	public readonly changes: boolean[] = [];
 }
 
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		@if (shown()) {
+			<div brnSelect [open]="open()" (openChange)="changes.push($event)">
+				<button brnSelectTrigger data-testid="trigger">Pick</button>
+				<div brnSelectPopup *brnSelectPortal data-testid="popup">
+					<div brnSelectItem value="Apple">Apple</div>
+				</div>
+			</div>
+		}
+	`,
+})
+class RemovedHost {
+	public readonly shown = signal(true);
+	public readonly open = signal(true);
+	public readonly changes: boolean[] = [];
+}
+
 type Fixture = ComponentFixture<LifecycleHost>;
+
+function covered(id: string): boolean {
+	const element = get(id);
+	const { left, top, width, height } = element.getBoundingClientRect();
+	const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+	return hit === null || !element.contains(hit);
+}
+
+function scrollsFrom(): () => number {
+	const count = vi.fn();
+	const listening = new AbortController();
+	document.addEventListener('scroll', count, { capture: true, signal: listening.signal });
+	onTestFinished(() => listening.abort());
+	return () => count.mock.calls.length;
+}
 
 async function render(setup: (host: LifecycleHost) => void = () => undefined): Promise<Fixture> {
 	const fixture = TestBed.createComponent(LifecycleHost);
@@ -76,12 +114,43 @@ describe('ng-primitives select › closing and focus', () => {
 	it('lets the click through when it is not modal [ngsel-49]', async () => {
 		const fixture = await render((host) => host.modal.set(false));
 		await open(fixture);
-		expect(get('page').closest('[inert]')).toBeNull();
+		expect(covered('page')).toBe(false);
 
 		await userEvent.click(get('page'));
 		await closed(fixture);
 
 		expect(fixture.componentInstance.clicks()).toBe(1);
+	});
+
+	it('covers the page but not the trigger or the popup, where ng-primitives makes the page inert [ngsel-46]', async () => {
+		const fixture = await render();
+		await open(fixture);
+
+		await until(fixture, () => expect(covered('page')).toBe(true));
+		expect(covered('trigger')).toBe(false);
+		expect(covered('Apple')).toBe(false);
+		expect(get('page').closest('[inert]')).toBeNull();
+	});
+
+	it('closes on a click on the trigger of a modal select [ngsel-47]', async () => {
+		const fixture = await render();
+		await open(fixture);
+		await until(fixture, () => expect(covered('page')).toBe(true));
+
+		await userEvent.click(get('trigger'));
+		await closed(fixture);
+	});
+
+	it('closes on a click outside without letting the click through [ngsel-48]', async () => {
+		const fixture = await render();
+		await open(fixture);
+		await until(fixture, () => expect(covered('page')).toBe(true));
+
+		await userEvent.click(get('page'), { force: true });
+		await closed(fixture);
+
+		expect(fixture.componentInstance.clicks()).toBe(0);
+		await until(fixture, () => expect(covered('page')).toBe(false));
 	});
 
 	it('moves on to the next field on Tab [ngsel-50]', async () => {
@@ -134,6 +203,20 @@ describe('ng-primitives select › closing and focus', () => {
 		expect(find('popup')).toBeNull();
 	});
 
+	it('comes back open when a parent that kept its open value renders it again', async () => {
+		const fixture = TestBed.createComponent(RemovedHost);
+		const host = fixture.componentInstance;
+		await until(fixture, () => expect(accessible('listbox')).not.toBeNull());
+
+		host.shown.set(false);
+		await until(fixture, () => expect(find('popup')).toBeNull());
+		expect(host.changes).toEqual([]);
+
+		host.shown.set(true);
+		await until(fixture, () => expect(accessible('listbox')).not.toBeNull());
+		expect(host.changes).toEqual([]);
+	});
+
 	it('should not emit openChange on destroy when already closed [ngsel-133]', async () => {
 		const fixture = await render();
 		await open(fixture);
@@ -153,6 +236,8 @@ describe('ng-primitives select › opening with ArrowUp', () => {
 		const items = Array.from({ length: 20 }, (_, index) => `Option${index}`);
 		const fixture = await render((host) => host.items.set(items));
 
+		const scrolls = scrollsFrom();
+
 		await open(fixture, 'ArrowUp');
 
 		await until(fixture, () => {
@@ -161,20 +246,26 @@ describe('ng-primitives select › opening with ArrowUp', () => {
 			const scroller = get('scroller').getBoundingClientRect();
 			expect(option.bottom).toBeLessThanOrEqual(scroller.bottom + 0.5);
 			expect(option.top).toBeGreaterThanOrEqual(scroller.top - 0.5);
+			expect(scrolls()).toBeGreaterThan(0);
 		});
 	});
 
 	it('should not scroll when ArrowUp opens a popup without options [ngsel-66]', async () => {
-		const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
-		const fixture = await render((host) => host.items.set([]));
-
+		const fixture = await render((host) => {
+			host.items.set([]);
+			host.modal.set(false);
+			host.tall.set(true);
+		});
 		get('trigger').focus();
+		await settle(fixture, 50);
+		const scrolls = scrollsFrom();
+
 		await userEvent.keyboard('{ArrowUp}');
 		await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('true'));
-		await settle(fixture, 50);
+		await settle(fixture, 100);
 
-		expect(scrolled).not.toHaveBeenCalled();
-		scrolled.mockRestore();
+		expect(scrolls()).toBe(0);
+		expect(window.scrollY).toBe(0);
 	});
 });
 
