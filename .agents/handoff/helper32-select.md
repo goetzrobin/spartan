@@ -58,7 +58,19 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`; the
     combobox has the same gap, so an engine request); cancel the next-press listener once the click came; two value
     parts share one slot.
-- Next: the filter parts (about 90 traces, `filter-next`), then ng-primitives.
+- Round 8 is on main (pull request 198). After it, not yet reviewed: `11917fc3` (selng-22, a controlled sel-353, the
+  event `next-press-began`) and the form value in the one-way test. They go with the next unit.
+- `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
+- Next, each waits for something on main:
+  1. Trigger rename (engine part included), after helper30's root-102 + B + A. `BrnHandleTrigger.ownerRenamed`,
+     `parts.ownerRenamed()`; two or more renames in one go must not count as a reused list. The diff goes to helper30
+     before the gate. Two triggers without an id share the root id today (broken); an error is proposed to the lead.
+  2. Filterable select (sel-1 to 75, 552, 553), after helper29 moves filter-next's model to core/pure (32e6e725).
+     Agreed with helper29: one `focus` union, `roving` or `virtual` (nests `BrnFilterLive`), fixed by the root
+     directive `brnSelectFilter` (name open with the owner); filter events arrive as one wrapped event; the select
+     keeps its own entries and derives the filter's item and lifecycle events. I add `item-pressed` to the filter
+     model. Inputs are `query`, items are hidden and not removed (both accepted by the owner, record as differences).
+  3. Then ng-primitives.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
