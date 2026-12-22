@@ -1,6 +1,6 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
-import { brnIsoDay } from './iso-day';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnUtcDateAdapter } from './utc-date-adapter';
 
@@ -13,6 +13,16 @@ interface BrnWallTime {
 	readonly second: number;
 	readonly millisecond: number;
 }
+
+const INVALID_WALL: BrnWallTime = Object.freeze({
+	year: Number.NaN,
+	month: Number.NaN,
+	day: Number.NaN,
+	hour: Number.NaN,
+	minute: Number.NaN,
+	second: Number.NaN,
+	millisecond: Number.NaN,
+});
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SECOND_MS = 1000;
@@ -202,6 +212,7 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	private _wall(time: number): BrnWallTime {
+		if (Number.isNaN(time)) return INVALID_WALL;
 		const parts = this._format.formatToParts(new Date(time));
 		const part = (type: Intl.DateTimeFormatPartTypes): number =>
 			Number(parts.find((each) => each.type === type)?.value ?? 0);

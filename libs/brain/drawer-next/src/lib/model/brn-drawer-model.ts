@@ -1,7 +1,14 @@
 import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
-import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnActivationDirection,
+	type BrnMs,
+	type BrnPx,
+	type BrnPxPoint,
+	brnPx,
+} from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
-import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
+import type { BrnDrawerTrack } from './brn-drawer-gesture';
+import type { BrnDrawerReversal, BrnDrawerTurn } from './brn-drawer-reversal';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type BrnDrawerSwipeDirection = BrnActivationDirection;
@@ -38,13 +45,21 @@ export type BrnDrawerParentReport = 'quiet' | 'reported';
 
 export interface BrnDrawerPress {
 	readonly source: BrnDrawerSwipeSource;
-	readonly origin: BrnDrawerPoint;
+	readonly origin: BrnPxPoint;
 	readonly startTime: BrnMs;
 	readonly track: BrnDrawerTrack;
+	readonly turn: BrnDrawerTurn;
+	readonly threshold: BrnPx;
+}
+
+export interface BrnDrawerOwnedDrag {
+	readonly toward: BrnDrawerSwipeDirection;
+	readonly firstTravel: BrnPx;
+	readonly reversal: BrnDrawerReversal;
 }
 
 export interface BrnDrawerSwipe extends BrnDrawerPress {
-	readonly offset: BrnDrawerPoint;
+	readonly offset: BrnPxPoint;
 	readonly parentReport: BrnDrawerParentReport;
 }
 
@@ -53,12 +68,12 @@ export type BrnDrawerSnapEffect =
 
 export interface BrnDrawerDismissal {
 	readonly snapEffect: BrnDrawerSnapEffect;
-	readonly offset: BrnDrawerPoint;
+	readonly offset: BrnPxPoint;
 	readonly scalar: number | null;
 }
 
 export interface BrnDrawerDismissed {
-	readonly offset: BrnDrawerPoint;
+	readonly offset: BrnPxPoint;
 	readonly scalar: number | null;
 }
 
@@ -66,7 +81,7 @@ export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
 	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerPress)
 	| ({ readonly kind: 'drifting' } & BrnDrawerSwipe)
-	| ({ readonly kind: 'swiping'; readonly toward: BrnDrawerSwipeDirection } & BrnDrawerSwipe)
+	| ({ readonly kind: 'swiping' } & BrnDrawerOwnedDrag & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);

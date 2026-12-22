@@ -4,10 +4,19 @@ import { CLOSED_ROWS } from './brn-autocomplete-table-closed.test';
 import { CLOSING_ROWS } from './brn-autocomplete-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-autocomplete-table-columns.test';
 import { type Row, rowOf, starts, stateKinds } from './brn-autocomplete-table-fixture.test';
+import { IN_POPUP_ROWS } from './brn-autocomplete-table-in-popup.test';
+import { INLINE_COMPLETING_ROWS } from './brn-autocomplete-table-inline-completing.test';
+import { INLINE_FOCUS_ROWS } from './brn-autocomplete-table-inline-focus.test';
+import { INLINE_MORE_ROWS } from './brn-autocomplete-table-inline-more.test';
+import { INLINE_PICK_ROWS } from './brn-autocomplete-table-inline-pick.test';
+import { INLINE_REINDEX_ROWS } from './brn-autocomplete-table-inline-reindex.test';
+import { INLINE_TYPING_ROWS } from './brn-autocomplete-table-inline-typing.test';
+import { INLINE_ROWS } from './brn-autocomplete-table-inline.test';
 import { OPEN_OTHER_ROWS } from './brn-autocomplete-table-open-other.test';
 import { OPEN_PICK_ROWS } from './brn-autocomplete-table-open-pick.test';
 import { OPEN_ROWS } from './brn-autocomplete-table-open.test';
 import { REINDEX_ROWS } from './brn-autocomplete-table-reindex.test';
+import { RENDER_ROWS } from './brn-autocomplete-table-render.test';
 import { SUBMIT_ROWS } from './brn-autocomplete-table-submit.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
@@ -17,7 +26,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...OPEN_OTHER_ROWS,
 	...OPEN_PICK_ROWS,
 	...SUBMIT_ROWS,
+	...RENDER_ROWS,
 	...REINDEX_ROWS,
+	...INLINE_ROWS,
+	...INLINE_FOCUS_ROWS,
+	...INLINE_PICK_ROWS,
+	...INLINE_TYPING_ROWS,
+	...INLINE_REINDEX_ROWS,
+	...INLINE_MORE_ROWS,
+	...INLINE_COMPLETING_ROWS,
+	...IN_POPUP_ROWS,
 };
 
 const EXTRA_ROWS = [
@@ -35,6 +53,25 @@ const EXTRA_ROWS = [
 	'open/completing',
 	'open/reordering',
 	'open/requeried',
+	'open/awaiting-render',
+	'closing/awaiting-render',
+	'closed/awaiting-render',
+	'inline/highlighted',
+	'inline/focused',
+	'inline/left',
+	'inline/window-away',
+	'inline/queried-unfocused',
+	'inline/awaiting-render',
+	'inline/hovered',
+	'inline/typing',
+	'inline/popup-open',
+	'inline/queried',
+	'inline/picking',
+	'inline/requeried',
+	'inline/reordering',
+	'inline/awaiting-submit',
+	'inline/completing',
+	'closed/in-popup',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

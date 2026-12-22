@@ -97,6 +97,11 @@ describe('calendar system date adapters', () => {
 		expect(buddhist.add(new Date(2024, 0, 31), { months: 1 })).toEqual(new Date(2024, 1, 29));
 	});
 
+	it('gives the Gregorian day also on top of an adapter of an app that has no getIsoDay', () => {
+		const own: BrnDateAdapter<Date> = Object.assign(Object.create(native), { getIsoDay: undefined });
+		expect(brnHijriDateAdapter(own).getIsoDay(new Date(2025, 5, 18, 23, 30))).toBe('2025-06-18');
+	});
+
 	it('counts the months of the year of the date', () => {
 		expect(buddhist.monthsInYear(new Date(2024, 0, 1))).toBe(12);
 		expect(ethiopic.monthsInYear(new Date(2024, 0, 1))).toBe(13);

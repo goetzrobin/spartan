@@ -72,3 +72,6 @@ apps/app/src/public/data/manual-install-snippets/
 **/__screenshots__/
 .vitest-attachments/
 libs/brain/test-results
+
+# the parity map: written by `pnpm parity --map`, shown by CI in the job summary
+/PARITY.md

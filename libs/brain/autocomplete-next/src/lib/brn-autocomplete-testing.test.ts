@@ -14,6 +14,7 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 			[mode]="mode()"
 			[autoHighlight]="autoHighlight()"
 			[keepHighlight]="keepHighlight()"
+			[announceEqualValue]="announceEqualValue()"
 			[openOnInputClick]="openOnInputClick()"
 			[filter]="filter()"
 			[value]="value()"
@@ -59,6 +60,7 @@ export class AutocompleteHost {
 	public readonly mode = signal<BrnAutocompleteMode | undefined>(undefined);
 	public readonly autoHighlight = signal<boolean | 'always' | undefined>(undefined);
 	public readonly keepHighlight = signal(false);
+	public readonly announceEqualValue = signal<boolean | undefined>(undefined);
 	public readonly openOnInputClick = signal(false);
 	public readonly filter = signal<((item: never, query: string) => boolean) | null | undefined>(undefined);
 	public readonly value = signal<string | null | undefined>(undefined);
@@ -106,6 +108,12 @@ export function get(id: string): HTMLElement {
 export function input(id = 'input'): HTMLInputElement {
 	const element = get(id);
 	if (!(element instanceof HTMLInputElement)) throw new Error(`data-testid="${id}" is not an input`);
+	return element;
+}
+
+export function hiddenInput(): HTMLInputElement {
+	const element = document.querySelector<HTMLInputElement>('input[aria-hidden="true"]');
+	if (element === null) throw new Error('no hidden input');
 	return element;
 }
 

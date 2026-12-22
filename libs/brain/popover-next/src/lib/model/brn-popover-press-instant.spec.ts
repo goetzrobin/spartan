@@ -61,7 +61,7 @@ function run(events: BrnPopoverEvent[]): BrnPopoverState {
 }
 
 function press(input: BrnPressInput, action: BrnPressAction, trigger = T1): BrnPopoverEvent {
-	return { type: 'trigger-press', trigger, input, action };
+	return { type: 'trigger-press', trigger, input, action, release: 'consumed' };
 }
 
 function instants(state: BrnPopoverState): Row {

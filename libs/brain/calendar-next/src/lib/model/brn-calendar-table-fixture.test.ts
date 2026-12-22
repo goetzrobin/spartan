@@ -13,7 +13,7 @@ function utc(year: number, month: number, date: number): Date {
 	return new Date(Date.UTC(year, month, date));
 }
 
-export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
+export const BRN_CALENDAR_UTC_DATES: Required<BrnCalendarDates<Date>> = {
 	add: (date, { days = 0, months = 0, years = 0 }) =>
 		utc(date.getUTCFullYear() + years, date.getUTCMonth() + months, date.getUTCDate() + days),
 	subtract: (date, { days = 0, months = 0, years = 0 }) =>
@@ -25,6 +25,7 @@ export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
 	getMonth: (date) => date.getUTCMonth(),
 	monthsInYear: () => 12,
 	getDate: (date) => date.getUTCDate(),
+	getTime: (date) => date.getTime(),
 	getDay: (date) => date.getUTCDay(),
 	startOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), 1),
 	endOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
@@ -47,6 +48,7 @@ export function offsetDates(hours: number): BrnCalendarDates<Date> {
 		getMonth: (date) => wall(date).getUTCMonth(),
 		monthsInYear: () => 12,
 		getDate: (date) => wall(date).getUTCDate(),
+		getTime: (date) => date.getTime(),
 		getDay: (date) => wall(date).getUTCDay(),
 		startOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.startOfMonth(wall(date))),
 		endOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.endOfMonth(wall(date))),

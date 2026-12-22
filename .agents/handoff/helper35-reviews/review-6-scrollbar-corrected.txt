@@ -1,0 +1,110 @@
+explicit-state: changes needed
+
+Re-review of 32417ad65 (parent c011cf3e2) and `git diff d726b0098 32417ad65`, against Base UI 37df60d. By reading only: no vitest, Playwright, nx, typecheck or ratchet was run. Browser claims come from specifications and code unless I say otherwise.
+
+**Summary:** the shadow-root blocker is fixed and no blocker is left. Two layouts can still turn an ordinary click into a scrollbar press. One is new in this version and is worth fixing before this goes on. The commit message and migration row each still contain one false sentence.
+
+## Earlier findings
+
+| Earlier finding | Status |
+| --- | --- |
+| 1. Shadow-root offsets | Fixed. `overlay-tree/brn-overlay-scrollbar.ts:6-13` converts to the inner target's box when `event.target` is another element; the test at `brn-overlay-scrollbar.dom.spec.ts:101-108` would fail with the old code. |
+| 2. Untested wiring | Fixed. Lines 164-169 (pointerdown) and 171-182 (mousedown of a tap) of that spec each need the real wiring. |
+| 3. Commit message | Mostly fixed; see finding 3. |
+| 4. Migration row | Mostly fixed; see finding 4. |
+| 5. Row only for the popover | Need not be fixed now. Today only a click that code sends is affected. Add the rows when a component gets a policy that closes on the pointerdown. |
+| 6. Layout reads on every press | Need not be fixed now. It is a cost, not a wrong result. |
+
+My earlier example for finding 1 was loose: the target must be the scroller itself (its padding or empty area). A click on a child of the scroller has the child as target and was never affected.
+
+## Findings, most severe first
+
+I rate 1 and 2 "should fix", although the skill calls an untrue event a blocker. The first is not confirmed on a device; the second is rare and the same upstream.
+
+**1. should fix. The page check no longer asks whether the page scrolls, so it is looser than upstream.**
+`libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-scrollbar.ts:34-36`. Checklist item 3.
+
+- **What changed:** `clientX >= page.clientWidth || clientY >= page.clientHeight` runs for every press on `html`. The old code and upstream also require overflow on that axis.
+- **Sequence, unverified on a device:** as I understand it, on Chrome for Android `documentElement.clientHeight` keeps the height with the URL bar shown, while the visible area grows when the bar hides. The user scrolls down, the bar hides, and a popover is open. They tap the lowest strip of the screen, beside a narrow centred `body`, so the target is `html`. `clientY` is above `clientHeight`, the tap's click says `scrollbar`, and the popover stays open.
+- **Parent commit and upstream:** both close there on a page without horizontal overflow.
+- **Smaller case:** with a fractional viewport width, the last part of a pixel can pass `clientWidth` on a page with no scrollbar. The element path has a `ROUNDING` guard; the page path has none.
+- **Hidden state:** whether the page has a scrollbar on that axis.
+- **Explicit form:** require page overflow on the axis (`scrollWidth > clientWidth` for the bottom bar, `scrollHeight > clientHeight` for the side bar), and that the bar takes more than `ROUNDING` in the window. Add tests for a page that does not overflow and for the bottom edge.
+
+**2. should fix. `scrollbar-gutter: stable both-edges` makes a strip of content count as the scrollbar.**
+`brn-overlay-scrollbar.ts:23,28`. Checklist item 3.
+
+- **Cause:** `beside` is the sum of both gutters, but the strip starts at `clientWidth` as if it were one bar.
+- **Sequence, LTR:** a 200px wide scroller with 15px bars has a left gutter at 0-15, content at 15-185 and the bar at 185-200. `clientWidth` is 170 and `beside` is 30, so the strip is 170-200. A click on the scroller's right padding at 175 reads as a scrollbar press and the popover stays open.
+- **RTL:** the strip is 0-30, so 15-30 is wrong.
+- **Upstream has the same fault**, but this commit promises that no ordinary click changes.
+- **Hidden state:** how many gutters `beside` contains.
+- **Explicit form:** when `style.scrollbarGutter` contains `both-edges`, the bar is `beside / 2` wide and starts at `clientWidth + beside / 2` in LTR and at 0 in RTL. `clientLeft` would also work, but the conformance stubs do not define it.
+
+**3. should fix. One sentence of the commit message is false.**
+"So a click that closes an overlay today still closes it."
+
+- The migration row in the same commit names an exception: a click that code sends to a scrollbar.
+- Findings 1 and 2 are exceptions for real clicks.
+- The corner where two scrollbars meet may be a third. It counts as a scrollbar, and I do not know whether Chromium sends a click there.
+- After fixing 1 and 2, "an ordinary click beside a scrollbar still closes it" would be true. The other statements hold.
+
+**4. should fix. The last sentence of the migration row is too broad.**
+`libs/cli/src/generators/healthcheck/migrations/popover-1x.json:474` and the same text in `migrating-to-2.data.ts`.
+
+- "A click event that code sends to a scrollbar no longer closes the popover" is false for the usual ways to send one. `element.click()` and `new MouseEvent('click')` have `detail` 0, which is now always content (`brn-overlay-scrollbar.ts:40`), so they still close.
+- Only a click with `detail` of 1 or more and coordinates on the bar is affected. Say so in the note, and in `from` if it should match.
+- `to` is now accurate for mouse and pen. The Firefox and WebKit caveat is right.
+
+**5. should fix. The difference from Base UI is recorded in the wrong place.**
+`.agents/handoff/helper35-engine-users.md:32-35`.
+
+- `AGENTS.md` says Base UI wins where libraries disagree and the difference is recorded. Other traces carry "Recorded difference, by the owner's decision" in the parity file itself.
+- `dismiss-conformance-11`, `pc-154` and `tt-222` say plain "covered". Their tests do pass; the measurement behind them differs.
+- Put the difference in the trace notes. Being stricter than Base UI on purpose is also the owner's decision; I found no record of one.
+- I agree with the reasoning. In these layouts Base UI ignores real clicks.
+- The handoff list is incomplete: it leaves out the looser page check (finding 1).
+
+**6. note. A scrollbar with nothing to scroll counts as content.**
+`brn-overlay-scrollbar.ts:25-26`. With `overflow: scroll` and no overflow, a press on the visible, disabled bar will close an overlay under a sloppy policy. Upstream does the same, but "a press on one closes no overlay" does not cover it.
+
+**7. note. The conversion ignores rotation.**
+`brn-overlay-scrollbar.ts:8-12` handles a scaled target in a shadow root, not a rotated or skewed one. Rare, and only on the shadow-root path.
+
+**Refactor `931a0bfa5..c011cf3e2`: no findings**, as before.
+
+## The seven checklist answers
+
+1. **Stored state outside the model:** none found. The functions are pure reads per event.
+2. **Re-derived modes:** none found. The conditions derive a geometric fact, passed to the model as `on`.
+3. **Untrue events:** findings 1 and 2 (`brn-overlay-scrollbar.ts:34-36`, `:23,28`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The model and its table are unchanged since d726b0098; every row has the three `scrollbar` columns.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. Nothing under `tools/ratchet` changed, with no new disable or allowlist entry. The parity counts are the same as before.
+
+## Layouts, checked again
+
+| Layout | Now | Upstream |
+| --- | --- | --- |
+| Scroller in an open shadow root | Correct | Correct |
+| `html` pressed on a page scrolled on both axes | Correct | Wrong |
+| Border of a scroller, LTR and RTL | Correct | Wrong |
+| RTL, first pixel column with overlay scrollbars | Correct | Wrong |
+| Keyboard click, `element.click()` | Always content | Wrong in some layouts |
+| `body` as target | Correct; `clientWidth` equals its padding box, so there is no strip | Wrong on its border |
+| `html`, visible area larger than `clientHeight` | Possibly wrong (finding 1) | Correct without horizontal overflow |
+| `scrollbar-gutter: stable both-edges` | Wrong (finding 2) | Wrong |
+| Page scrollbar drawn on the left in RTL | Missed; matters only under a sloppy policy | Can be caught |
+
+The click exemption tests `detail === 0` only for `click`. That is right, because a pointerdown always has `detail` 0.
+
+## Extra notes: tests that could pass without proving their title
+
+- **`popover-next.scrollbar.spec.ts`, the shadow root proves nothing about finding 1.** The final press lands on the inner 1000px `div`, as the asserted `click:content` shows. That `div` does not scroll, so the old, wrong code also said "content". To prove the fix in a real browser, press the scroller itself, for example its padding, more than `clientWidth` from the host's left edge.
+- **The same file still passes with `brn-overlay-scrollbar.ts` removed**, because no click arrives. The new title is honest about that.
+- **The same file, "closes nothing".** `aria-expanded="true"` passes at the first look, so a late close could slip through, and the final press then leaves `false` either way. This is much less likely than before. Counting the changes of `aria-expanded` would settle it. The target check and the separate `beside` and `below` are good.
+- **`brn-overlay-scrollbar.dom.spec.ts:110-118`.** It never asserts that `scrollTo(1000, 1000)` moved the page, and "only its edge" is tested for the right edge only. Dropping the `clientY` half keeps it green.
+- **The same spec, scaling.** No test covers a scaled target. Removing `* offsetWidth / width` from `offsetIn` keeps everything green.
+- **The same spec depends on hidden scrollbars.** `withBars` subtracts 10px from the real `clientWidth`, and line 74 needs scrollbars that take no space. The library runs headless, so this holds; in a headed run with classic scrollbars some of these cases would fail.
+- **The three conformance suites** still run through the click only. That is acceptable now that the DOM spec covers the pointerdown and mousedown wiring.

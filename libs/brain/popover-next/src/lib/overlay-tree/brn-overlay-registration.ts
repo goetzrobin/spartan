@@ -1,3 +1,4 @@
+import type { BrnOverlayPressPolicy } from '../model/brn-overlay-press-policy';
 import type { BrnEscapeDecision } from '../model/brn-popover-decision';
 import type { BrnOutsideTarget } from '../model/brn-popover-model';
 
@@ -17,6 +18,7 @@ export interface BrnOverlayRegistration {
 	kind: () => BrnOverlayKind;
 	roots: () => readonly ShadowRoot[];
 	takesOutsidePress: () => boolean;
+	pressPolicy: () => BrnOverlayPressPolicy;
 	watchesCloseRequests: () => boolean;
 	onOutsidePress: (press: BrnOutsidePress, cause: Event) => void;
 	onEscape: (cause: KeyboardEvent) => BrnEscapeOutcome;

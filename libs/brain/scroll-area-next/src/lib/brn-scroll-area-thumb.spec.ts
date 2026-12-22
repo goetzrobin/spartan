@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { afterEach } from 'vitest';
 import { BrnScrollAreaImports } from '../index';
 import { BrnScrollArea } from './brn-scroll-area';
-import { createHost, type ScrollAreaHost } from './brn-scroll-area-host.test';
+import { BOTH, createHost, type HostScrollbar, type ScrollAreaHost } from './brn-scroll-area-host.test';
 import {
 	byTestId,
 	define,
@@ -44,6 +44,11 @@ function captureMock(thumb: HTMLElement) {
 			if (pointerId === captured) captured = null;
 		},
 	});
+	return {
+		dropCapture: () => {
+			captured = null;
+		},
+	};
 }
 
 describe('BrnScrollAreaThumb', () => {
@@ -296,7 +301,6 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		const { viewport, thumb } = await withSnap();
 		captureMock(thumb);
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
-		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
 		expect(viewport.style.scrollSnapType).toBe('none');
 		pointer('pointerup', thumb, { pointerId: 2 });
@@ -305,9 +309,42 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
 
-	it('lets a new pointer take over while the capture of the drag was never confirmed', async () => {
+	it('lets a new pointer take over when capture was silently dropped [sa-87]', async () => {
+		const { viewport, thumb } = await withSnap();
+		const capture = captureMock(thumb);
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
+		expect(viewport.style.scrollSnapType).toBe('none');
+		capture.dropCapture();
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
+		pointer('pointerup', thumb, { pointerId: 2 });
+		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+	});
+
+	it('lets a new pointer take over through the track when the capture of the thumb was silently dropped', async () => {
+		const { viewport, thumb } = await withSnap();
+		const capture = captureMock(thumb);
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', thumb, { pointerId: 1 });
+		capture.dropCapture();
+		const track = byTestId('scrollbar-vertical');
+		pointer('pointerdown', track, { clientY: track.getBoundingClientRect().bottom - 1, pointerId: 2 });
+		pointer('pointerup', track, { pointerId: 2 });
+		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+	});
+
+	it('ignores a second pointer while the thumb holds a capture that no event has confirmed yet', async () => {
 		const { viewport, thumb } = await withSnap();
 		captureMock(thumb);
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
+		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
+		pointer('pointerup', thumb, { pointerId: 2 });
+		expect(viewport.style.scrollSnapType).toBe('none');
+	});
+
+	it('lets a new pointer take over while the capture of the drag was never granted', async () => {
+		const { viewport, thumb } = await withSnap();
+		define(thumb, { setPointerCapture: () => undefined, hasPointerCapture: () => false });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		expect(viewport.style.scrollSnapType).toBe('none');
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
@@ -315,26 +352,26 @@ describe('BrnScrollAreaThumb scroll snap', () => {
 		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
 
-	it('lets a new pointer take over once the thumb reports that the capture was lost', async () => {
-		const { viewport, thumb } = await withSnap();
-		captureMock(thumb);
+	it('lets go of nothing on release once the thumb reported that the capture was lost', async () => {
+		const { thumb } = await withSnap();
+		const release = vi.fn();
+		define(thumb, { setPointerCapture: () => undefined, releasePointerCapture: release });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('lostpointercapture', thumb, { pointerId: 1 });
-		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
-		pointer('pointerup', thumb, { pointerId: 2 });
-		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+		pointer('pointerup', thumb, { pointerId: 1 });
+		expect(release).not.toHaveBeenCalled();
 	});
 
-	it('keeps a drag whose capture was confirmed when a lost capture names another pointer', async () => {
-		const { viewport, thumb } = await withSnap();
-		captureMock(thumb);
+	it('keeps the capture of a drag when a lost capture names another pointer', async () => {
+		const { thumb } = await withSnap();
+		const release = vi.fn();
+		define(thumb, { setPointerCapture: () => undefined, releasePointerCapture: release });
 		pointer('pointerdown', thumb, { clientY: 0, pointerId: 1 });
 		pointer('gotpointercapture', thumb, { pointerId: 1 });
 		pointer('lostpointercapture', thumb, { pointerId: 3 });
-		pointer('pointerdown', thumb, { clientY: 0, pointerId: 2 });
-		pointer('pointerup', thumb, { pointerId: 2 });
-		expect(viewport.style.scrollSnapType).toBe('none');
+		pointer('pointerup', thumb, { pointerId: 1 });
+		expect(release).toHaveBeenCalledExactlyOnceWith(1);
 	});
 
 	it('releases the capture on release only after the browser confirmed it', async () => {
@@ -433,5 +470,47 @@ describe('BrnScrollAreaThumb pointer moves', () => {
 		} finally {
 			rect.mockRestore();
 		}
+	});
+});
+
+describe('BrnScrollAreaThumb drags beside the other axis', () => {
+	async function draggingVertically() {
+		const { fixture, host } = createHost((h) => {
+			h.viewportStyle.set('width: 100%; height: 100%; scroll-snap-type: y mandatory');
+			h.scrollbars.set(BOTH.map((bar) => ({ ...bar, keepMounted: true })));
+		});
+		await settle(fixture);
+		const [vertical, horizontal] = [byTestId('thumb-vertical'), byTestId('thumb-horizontal')];
+		const capture = captureMock(vertical);
+		captureMock(horizontal);
+		pointer('pointerdown', vertical, { clientY: 0, pointerId: 1 });
+		pointer('gotpointercapture', vertical, { pointerId: 1 });
+		return { fixture, host, horizontal, capture, viewport: byTestId('viewport') };
+	}
+
+	function tap(thumb: HTMLElement): void {
+		pointer('pointerdown', thumb, { clientX: 0, pointerId: 2 });
+		pointer('pointerup', thumb, { pointerId: 2 });
+	}
+
+	it('asks the thumb that is dragged, not the one that is pressed', async () => {
+		const { horizontal, capture, viewport } = await draggingVertically();
+		tap(horizontal);
+		expect(viewport.style.scrollSnapType).toBe('none');
+		capture.dropCapture();
+		tap(horizontal);
+		expect(viewport.style.scrollSnapType).toBe('y mandatory');
+	});
+
+	it.each<readonly [string, readonly HostScrollbar[]]>([
+		['is removed', [{ orientation: 'horizontal', keepMounted: true }]],
+		['loses its thumb', BOTH.map((bar) => ({ ...bar, keepMounted: true, thumb: bar.orientation === 'horizontal' }))],
+	])('lets a new pointer take over when the dragged scrollbar %s', async (_, scrollbars) => {
+		const { fixture, host, horizontal, viewport } = await draggingVertically();
+		host.scrollbars.set(scrollbars);
+		await settle(fixture);
+		expect(viewport.style.scrollSnapType).toBe('none');
+		tap(horizontal);
+		expect(viewport.style.scrollSnapType).toBe('y mandatory');
 	});
 });

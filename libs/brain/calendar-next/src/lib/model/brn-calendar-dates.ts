@@ -1,3 +1,4 @@
+import { brnGregorianIsoDay } from '@spartan-ng/brain/core/pure';
 import type { BrnSupportedDates } from '@spartan-ng/brain/date-time';
 
 export interface BrnCalendarDuration {
@@ -19,14 +20,15 @@ export interface BrnCalendarDates<D> {
 	compare(a: D, b: D): number;
 	getYear(date: D): number;
 	getMonth(date: D): number;
-	monthsInYear(date: D): number;
+	monthsInYear?(date: D): number;
 	getDate(date: D): number;
+	getTime(date: D): number;
 	getDay(date: D): number;
 	startOfMonth(date: D): D;
 	endOfMonth(date: D): D;
 	startOfDay(date: D): D;
-	getIsoDay(date: D): string | null;
-	supportedDates(): BrnSupportedDates<D> | null;
+	getIsoDay?(date: D): string | null;
+	supportedDates?(): BrnSupportedDates<D> | null;
 }
 
 export const BRN_CALENDAR_DAYS_PER_WEEK = 7;
@@ -98,5 +100,5 @@ export function brnCalendarWeekEnd<D>(dates: BrnCalendarDates<D>, date: D, weekS
 }
 
 export function brnCalendarIsoDay<D>(dates: BrnCalendarDates<D>, date: D | null): string {
-	return date === null ? '' : (dates.getIsoDay(date) ?? '');
+	return date === null ? '' : (brnGregorianIsoDay(dates, date) ?? '');
 }

@@ -7,6 +7,7 @@ import type { BrnPopoverReports } from './brn-popover-report';
 import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnHoverExitCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnOutsidePressSetting } from './model/brn-popover-outside-press';
 import type { BrnOverlayKind } from './overlay-tree/brn-overlay-registration';
 import type { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
@@ -25,6 +26,7 @@ export interface BrnPopoverRunnerHost {
 	initialFocus(): BrnInitialFocus;
 	holdsFocus(): boolean;
 	kind(): BrnOverlayKind;
+	outsidePress(): BrnOutsidePressSetting;
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(): void;
@@ -34,7 +36,7 @@ export interface BrnPopoverRunnerHost {
 	readonly reports: Pick<BrnPopoverReports, 'complete' | 'owe' | 'withdraw' | 'destroy'>;
 	readonly behavior: Pick<
 		BrnPopoverBehaviors,
-		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'closeWatcher'
+		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'outsidePress' | 'closeWatcher'
 	>;
 	viewport(): BrnPopoverViewportRef | null;
 	hoverExit(command: BrnHoverExitCommand): void;

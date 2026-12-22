@@ -1,6 +1,11 @@
-import { brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerDragging, brnDrawerSwipeProgress } from './brn-drawer-derived';
-import { type BrnDrawerSample, brnDrawerDisplacement, brnDrawerStartTrack } from './brn-drawer-gesture';
+import { type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnDrawerDragging,
+	brnDrawerSwipeProgress,
+	brnDrawerSwipeSize,
+	brnDrawerTakesBothWays,
+} from './brn-drawer-derived';
+import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
 	BrnDrawerCommand,
@@ -18,7 +23,11 @@ import type {
 	BrnDrawerStep,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
-import { BRN_DRAWER_MIN_SWIPE_THRESHOLD } from './brn-drawer-release';
+import {
+	BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD,
+	BRN_DRAWER_MIN_SWIPE_THRESHOLD,
+	brnDrawerSwipeThreshold,
+} from './brn-drawer-release';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -63,6 +72,10 @@ export function snapChange(change: BrnDrawerSnapChange): BrnDrawerCommand {
 	return { type: 'emit-snap-point-change', change };
 }
 
+export function brnDrawerPointOf(pointer: BrnDrawerPointerSample): BrnPxPoint {
+	return { x: pointer.clientX, y: pointer.clientY };
+}
+
 export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
 	switch (a.kind) {
 		case 'pointer': {
@@ -74,9 +87,13 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 	}
 }
 
+export function brnDrawerTracksSource(tracked: BrnDrawerSwipeSource, source: BrnDrawerSwipeSource): boolean {
+	return tracked.kind === 'touch' ? source.kind === 'touch' : brnDrawerSameSource(tracked, source);
+}
+
 export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {
 	if (brnDrawerSwipeProgress(state, context) <= 0) return 'quiet';
-	const along = brnDrawerDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
+	const along = brnSwipeDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
 	return Math.abs(along) >= BRN_DRAWER_MIN_SWIPE_THRESHOLD ? 'reported' : state.parentReport;
 }
 
@@ -235,7 +252,7 @@ export function press(
 	if (!context.swipeEnabled) {
 		return unchanged(live);
 	}
-	const origin = { x: pointer.clientX, y: pointer.clientY };
+	const origin = brnDrawerPointOf(pointer);
 	const start = sampleOf(origin, pointer);
 	return {
 		state: {
@@ -246,6 +263,10 @@ export function press(
 			origin,
 			startTime: pointer.time,
 			track: brnDrawerStartTrack(start),
+			turn: { from: origin, last: origin },
+			threshold: brnDrawerTakesBothWays(context)
+				? BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD
+				: brnDrawerSwipeThreshold(brnDrawerSwipeSize(live.layout, context)),
 		},
 		commands: captured(source),
 	};

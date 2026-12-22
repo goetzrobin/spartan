@@ -6,7 +6,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 ## State
 
 - Round 1 is merged (pull request 179). Round 2 is everything after it up to `87e2e46d`, round 3 (Hijri) up to
-  `2d31afd5`. Round 4 is rdp-833 to 838, with helper34's `0d0cfc48` merged in.
+  `2d31afd5`. Round 4 is rdp-833 to 838, on main with pull request 189 merged in.
 - Every trace of the range is closed or decided. Red tests: none.
 - After round 4: the year select of a calendar with limits follows `yearsBefore` and `yearsAfter` (owner decision).
   `BrnCalendarYearSelect` passes `null` for a side where the app set `startMonth` or `endMonth`.
@@ -17,18 +17,12 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
   the one class that runs a calendar on top of a civil adapter (native or zoned). The value stays a Date.
 - A month or day that does not exist: each calendar says it with `missingDay`. Buddhist, Ethiopic and Hebrew throw, Hijri
   moves to the nearest day, as upstream. A day that was not given is clamped in all.
-- On the native adapter an invalid Date comes back unchanged, and its year, month and day are NaN. On a zoned
-  adapter it throws, because `BrnZonedDateAdapter` itself throws for an invalid Date.
+- An invalid Date comes back unchanged, and its year, month and day are NaN, on the native and on a zoned adapter.
 - A year, month or day that is not a whole number throws in every calendar, and so does such a step of years or months.
 - A step of days or hours goes to the civil adapter, also outside the Hijri table. A step of months or years,
   `startOfMonth`, `endOfMonth`, and a year, month or day that is set move such a date back into the table.
 - Each provider also provides the adapter in a zone, so the `timeZone` input of the calendar works.
 - `endOfMonth` is midnight of the last day, as the native adapter and upstream.
-
-## Findings for the lead to assign
-
-- `BrnZonedDateAdapter` throws for an invalid Date: `new BrnZonedDateAdapter('Asia/Tokyo').startOfDay(new Date(NaN))`
-  gives `RangeError: Invalid time value`. The native adapter returns an invalid Date.
 
 ## Gotchas
 

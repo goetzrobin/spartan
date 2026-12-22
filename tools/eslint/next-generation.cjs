@@ -4,7 +4,7 @@ module.exports = [
 	{
 		// Recursive so it matches however eslint is invoked: nx lints from the workspace root, where a
 		// relative '*-next/**' glob would only match top-level folders and the rules never applied.
-		files: ['**/*-next/**/*.ts'],
+		files: ['**/*-next/**/*.ts', '**/core/src/helpers/brn-filter-program.ts'],
 		rules: {
 			'no-restricted-imports': [
 				'error',
