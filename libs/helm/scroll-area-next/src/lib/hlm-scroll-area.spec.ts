@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { onTestFinished } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { HlmScrollAreaImports } from '../index';
 
 @Component({
@@ -84,6 +85,13 @@ describe('HlmScrollArea', () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 
+		const outside = document.createElement('button');
+		outside.style.cssText = 'position: fixed; top: 300px; left: 300px; width: 40px; height: 40px';
+		document.body.append(outside);
+		onTestFinished(() => outside.remove());
+		await userEvent.hover(outside);
+		await settle(fixture);
+
 		const scrollbars = slot('scroll-area-scrollbar');
 		expect(scrollbars).toHaveLength(2);
 		for (const bar of scrollbars) {
@@ -91,6 +99,16 @@ describe('HlmScrollArea', () => {
 			expect(getComputedStyle(bar).display).not.toBe('none');
 			expect(getComputedStyle(bar).opacity).toBe('1');
 			expect(bar.className).not.toMatch(/hover/);
+		}
+
+		const [area] = slot('scroll-area');
+		if (area === undefined) throw new Error('No scroll area. The host renders one. Fix: check its template.');
+		await userEvent.hover(area);
+		await settle(fixture);
+		for (const bar of scrollbars) {
+			expect(bar).toHaveAttribute('data-hovering');
+			expect(getComputedStyle(bar).display).not.toBe('none');
+			expect(getComputedStyle(bar).opacity).toBe('1');
 		}
 	});
 
