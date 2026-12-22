@@ -217,6 +217,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
+				takesFocus: () => untracked(() => this._owner?.takesFocus() ?? true),
 				shownDay: (key) => brnCalendarShownDay(untracked(this.context), untracked(this.place).month, key),
 				focusMissed: (date, focus) => this.send({ type: 'day-focus-missed', date, focus }),
 			});

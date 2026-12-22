@@ -60,6 +60,10 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		return 'single';
 	}
 
+	public takesFocus(): boolean {
+		return this._popover.isOpen();
+	}
+
 	public selectionKept(cause: Event): void {
 		this._closed(this._store.ask({ type: 'pick-kept' }), cause);
 	}

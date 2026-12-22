@@ -25,7 +25,7 @@ function shownDay(text: string): Date | null {
 	return month === 4 || (month === 3 && date === 1) ? new Date(year, month, date) : null;
 }
 
-function run(element: HTMLElement, date: Date): Miss[] {
+function run(element: HTMLElement, date: Date, takesFocus = true): Miss[] {
 	const missed: Miss[] = [];
 	brnFocusCalendarDay(date, new Date(date.getFullYear(), date.getMonth(), 1), {
 		element,
@@ -33,6 +33,7 @@ function run(element: HTMLElement, date: Date): Miss[] {
 		key,
 		monthKey: (month) => key(new Date(month.getFullYear(), month.getMonth(), 1)),
 		afterRender: (callback) => callback(),
+		takesFocus: () => takesFocus,
 		shownDay,
 		focusMissed: (day, focus) => missed.push({ date: day, focus }),
 	});
@@ -55,6 +56,13 @@ describe('the focus-day command of the calendar runner', () => {
 		element.append(button);
 		expect(run(element, date)).toEqual([]);
 		expect(document.activeElement).toBe(button);
+	});
+
+	it('leaves the focus where it is when the owner of the calendar has closed it', () => {
+		element.append(dayButton(date, 'days-1'));
+		const before = document.activeElement;
+		expect(run(element, date, false)).toEqual([]);
+		expect(document.activeElement).toBe(before);
 	});
 
 	it('reports a miss when no day button of this calendar shows the day', () => {
