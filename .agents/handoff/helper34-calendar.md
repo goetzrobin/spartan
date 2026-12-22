@@ -70,12 +70,18 @@ waits for the `failed` outcome of the form control: the calendar hears it and th
 `min`, `max`, `dateDisabled`, `today` and the value are instants, read in the zone. A format with a time can not show a
 time that the browser's own zone skips (daylight saving): it shows the next hour.
 
+An invalid `Date` in `value`, `month`, `defaultFocusedDate`, `min` or `startMonth` makes `hlm-calendar` throw, with and
+without a time zone. The red tests are in `helper34-tests/hlm-calendar-invalid.spec.ts.txt`. What the calendar shows
+instead is a decision of the owner. react-day-picker 10.0.3 ignores an invalid `selected`, `startMonth`, `endMonth` and
+`disabled` limit, and throws for an invalid `month`, `defaultMonth` and `today`.
+
 Known limits of `timeZone`, from `review-19-a57a215c5-time-zone.txt`: when the browser's zone skips midnight and the
 format has a time, a typed 01:00 is stored as 00:00, because `parse` returns only a `Date`. The comparison of the years
 finds only adapters that are more than a year apart. An invalid date throws in the calendar until helper37's fix of
 `BrnZonedDateAdapter` is in; then add a test that opens a picker with one.
 
-A `brnDatePickerCalendar` belongs in the popup: outside it, it takes no focus while the popup is closed.
+A `brnDatePickerCalendar` belongs in the popup: outside it, it takes no focus while the popup is closed
+(`brn-date-picker-inline.spec.ts` pins it).
 
 `timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
 in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
