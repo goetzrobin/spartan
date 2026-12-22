@@ -31,7 +31,7 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "the control is touched when the popup closes",
-			"to": "the control is touched, and the new (touched) output emits, only when focus leaves the select (the trigger and its popup)",
+			"to": "the control is touched, and the new (touched) output emits, when focus leaves the select (the trigger and its popup), or when a press outside closes the popup",
 			"by": "notice",
 			"note": "As Base UI and ng-primitives. Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger."
 		},
@@ -51,10 +51,10 @@
 			"lib": "both",
 			"from": "brnSelectMultiple, class BrnSelectMultiple",
 			"to": "brnSelect with the `multiple` input, class BrnSelect",
-			"by": "script",
+			"by": "agent",
 			"aliases": ["hlmSelectMultiple", "hlm-select-multiple", "HlmSelectMultiple"],
 			"toAliases": ["hlmSelect", "hlm-select", "HlmSelect"],
-			"step": "Replace <hlm-select-multiple> with <hlm-select multiple> (closing tag too), and the attribute brnSelectMultiple or hlmSelectMultiple with brnSelect or hlmSelect plus `multiple`. Replace the class names in imports and queries.",
+			"step": "Replace <hlm-select-multiple> with <hlm-select multiple> (closing tag too), and the attribute brnSelectMultiple or hlmSelectMultiple with brnSelect or hlmSelect plus `multiple`. Replace the class BrnSelectMultiple with BrnSelect, without its type argument, and keep one import of it. A query for the multiple root now also finds single selects: narrow it with a template reference.",
 			"note": "One root serves both. A value binding or form control that holds null stays null until the first pick; selected.value() of the value part is always a list."
 		},
 		{
@@ -131,7 +131,7 @@
 			"from": "brnSelectContent on *brnPopoverContent, class BrnSelectContent",
 			"to": "brnSelectPopup on *brnSelectPortal, classes BrnSelectPopup and BrnSelectPortal",
 			"by": "script",
-			"step": "On the content element, replace brnSelectContent with brnSelectPopup and *brnPopoverContent with *brnSelectPortal. Replace the class BrnSelectContent with BrnSelectPopup and BrnSelectPortal in imports. For its context and class inputs, see the rows portal-context and portal-class.",
+			"step": "On the content element, replace brnSelectContent with brnSelectPopup and *brnPopoverContent with *brnSelectPortal. The template form <ng-template brnPopoverContent> becomes <ng-template brnSelectPortal>. In the imports, replace BrnSelectContent with BrnSelectPopup and BrnSelectPortal, and remove BrnPopoverContent where nothing else uses it. For its context and class inputs, see the rows portal-context and portal-class.",
 			"note": "The popup is the element that carries brnSelectPopup, and the structural directive is the portal. Helm keeps hlm-select-content and *hlmSelectPortal."
 		},
 		{
@@ -141,8 +141,8 @@
 			"from": "context on *brnPopoverContent or hlmSelectPortal",
 			"to": "brnSelectPortalContext",
 			"by": "script",
-			"step": "[context]=\"x\" on the template becomes [brnSelectPortalContext]=\"x\", in helm [hlmSelectPortalContext]=\"x\". In the star form it stays `context: x`.",
-			"note": "Renamed, on the portal. In the star form it is `context:`.",
+			"step": "[context]=\"x\" on the template becomes [brnSelectPortalContext]=\"x\", in helm [hlmSelectPortalContext]=\"x\".",
+			"note": "Renamed, on the portal. The star form, which 1.x did not have for it, is *brnSelectPortal=\"let ctx; context: x\".",
 			"toAliases": ["hlmSelectPortalContext"]
 		},
 		{
@@ -271,7 +271,7 @@
 			"from": "active(), getLabel(), the disabled property and the data-value attribute of an item",
 			"to": "selected(), label(), disabled() and no attribute",
 			"by": "agent",
-			"step": "Rename the members, and call disabled(): without the call the condition is always true. Where a test or a style reads data-value, put an attribute of your own on the item.",
+			"step": "Rename the members, and call disabled(): without the call the condition is always true. Where a test or a style reads data-value, put an attribute of your own on the item. disabled() is the item's own input only; 1.x also counted a disabled select, so test that as well where it matters.",
 			"note": "active() said that the item was selected, not highlighted. highlighted() is new."
 		},
 		{
@@ -306,7 +306,7 @@
 			"by": "agent",
 			"aliases": ["hlmSelectValues", "HlmSelectValues"],
 			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: turn it into your list type in a method of your component. HlmSelectImports does not hold BrnSelectValue: import it from @spartan-ng/brain/select-next.",
-			"note": "For a multiple select selected.value() is always a list, [] while nothing is selected."
+			"note": "In a multiple select selected.value() is always a list, [] while nothing is selected. In a single select it is the value itself, where 1.x gave a list of one."
 		},
 		{
 			"id": "helm-values-content",
@@ -376,7 +376,7 @@
 			"to": "defaultValue, or value with (valueChange)",
 			"by": "agent",
 			"note": "1.x kept a pick of its own also with a one-way value. In 2.0 a bound value is controlled: the select shows it until the parent changes it. undefined leaves the select uncontrolled, null means that nothing is selected.",
-			"step": "Keep [(value)], formControl, formControlName and ngModel as they are. For a one-way [value]=\"x\" or value=\"apple\" that only gives the start value, use defaultValue. For one that follows the parent, add (valueChange) and write the new value back."
+			"step": "Keep [(value)], formControl, formControlName and ngModel as they are. For a one-way [value]=\"x\" or value=\"apple\" that only gives the start value, use defaultValue. For one that follows the parent, add (valueChange) and write the new value back. Everywhere, also with [(value)], write null, or [] for a multiple select, where you wrote undefined to clear it: undefined leaves the old selection in place."
 		},
 		{
 			"id": "value-change",
@@ -566,7 +566,7 @@
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "provideBrnSelectConfig({ isItemEqualToValue, isSingleValuePresent, itemToString })",
-			"to": "provideBrnSelectConfig({ itemsMounted })",
+			"to": "provideBrnSelectConfig({ itemsMounted, hiddenInputFocusable })",
 			"by": "agent",
 			"step": "Remove the 1.x options from the provider, and set isItemEqualToValue and itemToStringLabel on each select. Remove the provider when nothing is left in it.",
 			"note": "The name stays, but its options are others: isItemEqualToValue and the text functions are inputs of the root only."
@@ -579,7 +579,7 @@
 			"to": "injectBrnSelectConfig, type BrnSelectConfig",
 			"by": "agent",
 			"step": "Read isItemEqualToValue and itemToStringLabel from the root: inject(BrnSelect).",
-			"note": "Same names, but the object holds itemsMounted only and the type has no parameter."
+			"note": "Same names, but the object holds itemsMounted and hiddenInputFocusable only and the type has no parameter."
 		},
 		{
 			"id": "base-token",
@@ -588,7 +588,7 @@
 			"from": "BrnSelectBase, BrnSelectBaseToken, provideBrnSelectBase, injectBrnSelectBase, and the members of BrnSelect",
 			"to": "BrnSelect",
 			"by": "agent",
-			"step": "Inject or query BrnSelect. isExpanded() becomes isOpen(); open() and close() are on its api; toggle() becomes select.isOpen() ? select.api.close() : select.api.open(). Read value() from your own binding or form control, or from the value part (selected.value()), and compare it with null in place of hasValue(). To select from code, write to the value binding or the form control.",
+			"step": "Inject or query BrnSelect. isExpanded() becomes isOpen(); open() and close() are on its api; toggle() becomes select.isOpen() ? select.api.close() : select.api.open(). Read value() from your own binding or form control, or from the value part (selected.value()), and replace hasValue() with selected.value() !== null, or with a length test in a multiple select, whose selected.value() is always a list. 1.x also took an empty string for no value: test for it if your items use one. To select from code, write to the value binding or the form control.",
 			"note": "There is one root, so there is no shared base or token."
 		},
 		{
