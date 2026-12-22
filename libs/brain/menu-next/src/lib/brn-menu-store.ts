@@ -13,7 +13,6 @@ import {
 	type BrnPressInput,
 	type BrnTextDirection,
 	BrnTimeExecutor,
-	brnFilterInputValue,
 	brnMs,
 	brnProgram,
 	brnPx,
@@ -40,9 +39,10 @@ import {
 } from './brn-menu-store-types';
 import {
 	brnMenuFilterStateOf,
+	brnMenuHiddenItems,
 	brnMenuInputOf,
+	brnMenuInputValue,
 	brnMenuReportedReason,
-	brnMenuReturnsFocus,
 } from './model/brn-menu-derived';
 import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
 import { brnMenuListOf } from './model/brn-menu-list-model';
@@ -52,6 +52,7 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuOpenedBy,
 	type BrnMenuResult,
 	type BrnMenuState,
 	brnInitialMenuState,
@@ -88,6 +89,11 @@ type Item = BrnMenuItemRef;
 type State = BrnMenuState<Item, BrnMenuInputRef>;
 type MenuEvent = BrnMenuEvent<Item, BrnMenuInputRef>;
 
+function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {
+	if (input === null) return 'program';
+	return input === 'keyboard' ? 'keyboard' : 'pointer';
+}
+
 @Injectable()
 export class BrnMenuStore {
 	public readonly popover = inject(BrnPopover);
@@ -116,7 +122,7 @@ export class BrnMenuStore {
 			untracked(this.input)?.focus();
 		},
 		writeInput: () => {
-			untracked(this.input)?.write(untracked(() => brnFilterInputValue(this.filterState())));
+			untracked(this.input)?.write(untracked(this.inputValue));
 		},
 		readItems: () => {
 			this.filter?.readItems();
@@ -150,6 +156,8 @@ export class BrnMenuStore {
 	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
 	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
+	public readonly inputValue = computed(() => brnMenuInputValue(this._program.state()));
+	public readonly hiddenItems = computed(() => brnMenuHiddenItems(this._program.state()));
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
@@ -184,10 +192,14 @@ export class BrnMenuStore {
 	}
 
 	private _opened(input: BrnPressInput | null): void {
-		this.send({ type: 'opened', modality: input === null || input === 'keyboard' ? 'keyboard' : 'pointer' });
+		this.send({ type: 'opened', by: brnMenuOpenedBy(input) });
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
+		if (this._target.destroyRef.destroyed) {
+			this.send({ type: 'destroyed' });
+			return;
+		}
 		switch (announcement.type) {
 			case 'announce-opened': {
 				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));
@@ -205,10 +217,6 @@ export class BrnMenuStore {
 				return;
 			}
 		}
-	}
-
-	public returnsFocus(): boolean {
-		return untracked(() => brnMenuReturnsFocus(this._program.state()));
 	}
 
 	public listRendered(list: BrnMenuListRef): void {

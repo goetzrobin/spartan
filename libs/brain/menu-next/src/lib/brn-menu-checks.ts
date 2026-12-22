@@ -137,6 +137,7 @@ export class BrnMenuRadioGroup<Value = unknown> implements OnChanges {
 	public readonly valueChangeDetails = output<BrnMenuRadioGroupChangeDetails<Value>>();
 	public readonly valueChange = output<Value>();
 
+	private readonly _group = inject(BrnMenuGroup);
 	private readonly _own = brnMenuChoice<Value>();
 	public readonly indicators = new BrnMenuIndicatorOwner();
 	public readonly value = computed(() => {
@@ -149,6 +150,7 @@ export class BrnMenuRadioGroup<Value = unknown> implements OnChanges {
 	});
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuRadioGroup<Value>>): void {
+		if (changes.disabled !== undefined) this._group.itemsChanged();
 		if (changes.valueInput === undefined && changes.defaultValue === undefined) return;
 		this.indicators.checkSourceChanged();
 	}

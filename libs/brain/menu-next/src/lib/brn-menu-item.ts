@@ -124,6 +124,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 		element: this.element,
 		id: () => this.element.id || null,
 		group: () => (this._group?.menu === this.menu ? this._group.filterKey : null),
+		hidden: () => this.hidden() || (this._group?.menu === this.menu && this._group.hidden()),
 		press: (cause) => {
 			this._press(cause);
 		},
@@ -173,6 +174,10 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	ngOnInit(): void {
 		if (this.menu.filter === null) return;
 		if (this.element.id === '') this.element.id = this._generatedId;
+		if (untracked(() => this.ref.hidden())) {
+			this.menu.send({ type: 'item-hidden', item: this.ref });
+			return;
+		}
 		const entry = untracked(() => brnMenuFilterEntryOf(this.ref));
 		this.menu.send({ type: 'filter', event: { type: 'item-registered', entry } });
 	}

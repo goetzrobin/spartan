@@ -23,6 +23,8 @@ export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
 	id(): string | null;
 	group(): string | null;
+	/** Whether the app hides the item, or its group. */
+	hidden(): boolean;
 	press(cause: KeyboardEvent): void;
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;

@@ -98,6 +98,47 @@ describe('the query of a filterable menu', () => {
 		expect(shownItems()).toEqual(['日本語']);
 	});
 
+	describe('a composition in progress', () => {
+		async function startComposing(setUp: (host: FilterMenuHost) => void = () => undefined): Promise<void> {
+			fixture = await renderFilterMenu(setUp);
+			compose('compositionstart', '');
+			compose('input', 'にほ');
+			await settle(fixture);
+			expect(field().value).toBe('にほ');
+		}
+
+		it('is not overwritten when items arrive', async () => {
+			await startComposing();
+			fixture.componentInstance.items.update((items) => [...items, '日本語']);
+			await settle(fixture);
+			expect(field().value).toBe('にほ');
+		});
+
+		it('is not overwritten when the app changes the query it controls, which counts once it ends', async () => {
+			await startComposing((host) => host.value.set(''));
+			fixture.componentInstance.value.set('ren');
+			await settle(fixture);
+			expect(field().value).toBe('にほ');
+			compose('compositionend', 'にほ');
+			await settle(fixture);
+			expect(fixture.componentInstance.changed).toHaveBeenCalledExactlyOnceWith('にほ', 'input-change');
+			expect(field().value).toBe('ren');
+		});
+
+		it('filters at each edit on Android, where some keyboards make all typing one composition', async () => {
+			vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15; Pixel 9)');
+			fixture = await renderFilterMenu();
+			vi.restoreAllMocks();
+			compose('compositionstart', '');
+			compose('input', 'del');
+			await settle(fixture);
+			expect(shownItems()).toEqual(['Delete']);
+			compose('compositionend', 'del');
+			await settle(fixture);
+			expect(fixture.componentInstance.changed).toHaveBeenCalledExactlyOnceWith('del', 'input-change');
+		});
+	});
+
 	it('reports input-change while typing [menu-308]', async () => {
 		fixture = await renderFilterMenu();
 		await press(fixture, 'r');

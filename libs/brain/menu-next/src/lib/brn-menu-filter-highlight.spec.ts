@@ -35,11 +35,14 @@ describe('the highlight of a filterable menu', () => {
 				host.autoHighlight.set('always');
 				host.items.set(['Apple', 'Banana']);
 				host.value.set('');
+				host.ids.set({ Apple: 'apple-item', Banana: 'banana-item' });
 			});
 			expect(activeItem()).toBe('Apple');
+			expect(field().getAttribute('aria-activedescendant')).toBe('apple-item');
 			fixture.componentInstance.value.set('ban');
 			await settle(fixture);
 			expect(activeItem()).toBe('Banana');
+			expect(field().getAttribute('aria-activedescendant')).toBe('banana-item');
 			expect(shownItems()).toEqual(['Banana']);
 		});
 

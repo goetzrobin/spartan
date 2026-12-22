@@ -22,6 +22,9 @@ export type BrnMenuFilterRendering = 'settled' | 'pending';
 
 export type BrnMenuInputFocus = 'settled' | 'returning';
 
+/** What the input shows: the query, or the text of an IME composition in progress. */
+export type BrnMenuInputDraft = { readonly kind: 'committed' } | { readonly kind: 'composing'; readonly text: string };
+
 export interface BrnMenuRovingFocus<Item> {
 	readonly kind: 'roving';
 	readonly items: readonly Item[];
@@ -37,7 +40,10 @@ export interface BrnMenuRovingFocus<Item> {
 export interface BrnMenuVirtualFocus<Item, Input> {
 	readonly kind: 'virtual';
 	readonly filter: BrnFilterState<Item>;
+	/** The items the app hides: they exist, and no key, query or empty text counts them. */
+	readonly hidden: readonly Item[];
 	readonly input: Input | null;
+	readonly draft: BrnMenuInputDraft;
 	readonly rendering: BrnMenuFilterRendering;
 	readonly inputFocus: BrnMenuInputFocus;
 }
@@ -48,7 +54,7 @@ export type BrnMenuFocusModel = BrnMenuFocus<unknown, unknown>['kind'];
 
 export type BrnMenuFilterEvent<Item> = Exclude<
 	BrnFilterEvent<Item>,
-	{ readonly type: 'item-removed' | 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed' }
+	{ readonly type: 'item-removed' | 'input-focused' | 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed' }
 >;
 
 export type BrnMenuFilterCommand<Item> = Extract<
@@ -72,7 +78,9 @@ export function brnMenuVirtualFocus<Item, Input>(matching: BrnFilterMatching): B
 	return {
 		kind: 'virtual',
 		filter: brnInitialFilterState('', matching),
+		hidden: [],
 		input: null,
+		draft: { kind: 'committed' },
 		rendering: 'settled',
 		inputFocus: 'settled',
 	};

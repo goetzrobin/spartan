@@ -1,5 +1,6 @@
 import {
 	Directive,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	booleanAttribute,
@@ -52,7 +53,7 @@ function brnRequiredGroup(): BrnMenuGroup {
 		'[hidden]': '_hidden()',
 	},
 })
-export class BrnMenuGroup implements OnInit, OnDestroy {
+export class BrnMenuGroup implements OnChanges, OnInit, OnDestroy {
 	public readonly hidden = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly menu = inject(BrnMenuStore, { optional: true });
@@ -69,12 +70,20 @@ export class BrnMenuGroup implements OnInit, OnDestroy {
 				?.labelId() ?? null,
 	);
 
+	ngOnChanges(): void {
+		this.itemsChanged();
+	}
+
 	ngOnInit(): void {
 		this._filtered({ type: 'group-registered', group: { key: this.filterKey, parent: null, retained: false } });
 	}
 
 	ngOnDestroy(): void {
 		this._filtered({ type: 'group-removed', key: this.filterKey });
+	}
+
+	public itemsChanged(): void {
+		if (this.menu !== null && this.menu.filter !== null) this.menu.send({ type: 'items-changed' });
 	}
 
 	private _filtered(event: Extract<BrnMenuFilterEvent<never>, { type: 'group-registered' | 'group-removed' }>): void {

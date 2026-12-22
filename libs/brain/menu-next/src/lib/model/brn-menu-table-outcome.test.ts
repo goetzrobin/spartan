@@ -125,7 +125,9 @@ function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
 		}
 		case 'virtual': {
 			const input = `${focus.input ?? '-'}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
-			return ` filter=${filterOf(focus.filter)} in=${input}${focus.rendering === 'pending' ? ' pending' : ''}`;
+			const draft = focus.draft.kind === 'composing' ? ` draft=${focus.draft.text}` : '';
+			const hidden = focus.hidden.length === 0 ? '' : ` hidden=${focus.hidden.join('')}`;
+			return ` filter=${filterOf(focus.filter)} in=${input}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
 		}
 	}
 }

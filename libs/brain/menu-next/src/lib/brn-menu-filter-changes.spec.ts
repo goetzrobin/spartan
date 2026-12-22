@@ -47,7 +47,7 @@ class NoResults {
 				<button brnMenuClear aria-label="Clear" data-testid="clear">x</button>
 				<div brnMenuEmpty data-testid="empty">
 					@if (query() === null) {
-						<brn-test-no-results />
+						<brn-test-no-results data-testid="no-results" />
 					} @else {
 						No matches for {{ query() }}
 					}
@@ -139,11 +139,13 @@ describe('changes of a filterable menu', () => {
 		});
 
 		it('is reset with the highlight across a close and a reopen [menu-331]', async () => {
-			const fixture = await renderFilterMenu();
+			const fixture = await renderFilterMenu((host) => host.keepMounted.set(true));
+			const input = field();
 			await press(fixture, 'ren{ArrowDown}');
 			expect(activeItem()).toBe('Rename');
 			await press(fixture, '{Escape}');
-			await until(fixture, () => expect(find('popup')).toBeNull());
+			await until(fixture, () => expect(input.value).toBe(''));
+			expect(field()).toBe(input);
 			await userEvent.click(get('trigger'));
 			await until(fixture, () => expect(focused()).toBe('input'));
 			expect(field().value).toBe('');
@@ -195,7 +197,7 @@ describe('changes of a filterable menu', () => {
 		});
 	});
 
-	it('shows the ring of the input again after a keyboard session and a pointer open [menu-198, menu-771]', async () => {
+	it('shows the ring of the input again after a keyboard session and a pointer open [menu-198]', async () => {
 		const fixture = await renderFilterMenu((host) => {
 			host.defaultOpen.set(false);
 			host.autoHighlight.set('always');
@@ -210,6 +212,28 @@ describe('changes of a filterable menu', () => {
 			await press(fixture, '{Escape}');
 			await until(fixture, () => expect(find('popup')).toBeNull());
 		}
+	});
+
+	it('shows the ring again when the app reopens the menu, and not while it closes [menu-771]', async () => {
+		const fixture = await renderFilterMenu((host) => {
+			host.open.set(true);
+			host.keepMounted.set(true);
+			host.autoHighlight.set('always');
+		});
+		await userEvent.click(field());
+		await settle(fixture);
+		expect(field().hasAttribute('data-highlighted')).toBe(true);
+		await press(fixture, '{ArrowDown}');
+		expect(field().hasAttribute('data-highlighted')).toBe(false);
+
+		fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		expect(field().hasAttribute('data-highlighted')).toBe(false);
+
+		fixture.componentInstance.open.set(true);
+		await until(fixture, () => expect(focused()).toBe('input'));
+		expect(activeItem()).toBe('Rename');
+		expect(field().hasAttribute('data-highlighted')).toBe(true);
 	});
 
 	describe('the clear button', () => {
@@ -334,10 +358,12 @@ describe('changes of a filterable menu', () => {
 			expect(find('popup')).not.toBeNull();
 		});
 
-		it('shows the content of Empty only while nothing matches [menu-306]', async () => {
+		it('creates the content of Empty with the menu, and puts it in the page only while nothing matches [menu-306]', async () => {
 			await render();
 			await open();
 			expect(get('empty').textContent).toBe('');
+			expect(NoResults.created).toHaveBeenCalledOnce();
+			expect(find('no-results')).toBeNull();
 			await press(fixture, 'zz');
 			expect(get('empty').textContent.trim()).toBe('No results for this query');
 		});

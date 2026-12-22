@@ -38,6 +38,7 @@ describe('focus in a filterable menu', () => {
 			await renderClosed();
 			await openWithKey('{Enter}');
 			expect(activeItem()).toBe('Rename');
+			expect(field().hasAttribute('data-highlighted')).toBe(false);
 			await press(fixture, '{ArrowDown}');
 			expect(activeItem()).toBe('Delete');
 			await press(fixture, '{ArrowDown}');
@@ -94,6 +95,7 @@ describe('focus in a filterable menu', () => {
 			get('item-1').dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
 			await settle(fixture);
 			expect(focused()).not.toBe('input');
+			expect(fixture.componentInstance.inputFocused).not.toHaveBeenCalled();
 		});
 
 		it('does not focus the input when opened on hover [menu-157]', async () => {
@@ -102,6 +104,7 @@ describe('focus in a filterable menu', () => {
 			await until(fixture, () => expect(find('input')).not.toBeNull());
 			await settle(fixture);
 			expect(focused()).not.toBe('input');
+			expect(fixture.componentInstance.inputFocused).not.toHaveBeenCalled();
 		});
 
 		it('highlights the first action again when reopening [menu-158]', async () => {
@@ -154,7 +157,7 @@ describe('focus in a filterable menu', () => {
 			expect(activeItem()).toBe('Rename');
 		});
 
-		it('keeps virtual focus on the input without making the list tabbable [menu-413, menu-262]', async () => {
+		it('keeps virtual focus on the input without making the list tabbable [menu-413]', async () => {
 			fixture = await renderFilterMenu();
 			expect(get('list').tabIndex).toBe(-1);
 			await press(fixture, '{ArrowDown}');
@@ -261,7 +264,7 @@ describe('focus in a filterable menu', () => {
 				details.reason,
 			]);
 
-		it('reports keyboard highlights while the input keeps focus [menu-180, menu-334]', async () => {
+		it('reports keyboard highlights while the input keeps focus [menu-180]', async () => {
 			fixture = await renderFilterMenu((host) => host.labels.set({ Duplicate: 'Copy' }));
 			await press(fixture, '{ArrowDown}{ArrowDown}');
 			expect(reported()).toEqual([
@@ -270,6 +273,17 @@ describe('focus in a filterable menu', () => {
 			]);
 			expect(fixture.componentInstance.highlighted.mock.lastCall?.[0].event).toBeInstanceOf(KeyboardEvent);
 		});
+
+		for (const orientation of ['vertical', 'horizontal'] as const) {
+			it(`passes the keydown to itemHighlighted in a ${orientation} menu [menu-334]`, async () => {
+				fixture = await renderFilterMenu((host) => host.orientation.set(orientation));
+				await press(fixture, '{ArrowDown}');
+				expect(reported()).toEqual([['Rename', 'Rename', 'keyboard']]);
+				const event = fixture.componentInstance.highlighted.mock.lastCall?.[0].event;
+				expect(event).toBeInstanceOf(KeyboardEvent);
+				expect(event).toHaveProperty('key', 'ArrowDown');
+			});
+		}
 
 		it('reports the auto-highlighted item as a programmatic change [menu-181]', async () => {
 			fixture = await renderFilterMenu((host) => host.autoHighlight.set(true));

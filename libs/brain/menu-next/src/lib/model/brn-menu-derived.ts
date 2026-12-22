@@ -1,4 +1,4 @@
-import type { BrnFilterState, BrnHighlightReason } from '@spartan-ng/brain/core/pure';
+import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
 import { type BrnMenuEvent, type BrnMenuState, brnMenuHighlightReasonOf, brnMenuHighlighted } from './brn-menu-model';
 
@@ -12,8 +12,21 @@ export function brnMenuInputOf<Item, Input>(state: BrnMenuState<Item, Input>): I
 	return state.focus.input;
 }
 
-export function brnMenuReturnsFocus<Item, Input>(state: BrnMenuState<Item, Input>): boolean {
-	return state.kind !== 'destroyed' && state.focus.kind === 'virtual' && state.focus.inputFocus === 'returning';
+export function brnMenuInputValue<Item, Input>(state: BrnMenuState<Item, Input>): string {
+	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return '';
+	const { draft, filter } = state.focus;
+	switch (draft.kind) {
+		case 'committed': {
+			return brnFilterInputValue(filter);
+		}
+		case 'composing': {
+			return draft.text;
+		}
+	}
+}
+
+export function brnMenuHiddenItems<Item, Input>(state: BrnMenuState<Item, Input>): readonly Item[] {
+	return state.kind === 'destroyed' || state.focus.kind === 'roving' ? [] : state.focus.hidden;
 }
 
 /** The reason to report for a highlight an event changed: a virtual one that cleared takes the event's. */

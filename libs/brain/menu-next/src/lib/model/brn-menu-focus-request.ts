@@ -50,6 +50,9 @@ function requestAfter<Item, Input>(
 		case 'input-removed':
 		case 'input-focus-asked':
 		case 'input-focus-returned':
+		case 'input-focused':
+		case 'item-hidden':
+		case 'auto-highlight-changed':
 		case 'items-changed':
 		case 'content-mutated':
 		case 'items-settled':

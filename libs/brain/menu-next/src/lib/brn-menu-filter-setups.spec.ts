@@ -21,6 +21,26 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 class PlainMenuHost {}
 
 @Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu brnMenuFilterProvider [defaultOpen]="true" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
+				<div brnMenuList>
+					<div brnMenuItem data-testid="plain">Plain item</div>
+					<div brnSubmenu>
+						<div brnSubmenuTrigger [delay]="0" data-testid="more">More folders</div>
+						<div brnMenuPopup *brnMenuPortal><div brnMenuItem>Archive</div></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class WithSubmenuHost {}
+
+@Component({
 	imports: [BrnMenuImports, BrnDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -181,6 +201,18 @@ describe('a menu with brnMenuFilterProvider', () => {
 		expect(get('item-0')).toBe(rename);
 		expect(rename.hidden).toBe(true);
 		expect(rename.checkVisibility()).toBe(false);
+	});
+
+	it('keeps plain items and submenu triggers out of the tab order [menu-262]', async () => {
+		const fixture = await render(WithSubmenuHost);
+		await until(fixture, () => expect(focused()).toBe('input'));
+		await press(fixture, '{ArrowDown}{ArrowDown}');
+		expect(get('more').hasAttribute('data-highlighted')).toBe(true);
+		expect(get('plain').getAttribute('tabindex')).toBe('-1');
+		expect(get('plain').hasAttribute('aria-expanded')).toBe(false);
+		expect(get('more').getAttribute('tabindex')).toBe('-1');
+		expect(get('more').getAttribute('aria-expanded')).toBe('false');
+		expect(focused()).toBe('input');
 	});
 
 	it('leaves a plain menu untouched [menu-163]', async () => {

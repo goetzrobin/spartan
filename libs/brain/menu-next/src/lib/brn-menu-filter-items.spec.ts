@@ -19,20 +19,23 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 					<div brnMenuGroup data-testid="empty-group"><div brnMenuGroupLabel>Empty section</div></div>
 					<div brnMenuGroup data-testid="fruit-group">
 						<div brnMenuGroupLabel>Fruit</div>
-						<div brnMenuItem label="Apple" data-testid="labelled">Fruit one</div>
+						<div brnMenuItem label="Apple" data-testid="labelled" [closeOnClick]="closes()" (click)="clicked($event)">
+							Fruit one
+						</div>
 						<div brnMenuItem disabled data-testid="disabled" (click)="clicked($event)">Banana</div>
 					</div>
 					<div brnMenuCheckboxItem [defaultChecked]="true" data-testid="checkbox">Show details</div>
 					<div brnMenuRadioGroup data-testid="radio-group">
 						<div brnMenuRadioItem value="cherry" data-testid="radio">Cherry</div>
 					</div>
-					<a brnMenuItem href="#date" data-testid="link" (click)="clicked($event)">Date</a>
+					<a brnMenuItem href="#date" data-testid="link" [closeOnClick]="closes()" (click)="clicked($event)">Date</a>
 				</div>
 			</div>
 		</div>
 	`,
 })
 class ItemKindsHost {
+	public readonly closes = signal<boolean | undefined>(undefined);
 	public readonly listId = signal<string | undefined>(undefined);
 	public readonly clicked = vi.fn<(event: MouseEvent) => void>((event) => {
 		event.preventDefault();
@@ -85,7 +88,7 @@ describe('the items of a filterable menu', () => {
 			expect(shownItems()).toEqual(['Rename']);
 		});
 
-		it('re-filters an item whose rendered text changes while it is hidden [menu-281, menu-356]', async () => {
+		it('re-filters an item whose rendered text changes while it is hidden [menu-281, menu-354, menu-356]', async () => {
 			const menu = await renderFilterMenu((host) => host.items.set(['Archive', 'Delete']));
 			fixture = menu;
 			await query('rename');
@@ -94,7 +97,7 @@ describe('the items of a filterable menu', () => {
 			await until(fixture, () => expect(shownItems()).toEqual(['Rename']));
 		});
 
-		it('matches text that changed after the item registered, and no longer the old one [menu-350, menu-351, menu-354, menu-355]', async () => {
+		it('matches text that changed after the item registered, and no longer the old one [menu-350, menu-351, menu-355]', async () => {
 			const menu = await renderFilterMenu((host) => host.items.set(['Loading', 'Delete']));
 			fixture = menu;
 			menu.componentInstance.items.set(['Rename', 'Delete']);
@@ -159,13 +162,32 @@ describe('the items of a filterable menu', () => {
 			expect(host.clicked.mock.calls[0]?.[0].ctrlKey).toBe(true);
 		});
 
-		it('preserves input focus on item presses [menu-275, menu-349]', async () => {
+		it('preserves input focus on item presses [menu-275]', async () => {
 			await render(ItemKindsHost);
 			const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
 			get('labelled').dispatchEvent(down);
 			expect(down.defaultPrevented).toBe(true);
 			await userEvent.click(get('checkbox'));
 			expect(focused()).toBe('input');
+		});
+
+		it('keeps the focus on the input when an item of any kind is pressed [menu-349]', async () => {
+			const host = await render(ItemKindsHost);
+			host.closes.set(false);
+			await settle(fixture);
+			for (const [id, calls] of [
+				['disabled', 0],
+				['labelled', 1],
+				['link', 2],
+				['checkbox', 2],
+				['radio', 2],
+			] as const) {
+				await userEvent.click(get(id), { force: true });
+				expect(focused(), id).toBe('input');
+				expect(host.clicked, id).toHaveBeenCalledTimes(calls);
+			}
+			expect(get('checkbox').getAttribute('aria-checked')).toBe('false');
+			expect(get('radio').getAttribute('aria-checked')).toBe('true');
 		});
 	});
 

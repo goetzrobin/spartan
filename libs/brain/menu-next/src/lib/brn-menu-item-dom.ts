@@ -12,3 +12,7 @@ export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget 
 	if (node instanceof HTMLInputElement) return { kind: 'input', type: node.type };
 	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 }
+
+export function brnMenuAndroid(element: Element): boolean {
+	return /android/i.test(element.ownerDocument.defaultView?.navigator.userAgent ?? '');
+}

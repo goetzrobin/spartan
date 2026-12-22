@@ -12,8 +12,8 @@ import type {
 import {
 	BRN_FILTER_NO_KEY_RESULT,
 	type BrnFilterContext,
+	type BrnFilterFocusSource,
 	type BrnFilterKeyResult,
-	type BrnFilterModality,
 } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnMenuFilterCommand,
@@ -82,6 +82,8 @@ export type BrnMenuLive<Item, Input = never> = Exclude<BrnMenuState<Item, Input>
 
 export type BrnMenuBrowsing<Item, Input = never> = Extract<BrnMenuState<Item, Input>, { readonly kind: 'browsing' }>;
 
+export type BrnMenuOpenedBy = 'keyboard' | 'pointer' | 'program';
+
 export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'item-registered'; readonly item: Item }
 	| { readonly type: 'item-unregistered'; readonly item: Item }
@@ -131,7 +133,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }
-	| { readonly type: 'opened'; readonly modality: BrnFilterModality }
+	| { readonly type: 'opened'; readonly by: BrnMenuOpenedBy }
 	| { readonly type: 'closed' }
 	| { readonly type: 'hidden' }
 	| { readonly type: 'filter'; readonly event: BrnMenuFilterEvent<Item> }
@@ -139,6 +141,9 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'input-removed'; readonly input: Input }
 	| { readonly type: 'input-focus-asked' }
 	| { readonly type: 'input-focus-returned' }
+	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }
+	| { readonly type: 'item-hidden'; readonly item: Item }
+	| { readonly type: 'auto-highlight-changed' }
 	| { readonly type: 'items-changed' }
 	| { readonly type: 'content-mutated' }
 	| { readonly type: 'items-settled' }

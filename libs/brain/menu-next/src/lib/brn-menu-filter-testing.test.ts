@@ -19,6 +19,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 			brnMenuFilterProvider
 			[open]="open()"
 			[defaultOpen]="defaultOpen()"
+			[keepMounted]="keepMounted()"
 			[disabled]="disabled()"
 			[orientation]="orientation()"
 			(itemHighlighted)="highlighted($event)"
@@ -32,7 +33,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 		>
 			<button brnMenuTrigger [openOnHover]="openOnHover()" [delay]="0" data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
-				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
+				<input brnMenuInput aria-label="Filter actions" data-testid="input" (focus)="inputFocused()" />
 				<button brnMenuClear aria-label="Clear filter" data-testid="clear">x</button>
 				<div brnMenuEmpty data-testid="empty">No actions found.</div>
 				<div brnMenuList data-testid="list">
@@ -40,6 +41,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 						<div
 							brnMenuItem
 							[label]="labels()[item]"
+							[attr.id]="ids()[item]"
 							[disabled]="disabledItems().includes(item)"
 							[attr.data-testid]="'item-' + $index"
 							(click)="chosen(item)"
@@ -61,6 +63,9 @@ export class FilterMenuHost {
 	public readonly openOnHover = signal(false);
 	public readonly disabledItems = signal<readonly string[]>([]);
 	public readonly labels = signal<Readonly<Record<string, string>>>({});
+	public readonly ids = signal<Readonly<Record<string, string>>>({});
+	public readonly keepMounted = signal(false);
+	public readonly inputFocused = vi.fn<() => void>();
 	public readonly keyed = signal(false);
 	public readonly highlighted = vi.fn<(details: BrnMenuHighlightDetails) => void>();
 	public readonly filter = signal<BrnMenuFilterFn | null | undefined>(undefined);

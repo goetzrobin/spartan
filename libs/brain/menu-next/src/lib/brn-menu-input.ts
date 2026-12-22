@@ -4,6 +4,7 @@ import { brnModifiersOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
+import { brnMenuAndroid } from './brn-menu-item-dom';
 import { BrnMenuStore } from './brn-menu-store';
 
 const IME_KEY_CODE = 229;
@@ -53,6 +54,8 @@ export class BrnMenuInput implements OnDestroy {
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _filter = injectBrnMenuFilter('brnMenuInput');
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+	/** Some Android keyboards treat all typing as one composition, so there each edit counts at once. */
+	private readonly _android = brnMenuAndroid(this._element);
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-input');
 	public readonly inputId = computed(() => this.id() ?? this._generatedId);
 	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
@@ -80,18 +83,18 @@ export class BrnMenuInput implements OnDestroy {
 	}
 
 	protected onInput(event: Event): void {
-		const composing = event instanceof InputEvent && event.isComposing;
+		const composing = !this._android && event instanceof InputEvent && event.isComposing;
 		this._menu.send({ type: 'filter', event: { type: 'input-edited', value: this._element.value, composing } }, event);
 	}
 
 	protected onCompositionEnd(event: CompositionEvent): void {
+		if (this._android) return;
 		this._menu.send({ type: 'filter', event: { type: 'composition-ended', value: this._element.value } }, event);
 	}
 
 	protected onFocus(event: FocusEvent): void {
 		const from = this._menu.itemAt(event.relatedTarget) === null ? 'elsewhere' : 'item';
-		const refocus = this._menu.returnsFocus();
-		this._menu.send({ type: 'filter', event: { type: 'input-focused', from, refocus } }, event);
+		this._menu.send({ type: 'input-focused', from }, event);
 	}
 
 	protected onBlur(event: FocusEvent): void {

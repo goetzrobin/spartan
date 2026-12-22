@@ -19,7 +19,6 @@ import {
 	brnFilterEmpty,
 	brnFilterGroupHidden,
 	brnFilterInputHighlighted,
-	brnFilterInputValue,
 	brnFilterItemMatched,
 } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
@@ -59,7 +58,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	});
 
 	private readonly _state = computed(() => this._menu().filterState());
-	public readonly inputValue = computed(() => brnFilterInputValue(this._state()));
+	public readonly inputValue = computed(() => this._menu().inputValue());
 	public readonly inputHighlighted = computed(() => brnFilterInputHighlighted(this._state()));
 	public readonly empty = computed(() => brnFilterEmpty(this._state()));
 	public readonly clearable = computed(() => brnFilterClearShown(this._state()));
@@ -70,6 +69,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 			this._menu().send({ type: 'filter', event: { type: 'matching-input-changed', matching: this.matching() } });
 		}
 		if (changes.value !== undefined && value !== undefined) this._changed(value);
+		if (changes.autoHighlight !== undefined) this._menu().send({ type: 'auto-highlight-changed' });
 	}
 
 	ngOnInit(): void {
@@ -100,7 +100,9 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 
 	public readItems(): void {
 		const menu = this._menu();
-		const { changed, order } = untracked(() => brnMenuFilterRead(this._state()));
+		const { hidden, shown, changed, order } = untracked(() => brnMenuFilterRead(this._state(), menu.hiddenItems()));
+		for (const item of hidden) menu.send({ type: 'item-hidden', item });
+		for (const entry of shown) menu.send({ type: 'filter', event: { type: 'item-registered', entry } });
 		for (const entry of changed) menu.send({ type: 'filter', event: { type: 'item-changed', entry } });
 		if (order !== null) menu.send({ type: 'filter', event: { type: 'items-ordered', keys: order } });
 	}
