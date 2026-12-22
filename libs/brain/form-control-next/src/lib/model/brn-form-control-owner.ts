@@ -1,23 +1,29 @@
-import type { BrnFormControlOwner } from './brn-form-control-model';
+import type { BrnFormControlOwner, BrnFormControlOwnerAnswer } from './brn-form-control-model';
 
-type Owner<Change, Touch> = BrnFormControlOwner<Change, Touch>;
+type Owner<Value, Change, Touch> = BrnFormControlOwner<Value, Change, Touch>;
 
-export function brnOwnerWithInput<Change, Touch>(owner: Owner<Change, Touch>): Owner<Change, Touch> {
+const SETTLED: BrnFormControlOwnerAnswer<never> = { kind: 'settled' };
+
+export function brnOwnerWithInput<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
+): Owner<Value, Change, Touch> {
 	switch (owner.kind) {
 		case 'self': {
-			return { kind: 'input' };
+			return { kind: 'input', answer: SETTLED };
 		}
 		case 'form': {
 			return { ...owner, kind: 'input-and-form' };
 		}
 		case 'input':
 		case 'input-and-form': {
-			return owner;
+			return brnOwnerAnswered(owner);
 		}
 	}
 }
 
-export function brnOwnerWithoutInput<Change, Touch>(owner: Owner<Change, Touch>): Owner<Change, Touch> {
+export function brnOwnerWithoutInput<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
+): Owner<Value, Change, Touch> {
 	switch (owner.kind) {
 		case 'input': {
 			return { kind: 'self' };
@@ -32,7 +38,10 @@ export function brnOwnerWithoutInput<Change, Touch>(owner: Owner<Change, Touch>)
 	}
 }
 
-export function brnOwnerWithForm<Change, Touch>(owner: Owner<Change, Touch>, listener: Change): Owner<Change, Touch> {
+export function brnOwnerWithForm<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
+	listener: Change,
+): Owner<Value, Change, Touch> {
 	switch (owner.kind) {
 		case 'self': {
 			return { kind: 'form', listener, touchListener: null };
@@ -47,10 +56,10 @@ export function brnOwnerWithForm<Change, Touch>(owner: Owner<Change, Touch>, lis
 	}
 }
 
-export function brnOwnerWithTouch<Change, Touch>(
-	owner: Owner<Change, Touch>,
+export function brnOwnerWithTouch<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
 	touchListener: Touch,
-): Owner<Change, Touch> {
+): Owner<Value, Change, Touch> {
 	switch (owner.kind) {
 		case 'self':
 		case 'input': {
@@ -63,7 +72,7 @@ export function brnOwnerWithTouch<Change, Touch>(
 	}
 }
 
-export function brnOwnerTakesChange<Change, Touch>(owner: Owner<Change, Touch>): boolean {
+export function brnOwnerTakesChange<Value, Change, Touch>(owner: Owner<Value, Change, Touch>): boolean {
 	switch (owner.kind) {
 		case 'self':
 		case 'form':
@@ -76,7 +85,7 @@ export function brnOwnerTakesChange<Change, Touch>(owner: Owner<Change, Touch>):
 	}
 }
 
-export function brnOwnerListener<Change, Touch>(owner: Owner<Change, Touch>): Change | null {
+export function brnOwnerListener<Value, Change, Touch>(owner: Owner<Value, Change, Touch>): Change | null {
 	switch (owner.kind) {
 		case 'self':
 		case 'input': {
@@ -89,7 +98,7 @@ export function brnOwnerListener<Change, Touch>(owner: Owner<Change, Touch>): Ch
 	}
 }
 
-export function brnOwnerTouchListener<Change, Touch>(owner: Owner<Change, Touch>): Touch | null {
+export function brnOwnerTouchListener<Value, Change, Touch>(owner: Owner<Value, Change, Touch>): Touch | null {
 	switch (owner.kind) {
 		case 'self':
 		case 'input': {
@@ -100,4 +109,25 @@ export function brnOwnerTouchListener<Change, Touch>(owner: Owner<Change, Touch>
 			return owner.touchListener;
 		}
 	}
+}
+
+export function brnOwnerAnswer<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
+): BrnFormControlOwnerAnswer<Value> {
+	switch (owner.kind) {
+		case 'input': {
+			return owner.answer;
+		}
+		case 'self':
+		case 'form':
+		case 'input-and-form': {
+			return SETTLED;
+		}
+	}
+}
+
+export function brnOwnerAnswered<Value, Change, Touch>(
+	owner: Owner<Value, Change, Touch>,
+): Owner<Value, Change, Touch> {
+	return brnOwnerAnswer(owner).kind === 'settled' ? owner : { kind: 'input', answer: SETTLED };
 }
