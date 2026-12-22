@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { nextBrnDrawerTouchState } from './brn-drawer-touch';
 import type {
@@ -59,10 +60,10 @@ const columns = {
 	'touch-moved/selects-text': move(100, 120, { selectsText: true }),
 	'touch-moved/not-overflowing': move(100, 120, { scroller: { kind: 'not-overflowing' } }),
 	'touch-moved/outside-popup': move(100, 120, { pressesPopup: false }),
-	'touch-ended': { type: 'touch-ended', source: finger, sample: sample(100, 130) },
-	'touch-cancelled': { type: 'touch-cancelled', source: finger, sample: sample(100, 130) },
-	'touch-ended/another-touch': { type: 'touch-ended', source: otherFinger, sample: sample(300, 400) },
-	'touch-cancelled/another-touch': { type: 'touch-cancelled', source: otherFinger, sample: sample(300, 400) },
+	'touch-ended': { type: 'touch-ended', source: finger, time: brnMs(10) },
+	'touch-cancelled': { type: 'touch-cancelled', source: finger, time: brnMs(10) },
+	'touch-ended/another-touch': { type: 'touch-ended', source: otherFinger, time: brnMs(10) },
+	'touch-cancelled/another-touch': { type: 'touch-cancelled', source: otherFinger, time: brnMs(10) },
 	'pointer-pressed/pen': { type: 'pointer-pressed', pointerType: 'pen' },
 	'pointer-pressed/mouse': { type: 'pointer-pressed', pointerType: 'mouse' },
 	'pointer-pressed/touch': { type: 'pointer-pressed', pointerType: 'touch' },

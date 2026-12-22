@@ -18,6 +18,7 @@ import {
 	type BrnFormControlMembers,
 	type BrnFormControlRef,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import {
 	BRN_INPUT_OTP_ANDROID,
@@ -114,7 +115,7 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(): void {
@@ -133,7 +134,8 @@ export class BrnInputOtpProgram implements BrnFormControlGovernor<string>, BrnFo
 		switch (command.type) {
 			case 'propose-value': {
 				const { value, reason, focus, complete } = command;
-				this._control.propose(value, reason, command.cause, (taken) => {
+				this._control.propose(value, reason, command.cause, (outcome) => {
+					const taken = brnFormControlTaken(outcome);
 					this._program.send({ type: 'proposal-settled', taken, value, focus, complete });
 				});
 				return;

@@ -44,7 +44,7 @@ const waiting = after([
 	{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(200, 200) },
-	{ type: 'swipe-released', source: mouse, pointer: pointer(200, 210) },
+	{ type: 'swipe-released', source: mouse, time: brnMs(210) },
 	{ type: 'swipe-close-answered', answer: 'waiting' },
 ]);
 
@@ -104,7 +104,7 @@ describe('BrnDrawer close', () => {
 			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 1000) },
 			{ type: 'swipe-moved', source: mouse, pointer: pointer(20, 1001) },
 		];
-		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(30, 1003) };
+		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, time: brnMs(1003) };
 		const mounted = after([...flick, { type: 'swipe-moved', source: mouse, pointer: pointer(30, 1002) }]);
 		const unmounted = after([
 			...flick,

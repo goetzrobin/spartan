@@ -50,7 +50,7 @@ const pressedAndDragged = after([
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(100, 400) },
 ]);
-const released: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(200, 2000) };
+const released: BrnDrawerEvent = { type: 'swipe-released', source: mouse, time: brnMs(2000) };
 
 describe('BrnDrawer snap point change, answered by the parent', () => {
 	it('asks to change the snap point when a swipe settles on another point', () => {
@@ -93,7 +93,7 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 	});
 
 	it('rejects the dismissal when the change to no snap point is cancelled', () => {
-		const flicked: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(380, 420) };
+		const flicked: BrnDrawerEvent = { type: 'swipe-released', source: mouse, time: brnMs(420) };
 		const dragged = after([
 			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
 			{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
