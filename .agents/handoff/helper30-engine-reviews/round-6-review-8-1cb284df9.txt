@@ -1,0 +1,93 @@
+explicit-state: changes needed
+
+Read only: nothing was run. Every order of events below is traced through the source at 1cb284df9 and compared with a9ed8f12 and 8d04f6c5c. Paths are under `libs/brain/popover-next/src/lib/`.
+
+No finding is a blocker. Finding 1 is the only one that makes an order of events worse than it was at a9ed8f12.
+
+## Findings
+
+**1. `model/brn-popover-kept-owner.ts:53` with `model/brn-popover-moves.ts:143-153` (items 1 and 2): the popup is still hidden when its trigger goes away in the same render that opens it again**
+- **Severity:** should fix.
+- **Origin:** introduced by the round (8d04f6c5c). The last commit fixes only the case where the trigger left in an earlier render.
+- **Worse than a9ed8f12:** yes.
+- **Hidden state:** whether the trigger the popup was put back at survives the render that reopened it. Today the answer depends on which of two events of one render arrives first.
+- **Order**, using the commit's own `ReopenHost` (triggers first, second, third; `ownerRemoved: 'keep'`):
+  1. Press `second`, so it opens.
+  2. Set `open` to false. The exit runs.
+  3. In one tick, set `open` to true and `triggers` to `['first', 'third']`.
+  4. `ngOnChanges` of `brnPopover` runs before the `@for` inside it is refreshed, so `open-input` arrives while `second` is still in `triggerPress`. The owner becomes `program {trigger: second}`.
+  5. The `@for` then destroys `second`, and `trigger-removed(second)` detaches the owner to `{trigger: null, removed: second}`.
+  6. `anchorTrigger` returns `second`, `triggerElement` returns null, and `brn-popover-positioning.ts:132` sets `data-anchor-hidden`. The popover is open, but its popup is hidden (helm makes it `invisible`).
+- **At a9ed8f12:** the owner was `programOwner(null, second)`. `trigger-removed(second)` did not match it, so the popup stayed visible at the first trigger.
+- **Other paths:**
+  - The same happens when the suspension ends in that render.
+  - With `ownerRemoved: 'close'` (tooltip), step 5 asks to close the popover the parent has just opened. a9ed8f12 did not. Base UI does not either: `resolvedActiveTriggerIdRef` is reset while closed, so the missing id counts as pending, not lost.
+- **Test gap:** "is visible when its trigger went away during the exit" (`brn-popover-reopen-in-place.spec.ts:81`) settles between the two changes, so it does not see this.
+- **Explicit form:** give the program owner a field for how it got its trigger, for example `held: 'named' | 'in-place'`. `trigger-removed` on an `in-place` owner then goes to `programOwner(null, ...)` without `removed`, and gets its own table row. Add a browser test that makes both changes in one tick.
+
+**2. `model/brn-popover-closing.ts:44-45` (item 2): the "only while that trigger is there" rule is not applied to the remembered hover owner**
+- **Severity:** should fix.
+- **Origin:** existed at a9ed8f12. Not worse now.
+- **Hidden state:** whether the trigger in `by.keeps` is still mounted.
+- **Order** (controlled, three triggers):
+  1. Hover opens at T2, and the parent accepts.
+  2. The parent sets `open` to false unasked, so `by` is `{kind: 'prop', keeps: hover owner T2}`.
+  3. T2 is removed during the exit. `trigger-removed` clears only `openRequested`.
+  4. The parent sets `open` to true. `brnPropReopen` returns the T2 owner, and `brnReopen` opens it `hovering/held` at a trigger that no longer exists.
+- **Result:** the popup has `data-anchor-hidden`, and the removed trigger can never send the `hover-leave` that would end the hover.
+- **After the exit:** the same happens through `lastClose.by` at `model/brn-popover-closed.ts:162`.
+- **Explicit form:** make `trigger-removed` in `closing` and `closed` turn `by.keeps` into null when it names that trigger. `brnWithoutKeptOwner` already does this for a suspension. Add a table row for each state.
+
+**3. `model/brn-popover-kept-owner.ts:54` (item 2): reopening during the exit forgets the trigger of an earlier open**
+- **Severity:** should fix.
+- **Origin:** the last commit reintroduces it. 8d04f6c5c kept a program owner whole, and a9ed8f12 lost the trigger the same way.
+- **Worse than a9ed8f12:** no. Worse than 8d04f6c5c: yes.
+- **Hidden state:** the last trigger that owned the popover. `ownerTrigger(owner)` reads only `owner.trigger`, so `{trigger: null, fallback: T2}` becomes `{trigger: null, fallback: null}`.
+- **Order** (controlled, several triggers, no `triggerId`):
+  1. T2 opens the popover, it closes, and the exit finishes. `lastTrigger` is T2.
+  2. With the focus on `body`, the parent sets `open` to true. The owner is `{null, fallback T2}`.
+  3. The parent sets `open` to false, then true during the exit. The fallback is now null.
+  4. The popover closes. `returnFocus` sends `before-open` with `trigger: null`, and `triggerElement(null)` is the first trigger. The focus goes to T1 instead of T2.
+- **Inconsistency:** if step 3 waits for the exit to finish, `closed.lastTrigger` keeps T2 and the focus is right.
+- **Explicit form:** use the existing `brnLastTrigger(owner)` as the fallback, which is what `endOfClose` uses. Pin it with a test of this order.
+
+**4. `model/brn-popover-explorer.spec.ts:318-341` and `model/brn-popover-transition-table.spec.ts` (item 5): the explorer never reaches the new branch, and two starting states have no row**
+- **Severity:** should fix.
+- **Origin:** introduced by the last commit.
+- **Worse than a9ed8f12:** not a behaviour change.
+- **Explorer:** every explorer context comes from `brnDefaultContext`, whose `triggerPress` is an empty map. `brnOwnerInPlace` therefore always takes its last line, and no explored order reopens in place. At 8d04f6c5c the explorer did reach that path. "Is open without positioning", among others, is no longer checked for it.
+- **Table:** the two new `trigger-mounted` columns are filled for every existing row. No row starts from `closing` with a detached owner (`removed: T1`) or from `closing` with `by: {kind: 'prop', keeps: hover owner}`. Those are the starting states where the new condition and finding 2 matter.
+- **Example not covered:** press T1, `trigger-removed(T1)`, close, then `open-input(true)` with T1 still absent. The code gives `programOwner(null, null)`, which looks right, but no test states it.
+- **Explicit form:** add explorer setups with T1 and T2 in `triggerPress`, and the two closing rows.
+
+**5. `model/brn-popover-kept-owner.ts:53` (item 2): "the trigger is mounted" is worked out from the map of press reactions**
+- **Severity:** note.
+- **Origin:** this use is from the last commit. The pattern existed at a9ed8f12 in `brnSwipeOpens`.
+- **Worse than a9ed8f12:** no.
+- **Hidden state:** whether the anchor trigger is mounted, read as `triggerId === null && anchor !== null && triggerPress.has(anchor)`. `triggerPress` says what a press does, and `unlistedTriggerPress` shows that the model expects triggers missing from it.
+- **It is correct today**, because `BrnPopoverRegistry.triggerPresses` lists every registered trigger. A context that leaves a trigger out silently means "gone"; finding 4 is that effect in the tests.
+- **Order that shows it:** with an empty `triggerPress`, press T1, close, `open-input(true)`. The owner is null although nothing removed T1.
+- **Explicit form:** one named pure helper such as `brnTriggerMounted(context, trigger)`, used here and in `brnSwipeOpens`. Better still, a `mountedTriggers` field in the context, matching `BrnTriggerTarget`'s `mounted` / `unmounted`.
+
+**6. `brn-popover-handle.ts`, `_reportRenames` (item 5): a trigger whose id changes during the exit is treated as gone**
+- **Severity:** note.
+- **Origin:** existed at a9ed8f12.
+- **Worse than a9ed8f12:** no. The popup lands at the first trigger, as it did then.
+- **Order:** T2 opens it, it closes, T2's `id` input becomes T5 during the exit, then `open` becomes true. `_active()` is null while closing, so `trigger-renamed` is never sent, and the `closing` case of `brnRenameTrigger` cannot be reached. The owner still says T2, which is not in the map, so the popup moves to the first trigger although its element is still there. Base UI matches the element to its new id again.
+- **Explicit form:** report renames for `brnPopoverAnchorTrigger(state)`, not only for the active trigger of an open popover.
+
+## Checked, not a finding
+
+- **Pointer leaves after a reopen in place:** the trigger owns the popover again, so on a trigger with `openOnHover` the pointer leaving it starts the hover close (`releasesProgramPin`, `owner-leave`). At a9ed8f12, with several triggers, the popover had no owner and stayed open. This is a round change that matches what a sole or named trigger already did at a9ed8f12.
+- **Detached owner reopened without a `start-positioning` command:** positioning follows the state and the trigger map through signals, so the anchor still updates.
+
+## Checklist
+
+1. Stored state outside the model: no new field, container, timer or flag. The result depends on the order of two lifecycle events in one render, see finding 1 (`model/brn-popover-kept-owner.ts:53`, `model/brn-popover-moves.ts:143`).
+2. Re-derived modes: `model/brn-popover-kept-owner.ts:53-54` (findings 1, 3, 5) and `model/brn-popover-closing.ts:44-45` (finding 2).
+3. Untrue events: none found.
+4. Intercepted outputs: none found. `withdraw-report` in `model/brn-popover-closing.ts` is an engine command from the round, and the last commit does not change it.
+5. Undecided pairs: the new columns are complete for the existing rows, with no `default:` and no optional state field. Missing starting states and lost explorer coverage are in finding 4; the unreachable rename case is in finding 6.
+6. Coordination outside a model: none found.
+7. Ratchet: none found by reading; `pnpm ratchet --report` was not run, as instructed. `tools/ratchet/baseline.json`, `a11y-baseline.json` and the eslint config are unchanged from a9ed8f12 to 1cb284df9. `shared-vocabulary.json` gained two entries, which adds checks. The popover parity count went from 336 to 341 done. There is no new `eslint-disable`.
+
