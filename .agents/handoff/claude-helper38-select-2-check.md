@@ -396,6 +396,69 @@ Only `<hlm-select>` is tested. That test (`select-2.spec.ts:286`) checks that th
 My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
 ```
 
+## Confirmation by the same agent at 7c0541b52, unedited
+
+A, B and C are fixed after it. D stays: it changes only code in a comment.
+
+```text
+# Confirmation of the select merge fixes
+
+**Verdict: approve.** Findings 1, 2, 3, 4 and 7 are closed. 5 and 6 are recorded under "Open" in the handoff. The `TOKEN` change changes no finding on the repo's real code. The new comment rule has one rare regression that writes wrong code. It is LOW, but I would take its one-token fix before this goes in.
+
+Reviewed at 7c0541b52 (fix in eaa8e0cf9). "Old" is c84584d01, "main" is 297e649e2. Paths are under `libs/cli/src/generators/healthcheck/`.
+
+| Finding | Closed? | Evidence |
+|---|---|---|
+| 1, select in a comment inside a popover | Yes | The popover gets its report and its fix again, also with a commented combobox |
+| 2, `n<max` hides the select | Yes | Both inputs are now reported by `Brain part names 2.0` and `Select 2.0`, with select parts and no edit |
+| 3, `[context]` advice | Yes | `Popover 2.0` no longer reports it there. The step names `brnSelectPortalContext`. That input exists in `select-next`, and its counterparts exist in `combobox-next` and `autocomplete-next` |
+| 4, class of the template | Yes | Named for the `ng-template` and for the star form |
+| 5 and 6 | Recorded as open | In the handoff |
+| 7, test gaps | Yes | All three `OWN_ROOT` mutations are now killed |
+
+## New, all LOW
+
+**A. An unclosed `<!--` anywhere earlier in a TypeScript file turns the wrong fix back on.**
+- **Input:** `const OPEN = '<!--';` above a component with `<div brnComboboxContent *brnPopoverContent>`. A regex `/<!--/` with a select behaves the same, and so does a `// strips <!-- markers` comment with a combobox.
+- **Result:** both fixes are offered and write `brnPopoverPopup *brnPopoverPortal` on the content. Main leaves the combobox to a person, and c84584d01 left the select alone.
+- **Cause:** `ownPortalsIn` in `utils/brain-parts.ts` matches comments over the whole file, and `(?:-->|$)` runs to its end. `Select 2.0` looks for comments per string, so it is not affected.
+- **Fix:** drop `|$`. All 504 tests still pass without it. A `<!--` string with a `-->` string later in the file would still count as a comment.
+- No file in the repo is affected.
+
+**B. Only the content is checked for comments, not the template or root around it.**
+- **Input:** `<div *brnPopoverContent><!-- <ng-template brnPopoverContent> --><b brnSelectContent></b><!-- </ng-template> --></div>`
+- The commented template counts as the nearest one, so the real `div` gets the popover fix. A commented `<hlm-select>` around the content gives popover advice, without an edit.
+
+**C. `#context` on the `ng-template` counts as a context.** `hasContext` in `healthchecks/brain-parts-2.ts` does not exclude references, as `hasClass` does. The step then has one wrong clause. No test covers it.
+
+**D. A combobox template that is entirely in a comment** is now rewritten to popover parts inside the comment. Main reported it for a person. This follows from the comment rule and does no harm.
+
+## The `TOKEN` change
+- **Repository:** I compared the old and new `elementsOf` on 6,349 `.ts` and `.html` files (51,849 elements).
+  - Two files differ: the generics in `data-table.snippets.ts`, where only the name of a false ancestor changes, and the new test input in `select-2.spec.ts`.
+  - `Select 2.0` findings differ only in that spec.
+- **Same result as before:** void elements, `<` and `>` in quotes, `n < max` with spaces, `{{ a<b && c>d }}`, generics and apostrophes in text.
+- **Better than before:** `@if (n<max)`, `@let few = n<max;`, `{{ a<b }}` and an unclosed `<div <span>`.
+- **Slightly worse:** an unquoted `<` in the tag itself, `<div ${a < b ? 1 : 2}>` in a template string. That tag is no longer an ancestor, so its closing tag can close the element around it. None is in the repo.
+- **Users:** `Tabs 2.0` also uses `elementsOf`, beside `Tooltip 2.0` and `Select 2.0`. `migrate-brn-select` has its own function of that name and is not affected.
+
+## Combobox and autocomplete against main
+They are the same apart from the context step, comments and A. Over the repo, `Brain part names 2.0` and `Popover 2.0` differ from main in five files. Three hold a 1.x brain select, and two are the specs of these checks.
+
+## What I ran
+- The `select-2`, `popover-2`, both `brain-parts-2`, `popover-content-of-others`, `tooltip-2` and `tabs-2` specs: 504 of 504 pass.
+- 41 probe inputs, and the repo comparison above.
+- 10 mutations: 8 killed. The survivors are the `$` in A and a looser `hasContext`.
+
+No check was weakened. The old "silent" tests are replaced by tests that require the message and an unchanged file.
+
+## What I did not check
+- `Tooltip 2.0` and `Tabs 2.0` findings over the repo directly. I compared only the element trees they read, and four generated files over 400 kB only partly.
+- Fence tests, `migration-docs --check`, the full CLI suite, lint, typecheck, format, build and a browser.
+
+My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
+```
+
 ## For pull request 206: the confirmation of its last fixes (8be70462a), unedited
 
 Kept here so that the head of that pull request did not change again. Its two optional notes are open.
