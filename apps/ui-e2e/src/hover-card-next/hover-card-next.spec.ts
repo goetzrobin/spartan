@@ -1,4 +1,11 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
+import {
+	measureAdding,
+	measureClosing,
+	measureOpening,
+	measureRemoval,
+	watchStaysOpen,
+} from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -21,8 +28,9 @@ test.describe('hover-card-next', () => {
 		await expect(card).toBeVisible();
 		await checkA11y(page, undefined, a11yRules);
 
+		const closed = await watchStaysOpen(page, '#profile-link', '#profile-card', 500);
 		await page.locator('#card-link').hover();
-		await page.waitForTimeout(500);
+		expect(await closed(), 'the card stays open').toBe(Infinity);
 		await expect(card).toBeVisible();
 
 		await page.mouse.move(5, 5);
@@ -93,17 +101,33 @@ test.describe('hover-card-next placement', () => {
 		near(end.card.x + end.card.width, end.link.x + end.link.width);
 	});
 
+	// The `delay` of the slow card in the story hover-card-next--delays.
+	const SLOW_DELAY = 1000;
+	// BRN_HOVER_CARD_DEFAULTS: what a card waits when its `closeDelay` of 0 is ignored.
+	const DEFAULT_CLOSE_DELAY = 300;
+
 	test('opens at once with no delay and waits when the delay is long [pc-14, ngpc-39]', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--delays');
+		const slow = page.locator('#slow-card');
+		await expect(slow).toHaveCount(0);
+		const slowAdded = await measureAdding(page, '#slow-link', '#slow-card');
 		await page.locator('#slow-link').hover();
-		await page.waitForTimeout(500);
-		await expect(page.locator('#slow-card')).toHaveCount(0);
-		await expect(page.locator('#slow-card')).toBeVisible();
+		expect(await slowAdded()).toBeGreaterThanOrEqual(SLOW_DELAY);
+		await expect(slow).toBeVisible();
 
+		const instant = page.locator('#instant-card');
+		await expect(instant).toHaveCount(0);
+		const instantOpened = await measureOpening(page, '#instant-link', '#instant-card');
 		await page.locator('#instant-link').hover();
-		await expect(page.locator('#instant-card')).toBeVisible({ timeout: 300 });
+		expect(await instantOpened()).toBeLessThan(300);
+		await expect(instant).toBeVisible();
+
+		const instantClosed = await measureClosing(page, '#instant-link', '#instant-card');
+		const instantRemoved = await measureRemoval(page, '#instant-link', '#instant-card');
 		await page.mouse.move(5, 5);
-		await expect(page.locator('#instant-card')).toHaveCount(0, { timeout: 500 });
+		expect(await instantClosed()).toBeLessThan(DEFAULT_CLOSE_DELAY);
+		expect(await instantRemoved(), 'the exit animation included').toBeLessThan(500);
+		await expect(instant).toHaveCount(0);
 	});
 });
 

@@ -1,12 +1,17 @@
 import { Directive } from '@angular/core';
-import { BrnComboboxChip, BrnComboboxChipRemove, BrnComboboxChips } from '@spartan-ng/brain/combobox-next';
+import {
+	BrnComboboxAnchor,
+	BrnComboboxChip,
+	BrnComboboxChipRemove,
+	BrnComboboxChips,
+} from '@spartan-ng/brain/combobox-next';
 import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
 	selector: '[hlmComboboxChips],hlm-combobox-chips',
 	exportAs: 'hlmComboboxChips',
-	hostDirectives: [BrnComboboxChips],
+	hostDirectives: [BrnComboboxAnchor, BrnComboboxChips],
 	host: { 'data-slot': 'combobox-chips' },
 })
 export class HlmComboboxChips {

@@ -2,6 +2,7 @@ import type { BrnFilterResult } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import type {
+	BrnComboboxClosingText,
 	BrnComboboxCommand,
 	BrnComboboxContext,
 	BrnComboboxEntry,
@@ -36,7 +37,7 @@ export const CONTEXT: Context = {
 	keepHighlight: false,
 	loopFocus: true,
 	openOnInputClick: true,
-	inputValueGiven: false,
+	inputValue: { kind: 'own' },
 	inputValueSeeded: false,
 	limit: null,
 	normalizeQuery: (text) => text.trim(),
@@ -45,7 +46,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 	itemToStringValue: (value) => value,
-	collection: [],
+	collection: null,
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
@@ -69,6 +70,10 @@ export const ENTRIES: readonly Entry[] = [
 	entry('c', 'Cherry'),
 	entry('d', 'Date', true),
 ];
+
+export function given(value: string): Partial<Context> {
+	return { inputValue: { kind: 'given', value }, inputValueSeeded: true };
+}
 
 export function step(state: State, event: Event, context: Partial<Context> = {}): Step {
 	return nextBrnComboboxState(state, event, { ...CONTEXT, ...context });
@@ -103,6 +108,23 @@ function proposalOf(proposal: BrnComboboxProposal): string {
 	return proposal.reason === 'item-press' ? `item-press(${proposal.outcome})` : proposal.reason;
 }
 
+function textOf(text: BrnComboboxClosingText): string {
+	switch (text.kind) {
+		case 'untouched': {
+			return `untouched="${text.query}"`;
+		}
+		case 'left': {
+			return `left="${text.text}"/"${text.query}"`;
+		}
+		case 'asking': {
+			return `asking(${textOf(text.left)})`;
+		}
+		case 'released': {
+			return `released-${text.query}`;
+		}
+	}
+}
+
 export function describeState(state: State): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnComboboxHighlightOf(state);
@@ -126,12 +148,13 @@ export function describeState(state: State): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
+			if (state.query === 'changed') parts.push('query-changed');
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}/${state.pick.cause}`);
-			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			if (state.opening.kind !== 'settled') parts.push(`${state.opening.kind}=${state.opening.at}`);
 			break;
 		}
 		case 'closing': {
-			parts.push(`close-query="${state.closeQuery}"`);
+			parts.push(textOf(state.text));
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
 			break;
 		}
