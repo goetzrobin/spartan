@@ -5,11 +5,9 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## State
 
-- Round 1 is merged (pull request 179). Round 2 is everything after it. Its pull request waits for helper34's round 3,
-  because it contains `6be5ce1f`. The last fully gated sha is in the last report to the lead.
-- Round 3 is the Hijri calendar, everything after `87e2e46d`.
-- Open in the range: rdp-833 to 838. They need calendar-next to use `supportedDates` (helper34).
-- Red tests: none.
+- Round 1 is merged (pull request 179). Round 2 is everything after it up to `87e2e46d`, round 3 (Hijri) up to
+  `2d31afd5`. Round 4 is rdp-833 to 838, on helper34's `33cd1ede`.
+- Every trace of the range is closed or decided. Red tests: none.
 
 ## Design
 
@@ -25,23 +23,8 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 - Each provider also provides the adapter in a zone, so the `timeZone` input of the calendar works.
 - `endOfMonth` is midnight of the last day, as the native adapter and upstream.
 
-## Queue
-
-1. helper34 makes `brnCalendarSubmission` submit `getIsoDay`, so that a form sends the Gregorian day in every calendar.
-2. rdp-833 to 838 once calendar-next limits its months with `supportedDates`.
-
 ## Findings for the lead to assign
 
-- calendar-next does not know `supportedDates` yet. With the Hijri adapter, at 1 August 1924 and 16 November 2077:
-  - The grid shows days outside the table, with the number and the key of the nearest end. November 2077 has five days
-    "30", four of them outside, and twelve with `fixedWeeks`, eleven outside. August 1924 has six days "1", five of them
-    outside (weeks from Sunday).
-  - They are not marked `outside`, so hiding outside days does not hide them, and they can be picked.
-  - The arrow keys walk past the end. From 21 November 2077 and 26 July 1924 the focused day is not in the grid, so no
-    day has a tab stop.
-  - `numberOfMonths` 3 from 18 October 2077, the last month, shows the last month three times.
-  - ISO weeks number the first two rows of August 1924 both 1.
-  - rdp-833 to 838 ask for the first part of this: no month before the first or after the last.
 - `BrnZonedDateAdapter` throws for an invalid Date: `new BrnZonedDateAdapter('Asia/Tokyo').startOfDay(new Date(NaN))`
   gives `RangeError: Invalid time value`. The native adapter returns an invalid Date.
 
