@@ -55,7 +55,7 @@ export class BrnMenuPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
-		initialFocus: null,
+		initialFocus: this.initialFocus,
 	});
 
 	protected readonly _labelledBy = injectBrnMenuLabelledBy();
@@ -63,8 +63,7 @@ export class BrnMenuPopup implements OnDestroy {
 
 	constructor() {
 		this._popover.behavior.use({
-			initialFocus: () =>
-				this.initialFocus() ?? (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
+			initialFocus: () => (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 	}
