@@ -1,24 +1,29 @@
 import type {
 	BrnComboboxCaretTarget,
 	BrnComboboxEntry,
+	BrnComboboxFocusTarget,
 	BrnComboboxInputPlacement,
 	BrnComboboxLinkTarget,
+	BrnComboboxPressRequest,
+	BrnComboboxPressResult,
 	BrnComboboxRequest,
 	BrnComboboxResult,
-	BrnComboboxStepRequest,
-	BrnComboboxStepResult,
 } from '@spartan-ng/brain/combobox-next';
 import type {
 	BrnHighlightReason,
 	BrnListAutoHighlight,
-	BrnListHighlight,
 	BrnListHighlightCommand,
 	BrnOpenHighlight,
 	BrnPointerType,
 } from '@spartan-ng/brain/core';
-import { BRN_LIST_NO_HIGHLIGHT, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
+import type {
+	BrnAutocompleteBlurredTo,
+	BrnAutocompleteFocus,
+	BrnAutocompleteInlineFocus,
+} from './brn-autocomplete-focus-state';
 
 export type BrnAutocompleteMode = 'list' | 'both' | 'inline' | 'none';
 
@@ -30,8 +35,8 @@ export type BrnAutocompleteValueReason = Extract<
 export type BrnAutocompleteEntry<Key, Value> = BrnComboboxEntry<Key, Value>;
 export type BrnAutocompleteRequest = BrnComboboxRequest;
 export type BrnAutocompleteResult = BrnComboboxResult;
-export type BrnAutocompleteStepRequest<Key> = BrnComboboxStepRequest<Key>;
-export type BrnAutocompleteStepResult<Key> = BrnComboboxStepResult<Key>;
+export type BrnAutocompletePressRequest<Key, Cause> = BrnComboboxPressRequest<Key, Cause>;
+export type BrnAutocompletePressResult<Key, Cause> = BrnComboboxPressResult<Key, Cause>;
 
 export interface BrnAutocompleteContext<Key, Value> {
 	readonly disabled: boolean;
@@ -51,7 +56,9 @@ export interface BrnAutocompleteContext<Key, Value> {
 }
 
 export type BrnAutocompleteSubmit =
-	{ readonly kind: 'idle' } | { readonly kind: 'awaiting-value'; readonly value: string };
+	| { readonly kind: 'idle' }
+	| { readonly kind: 'awaiting-value'; readonly value: string }
+	| { readonly kind: 'awaiting-render'; readonly value: string };
 
 export const BRN_AUTOCOMPLETE_NO_SUBMIT: BrnAutocompleteSubmit = { kind: 'idle' };
 
@@ -77,20 +84,6 @@ export type BrnAutocompleteHighlight<Key> =
 			readonly origin: BrnAutocompleteHighlightOrigin;
 	  };
 
-export function brnAutocompleteHighlightWith<Key>(
-	highlight: BrnListHighlight<Key>,
-	origin: BrnAutocompleteHighlightOrigin,
-): BrnAutocompleteHighlight<Key> {
-	switch (highlight.kind) {
-		case 'none': {
-			return BRN_LIST_NO_HIGHLIGHT;
-		}
-		case 'item': {
-			return { kind: 'item', key: highlight.key, index: highlight.index, reason: highlight.reason, origin };
-		}
-	}
-}
-
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
 export type BrnAutocompleteTyping = 'idle' | 'typed' | 'queried';
@@ -109,10 +102,18 @@ export type BrnAutocompleteOpening =
 
 export const BRN_AUTOCOMPLETE_OPENING_SETTLED: BrnAutocompleteOpening = { kind: 'settled' };
 
+export type BrnAutocompleteInlinePopup =
+	{ readonly kind: 'closed' } | { readonly kind: 'open'; readonly modality: BrnFilterModality };
+
 export type BrnAutocompleteState<Key, Value, Cause> =
-	| ({ readonly kind: 'closed'; readonly opening: BrnOpenHighlight } & BrnAutocompleteBase<Key, Value>)
+	| ({
+			readonly kind: 'closed';
+			readonly focus: BrnAutocompleteFocus;
+			readonly opening: BrnOpenHighlight;
+	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'open';
+			readonly focus: BrnAutocompleteFocus;
 			readonly highlight: BrnAutocompleteHighlight<Key>;
 			readonly modality: BrnFilterModality;
 			readonly opening: BrnAutocompleteOpening;
@@ -121,13 +122,29 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'closing';
+			readonly focus: BrnAutocompleteFocus;
 			readonly highlight: BrnAutocompleteHighlight<Key>;
+	  } & BrnAutocompleteBase<Key, Value>)
+	| ({
+			readonly kind: 'inline';
+			readonly popup: BrnAutocompleteInlinePopup;
+			readonly highlight: BrnAutocompleteHighlight<Key>;
+			readonly focus: BrnAutocompleteInlineFocus<Key>;
+			readonly modality: BrnFilterModality;
+			readonly pick: BrnAutocompletePick<Key, Cause>;
+			readonly reindex: BrnAutocompleteReindex;
 	  } & BrnAutocompleteBase<Key, Value>)
 	| { readonly kind: 'destroyed' };
 
+export type BrnAutocompleteValueOwner = 'hidden-input' | 'visible-input';
+
 export type BrnAutocompleteLive<Key, Value, Cause> = Exclude<
 	BrnAutocompleteState<Key, Value, Cause>,
-	{ readonly kind: 'destroyed' }
+	{ readonly kind: 'destroyed' | 'inline' }
+>;
+export type BrnAutocompleteInline<Key, Value, Cause> = Extract<
+	BrnAutocompleteState<Key, Value, Cause>,
+	{ readonly kind: 'inline' }
 >;
 export type BrnAutocompleteOpen<Key, Value, Cause> = Extract<
 	BrnAutocompleteState<Key, Value, Cause>,
@@ -155,6 +172,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'mode-changed' }
 	| { readonly type: 'read-only-changed' }
 	| { readonly type: 'value-changed'; readonly value: string }
+	| { readonly type: 'value-taken'; readonly value: string }
 	| { readonly type: 'value-refused' }
 	| {
 			readonly type: 'input-edited';
@@ -166,6 +184,14 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'composition-ended'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'key-pressed'; readonly press: BrnFilterKeyPress; readonly cause: Cause }
 	| { readonly type: 'input-registered'; readonly placement: BrnComboboxInputPlacement }
+	| { readonly type: 'inline-changed'; readonly inline: boolean }
+	| { readonly type: 'input-focused' }
+	| { readonly type: 'input-blurred'; readonly to: BrnAutocompleteBlurredTo }
+	| { readonly type: 'input-removed' }
+	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
+	| { readonly type: 'hidden-input-focused' }
+	| { readonly type: 'submit-rendered' }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'trigger-pressed' }
 	| {
@@ -182,7 +208,12 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
-	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
+	| {
+			readonly type: 'item-link-pressed';
+			readonly target: BrnComboboxLinkTarget;
+			readonly key: Key;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
@@ -209,9 +240,11 @@ export type BrnAutocompleteCommand<Key, Cause> =
 	  }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
+	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget }
 	| { readonly type: 'reset-scroll' }
-	| { readonly type: 'request-submit'; readonly value: string }
-	| { readonly type: 'await-list-render' };
+	| { readonly type: 'request-submit'; readonly value: string; readonly through: BrnAutocompleteValueOwner }
+	| { readonly type: 'await-list-render' }
+	| { readonly type: 'await-submit-render' };
 
 export const BRN_AUTOCOMPLETE_AWAIT_RENDER: { readonly type: 'await-list-render' } = { type: 'await-list-render' };
 
@@ -220,7 +253,7 @@ export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none
 export interface BrnAutocompleteStep<Key, Value, Cause> {
 	readonly state: BrnAutocompleteState<Key, Value, Cause>;
 	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
-	readonly result: BrnAutocompleteStepResult<Key>;
+	readonly result: BrnAutocompletePressResult<Key, Cause>;
 }
 
 export const BRN_AUTOCOMPLETE_PASSED: BrnAutocompleteResult = {
@@ -234,7 +267,7 @@ export const BRN_AUTOCOMPLETE_STOPPED: BrnAutocompleteResult = { ...BRN_AUTOCOMP
 
 export function brnAutocompleteRequesting<Key, Value, Cause>(
 	step: BrnAutocompleteStep<Key, Value, Cause>,
-	request: BrnAutocompleteStepRequest<Key>,
+	request: BrnAutocompletePressRequest<Key, Cause>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
 }
@@ -242,7 +275,20 @@ export function brnAutocompleteRequesting<Key, Value, Cause>(
 export function brnAutocompleteStepped<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	commands: readonly BrnAutocompleteCommand<Key, Cause>[] = [],
-	result: BrnAutocompleteStepResult<Key> = BRN_AUTOCOMPLETE_PASSED,
+	result: BrnAutocompletePressResult<Key, Cause> = BRN_AUTOCOMPLETE_PASSED,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return { state, commands, result };
+}
+
+export function brnAutocompleteBaseOf<Key, Value>(
+	state: BrnAutocompleteBase<Key, Value>,
+): BrnAutocompleteBase<Key, Value> {
+	return {
+		entries: state.entries,
+		value: state.value,
+		completion: state.completion,
+		typing: state.typing,
+		submit: state.submit,
+		inputPlacement: state.inputPlacement,
+	};
 }
