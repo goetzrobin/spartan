@@ -84,6 +84,7 @@ function configuring<Value, Cause, Change, Touch>(
 		}
 		case 'value-input-changed':
 		case 'form-value-written':
+		case 'held-write-released':
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
@@ -169,6 +170,7 @@ function ready<Value, Cause, Change, Touch>(
 	switch (event.type) {
 		case 'value-input-changed':
 		case 'form-value-written':
+		case 'held-write-released':
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':

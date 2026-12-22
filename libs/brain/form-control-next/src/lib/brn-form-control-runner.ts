@@ -125,6 +125,10 @@ export function brnRunFormControlCommand<Value>(
 			target.send({ type: 'change-reported', id: command.id, write: 'written' });
 			return;
 		}
+		case 'release-held-write': {
+			target.send({ type: 'held-write-released', value: command.value });
+			return;
+		}
 		case 'emit-touched': {
 			target.touched.emit();
 			return;

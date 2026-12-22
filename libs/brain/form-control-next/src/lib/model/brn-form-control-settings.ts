@@ -39,6 +39,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 			return { kind: 'value-written', change: { owner, value: event.value } };
 		}
 		case 'form-value-written':
+		case 'held-write-released':
 		case 'program-value-set': {
 			return {
 				kind: 'value-written',

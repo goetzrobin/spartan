@@ -7,28 +7,17 @@ import type {
 	BrnFormControlReady,
 	BrnFormControlState,
 	BrnFormControlStep,
+	BrnFormControlTold,
 } from './brn-form-control-model';
+import { brnToldOf } from './brn-form-control-reporting';
 import { type BrnFormControlSourcedStep, brnFormWriteSeen } from './brn-form-control-source';
-import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
 type Live<Value, Cause, Change, Touch> =
 	BrnFormControlConfiguring<Value, Change, Touch> | BrnFormControlReady<Value, Cause, Change, Touch>;
 
-interface Relayed<Value> {
-	readonly value: Value;
-	readonly disabled: boolean;
-	readonly readonly: boolean;
-	readonly own: boolean;
-}
-
-function relayedOf<Value, Cause, Change, Touch>(state: Live<Value, Cause, Change, Touch>): Relayed<Value> {
-	return {
-		value: state.value,
-		disabled: brnSettingsDisabled(state),
-		readonly: state.readonly,
-		own: brnSettingsOwnDisabled(state),
-	};
+function toldTo<Value, Cause, Change, Touch>(state: Live<Value, Cause, Change, Touch>): BrnFormControlTold {
+	return state.kind === 'ready' && state.pending.kind === 'reporting' ? state.pending.told : brnToldOf(state);
 }
 
 function valueRelayed<Value, Cause, Change, Touch>(
@@ -59,9 +48,9 @@ export function brnChangesRelayed<Value, Cause, Change, Touch>(
 	if (state.kind === 'destroyed' || raw.state.kind === 'destroyed') return raw;
 	const written = brnFormWriteSeen(state, raw.state, event);
 	const step = { ...raw, state: written.state, commands: [...raw.commands, ...written.commands] };
-	const before = relayedOf(state);
-	const after = relayedOf(written.state);
-	const valued = valueRelayed({ step, source }, before.value, written.state, context);
+	const before = toldTo(state);
+	const after = toldTo(written.state);
+	const valued = valueRelayed({ step, source }, state.value, written.state, context);
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
 		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),

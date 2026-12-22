@@ -89,7 +89,8 @@ function reporting(change: Partial<TestReporting> = {}): Pick<TestReady, 'pendin
 			id: PENDING_ID,
 			value: true,
 			settle: asked,
-			reported: { kind: 'change', before: false, touches: false },
+			reported: { kind: 'change', changes: true, touches: false },
+			told: { disabled: false, readonly: false, own: false },
 			held: { kind: 'none' },
 			queued: [],
 			...change,
@@ -211,12 +212,18 @@ export const starts = {
 	'ready/input-and-form/reporting': { ...ready, ...reporting(), owner: inputAndForm },
 	'ready/form/reporting/touches': {
 		...ready,
-		...reporting({ reported: { kind: 'change', before: false, touches: true } }),
+		...reporting({ reported: { kind: 'change', changes: true, touches: true } }),
 		owner: form,
 		touched: true,
 	},
 	'ready/form/reporting/equal': { ...ready, ...reporting({ reported: { kind: 'equal' } }), owner: form },
 	'ready/form/reporting/held': { ...ready, ...reporting({ held: { kind: 'value', value: false } }), owner: form },
+	'ready/form/reporting/disabled-since': {
+		...ready,
+		...reporting(),
+		owner: form,
+		disabledByForm: true,
+	},
 	'ready/form/reporting/queued': {
 		...ready,
 		...reporting({ queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }] }),
@@ -367,6 +374,7 @@ export const columns = {
 	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
 	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
 	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
+	'held-write-released': { type: 'held-write-released', value: true },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -386,6 +394,7 @@ export const columns = {
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
+	if (state.pending.kind === 'reporting' && state.disabledByForm) return 'reporting/disabled-since';
 	if (state.disabledByGovernor) return 'disabled/governor';
 	if (state.disabledByField) return 'disabled/field';
 	if (brnSettingsDisabled(state)) return 'disabled';

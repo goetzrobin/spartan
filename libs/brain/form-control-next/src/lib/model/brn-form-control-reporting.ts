@@ -7,12 +7,14 @@ import type {
 	BrnFormControlProposal,
 	BrnFormControlReady,
 	BrnFormControlReported,
+	BrnFormControlSettings,
 	BrnFormControlSettle,
 	BrnFormControlStep,
-	BrnFormControlValueSource,
+	BrnFormControlTold,
 	BrnFormControlWrite,
 } from './brn-form-control-model';
 import { brnSettlement } from './brn-form-control-settlement';
+import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
@@ -25,7 +27,7 @@ export interface BrnFormControlReport<Value, Cause, Change> {
 	readonly listener: Change;
 	readonly value: Value;
 	readonly settle: BrnFormControlSettle | null;
-	readonly reported: BrnFormControlReported<Value>;
+	readonly reported: BrnFormControlReported;
 	readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 }
 
@@ -42,8 +44,21 @@ export function brnReporting<Value, Cause, Change, Touch>(
 ): BrnFormControlReporting<Value, Cause, Change, Touch> {
 	const { id, listener, value, settle, reported, queued } = report;
 	return {
-		state: { ...state, pending: { kind: 'reporting', id, value, settle, reported, held: NOTHING_HELD, queued } },
+		state: {
+			...state,
+			pending: { kind: 'reporting', id, value, settle, reported, told: brnToldOf(state), held: NOTHING_HELD, queued },
+		},
 		command: { type: 'report-change', id, listener, value },
+	};
+}
+
+export function brnToldOf<Value, Change, Touch>(
+	settings: BrnFormControlSettings<Value, Change, Touch>,
+): BrnFormControlTold {
+	return {
+		disabled: brnSettingsDisabled(settings),
+		readonly: settings.readonly,
+		own: brnSettingsOwnDisabled(settings),
 	};
 }
 
@@ -61,7 +76,7 @@ export function brnWrittenValue<Value, Cause, Change, Touch>(state: Ready<Value,
 	}
 }
 
-function outcomeOf<Value>(reported: BrnFormControlReported<Value>, write: BrnFormControlWrite): BrnFormControlOutcome {
+function outcomeOf(reported: BrnFormControlReported, write: BrnFormControlWrite): BrnFormControlOutcome {
 	switch (write) {
 		case 'failed': {
 			return 'failed';
@@ -75,7 +90,7 @@ function outcomeOf<Value>(reported: BrnFormControlReported<Value>, write: BrnFor
 export function brnReportedCommands<Value, Cause, Change, Touch>(
 	value: Value,
 	settle: BrnFormControlSettle | null,
-	reported: BrnFormControlReported<Value>,
+	reported: BrnFormControlReported,
 	write: BrnFormControlWrite,
 ): readonly Command<Value, Cause, Change, Touch>[] {
 	const settled = brnSettlement<Value, Cause, Change, Touch>(settle, outcomeOf(reported, write));
@@ -99,23 +114,15 @@ export function brnReportedCommands<Value, Cause, Change, Touch>(
 	}
 }
 
-function relayed<Value, Cause, Change, Touch>(
-	step: Reported<Value, Cause, Change, Touch>,
-	before: Value,
-	context: BrnFormControlContext<Value>,
-	source: BrnFormControlValueSource,
-): Reported<Value, Cause, Change, Touch> {
-	if (context.equal(before, step.state.value)) return step;
-	return { ...step, ...brnValueRelayed(step.state, context, source, step.commands) };
-}
-
 export function brnReportEnded<Value, Cause, Change, Touch>(
 	step: Reported<Value, Cause, Change, Touch>,
-	reported: BrnFormControlReported<Value>,
+	reported: BrnFormControlReported,
 	held: BrnFormControlHeldWrite<Value>,
 	context: BrnFormControlContext<Value>,
 ): Reported<Value, Cause, Change, Touch> {
-	const heard = reported.kind === 'change' ? relayed(step, reported.before, context, 'proposed') : step;
-	if (held.kind === 'none') return heard;
-	return relayed({ ...heard, state: { ...heard.state, value: held.value } }, heard.state.value, context, 'written');
+	const release: readonly Command<Value, Cause, Change, Touch>[] =
+		held.kind === 'none' ? [] : [{ type: 'release-held-write', value: held.value }];
+	const commands = [...release, ...step.commands];
+	if (reported.kind === 'equal' || !reported.changes) return { ...step, commands };
+	return { ...step, ...brnValueRelayed(step.state, context, 'proposed', commands) };
 }

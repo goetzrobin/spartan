@@ -177,7 +177,7 @@ function changeTaken<Value, Cause, Change, Touch>(
 	const listener = brnOwnerListener(state.owner);
 	const touches = context.touchesOnChange && !state.touched;
 	const touched = touches ? { ...state, touched: true } : state;
-	const reported = { kind: 'change', before, touches } as const;
+	const reported = { kind: 'change', changes: !context.equal(before, state.value), touches } as const;
 	const { value, settle, queued } = taken;
 	if (listener === null) {
 		const commands = brnReportedCommands<Value, Cause, Change, Touch>(value, settle, reported, 'written');

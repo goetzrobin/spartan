@@ -271,7 +271,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed | ignored | []',
 		'change-settled/equal': 'live/pressed | ignored | []',
 		'change-settled/refused': 'live/pressed | ignored | []',
-		'change-settled/failed': 'live/pressed | ignored | []',
+		'change-settled/failed': 'live/pressed | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/asking': {
@@ -360,7 +360,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/asking | ignored | []',
-		'change-settled/failed': 'live/pressed/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/asking | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending': {
@@ -450,7 +450,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-pending | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-pending | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-pending | ignored | []',
-		'change-settled/failed': 'live/pressed/touch-pending | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-pending | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending/asking': {
@@ -543,7 +543,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-pending/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-pending/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-pending/asking | ignored | []',
-		'change-settled/failed': 'live/pressed/touch-pending/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-pending/asking | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked': {
@@ -633,7 +633,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-tracked | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-tracked | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-tracked | ignored | []',
-		'change-settled/failed': 'live/pressed/touch-tracked | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-tracked | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked/asking': {
@@ -725,7 +725,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-tracked/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-tracked/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-tracked/asking | ignored | []',
-		'change-settled/failed': 'live/pressed/touch-tracked/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-tracked/asking | accepted | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	destroyed: {

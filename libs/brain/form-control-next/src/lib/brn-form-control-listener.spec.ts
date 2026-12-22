@@ -31,8 +31,8 @@ class TestLog implements BrnFormControlGovernor<string> {
 		return undefined;
 	}
 
-	public disabledChanged(): void {
-		return undefined;
+	public disabledChanged(disabled: boolean): void {
+		this.entries.push(disabled ? 'heard disabled' : 'heard enabled');
 	}
 }
 
@@ -44,7 +44,10 @@ class TestLog implements BrnFormControlGovernor<string> {
 			equalProposal: 'reported',
 			empty: '',
 			parse: (raw) => (typeof raw === 'string' ? raw : ''),
-			equal: (a, b) => a === b,
+			equal: (a, b) => {
+				if (b === 'incomparable') throw new Error('comparison failed');
+				return a === b;
+			},
 		}),
 		TestLog,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: TestLog },
@@ -117,13 +120,13 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(form.value).toBe('x');
 	});
 
-	it('already reads the value of the form in a valueChange handler', async () => {
+	it('reads the value it announces in a valueChange handler', async () => {
 		const { entries, propose, form } = await renderForm();
 		form.valueChanges.subscribe((value) => {
 			if (value === 'b') form.setValue('x');
 		});
 		propose('b');
-		expect(entries[0]).toBe('emitted b at x');
+		expect(entries[0]).toBe('emitted b at b');
 	});
 
 	it('hears the same value once when the form sets it again', () => {
@@ -143,7 +146,7 @@ describe('BrnFormControl while its form handles a change', () => {
 			accessor.writeValue('y');
 		});
 		propose('b');
-		expect(entries).toEqual(['emitted b at y', 'b emitted', 'heard b proposed', 'heard y written']);
+		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed', 'heard y written']);
 		expect(control.value()).toBe('y');
 	});
 
@@ -161,6 +164,43 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(reported).toEqual(['c']);
 	});
 
+	it('keeps a value that a valueChange handler writes over one the form wrote before', () => {
+		const { accessor, control, entries, propose } = renderTold();
+		accessor.registerOnChange(() => {
+			accessor.writeValue('x');
+		});
+		accessor.valueChange.subscribe(() => {
+			accessor.writeValue('y');
+		});
+		propose('b');
+		expect(entries.slice(2)).toEqual(['heard b proposed', 'heard x written', 'heard y written']);
+		expect(control.value()).toBe('y');
+	});
+
+	it('takes the next change after a value of the form that cannot be compared', () => {
+		const { accessor, control, entries, propose } = renderTold();
+		accessor.registerOnChange((value: string) => {
+			if (value === 'b') accessor.writeValue('incomparable');
+		});
+		expect(() => {
+			propose('b');
+		}).toThrow('comparison failed');
+		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed']);
+		propose('c');
+		expect(entries.slice(3)).toEqual(['emitted c at c', 'c emitted', 'heard c proposed']);
+		expect(control.value()).toBe('c');
+	});
+
+	it('hears that the form disabled it after it has heard the outcome', () => {
+		const { accessor, control, entries, propose } = renderTold();
+		accessor.registerOnChange(() => {
+			accessor.setDisabledState(true);
+		});
+		propose('b');
+		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed', 'heard disabled']);
+		expect(control.disabled()).toBe(true);
+	});
+
 	it('refuses a change that waits when the form disables the control', () => {
 		const { accessor, control, entries, propose } = renderTold();
 		accessor.registerOnChange(() => {
@@ -170,7 +210,7 @@ describe('BrnFormControl while its form handles a change', () => {
 			if (value === 'b') propose('c');
 		});
 		propose('b');
-		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed', 'c refused']);
+		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed', 'c refused', 'heard disabled']);
 		expect(control.value()).toBe('b');
 	});
 

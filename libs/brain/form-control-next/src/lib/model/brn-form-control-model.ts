@@ -47,8 +47,14 @@ export interface BrnFormControlProposal<Value, Cause> {
 	readonly settle: BrnFormControlSettle | null;
 }
 
-export type BrnFormControlReported<Value> =
-	{ readonly kind: 'change'; readonly before: Value; readonly touches: boolean } | { readonly kind: 'equal' };
+export interface BrnFormControlTold {
+	readonly disabled: boolean;
+	readonly readonly: boolean;
+	readonly own: boolean;
+}
+
+export type BrnFormControlReported =
+	{ readonly kind: 'change'; readonly changes: boolean; readonly touches: boolean } | { readonly kind: 'equal' };
 
 export type BrnFormControlHeldWrite<Value> =
 	{ readonly kind: 'none' } | { readonly kind: 'value'; readonly value: Value };
@@ -76,7 +82,8 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly id: number;
 			readonly value: Value;
 			readonly settle: BrnFormControlSettle | null;
-			readonly reported: BrnFormControlReported<Value>;
+			readonly reported: BrnFormControlReported;
+			readonly told: BrnFormControlTold;
 			readonly held: BrnFormControlHeldWrite<Value>;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
@@ -173,6 +180,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'change-announced'; readonly id: number }
 	| { readonly type: 'change-governed'; readonly id: number; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'change-reported'; readonly id: number; readonly write: BrnFormControlWrite }
+	| { readonly type: 'held-write-released'; readonly value: Value }
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
@@ -229,6 +237,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-unfocused' }
 	| { readonly type: 'report-field-blurred' }
 	| { readonly type: 'report-change'; readonly id: number; readonly listener: Change; readonly value: Value }
+	| { readonly type: 'release-held-write'; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
 	| { readonly type: 'resolve-label' }
