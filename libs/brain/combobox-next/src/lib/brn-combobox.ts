@@ -11,7 +11,7 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnHighlightReason, type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -216,10 +216,12 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		},
 	],
 	host: {
+		'[attr.id]': 'null',
 		'[attr.data-disabled]': '_control.disabled() ? "" : null',
 	},
 })
 export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
@@ -255,6 +257,10 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnCombobox>): void {
+		if (changes.id?.firstChange === false) {
+			const parts = this._injector.get(BrnComboboxPartsRegistry);
+			for (const part of [...parts.inputs.inPageOrder(), ...parts.triggers.inPageOrder()]) part.renamed();
+		}
 		if (changes.items !== undefined) brnComboboxCheckItems(this.items());
 		if (changes.multiple !== undefined) this._injector.get(BrnComboboxStore).modeChanged();
 		const inputValue = this.inputValue();

@@ -1278,6 +1278,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI, which moves focus on instead of back to the trigger.',
 			},
 			{
+				id: 'root-id',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'An `id` on the combobox root stays on the root element',
+				to: 'An `id` on the combobox root becomes the id of the control: the input, or the trigger when the input is inside the popup',
+				by: 'agent',
+				note: 'A `<label for>` with that id finds the control, as in Base UI. The root element itself has no id.',
+				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead. An `id` on the input itself keeps working.',
+			},
+			{
 				id: 'close-on-trigger-click-removed',
 				kind: 'input',
 				lib: 'both',

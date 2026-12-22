@@ -11,6 +11,7 @@ import { provideHlmComboboxConfigLayer } from './hlm-combobox.token';
 		{
 			directive: BrnCombobox,
 			inputs: [
+				'id',
 				'autoComplete',
 				'hiddenInputFocusable',
 				'multiple',

@@ -45,9 +45,11 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
 - Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
-  the ignored open that nobody typed, the highlight after a canceled typed open); a changed root `[id]` that the input
-  and trigger do not follow, and a plain root `id` that is on the page twice (built and tested, comes next); the two
-  Tab tests and the two-trigger case, both possible since 205.
+  the ignored open that nobody typed, the highlight after a canceled typed open); the
+  two-trigger case of a controlled combobox, possible since 205.
+- After batch 3 (reported at `ab3aa2a62`): the root `id` goes to the control only, and a changed `[id]` of the root, the
+  input or the trigger is followed: `ngOnChanges` calls `renamed()` on the parts. Row `root-id` in
+  `combobox-1x.json`. The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
 
 ## Done in round 5 (since main's round 4)
 

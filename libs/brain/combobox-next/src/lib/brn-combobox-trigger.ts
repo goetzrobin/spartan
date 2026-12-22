@@ -2,8 +2,10 @@ import {
 	DestroyRef,
 	Directive,
 	ElementRef,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -54,7 +56,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnComboboxTrigger implements OnInit, OnDestroy {
+export class BrnComboboxTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -78,6 +80,10 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	constructor() {
 		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).triggers.register(this));
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnComboboxTrigger>): void {
+		if (changes.id?.firstChange === false) this.renamed();
 	}
 
 	ngOnInit(): void {
