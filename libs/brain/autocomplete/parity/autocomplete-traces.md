@@ -225,7 +225,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `ac-65` **prevents submit on Enter when an item is highlighted by default (false)** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "prevents submit on Enter when an item is highlighted by default (false)".
 2. `ac-66` **when true, clicking with pointer submits the owning form** (browser; covered)
-   brain next `brn-autocomplete-form.spec.ts`: "when true, clicking with pointer submits the owning form".
+   brain next `brn-autocomplete-form.spec.ts`: "when true, clicking with pointer submits the owning form". Recorded difference, tested in `brn-autocomplete-canceled-pick.spec.ts`: when a handler cancels the change of the pick, the form is not submitted, where Base UI still submits it with the old value.
 3. `ac-67` **submits the form of the input when only the input is inside the form** (browser; covered)
    brain next `brn-autocomplete-form.spec.ts`: "submits the form of the input when only the input is inside the form".
 4. `ac-68` **submits its own form when an unscoped control in another form owns the validation ref** (browser; covered)
