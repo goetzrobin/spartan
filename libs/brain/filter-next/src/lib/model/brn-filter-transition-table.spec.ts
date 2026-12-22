@@ -367,7 +367,7 @@ describe('filter transition table', () => {
 		let eventTypes: string[] = [];
 
 		beforeAll(async () => {
-			const source = await commands.readFile('filter-next/src/lib/model/brn-filter-model.ts');
+			const source = await commands.readFile('core/pure/src/filter-model.ts');
 			stateKinds = declared(source, 'BrnFilterState', 'kind');
 			eventTypes = declared(source, 'BrnFilterEvent', 'type');
 		});
