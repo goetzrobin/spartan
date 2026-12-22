@@ -6063,6 +6063,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Where a stylesheet, a script or a test finds the select by an id on brnSelect or hlm-select, use a class or a data attribute instead. A <label for> with that id now names the trigger, so a separate id for the trigger can go.',
 			},
 			{
+				id: 'two-triggers-id',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'each trigger of a select gets its own generated id',
+				to: 'a trigger without an id takes the id of the select, and two triggers of one select with the same id throw an error',
+				by: 'agent',
+				note: 'The id tells which trigger opened the select and where the popup is placed, so it has to be unique.',
+				step: 'Where one select has more than one trigger, give every trigger but one its own id.',
+			},
+			{
 				id: 'align-item-with-trigger',
 				kind: 'behaviour',
 				lib: 'both',

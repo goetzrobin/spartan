@@ -1,7 +1,6 @@
 import {
 	booleanAttribute,
 	computed,
-	contentChildren,
 	Directive,
 	inject,
 	Injector,
@@ -10,7 +9,6 @@ import {
 	type OnInit,
 	output,
 	type SimpleChanges,
-	untracked,
 	ViewContainerRef,
 } from '@angular/core';
 import {
@@ -40,7 +38,6 @@ import {
 import { provideBrnSelectMembers } from './brn-select-members';
 import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
-import { BrnSelectTrigger } from './brn-select-trigger';
 import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectHighlightDetails {
@@ -140,7 +137,6 @@ export class BrnSelect implements OnChanges, OnInit {
 	public readonly itemHighlighted = output<BrnSelectHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);
-	private readonly _triggers = contentChildren(BrnSelectTrigger, { descendants: true });
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	public readonly aligned = computed(() => this._injector.get(BrnSelectStore).aligned());
@@ -148,7 +144,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
-		if (changes.id?.firstChange === false) for (const trigger of untracked(this._triggers)) trigger.renamed();
+		if (changes.id?.firstChange === false) this._popover.owner().ownerRenamed();
 		if (changes.forceInvalid !== undefined) {
 			this._injector.get(BrnSelectStore).control.forceInvalidChanged(this.forceInvalid());
 		}

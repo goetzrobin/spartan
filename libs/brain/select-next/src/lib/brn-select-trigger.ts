@@ -1,10 +1,12 @@
 import {
 	Directive,
 	ElementRef,
+	Injector,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
+	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
@@ -21,6 +23,7 @@ import {
 	type BrnPressAction,
 	type BrnPressInput,
 	type BrnTriggerPress,
+	type BrnTriggerRenamedBy,
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
@@ -93,6 +96,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _injector = inject(Injector);
 	private readonly _source = inject(BrnIds).next(SOURCE_PREFIX);
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
@@ -100,6 +104,9 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => {
+			this._rename('owner');
+		},
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
@@ -120,17 +127,13 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	);
 
 	ngOnInit(): void {
+		this._checkId();
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
 		this._labelTargetNamed();
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnSelectTrigger>): void {
-		if (changes.id?.firstChange === false) this.renamed();
-	}
-
-	public renamed(): void {
-		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
-		this._labelTargetNamed();
+		if (changes.id?.firstChange === false) this._rename('trigger');
 	}
 
 	ngOnDestroy(): void {
@@ -175,6 +178,29 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 		const popup = this._popover.parts.content();
 		if (popup !== null && brnFocusStaysInside(popup, event)) return;
 		this._select.send({ type: 'focus-left' });
+	}
+
+	private _rename(by: BrnTriggerRenamedBy): void {
+		this._checkId();
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)), by);
+		this._labelTargetNamed();
+	}
+
+	private _checkId(): void {
+		const id = untracked(this._ownId);
+		const other = untracked(this._popover.owner().triggers).get(toBrnTriggerId(id))?.element;
+		if (other === undefined || other === this._element) return;
+		afterNextRender(
+			() => {
+				if (!other.isConnected || other.id !== this._element.id) return;
+				throw new Error(
+					`BrnSelect: two triggers of one select use the id "${id}". ` +
+						'A trigger without an id takes the id of the select, so only one trigger can go without. ' +
+						'Fix: give the other trigger its own `id`.',
+				);
+			},
+			{ injector: this._injector },
+		);
 	}
 
 	private _labelTargetNamed(): void {

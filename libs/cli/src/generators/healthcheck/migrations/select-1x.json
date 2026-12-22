@@ -88,6 +88,16 @@
 			"note": "As in Base UI, where the root renders no element. An id on the trigger itself wins over the id of the root."
 		},
 		{
+			"id": "two-triggers-id",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "each trigger of a select gets its own generated id",
+			"to": "a trigger without an id takes the id of the select, and two triggers of one select with the same id throw an error",
+			"by": "agent",
+			"step": "Where one select has more than one trigger, give every trigger but one its own id.",
+			"note": "The id tells which trigger opened the select and where the popup is placed, so it has to be unique."
+		},
+		{
 			"id": "helm-trigger-button-id",
 			"kind": "input",
 			"lib": "helm",

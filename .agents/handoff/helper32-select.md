@@ -67,9 +67,10 @@ This file records the state of the select work for whoever continues it. `pnpm p
   review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
-  1. Trigger rename (engine part included), after helper30's root-102 + B + A. `BrnHandleTrigger.ownerRenamed`,
-     `parts.ownerRenamed()`; two or more renames in one go must not count as a reused list. The diff goes to helper30
-     before the gate. Two triggers without an id share the root id today (broken); an error is proposed to the lead.
+  1. Release events of the select trigger (sel-372 to 375, 568, 569, then 109, 110).
+     Built, not gated: the rename of triggers by their owner. A rename carries its cause (`trigger` or `owner`);
+     the root calls `popover.owner().ownerRenamed()`. Two triggers with one id throw (row `two-triggers-id`).
+     Helper33 adds the combobox side: `ownerRenamed` of its input and trigger, and the call in its root.
   2. Filterable select (sel-1 to 75, 552, 553), after helper29 moves filter-next's model to core/pure (32e6e725).
      Agreed with helper29: one `focus` union, `roving` or `virtual` (nests `BrnFilterLive`), fixed by the root
      directive `brnSelectFilter` (name open with the owner); filter events arrive as one wrapped event; the select
