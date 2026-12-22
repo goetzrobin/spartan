@@ -1,4 +1,5 @@
 explicit-state: changes needed
+Paths: one scratch path was replaced by a description; nothing else was edited
 
 **Method.** I bundled the real upstream `DrawerSwipeArea.tsx` and `useSwipeDismiss.ts` with esbuild, using a small React hook shim and faked DOM reads. I replayed random mouse and touch gestures through them and through `nextBrnDrawerSwipeArea`, driven by the part's own gating rules. After every event I compared open state, open/close requests, swiping, guard pairing and movement.
 
@@ -8,7 +9,7 @@ explicit-state: changes needed
 - **Area disabled mid-gesture:** the only mismatches shown were finding 3.
 - **Guard:** started and finished always came in pairs, on every path.
 
-I ran the transition table against mutated copies through a vitest stand-in (219 cases, all pass unmutated). I ran no browser tests. The harness is in `/tmp/claude-0/s/318143515064/scratchpad/rev10`. Nothing in the repository was edited.
+I ran the transition table against mutated copies through a vitest stand-in (219 cases, all pass unmutated). I ran no browser tests. The harness is in the reviewer's scratch folder. Nothing in the repository was edited.
 
 ## Introduced by this commit
 
