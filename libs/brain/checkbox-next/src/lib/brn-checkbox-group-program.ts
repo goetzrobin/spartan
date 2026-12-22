@@ -99,6 +99,10 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		this._program.send({ type: 'display-changed' });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(disabled: boolean): void {
 		this._program.send({ type: 'disabled-changed', disabled });
 	}

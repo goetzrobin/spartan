@@ -139,6 +139,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	}
 
 	ngOnInit(): void {
+		this._injector.get(BrnSelectStore).created();
 		this._container.createComponent(BrnSelectInputs, { injector: this._injector });
 	}
 }
