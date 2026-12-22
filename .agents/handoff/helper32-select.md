@@ -46,8 +46,13 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `select-1x.json` is a full map: every 1.x selector, input, output and export has a row.
   - A click dispatched on the item of a drag (sel-109) was built and taken out: with a real mouse it closed a popover
     around the select. `brn-select-drag-in-popover.spec.ts` guards that. It waits for the engine.
-- Next: sel-213, 214, 219 (autofill with field errors), sel-286, 288, 289 (labels), then the filter parts (about 90
-  traces, `filter-next`).
+- Round 8, on claude/select-round-7 (pull request 188). Not pushed until the lead says 188 is merged.
+  - Tests: a one-way `[value]` stays bound; sel-352 as a recorded difference (its own commit, the owner may reverse
+    it); sel-353, 213, 214, 219.
+  - Labels (sel-286, 288, 289): the trigger registers its own id with the field (`labelTarget: false` on the root); a
+    click no press of the trigger began opens the select (`triggerPress` in the model).
+  - `HlmSelectValue` extends `BrnSelectValue`, so text written straight into it is the value part.
+- Next: the filter parts (about 90 traces, `filter-next`), then ng-primitives.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
