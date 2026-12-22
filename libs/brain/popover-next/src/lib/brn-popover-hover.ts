@@ -1,35 +1,14 @@
-import type { NgZone } from '@angular/core';
 import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
+import type { BrnHoverHost, BrnLeaveWait } from './brn-popover-hover-host';
 import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
 import type {
 	BrnFocusDestination,
 	BrnHoverExitCommand,
 	BrnHoverSource,
 	BrnHoverVia,
-	BrnPopoverEvent,
+	BrnNestedOrigin,
 	BrnTriggerId,
 } from './model/brn-popover-model';
-
-export interface BrnHoverHost {
-	readonly document: Document;
-	readonly zone: NgZone;
-	content(): HTMLElement | null;
-	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	activeTrigger(): BrnTriggerId | null;
-	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
-	triggerAt(node: EventTarget | null): BrnTriggerId | null;
-	send(event: BrnPopoverEvent): void;
-	holds?(node: Node): boolean;
-}
-
-export interface BrnHoverParts {
-	hoverArea(): HTMLElement | null;
-	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
-	triggerAt(node: EventTarget | null): BrnTriggerId | null;
-}
-
-export type BrnLeaveWait = 'close-delay' | 'none';
 
 function hasBox(element: HTMLElement): boolean {
 	const rect = element.getBoundingClientRect();
@@ -72,6 +51,11 @@ export class BrnHoverGlue {
 				this._followNested(command.from);
 				return;
 			}
+			case 'track-nested-return': {
+				this._awaitNestedReturn();
+				return;
+			}
+			case 'stop-nested-return':
 			case 'stop-hover-exit-tracking': {
 				this.stop();
 				return;
@@ -150,7 +134,7 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-cross', closeDelay, from, exit: { x, y } });
 	}
 
-	private _reachNested(from: BrnHoverSource): void {
+	private _reachNested(from: BrnNestedOrigin): void {
 		this._host.send({ type: 'hover-nested', from });
 	}
 
@@ -247,9 +231,9 @@ export class BrnHoverGlue {
 		if (trigger !== null) aim(exit, null);
 	}
 
-	private _followNested(from: BrnHoverSource): void {
+	private _followNested(from: BrnNestedOrigin): void {
 		const gone = () => {
-			this._gone(from, this._host.closeDelayOf(this._host.activeTrigger()));
+			this._goneFromNested(from);
 		};
 		const move = (event: PointerEvent) => {
 			if (this._over(event, this._host.content()) === 'page') this._leaveNested(from, event);
@@ -257,7 +241,14 @@ export class BrnHoverGlue {
 		this._listen(move, gone);
 	}
 
-	private _leaveNested(from: BrnHoverSource, event: PointerEvent): void {
+	private _awaitNestedReturn(): void {
+		const move = (event: PointerEvent) => {
+			if (this._over(event, this._host.content()) === 'nested') this._reachNested({ kind: 'page' });
+		};
+		this._listen(move, () => undefined);
+	}
+
+	private _leaveNested(from: BrnNestedOrigin, event: PointerEvent): void {
 		switch (from.kind) {
 			case 'trigger': {
 				this._host.zone.run(() => {
@@ -265,11 +256,17 @@ export class BrnHoverGlue {
 				});
 				return;
 			}
-			case 'popup': {
-				this._gone(from, this._host.closeDelayOf(this._host.activeTrigger()));
+			case 'popup':
+			case 'page': {
+				this._goneFromNested(from);
 				return;
 			}
 		}
+	}
+
+	private _goneFromNested(from: BrnNestedOrigin): void {
+		const left: BrnHoverSource = from.kind === 'page' ? { kind: 'popup' } : from;
+		this._gone(left, this._host.closeDelayOf(this._host.activeTrigger()));
 	}
 
 	private _gone(from: BrnHoverSource, closeDelay: BrnMs): void {

@@ -1,4 +1,5 @@
 import { brnPx } from '@spartan-ng/brain/core';
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import {
 	brnDrawerActiveElement,
 	brnDrawerClosest,
@@ -8,7 +9,7 @@ import {
 	brnDrawerKeyboardField,
 	brnDrawerKeyboardViewport,
 } from './brn-drawer-keyboard-dom';
-import type { BrnDrawerKeyboardPoint, BrnDrawerKeyboardTap } from './model/brn-drawer-keyboard-model';
+import type { BrnDrawerKeyboardTap } from './model/brn-drawer-keyboard-model';
 
 const TAP_HIT_SLOP = 16;
 const TAP_PROBES: readonly (readonly [number, number])[] = [
@@ -60,7 +61,7 @@ export function brnDrawerKeyboardTap(event: TouchEvent, root: HTMLElement): BrnD
 	if (target === null) return { kind: 'none' };
 	const view = target.focus.ownerDocument.defaultView;
 	if (view === null) return { kind: 'none' };
-	const point: BrnDrawerKeyboardPoint = { x: brnPx(touch.clientX), y: brnPx(touch.clientY) };
+	const point: BrnPxPoint = { x: brnPx(touch.clientX), y: brnPx(touch.clientY) };
 	const visual = view.visualViewport;
 	return {
 		kind: 'field',

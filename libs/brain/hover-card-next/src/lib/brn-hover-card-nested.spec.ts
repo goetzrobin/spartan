@@ -12,7 +12,9 @@ import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-
 			<div brnHoverCardPopup *brnHoverCardPortal data-testid="outer">
 				<p>Outer content</p>
 				<div brnHoverCard [keepMounted]="keepInner()">
-					<a brnHoverCardTrigger href="#inner" [delay]="0" [closeDelay]="30" data-testid="inner-trigger">Inner</a>
+					<a brnHoverCardTrigger href="#inner" [delay]="0" [closeDelay]="innerCloseDelay()" data-testid="inner-trigger">
+						Inner
+					</a>
 					@if (innerPortal()) {
 						<div brnHoverCardPopup *brnHoverCardPortal data-testid="inner">Inner content</div>
 					}
@@ -25,6 +27,7 @@ import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-
 class NestedHost {
 	public readonly keepInner = signal(false);
 	public readonly innerPortal = signal(true);
+	public readonly innerCloseDelay = signal(30);
 }
 
 describe('BrnHoverCard inside a hover card', () => {
@@ -62,6 +65,12 @@ describe('BrnHoverCard inside a hover card', () => {
 		await settle(fixture, 80);
 	}
 
+	async function comeToInnerFromThePage(): Promise<void> {
+		pointer('pointerenter', get('inner'));
+		moveOver(get('inner'));
+		await settle(fixture, 80);
+	}
+
 	function leaveInnerToThePage(): void {
 		pointer('pointerleave', get('inner'), get('after'));
 		moveOver(document);
@@ -94,6 +103,78 @@ describe('BrnHoverCard inside a hover card', () => {
 		leaveInnerToThePage();
 		await settle(fixture, 80);
 		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
+	});
+
+	it('keeps both open when the pointer slips from the inner card to the page and comes back within the close delay', async () => {
+		await openOuter();
+		await openInner();
+		await moveIntoInner();
+		leaveInnerToThePage();
+		await wait(5);
+		await comeToInnerFromThePage();
+		expect(isOpen('outer')).toBe(true);
+		expect(isOpen('inner')).toBe(true);
+		leaveInnerToThePage();
+		await settle(fixture, 80);
+		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
+	});
+
+	it('closes both when the pointer comes back only after the close delay has ended', async () => {
+		await openOuter();
+		await openInner();
+		await moveIntoInner();
+		const inner = get('inner');
+		leaveInnerToThePage();
+		await wait(60);
+		pointer('pointerenter', inner);
+		moveOver(inner);
+		await settle(fixture, 80);
+		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
+	});
+
+	it('keeps both open when the pointer crosses a gap between the outer card and the inner one', async () => {
+		await openOuter();
+		await openInner();
+		pointer('pointerleave', get('inner-trigger'), get('after'));
+		pointer('pointerleave', get('outer'), get('after'));
+		moveOver(document);
+		await wait(5);
+		await comeToInnerFromThePage();
+		expect(isOpen('outer')).toBe(true);
+		expect(isOpen('inner')).toBe(true);
+	});
+
+	it('known difference from Base UI (useHoverPopupInteraction.mjs:61-80 waits for the inner card to close): closes both after the close delay of the outer card, though the inner one waits longer', async () => {
+		fixture.componentInstance.innerCloseDelay.set(5000);
+		await settle(fixture);
+		await openOuter();
+		await openInner();
+		await moveIntoInner();
+		expect(isOpen('inner')).toBe(true);
+		leaveInnerToThePage();
+		await settle(fixture, 80);
+		expect(find('outer')).toBeNull();
+		expect(find('inner')).toBeNull();
+	});
+
+	it('closes both when focus leaves the outer trigger, although the pointer reaches the inner card', async () => {
+		get('outer-trigger').focus();
+		await openOuter();
+		await openInner();
+		get('after').focus();
+		await moveIntoInner();
+		expect(find('outer')).toBeNull();
+		expect(find('inner')).toBeNull();
+	});
+
+	it('closes the outer card when focus leaves its trigger while the pointer rests on the card', async () => {
+		get('outer-trigger').focus();
+		await openOuter();
+		get('after').focus();
+		await settle(fixture, 80);
 		expect(find('outer')).toBeNull();
 	});
 

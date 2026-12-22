@@ -33,6 +33,7 @@ export * from './registrations';
 export * from './sequence-index';
 export * from './sequence-move';
 export * from './side';
+export * from './swipe-displacement';
 export * from './swipe-reversal';
 export * from './text-caret';
 export * from './text-direction';
