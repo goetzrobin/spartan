@@ -17,9 +17,10 @@ export interface HlmCalendarSystemNames<D> {
 }
 
 function utcDayOf<D>(dates: BrnDateAdapter<D>, date: D): number {
-	const nearest = Math.floor(dates.getTime(dates.startOfDay(date)) / DAY_MS);
-	const weekday = (((nearest + EPOCH_WEEKDAY) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-	return (nearest + ((dates.getDay(date) - weekday + DAYS_PER_WEEK) % DAYS_PER_WEEK)) * DAY_MS;
+	const startsOn = Math.floor(dates.getTime(dates.startOfDay(date)) / DAY_MS);
+	const weekdayItStartsOn = (((startsOn + EPOCH_WEEKDAY) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+	const daysAhead = (dates.getDay(date) - weekdayItStartsOn + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+	return (startsOn + daysAhead) * DAY_MS;
 }
 
 function middleOfMonth<D>(dates: BrnDateAdapter<D>, date: D): number {
