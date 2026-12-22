@@ -1,13 +1,18 @@
 import { ErrorHandler } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '../index';
+import { BrnField, type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '../index';
 
 const CRASH = new Error('the validator crashed');
 
 type Validator = (value: unknown, values: BrnFieldFormValues) => string | null | Promise<string | null>;
 
-async function renderForm(first: Validator) {
+async function renderForm(first: Validator, onError: () => void = () => undefined) {
 	const reported: unknown[] = [];
+	const handleError = (error: unknown): void => {
+		reported.push(error);
+		onError();
+	};
 	const submitted: BrnFieldFormValues[] = [];
 	const attempts: Event[] = [];
 	const prevented: Event[] = [];
@@ -27,7 +32,7 @@ async function renderForm(first: Validator) {
 		</form>`,
 		{
 			imports: [BrnFieldImports],
-			providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => reported.push(error) } }],
+			providers: [{ provide: ErrorHandler, useValue: { handleError } }],
 			componentProperties: {
 				first,
 				second,
@@ -52,7 +57,15 @@ async function renderForm(first: Validator) {
 		fireEvent.click(screen.getByRole('button', { name }));
 		await fixture.whenStable();
 	};
-	return { fixture, reported, submitted, attempts, prevented, second, press };
+	const firstState = (): string =>
+		fixture.debugElement.query(By.directive(BrnField)).injector.get(BrnField).state().kind;
+	return { fixture, firstState, reported, submitted, attempts, prevented, second, press };
+}
+
+async function settled(): Promise<void> {
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve);
+	});
 }
 
 function type(id: string, value: string): void {
@@ -102,6 +115,42 @@ describe('a validator that throws', () => {
 		expect(document.activeElement).toBe(screen.getByTestId('first'));
 	});
 
+	it('leaves its field idle, not validating', async () => {
+		const page = await renderForm(() => {
+			throw CRASH;
+		});
+		await page.press('Submit');
+		expect(page.firstState()).toBe('idle');
+	});
+
+	it('reports the error after the submit is through, so the error handler cannot stop it', async () => {
+		const seen: unknown[] = [];
+		const page = await renderForm(
+			() => {
+				throw CRASH;
+			},
+			() => {
+				seen.push([page.firstState(), page.second.mock.calls.length, page.submitted.length]);
+			},
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+		expect(page.submitted).toHaveLength(1);
+		await settled();
+		expect(seen).toEqual([['idle', 1, 1]]);
+	});
+
+	it('keeps the throw out of the input listener when it validates on change', async () => {
+		const page = await renderForm((value) => {
+			if (value === 'crash') throw CRASH;
+			return 'Taken';
+		});
+		await page.press('Submit');
+		type('first', 'crash');
+		await settled();
+		expect(page.reported).toEqual([CRASH]);
+		expect(page.firstState()).toBe('idle');
+	});
+
 	it('can validate the field again afterwards', async () => {
 		const page = await renderForm((value) => {
 			if (value === 'crash') throw CRASH;
@@ -130,9 +179,8 @@ describe('an async validator that rejects', () => {
 	it('reports the error once', async () => {
 		const page = await renderForm(() => Promise.reject(CRASH));
 		await page.press('Validate');
-		await vi.waitFor(() => {
-			expect(page.reported).toEqual([CRASH]);
-		});
+		await settled();
+		expect(page.reported).toEqual([CRASH]);
 	});
 
 	it('reports the error of a validation that a later one replaced', async () => {
@@ -146,9 +194,8 @@ describe('an async validator that rejects', () => {
 		await page.press('Validate');
 		await page.press('Validate');
 		rejects[0]?.(CRASH);
-		await vi.waitFor(() => {
-			expect(page.reported).toEqual([CRASH]);
-		});
+		await settled();
+		expect(page.reported).toEqual([CRASH]);
 	});
 
 	it('reports the error after the form is gone', async () => {
@@ -162,8 +209,7 @@ describe('an async validator that rejects', () => {
 		await page.press('Validate');
 		page.fixture.destroy();
 		rejects[0]?.(CRASH);
-		await vi.waitFor(() => {
-			expect(page.reported).toEqual([CRASH]);
-		});
+		await settled();
+		expect(page.reported).toEqual([CRASH]);
 	});
 });

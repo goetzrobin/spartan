@@ -297,7 +297,7 @@
 			"from": "the field has data-invalid and forceInvalid",
 			"to": "new: name, disabled, invalid, touched, dirty, validate, validationMode and validationDebounceTime, as Base UI's Field.Root; validateNow() validates on demand",
 			"by": "nothing",
-			"note": "validate, the debounce and the native constraint validation apply to a field without a forms library. Under Angular forms the validators stay on the form control. When validate throws or its promise rejects, the error goes to Angular's ErrorHandler and the field keeps its earlier result. As in Base UI, only a known error blocks the submit."
+			"note": "validate, the debounce and the native constraint validation apply to a field without a forms library. Under Angular forms the validators stay on the form control. When validate throws, the error goes to Angular's ErrorHandler, the field keeps the result it had, and the form can still submit, as in Base UI. When its promise rejects, the error goes there too, and the field has no result until it validates again; outside validationMode onSubmit it keeps an earlier error from validate. This includes the errors of validations that were replaced (an aborted request, for example) or whose field is gone."
 		}
 	]
 }

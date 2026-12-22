@@ -84,6 +84,11 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const destroyRef = inject(DestroyRef);
 	const injector = inject(Injector);
 	const appErrors = inject(ErrorHandler);
+	const reportLater = (error: unknown): void => {
+		queueMicrotask(() => {
+			appErrors.handleError(error);
+		});
+	};
 
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
 	const formErrors = computed(() => brnFieldFormErrorsOf(program.state()));
@@ -165,7 +170,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				});
 				if (attempt.kind === 'threw') {
 					program.send({ type: 'validator-failed', id: command.id });
-					appErrors.handleError(attempt.error);
+					reportLater(attempt.error);
 					return;
 				}
 				const { result } = attempt;
@@ -191,7 +196,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 					},
 					(error: unknown) => {
 						if (!destroyRef.destroyed) program.send({ type: 'validator-failed', id: command.id });
-						appErrors.handleError(error);
+						reportLater(error);
 					},
 				);
 				return;
