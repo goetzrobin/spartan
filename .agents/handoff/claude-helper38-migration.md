@@ -4,9 +4,10 @@
 
 - The goal is NOT met: neither of the two public apps has been cloned, built or migrated. The lead approved
   attaching both read-only. `add_repo` was then refused for both by the permission check of the session
-  ("Unauthorized Access"). The user has to approve it or add a permission rule. Not retried.
+  ("Unauthorized Access"). The lead has put the question to the owner; do not retry before the
+  answer. Not retried.
 - Done instead, in a scratch directory: a rehearsal on a generated app. It does not replace the apps.
-- One fix is on the branch: `fix(cli): keep the 1.x rename fixes off generated helm copies and 2.0 code`.
+- Three fixes are on the branch, see "Fixed on this branch".
 
 ## Picks
 
@@ -46,7 +47,7 @@ Stage 5 gives every `-next` library the plain name and deletes the 1.x library. 
 Today, on brain 1.x: the 14 checks for 2.0 are skipped, as designed. A 1.x app cannot be migrated before the
 switch.
 
-Rehearsed switch, after three runs of the health check with `--auto-fix`: the build fails with 572 errors, 81 in
+Rehearsed switch, after the health check has nothing left to fix: the build fails with 572 errors, 81 in
 helm libraries and 491 in application code. 151 application files have errors. The last report names 49 of
 them; the other 102 files (232 errors) break without a finding.
 
@@ -54,7 +55,7 @@ them; the other 102 files (232 errors) break without a finding.
 | ------------------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
 | accordion                            | arrow keys, `type="multiple"`                                                        | automatic                                             |
 | accordion                            | `isOpened`                                                                           | row (agent), not reported                             |
-| tabs                                 | activation mode, trigger and content values                                          | automatic, needs two runs                             |
+| tabs                                 | activation mode, trigger and content values                                          | automatic                                             |
 | tabs                                 | `[tab]` on the root                                                                  | row (agent), not reported                             |
 | sheet                                | side on the root, default side                                                       | automatic                                             |
 | sheet                                | side on a trigger                                                                    | manual step, reported                                 |
@@ -143,25 +144,117 @@ fully covered either: a check can use only some of its rows.
    trace, and also attachment, code-block and input-group (`provideBrnButtonConfig` is gone from the helm
    button). alert-dialog, message-scroller and pagination fail in their `-next` source, because it imports the
    1.x helm button and select. BUILD.
-5. `@floating-ui/dom` is not installed by the upgrade. It is an optional peer of brain, the 2.x popover needs it,
-   and nothing in the CLI mentions it. The build cannot resolve it. BUILD.
-6. A user who runs the 2.0 CLI while package.json still has brain 1.x gets brain raised to 2.0 and every 2.0
-   rewrite skipped in the same run. Only a second run migrates. RUN.
-7. Tabs need two runs: the first run still sees the 1.x helm copy, which the last check replaces. RUN.
-8. The helm digest does not ignore the parentheses that Prettier puts around `a?.b ?? c` after `return`. A file
-   the CLI wrote and formatted itself (`hlm-calendar.formats.ts`) is then reported as changed by the user. RUN.
-   The cause is in `libs/cli/src/utils/helm-files.ts`, outside the files of this branch.
-9. The template generator copies `hlm-carousel-testing.test.ts` and `__snapshots__` into the templates of the
-   user. The test file breaks the build. BUILD. The cause is in `libs/tools`, outside the files of this branch.
-10. `field-2.ts` writes `-next` import targets. After the switch they must be the plain names. READ.
+5. to 7. Fixed on this branch: `@floating-ui/dom`, the run that raises brain, and the second run of tabs.
+
+- Gap 8: the helm digest does not ignore the parentheses that Prettier puts around `a?.b ?? c` after `return`. A file
+  the CLI wrote and formatted itself (`hlm-calendar.formats.ts`) is then reported as changed by the user. RUN.
+  The cause is in `libs/cli/src/utils/helm-files.ts`, outside the files of this branch.
+- Gap 9: the template generator copies `hlm-carousel-testing.test.ts` and `__snapshots__` into the templates of the
+  user. The test file breaks the build. BUILD. The cause is in `libs/tools`, outside the files of this branch.
+- Gap 10: `field-2.ts` writes `-next` import targets. After the switch they must be the plain names. READ.
+
+## 1.x names that failed in the build and have no row
+
+BUILD, from the rehearsed switch. "No row" means that no `from` or alias of the component's own map holds the name.
+Files are under `apps/app/src/app/pages/(components)/components`; the file is the first one, "Times" counts all.
+
+| Component    | 1.x name                                        | Error  | First file                                    | Times |
+| ------------ | ----------------------------------------------- | ------ | --------------------------------------------- | ----- |
+| alert-dialog | `[hlmAlertDialogTriggerFor]` on `button`        | NG8002 | alert-dialog--dropdown.preview.ts             | 1     |
+| autocomplete | `<hlm-autocomplete-input>`                      | NG8001 | autocomplete--async.preview.ts                | 15    |
+| autocomplete | `<hlm-autocomplete-search>`                     | NG8001 | autocomplete--search-autohighlight.preview.ts | 2     |
+| autocomplete | `<hlm-autocomplete-status>`                     | NG8001 | autocomplete--async.preview.ts                | 1     |
+| autocomplete | `[itemToString]` on `hlm-autocomplete`          | NG8002 | autocomplete--async.preview.ts                | 4     |
+| autocomplete | `[placeholder]` on `hlm-autocomplete-input`     | NG8002 | autocomplete--rtl.preview.ts                  | 1     |
+| autocomplete | `[search]` on `hlm-autocomplete-search`         | NG8002 | autocomplete--search-autohighlight.preview.ts | 3     |
+| autocomplete | `[search]` on `hlm-autocomplete`                | NG8002 | autocomplete--async.preview.ts                | 12    |
+| autocomplete | `[value]` on `hlm-autocomplete-search`          | NG8002 | autocomplete--search-autohighlight.preview.ts | 2     |
+| calendar     | `<hlm-calendar-multi>`                          | NG8001 | calendar--multiple.example.ts                 | 1     |
+| calendar     | `<hlm-calendar-range>`                          | NG8001 | calendar--range.example.ts                    | 1     |
+| calendar     | `<hlm-month-year-calendar>`                     | NG8001 | calendar--month-and-year.example.ts           | 1     |
+| calendar     | `BrnCalendarI18n`                               | TS2724 | date-picker--rtl.preview.ts                   | 1     |
+| calendar     | `[date]` on `hlm-calendar-multi`                | NG8002 | calendar--multiple.example.ts                 | 1     |
+| calendar     | `[date]` on `hlm-calendar`                      | NG8002 | calendar--rtl.preview.ts                      | 2     |
+| calendar     | `[date]` on `hlm-month-year-calendar`           | NG8002 | calendar--month-and-year.example.ts           | 1     |
+| calendar     | `[endDate]` on `hlm-calendar-range`             | NG8002 | calendar--range.example.ts                    | 1     |
+| calendar     | `[minSelection]` on `hlm-calendar-multi`        | NG8002 | calendar--multiple.example.ts                 | 1     |
+| calendar     | `[numberOfMonths]` on `hlm-calendar-range`      | NG8002 | calendar--range.example.ts                    | 1     |
+| calendar     | `[startDate]` on `hlm-calendar-range`           | NG8002 | calendar--range.example.ts                    | 1     |
+| calendar     | `injectBrnCalendarI18n`                         | TS2724 | calendar--rtl.preview.ts                      | 2     |
+| calendar     | `provideBrnCalendarI18n`                        | TS2724 | calendar--rtl.preview.ts                      | 2     |
+| combobox     | `<hlm-combobox-input>`                          | NG8001 | combobox--async.preview.ts                    | 15    |
+| combobox     | `<hlm-combobox-multiple>`                       | NG8001 | combobox--async-multiple.preview.ts           | 6     |
+| combobox     | `<hlm-combobox-placeholder>`                    | NG8001 | combobox--popup-custom.preview.ts             | 1     |
+| combobox     | `<hlm-combobox-status>`                         | NG8001 | combobox--async-multiple.preview.ts           | 2     |
+| combobox     | `<hlm-combobox-trigger>`                        | NG8001 | combobox--form-popover.preview.ts             | 4     |
+| combobox     | `<hlm-combobox-value>`                          | NG8001 | combobox--form-popover.preview.ts             | 3     |
+| combobox     | `[itemToString]` on `hlm-combobox-multiple`     | NG8002 | combobox--async-multiple.preview.ts           | 1     |
+| combobox     | `[itemToString]` on `hlm-combobox`              | NG8002 | combobox--async.preview.ts                    | 2     |
+| combobox     | `[search]` on `hlm-combobox-multiple`           | NG8002 | combobox--async-multiple.preview.ts           | 1     |
+| combobox     | `[search]` on `hlm-combobox`                    | NG8002 | combobox--async.preview.ts                    | 2     |
+| combobox     | `[value]` on `hlm-combobox-chip`                | NG8002 | combobox--async-multiple.preview.ts           | 7     |
+| combobox     | `[value]` on `hlm-combobox-multiple`            | NG8002 | combobox--invalid.preview.ts                  | 5     |
+| date-picker  | `MonthLabels`                                   | TS2305 | date-picker--rtl.preview.ts                   | 1     |
+| dialog       | `[closeOnOutsidePointerEvents]` on `hlm-dialog` | NG8002 | dialog--dismiss-options.preview.ts            | 1     |
+| dialog       | `[disableClose]` on `hlm-dialog`                | NG8002 | dialog--dismiss-options.preview.ts            | 1     |
+| dialog       | `[hlmDialogTriggerFor]` on `button`             | NG8002 | dialog-context-menu.preview.ts                | 1     |
+| dialog       | `[state]` on `hlm-dialog`                       | NG8002 | dialog-declarative.preview.ts                 | 1     |
+| select       | `<hlm-select-multiple>`                         | NG8001 | select--multiple.preview.ts                   | 1     |
+| select       | `<hlm-select-placeholder>`                      | NG8001 | select--multiple.preview.ts                   | 3     |
+| select       | `<hlm-select-trigger>`                          | NG8001 | button-group--select.example.ts               | 19    |
+| select       | `<hlm-select-values-content>`                   | NG8001 | select--multiple.preview.ts                   | 1     |
+| select       | `[itemToString]` on `hlm-select`                | NG8002 | calendar--year-and-month-dropdowns.example.ts | 9     |
+| tooltip      | `[tooltipDisabled]` on `button`                 | NG8002 | tooltip--disabled.example.ts                  | 1     |
+| tooltip      | `skipDelayDuration` in an object literal        | TS2353 | tooltip--group.example.ts                     | 1     |
+
+Calendar `[min]`, `[max]` and `[maxSelection]` on the multi and range calendars also fail. Their names are in rows
+about other changes, so the component helper should check whether those rows cover the removed elements.
+
+## Reproductions for gaps 8 and 9
+
+Both were run as specs, failed, and were taken out again, because the causes are outside the files of this branch.
+
+Gap 8, cause: `libs/cli/src/utils/helm-files.ts:154`. `normalizeHelmSource` drops the parentheses around the body of
+an arrow function only, not around a returned expression. A fix changes the digest format, so
+`HELM_DIGEST_FORMAT` and the released list have to be rebuilt. Spec for `libs/cli/src/utils`:
+
+```ts
+import { helmDigest } from './helm-files';
+
+it('ignores the parentheses a formatter puts around a returned expression', () => {
+	const digest = (body: string) => helmDigest(`function f() {\n\t${body}\n}\n`, '@spartan-ng/helm');
+	expect(digest('return (\n\t\ta ?? b\n\t);')).toBe(digest('return a ?? b;'));
+});
+```
+
+Gap 9, cause: `libs/tools/src/generators/hlm-to-cli-generator/lib/file-management.ts:6`. `deleteSpecFiles` deletes
+`.spec.ts` only, so `.test.ts` and `__snapshots__` stay. Spec for the same folder:
+
+```ts
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { join } from 'node:path';
+import { copyFilesFromHlmLibToGenerator, recursivelyFindFiles } from './file-management';
+
+it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot of %s', (name) => {
+	const tree = createTreeWithEmptyWorkspace();
+	copyFilesFromHlmLibToGenerator(tree, join(__dirname, '../../../../../helm', name, 'src'), 'out', {});
+	expect(recursivelyFindFiles(tree, 'out').filter((file) => /\.test\.ts|__snapshots__/.test(file))).toEqual([]);
+});
+```
 
 ## Fixed on this branch
 
-A second run of the health check damaged a migrated app: the 1.x fixes for menu, select, toggle and collapsible
-match names that 2.0 uses again, and rewrote the new helm copies. After the fix the third run changes nothing.
-Three of the faults do not depend on the switch: `BrnToggleGroup` became `Group` in the helm of 1.11.3, a
-collapsible file lost its line breaks (code after a `//` comment became part of the comment), and a
-`[length]="maxLength"` was reported on every run. 15 tests failed before the fix and pass now.
+1. The 1.x fixes for menu, select, toggle and collapsible match names that 2.0 uses again, and a second run
+   rewrote the new helm copies. Three of the faults did not depend on the switch: `BrnToggleGroup` became `Group`
+   in the helm of 1.11.3, a collapsible file lost its line breaks (code after a `//` comment became part of the
+   comment), and `[length]="maxLength"` was reported on every run.
+2. A run that raises brain to 2.0 ends with a message that the 2.0 migration did not run, and the command to run
+   again. In the JSON report it is the `reason` of the dependency check.
+3. The `Floating UI` check adds `@floating-ui/dom` where a 2.x library that needs it is imported, and the `ui`
+   generator adds it with those libraries. A test keeps the list equal to what the brain sources import.
+4. Tabs migrate in one run. The check takes a 1.x copy that `Helm copies` replaces as the 2.0 copy. If the user
+   declines `Helm copies` but accepts the tabs fix, the lists hold an `activateOnFocus` that the old copy ignores.
+5. An obsolete helm file goes in the same run as the obsolete file that imports it.
 
 ## Next
 
