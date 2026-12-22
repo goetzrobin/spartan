@@ -80,7 +80,11 @@ export class BrnDrawerSwipeEvents {
 	protected _pointerCancel(event: PointerEvent): void {
 		this._drawer.sendTouch({ type: 'pointer-ended' });
 		if (event.pointerType === 'touch') return;
-		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerPointerSource(event) });
+		this._drawer.send({
+			type: 'swipe-pointer-cancelled',
+			source: brnDrawerPointerSource(event),
+			time: brnMs(event.timeStamp),
+		});
 	}
 
 	protected _touchStart(event: TouchEvent): void {

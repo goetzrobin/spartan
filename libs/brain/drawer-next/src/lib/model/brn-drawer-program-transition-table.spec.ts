@@ -63,6 +63,7 @@ type Column =
 	| 'swipe-pressed'
 	| 'swipe-moved'
 	| 'swipe-released'
+	| 'swipe-pointer-cancelled'
 	| 'swipe-cancelled'
 	| 'swipe-moved-other-button'
 	| 'swipe-close-answered'
@@ -88,6 +89,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'swipe-pressed': { type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
 	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', source: mouse, time: brnMs(2000) },
+	'swipe-pointer-cancelled': { type: 'swipe-pointer-cancelled', source: mouse, time: brnMs(2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
 	'swipe-moved-other-button': { type: 'swipe-moved-other-button', source: mouse },
 	'swipe-close-answered': { type: 'swipe-close-answered', answer: 'closing' },
@@ -115,6 +117,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-pressed': 'settled pressed | capture-pointer',
 		'swipe-moved': 'settled resting | ',
 		'swipe-released': 'settled resting | ',
+		'swipe-pointer-cancelled': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
 		'swipe-moved-other-button': 'settled resting | ',
 		'swipe-close-answered': 'settled resting | ',
@@ -140,6 +143,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-pressed': 'asking resting | ',
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
+		'swipe-pointer-cancelled': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
@@ -165,6 +169,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'swipe-pressed': 'asking resting | ',
 		'swipe-moved': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
+		'swipe-pointer-cancelled': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
 		'swipe-moved-other-button': 'asking resting | ',
 		'swipe-close-answered': 'asking resting | ',
@@ -263,6 +268,7 @@ describe('BrnDrawer program transition table', () => {
 				'swipe-moved-other-button',
 				'swipe-pressed',
 				'swipe-released',
+				'swipe-pointer-cancelled',
 			].sort(),
 		);
 	});

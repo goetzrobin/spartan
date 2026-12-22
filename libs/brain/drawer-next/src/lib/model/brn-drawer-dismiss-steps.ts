@@ -103,6 +103,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 		}
 		case 'swipe-moved':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered': {
@@ -147,6 +148,7 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'open-input-frame-ended':
@@ -194,6 +196,7 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 		case 'swipe-pressed':
 		case 'swipe-moved':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
