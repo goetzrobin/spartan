@@ -185,3 +185,111 @@ No test uses a double-quoted copy, a module app, or a file with `<brn-select-val
 - Keyboard, focus and screen reader behaviour after conversion.
 - The browser probes used an installed Chromium older than the one this Playwright version expects.
 ```
+
+## Second review by the same agent of ee0b3783c, unedited
+
+Verdict: approve. N1, N2, N3 and N6 are handled in `4ffc080ac`, which nobody has reviewed. Open: N4 and N5.
+
+```text
+# Second review by the same agent: ee0b3783c
+
+**Verdict: approve.** H1 and H2 are closed, and I found no new BLOCKER, HIGH or MEDIUM. What remains is LOW. The one worth fixing first is N1, because its last step is only a compiler warning.
+
+"Ran" means executed in a worktree of this commit, and of 3f9d11d33^ for the 1.x path. "Read" means from code only.
+
+## 1. My earlier findings
+
+| Finding | State | Evidence |
+| --- | --- | --- |
+| H1 double quotes, icon in its own file | Closed | Ran both. The 1.11 page is converted in both, the early select with the double-quoted copy. |
+| H2 one file blocks the others, false message | Closed | Ran: NgModule with a `forceInvalid` file, NgModule with a finished `<brn-select-value>`, a component with single parts. Each file changes on its own. |
+| M1 message names a fix already done | Mostly closed | Every case I listed is now named. Some other reasons are missing, see N3. |
+| M2 `[class]` as a list | Partly closed | See N2. |
+| M3 `compareWith` on a 1.x copy | Closed | Ran: left to a person again, as on 3f9d11d33^. |
+| M4 `[modal]="false"` | Closed | Read: the message now names both inputs. |
+| L1 labels by attribute | Closed | Ran: refused outside a group, accepted inside one, in both forms. |
+| L2 `disabled` | Closed | Ran: plain and bound are left to a person. `[attr.disabled]` still passes, which is contrived. |
+| L3 `#buttonId` | Closed | Ran. |
+| L4 two copies | Closed | Ran: a 1.x copy anywhere keeps the trigger. Pages of the 2.0 copy then get no finding, which is the safe side. |
+| L5 selectors on the old element | Closed by text | The message names styles, tests and `<ng-content select>`. |
+| L6 repeated workspace walks | Closed | Read: one walk per detect and one per fix. |
+
+### Is "no file waits for another" sound?
+
+**Yes.** With the 2.0 copy the fix changes templates only. A module or component that lists `HlmSelectImports` already has every part the new template needs. The kept `BrnSelectImports` compiled beside it without an error or a warning (ran).
+
+- **A component that lists only `BrnSelectImports`:** the template is converted and does not compile afterwards: `hlm-select`, `hlm-select-trigger-icon`, `hlm-select-content` and others are "not a known element" (ran). That is loud, so the design holds. The message does not prepare the user for it, see N1.
+- **`selectFilesOf1x`:** the list is right for triggers, options and scroll buttons, inline, in `templateUrl` files and in stories (ran). An early `<brn-select>` whose trigger and options are both in other components is not listed (ran). That is the known limit, because 2.0 has a `brn-select` element too.
+
+## 2. Did this commit break something?
+
+**Templates and compile check.** I ran 54 templates, raw and reformatted by Prettier. All converted ones were stable on a second pass and compiled with strict templates. The only errors came from the pages with incomplete imports described above.
+
+**1.x path.** I compared 54 templates and 5 workspaces with 3f9d11d33^, each on brain 1.x and 2.x with the 1.x copy. Everything is identical except templates that use `hlmSelectGroup` as an attribute:
+- `<hlm-select-content><div hlmSelectGroup>` no longer gets a second `<hlm-select-group>` around it. This is an improvement.
+- N4 below is a small regression.
+
+## New or remaining findings, all LOW
+
+**N1. The message about single parts names only `HlmSelectTriggerIcon`.** `healthchecks/brn-select.ts:39`. Ran.
+- Input: an early component with `BrnSelectImports` and single helm parts.
+- What happens: the fix also adds `<hlm-select>`, `<hlm-select-group>` and `*hlmSelectPortal`. The first two are errors when not imported. The missing portal is only warning NG8116, so a user who fixes just the errors should end up with a select that shows no popup (the last step is read).
+- Should: also name `HlmSelect`, `HlmSelectGroup`, `HlmSelectItem` and `HlmSelectPortal`, or say to import `HlmSelectImports`.
+
+**N2. Some `[class]` lists still pass.** `convert-select.ts:108`. Conversion ran; the loss of entries with a space ran in the first review.
+- Input: `[class]="on ? ['w-56 text-sm'] : []"`, `[class]="list(on)"`, `[class]="cls() || []"`, `bind-class="['a b']"`.
+- What happens: they are converted, and list entries that contain a space are dropped without an error.
+- Should: also refuse any expression that contains `[` or `{` outside a string, and treat `bind-class` like `[class]`. A call with arguments cannot be decided from the text.
+
+**N3. "Needs a decision" can appear without a matching reason.** `healthchecks/brn-select.ts:22`. Ran unless noted.
+- Reasons it does not list: a `<brn-select-…>` element beside early parts, markup the scanner cannot read, `(openedChange)`, and another structural directive on the content (the last two read).
+- A finished 2.0 select with `[open]` and `(openChange)`, or `[(open)]`, blocks a 1.11 select in the same file. The message then says that `open` needs `(openChange)`, which is already there.
+
+**N4. An unreadable element of the same name blocks a template that uses `hlmSelectGroup`.** `convert-select.ts:67-79`. Ran. Regression on the 1.x path against 3f9d11d33^, with contrived input.
+- Input: `<div title="a"class="b">` anywhere in a template that also has `<div hlmSelectGroup>`.
+- What happens: the whole file goes to a person, because `having` requires every `<div>` to be readable.
+
+**N5. A valid 2.0 `<brn-select>` is renamed when the same file has a 1.x trigger.** Ran. New against 3f9d11d33, where `brnSelectTrigger` kept the file out (read).
+- Input: one file with component A (`imports: [BrnSelectImports]`, `<brn-select><button brnSelectTrigger>`) and component B with a 1.11 select.
+- What happens: A becomes `<hlm-select>` without its import. This fails to compile, so it is loud.
+
+**N6. The behaviour changes are explained only with a convertible file.** `healthchecks/brn-select.ts:31-39`. Ran.
+- When every file needs a person, no message mentions labels, one-way values, `undefined` or the blocked page. Those users convert by hand and need it most.
+
+## 3. Mutations
+
+**Correction to my first report:** it said 7 caught and 11 survived. The right count is 6 caught and 12 survived. The list of survivors there was complete.
+
+Of those 12:
+- **11 are closed.** Nine are now caught by a test. The two about `brainPartsServed` no longer apply, because that code is not reached with a 2.0 copy; removing the early return that replaced it is caught.
+- **1 still survives:** honouring the 2.0 copy only on brain 2.x. No test has brain 1.x with a 2.0 copy. The behaviour itself is right (ran).
+
+I added nine mutations for the new code. Four were caught, among them the single explanation, the kept import and the file list for triggers. Six more survive when each is counted with its text line:
+- `[class]` as an object literal
+- the null check for unreadable group elements
+- the file list without `hlm-option` and the scroll buttons
+- three message lines: `class="block"`, `[hlmSelectTrigger]`, and clearing with null
+
+That makes ten added mutations in total, not nine: four caught, six survived.
+
+## 4. Are the two messages true?
+
+**Yes, every line matches select-next** (read, except where noted). The points I checked:
+- `forceInvalid` is an input of the root.
+- `#reference` on the button gives the element.
+- `closeDelay` does not exist.
+- `open` is controlled, and `defaultOpen` exists.
+- A label outside a group throws (ran in the first review).
+- `undefined` leaves the select uncontrolled, and null clears it.
+- `hlm-select` sets no display.
+- The popup defaults differ from 1.x as stated.
+- `[hlmSelectTrigger]` works in CSS and in `<ng-content select>`, because the converted button has the static attribute.
+
+The messages are incomplete in the ways described in N1 and N3, not wrong.
+
+## Not checked
+
+- The whole healthcheck command, and its order with the `Helm copies` fix.
+- A real generated Nx or Angular CLI workspace; I used in-memory trees.
+- Browser behaviour in this round. The runtime facts come from my first review.
+```
