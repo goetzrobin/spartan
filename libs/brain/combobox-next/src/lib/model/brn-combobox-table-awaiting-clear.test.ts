@@ -8,7 +8,7 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'item-removed/unknown': 'same | - | -',
-		'matching-changed': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
+		'matching-changed': 'same | - | -',
 		'labels-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'collection-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'value-changed': 'open "an" value=Cherry [b] user-query in-popup keyboard | - | -',
@@ -21,14 +21,14 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'mode-changed':
 			'open "" value=[Banana] [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | input "" none, report b@1 none, scroll b',
 		'mode-changed/single': 'open "an" value=Cherry [b] hidden-in-popup in-popup keyboard | - | -',
-		'value-settled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
-		'value-settled/refused': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'value-settled': 'same | - | -',
+		'value-settled/refused': 'same | - | -',
 		'input-value-changed': 'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | -',
 		'input-value-changed/auto':
 			'open "ch" value=Banana [c*@0/none] user-query in-popup keyboard query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | report b@1 none, scroll b',
-		'input-value-seeded': 'open "an" value=Banana [b] hidden-in-popup in-popup keyboard | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'input-value-input-changed':
 			'open "Ch" value=Banana [c*@0/keyboard] hidden-in-popup in-popup keyboard query-changed | - | report c@0 keyboard, scroll c',
 		'input-value-input-changed/same':
@@ -83,15 +83,16 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'trigger-key-pressed/other': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'trigger-key-pressed/disabled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'trigger-key-pressed/trigger-disabled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
-		'trigger-approached': 'open "an" value=Banana [b] user-query in-popup forced keyboard | - | keep mounted true',
+		'trigger-approached':
+			'open "an" value=Banana [b] user-query in-popup forced keyboard awaiting-clear=first | - | keep mounted true',
 		'trigger-approached/mousedown':
-			'open "an" value=Banana [b] user-query in-popup forced keyboard | - | keep mounted true',
-		'trigger-approached/disabled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
-		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
-		'item-hovered/still': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
-		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
-		'items-left': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
-		'items-left/touch': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+			'open "an" value=Banana [b] user-query in-popup forced keyboard awaiting-clear=first | - | keep mounted true',
+		'trigger-approached/disabled': 'same | - | -',
+		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
+		'item-hovered/still': 'same | - | -',
+		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
+		'items-left': 'same | - | -',
+		'items-left/touch': 'same | - | -',
 		'item-pressed':
 			'open "an" value=Banana [b] pending=item-press(close) user-query in-popup keyboard | - | propose Cherry item-press by click, item-press-close click',
 		'item-pressed/highlighted':
@@ -107,7 +108,7 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 			'open "an" value=Banana [b] pending=none user-query in-popup forced keyboard | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-autofilled/in-collection':
 			'open "an" value=Banana [b] pending=none user-query in-popup keyboard | - | propose Elderberry none by input',
-		'hidden-input-focused': 'open "an" value=Banana [b] user-query in-popup keyboard | - | forward focus trigger',
+		'hidden-input-focused': 'same | - | forward focus trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press hidden-in-popup in-popup keyboard | - | input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',
 		'clear-pressed/disabled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
@@ -132,7 +133,7 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
 		'popup-closed': 'closing "an" value=Banana [b] user-query in-popup close-query="an" | - | -',
-		'popup-hidden': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

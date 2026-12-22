@@ -34,7 +34,7 @@ export const CLOSING_IN_POPUP_ARROW_ROWS: Record<'closing/in-popup-arrow', Recor
 		'input-value-changed/auto': 'closing "ch" value=Banana [b] user-query in-popup close-query="an" left="an" | - | -',
 		'input-value-changed/cleared':
 			'closing "" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
-		'input-value-seeded': 'closing "an" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
+		'input-value-seeded': 'closing "an" value=Banana [b] user-query in-popup close-query="an" left="an" | - | -',
 		'input-value-input-changed':
 			'closing "Ch" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
 		'input-value-input-changed/same':

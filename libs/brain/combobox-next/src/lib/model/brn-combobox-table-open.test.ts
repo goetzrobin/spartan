@@ -160,7 +160,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] pointer query-changed | - | report b@1 none, scroll b',
-		'input-value-seeded': 'open "an" value=Banana [b] pointer | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b] user-query pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | -',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b c d] pointer query-changed | - | -',
 		'input-edited': 'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change',

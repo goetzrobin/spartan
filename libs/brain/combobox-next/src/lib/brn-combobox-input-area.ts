@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, computed, contentChild, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, contentChild, inject } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnComboboxChips } from './brn-combobox-chips';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
@@ -10,7 +10,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	host: {
 		role: 'group',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-popup-side]': '_popupSide()',
+		'[attr.data-popup-side]': '_store.popupSide()',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
@@ -23,9 +23,6 @@ export class BrnComboboxInputGroup {
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _chips = contentChild(BrnComboboxChips, { descendants: true });
-	protected readonly _popupSide = computed(() =>
-		this._popover.isOpen() ? (this._popover.api.placement()?.side ?? null) : null,
-	);
 
 	constructor() {
 		inject(DestroyRef).onDestroy(this._popover.parts.registerInside(this.element));

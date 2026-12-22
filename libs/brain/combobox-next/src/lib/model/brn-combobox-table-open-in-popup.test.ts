@@ -166,7 +166,7 @@ export const OPEN_IN_POPUP_ROWS: Record<'open/in-popup' | 'open/in-popup-changed
 			'open "ch" value=Banana [c*@0/none] user-query in-popup pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer query-changed | - | report b@1 none, scroll b',
-		'input-value-seeded': 'open "an" value=Banana [b] hidden-in-popup in-popup pointer | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] hidden-in-popup in-popup pointer query-changed | - | -',
 		'input-value-input-changed/same':
 			'open "Banana" value=Banana [a b c d] hidden-in-popup in-popup pointer query-changed | - | -',

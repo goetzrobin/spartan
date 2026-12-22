@@ -64,7 +64,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
-	const edited = typed ? brnComboboxTyping(state) : state;
+	const edited = typed ? brnComboboxTyping(state, value) : state;
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
@@ -95,7 +95,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state)), {
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state, state.inputValue)), {
 				kind: 'open',
 				reason: 'input-change',
 			});

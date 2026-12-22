@@ -59,19 +59,66 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 	}
 }
 
+function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
+	switch (event.type) {
+		case 'input-value-changed':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'chip-key-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'input-area-pressed':
+		case 'trigger-key-pressed':
+		case 'item-pressed':
+		case 'item-link-pressed':
+		case 'list-enter-pressed':
+		case 'hidden-input-autofilled':
+		case 'clear-pressed':
+		case 'chip-remove-pressed':
+		case 'value-changed':
+		case 'mode-changed':
+		case 'popup-closed': {
+			return true;
+		}
+		case 'popup-opened':
+		case 'input-registered':
+		case 'list-rendered':
+		case 'list-removed':
+		case 'list-changes-rendered':
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed':
+		case 'collection-changed':
+		case 'labels-changed':
+		case 'value-settled':
+		case 'input-value-seeded':
+		case 'input-value-input-changed':
+		case 'trigger-approached':
+		case 'item-hovered':
+		case 'items-left':
+		case 'hidden-input-focused':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
 export function brnComboboxOpeningAnswered<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value, Cause> {
-	if (brnComboboxKeepsOpening(event)) return state;
 	switch (state.kind) {
 		case 'open': {
-			const waits = state.opening.kind === 'awaiting-clear' && event.type !== 'input-value-input-changed';
-			return waits ? { ...state, opening: BRN_COMBOBOX_OPENING_SETTLED } : state;
+			return state.opening.kind === 'awaiting-clear' && endsClearWait(event)
+				? { ...state, opening: BRN_COMBOBOX_OPENING_SETTLED }
+				: state;
 		}
 		case 'closed':
 		case 'closing': {
-			return state.opening === 'none' ? state : { ...state, opening: 'none' };
+			return state.opening === 'none' || brnComboboxKeepsOpening(event) ? state : { ...state, opening: 'none' };
 		}
 	}
 }

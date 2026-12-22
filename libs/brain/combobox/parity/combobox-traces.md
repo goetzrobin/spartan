@@ -1211,6 +1211,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-446` **shows every item when a controlled reopen interrupts a canceled mirrored-selection clear** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "shows every item when a controlled reopen interrupts a canceled mirrored-selection clear [cbx-446]".
    Proof: fails when a mirrored selected label filters the list
+   Difference: a text the parent refused while the popup was open does not count as a changed query, so a reopen does not ask to clear the parent's own text; Base UI asks.
 2. `cbx-447` **keeps the typed filter when items change afterwards (input outside popup)** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "keeps the typed filter when items change afterwards (input outside popup) [cbx-447]".
    Proof: fails when a relabel (new `items`) always writes the selected label into the input, even over a typed query.

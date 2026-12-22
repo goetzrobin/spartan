@@ -43,6 +43,7 @@ export type Row =
 	| 'open/in-popup-changed'
 	| 'open/awaiting-clear'
 	| 'closing/in-popup-arrow'
+	| 'closing/in-popup-untouched'
 	| 'closing/in-popup'
 	| 'closing/in-popup-typed'
 	| 'closed/autofill-unlisted';
@@ -108,6 +109,11 @@ export const starts: Record<Row, State> = {
 	),
 	'closing/in-popup-arrow': after(closingInPopup, [ARROW_DOWN]),
 	'closing/in-popup': closingInPopup,
+	'closing/in-popup-untouched': after(open, [
+		IN_POPUP,
+		{ type: 'input-value-seeded', value: 'an' },
+		{ type: 'popup-closed' },
+	]),
 	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
 	destroyed: { kind: 'destroyed' },
 };
@@ -119,7 +125,17 @@ export function rowOf(state: State): Row {
 	}
 	if (state.kind === 'closing' && state.inputPlacement === 'in-popup') {
 		if (state.opening !== 'none') return 'closing/in-popup-arrow';
-		return state.text.kind === 'typed' ? 'closing/in-popup-typed' : 'closing/in-popup';
+		switch (state.text.kind) {
+			case 'untouched': {
+				return 'closing/in-popup-untouched';
+			}
+			case 'left': {
+				return 'closing/in-popup';
+			}
+			case 'typed': {
+				return 'closing/in-popup-typed';
+			}
+		}
 	}
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';
 	if (state.kind === 'closing' && state.list === 'rendering') return 'closing/items-rendering';

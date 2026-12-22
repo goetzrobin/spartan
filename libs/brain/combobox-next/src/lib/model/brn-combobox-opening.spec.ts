@@ -241,4 +241,40 @@ describe('combobox reopening before the popup has hidden', () => {
 			expect(step(state, reopen, context).commands).not.toContainEqual(clear);
 		}
 	});
+
+	it('applies either arrow key once the parent has cleared its text, with an automatic highlight too', () => {
+		for (const autoHighlight of ['when-filtered', 'always'] as const) {
+			for (const [key, expected] of [
+				['ArrowDown', 'a'],
+				['ArrowUp', 'd'],
+			] as const) {
+				const arrow = { ...arrowDown, press: { ...arrowDown.press, key } };
+				const asked = step(after(closing(null, 'an'), [arrow], given('an')), reopen, { ...given('an'), autoHighlight });
+				expect(brnComboboxHighlighted(asked.state)).toBeNull();
+				const emptied = { type: 'input-value-input-changed', value: '' } as const;
+				const answered = step(asked.state, emptied, { ...given(''), autoHighlight });
+				expect(brnComboboxHighlighted(answered.state)).toBe(expected);
+			}
+		}
+	});
+
+	it('keeps waiting for the parent while the pointer rests on an item', () => {
+		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
+		const still = { type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: false } as const;
+		const emptied = { type: 'input-value-input-changed', value: '' } as const;
+		expect(brnComboboxHighlighted(after(asked.state, [still, emptied], given('')))).toBe('a');
+	});
+
+	it('asks to clear the left text when the parent refused what was typed while closing', () => {
+		const typed = { type: 'input-edited', value: 'a', typed: true, composing: false, cause: 'input' } as const;
+		const state = after(closing(null, 'an'), [typed], given('an'));
+		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
+	});
+
+	it('clears a selected label the parent wrote over the text typed while closing', () => {
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const wrote = { type: 'input-value-input-changed', value: 'Banana' } as const;
+		const state = after(closing('Banana', 'an'), [typed, wrote], given('Banana'));
+		expect(step(state, reopen, given('Banana')).commands).toContainEqual(clear);
+	});
 });
