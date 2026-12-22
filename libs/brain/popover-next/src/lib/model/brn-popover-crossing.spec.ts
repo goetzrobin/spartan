@@ -244,8 +244,31 @@ describe('BrnPopover model, the pointer on an overlay opened from within the pop
 		expect(state).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } });
 	});
 
-	it('does not take back a leave, so a program pin that focus has released stays released', () => {
-		const focusLeft: BrnPopoverEvent = { ...leftTrigger, via: 'focus', to: { kind: 'elsewhere' } };
+	const focusLeft: BrnPopoverEvent = { ...leftTrigger, via: 'focus', to: { kind: 'elsewhere' } };
+
+	it('takes back a leave by focus, so a popover opened by hover stays open under the pointer', () => {
+		const { state, steps } = run([enter(), openTimer(), focusLeft, nested, closeTimer]);
+		expect(steps[2]?.state).toMatchObject({ mode: { phase: 'leaving', returnsTo: 'following' } });
+		expect(steps[3]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
+		expect(steps[3]?.commands).toContainEqual(trackNested);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'nested', patience: 'impatient' } });
+	});
+
+	it('closes after it took back a leave, once the pointer leaves the overlay too', () => {
+		const { state, steps } = run([enter(), openTimer(), leave, nested, leave, closeTimer]);
+		expect(steps[4]?.commands).toContainEqual(stopTracking);
+		expect(state.kind).toBe('closing');
+	});
+
+	it('lets a press close it as after any new hover, once the patient click timer has passed', () => {
+		const early = run([enter(), openTimer(), leave, nested, press()]);
+		expect(early.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+		const late = run([enter(), openTimer(), leave, nested, patient, press()]);
+		expect(late.steps[3]?.commands).toContainEqual(expect.objectContaining({ timer: 'patient-click' }));
+		expect(late.state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
+	});
+
+	it('does not take back the leave of a program pin, so what focus has released stays released', () => {
 		const { state, steps } = run([{ type: 'program-open', trigger: T1 }, focusLeft, nested, closeTimer]);
 		expect(steps[2]).toMatchObject({ commands: [], request: null });
 		expect(state.kind).toBe('closing');

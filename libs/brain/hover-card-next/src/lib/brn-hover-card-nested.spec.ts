@@ -97,6 +97,28 @@ describe('BrnHoverCard inside a hover card', () => {
 		expect(find('outer')).toBeNull();
 	});
 
+	it('keeps both open when focus leaves the outer trigger just before the pointer reaches the inner card', async () => {
+		get('outer-trigger').focus();
+		await openOuter();
+		await openInner();
+		get('after').focus();
+		await moveIntoInner();
+		expect(isOpen('outer')).toBe(true);
+		expect(isOpen('inner')).toBe(true);
+		leaveInnerToThePage();
+		await settle(fixture, 80);
+		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
+	});
+
+	it('closes the outer card when focus leaves its trigger while the pointer rests on the card', async () => {
+		get('outer-trigger').focus();
+		await openOuter();
+		get('after').focus();
+		await settle(fixture, 80);
+		expect(find('outer')).toBeNull();
+	});
+
 	it('keeps the outer card when the pointer comes back to it before its close delay ends, and the inner one opens again [pc-22]', async () => {
 		await openOuter();
 		await openInner();

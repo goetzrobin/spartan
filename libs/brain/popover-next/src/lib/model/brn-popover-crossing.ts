@@ -11,11 +11,13 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
+import { BRN_PATIENT_TIMER } from './brn-popover-patience';
 import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 type PinnedMode = Extract<BrnPopoverMode, { kind: 'pinned' }>;
+type LeavingMode = Extract<HoveringMode, { phase: 'leaving' }>;
 type NestedEvent = Extract<BrnPopoverEvent, { type: 'hover-nested' }>;
 type CrossEvent = Extract<BrnPopoverEvent, { type: 'hover-cross' }>;
 type AimEvent = Extract<BrnPopoverEvent, { type: 'hover-aim' }>;
@@ -23,6 +25,7 @@ type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
 
 const STOP_TRACKING: BrnPopoverCommand = { type: 'stop-hover-exit-tracking' };
 const CANCEL_SWITCH: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
+const CANCEL_CLOSE: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
 const CANCEL_INTENT: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-intent' };
 const START_INTENT: BrnPopoverCommand = {
 	type: 'start-timer',
@@ -94,6 +97,21 @@ function reachNestedPinned(state: OpenState, mode: PinnedMode, event: NestedEven
 	return reachNested(state, { ...mode, pendingOpen: null, exit: 'tracked' }, event, [CANCEL_SWITCH]);
 }
 
+function reachNestedLeaving(state: OpenState, mode: LeavingMode, event: NestedEvent): BrnPopoverStep {
+	switch (mode.returnsTo) {
+		case 'following': {
+			const back = [CANCEL_CLOSE, BRN_PATIENT_TIMER];
+			return reachNested(state, { kind: 'hovering', phase: 'nested', patience: 'impatient' }, event, back);
+		}
+		case 'pinned-by-program':
+		case 'pinned-by-trigger-press':
+		case 'pinned-by-early-click':
+		case 'pinned-by-popup-press': {
+			return unchanged(state);
+		}
+	}
+}
+
 export function brnHoverNestedWhileOpen(state: OpenState, event: NestedEvent): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
@@ -111,9 +129,11 @@ export function brnHoverNestedWhileOpen(state: OpenState, event: NestedEvent): B
 					const cancel = mode.aim === 'triangle' ? [CANCEL_INTENT] : [];
 					return reachNested(state, { kind: 'hovering', phase: 'nested', patience: mode.patience }, event, cancel);
 				}
-				case 'nested':
-				case 'interacted':
 				case 'leaving': {
+					return reachNestedLeaving(state, mode, event);
+				}
+				case 'nested':
+				case 'interacted': {
 					return unchanged(state);
 				}
 			}
