@@ -65,6 +65,10 @@ export class BrnLuxonDateAdapter implements BrnDateAdapter<DateTime> {
 		return 12;
 	}
 
+	getIsoDay(date: DateTime): string | null {
+		return date.toISODate();
+	}
+
 	supportedDates(): null {
 		return null;
 	}

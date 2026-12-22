@@ -112,4 +112,10 @@ describe('BrnUtcDateAdapter (UTC)', () => {
 	test('supportedDates() should return null, no limit', () => {
 		expect(adapter.supportedDates()).toBeNull();
 	});
+
+	test('getIsoDay() should return the UTC day, or null for an invalid date', () => {
+		expect(adapter.getIsoDay(new Date('2024-12-22T23:59:00.000Z'))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new Date('2024-12-22T00:01:00.000Z'))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new Date(Number.NaN))).toBeNull();
+	});
 });

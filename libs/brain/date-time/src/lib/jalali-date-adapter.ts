@@ -1,4 +1,5 @@
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
+import { brnIsoDay } from './iso-day';
 import { JalaliDate } from './jalali-date';
 import { PersianDate } from './persian-date';
 
@@ -102,6 +103,11 @@ export class BrnJalaliDateAdapter implements BrnDateAdapter<JalaliDate> {
 	}
 	monthsInYear(_date: JalaliDate): number {
 		return 12;
+	}
+
+	getIsoDay(date: JalaliDate): string | null {
+		if (Number.isNaN(date.valueOf())) return null;
+		return brnIsoDay(...PersianDate.jalaliToGregorian(date.year, date.month, date.day));
 	}
 
 	supportedDates(): null {

@@ -1,5 +1,6 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
+import { brnIsoDay } from './iso-day';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnUtcDateAdapter } from './utc-date-adapter';
 
@@ -103,6 +104,12 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	}
 	monthsInYear(_date: Date): number {
 		return 12;
+	}
+
+	getIsoDay(date: Date): string | null {
+		if (Number.isNaN(date.getTime())) return null;
+		const wall = this._wall(date.getTime());
+		return brnIsoDay(wall.year, wall.month + 1, wall.day);
 	}
 
 	supportedDates(): null {

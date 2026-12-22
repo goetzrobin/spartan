@@ -201,4 +201,12 @@ describe('BrnNativeDateAdapter', () => {
 	test('supportedDates() should return null, no limit', () => {
 		expect(adapter.supportedDates()).toBeNull();
 	});
+
+	test('getIsoDay() should return the local Gregorian day, or null for an invalid date', () => {
+		expect(adapter.getIsoDay(new Date(2024, 11, 22, 23, 59))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new Date(new Date(2000, 0, 5).setFullYear(33)))).toBe('0033-01-05');
+		expect(adapter.getIsoDay(new Date(12024, 0, 5))).toBe('+012024-01-05');
+		expect(adapter.getIsoDay(new Date(-1, 0, 5))).toBe('-000001-01-05');
+		expect(adapter.getIsoDay(new Date(Number.NaN))).toBeNull();
+	});
 });

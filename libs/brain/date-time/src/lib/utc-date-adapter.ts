@@ -1,4 +1,5 @@
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
+import { brnIsoDay } from './iso-day';
 
 const YEARS_PER_GREGORIAN_CYCLE = 400;
 
@@ -115,6 +116,11 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 	}
 	monthsInYear(_date: Date): number {
 		return 12;
+	}
+
+	getIsoDay(date: Date): string | null {
+		if (Number.isNaN(date.getTime())) return null;
+		return brnIsoDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
 	}
 
 	supportedDates(): null {

@@ -228,4 +228,11 @@ describe('BrnZonedDateAdapter', () => {
 	it('has no first and last supported date', () => {
 		expect(new BrnZonedDateAdapter('Asia/Tokyo').supportedDates()).toBeNull();
 	});
+
+	it('gives the Gregorian day in its zone, and null for an invalid date', () => {
+		const evening = new Date('2024-12-21T20:00:00.000Z');
+		expect(new BrnZonedDateAdapter('Asia/Tokyo').getIsoDay(evening)).toBe('2024-12-22');
+		expect(new BrnZonedDateAdapter('America/New_York').getIsoDay(evening)).toBe('2024-12-21');
+		expect(new BrnZonedDateAdapter('Asia/Tokyo').getIsoDay(new Date(Number.NaN))).toBeNull();
+	});
 });

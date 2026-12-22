@@ -153,4 +153,18 @@ describe('calendar system date adapters', () => {
 	it('has no first and last supported date in the Buddhist, Ethiopic and Hebrew calendars', () => {
 		expect([buddhist, ethiopic, hebrew].map((adapter) => adapter.supportedDates())).toEqual([null, null, null]);
 	});
+
+	it.each([
+		['Buddhist', buddhist],
+		['Ethiopic', ethiopic],
+		['Hebrew', hebrew],
+	])('gives the Gregorian day of a %s date, and null for an invalid one', (_, adapter) => {
+		expect(adapter.getIsoDay(new Date(2024, 11, 22))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new Date(Number.NaN))).toBeNull();
+	});
+
+	it('gives the Gregorian day in the zone of the civil adapter', () => {
+		const evening = new Date('2024-12-21T20:00:00.000Z');
+		expect(brnHebrewDateAdapter(new BrnZonedDateAdapter('Asia/Tokyo')).getIsoDay(evening)).toBe('2024-12-22');
+	});
 });
