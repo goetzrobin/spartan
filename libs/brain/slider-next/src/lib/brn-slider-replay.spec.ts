@@ -41,30 +41,38 @@ describe('BrnSlider with a focus that came before hydration', () => {
 		page.forEach((node) => node.remove());
 	});
 
-	async function hydrateWithFocus(): Promise<HTMLInputElement> {
+	const marked = (name: string) => byId('replay-field').hasAttribute(name);
+
+	function servedInput(): HTMLInputElement {
 		const input = byId('replay-thumb').querySelector('input');
 		if (input === null) throw new Error('the served thumb has no input');
-		input.focus();
-		expect(input).toHaveFocus();
+		return input;
+	}
+
+	async function hydrate(): Promise<void> {
+		const input = servedInput();
 		app = await bootstrapApplication(BrnSliderReplayApp, {
 			providers: [provideZonelessChangeDetection(), provideClientHydration(withEventReplay())],
 		});
 		await app.whenStable();
-		expect(byId('replay-thumb').querySelector('input')).toBe(input);
-		return input;
+		expect(servedInput()).toBe(input);
 	}
 
-	const marked = (name: string) => byId('replay-field').hasAttribute(name);
-
-	it('focuses the field with the focus that is replayed', async () => {
-		await hydrateWithFocus();
+	it('focuses the field with the focus that is replayed, and touches it when the focus leaves', async () => {
+		servedInput().focus();
+		expect(servedInput()).toHaveFocus();
+		await hydrate();
 		await expect.poll(() => marked('data-focused')).toBe(true);
+		expect(marked('data-touched')).toBe(false);
+		servedInput().blur();
+		await expect.poll(() => marked('data-touched')).toBe(true);
+		expect(marked('data-focused')).toBe(false);
 	});
 
-	it('touches the field when that focus leaves the thumb', async () => {
-		const input = await hydrateWithFocus();
-		await expect.poll(() => document.activeElement === input).toBe(true);
-		input.blur();
+	it('touches the field when the focus came and went before hydration', async () => {
+		servedInput().focus();
+		servedInput().blur();
+		await hydrate();
 		await expect.poll(() => marked('data-touched')).toBe(true);
 		expect(marked('data-focused')).toBe(false);
 	});

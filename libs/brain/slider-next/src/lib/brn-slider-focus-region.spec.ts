@@ -67,6 +67,7 @@ describe('BrnSlider focus region', () => {
 		thumbInput(0).focus({ focusVisible: false } as FocusOptions);
 		await settled();
 		expect(field).toHaveAttribute('data-focused');
+		expect(thumbInput(0).matches(':focus-visible')).toBe(false);
 		await press('{ArrowRight}');
 		expect(thumbInput(0).matches(':focus-visible')).toBe(true);
 		expect(field).toHaveAttribute('data-focused');
@@ -96,10 +97,30 @@ describe('BrnSlider focus region', () => {
 		expect(field).not.toHaveAttribute('data-focused');
 	});
 
-	it('warns about no missing region when the thumbs render with the slider', async () => {
+	it('lets go of the focus of a thumb that is removed without a focusout, and touches nothing', async () => {
+		const shown = signal(true);
+		const { settled, field } = await renderInField(
+			'<div brnSliderThumb></div>@if (shown()) {<div brnSliderThumb></div>}',
+			{ shown },
+		);
+		const input = thumbInput(1);
+		input.focus();
+		await settled();
+		input.addEventListener('focusout', (event) => event.stopPropagation());
+		shown.set(false);
+		await settled();
+		expect(field).not.toHaveAttribute('data-focused');
+		expect(field).not.toHaveAttribute('data-touched');
+	});
+
+	it.each([
+		['nothing', 'the thumbs render with the slider', TWO_THUMBS, 0],
+		['a missing region', 'no thumb renders with the slider', '', 1],
+	])('warns about %s when %s', async (_, _when, thumbs, times) => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		await renderInField(TWO_THUMBS);
-		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('no focus region is registered'));
+		const missing = expect.stringContaining('no focus region is registered');
+		await renderInField(thumbs);
+		expect(warn.mock.calls.filter(([text]) => missing.asymmetricMatch(text))).toHaveLength(times);
 		warn.mockRestore();
 	});
 
