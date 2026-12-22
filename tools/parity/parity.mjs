@@ -29,6 +29,8 @@ const SKIP_EVIDENCE =
 	/^skipped upstream: (packages\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.(?:tsx?|jsx?|mjs)):([1-9]\d*)(?=,|$)/;
 /** The upstream libraries whose traces only a test of the rewrite can cover. */
 const UPSTREAM = new Set(['Base UI', 'ng-primitives']);
+/** The libraries that have tests of their own to skip: every upstream library, the third-party one included. */
+const SKIPPABLE = new Set([...UPSTREAM, THIRD_PARTY]);
 /** The libraries whose traces a `breaking` note with a migration row may close. */
 const BREAKABLE = new Set(['1.x', 'ng-primitives']);
 const REWRITE_TEST = /(?:^|\/)(?:(?:libs\/(?:brain|helm)|apps\/ui-e2e\/src)\/[a-z0-9-]+-next|libs\/brain\/core)\//;
@@ -420,15 +422,15 @@ export function checkLegacy(results, prefixes, migrations, root = ROOT) {
 }
 
 /**
- * Checks the `skipped upstream` traces of one inventory: only a Base UI or ng-primitives test can be one
- * that its own library skips.
+ * Checks the `skipped upstream` traces of one inventory: only a test of an upstream library (Base UI,
+ * ng-primitives or the third-party library) can be one that its own library skips.
  */
 export function checkSkipped(results, prefixes) {
 	return results
-		.filter((result) => result.status === 'skipped' && !UPSTREAM.has(libraryOf(result.id, prefixes)))
+		.filter((result) => result.status === 'skipped' && !SKIPPABLE.has(libraryOf(result.id, prefixes)))
 		.map(
 			(result) =>
-				`${result.id} says skipped upstream, but it is neither a Base UI nor an ng-primitives trace. ` +
+				`${result.id} says skipped upstream, but it is not a trace of an upstream library. ` +
 				'Only a test that an upstream library itself never runs can leave the total as skipped upstream. ' +
 				`Fix: remove the \`skipped upstream\` note of \`${result.id}\`, or cover the trace with a test.`,
 		);

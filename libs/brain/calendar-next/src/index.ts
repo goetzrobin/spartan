@@ -14,6 +14,7 @@ export * from './lib/brn-calendar-week-number';
 export * from './lib/brn-calendar-weekday';
 export * from './lib/model/brn-calendar-availability';
 export * from './lib/model/brn-calendar-dates';
+export * from './lib/model/brn-calendar-day-focus';
 export * from './lib/model/brn-calendar-day-steps';
 export * from './lib/model/brn-calendar-keys';
 export * from './lib/model/brn-calendar-matchers';

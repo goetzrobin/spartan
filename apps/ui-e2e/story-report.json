@@ -164,6 +164,7 @@
 			"pages": [
 				"calendar-next--default",
 				"calendar-next--multiple",
+				"calendar-next--range-extending",
 				"calendar-next--range",
 				"calendar-next--month-and-year-selection",
 				"calendar-next--disabled-dates",
@@ -1132,5 +1133,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 109, "pages": 522, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 109, "pages": 523, "skippedStories": 0, "skippedFiles": 0 }
 }
