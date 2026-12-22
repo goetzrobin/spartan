@@ -5,11 +5,13 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `258299003` (item 1 and step A, merged with main `ea0a7c4a`), without Playwright. The last
-  Playwright run was on `efb595a3d`. The merges of main
-  `e67a57d2` and of the date picker branch (`efa36447b`, pull request 189), the policy in the model
-  (`brnOpenPressPolicy`) and the policy of the date picker come after it and need the next full gate. The date picker
-  names `brnDragOutsidePress`, which is what it got before, and takes the policy of the popover in step B.
+- Last fully gated sha: `0baa2121e` (item 1 and step A, pull request 239), without Playwright. The last Playwright run
+  was on `efb595a3d`. The date picker names `brnDragOutsidePress`, which is what it got before, and takes the policy
+  of the popover in step B.
+- After it, not gated yet: the inline navigation menu. Escape, an outside press and focus leaving dismiss the menu only
+  while a positioner is registered.
+- For helper30: `.agents/handoff/helper35-close-on-init.spec.ts.txt`, red tests for a popover whose content closes it in
+  `ngOnInit`. Its backdrop and the scroll lock stay, and it keeps the next Escape.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)

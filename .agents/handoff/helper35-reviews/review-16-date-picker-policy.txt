@@ -1,0 +1,39 @@
+explicit-state: pass
+
+I reviewed commit 0baa2121e by reading only and ran nothing. I could not disprove the claim that the date picker behaves as before. No checklist finding, blocker or should fix.
+
+**Same policy as the default: holds**
+- Without a named policy, the popover uses `(this._source.outsidePress ?? brnPopoverOutsidePress)(scene)` (libs/brain/popover-next/src/lib/brn-popover-behavior.ts:74).
+- `brnPopoverOutsidePress` is `brnDragOutsidePress`, the same function object (libs/brain/popover-next/src/lib/model/brn-overlay-press-policy.ts:41). The date picker now names that function (libs/brain/date-picker-next/src/lib/brn-date-picker-store.ts:147).
+- An app-level `outsidePress` setting is still applied first (brn-overlay-press-policy.ts:43-60).
+- `closeOnOutsidePress`, `announces` and `announced` are unchanged. The call is in the same constructor, so its timing is unchanged too.
+- The only new runtime effect is that `_source.outsidePress` is now set, so a second `behavior.use()` on the same popover would throw (brn-popover-behavior-source.ts:9). Before, it would have merged silently. Nothing in the repo reaches this.
+
+**Named exactly once per overlay: holds**
+- The only `behavior.use` or `behavior.add` call in the brain or helm date-picker-next libraries is brn-date-picker-store.ts:146.
+- The store is provided once, by `BrnDatePicker` (brn-date-picker.ts:54), which hosts `BrnPopover` directly (brn-date-picker.ts:66).
+- `HlmDatePicker` only hosts `BrnDatePicker` (libs/helm/date-picker-next/src/lib/hlm-date-picker.ts:15). No other library hosts either of them.
+- The trigger, input, clear and calendar parts only inject the store and the popover. Helm has no `behavior.use` or `behavior.add` call at all.
+
+**The test row really fails: holds** (brn-popover-library-policies.server.spec.ts:13, by reading the regexes, lines 6-7 and 52-58)
+
+| Change | Result |
+|---|---|
+| Entry removed from the store | Fails: the call count is 1 but the policy list is `[]` |
+| Policy renamed or replaced, even by `brnPopoverOutsidePress` | Fails: the test compares names |
+| Second literal `behavior.use({` call added | Fails: the count is 2 |
+| Row removed, store entry kept | Fails twice: the first test, and the "names none" test (line 60), because the date picker hosts `BrnPopover` |
+
+**Observations outside the checklist (all notes, none introduced as a defect here)**
+- This commit also repairs its parent. The parent a098ee13f is a merge in which `use()` already required `outsidePress` (brn-popover-behavior-api.ts:85) but the date picker did not pass it. By reading, that parent fails the type check and the first two tests of this spec. "Nothing changes" is true at runtime, but the commit message could mention the repair.
+- The spec matches source text (lines 6-7). It would miss a call such as `behavior.use(source)`, or a different function with the same name. Neither exists in the date picker.
+- The date picker does not follow the default any more. If `brnPopoverOutsidePress` changes later, it keeps drag until it is edited. The handoff file records this as intended for step B (.agents/handoff/helper35-engine-users.md:10-12).
+
+**Checklist**
+1. Stored state outside the model: none found. The commit adds one reference to a pure function.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No event is added or changed.
+4. Intercepted outputs: none found. `announced` is unchanged.
+5. Undecided pairs: none found. There is no new state kind or event type, and no new switch.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches nothing under `tools/`, adds no disable or allowlist entry, and makes the spec stricter by one row. I did not run the ratchet, as instructed.
