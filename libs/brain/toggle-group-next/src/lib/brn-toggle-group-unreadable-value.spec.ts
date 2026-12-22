@@ -94,4 +94,41 @@ describe('BrnToggle when the value of its group cannot be compared for a moment'
 			expect(button).toHaveAttribute('aria-pressed', 'true');
 		},
 	);
+
+	async function renderFruits() {
+		const fixture = TestBed.createComponent(TestFruits);
+		await fixture.whenStable();
+		const { group, toggle, pressed } = fixture.componentInstance;
+		const button = (fixture.nativeElement as HTMLElement).querySelector('button');
+		return { fixture, group: group(), toggle: toggle(), pressed, button };
+	}
+
+	it('is disabled when its own form disables it meanwhile', async () => {
+		const { fixture, group, pressed, button } = await renderFruits();
+		group.setValue(unreadable);
+		expect(() => {
+			pressed.disable();
+		}).toThrow('fruit is missing');
+		group.setValue([]);
+		await fixture.whenStable();
+		expect(button).toHaveAttribute('data-disabled');
+	});
+
+	it('is disabled when its own form disables it in the pressedChange handler that broke the group', async () => {
+		const { fixture, group, toggle, pressed, button } = await renderFruits();
+		const emitted: boolean[] = [];
+		toggle.pressedChange.subscribe((value) => {
+			emitted.push(value);
+			if (emitted.length > 1) return;
+			group.setValue(unreadable);
+			pressed.disable();
+		});
+		expect(() => {
+			toggle.toggle();
+		}).toThrow('fruit is missing');
+		expect(emitted).toEqual([true]);
+		group.setValue([]);
+		await fixture.whenStable();
+		expect(button).toHaveAttribute('data-disabled');
+	});
 });

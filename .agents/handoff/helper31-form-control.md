@@ -413,13 +413,16 @@ Open:
 - A governor that throws in `disabledChanged` keeps the news from the field, because both stand in one list. The same
   on main. `emit-touched` in `model/brn-form-control-popup.ts` stands behind commands that can throw, too.
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
-- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare. A step that
-  reads the governance then loses its event. All of this is on main too, and was found by reading, not by running:
-  - a `pressedChangeDetails` handler that writes such a value leaves the toggle in `announcing` until it is destroyed;
-  - a disabling that arrives outside a report is lost, and the members behind the first one do not hear that the group
-    was disabled;
-  - a press that waits in the group's own queue is never answered, so its toggle stays in `governing`;
-  - a value written to the control itself, also a held one, is lost.
+- Known faults of a toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot
+  compare. A step that reads the governance then loses its event. The first three were run and are red on main
+  `f4b0cf281` and on this branch. Their tests are parked in `helper31-tests/brn-toggle-group-known-faults.spec.ts.txt`:
+  copy the file to `libs/brain/toggle-group-next/src/lib/` without `.txt`. The lead made them a unit of their own.
+  1. A `pressedChangeDetails` handler that writes such a value leaves the toggle in `announcing` until it is destroyed.
+  2. The group is disabled meanwhile: a toggle with a form control of its own does not hear it. A toggle without one
+     loses the notice of the group too, but its field also watches the form of the group and tells it.
+  3. A press that waits in the group's own queue is never answered, so its toggle stays in `governing`.
+  - Found by reading only: a value written to the control itself, also a held one, is lost.
+  - Fixed on this branch, red on main: a toggle that its own form disables meanwhile.
     Most of these steps need to know only whether there is a group. Plan: the governor says so in a `role` of its own that
     never reads the group's value; that could replace `told.role`. The press in the queue needs a change in the group.
 - A `settle` that throws while the control is destroyed: the askers behind it hear nothing. The same on main.
@@ -1014,7 +1017,7 @@ There is one regression, narrow but permanent once hit. The three fixes themselv
 
 ### Review of the toggle fix, at `1167f99f0`
 
-Findings 1 to 3 are on main too and stand under "Open". Finding 4 is corrected above. Findings 5 and 6 are notes, not acted on.
+Findings 1 to 3 are on main too and stand under "Open", with what the tests showed. Finding 4 is corrected above. Findings 5 and 6 are notes, not acted on.
 
 ```text
 explicit-state: changes needed
