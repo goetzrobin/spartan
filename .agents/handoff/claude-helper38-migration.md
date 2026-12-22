@@ -252,8 +252,9 @@ it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot 
    again. In the JSON report it is the `reason` of the dependency check.
 3. The `Floating UI` check adds `@floating-ui/dom` where a 2.x library that needs it is imported, and the `ui`
    generator adds it with those libraries. A test keeps the list equal to what the brain sources import.
-4. Tabs migrate in one run. The check takes a 1.x copy that `Helm copies` replaces as the 2.0 copy. If the user
-   declines `Helm copies` but accepts the tabs fix, the lists hold an `activateOnFocus` that the old copy ignores.
+4. Tabs migrate in one run. The tabs fix replaces the unchanged 1.x tabs copies itself, before it writes the lists,
+   and its question says so. Declining `Helm copies` can no longer leave lists with an `activateOnFocus` that the
+   old copy ignores. A changed tabs copy is kept and reported, and its lists are left.
 5. An obsolete helm file goes in the same run as the obsolete file that imports it.
 
 ## Next
