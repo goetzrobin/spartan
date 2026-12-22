@@ -157,4 +157,40 @@ describe('BrnNativeDateAdapter', () => {
 		const date = adapter.create(values);
 		expect(date).toEqual(new Date(2023, 9, 10, 12, 30));
 	});
+
+	describe('in the years 0 to 99', () => {
+		const early = (year: number, month: number, day: number, hour = 0, minute = 0): Date => {
+			const date = new Date(2000, 0, 1, hour, minute);
+			date.setFullYear(year, month, day);
+			return date;
+		};
+		const date = early(10, 0, 15, 15, 30);
+
+		test('create() and set() keep the year', () => {
+			const values = { year: 10, month: 0, day: 15, hour: 15, minute: 30, second: 0, millisecond: 0 };
+			expect(adapter.create(values)).toEqual(date);
+			expect(adapter.set(new Date(2024, 0, 15, 15, 30), { year: 10 })).toEqual(date);
+			expect(adapter.set(date, { month: 1 })).toEqual(early(10, 1, 15, 15, 30));
+		});
+
+		test('add() and subtract() move from the year and into it', () => {
+			expect(adapter.add(date, { days: 1 })).toEqual(early(10, 0, 16, 15, 30));
+			expect(adapter.add(date, { months: 12 })).toEqual(early(11, 0, 15, 15, 30));
+			expect(adapter.subtract(date, { days: 15 })).toEqual(early(9, 11, 31, 15, 30));
+			expect(adapter.subtract(new Date(2024, 0, 15, 15, 30), { years: 2014 })).toEqual(date);
+		});
+
+		test('the starts and ends stay in the year', () => {
+			expect(adapter.startOfDay(date)).toEqual(early(10, 0, 15));
+			expect(adapter.startOfMonth(date)).toEqual(early(10, 0, 1));
+			expect(adapter.endOfMonth(date)).toEqual(early(10, 0, 31));
+			expect(adapter.endOfDay(date).getFullYear()).toBe(10);
+		});
+
+		test('February has 29 days in the leap years 0 and 4', () => {
+			expect(adapter.endOfMonth(early(0, 1, 1))).toEqual(early(0, 1, 29));
+			expect(adapter.endOfMonth(early(4, 1, 1))).toEqual(early(4, 1, 29));
+			expect(adapter.endOfMonth(early(5, 1, 1))).toEqual(early(5, 1, 28));
+		});
+	});
 });
