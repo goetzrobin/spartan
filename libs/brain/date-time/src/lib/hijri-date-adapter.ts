@@ -5,7 +5,7 @@ import { brnHijriCalendar } from './hijri-calendar';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnZonedDateAdapter, provideDateAdapterInZone } from './zoned-date-adapter';
 
-export function brnHijriDateAdapter(civil: BrnDateAdapter<Date>): BrnDateAdapter<Date> {
+export function brnHijriDateAdapter(civil: BrnDateAdapter<Date>): Required<BrnDateAdapter<Date>> {
 	return new BrnCalendarSystemDateAdapter(civil, brnHijriCalendar);
 }
 

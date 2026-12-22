@@ -1,3 +1,4 @@
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	type BrnCalendarDates,
@@ -35,7 +36,7 @@ function firstWeekDate<D>(dates: BrnCalendarDates<D>, date: D, year: number, rul
 function nextYearDate<D>(dates: BrnCalendarDates<D>, date: D, year: number, rules: BrnCalendarWeekRules): D {
 	const wanted = firstWeekDate(dates, date, year + 1, rules);
 	if (dates.getYear(wanted) !== year) return wanted;
-	const lastMonth = dates.set(dates.startOfMonth(date), { month: dates.monthsInYear(date) - 1 });
+	const lastMonth = dates.set(dates.startOfMonth(date), { month: brnMonthsInYear(dates, date) - 1 });
 	return brnCalendarShiftDays(dates, brnCalendarMonthEnd(dates, lastMonth), rules.firstWeekContainsDate);
 }
 

@@ -1,4 +1,5 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
 import type { BrnCalendarSearchStep } from './brn-calendar-availability';
 import {
 	brnCalendarInYear,
@@ -53,7 +54,7 @@ function edgeOf<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalenda
 	const { dates } = context;
 	switch (state.kind) {
 		case 'months': {
-			return dates.set(state.cursor, { month: last ? dates.monthsInYear(state.cursor) - 1 : 0 });
+			return dates.set(state.cursor, { month: last ? brnMonthsInYear(dates, state.cursor) - 1 : 0 });
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);

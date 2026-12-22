@@ -1,3 +1,4 @@
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
 import { brnCalendarSupports } from './brn-calendar-availability';
 import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
@@ -68,7 +69,7 @@ export function brnCalendarMonthCells<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
 	const shown = brnCalendarSupports(context, context.today);
-	const entries = Array.from({ length: dates.monthsInYear(first) }, (_, value): Entry<D> => {
+	const entries = Array.from({ length: brnMonthsInYear(dates, first) }, (_, value): Entry<D> => {
 		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
 		const exists = dates.getMonth(date) === value;
 		return {

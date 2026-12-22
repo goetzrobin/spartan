@@ -56,6 +56,7 @@ const DATES: BrnCalendarDates<Date> = {
 	getMonth: (date) => partsOf(date).month - 1,
 	monthsInYear: (date) => lengthOf(partsOf(date).year),
 	getDate: (date) => partsOf(date).day,
+	getTime: (date) => date.getTime(),
 	getDay: (date) => Math.floor(date.getTime() / DAY) % 7,
 	startOfMonth: (date) => at(partsOf(date).year, partsOf(date).month),
 	endOfMonth: (date) => at(partsOf(date).year, partsOf(date).month, MONTH),
