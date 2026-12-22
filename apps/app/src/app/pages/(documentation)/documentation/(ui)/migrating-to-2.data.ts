@@ -1920,6 +1920,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As shadcn's drawer on Base UI, where showSwipeHandle is a prop of the root and DrawerSwipeHandle is an aria-hidden div. With a mouse the drawer is dragged by the handle or by any part of the popup outside its content; with touch, anywhere.",
 			},
 			{
+				id: 'initial-focus-popup',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'Opening the drawer focuses its first tabbable element',
+				to: 'Opening the drawer focuses the popup itself',
+				by: 'notice',
+				note: 'As Base UI\'s Drawer.Popup, so a drawer with a field does not open the virtual keyboard on a phone. Set [initialFocus]="true" on the drawer to focus the first tabbable element again.',
+			},
+			{
 				id: 'direction-attribute',
 				kind: 'attribute',
 				lib: 'helm',

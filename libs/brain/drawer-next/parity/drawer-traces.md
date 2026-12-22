@@ -39,7 +39,8 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 10. `drw-10` **provides event details when snap point changes** (browser)
 11. `drw-11` **does not reset snap point when a close is canceled** (browser)
 12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser)
-13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser; missing feature)
+13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser)
+    Ported in `brn-drawer-base-ui-nested-progress.spec.ts`: a nested drawer reports through `relayedSwipeProgress`, where upstream calls `onNestedSwipeProgressChange`; a notification is a changed input of a probe.
 14. `drw-14` **throws a descriptive error when the root context is missing** (browser; same as dialog dlg-87)
 
 ### swipe to dismiss and snap points
@@ -74,12 +75,13 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 
 A close request from the browser's `CloseWatcher` (the Android back gesture) closes the drawer. No spartan overlay listens to `CloseWatcher`.
 
-1. `drw-39` **closes when the watcher requests a close** (browser; missing feature)
-2. `drw-40` **keeps the same watcher active when a cancelable close request is canceled** (browser; missing feature)
-3. `drw-41` **closes on a close request that cannot be prevented even if onOpenChange cancels it** (browser; missing feature)
-4. `drw-42` **steps through content on back presses until one cannot be prevented (controlled: %s)** (browser; missing feature)
+1. `drw-39` **closes when the watcher requests a close** (browser)
+   The popover engine owns the watcher (`BrnPopoverCloseWatch`); the drawer asks for it on Android only, as Base UI does (`root/DrawerRoot.tsx:432-446`).
+2. `drw-40` **keeps the same watcher active when a cancelable close request is canceled** (browser)
+3. `drw-41` **closes on a close request that cannot be prevented even if onOpenChange cancels it** (browser)
+4. `drw-42` **steps through content on back presses until one cannot be prevented (controlled: %s)** (browser)
    Two variants.
-5. `drw-43` **destroys the watcher on unmount** (browser; missing feature)
+5. `drw-43` **destroys the watcher on unmount** (browser)
 
 ## DrawerSnapPoints.test.tsx
 
@@ -120,8 +122,8 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 ## DrawerPopup.test.tsx
 
 1. `drw-54` **warns in development when not rendered within a viewport** (browser)
-2. `drw-55` **defaults initial focus to the popup element** (browser; missing feature)
-   The drawer focuses its popup, not the first tabbable element as the dialog does.
+2. `drw-55` **defaults initial focus to the popup element** (browser)
+   The drawer focuses its popup, not the first tabbable element as the dialog does. `[initialFocus]="true"` restores the 1.x focus (migration row `drawer-1x:initial-focus-popup`).
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
 
 ### composite key propagation (dialogPopupKeyTests), added in v1.10.0
