@@ -1,5 +1,5 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
-import migrateBrnInputOtpMaxLength from '../../migrate-brn-input-otp-max-length/generator';
+import migrateBrnInputOtpMaxLength, { hasLegacyMaxLengthInput } from '../../migrate-brn-input-otp-max-length/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 
 export const brnInputOtpMaxLengthRename: Healthcheck = {
@@ -17,7 +17,7 @@ export const brnInputOtpMaxLengthRename: Healthcheck = {
 			}
 
 			// matches the legacy maxLength input on a brn-input-otp or hlm-input-otp element ([maxLength] or maxLength=)
-			if (/<(?:brn|hlm)-input-otp(?![\w-])[^>]*\bmaxLength\b/g.test(contents)) {
+			if (hasLegacyMaxLengthInput(contents)) {
 				failure(
 					`${file}: brn-input-otp sets the renamed maxLength input. The input is now called length. Fix: set \`length\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,

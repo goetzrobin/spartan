@@ -586,10 +586,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label".
 13. `sel-212` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label".
-14. `sel-213` **marks the field dirty and validates after successful autofill** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-15. `sel-214` **does not update field state when autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+14. `sel-213` **marks the field dirty and validates after successful autofill** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "marks the field dirty and validates after successful autofill". Fails when the form control does not tell the field its value.
+15. `sel-214` **does not update field state when autofill is canceled** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "does not update field state when autofill is canceled". Fails when a canceled change is applied.
 16. `sel-215` **removes [data-dirty] in multiple mode after returning to the initial value** (browser; not applicable)
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 17. `sel-216` **compares object values with isItemEqualToValue when clearing [data-dirty] in multiple mode** (browser; not applicable)
@@ -598,8 +598,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; covered)
     rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
-20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "ignores hidden-input autofill when $lock with a field" and "... without a field". Fails without the locks of the select model and the form control.
 21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; covered)
     rewrite brn-select-root-reports.spec.ts: "does not commit item selection when root is %s and forced open". The disabled case clicks with `force`, because Playwright waits for an `aria-disabled` option. Fails without the locks of the item, the commit and the form control.
 
@@ -781,11 +781,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     rewrite brn-select-label.spec.ts: "Select.Label". New part `brnSelectLabel` (id `<root id>-label`, counted in the model as `label-added` / `label-removed`); the trigger names it only while one is rendered. Fails without the `label-added` or the `label-removed` send.
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
     rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
-12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
+12. `sel-286` **updates Select.Label linkage when root id changes** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "updates Select.Label linkage when root id changes". Fails when the root does not rename its triggers.
 13. `sel-287` **Select.Label focuses trigger without opening** (browser; covered)
     rewrite brn-select-label.spec.ts: "Select.Label focuses trigger without opening". Fails with the label's focus call removed.
-14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
-15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
+14. `sel-288` **Field.Label links to trigger and focuses it** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "Field.Label links to trigger and focuses it". A click that no press of the trigger began (the browser's click for its label) opens the select. The trigger sits at the top edge, as upstream: an aligned popup would highlight the first item instead (sel-345). Fails when that click is ignored.
+15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "Field.Label links to trigger when trigger has an explicit id". The trigger registers its own id with the field. Fails without that registration.
 16. `sel-290` **Field.Description** (browser; covered)
     rewrite brn-select-field.spec.ts: "Field.Description".
 
@@ -940,10 +943,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### closing
 
-1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; missing feature)
-   Open, engine: `program-close` on a controlled popover that is still closed is dropped (`libs/brain/popover-next/src/lib/model/brn-popover-closed.ts:164`), so `api.close()` reports nothing after a declined open. The same gap as menu-112.
-2. `sel-353` **does not report a close after the parent canceled an open** (browser; missing feature)
-   Open with sel-352: the port passes today, but only because no close is ever reported from closed, so it cannot fail.
+1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; covered)
+   rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
+2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
+   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open". The select is uncontrolled here, where upstream controls `open` (`packages/react/src/select/root/SelectRoot.test.tsx:7952`): only there does the cancel decide whether it opens. The report itself cannot fail on its own, because the engine reports no close from closed (sel-352). Fails when the open is not canceled.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)

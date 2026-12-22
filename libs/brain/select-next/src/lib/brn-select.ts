@@ -1,6 +1,7 @@
 import {
 	booleanAttribute,
 	computed,
+	contentChildren,
 	Directive,
 	inject,
 	Injector,
@@ -9,9 +10,16 @@ import {
 	type OnInit,
 	output,
 	type SimpleChanges,
+	untracked,
 	ViewContainerRef,
 } from '@angular/core';
-import { brnBooleanOrTrue, type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	brnBooleanOrTrue,
+	type BrnHighlightReason,
+	brnOptional,
+	brnOptionalBoolean,
+	type BrnUnset,
+} from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -32,6 +40,7 @@ import {
 import { provideBrnSelectMembers } from './brn-select-members';
 import { BRN_SELECT_OPTIONS, type BrnSelectOptions } from './brn-select-options';
 import { BrnSelectStore, provideBrnSelectStore } from './brn-select-store';
+import { BrnSelectTrigger } from './brn-select-trigger';
 import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectHighlightDetails {
@@ -66,7 +75,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		idPrefix: 'brn-select-',
 		equalProposal: 'announced',
 		empty: null,
-		labelTarget: true,
+		labelTarget: false,
 		parse: (raw: unknown) => raw ?? null,
 		equal: brnSelectSameValue,
 		filled: (value: unknown) => brnSelectSerializedFilled(value, options.itemToStringValue()),
@@ -112,6 +121,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 	],
 })
 export class BrnSelect implements OnChanges, OnInit {
+	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
@@ -129,6 +139,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	public readonly itemHighlighted = output<BrnSelectHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);
+	private readonly _triggers = contentChildren(BrnSelectTrigger, { descendants: true });
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	public readonly aligned = computed(() => this._injector.get(BrnSelectStore).aligned());
@@ -136,6 +147,7 @@ export class BrnSelect implements OnChanges, OnInit {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
+		if (changes.id?.firstChange === false) for (const trigger of untracked(this._triggers)) trigger.renamed();
 		if (changes.forceInvalid !== undefined) {
 			this._injector.get(BrnSelectStore).control.forceInvalidChanged(this.forceInvalid());
 		}

@@ -17,6 +17,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
@@ -45,6 +46,7 @@ import { brnComboboxCollectionValues } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
+	type BrnComboboxEntry,
 	type BrnComboboxPlainEvent,
 	type BrnComboboxPressResult,
 	type BrnComboboxResult,
@@ -72,8 +74,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
-			this.control.propose(raw, reason, cause, (taken) => {
-				this.send({ type: 'value-settled', taken });
+			this.control.propose(raw, reason, cause, (outcome) => {
+				this.send({ type: 'value-settled', taken: brnFormControlTaken(outcome) });
 			});
 		},
 		proposeInput: (value, reason, cause) => {
@@ -88,8 +90,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
-		awaitItemsRender: () => {
-			afterNextRender(() => this.send({ type: 'added-items-rendered' }), { injector: this._injector });
+		awaitListRender: () => {
+			afterNextRender(() => this.send({ type: 'list-changes-rendered' }), { injector: this._injector });
 		},
 		renameTriggers: () => {
 			this._options.renameTriggers();
@@ -218,7 +220,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: unknown): void {
@@ -247,9 +249,16 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public labelsChanged(): void {
+		this.send({ type: 'labels-changed', entries: this._relabelled() });
+	}
+
+	public collectionChanged(): void {
+		this.send({ type: 'collection-changed', entries: this._relabelled() });
+	}
+
+	private _relabelled(): readonly BrnComboboxEntry<Item, unknown>[] {
 		const state = untracked(this._program.state);
-		if (state.kind === 'destroyed') return;
-		this.send({ type: 'labels-changed', entries: state.entries.map((entry) => brnComboboxEntryOf(entry.key)) });
+		return state.kind === 'destroyed' ? [] : state.entries.map((entry) => brnComboboxEntryOf(entry.key));
 	}
 
 	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {

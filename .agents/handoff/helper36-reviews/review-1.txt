@@ -1,0 +1,78 @@
+explicit-state: changes needed
+
+I judged from the diff and the changed files, compared with Base UI's `useSwipeDismiss.ts` and `DrawerViewport.tsx`. I ran no tests. I confirmed findings 1 and 2 on our side by running the model functions in a node one-off; the Base UI side is from reading its source. The ratchet report shows no drawer-next findings and no count above its baseline.
+
+No blockers. There are two "should fix" behaviour differences from Base UI, one "should fix" duplicate constant, and three notes. All paths below are under `/home/user/spartan/libs/brain/drawer-next/src/lib/`.
+
+## Findings
+
+**1. should fix: `parentReport` is cleared by the sign of the travel, not by the progress**
+- **Where:** `model/brn-drawer-step-helpers.ts:83-91` (`brnDrawerReportsToParent`) and `model/brn-drawer-derived.ts:192-195`. Checklist item 2.
+- **Hidden state:** "whether the parent has already been told that this swipe ended". `reported` alone does not mean the parent sees a swipe. The real answer is rebuilt as `parentReport === 'reported' && progress > 0`.
+- **Base UI:** the flag is set at |travel| >= 10 and cleared only when the resolved progress is <= 0 (`applySwipeProgress` calls `finishNestedSwipe`). With snap points, progress includes the active snap offset, so its sign is not the sign of the travel.
+
+| Case (popup 200px, direction down) | Ours | Base UI |
+|---|---|---|
+| Snap points 100px/200px, active 100px, drag to -30 then back to -5 | At -5: `quiet`, progress 0.95, parent loses `data-nested-drawer-swiping` mid-drag | Stays set |
+| Same, drag to +30 then back to 0 | `quiet` at progress 1 | Stays set |
+| Snap points, active 200px (fully open), drag to -20 then to +5 | Still `reported`, parent is marked at 5px | Cleared at -20 (progress 0), so not marked until 10px again |
+| No snap points, drag to -120 (damped to -10.95) then to +5 | Still `reported`, parent is marked at 5px | Not marked |
+
+- **Fix:** in `move` (`model/brn-drawer-steps.ts:52`), compute the next state first, then its `brnDrawerSwipeProgress(next, context)`. Set `parentReport` to `quiet` if progress <= 0, `reported` if |travel| >= 10, otherwise the previous value. `brnDrawerSwipingWithProgress` can then read `parentReport` alone. Add the four cases above as model tests; the only new sub-threshold assertion (`barely`) covers none of them.
+
+**2. should fix: a drifting drag past the dismiss threshold springs back, where Base UI closes**
+- **Where:** `model/brn-drawer-release.ts:78-87` (`releaseWithoutSnapPoints`), reached from `model/brn-drawer-steps.ts:102-111`. This is a behaviour difference, not a checklist item.
+- **Why:** without snap points and without a direction, Base UI's `onRelease` returns `undefined`, not `false`. The hook then falls back to `getDismissDirection(directions, deltaX, deltaY, threshold)`, which dismisses once the travel exceeds half the popup size.
+- **Example:** 200px popup, direction down, pointer from (0,0) to (150,60) to (300,150). Ours stays `drifting`, moves the popup 150px (progress 0.75), then restores on release. Base UI dismisses.
+- **Why now:** `release.ts` is unchanged. Before this commit, such a drag was dropped at the cross-axis check. Now the popup visibly follows it, so the mismatch reaches the user.
+- **Fix:** when `!input.attributed` and there are no snap points, dismiss if the travel is greater than `brnDrawerSwipeThreshold(size)`, with `scalar: null`. Base UI never calls `startSwipeRelease` on this path, so it has no release strength. Do not reuse `releaseByThreshold` as it is, because it computes a scalar. Add a release test for this drag and one for a drifting drag below the threshold. If you prefer to keep the current behaviour, record it as a justified difference in `parity/drawer-traces.md`.
+
+**3. should fix: the 10px threshold is defined twice**
+- **Where:** `model/brn-drawer-step-helpers.ts:81` (`PARENT_REPORT_DISTANCE = 10`) and `model/brn-drawer-release.ts:9` (`BRN_DRAWER_MIN_SWIPE_THRESHOLD = 10`).
+- **Why:** Base UI uses one constant, `MIN_SWIPE_THRESHOLD`, for both. AGENTS.md asks for one definition per concept.
+- **Fix:** import `BRN_DRAWER_MIN_SWIPE_THRESHOLD` and delete the new constant.
+
+**4. note: `pressed` carries fields that cannot vary**
+- **Where:** `model/brn-drawer-model.ts:39-46,61`.
+- **Why:** in `pressed`, `parentReport` is always `quiet` and `offset` is always 0.
+- **Fix:** put `offset` and `parentReport` only on `drifting` and `swiping`. `release` would then pass a zero offset for `pressed`.
+
+**5. note: small typing and duplication points**
+- `model/brn-drawer-gesture.ts:85`: `brnDrawerTakesDrag` types its `offset` as `BrnDrawerVelocity`, but it is a distance. Use `BrnDrawerPoint`.
+- `model/brn-drawer-derived.ts:55,60,111,193`: the pair "swiping or drifting" is written out four times. Make `brnDrawerSwiping` a type guard and reuse it.
+
+**6. note: an inherited edge case has no test**
+- **Where:** `model/brn-drawer-drag.spec.ts`.
+- **Why:** a `left` drawer becomes `swiping` on its very first move, because a (0,0) offset resolves to "left". This matches Base UI, but nothing pins it.
+- **Fix:** add rows for (0,0): `left` gives true; `right`, `up` and `down` give false.
+
+## Checklist
+
+1. Stored state outside the model: none found. The baseline, origin and parent report all live in the model.
+2. Re-derived modes: `model/brn-drawer-derived.ts:192-195` (finding 1).
+3. Untrue events: none found. `baseline` is set by the viewport and touch model that observed the press.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `drifting` has a full row in `brn-drawer-transition-table.spec.ts` and one in `brn-drawer-swipe-source.spec.ts`. There is no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes no ratchet file, adds no disable comment and grows no allowlist. The parity baseline moves from 284 to 286 done.
+
+## Changed assertions and table cells
+
+I found no weakened check.
+
+- **`pressed` + move, now `drifting` (was `swiping`), in both tables:** justified. The first move only sets the baseline.
+- **`pressed` + cross-axis move, now `drifting` (was `pressed`):** justified, same reason.
+- **"rests it without them" replaced by "keeps a cross-axis drag in the gesture":** justified. Base UI never drops a pointer drag for its axis, and touch still arbitrates in the touch model. Its release outcome is finding 2.
+- **`brn-drawer-release.spec.ts`, movement 6 now 1, and the test renamed:** justified. The drag is measured from the first move and has no slop.
+- **`brn-drawer-snap-change.spec.ts`, extra move to y=0:** justified. Release now uses the last move, not the pointer-up position.
+- **Extra baseline moves in the other specs:** setup only. The drw-182 case in `brn-drawer-close.spec.ts` still has a real control (the mounted run still dismisses).
+- **`drw-171` and `drw-188`:** both ports use the upstream coordinates and make the same assertions.
+
+## Checked and right
+
+- **Baseline:** the first move resets origin, start time and velocity track. A touch taken over from a scroller keeps the press position with the move's time, as in Base UI.
+- **Axis choice:** ties go to horizontal. Both vertical directions count with snap points. Once `swiping`, the drag stays `swiping`.
+- **Damping:** square root against the dismiss direction, none on the vertical axis with snap points, and the cross axis is always 0.
+- **Release:** distance comes from the last move, and pointer-up supplies only the time. The 80ms velocity expiry and the stationary-sample rule are unchanged.
+- **Parent progress:** it is relayed from the first move, independent of the 10px mark, and returns to 0 on release.
+- **Snap points:** an unattributed drag settles and never dismisses.

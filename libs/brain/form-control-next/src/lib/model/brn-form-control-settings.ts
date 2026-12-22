@@ -1,5 +1,11 @@
 import type { BrnFormControlContext, BrnFormControlEvent, BrnFormControlSettings } from './brn-form-control-model';
-import { brnOwnerWithForm, brnOwnerWithInput, brnOwnerWithoutInput, brnOwnerWithTouch } from './brn-form-control-owner';
+import {
+	brnOwnerAnswered,
+	brnOwnerWithForm,
+	brnOwnerWithInput,
+	brnOwnerWithoutInput,
+	brnOwnerWithTouch,
+} from './brn-form-control-owner';
 
 type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Change, Touch>;
 type Settings<Value, Change, Touch> = BrnFormControlSettings<Value, Change, Touch>;
@@ -31,7 +37,10 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		}
 		case 'form-value-written':
 		case 'program-value-set': {
-			return { kind: 'value-written', change: { value: event.value } };
+			return {
+				kind: 'value-written',
+				change: { owner: brnOwnerAnswered(settings.owner), value: event.value },
+			};
 		}
 		case 'disabled-input-changed': {
 			return settings.disabledByInput === event.disabled
@@ -80,6 +89,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'field-render-passed':
+		case 'owner-render-passed':
 		case 'destroyed': {
 			return UNCHANGED;
 		}

@@ -13,6 +13,7 @@ import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
 export * from './lib/brn-combobox';
 export * from './lib/brn-combobox-chips';
 export * from './lib/brn-combobox-collection';
+export * from './lib/brn-combobox-config';
 export * from './lib/brn-combobox-empty';
 export * from './lib/brn-combobox-group';
 export * from './lib/brn-combobox-input';

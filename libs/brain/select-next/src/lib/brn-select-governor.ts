@@ -30,7 +30,7 @@ export class BrnSelectGovernor implements BrnFormControlGovernor<unknown> {
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: unknown, source: BrnFormControlValueSource): void {

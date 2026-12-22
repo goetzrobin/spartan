@@ -1,102 +1,38 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { ownedHelmCopies } from '../../utils/helm-files';
-import { visitFiles } from '../../utils/visit-files';
+import { type BrainToHelm, migrateBrainToHelm } from '../healthcheck/utils/brain-to-helm';
+import { mayBeOn2 } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnToggleGroupGeneratorSchema } from './schema';
 
+/** `<brn-toggle-group hlm>` becomes `<hlm-toggle-group>`. The 1.x group has `type`, where 2.0 kept `multiple`. */
+export const toggleGroupOf = (tree: Tree): BrainToHelm => ({
+	library: 'toggle-group',
+	classes: ['BrnToggleGroup', 'BrnToggleGroupItem', 'BrnToggleGroupImports'],
+	helm: ['HlmToggleGroup', 'HlmToggleGroupImports'],
+	helmItems: ['HlmToggleGroupItem'],
+	uses: /<brn-toggle-group\b|(?<![\w"'=-])brnToggleGroup(?:Item)?(?![\w-])/,
+	convert: ({ name, start, attributes }) => {
+		if (name !== 'brn-toggle-group') return null;
+		const isOn2 = mayBeOn2(tree);
+		const multiple = attributes.find((attribute) => attribute.name === 'multiple');
+		const isFixed = multiple?.kind === 'plain' && [null, '', 'true', 'false'].includes(multiple.value);
+		// the 1.x helm group has neither a bound multiple nor the output change
+		if (!isOn2 && multiple !== undefined && !isFixed) return null;
+		if (attributes.some((attribute) => attribute.name === 'change' && attribute.kind === 'output')) return null;
+		const type = `type="${multiple?.value === 'false' ? 'single' : 'multiple'}"`;
+		return [
+			{ start: start + 1, end: start + 1 + name.length, text: 'hlm-toggle-group' },
+			...(multiple === undefined || isOn2 ? [] : [{ start: multiple.start, end: multiple.end, text: type }]),
+		];
+	},
+	isHelm: (file) => file.endsWith('hlm-toggle-group.ts') || file.endsWith('hlm-toggle-group-item.ts'),
+});
+
 export async function migrateBrnToggleGroupGenerator(tree: Tree, { skipFormat }: MigrateBrnToggleGroupGeneratorSchema) {
-	updateImports(tree);
-	replaceSelector(tree);
+	for (const [file, contents] of migrateBrainToHelm(tree, toggleGroupOf(tree)).changed) tree.write(file, contents);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
 	}
-}
-
-/**
- * Update imports remove BrnToggleGroup import
- */
-function updateImports(tree: Tree) {
-	const owned = ownedHelmCopies(tree);
-	visitFiles(tree, '/', (path) => {
-		// skip HlmToggleGroup itself, and every helm copy the CLI replaces instead of migrating
-		if (owned(path) || path.endsWith('hlm-toggle-group.ts') || path.endsWith('hlm-toggle-group-item.ts')) {
-			return;
-		}
-
-		const content = tree.read(path, 'utf-8');
-
-		if (!content) {
-			return;
-		}
-
-		if (content.includes("'@spartan-ng/brain/toggle-group';")) {
-			const updatedContent = content
-				// Handle `import { * } from '@spartan-ng/brain/toggle-group';` including multi-line imports
-				.replace(/import\s*\{[^}]*\}\s*from\s*['"]@spartan-ng\/brain\/toggle-group['"];/g, '')
-				// Remove `BrnToggleGroupItem` with optional comma and whitespace
-				.replace(/BrnToggleGroupItem,?\s?/, '')
-				// Remove `BrnToggleGroup` with optional comma and whitespace
-				.replace(/BrnToggleGroup,?\s?/, '');
-
-			tree.write(path, updatedContent);
-		}
-	});
-}
-
-function replaceSelector(tree: Tree) {
-	const owned = ownedHelmCopies(tree);
-	// if the element is `<brn-toggle-group hlm` then we need to replace it with `<hlm-toggle-group`
-	visitFiles(tree, '.', (path) => {
-		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || owned(path)) {
-			return;
-		}
-
-		let content = tree.read(path, 'utf-8');
-
-		if (!content) {
-			return;
-		}
-
-		if (content.includes('brn-toggle-group')) {
-			// <brn-toggle-group hlm but between
-			content = replaceBrnToggleGroup(content);
-			content = content.replace(/<\/brn-toggle-group>/g, '</hlm-toggle-group>');
-
-			tree.write(path, content);
-		}
-	});
-}
-
-function replaceBrnToggleGroup(input) {
-	// Split input to handle multiple tags separately
-	return input
-		.split(/(?=<)/)
-		.map((tag) => {
-			if (!tag.startsWith('<brn-toggle-group')) {
-				return tag;
-			}
-
-			// Remove line breaks, tabs, and other whitespace within the tag
-			// Replace with a single space
-			tag = tag.replace(/\s+/g, ' ');
-
-			// Check if standalone hlm attribute exists
-			const hasHlm = / hlm(?=[\s>])/.test(tag);
-
-			if (hasHlm) {
-				// Remove the hlm attribute and convert to hlmToggle
-				return tag
-					.replace(/<brn-toggle-group/, '<hlm-toggle-group')
-					.replace(/ hlm(?=[\s>])/, '')
-					.replace(/ multiple="false"/, ' type="single"')
-					.replace(/ multiple="true"/, ' type="multiple"')
-					.replace(/\s+>/g, '>')
-					.replace(/\s+/g, ' ');
-			}
-
-			return tag;
-		})
-		.join('');
 }
 
 export default migrateBrnToggleGroupGenerator;
