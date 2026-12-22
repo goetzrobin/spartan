@@ -57,6 +57,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-focused': { event: { type: 'input-focused' }, context: {} },
 	'input-focused/read-only': { event: { type: 'input-focused' }, context: { readOnly: true } },
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' }, context: {} },
+	'control-disabled': { event: { type: 'control-disabled' }, context: { disabled: true } },
 	'input-edited': { event: { type: 'input-edited', text: 'jun' }, context: {} },
 	'input-edited/disabled': { event: { type: 'input-edited', text: 'jun' }, context: { disabled: true } },
 	'input-edited/read-only': { event: { type: 'input-edited', text: 'jun' }, context: { readOnly: true } },
@@ -71,6 +72,11 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 		context: { openOnClick: true, readOnly: true },
 	},
 	'arrow-down-pressed': { event: { type: 'arrow-down-pressed', cause: 'down' }, context: {} },
+	'arrow-down-pressed/over-a-value': { event: { type: 'arrow-down-pressed', cause: 'down' }, context: mayHeld },
+	'arrow-down-pressed/invalid': {
+		event: { type: 'arrow-down-pressed', cause: 'down' },
+		context: { parse: () => ({ kind: 'invalid' }) },
+	},
 	'arrow-down-pressed/read-only': {
 		event: { type: 'arrow-down-pressed', cause: 'down' },
 		context: { readOnly: true },

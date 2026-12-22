@@ -66,6 +66,14 @@ describe('a required date picker in a native form', () => {
 	});
 });
 
+describe('a disabled text field beside a trigger', () => {
+	it('leaves the focus of a blocked submit to the trigger', async () => {
+		await form(withField.replace('brnDatePickerInput ', 'brnDatePickerInput disabled '));
+		await save();
+		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveFocus());
+	});
+});
+
 describe('a date picker in a blocked spartan form', () => {
 	const blocked = async (inside: string): Promise<void> => {
 		await render(

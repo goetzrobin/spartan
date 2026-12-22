@@ -4,5 +4,5 @@ Secondary entry point of `@spartan-ng/brain`. It can be used by importing from `
 
 ## Parts
 
-One picker takes one text field and one input group. The popup is placed by the group, or by the trigger or
-field that opened it when there is no group.
+One picker takes one text field and one input group. The popup is placed at the group, else at the text field,
+else at the trigger. It is never placed at the clear button.

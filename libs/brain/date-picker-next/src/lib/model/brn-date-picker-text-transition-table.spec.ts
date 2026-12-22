@@ -17,6 +17,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'focused | accepted |',
 		'input-focused/read-only': 'focused | accepted |',
 		'hidden-input-focused': 'showing | accepted | focus-control',
+		'control-disabled': 'showing | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'showing | ignored |',
 		'input-edited/read-only': 'showing | ignored |',
@@ -25,6 +26,8 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'showing | ignored |',
 		'input-pressed/open-on-click-read-only': 'showing | ignored |',
 		'arrow-down-pressed': 'showing | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value': 'showing | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid': 'showing | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'showing | ignored |',
 		'enter-pressed': 'showing | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value': 'showing | accepted | prevent-default for enter | close',
@@ -67,6 +70,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'focused | ignored |',
 		'input-focused/read-only': 'focused | ignored |',
 		'hidden-input-focused': 'focused | accepted | focus-control',
+		'control-disabled': 'showing | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'focused | ignored |',
 		'input-edited/read-only': 'focused | ignored |',
@@ -75,6 +79,8 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'focused | ignored |',
 		'input-pressed/open-on-click-read-only': 'focused | ignored |',
 		'arrow-down-pressed': 'focused | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value': 'focused | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid': 'focused | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'focused | ignored |',
 		'enter-pressed': 'focused | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value': 'focused | accepted | prevent-default for enter | close',
@@ -117,6 +123,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'editing "june" | ignored |',
 		'input-focused/read-only': 'editing "june" | ignored |',
 		'hidden-input-focused': 'editing "june" | accepted | focus-control',
+		'control-disabled': 'showing | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'editing "june" | ignored |',
 		'input-edited/read-only': 'editing "june" | ignored |',
@@ -124,7 +131,12 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click': 'editing "june" | accepted | | open by input-press',
 		'input-pressed/open-on-click-disabled': 'editing "june" | ignored |',
 		'input-pressed/open-on-click-read-only': 'editing "june" | ignored |',
-		'arrow-down-pressed': 'editing "june" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed':
+			'editing "june" | accepted | propose june by input-change for down, prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'editing "june" | accepted | propose june by input-change for down, prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
+			'rejected/focused "june" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'editing "june" | ignored |',
 		'enter-pressed':
 			'editing "june" | accepted | propose june by input-change for enter, prevent-default for enter | close',
@@ -172,6 +184,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'editing "nope" | accepted |',
 		'input-focused/read-only': 'proposing/focused "nope" | accepted |',
 		'hidden-input-focused': 'proposing "nope" | accepted | focus-control',
+		'control-disabled': 'proposing "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'proposing "nope" | ignored |',
 		'input-edited/read-only': 'proposing "nope" | ignored |',
@@ -180,6 +193,9 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'proposing "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'proposing "nope" | ignored |',
 		'arrow-down-pressed': 'proposing "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'proposing "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid': 'proposing "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'proposing "nope" | ignored |',
 		'enter-pressed': 'proposing "nope" | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value': 'proposing "nope" | accepted | prevent-default for enter | close',
@@ -222,6 +238,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'editing "nope" | accepted |',
 		'input-focused/read-only': 'proposing/focused "nope" | ignored |',
 		'hidden-input-focused': 'proposing/focused "nope" | accepted | focus-control',
+		'control-disabled': 'proposing "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'proposing/focused "nope" | ignored |',
 		'input-edited/read-only': 'proposing/focused "nope" | ignored |',
@@ -230,6 +247,10 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'proposing/focused "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'proposing/focused "nope" | ignored |',
 		'arrow-down-pressed': 'proposing/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'proposing/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
+			'proposing/focused "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'proposing/focused "nope" | ignored |',
 		'enter-pressed': 'proposing/focused "nope" | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value': 'proposing/focused "nope" | accepted | prevent-default for enter | close',
@@ -272,6 +293,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'editing "nope" | accepted |',
 		'input-focused/read-only': 'awaiting-owner/focused "nope" | accepted |',
 		'hidden-input-focused': 'awaiting-owner "nope" | accepted | focus-control',
+		'control-disabled': 'awaiting-owner "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'awaiting-owner "nope" | ignored |',
 		'input-edited/read-only': 'awaiting-owner "nope" | ignored |',
@@ -280,6 +302,10 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'awaiting-owner "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'awaiting-owner "nope" | ignored |',
 		'arrow-down-pressed': 'awaiting-owner "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'awaiting-owner "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
+			'awaiting-owner "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'awaiting-owner "nope" | ignored |',
 		'enter-pressed': 'awaiting-owner "nope" | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value': 'awaiting-owner "nope" | accepted | prevent-default for enter | close',
@@ -322,6 +348,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'editing "nope" | accepted |',
 		'input-focused/read-only': 'awaiting-owner/focused "nope" | ignored |',
 		'hidden-input-focused': 'awaiting-owner/focused "nope" | accepted | focus-control',
+		'control-disabled': 'awaiting-owner "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'awaiting-owner/focused "nope" | ignored |',
 		'input-edited/read-only': 'awaiting-owner/focused "nope" | ignored |',
@@ -330,6 +357,10 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'awaiting-owner/focused "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'awaiting-owner/focused "nope" | ignored |',
 		'arrow-down-pressed':
+			'awaiting-owner/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'awaiting-owner/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
 			'awaiting-owner/focused "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'awaiting-owner/focused "nope" | ignored |',
 		'enter-pressed': 'awaiting-owner/focused "nope" | accepted | prevent-default for enter | close',
@@ -375,6 +406,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'rejected/focused "nope" | accepted |',
 		'input-focused/read-only': 'rejected/focused "nope" | accepted |',
 		'hidden-input-focused': 'rejected "nope" | accepted | focus-control',
+		'control-disabled': 'rejected "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'rejected "nope" | ignored |',
 		'input-edited/read-only': 'rejected "nope" | ignored |',
@@ -382,7 +414,11 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click': 'rejected "nope" | accepted | | open by input-press',
 		'input-pressed/open-on-click-disabled': 'rejected "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'rejected "nope" | ignored |',
-		'arrow-down-pressed': 'rejected "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed': 'rejected/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'proposing/focused "nope" | accepted | propose none by input-change for down, prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
+			'rejected/focused "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'rejected "nope" | ignored |',
 		'enter-pressed': 'rejected/focused "nope" | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value':
@@ -428,6 +464,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused': 'rejected/focused "nope" | ignored |',
 		'input-focused/read-only': 'rejected/focused "nope" | ignored |',
 		'hidden-input-focused': 'rejected/focused "nope" | accepted | focus-control',
+		'control-disabled': 'rejected "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'rejected/focused "nope" | ignored |',
 		'input-edited/read-only': 'rejected/focused "nope" | ignored |',
@@ -436,6 +473,10 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-pressed/open-on-click-disabled': 'rejected/focused "nope" | ignored |',
 		'input-pressed/open-on-click-read-only': 'rejected/focused "nope" | ignored |',
 		'arrow-down-pressed': 'rejected/focused "nope" | accepted | prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/over-a-value':
+			'proposing/focused "nope" | accepted | propose none by input-change for down, prevent-default for down | open by list-navigation',
+		'arrow-down-pressed/invalid':
+			'rejected/focused "nope" | accepted | prevent-default for down | open by list-navigation',
 		'arrow-down-pressed/read-only': 'rejected/focused "nope" | ignored |',
 		'enter-pressed': 'rejected/focused "nope" | accepted | prevent-default for enter | close',
 		'enter-pressed/over-a-value':

@@ -10,6 +10,7 @@ import { brnDatePickerLocked, brnDatePickerTyped } from './brn-date-picker-text-
 import {
 	BRN_DATE_PICKER_NO_REQUEST,
 	type BrnDatePickerParsed,
+	type BrnDatePickerRequest,
 	type BrnDatePickerTextCommand,
 	type BrnDatePickerTextContext,
 	type BrnDatePickerTextEvent,
@@ -77,6 +78,7 @@ function entered<Value, Cause>(
 	state: BrnDatePickerTextState,
 	context: BrnDatePickerTextContext<Value>,
 	cause: Cause,
+	request: BrnDatePickerRequest,
 ): BrnDatePickerTextStep<Value, Cause> {
 	const handled: BrnDatePickerTextCommand<Value, Cause> = { type: 'prevent-default', cause };
 	switch (state.kind) {
@@ -84,15 +86,13 @@ function entered<Value, Cause>(
 		case 'focused':
 		case 'proposing':
 		case 'awaiting-owner': {
-			return brnDatePickerAccepted(state, [handled], { kind: 'close' });
+			return brnDatePickerAccepted(state, [handled], request);
 		}
 		case 'editing':
 		case 'rejected': {
 			const parsed = brnDatePickerTyped(state.text, context);
 			const commands = committed(parsed, context, cause);
-			return brnDatePickerAccepted(tried(state, parsed, commands.length > 0), [...commands, handled], {
-				kind: 'close',
-			});
+			return brnDatePickerAccepted(tried(state, parsed, commands.length > 0), [...commands, handled], request);
 		}
 	}
 }
@@ -166,13 +166,13 @@ export function nextBrnDatePickerText<Value, Cause>(
 		case 'arrow-down-pressed': {
 			return locked
 				? brnDatePickerIgnored(state)
-				: brnDatePickerAccepted(state, [{ type: 'prevent-default', cause: event.cause }], {
-						kind: 'open',
-						reason: 'list-navigation',
-					});
+				: entered(state, context, event.cause, { kind: 'open', reason: 'list-navigation' });
+		}
+		case 'control-disabled': {
+			return left(state);
 		}
 		case 'enter-pressed': {
-			return locked ? brnDatePickerIgnored(state) : entered(state, context, event.cause);
+			return locked ? brnDatePickerIgnored(state) : entered(state, context, event.cause, { kind: 'close' });
 		}
 		case 'input-blurred': {
 			return locked ? left(state) : blurred(state, context, event.cause);

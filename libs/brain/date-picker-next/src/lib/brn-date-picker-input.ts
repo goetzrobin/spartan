@@ -46,7 +46,7 @@ export const BRN_DATE_PICKER_PARSE_MISSING =
 		'[attr.data-filled]': '_store.text() === "" ? null : ""',
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
-		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'[attr.data-valid]': '_store.control.valid() === true && !_store.rejected() ? "" : null',
 		'[attr.data-rejected]': '_store.rejected() ? "" : null',
 		'[attr.data-matches-spartan-invalid]': '_shownInvalid() ? "true" : null',
 		'[disabled]': '_disabled()',

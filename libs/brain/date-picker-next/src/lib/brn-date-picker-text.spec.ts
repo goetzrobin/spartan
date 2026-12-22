@@ -139,6 +139,50 @@ describe('a typed text and a typed time', () => {
 		expect(field()).toHaveValue('');
 	});
 
+	it('is not both valid and refused', async () => {
+		const form = new FormControl<Date | null>(null);
+		await render(
+			`<div brnField validationMode="onBlur"><div brnDatePicker [formControl]="form" [parse]="parse">
+				<input brnDatePickerInput aria-label="Date" />
+			</div></div>`,
+			{
+				imports: [...datePickerImports, ...BrnFieldImports, ReactiveFormsModule],
+				componentProperties: { form, parse },
+			},
+		);
+		await typed('15/06/2024');
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-valid'));
+		await typed('nope');
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field()).not.toHaveAttribute('data-valid');
+	});
+
+	it('leaves the edit format and a half typed text when the control is disabled under it, also without a blur', async () => {
+		const form = new FormControl<Date | null>(may);
+		await picker('[formControl]="form"', { form });
+		field().addEventListener(
+			'blur',
+			(event) => {
+				event.stopImmediatePropagation();
+			},
+			{ capture: true },
+		);
+		field().focus();
+		await vi.waitFor(() => expect(field()).toHaveValue('20/05/2024'));
+		form.disable();
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+		form.enable();
+		await vi.waitFor(() => expect(field()).toBeEnabled());
+		expect(field()).toHaveValue(may.toDateString());
+		await typed('15/0');
+		form.disable();
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+		expect(form.value).toEqual(may);
+	});
+
 	it('stays invalid when the field is visited again, until the text changes', async () => {
 		await picker('');
 		await typed('nope');

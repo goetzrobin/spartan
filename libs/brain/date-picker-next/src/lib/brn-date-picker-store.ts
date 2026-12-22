@@ -150,11 +150,14 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 
 	public focusTarget(): HTMLElement | null {
 		const { inputs, triggers } = untracked(this._parts.state);
-		return brnRegistered(inputs).at(-1) ?? brnRegistered(triggers).at(-1) ?? null;
+		return (
+			[...brnRegistered(triggers), ...brnRegistered(inputs)].filter((part) => !part.matches(':disabled')).at(-1) ?? null
+		);
 	}
 
 	public positioningAnchor(): BrnAnchor | null {
-		return brnRegistered(this._parts.state().anchors).at(-1) ?? null;
+		const { inputs, triggers, anchors } = this._parts.state();
+		return [...brnRegistered(triggers), ...brnRegistered(inputs), ...brnRegistered(anchors)].at(-1) ?? null;
 	}
 
 	public propose(
@@ -174,8 +177,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		return undefined;
 	}
 
-	public disabledChanged(): undefined {
-		return undefined;
+	public disabledChanged(disabled: boolean): void {
+		if (disabled) this.send({ type: 'control-disabled' });
 	}
 
 	public parses(): boolean {

@@ -18,6 +18,7 @@ export type BrnDatePickerOutOfRange = 'refuse' | 'accept';
 export type BrnDatePickerTextEvent<Cause> =
 	| { readonly type: 'input-focused' }
 	| { readonly type: 'hidden-input-focused' }
+	| { readonly type: 'control-disabled' }
 	| { readonly type: 'input-edited'; readonly text: string }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'arrow-down-pressed'; readonly cause: Cause }

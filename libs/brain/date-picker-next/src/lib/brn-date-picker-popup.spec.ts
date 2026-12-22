@@ -5,7 +5,7 @@ import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
-import { at, datePickerImports, dayOf } from './brn-date-picker-host.test';
+import { at, datePickerImports, dayOf, editFormat, field, parse } from './brn-date-picker-host.test';
 
 const trigger = (): HTMLElement => screen.getByTestId('trigger');
 
@@ -91,6 +91,50 @@ describe('a date picker opened by its trigger', () => {
 		expect(screen.getByTestId('calendar')).toHaveAttribute('data-readonly');
 		dayOf(at(2024, 6, 13)).click();
 		expect(changed).not.toHaveBeenCalled();
+	});
+});
+
+describe('the place and the first day of the popup', () => {
+	const parts = {
+		field: `<input brnDatePickerInput aria-label="Date" style="position: fixed; top: 100px; left: 60px" />`,
+		trigger: `<button brnDatePickerTrigger data-testid="trigger" style="position: fixed; top: 100px; left: 20px">open</button>`,
+		clear: `<button brnDatePickerClear>clear</button>`,
+	};
+	const opened = async (inside: string, attributes = '') => {
+		const view = await render(
+			`<div brnDatePicker #picker="brnDatePicker" [editFormat]="editFormat" [parse]="parse" align="start" ${attributes}>
+				${inside}<brn-test-date-popup />
+			</div>
+			<button (click)="picker.api.open()">from outside</button>`,
+			{ imports: datePickerImports, componentProperties: { editFormat, parse } },
+		);
+		await view.fixture.whenStable();
+	};
+	const left = (): number => screen.getByTestId('popup').getBoundingClientRect().left;
+
+	it.each([
+		['the trigger', parts.clear + parts.trigger, 20],
+		['the text field', parts.clear + parts.trigger + parts.field, 60],
+	])('is at %s when the api opens it, also after a hidden clear button', async (_name, inside, at) => {
+		await opened(inside);
+		await userEvent.click(screen.getByRole('button', { name: 'from outside' }));
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(left()).toBeCloseTo(at, 0));
+	});
+
+	it('is at the trigger when it is open from the start', async () => {
+		await opened(parts.clear + parts.trigger, 'defaultOpen');
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(left()).toBeCloseTo(20, 0));
+	});
+
+	it('focuses the typed day when the down arrow opens it over a text that is not committed', async () => {
+		await opened(parts.field);
+		await userEvent.click(field());
+		await userEvent.keyboard('15/08/2023{ArrowDown}');
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(dayOf(at(2023, 8, 15))).toHaveFocus());
+		expect(dayOf(at(2023, 8, 15))).toHaveAttribute('data-selected');
 	});
 });
 
