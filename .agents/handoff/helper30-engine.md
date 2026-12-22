@@ -66,7 +66,6 @@ apply. This file holds what changed since.
 - A popover that opens again after a suspension is an open by its parent (`model/brn-popover-resume.ts`):
   owned by the program, pinned, with the initial focus. It does not remember a hovered trigger. An
   attempt to remember it (6365efed) had a stale case for every order of leaving, pressing and disabling.
-  During the exit it stays at its trigger.
 
 ## Open bug
 
@@ -121,13 +120,17 @@ the brain config they are skipped without a word.
     safe polygon only restores `pointer-events` and starts the close (`hoverIntent.mjs:238-239` of the
     published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
     event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
-12. Reopening by the `open` input:
-    - Older than this branch: `by: { kind: 'prop', keeps }` remembers a hovered trigger although the
-      pointer left, or the trigger is gone or renamed.
-    - From round 6: when one render sets `open` to true and clears the trigger id during the exit, the owner
-      changes twice and `data-instant` says `trigger-change`. The popup ends at the right place. The open
-      input is sent before the trigger id (`brnObservedInputEvents`).
-    - `brnOwnerInPlace` stays at a trigger only while it is registered.
+12. Reopening during the exit (`open` false then true, or the end of a suspension), older than this branch:
+    with several triggers and no trigger id the popup jumps to the first trigger, and `by: { kind: 'prop',
+keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. Round 6 tried
+    "stay at the trigger" three times and took it out again (reviews 5 to 8 in `helper30-engine-reviews/`).
+    A design must answer these orders first, each with a table row:
+    - the trigger is removed or renamed during the exit, or in the same render that opens it again;
+    - `ownerRemoved: 'close'` must not close what the parent just opened;
+    - one render sets `open` to true and clears the trigger id;
+    - a program owner with a `fallback` or a `removed` trigger;
+    - renames are reported only for an open popover (`_reportRenames` in `brn-popover-handle.ts`).
+      Browser test, two cases red today: `helper30-engine-tests/brn-popover-reopen-in-place.spec.ts`.
 
 ## Gotchas
 
