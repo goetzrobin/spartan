@@ -1,9 +1,8 @@
-import { type BrnTimeCommand, type BrnTimeExecutor, brnPx } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnPx, type BrnTimeCommand, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	brnDrawerActiveElement,
 	brnDrawerAnimateScroll,
 	brnDrawerContainedField,
-	brnDrawerContains,
 	brnDrawerDispatchKeyboardClick,
 	brnDrawerFocusWithoutScroll,
 	brnDrawerKeyboardScroller,
@@ -52,7 +51,7 @@ function brnRunDrawerKeyboardMeasure(
 		case 'measure-page': {
 			target.send({
 				type: 'page-measured',
-				contained: brnDrawerContains(command.root, command.field),
+				contained: brnComposedContains(command.root, command.field),
 				scroll: brnDrawerPageScroll(view),
 				viewport: brnDrawerKeyboardViewport(view),
 			});

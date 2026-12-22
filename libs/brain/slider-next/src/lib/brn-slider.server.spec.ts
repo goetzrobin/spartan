@@ -1,5 +1,5 @@
 import { provideZonelessChangeDetection } from '@angular/core';
-import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
+import { bootstrapApplication, provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import {
 	BrnSliderHydrationApp,
@@ -7,6 +7,7 @@ import {
 	HYDRATION_FORMAT,
 	HYDRATION_VALUE,
 } from './__tests__/brn-slider-hydration-app';
+import { BrnSliderReplayApp, REPLAY_DOCUMENT } from './__tests__/brn-slider-replay-app';
 
 const EN_US = HYDRATION_VALUE.toLocaleString('en-US', HYDRATION_FORMAT);
 const DE_DE = HYDRATION_VALUE.toLocaleString('de-DE', HYDRATION_FORMAT);
@@ -91,5 +92,25 @@ describe('BrnSlider on the server', () => {
 	it('keeps the page the hydration spec hydrates up to date', async () => {
 		const body = (/<body>([\s\S]*)<\/body>/.exec(await renderOnServer())?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
 		await expect(withStableTemplateIds(body)).toMatchFileSnapshot('./__tests__/brn-slider-hydration.html');
+	});
+
+	it('keeps the page the replay spec hydrates up to date', async () => {
+		const html = await renderApplication(
+			(context) =>
+				bootstrapApplication(
+					BrnSliderReplayApp,
+					{
+						providers: [
+							provideServerRendering(),
+							provideZonelessChangeDetection(),
+							provideClientHydration(withEventReplay()),
+						],
+					},
+					context,
+				),
+			{ document: REPLAY_DOCUMENT, url: '/' },
+		);
+		const body = (/<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
+		await expect(withStableTemplateIds(body)).toMatchFileSnapshot('./__tests__/brn-slider-replay-hydration.html');
 	});
 });
