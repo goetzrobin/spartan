@@ -92,6 +92,7 @@ const governorTold: string[] = [];
 				valueChanged: (value: string) => {
 					governorTold.push(`value ${value}`);
 				},
+				formWritten: () => undefined,
 				disabledChanged: (disabled: boolean) => {
 					governorTold.push(`disabled ${String(disabled)}`);
 				},

@@ -10,6 +10,7 @@ import {
 	input,
 } from '@angular/core';
 import { type BrnUnset, brnOptional, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { BRN_FIELD, type BrnFieldRef } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -26,7 +27,7 @@ import {
 } from './brn-combobox-keys';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
-import type { BrnComboboxInputPlacement, BrnComboboxStepResult } from './model/brn-combobox-model';
+import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
 
 export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopup');
 
@@ -39,9 +40,18 @@ function typedInput(event: Event): boolean {
 	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
 }
 
+function injectInputPlacement(): BrnComboboxInputPlacement {
+	return inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
+}
+
+function brnComboboxInputField(): BrnFieldRef | null {
+	return injectInputPlacement() === 'in-popup' ? null : inject(BRN_FIELD, { optional: true, skipSelf: true });
+}
+
 @Directive({
 	selector: 'input[brnComboboxInput],textarea[brnComboboxInput]',
 	exportAs: 'brnComboboxInput',
+	providers: [{ provide: BRN_FIELD, useFactory: brnComboboxInputField }],
 	host: {
 		role: 'combobox',
 		autocomplete: 'off',
@@ -55,6 +65,12 @@ function typedInput(event: Event): boolean {
 		'[attr.aria-expanded]': '_aria() ? _popover.isOpen() : null',
 		'[attr.aria-controls]': '_popover.isOpen() ? _listId() : null',
 		'[attr.aria-activedescendant]': '_activeDescendant()',
+		'[attr.data-touched]': '_fieldState && _store.control.touched() ? "" : null',
+		'[attr.data-dirty]': '_fieldState && _store.control.dirty() ? "" : null',
+		'[attr.data-valid]': '_fieldState && _store.control.valid() === true ? "" : null',
+		'[attr.data-invalid]': '_fieldState && _store.control.invalid() ? "" : null',
+		'[attr.data-filled]': '_fieldState && _store.filled() ? "" : null',
+		'[attr.data-focused]': '_fieldState && _store.control.focused() ? "" : null',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
@@ -91,11 +107,11 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _chips = inject(BrnComboboxChips, { optional: true });
-	private readonly _placement: BrnComboboxInputPlacement =
-		inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
+	private readonly _placement = injectInputPlacement();
 	private readonly _element: BrnComboboxTextField = inject<ElementRef<BrnComboboxTextField>>(ElementRef).nativeElement;
 	protected readonly _plain = this._element.tagName === 'INPUT';
 	protected readonly _aria = computed(() => this._plain || this._popover.isOpen());
+	protected readonly _fieldState = this._placement !== 'in-popup';
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -168,7 +184,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		this._requested(this._store.send({ type: 'input-pressed', cause: event }), event);
 	}
 
-	private _requested(result: BrnComboboxStepResult<BrnComboboxItemRef>, cause: Event): void {
+	private _requested(result: BrnComboboxPressResult<BrnComboboxItemRef, Event>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -186,6 +202,13 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 			case 'press-highlighted': {
 				brnComboboxPressHighlighted(result);
 				return;
+			}
+			case 'item-press-close': {
+				throw new RangeError(
+					'BrnComboboxInput: an input event asked to close for an item press. ' +
+						'Only item events press items, so the popover would hear a press that did not happen. ' +
+						'Fix: return `item-press-close` only from `item-pressed` or `item-link-pressed`.',
+				);
 			}
 		}
 	}

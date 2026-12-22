@@ -1301,8 +1301,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuPopupTransitionState.test.tsx
 
-1. `menu-458` **starts each opening once (controlled=$controlled, keepMounted=$keepMounted, defaultOpen=$defaultOpen, ancestorContainer=$ancestorContainer)** (browser; gap)
-   Missing: a menu with CSS transitions or animations; the engine side is the popover's.
+1. `menu-458` **starts each opening once (controlled=$controlled, keepMounted=$keepMounted, defaultOpen=$defaultOpen, ancestorContainer=$ancestorContainer)** (browser; covered)
+   brn-menu-transition-cycles.spec.ts: "starts each opening once" (16 cases).
 
 ## MenuPortal.test.tsx
 

@@ -1,4 +1,13 @@
-import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	afterNextRender,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -38,6 +47,7 @@ export class BrnComboboxPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: null,
 	});
 
 	ngOnDestroy(): void {
@@ -66,6 +76,11 @@ export class BrnComboboxList {
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
+
+	constructor() {
+		afterNextRender(() => this._store.send({ type: 'list-rendered' }));
+		inject(DestroyRef).onDestroy(() => this._store.send({ type: 'list-removed' }));
+	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter') return;

@@ -1,9 +1,19 @@
 import { type SimpleChange } from '@angular/core';
-import { type BrnMs, brnMs, brnOptionalBoolean, brnPointerTypeOf, type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import {
+	type BrnMs,
+	brnMs,
+	brnOptionalBoolean,
+	brnPointerTypeOf,
+	type BrnPressPolicies,
+	type BrnPressPolicy,
+	type BrnPx,
+	brnPx,
+} from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnInitialEntry } from './brn-popover-behavior';
 import type { BrnPopoverInstant } from './model/brn-popover-derived';
 import { type BrnPopoverEvent, type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+import type { BrnOutsidePressSetting } from './model/brn-popover-outside-press';
 import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 import type { BrnAlign, BrnOffset, BrnSideSetting } from './positioning/brn-placement';
 
@@ -109,6 +119,24 @@ export function brnModalInput(value: unknown): boolean | 'trap-focus' | undefine
 export const brnSideInput = oneOf('side', sides);
 export const brnAlignInput = oneOf('align', aligns);
 
+const policies: readonly BrnPressPolicy[] = ['intentional', 'sloppy'];
+const outsidePressWord = oneOf('outsidePress', ['component', ...policies]);
+
+function isPressPolicies(value: unknown): value is BrnPressPolicies {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'mouse' in value &&
+		'touch' in value &&
+		isOneOf(policies, value.mouse) &&
+		isOneOf(policies, value.touch)
+	);
+}
+
+export function brnPolicyInput(value: unknown): BrnOutsidePressSetting | undefined {
+	return isPressPolicies(value) ? value : outsidePressWord(value);
+}
+
 export function brnFinalFocusMode(value: BrnFinalFocus, trigger: BrnPopoverFinalFocus): BrnPopoverFinalFocus {
 	if (value === true) return trigger;
 	if (value === false || value === null) return { kind: 'none' };
@@ -120,7 +148,7 @@ export function brnPressInput(event: MouseEvent): BrnPressInput {
 	return event instanceof PointerEvent ? brnPointerTypeOf(event) : 'mouse';
 }
 
-interface BrnTriggerChoice {
+export interface BrnTriggerChoice {
 	triggerId(): string | null | undefined;
 	defaultTriggerId(): string | undefined;
 	readonly parts: { soleTrigger(): BrnTriggerId | undefined };

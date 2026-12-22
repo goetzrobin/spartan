@@ -22,9 +22,7 @@ export const BRN_MENU_HIGHLIGHT_REPORTER = new InjectionToken<BrnMenuHighlightRe
 export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
 	id(): string | null;
-	/** The key of the filter group the item is in, or null outside a filterable menu's group. */
 	group(): string | null;
-	/** Clicks the item as the event that chose it did, with its modifier keys. */
 	press(cause: KeyboardEvent): void;
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;

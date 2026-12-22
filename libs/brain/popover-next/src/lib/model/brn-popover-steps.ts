@@ -1,9 +1,11 @@
 import { brnAreaReleaseTimer } from './brn-popover-area-timer';
 import { brnCloseFocusCommands } from './brn-popover-close-focus';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
+import { brnOpenedByPointerHover } from './brn-popover-hover-change';
 import type {
 	BrnCloseRequest,
 	BrnFocusScope,
+	BrnHoverFocus,
 	BrnInputSource,
 	BrnParentRelease,
 	BrnPatienceAtOpen,
@@ -26,6 +28,7 @@ import type {
 import { anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
 import { brnPlacedByAtOpen } from './brn-popover-placed-by';
+import type { BrnDecidedClose } from './brn-popover-request-model';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -123,6 +126,17 @@ function modeAtOpen(owner: BrnPopoverOwner, patience: BrnPatienceAtOpen): BrnPop
 	}
 }
 
+function hoverFocusAtOpen(mode: BrnPopoverMode, owner: BrnPopoverOwner, context: BrnPopoverContext): BrnHoverFocus {
+	switch (context.hoverOpenFocus) {
+		case 'none': {
+			return 'none';
+		}
+		case 'initial': {
+			return mode.kind === 'pinned' || brnOpenedByPointerHover(owner) ? 'taken' : 'none';
+		}
+	}
+}
+
 export function openState(
 	owner: BrnPopoverOwner,
 	entering: boolean,
@@ -140,6 +154,7 @@ export function openState(
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: brnModality(context, placedBy),
+		hoverFocus: hoverFocusAtOpen(mode, owner, context),
 		mode,
 		placedBy,
 		closes,
@@ -180,6 +195,27 @@ function followOrigin(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPo
 	return context.ownerRemoved === 'follow-origin' && anchorTrigger(owner) !== null ? [{ type: 'follow-origin' }] : [];
 }
 
+export function initialFocus(owner: BrnPopoverOwner): BrnPopoverCommand {
+	return {
+		type: 'focus',
+		target: 'popup-initial',
+		when: 'always',
+		trigger: ownerTrigger(owner),
+		source: ownerSource(owner),
+	};
+}
+
+export function brnHoldsFocus(state: OpenState): boolean {
+	switch (state.mode.kind) {
+		case 'pinned': {
+			return true;
+		}
+		case 'hovering': {
+			return state.hoverFocus === 'taken';
+		}
+	}
+}
+
 export function openingCommands(
 	state: OpenState,
 	view: 'mount-view' | 'show-view' | null,
@@ -198,18 +234,12 @@ export function openingCommands(
 	if (owner.kind === 'area') commands.push(brnAreaReleaseTimer(owner.releaseDelay));
 	switch (mode.kind) {
 		case 'hovering': {
-			return [...commands, ...brnPatienceCommands(mode)];
+			commands.push(...brnPatienceCommands(mode));
+			return brnHoldsFocus(state) ? [...commands, initialFocus(owner)] : commands;
 		}
 		case 'pinned': {
 			commands.push(...pinCommands(state.modality, owner, mode.source));
-			commands.push({
-				type: 'focus',
-				target: 'popup-initial',
-				when: 'always',
-				trigger: ownerTrigger(owner),
-				source: ownerSource(owner),
-			});
-			return commands;
+			return [...commands, initialFocus(owner)];
 		}
 	}
 }
@@ -223,12 +253,13 @@ function releaseChildren(close: BrnCloseRequest, context: BrnPopoverContext): Br
 
 export function closeFrom(
 	state: OpenState,
-	close: BrnCloseRequest,
+	close: BrnDecidedClose,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
+		{ type: 'cancel-focus-frame' },
 		...releaseChildren(close, context),
 		...leaveModeCommands(state),
 	];
@@ -247,6 +278,7 @@ export function closeFrom(
 			closes: state.closes,
 			allowed: close.allowed,
 			pendingOpen: null,
+			end: close.end,
 		},
 		commands,
 		...brnAsked(request),

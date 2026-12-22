@@ -65,11 +65,11 @@ export class BrnMenuPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: this.initialFocus,
 	});
 
 	protected readonly _labelledBy = injectBrnMenuLabelledBy();
 	private readonly _list = this._menu.list;
-	/** The popup of a filterable menu is a dialog that holds the input and the menu, its list. */
 	protected readonly _role = computed(() => {
 		if (this._menu.filter !== null) return 'dialog';
 		return this._list() === null ? 'menu' : 'presentation';
@@ -78,16 +78,12 @@ export class BrnMenuPopup implements OnDestroy {
 	constructor() {
 		this._popover.behavior.use({
 			initialFocus: () =>
-				this.initialFocus() ??
-				(this._menu.filter === null
-					? this._plainInitialFocus()
-					: (input) => this._filterInitialFocus(input === 'touch')),
+				this._menu.filter === null ? this._plainInitialFocus() : (input) => this._filterInitialFocus(input === 'touch'),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 		this._readChangedText();
 	}
 
-	/** The text a filter matches is what the items render, and it can change without an input of theirs changing. */
 	private _readChangedText(): void {
 		const filter = this._menu.filter;
 		if (filter === null) return;
@@ -109,7 +105,6 @@ export class BrnMenuPopup implements OnDestroy {
 		return this._menu.parent === null ? (this._list()?.element ?? this._element) : false;
 	}
 
-	/** A touch opens the on-screen keyboard only when it presses the input itself. */
 	private _filterInitialFocus(touch: boolean): HTMLElement {
 		return (touch ? null : this._menu.filter?.input()?.element) ?? this._element;
 	}

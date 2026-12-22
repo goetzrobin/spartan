@@ -91,7 +91,6 @@ export type BrnMenuEvent<Item> =
 	| {
 			readonly type: 'rendered';
 			readonly open: boolean;
-			/** Where focus is once the popup rendered: `inside` the popup, as after its `initialFocus`, or not. */
 			readonly focus: BrnMenuRenderedFocus;
 			readonly entries: readonly BrnMenuEntry<Item>[];
 	  }
@@ -154,7 +153,6 @@ export type BrnMenuCommand<Item> =
 
 export type BrnMenuTimer = 'grace-rest' | 'grace-idle';
 
-/** `virtual`: a filter input keeps the focus and the filter highlights an item in its place. */
 export type BrnMenuFocusModel = 'roving' | 'virtual';
 
 export interface BrnMenuContext {

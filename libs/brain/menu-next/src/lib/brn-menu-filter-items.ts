@@ -25,7 +25,6 @@ function sameEntry(a: BrnFilterEntry<BrnMenuItemRef>, b: BrnFilterEntry<BrnMenuI
 	return a.text === b.text && a.group === b.group && a.disabled === b.disabled;
 }
 
-/** What the rendered items say now that the filter does not know yet, and the order they stand in. */
 export function brnMenuFilterRead(state: BrnFilterState<BrnMenuItemRef>): BrnMenuFilterReading {
 	if (state.kind === 'destroyed') return { changed: [], order: [] };
 	return {

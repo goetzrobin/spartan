@@ -11,6 +11,8 @@ import { provideHlmSelectConfigLayer } from './hlm-select.token';
 			directive: BrnSelect,
 			inputs: [
 				'autoComplete',
+				'forceInvalid',
+				'hiddenInputFocusable',
 				'multiple',
 				'highlightItemOnHover',
 				'alignItemWithTrigger',

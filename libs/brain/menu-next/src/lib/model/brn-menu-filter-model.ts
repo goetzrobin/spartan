@@ -61,7 +61,6 @@ function rendered<Input>(state: Live<Input>): BrnMenuFilterStep<Input> {
 	}
 }
 
-/** The part of a filterable menu that waits for the DOM: its input, and items whose text and order it reads. */
 export function nextBrnMenuFilterState<Input>(
 	state: BrnMenuFilterState<Input>,
 	event: BrnMenuFilterEvent<Input>,

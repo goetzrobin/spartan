@@ -23,14 +23,11 @@ module.exports = [
 					message: 'Compose small building blocks instead of extending a base class.',
 				},
 				{
-					selector: "CallExpression[callee.name='effect']",
-					message: 'Return commands from the state model and run them; effect() hides when state changes.',
-				},
-				{
 					selector: "CallExpression[callee.name='model']",
 					message: 'Use an input, an output and a default input instead of model().',
 				},
 			],
+			'@nx/workspace-next-effect-needs-reason': 'error',
 		},
 	},
 	{

@@ -1,6 +1,7 @@
 import type { BrnCalendarRangeRules } from './brn-calendar-range';
 import { type BrnCalendarSelection, brnCalendarSelectionOf } from './brn-calendar-selection';
 import { nextBrnCalendarState } from './brn-calendar-steps';
+import { BRN_CALENDAR_TABLE_EXTEND_COLUMNS, type CalendarExtendColumn } from './brn-calendar-table-extend-columns.test';
 import {
 	BRN_CALENDAR_TABLE_STARTS,
 	BRN_CALENDAR_UTC_DATES,
@@ -47,7 +48,7 @@ function range(
 	rules: Partial<BrnCalendarRangeRules> = {},
 ): BrnCalendarSelection<Date> {
 	return brnCalendarSelectionOf(
-		{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false, ...rules },
+		{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false, resetOnSelect: true, ...rules },
 		{ start, end },
 	);
 }
@@ -303,11 +304,12 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	...BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	...BRN_CALENDAR_TABLE_MISSED_COLUMNS,
 	...BRN_CALENDAR_TABLE_REACH_COLUMNS,
+	...BRN_CALENDAR_TABLE_EXTEND_COLUMNS,
 } satisfies Record<string, Column>;
 
 export type CalendarColumn = keyof typeof BRN_CALENDAR_TABLE_COLUMNS;
 
-export type CalendarRowColumn = Exclude<CalendarColumn, CalendarReachColumn>;
+export type CalendarRowColumn = Exclude<CalendarColumn, CalendarReachColumn | CalendarExtendColumn>;
 
 export function calendarOutcomeOf(row: CalendarRow, column: CalendarColumn): string {
 	const { event, context }: Column = BRN_CALENDAR_TABLE_COLUMNS[column];

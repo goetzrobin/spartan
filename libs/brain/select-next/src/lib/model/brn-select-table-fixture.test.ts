@@ -59,6 +59,7 @@ export type Row =
 	| 'open/placed-fixed'
 	| 'open/refused'
 	| 'open/anchored'
+	| 'open/pen-over'
 	| 'open/dragged'
 	| 'closing/placed'
 	| 'open/touched'
@@ -74,6 +75,15 @@ export type Row =
 	| 'closing/reconciling'
 	| 'closed/unknown-initial'
 	| 'open/unknown-initial'
+	| 'closed/written-initial'
+	| 'open/written-initial'
+	| 'closing/unknown-initial'
+	| 'closing/written-initial'
+	| 'closed/captured-initial'
+	| 'open/captured-initial'
+	| 'closing/captured-initial'
+	| 'closed/multiple-captured-initial'
+	| 'closed/multiple-written-initial'
 	| 'open/reconciling-from-empty';
 
 export const CONTEXT: Context = {
@@ -179,9 +189,21 @@ export function listed(value: BrnSelectedValue<Value>, entries = ENTRIES): State
 	return after(empty, [...relisting(empty, entries), { type: 'items-settled' }]);
 }
 
-function unknownInitial(): State {
-	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(single('banana'), { kind: 'unknown' });
+export function listedWithoutInitial(value: BrnSelectedValue<Value>): State {
+	const empty = brnInitialSelectState<Key, Value, List, Mark, Part>(value, { kind: 'unknown' });
 	return after(empty, [...relisting(empty, ENTRIES), { type: 'items-settled' }]);
+}
+
+function unknownInitial(): State {
+	return listedWithoutInitial(single('banana'));
+}
+
+function writtenInitial(): State {
+	return after(unknownInitial(), [{ type: 'form-written', value: single('apple') }]);
+}
+
+function capturedInitial(): State {
+	return after(unknownInitial(), [{ type: 'initialised' }]);
 }
 
 function fromEmpty(): State {
@@ -295,6 +317,8 @@ const echoing = after(markedAndOpened(multiple('banana')), [
 	},
 ]);
 
+const CLOSING: readonly Event[] = [{ type: 'popup-opened' }, { type: 'popup-closed' }];
+
 export const starts: Record<Row, State> = {
 	closed,
 	'closed/mounting': after(closed, [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
@@ -308,6 +332,7 @@ export const starts: Record<Row, State> = {
 	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
 	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
+	'open/pen-over': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'pen' }]),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
@@ -322,6 +347,17 @@ export const starts: Record<Row, State> = {
 	'closing/reconciling': after(open, [{ type: 'popup-closed' }, removed('b')]),
 	'closed/unknown-initial': unknownInitial(),
 	'open/unknown-initial': after(unknownInitial(), [{ type: 'popup-opened' }]),
+	'closed/written-initial': writtenInitial(),
+	'open/written-initial': after(writtenInitial(), [{ type: 'popup-opened' }]),
+	'closing/unknown-initial': after(unknownInitial(), CLOSING),
+	'closing/written-initial': after(writtenInitial(), CLOSING),
+	'closed/captured-initial': capturedInitial(),
+	'open/captured-initial': after(capturedInitial(), [{ type: 'popup-opened' }]),
+	'closing/captured-initial': after(capturedInitial(), CLOSING),
+	'closed/multiple-captured-initial': after(listedWithoutInitial(multiple('banana')), [{ type: 'initialised' }]),
+	'closed/multiple-written-initial': after(listedWithoutInitial(multiple('banana')), [
+		{ type: 'form-written', value: multiple('apple') },
+	]),
 	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
@@ -378,9 +414,12 @@ export const columns = {
 		{ type: 'item-equality-input' },
 		{ isItemEqualToValue: (item, value) => item.length === value.length },
 	),
-	'value-changed': sent({ type: 'value-changed', value: single('cherry') }),
-	'value-changed/cleared': sent({ type: 'value-changed', value: single(null) }),
-	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry') }),
+	'value-changed': sent({ type: 'value-changed', value: single('cherry'), source: 'written' }),
+	'value-changed/cleared': sent({ type: 'value-changed', value: single(null), source: 'written' }),
+	'value-changed/multiple': sent({ type: 'value-changed', value: multiple('cherry'), source: 'written' }),
+	'value-changed/proposed': sent({ type: 'value-changed', value: single('cherry'), source: 'proposed' }),
+	'value-changed/cleared-proposed': sent({ type: 'value-changed', value: single(null), source: 'proposed' }),
+	'value-changed/multiple-proposed': sent({ type: 'value-changed', value: multiple('cherry'), source: 'proposed' }),
 	'mode-changed': sent({ type: 'mode-changed', value: multiple('cherry') }),
 	'mode-changed/same-kind': sent({ type: 'mode-changed', value: single('cherry') }),
 	'popup-opened': sent({ type: 'popup-opened' }),
@@ -471,6 +510,9 @@ export const columns = {
 	'opening-settled/stale': sent({ type: 'opening-settled', opening: 0 }),
 	'items-settled': sent({ type: 'items-settled' }),
 	initialised: sent({ type: 'initialised' }),
+	created: sent({ type: 'created' }),
+	'form-written': sent({ type: 'form-written', value: single('cherry') }),
+	'form-written/multiple': sent({ type: 'form-written', value: multiple('cherry') }),
 	'alignment-measured': sent({ type: 'alignment-measured', measure: MEASURE }),
 	'alignment-sized': sent(SIZED),
 	'alignment-unmeasurable': sent({ type: 'alignment-unmeasurable' }),
@@ -506,7 +548,14 @@ export const columnsByType = {
 	'label-added': ['label-added'],
 	'label-removed': ['label-removed'],
 	'item-equality-input': ['item-equality-input', 'item-equality-input/by-length'],
-	'value-changed': ['value-changed', 'value-changed/cleared', 'value-changed/multiple'],
+	'value-changed': [
+		'value-changed',
+		'value-changed/cleared',
+		'value-changed/multiple',
+		'value-changed/proposed',
+		'value-changed/cleared-proposed',
+		'value-changed/multiple-proposed',
+	],
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
 	'popup-closed': ['popup-closed'],
@@ -572,6 +621,8 @@ export const columnsByType = {
 	'opening-settled': ['opening-settled', 'opening-settled/stale'],
 	'items-settled': ['items-settled'],
 	initialised: ['initialised'],
+	created: ['created'],
+	'form-written': ['form-written', 'form-written/multiple'],
 	'alignment-measured': ['alignment-measured'],
 	'alignment-sized': ['alignment-sized'],
 	'alignment-unmeasurable': ['alignment-unmeasurable'],
@@ -689,6 +740,14 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
+				state.initial.kind === 'captured',
+				`initial=captured:${state.initial.kind === 'captured' ? valueOf(state.initial.value) : ''}`,
+			],
+			[
+				state.initial.kind === 'written',
+				`initial=written:${state.initial.kind === 'written' ? valueOf(state.initial.value) : ''}`,
+			],
+			[
 				state.reconcile.kind === 'pending',
 				`reconcile=${state.reconcile.kind === 'pending' ? state.reconcile.from : ''}`,
 			],
@@ -700,7 +759,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.arrows.down, 'down'],
 		[state.openedBy !== 'mouse', `by=${state.openedBy ?? 'program'}`],
 	]);
-	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
+	const lit = state.highlight.kind === 'item' ? `lit=${brnSelectHighlightedKey(state) ?? ''}` : '';
+	if (state.kind === 'closing') return [...base, arrows, lit].filter((part) => part !== '').join(' ');
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
@@ -747,6 +807,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'reconcile-items': {
 			return 'reconcile items';
+		}
+		case 'capture-initial': {
+			return 'capture initial';
 		}
 		case 'start-timer': {
 			return `start ${command.timer} ${command.ms}`;
@@ -813,15 +876,23 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind === 'closed') {
 		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
+		const multiple = state.value.kind === 'multiple' ? 'multiple-' : '';
+		if (state.initial.kind === 'captured') return `closed/${multiple}captured-initial`;
+		if (state.initial.kind === 'written') return `closed/${multiple}written-initial`;
 		if (state.reconcile.kind === 'pending') return 'closed/reconciling';
 		return state.items.kind === 'unwanted' ? 'closed' : `closed/${state.items.kind}`;
 	}
 	if (state.kind === 'closing') {
+		if (state.initial.kind === 'unknown') return 'closing/unknown-initial';
+		if (state.initial.kind === 'captured') return 'closing/captured-initial';
+		if (state.initial.kind === 'written') return 'closing/written-initial';
 		if (state.reconcile.kind === 'pending') return 'closing/reconciling';
 		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	}
 	if (state.kind !== 'open') return state.kind;
 	if (state.initial.kind === 'unknown') return 'open/unknown-initial';
+	if (state.initial.kind === 'captured') return 'open/captured-initial';
+	if (state.initial.kind === 'written') return 'open/written-initial';
 	if (state.reconcile.kind === 'pending' && state.reconcile.from === 'empty') return 'open/reconciling-from-empty';
 	if (state.phase.kind === 'settled')
 		return state.reconcile.kind === 'pending' ? 'open/settled-reconciling' : 'open/settled';
@@ -832,6 +903,7 @@ export function rowOf(state: State): Row {
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	if (state.gesture.pointerType === 'touch') return 'open/touched';
+	if (state.gesture.pointerType === 'pen') return 'open/pen-over';
 	if (state.list.kind === 'present') return 'open/listed';
 	if (state.alignment.kind === 'sizing') return 'open/sizing';
 	if (state.alignment.kind === 'placed')

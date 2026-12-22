@@ -11,6 +11,7 @@ import { BrnSelectValue } from './lib/brn-select-value';
 
 export * from './lib/brn-select';
 export * from './lib/brn-select-config';
+export * from './lib/brn-select-governor';
 export * from './lib/brn-select-group';
 export * from './lib/brn-select-inputs';
 export * from './lib/brn-select-item';
@@ -22,6 +23,7 @@ export * from './lib/brn-select-labels';
 export * from './lib/brn-select-list';
 export * from './lib/brn-select-options';
 export * from './lib/brn-select-popup';
+export * from './lib/brn-select-run-dom';
 export * from './lib/brn-select-runner';
 export * from './lib/brn-select-scroll-arrow';
 export * from './lib/brn-select-store';

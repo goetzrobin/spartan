@@ -208,7 +208,6 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 		if (this.closeOnClick() ?? this._kind.closesByDefault) this._popover.send({ type: 'item-press' }, event);
 	}
 
-	/** The input of a filter keeps the focus while the pointer presses an item. */
 	protected onMouseDown(event: MouseEvent): void {
 		if (this.menu.focusModel() === 'virtual') event.preventDefault();
 	}

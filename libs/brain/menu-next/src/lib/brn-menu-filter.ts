@@ -52,14 +52,12 @@ import {
 	nextBrnMenuFilterState,
 } from './model/brn-menu-filter-model';
 
-/** Filters the items of the menu it is placed on by the text typed into its `brnMenuInput`. */
 @Directive({
 	selector: '[brnMenuFilter]',
 	exportAs: 'brnMenuFilter',
 	providers: [{ provide: BRN_MENU_FILTER, useExisting: forwardRef(() => BrnMenuFilter) }],
 })
 export class BrnMenuFilter implements OnChanges, OnInit {
-	/** Decides whether an item matches the query; `null` shows every item, for a list filtered outside. */
 	public readonly filter = input<BrnMenuFilterFn | null | undefined>(undefined);
 	public readonly autoHighlight = input<BrnMenuAutoHighlight, unknown>(false, { transform: brnMenuAutoHighlightInput });
 	public readonly locale = input<Intl.LocalesArgument>(undefined);
@@ -77,7 +75,6 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 		return filter === null ? { kind: 'off' } : { kind: 'test', test: filter ?? this._contains() };
 	});
 
-	/** The query, the items it matches and the highlighted one. */
 	public readonly list = new BrnFilterProgram<BrnMenuItemRef>({
 		matching: untracked(this._matching),
 		context: () => untracked(() => this._context()),

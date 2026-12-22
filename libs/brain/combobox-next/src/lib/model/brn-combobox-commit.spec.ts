@@ -4,7 +4,7 @@ import { after, describeCommand, listed, opened, single, step } from './brn-comb
 describe('combobox commit of a pending proposal', () => {
 	it('requests the close of a single pick when the item is pressed', () => {
 		const result = step(opened(single(null)), { type: 'item-pressed', key: 'c', cause: 'click' });
-		expect(result.result.request).toEqual({ kind: 'close', reason: 'item-press' });
+		expect(result.result.request).toEqual({ kind: 'item-press-close', cause: 'click' });
 	});
 
 	it('commits a pick the form control stored as a normalised value once it settles as taken', () => {

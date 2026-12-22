@@ -43,7 +43,6 @@ function after(events: readonly Event[], within = context): State {
 
 const sessionRead: Event = {
 	type: 'session-read',
-	scroll: origin,
 	layoutHeight: brnPx(800),
 	layoutWidth: brnPx(400),
 	active: null,

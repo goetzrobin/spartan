@@ -1,10 +1,5 @@
-import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnHoverPatience } from './brn-popover-model';
-
-export interface BrnAimPoint {
-	readonly x: number;
-	readonly y: number;
-}
+import { type BrnMs, type BrnPoint, type BrnSide, brnPointerReversed } from '@spartan-ng/brain/core/pure';
+import type { BrnHoverPatience, BrnHoverSource } from './brn-popover-model';
 
 export interface BrnAimBox {
 	readonly left: number;
@@ -13,8 +8,6 @@ export interface BrnAimBox {
 	readonly bottom: number;
 }
 
-export type BrnAimSide = 'top' | 'bottom' | 'left' | 'right';
-
 export type BrnAimZone = 'trough' | 'triangle' | 'outside';
 
 export type BrnAimSample =
@@ -22,12 +15,19 @@ export type BrnAimSample =
 
 export type BrnCrossingAim = 'trough' | 'triangle';
 
+export interface BrnHoverCrossing {
+	readonly closeDelay: BrnMs;
+	readonly from: BrnHoverSource;
+	readonly exit: BrnPoint;
+}
+
 export interface BrnCrossingMode {
 	readonly kind: 'hovering';
 	readonly phase: 'crossing';
 	readonly patience: BrnHoverPatience;
 	readonly aim: BrnCrossingAim;
 	readonly last: BrnAimSample;
+	readonly turnsFrom: BrnPoint;
 	readonly closeDelay: BrnMs;
 }
 
@@ -39,7 +39,7 @@ const EDGE = 1;
 const HALF = 2;
 const CURSOR_SPREAD = 4;
 
-export function brnAimSide(trigger: BrnAimBox, popup: BrnAimBox): BrnAimSide {
+export function brnAimSide(trigger: BrnAimBox, popup: BrnAimBox): BrnSide {
 	if (popup.top >= trigger.bottom - EDGE) return 'bottom';
 	if (popup.bottom <= trigger.top + EDGE) return 'top';
 	if (popup.left >= trigger.right - EDGE) return 'right';
@@ -50,7 +50,7 @@ export function brnAimSide(trigger: BrnAimBox, popup: BrnAimBox): BrnAimSide {
 	return dx >= 0 ? 'right' : 'left';
 }
 
-function within(point: BrnAimPoint, x1: number, y1: number, x2: number, y2: number): boolean {
+function within(point: BrnPoint, x1: number, y1: number, x2: number, y2: number): boolean {
 	return (
 		point.x >= Math.min(x1, x2) &&
 		point.x <= Math.max(x1, x2) &&
@@ -59,18 +59,18 @@ function within(point: BrnAimPoint, x1: number, y1: number, x2: number, y2: numb
 	);
 }
 
-function crossesEdge(point: BrnAimPoint, a: BrnAimPoint, b: BrnAimPoint): boolean {
+function crossesEdge(point: BrnPoint, a: BrnPoint, b: BrnPoint): boolean {
 	return a.y >= point.y !== b.y >= point.y && point.x <= ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x;
 }
 
-function inQuadrilateral(point: BrnAimPoint, corners: readonly [BrnAimPoint, BrnAimPoint, BrnAimPoint, BrnAimPoint]) {
+function inQuadrilateral(point: BrnPoint, corners: readonly [BrnPoint, BrnPoint, BrnPoint, BrnPoint]) {
 	const [a, b, c, d] = corners;
 	return (
 		((crossesEdge(point, a, b) !== crossesEdge(point, b, c)) !== crossesEdge(point, c, d)) !== crossesEdge(point, d, a)
 	);
 }
 
-function leftFromOppositeSide(side: BrnAimSide, exit: BrnAimPoint, trigger: BrnAimBox): boolean {
+function leftFromOppositeSide(side: BrnSide, exit: BrnPoint, trigger: BrnAimBox): boolean {
 	switch (side) {
 		case 'top': {
 			return exit.y >= trigger.bottom - EDGE;
@@ -87,7 +87,7 @@ function leftFromOppositeSide(side: BrnAimSide, exit: BrnAimPoint, trigger: BrnA
 	}
 }
 
-function inTrough(side: BrnAimSide, point: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox): boolean {
+function inTrough(side: BrnSide, point: BrnPoint, trigger: BrnAimBox, popup: BrnAimBox): boolean {
 	const wider = popup.right - popup.left > trigger.right - trigger.left;
 	const taller = popup.bottom - popup.top > trigger.bottom - trigger.top;
 	const across = wider ? trigger : popup;
@@ -108,7 +108,7 @@ function inTrough(side: BrnAimSide, point: BrnAimPoint, trigger: BrnAimBox, popu
 	}
 }
 
-function inTriangle(side: BrnAimSide, point: BrnAimPoint, exit: BrnAimPoint, trigger: BrnAimBox, popup: BrnAimBox) {
+function inTriangle(side: BrnSide, point: BrnPoint, exit: BrnPoint, trigger: BrnAimBox, popup: BrnAimBox) {
 	const vertical = side === 'top' || side === 'bottom';
 	const before = side === 'top' || side === 'left';
 	const larger = vertical
@@ -144,7 +144,7 @@ function inTriangle(side: BrnAimSide, point: BrnAimPoint, exit: BrnAimPoint, tri
 			]);
 }
 
-export function brnAimZone(trigger: BrnAimBox, popup: BrnAimBox, exit: BrnAimPoint, point: BrnAimPoint): BrnAimZone {
+export function brnAimZone(trigger: BrnAimBox, popup: BrnAimBox, exit: BrnPoint, point: BrnPoint): BrnAimZone {
 	const side = brnAimSide(trigger, popup);
 	if (leftFromOppositeSide(side, exit, trigger)) return 'outside';
 	if (inTrough(side, point, trigger, popup)) return 'trough';
@@ -161,4 +161,12 @@ export function brnAimTooSlow(last: BrnAimSample, next: BrnAimSample): boolean {
 
 export function brnAimLatest(last: BrnAimSample, next: BrnAimSample): BrnAimSample {
 	return next.kind === 'seen' ? next : last;
+}
+
+export function brnAimReversed(mode: BrnCrossingMode, side: BrnSide, sample: BrnAimSample): boolean {
+	return sample.kind === 'seen' && brnPointerReversed(side, mode.turnsFrom, sample);
+}
+
+export function brnAimOnPath(mode: BrnCrossingMode, sample: BrnAimSample): BrnCrossingMode {
+	return sample.kind === 'unseen' ? mode : { ...mode, turnsFrom: { x: sample.x, y: sample.y } };
 }

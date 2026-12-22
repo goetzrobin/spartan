@@ -10,6 +10,7 @@ import type {
 	BrnFormControlPopupEvent,
 	BrnFormControlSettle,
 	BrnFormControlState,
+	BrnFormControlValueSource,
 } from './model/brn-form-control-model';
 
 export type BrnFormControlChangeFn<Value> = (value: Value) => void;
@@ -78,6 +79,7 @@ export interface BrnFormControlRef<Value> {
 	readonly valid: Signal<boolean | null>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
+	readonly inField: boolean;
 	readonly valueGiven: Signal<boolean>;
 	propose(
 		value: Value,
@@ -96,7 +98,8 @@ export interface BrnFormControlRef<Value> {
 export interface BrnFormControlGovernor<Value> {
 	readonly governance: Signal<BrnFormControlGovernance<Value>>;
 	propose(value: Value, reason: BrnFormControlChangeReason, cause: Event, settle: BrnFormControlSettle): void;
-	valueChanged(value: Value): void;
+	valueChanged(value: Value, source: BrnFormControlValueSource): void;
+	formWritten(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 	readonlyChanged?(readonly: boolean): void;
 }

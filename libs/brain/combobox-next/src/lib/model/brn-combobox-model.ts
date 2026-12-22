@@ -79,6 +79,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringLabel: (value: Value) => string;
 	readonly itemToStringValue: (value: Value) => string;
+	readonly collection: readonly Value[];
 }
 
 export type BrnComboboxProposal =
@@ -99,6 +100,8 @@ export type BrnComboboxPending<Value> =
 			readonly written: BrnSelectedValue<Value>;
 	  };
 
+export type BrnComboboxListPresence = 'absent' | 'rendering' | 'rendered';
+
 export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
 	readonly value: BrnSelectedValue<Value>;
@@ -107,6 +110,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly pending: BrnComboboxPending<Value>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 	readonly mount: BrnComboboxMount;
+	readonly list: BrnComboboxListPresence;
 	readonly autofill: BrnComboboxAutofill;
 }
 
@@ -215,7 +219,12 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'items-left'; readonly pointerType: BrnPointerType; readonly to: BrnFilterPointerExit }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
-	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
+	| {
+			readonly type: 'item-link-pressed';
+			readonly target: BrnComboboxLinkTarget;
+			readonly key: Key;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'hidden-input-autofilled'; readonly value: string; readonly cause: Cause }
 	| { readonly type: 'hidden-input-focused' }
@@ -227,6 +236,9 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 			readonly disabled: boolean;
 			readonly cause: Cause;
 	  }
+	| { readonly type: 'list-rendered' }
+	| { readonly type: 'list-removed' }
+	| { readonly type: 'added-items-rendered' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
@@ -259,6 +271,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
 	| { readonly type: 'rename-triggers' }
+	| { readonly type: 'await-items-render' }
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 

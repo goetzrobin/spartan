@@ -56,7 +56,6 @@ export interface BrnMenuIndicatorSource {
 }
 
 export interface BrnMenuIndicatorPresence extends Pick<BrnIndicatorPresence, 'state' | 'keepMountedChanged'> {
-	/** Call from `ngOnInit`: only then may the owner ask for a display, as `checked` reads inputs. */
 	attached(): void;
 }
 

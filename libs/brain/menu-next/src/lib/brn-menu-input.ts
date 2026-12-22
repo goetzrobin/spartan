@@ -17,7 +17,6 @@ function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKey
 	};
 }
 
-/** The text field of a filterable menu. It keeps the focus while the arrow keys walk the items. */
 @Directive({
 	selector: 'input[brnMenuInput]',
 	exportAs: 'brnMenuInput',
@@ -108,7 +107,6 @@ export class BrnMenuInput implements OnDestroy {
 	}
 }
 
-/** Empties the query of a filterable menu. Hidden while there is none, and left out of the tab order. */
 @Directive({
 	selector: 'button[brnMenuClear]',
 	exportAs: 'brnMenuClear',

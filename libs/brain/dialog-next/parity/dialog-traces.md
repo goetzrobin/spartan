@@ -137,7 +137,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 38. `dlg-38` **closes the newest sibling dialog on Escape after an older one remounts its popup** (browser; covered)
     brn-dialog-escape-order.spec.ts: "closes the newer sibling dialog on Escape after the older one creates its content again". The older dialog's content sits in a keyed `@for` inside the portal element.
 39. `dlg-39` **closes a popover opened during a nested dialog, not the parent, on Escape after the nested dialog closes** (browser; covered)
-    brn-dialog-escape-order.spec.ts: "closes a popover opened while a nested dialog was open, not the parent, on Escape once the nested dialog has closed". Our popover has no `initialFocus` input and takes focus when it opens, so focus is in the popover, not on `<body>`, when Escape is pressed.
+    brn-dialog-escape-order.spec.ts: "closes a popover opened while a nested dialog was open, not the parent, on Escape once the nested dialog has closed". The popover of the test keeps its default initial focus and takes focus when it opens, so focus is in the popover, not on `<body>`, when Escape is pressed.
 
 ### closed shadow root
 
@@ -542,7 +542,7 @@ Called twice from DialogPopup.test.tsx, for a modal dialog (`focusTrap: true`) a
 
 ### prop: initialFocus
 
-Ours has no `initialFocus` input. Focus goes to an element with the `autofocus` attribute, else the first tabbable element, else the content; after a touch press, to the content.
+`initialFocus` is an input of the popup, as upstream, and of the root, which counts when the popup sets none. By default focus goes to an element with the `autofocus` attribute, else the first tabbable element, else the content; after a touch press, to the content.
 
 1. `dlg-167` **focuses the first focusable element by default** (browser; covered)
    brain: "moves focus into the dialog and keeps Tab inside it".
@@ -794,14 +794,14 @@ Called from DialogPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true`
 
 ### prop: render › $name
 
-1. `dlg-290` **renders the popup after the own children of the portal element** (browser; gap)
-   New for the dialog in v1.10.0.
-2. `dlg-291` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New for the dialog in v1.10.0.
-3. `dlg-292` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
-   New for the dialog in v1.10.0.
-4. `dlg-293` **mounts the popup content in the document when the portal element is replaced** (browser; gap)
-   New for the dialog in v1.10.0.
+1. `dlg-290` **renders the popup after the own children of the portal element** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:718, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the dialog in v1.10.0. Out of the total by the owner's decision.
+2. `dlg-291` **dispatches a bubbling event from the popup to React ancestors once** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:732, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the dialog in v1.10.0. Out of the total by the owner's decision.
+3. `dlg-292` **dispatches a bubbling event from the popup to the portal element once** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:747, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the dialog in v1.10.0. Out of the total by the owner's decision.
+4. `dlg-293` **mounts the popup content in the document when the portal element is replaced** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:758, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the dialog in v1.10.0. Out of the total by the owner's decision.
 
 # ng-primitives dialog tests
 

@@ -87,19 +87,21 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'items-left': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 pointer',
 		'items-left/touch': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'item-pressed':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Cherry item-press by click, close item-press',
+			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Cherry item-press by click, item-press-close click',
 		'item-pressed/highlighted':
-			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Banana item-press by key, close item-press',
+			'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | propose Banana item-press by key, item-press-close key',
 		'item-pressed/disabled-item': 'open "Banana" value=Banana [a b*@1/none c d] pointer | consumed | -',
 		'item-pressed/read-only': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
-		'item-link-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | close item-press',
+		'item-link-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | item-press-close click',
 		'item-link-pressed/page': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'item-link-pressed/skips-item-pressed':
-			'open "Banana" value=Banana [a b*@1/none c d] pointer | - | close item-press',
+			'open "Banana" value=Banana [a b*@1/none c d] pointer | - | item-press-close click',
 		'list-enter-pressed':
 			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced pointer | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'open "Banana" value=Banana [a b*@1/none c d] pending=none pointer | - | propose Elderberry none by input',
 		'hidden-input-focused': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',
@@ -115,6 +117,10 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'chip-key-pressed/open': 'open "Banana" value=Banana [a b*@1/none c d] pointer | consumed | focus input',
 		'chip-key-pressed/character': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | focus input',
 		'chip-key-pressed/read-only': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'list-rendered': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
+		'list-removed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'added-items-rendered': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'added-items-rendered/label-match': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

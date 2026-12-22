@@ -126,7 +126,6 @@ export class BrnMenuStore {
 	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
 	/** The element with the menu role: the list, or the popup without one. */
 	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
-	/** `virtual` while the input of a filter keeps the focus and the filter highlights the items. */
 	public readonly focusModel = computed<BrnMenuFocusModel>(() =>
 		(this.filter?.input() ?? null) === null ? 'roving' : 'virtual',
 	);
@@ -158,7 +157,6 @@ export class BrnMenuStore {
 		});
 	}
 
-	/** Runs a step that may move the highlight and reports the change; `cleared` is why it is gone, if it is. */
 	public reporting<Result>(cause: Event | null, cleared: BrnHighlightReason | null, step: () => Result): Result {
 		const before = untracked(this.highlighted);
 		const result = step();
