@@ -291,6 +291,41 @@ describe('BrnFormControl focus scope', () => {
 			expect(control.focused()).toBe(false);
 		});
 
+		it('keeps the focus in the host scope when it moves inside a registered element of a shadow root', async () => {
+			const touched = vi.fn();
+			const view = await render(`<brn-test-host-scope (touched)="touched()" />`, {
+				imports: [TestHostScope],
+				componentProperties: { touched },
+			});
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestHostScope;
+			const child = document.createElement('div');
+			screen.getByTestId('first').after(child);
+			const [region, one, two] = ['div', 'button', 'button'].map((tag) => document.createElement(tag));
+			if (!region || !one || !two) throw new Error('three elements are made');
+			region.append(one, two);
+			child.attachShadow({ mode: 'open' }).append(region);
+			control.focusRegions.register(region);
+			one.focus();
+			two.focus();
+			expect(control.focused()).toBe(true);
+			expect(touched).not.toHaveBeenCalled();
+		});
+
+		it('lets an element of the page hold the focus of one that is nested in a shadow root', async () => {
+			const control = await registeredScope();
+			const outer = document.createElement('div');
+			const inner = document.createElement('input');
+			outer.attachShadow({ mode: 'open' }).append(inner);
+			const around = document.createElement('div');
+			around.append(outer);
+			screen.getByTestId('first').after(around);
+			const unregister = control.focusRegions.register(inner);
+			control.focusRegions.register(around);
+			inner.focus();
+			unregister();
+			expect(control.focused()).toBe(true);
+		});
+
 		it.each(['outer first', 'inner first'])(
 			'lets the outer one of two nested elements hold the focus, %s',
 			async (order) => {

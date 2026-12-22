@@ -125,11 +125,11 @@ export class BrnFormControlRegions {
 	private _regionOf({ target }: FocusEvent): HTMLElement | undefined {
 		if (!(target instanceof Node)) return undefined;
 		const around = this._registered().filter((region) => this._seen(region).contains(target));
-		return around.find((region) => !around.some((other) => other !== region && other.contains(region)));
+		return around.find((region) => !around.some((other) => other !== region && seenFrom(other, region) !== null));
 	}
 
 	private _seen(region: HTMLElement): HTMLElement {
-		return seenFrom(this._host, region) ?? region;
+		return this._scope === 'host' ? region : (seenFrom(this._host, region) ?? region);
 	}
 
 	private _registered(): readonly HTMLElement[] {
