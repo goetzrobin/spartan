@@ -41,10 +41,10 @@ const pressed: BrnDrawerSwipeAreaEvent = {
 	scroller: { kind: 'not-observed' },
 };
 
-function moved(x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
+function moved(x: number, y: number, time: number, source = mouse): BrnDrawerSwipeAreaEvent {
 	return {
 		type: 'area-moved',
-		source: mouse,
+		source,
 		pointer: at(x, y, time),
 		overControl: false,
 		defaultPrevented: false,
@@ -91,17 +91,14 @@ describe('BrnDrawer swipe area derived values', () => {
 	});
 
 	it('keeps the popup where it was when a second finger restarts the swipe, until the new swipe takes its axis', () => {
-		const touched = (event: BrnDrawerSwipeAreaEvent, touchId: number): BrnDrawerSwipeAreaEvent => ({
-			...event,
-			source: { kind: 'touch', touchId },
-		});
-		const running = after([touched(pressed, 1), touched(moved(10, 250, 16), 1)]);
+		const finger = (touchId: number): BrnDrawerSwipeSource => ({ kind: 'touch', touchId });
+		const running = after([{ ...pressed, source: finger(1) }, moved(10, 250, 16, finger(1))]);
 		const before = brnDrawerSwipeAreaVisual(running, opened);
-		const restarted = nextBrnDrawerSwipeArea(running, touched(pressed, 2), opened).state;
+		const restarted = nextBrnDrawerSwipeArea(running, { ...pressed, source: finger(2) }, opened).state;
 		expect(restarted).toMatchObject({ phase: 'unlocked' });
 		expect(before).toMatchObject({ movement: { y: 150 } });
 		expect(brnDrawerSwipeAreaVisual(restarted, opened)).toEqual(before);
-		const taken = nextBrnDrawerSwipeArea(restarted, touched(moved(10, 290, 32), 2), opened).state;
+		const taken = nextBrnDrawerSwipeArea(restarted, moved(10, 290, 32, finger(2)), opened).state;
 		expect(taken).toMatchObject({ phase: 'open-axis', shown: { kind: 'none' } });
 		expect(brnDrawerSwipeAreaVisual(taken, opened)).toMatchObject({ movement: { y: 190 } });
 	});

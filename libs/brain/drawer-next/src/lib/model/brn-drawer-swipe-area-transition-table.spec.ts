@@ -50,13 +50,15 @@ function pressed(
 	};
 }
 
+type Moved = Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-moved' }>;
+
 function moved(
 	source: BrnDrawerSwipeSource,
 	x: number,
 	y: number,
 	time: number,
 	scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading = { kind: 'observed', atScrollEdge: true },
-): BrnDrawerSwipeAreaEvent {
+): Moved {
 	return {
 		type: 'area-moved',
 		source,
@@ -67,7 +69,7 @@ function moved(
 	};
 }
 
-function movedOverControl(source: BrnDrawerSwipeSource, x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
+function movedOverControl(source: BrnDrawerSwipeSource, x: number, y: number, time: number): Moved {
 	return { ...moved(source, x, y, time), overControl: true };
 }
 
