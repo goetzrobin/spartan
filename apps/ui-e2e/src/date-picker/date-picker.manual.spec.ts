@@ -23,6 +23,16 @@ const blurInput = async (page: Page) => {
 	await page.locator('#date-input').blur();
 };
 
+/**
+ * Fills the text in one edit and waits for the clear button. The input of 1.x puts the caret back to the end of the
+ * last edit after the next render, and the button appears with that render. A caret moved before it would be lost.
+ */
+const fillAndRender = async (page: Page, value: string) => {
+	await expect(page.locator('button[aria-label="Clear date"]')).toHaveCount(0);
+	await page.locator('#date-input').fill(value);
+	await expect(page.locator('button[aria-label="Clear date"]')).toBeVisible();
+};
+
 const typeNineAtStart = async (page: Page) => {
 	const input = page.locator('#date-input');
 	await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(0, 0));
@@ -111,7 +121,7 @@ test.describe('date picker', () => {
 		});
 
 		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
-			await type(page, '15/06/2024');
+			await fillAndRender(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
 			expect(await selectionStart(page)).toBe(1);
@@ -181,7 +191,7 @@ test.describe('date picker', () => {
 		});
 
 		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
-			await type(page, '15/06/2024');
+			await fillAndRender(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
 			expect(await selectionStart(page)).toBe(1);
@@ -232,7 +242,7 @@ test.describe('date picker', () => {
 		});
 
 		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
-			await type(page, '15/06/2024 - 20/06/2024');
+			await fillAndRender(page, '15/06/2024 - 20/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024 - 20/06/2024');
 			expect(await selectionStart(page)).toBe(1);
@@ -267,7 +277,7 @@ test.describe('date picker', () => {
 		});
 
 		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
-			await type(page, '06/2024');
+			await fillAndRender(page, '06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('906/2024');
 			expect(await selectionStart(page)).toBe(1);
