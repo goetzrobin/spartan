@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { expect } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { type BrnComboboxInputValueChangeDetails, BrnComboboxImports } from '../index';
@@ -59,6 +60,7 @@ export class OwnStateHost {
 			[inputValue]="inputValue()"
 			[defaultValue]="initial()"
 			(openChange)="openChanged($event)"
+			(openChangeDetails)="openAsked($event)"
 			(valueChange)="valueChanged($event)"
 			(inputValueChangeDetails)="inputChanged($event)"
 		>
@@ -85,11 +87,16 @@ export class ParentStateHost {
 	public readonly mirrorsValue = signal(false);
 	public readonly ignoresOpens = signal(false);
 	public readonly keepsText = signal(false);
+	public readonly cancelsOpens = signal(false);
 	public readonly inputChanges: BrnComboboxInputValueChangeDetails[] = [];
 
 	public preset(): void {
 		this.inputValue.set('banana');
 		this.open.set(true);
+	}
+
+	public openAsked(details: BrnPopoverChangeDetails): void {
+		if (details.open && this.cancelsOpens()) details.cancel();
 	}
 
 	public openChanged(open: boolean): void {

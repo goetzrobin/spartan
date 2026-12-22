@@ -68,7 +68,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const request = editRequest(state, value, typed, context);
-	const edited = request.kind === 'open' ? brnComboboxTextReleased(state) : state;
+	const edited = request.kind === 'open' ? brnComboboxTextReleased(state, 'edit') : state;
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
@@ -95,10 +95,13 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTextReleased(state)), {
-				kind: 'open',
-				reason: 'input-change',
-			});
+			return brnComboboxRequesting(
+				brnComboboxStepped<Key, Value, Cause>(brnComboboxTextReleased(state, 'composition')),
+				{
+					kind: 'open',
+					reason: 'input-change',
+				},
+			);
 		}
 	}
 }

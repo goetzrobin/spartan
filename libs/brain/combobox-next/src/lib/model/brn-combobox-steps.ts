@@ -31,7 +31,12 @@ import { brnComboboxAutofillSettled, brnComboboxForced, brnComboboxListPresent }
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
 import { brnComboboxHovered, brnComboboxPointerLeft } from './brn-combobox-pointer';
-import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
+import {
+	brnComboboxPopupClosed,
+	brnComboboxPopupHidden,
+	brnComboboxPopupOpenRefused,
+	brnComboboxPopupOpened,
+} from './brn-combobox-popup';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
 import { brnComboboxSeeded } from './brn-combobox-seed';
 import {
@@ -196,6 +201,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, event.modality, context);
+		}
+		case 'open-refused': {
+			return brnComboboxPopupOpenRefused(state, context);
 		}
 		case 'popup-closed': {
 			return brnComboboxPopupClosed(state, context);

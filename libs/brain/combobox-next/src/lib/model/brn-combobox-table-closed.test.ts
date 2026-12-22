@@ -117,6 +117,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -247,6 +248,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 			'open "Cherry" value=Banana [c] pending=clear-press seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] pending=clear-press seeded pointer query-changed | - | report b@0 none, scroll b',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

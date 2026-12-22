@@ -2,6 +2,7 @@ import type { BrnFilterResult } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import type {
+	BrnComboboxClosingText,
 	BrnComboboxCommand,
 	BrnComboboxContext,
 	BrnComboboxEntry,
@@ -107,6 +108,20 @@ function proposalOf(proposal: BrnComboboxProposal): string {
 	return proposal.reason === 'item-press' ? `item-press(${proposal.outcome})` : proposal.reason;
 }
 
+function textOf(text: BrnComboboxClosingText): string {
+	switch (text.kind) {
+		case 'untouched': {
+			return `untouched="${text.query}"`;
+		}
+		case 'left': {
+			return `left="${text.text}"/"${text.query}"`;
+		}
+		case 'released': {
+			return `released-${text.query}(${textOf(text.held)})`;
+		}
+	}
+}
+
 export function describeState(state: State): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const highlight = brnComboboxHighlightOf(state);
@@ -136,9 +151,7 @@ export function describeState(state: State): string {
 			break;
 		}
 		case 'closing': {
-			parts.push(`close-query="${state.closeQuery}"`);
-			if (state.text.kind === 'left') parts.push(`left="${state.text.text}"`);
-			if (state.text.kind === 'released') parts.push('released');
+			parts.push(textOf(state.text));
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
 			break;
 		}

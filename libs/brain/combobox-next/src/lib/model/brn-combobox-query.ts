@@ -51,6 +51,28 @@ export function brnComboboxTypedQuery<Key, Value>(
 	}
 }
 
+function closingQuery<Key, Value, Cause>(
+	state: Extract<BrnComboboxLive<Key, Value, Cause>, { readonly kind: 'closing' }>,
+	context: BrnComboboxContext<Key, Value>,
+): string {
+	switch (state.text.kind) {
+		case 'untouched':
+		case 'left': {
+			return state.text.query;
+		}
+		case 'released': {
+			switch (state.text.query) {
+				case 'untouched': {
+					return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
+				}
+				case 'changed': {
+					return context.normalizeQuery(state.inputValue);
+				}
+			}
+		}
+	}
+}
+
 export function brnComboboxFilterQuery<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
@@ -61,15 +83,7 @@ export function brnComboboxFilterQuery<Key, Value, Cause>(
 			return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
 		}
 		case 'closing': {
-			switch (state.text.kind) {
-				case 'untouched':
-				case 'left': {
-					return state.closeQuery;
-				}
-				case 'released': {
-					return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
-				}
-			}
+			return closingQuery(state, context);
 		}
 	}
 }

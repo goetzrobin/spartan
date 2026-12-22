@@ -51,6 +51,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'clear-pressed':
 		case 'chip-remove-pressed':
 		case 'chip-key-pressed':
+		case 'open-refused':
 		case 'popup-closed':
 		case 'popup-hidden':
 		case 'destroyed': {
@@ -98,6 +99,7 @@ function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Ca
 		case 'trigger-approached':
 		case 'item-hovered':
 		case 'items-left':
+		case 'open-refused':
 		case 'hidden-input-focused':
 		case 'popup-hidden':
 		case 'destroyed': {

@@ -3,6 +3,7 @@ import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	brnComboboxInputHeld,
 	brnComboboxLeftover,
+	brnComboboxOpenRefused,
 	brnComboboxOpenedQuery,
 	brnComboboxReopenedQuery,
 	brnComboboxTextLeft,
@@ -20,7 +21,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxFilterQuery, brnComboboxLabelOf } from './brn-combobox-query';
+import { brnComboboxLabelOf } from './brn-combobox-query';
 
 function clearedInput<Key, Value, Cause>(): BrnComboboxCommand<Key, Value, Cause> {
 	return { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null };
@@ -127,6 +128,13 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 	}
 }
 
+export function brnComboboxPopupOpenRefused<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	return brnComboboxSettled(state, brnComboboxOpenRefused(state), context, BRN_COMBOBOX_LIST_SETTLE);
+}
+
 export function brnComboboxPopupClosed<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
@@ -153,7 +161,6 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					list: state.list,
 					autofill: state.autofill,
 					highlight: state.highlight,
-					closeQuery: brnComboboxFilterQuery(state, context),
 					text: brnComboboxTextLeft(state, context),
 					opening: 'none',
 				},

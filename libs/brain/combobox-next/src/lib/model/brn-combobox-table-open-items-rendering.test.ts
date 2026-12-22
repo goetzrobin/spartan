@@ -151,8 +151,10 @@ export const OPEN_ITEMS_RENDERING_ROWS: Record<'open/items-rendering', Record<Co
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
+		'open-refused':
+			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
 		'popup-closed':
-			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" close-query="" | - | -',
+			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
 	},

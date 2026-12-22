@@ -33,8 +33,10 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Batch 3, on top of 184: 507/1127 (Base UI 428/843). Trigger attributes, controlled open, comparator, and
   reopening during the close animation. The facts it added to the model, all in `brn-combobox-model.ts`:
   - open `query: untouched | changed`: whether the text changed since this open. Set where the text changes.
-  - closing `text: untouched | left { text } | released`: what the close left behind. Typing that asks for the
-    open releases it for the rest of that close, as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832).
+  - closing `text: untouched { query } | left { query, text } | released { held, query }`: what the close left
+    behind and the query that filters meanwhile. Typing that asks for the open releases it for the rest of that close,
+    as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832). `open-refused`, sent when `popover.send` answers
+    `refused` (a listener canceled), takes `held` back.
   - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
   - event `input-value-seeded`: the initial text, which is not a change.
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
@@ -185,8 +187,7 @@ does not read a missing index as -1. The test: that template with `defaultValue`
 ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
 in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
 
-Second engine wish: the reason of an open on `announce-opened`. And whether an open request was canceled:
-that is the difference recorded under cbx-297.
+Engine wish: an announcement of a close REQUEST (cbx-452); helper30 has it queued.
 
 `limit` is an input only, not a config key: it applies only with `[items]`, as Base UI tests (cbx-564), so an
 app-wide limit would be ignored silently by every other combobox. The helm config lists the
@@ -203,6 +204,10 @@ Review notes, decided:
 
 ## Gotchas
 
+- The migration tests need generated files: `pnpm nx run app:generate-ui-docs` first, as CI does (ci.yml, step
+  `parity`). Without them four of the test files fail.
+- Browser stories against a build: `VERIFY_BUILD=1 pnpm nx build app --skip-nx-cache`, then `VERIFY_TARGET=build`
+  with `playwright test -c apps/ui-e2e/playwright.config.ts combobox`.
 - `pnpm ratchet` beside `nx run-many` ran a 16 GB machine out of memory; run them one after the other.
 - Commit before running mutations; restore with `git checkout -- <file>`.
 - The pre-commit hook regenerates stale CLI templates under `libs/cli`; check

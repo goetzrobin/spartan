@@ -107,6 +107,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'same | - | -',

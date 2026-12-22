@@ -256,4 +256,23 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(brnComboboxHighlighted(state)).toBe('c');
 		expect(commands).not.toContainEqual(clear);
 	});
+
+	it('takes the left text and its query back when the open that typing asked for was refused', () => {
+		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
+		const state = after(closing(null, 'an'), [typed, { type: 'open-refused' }], given('an'));
+		expect(describeState(state)).toContain('[b]');
+		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
+	});
+
+	it('filters by a released text that spells the selected label', () => {
+		const typed = { type: 'input-edited', value: 'Banana', typed: true, composing: false, cause: 'input' } as const;
+		const echoed = { type: 'input-value-input-changed', value: 'Banana' } as const;
+		expect(describeState(after(closing('Banana', 'Banan'), [typed, echoed], given('Banana')))).toContain('[b]');
+	});
+
+	it('keeps every item listed when a composition starts over a mirrored label', () => {
+		const composing = { type: 'input-edited', value: 'Bananaa', typed: true, composing: true, cause: 'input' } as const;
+		const state = after(listed(single('Banana')), [reopen, { type: 'popup-closed' }, composing]);
+		expect(describeState(state)).toContain('[a b*@1/none c d]');
+	});
 });

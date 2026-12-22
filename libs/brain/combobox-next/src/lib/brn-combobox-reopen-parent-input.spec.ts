@@ -157,4 +157,41 @@ describe('ComboboxRoot.test.tsx reopening a closing popup whose text or open sta
 		expect(host.inputChanges).toEqual([]);
 		expect(host.inputValue()).toBe('an');
 	});
+
+	it('clears the left text on a later open when a listener canceled the open that typing asked for', async () => {
+		const fixture = await parent(() => undefined);
+		const host = fixture.componentInstance;
+		await opened(fixture);
+		await userEvent.type(input(), 'an');
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		host.cancelsOpens.set(true);
+		host.keepsText.set(true);
+		input().focus();
+		await userEvent.keyboard('a');
+		await settle(fixture);
+		expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
+		host.cancelsOpens.set(false);
+		host.keepsText.set(false);
+		host.inputChanges.length = 0;
+		await reopened(fixture);
+		expect(host.inputChanges.map((change) => [change.value, change.reason])).toEqual([['', 'input-clear']]);
+	});
+
+	it('lists by the live text while closing when the parent does not follow the open that typing asked for', async () => {
+		const fixture = await parent((host) => {
+			host.open.set(false);
+		});
+		await opened(fixture);
+		await userEvent.type(input(), 'ban');
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		fixture.componentInstance.ignoresOpens.set(true);
+		input().focus();
+		await userEvent.keyboard('{Backspace}{Backspace}');
+		await userEvent.keyboard('{Backspace}ap');
+		await settle(fixture);
+		expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
+		expect(visibleOptions().map((option) => option.textContent.trim())).toEqual(['apple', 'apricot']);
+	});
 });

@@ -793,3 +793,92 @@ I bundled the pure model before and after the commit with esbuild and ran event 
 - I did not run the changed specs, typecheck, lint, commitlint or the ratchet report.
 - I read the table test changes only in part (the diff output was cut), so I did not check every changed cell.
 ```
+
+## Review of `9ae26829b`, `1e97937ee`, `1b2691607` and the merge `83b406fc2`
+
+```text
+explicit-state: changes needed
+
+No blockers: 2 "should fix", 5 notes. The main fix in `9ae26829b` (a released closing list filters by the live text) matches Base UI for an open the parent ignores. `1e97937ee` and the merge resolution have no findings. `1b2691607` has one note.
+
+I bundled the pure model from before and after `9ae26829b` with esbuild and ran event sequences through both. I changed nothing in the repo (`git status` is clean). Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+
+## Findings
+
+**1. `model/brn-combobox-query.ts:63-73`, with `model/brn-combobox-input.ts:71,98`: a canceled typing request now also changes the visible closing list. Item 2. Should fix: record it, or make an engine change.**
+- **Hidden state:** whether the open that typing asked for was canceled. `released` is set when the open is requested, not when it goes through.
+- **Scenario (run in the model):** popup input, "an" typed, popup closing with `[b]`. The user types "ch", and an `openChangeDetails` listener calls `cancel()`.
+  - Before the commit: `[b]`. Now: `closing "ch" [c] close-query="an" released`, so the list changes during the exit animation.
+  - Base UI, by its source: still `[b]`. `handleOpenChange` returns on `isCanceled` before `setCloseQuery(null)`, and line 453 keeps the frozen query.
+- **New in this commit:** the old output matched Base UI in this case. The `cbx-297` note (`libs/brain/combobox/parity/combobox-traces.md:843`) records only that a later open keeps the text, not the filter change.
+- **Reachable:** yes, by reading the directives: `BrnComboboxInput.onInput`, then `owner-open`, then a listener that cancels.
+- **Explicit form:** engine change needed: the popover reports a canceled open request, and only an open that was not canceled releases the text. Until then, extend the `cbx-297` difference.
+
+**2. `model/brn-combobox-query.ts:69-71`: with a parent-owned text, typing the selected label while closing shows every item. Item 2. Should fix, or record.**
+- **Hidden state:** whether the user edited the text. `released` says they did, but the new branch works it out again from `inputMode`. A parent's echo resets that to a resting mode (`event.reason` is `none`).
+- **Scenario (run in the model):** value Banana, controlled `[inputValue]`, "Banan" typed, popup closing with `[b]`. The user types the last "a", the parent echoes "Banana" but ignores the open.
+  - Before: `[b]`. Now: `[a b c d]`. With an uncontrolled text it is still `[b]`.
+  - Base UI, by its source: `[b]`. `queryChangedAfterOpen` stays true on an input-change reopen, so `shouldBypassFiltering` is false.
+- **Pinned in a table row:** `brn-combobox-table-closing-in-popup-typed.test.ts:35` (`input-value-input-changed/same`) now expects `[a b c d]`.
+- **Reachable:** yes by reading, with `[open]` and `[inputValue]` both controlled and the open ignored or delayed.
+- **Related:** by reading, the open state uses the same `brnComboboxTypedQuery`, so it probably has this gap already. The commit extends it to `closing`.
+- **Explicit form:** in `released`, filter by `normalizeQuery(inputValue)` without the label bypass, or let the state's own "edited" fact decide the bypass.
+
+**3. `model/brn-combobox-model.ts:147`: `closeQuery` stays on a state where it means nothing. Item 2. Note.**
+- A `released` state still carries `close-query="an"`, and nothing reads it any more. Two fields must be read together to know which query applies.
+- **Reachable:** no user-visible failure today.
+- **Explicit form:** move `closeQuery` into the `untouched` and `left` variants of `BrnComboboxClosingText`. The nested switch then needs no unused field.
+
+**4. `model/brn-combobox-input.ts:74-77, 98`: the release changes the visible list, but the highlight is not settled in the same step. Item 2. Note.**
+- Both paths use `brnComboboxStepped`, not `brnComboboxSettled`. Before this commit the release did not change the list, so this did not matter.
+- **Scenario (run in the model):** "an" typed, Banana highlighted, popup closing. The parent writes "ch", then a composition starts and the open is ignored. The result is visible `[c]` with the stored highlight still on `b`. The same happens when the parent refuses a typed edit.
+- A second case (multiple, input beside the trigger) leaves highlight index 0 on Banana, which is now at index 1.
+- **Reachable:** yes, but only with ignored opens. The effect is small: `aria-activedescendant` is already null while closed, the highlighted item is hidden, and by reading, the next reopen or hide corrects it. `itemHighlighted` reports the loss late.
+- **Explicit form:** run the released state through `brnComboboxSettled`.
+
+**5. `model/brn-combobox-query.ts:65-68`: `untouched` keeps a frozen query, where Base UI has none. Item 2. Note; older than this commit.**
+- Base UI sets `closeQuery` only when `queryChangedAfterOpen` is true. After an untouched close, its list follows the live text.
+- **Scenario (run in the model):** the parent sets "an", the popup opens and closes without typing, and the parent empties the text during the close. Ours stays `[b]`; Base UI, by its source, shows all items.
+- **Reachable:** yes, with a controlled `[inputValue]`.
+- The commit message's "as Base UI's one close query does" is true only for text that was changed. I found no record of this difference in the `cbx-297` note, but did not search every trace.
+
+**6. No browser test covers the new filter rule. Note.**
+- `brn-combobox-reopen-parent-input.spec.ts:138-159` ignores the open and also sets `keepsText`, so the live text stays "an" and the filter result cannot differ.
+- The rule is tested only with hand-written events in `model/brn-combobox-reopening.spec.ts` and in the tables.
+- **Missing test:** the same host without `keepsText`: type a different query while closing and check the items.
+
+**7. `brn-combobox-parts-registry.ts:30-34`: another copy of the page-order comparison. "One concept, one definition". Note.**
+- `brnComboboxFollows` (`brn-combobox-runner.ts:107`) already states the same relation in this library. Similar comparators exist in accordion, composite, menu, menubar, tabs and pagination `-next`.
+- `model/brn-combobox-part-list.ts` and `model/brn-combobox-anchor-elements.ts` are also nearly the same register/unregister model.
+- **Reachable:** no behaviour problem. A shared helper in `libs/brain/core` would remove the copies.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The part lists live in `brnProgram`, and page order is computed at each read, not stored.
+2. **Re-derived modes:** findings 1 to 5.
+3. **Untrue events:** none found. `part-registered` and `part-unregistered` are sent by the part itself on creation and destroy.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The new switches list every kind with no `default:`. The part list has a table and declares its outside event as `never`.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The three ordinary commits touch nothing under `tools/`, and I saw no new `eslint-disable`.
+
+## Checked and fine
+
+- **Merge `83b406fc2`:** only the two conflicting `PARITY.md` rows were resolved by hand. Select changed only on main (394/558) and Combobox only on the branch (428/843). The resolution takes each from the right side, and the trace files changed on the same sides.
+- **`1e97937ee`:** "the one created last wins" matches `lastOf` in `brn-combobox-anchor-elements.ts`. The JSON and the docs page carry the same text.
+- **Moved reopen tests:** no title was lost, and three were added across the reopen specs. All 465 test references into `combobox-next` in the trace file point to an existing file and title.
+- **Registering in the constructor:** a rename before `ngOnInit` is safe by reading: `BrnPopoverTriggerCell` starts unregistered and `ngOnInit` registers with the current id.
+- **Nested comboboxes:** each `BrnCombobox` provides its own registry, so inner chips and triggers no longer reach the outer one.
+- **Removed members:** nothing in `libs` or `apps` still uses `BrnCombobox.triggers` or `chipElements`.
+- **Server rendering:** importing Angular's server shim defines `Node` and its position constants, so sorting has what it needs there.
+
+## Not verified
+
+- Base UI was read, not run. This covers every "Base UI" result above.
+- Reachability comes from reading the directives, not from a browser. I did not trace the popover's cancel path again for finding 1.
+- I ran no vitest, Playwright, typecheck, lint, commitlint, ratchet or parity tool. I have not confirmed that the new specs pass or that the `PARITY.md` counts match a fresh parity run.
+- In the merge I looked only at the hand-made resolution, not at how main's popover or select changes affect the combobox.
+- I did not test page order for triggers or chips in a custom portal container, or in projected content that is not attached to the page.
+
+The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review4` (`run.ts` is the sequence file).
+```
