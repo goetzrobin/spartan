@@ -4974,6 +4974,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'notice',
 				note: "As in the shadcn questionnaire (qst-37: keeps live answers when default props change and uses new defaults on reset). To change the live answer, bind checked on the choice or value on the input, or write the item's value through its form control.",
 			},
+			{
+				id: 'item-name-attribute',
+				kind: 'attribute',
+				lib: 'both',
+				from: 'The fieldset of an item has a name attribute',
+				to: 'The fieldset has none; the inputs inside it still have the name',
+				by: 'notice',
+				note: 'As in the shadcn questionnaire. A selector such as fieldset[name="color"] finds nothing: use an id, a class or a data attribute of your own. itemNameAttribute: true in provideBrnQuestionnaireConfig or provideHlmQuestionnaireConfig keeps the attribute.',
+			},
 		],
 	},
 	{

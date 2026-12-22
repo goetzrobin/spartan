@@ -9,7 +9,7 @@ const A11Y = {
 };
 
 function item(page: Page, name: string) {
-	return page.locator(`fieldset[name="${name}"]`);
+	return page.locator('fieldset').filter({ has: page.locator(`input[name="${name}"]`) });
 }
 
 test.describe('questionnaire-next', () => {

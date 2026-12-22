@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type Provider, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BrnQuestionnaireImports } from '../index';
+import { BrnQuestionnaireImports, provideBrnQuestionnaireConfig } from '../index';
 import { brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
 import { BrnQuestionnaireItem } from './brn-questionnaire-item';
 
@@ -168,14 +168,14 @@ describe('BrnQuestionnaireItem Signal Forms', () => {
 		public readonly form = form(this._model);
 	}
 
-	async function setupFormField() {
-		const view = await render(QuestionnaireFormFieldHost);
+	async function setupFormField(providers: Provider[] = []) {
+		const view = await render(QuestionnaireFormFieldHost, { providers });
 		view.detectChanges();
 		return { user: userEvent.setup(), view, host: view.fixture.componentInstance };
 	}
 
 	it('keeps the active item visible when bound with [formField] [old-qst-27]', async () => {
-		await setupFormField();
+		await setupFormField([provideBrnQuestionnaireConfig({ itemNameAttribute: true })]);
 
 		expect(screen.getByTestId('item-color').hasAttribute('hidden')).toBe(false);
 		expect(screen.getByTestId('item-size').hasAttribute('hidden')).toBe(true);
