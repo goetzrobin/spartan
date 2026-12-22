@@ -101,11 +101,37 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'focus-lost':
 		case 'popup-opened':
 		case 'popup-closed': {
-			const change = brnSettingsAfter(state, event, context);
-			if (change === null) return brnValueKept(stay(state));
-			const next = { ...state, ...change };
-			const step = moved<Value, Cause, Change, Touch>({ ...next, initialValue: next.value });
-			return 'value' in change ? brnValueWritten(step) : brnValueKept(step);
+			const after = brnSettingsAfter(state, event, context);
+			switch (after.kind) {
+				case 'unchanged': {
+					return brnValueKept(stay(state));
+				}
+				case 'settings': {
+					return brnValueKept(moved({ ...state, ...after.change, initialValue: state.value }));
+				}
+				case 'value-written': {
+					return brnValueWritten(moved({ ...state, ...after.change, initialValue: after.change.value }));
+				}
+			}
+		}
+	}
+}
+
+function settingsMoved<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	next: Ready<Value, Cause, Change, Touch>,
+): Step<Value, Cause, Change, Touch> {
+	const now = brnSettingsDisabled(next);
+	if (brnSettingsDisabled(state) === now) return moved(next);
+	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
+	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
+		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
+	switch (settled.label.kind) {
+		case 'none': {
+			return moved(settled, unfocused);
+		}
+		case 'marked': {
+			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
 		}
 	}
 }
@@ -115,21 +141,16 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Sourced<Value, Cause, Change, Touch> {
-	const change = brnSettingsAfter(state, event, context);
-	if (change === null) return brnValueKept(stay(state));
-	const sourced = 'value' in change ? brnValueWritten : brnValueKept;
-	const next: Ready<Value, Cause, Change, Touch> = { ...state, ...change };
-	const now = brnSettingsDisabled(next);
-	if (brnSettingsDisabled(state) === now) return sourced(moved(next));
-	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
-	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
-		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
-	switch (settled.label.kind) {
-		case 'none': {
-			return sourced(moved(settled, unfocused));
+	const after = brnSettingsAfter(state, event, context);
+	switch (after.kind) {
+		case 'unchanged': {
+			return brnValueKept(stay(state));
 		}
-		case 'marked': {
-			return sourced(moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]));
+		case 'settings': {
+			return brnValueKept(settingsMoved(state, { ...state, ...after.change }));
+		}
+		case 'value-written': {
+			return brnValueWritten(settingsMoved(state, { ...state, ...after.change }));
 		}
 	}
 }
