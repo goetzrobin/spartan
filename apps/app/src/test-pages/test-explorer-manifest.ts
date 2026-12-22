@@ -404,6 +404,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			parity: 'menu',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'filter', name: 'Filter', args: [] },
 				{ id: 'checkbox-and-radio', name: 'Checkbox And Radio', args: [] },
 				{ id: 'submenu', name: 'Submenu', args: [] },
 				{ id: 'nested-submenus', name: 'Nested Submenus', args: [] },

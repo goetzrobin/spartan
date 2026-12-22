@@ -1,5 +1,12 @@
 import { HlmDropdownMenu, HlmDropdownMenuSub } from './lib/hlm-dropdown-menu';
 import {
+	HlmDropdownMenuClear,
+	HlmDropdownMenuEmpty,
+	HlmDropdownMenuFilter,
+	HlmDropdownMenuInput,
+	HlmDropdownMenuList,
+} from './lib/hlm-dropdown-menu-filter';
+import {
 	HlmDropdownMenuCheckboxItem,
 	HlmDropdownMenuCheckboxItemIndicator,
 	HlmDropdownMenuItem,
@@ -21,6 +28,7 @@ import {
 } from './lib/hlm-dropdown-menu-parts';
 
 export * from './lib/hlm-dropdown-menu';
+export * from './lib/hlm-dropdown-menu-filter';
 export * from './lib/hlm-dropdown-menu-items';
 export * from './lib/hlm-dropdown-menu-parts';
 export * from './lib/hlm-dropdown-menu.token';
@@ -44,4 +52,9 @@ export const HlmDropdownMenuImports = [
 	HlmDropdownMenuRadioItemIndicator,
 	HlmDropdownMenuSubTrigger,
 	HlmDropdownMenuSubTriggerIndicator,
+	HlmDropdownMenuFilter,
+	HlmDropdownMenuInput,
+	HlmDropdownMenuClear,
+	HlmDropdownMenuList,
+	HlmDropdownMenuEmpty,
 ] as const;

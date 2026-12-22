@@ -1276,6 +1276,13 @@
 			"args": []
 		},
 		{
+			"id": "dropdown-menu-next--filter",
+			"route": "/test/dropdown-menu-next/filter",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "Filter",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu-next--in-dialog",
 			"route": "/test/dropdown-menu-next/in-dialog",
 			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",

@@ -372,3 +372,43 @@ test.describe('dropdown-menu-next in a dialog', () => {
 		await expect(dialog).toHaveCount(0);
 	});
 });
+
+test.describe('dropdown-menu-next with a filter', () => {
+	test('filters by typing with the focus on the input, runs the highlighted item, and resets on close', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'dropdown-menu-next--filter');
+		const trigger = page.locator('#actions');
+		const menu = page.locator('#actions-menu');
+		const input = page.locator('#actions-filter');
+		await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+		await trigger.click();
+		await expect(input).toBeFocused();
+		await expect(menu).not.toHaveAttribute('data-starting-style');
+		await expect(menu).toHaveAttribute('role', 'dialog');
+		await expect(page.locator('#actions-clear')).toBeHidden();
+		await checkA11y(page, undefined, a11yRules);
+
+		await page.keyboard.type('re');
+		await expect(page.locator('#rename')).toBeVisible();
+		await expect(page.locator('#new-file')).toBeHidden();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#rename')).toHaveAttribute('data-highlighted', '');
+		await expect(input).toHaveAttribute('aria-activedescendant', 'rename');
+		await expect(input).toBeFocused();
+		await expect(page.locator('#rename')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await checkA11y(page, undefined, a11yRules);
+
+		await page.keyboard.type('zz');
+		await expect(menu).toContainText('No actions found.');
+		await page.locator('#actions-clear').click();
+		await expect(input).toHaveValue('');
+		await expect(input).toBeFocused();
+		await expect(page.locator('#new-file')).toBeVisible();
+
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+		await expect(menu).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
+});

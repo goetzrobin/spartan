@@ -40,6 +40,46 @@ export const Default: Story<BrnMenu> = {
 	}),
 };
 
+/** A menu whose items are filtered by what is typed. The input keeps the focus while the arrow keys move the highlight. */
+export const Filter: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Actions and type "re". Use the arrow keys and Enter. Then type something that matches nothing, and press the clear button.',
+		expect:
+			'The focus stays in the input. Only matching items and groups are shown, the arrow keys highlight an item and Enter runs it. Without a match the menu says so. Closing the menu resets the query.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-4 py-40'>
+      <ng-container hlmDropdownMenu hlmDropdownMenuFilter>
+        <button id='actions' variant='outline' hlmDropdownMenuTrigger hlmBtn>Actions</button>
+        <hlm-dropdown-menu-content id='actions-menu' class='w-56' *hlmDropdownMenuPortal>
+          <div class='flex items-center border-b pb-1'>
+            <input id='actions-filter' hlmDropdownMenuInput aria-label='Filter actions' placeholder='Filter actions' />
+            <button id='actions-clear' hlmDropdownMenuClear aria-label='Clear the filter'>✕</button>
+          </div>
+          <hlm-dropdown-menu-empty>No actions found.</hlm-dropdown-menu-empty>
+          <hlm-dropdown-menu-list id='actions-list'>
+            <hlm-dropdown-menu-group>
+              <hlm-dropdown-menu-label>File</hlm-dropdown-menu-label>
+              <button id='new-file' hlmDropdownMenuItem>New file</button>
+              <button id='open-file' hlmDropdownMenuItem>Open file</button>
+              <button id='rename' hlmDropdownMenuItem>Rename</button>
+              <button id='save' hlmDropdownMenuItem disabled>Save</button>
+            </hlm-dropdown-menu-group>
+            <hlm-dropdown-menu-group>
+              <hlm-dropdown-menu-label>Organize</hlm-dropdown-menu-label>
+              <button id='move' hlmDropdownMenuItem>Move to folder</button>
+              <button id='remove' hlmDropdownMenuItem variant='destructive'>Remove</button>
+            </hlm-dropdown-menu-group>
+          </hlm-dropdown-menu-list>
+        </hlm-dropdown-menu-content>
+      </ng-container>
+      <button id='after' variant='ghost' hlmBtn>After</button>
+    </div>
+    `,
+	}),
+};
+
 /** Checkbox items keep the menu open and toggle. Radio items pick one value of their group. */
 export const CheckboxAndRadio: Story<BrnMenu> = {
 	notes: {

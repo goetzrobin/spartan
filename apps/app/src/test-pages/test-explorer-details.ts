@@ -783,6 +783,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'dropdown-menu-next/filter': {
+		description:
+			'A menu whose items are filtered by what is typed. The input keeps the focus while the arrow keys move the highlight.',
+		notes: {
+			try: 'Press Actions and type "re". Use the arrow keys and Enter. Then type something that matches nothing, and press the clear button.',
+			expect:
+				'The focus stays in the input. Only matching items and groups are shown, the arrow keys highlight an item and Enter runs it. Without a match the menu says so. Closing the menu resets the query.',
+		},
+		args: [],
+	},
 	'dropdown-menu-next/in-dialog': {
 		description: 'A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog.',
 		notes: {

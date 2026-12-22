@@ -409,6 +409,7 @@
 			"title": "dropdown-menu-next",
 			"pages": [
 				"dropdown-menu-next--default",
+				"dropdown-menu-next--filter",
 				"dropdown-menu-next--checkbox-and-radio",
 				"dropdown-menu-next--submenu",
 				"dropdown-menu-next--nested-submenus",
@@ -1133,5 +1134,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 109, "pages": 523, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 109, "pages": 524, "skippedStories": 0, "skippedFiles": 0 }
 }
