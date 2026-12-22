@@ -1,6 +1,6 @@
 import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { isRewriteSettled } from '../../../utils/applied-migrations';
-import { ownedHelmCopies } from '../../../utils/helm-files';
+import { ownedHelmCopies, recordedHelmFiles } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import {
 	importsRewrite,
@@ -207,7 +207,7 @@ function addWrappers(all: TabsSelectors, own: TabsSelectors, wrappers: TabsWrapp
  * A component or directive that applies the tabs or their list through `hostDirectives` counts as that part
  * wherever its selector is used. It is reported when it exposes the mode 2.0 does not have, or hides the
  * input of the list. A helm copy the `Helm copies` check owns is neither rewritten nor reported, and
- * counts as the 2.0 copy: the CLI replaces it. So does a file in `replaced`, see `replacedHelmCopies`.
+ * counts as the 2.0 copy: the CLI replaces it. So does a file in `replaced`, see `tabsHelmCopies`.
  */
 export function scanTabs(tree: Tree, always = false, replaced: ReadonlySet<string> = new Set()): TabsScan {
 	const released = isRewriteReleased(tree);
@@ -271,16 +271,32 @@ export function migrateTabsActivation(tree: Tree, always = false): { changed: st
  * The 1.x tabs copies that the fix replaces before it writes the lists. The old list ignores `activateOnFocus`,
  * so the two go together: with the lists alone the tabs would stop selecting on focus without a word.
  */
-async function replacedHelmCopies(tree: Tree, importAlias: string): Promise<ReadonlySet<string>> {
+async function tabsHelmCopies(tree: Tree, importAlias: string): Promise<{ replaced: Set<string>; lost: string[] }> {
 	const tabs = ((await scanHelmCopies(tree, importAlias)) ?? []).filter(({ name }) => name === 'tabs');
-	return new Set(tabs.flatMap(replaceableFiles).map(({ path }) => path));
+	const known = new Set(tabs.flatMap(({ files }) => files.map(({ path }) => path)));
+	const owned = ownedHelmCopies(tree);
+	return {
+		replaced: new Set(tabs.flatMap(replaceableFiles).map(({ path }) => path)),
+		lost: Object.keys(recordedHelmFiles(tree)).filter(
+			(path) => /\/hlm-tabs-list\.ts$/.test(path) && !known.has(path) && owned(path),
+		),
+	};
+}
+
+/** A recorded copy the CLI cannot replace, because it finds a helm library by its path in the root tsconfig. */
+function describeLostCopy(path: string, importAlias: string): string {
+	return `${path}: the root tsconfig has no path \`${importAlias}/tabs\` that leads to this tabs helm file. The health check cannot replace it, and the 1.x list ignores the activateOnFocus that 2.0 needs. Fix: add the path \`${importAlias}/tabs\` with the index.ts of the library to the root tsconfig, and run the health check again.`;
 }
 
 export const tabs2Healthcheck: Healthcheck = {
 	name: 'Tabs activation mode',
 	async detect(tree, failure, skip, { importAlias }) {
-		const replaced = await replacedHelmCopies(tree, importAlias);
+		const { replaced, lost } = await tabsHelmCopies(tree, importAlias);
 		const { visit, files, wrappers } = scanTabs(tree, false, replaced);
+		if (files.length > 0 && lost.length > 0) {
+			for (const path of lost) failure(describeLostCopy(path, importAlias), HealthcheckSeverity.Error, false);
+			return;
+		}
 		for (const { file, findings } of files) {
 			for (const finding of findings) {
 				if (finding.edits === null) failure(describeTabsChoice(file, finding), HealthcheckSeverity.Error, false);
@@ -290,9 +306,10 @@ export const tabs2Healthcheck: Healthcheck = {
 		for (const wrapper of wrappers) failure(describeTabsWrapper(wrapper), HealthcheckSeverity.Error, false);
 		if (visit === 'unused') skip(SKIP_REASON);
 		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
-		else settleRewrite(tree, REWRITE, files.length + wrappers.length);
+		else settleRewrite(tree, REWRITE, files.length + wrappers.length + replaced.size + lost.length);
 	},
 	async fix(tree, { importAlias }) {
+		if ((await tabsHelmCopies(tree, importAlias)).lost.length > 0) return false;
 		await updateHelmCopies(tree, importAlias, 'tabs');
 		migrateTabsActivation(tree);
 		return true;

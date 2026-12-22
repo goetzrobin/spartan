@@ -2,6 +2,7 @@ import { logger, type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { prompt } from 'enquirer';
 import { hasAppliedMigration } from '../../../utils/applied-migrations';
+import { helmDigest, recordHelmFiles } from '../../../utils/helm-files';
 import { healthcheckGenerator } from '../generator';
 import { runHealthcheck } from '../utils/runner';
 import { fixable } from './fixable.test';
@@ -74,6 +75,31 @@ describe('Tabs activation mode, with 1.x helm copies', () => {
 		await fixable(tabs2Healthcheck).fix(tree, context);
 
 		expect(report.issues?.map(({ details }) => details).join()).toContain('HlmTabsList hosts BrnTabsList');
+		expect(hasAppliedMigration(tree, 'tabs-activation')).toBe(false);
+	});
+
+	it('reports a recorded copy that no tsconfig path leads to, and changes nothing', async () => {
+		writeJson(tree, 'tsconfig.base.json', {
+			compilerOptions: { paths: { '@spartan-ng/helm/*': ['./libs/ui/*/src'] } },
+		});
+		const copy = 'libs/ui/tabs/src/lib/hlm-tabs-list.ts';
+		recordHelmFiles(tree, { [copy]: helmDigest(OLD['lib/hlm-tabs-list.ts'], context.importAlias) });
+		const page = tree.read(PAGE, 'utf-8');
+
+		const report = await runHealthcheck(tree, tabs2Healthcheck, context.importAlias);
+		await fixable(tabs2Healthcheck).fix(tree, context);
+
+		expect(report.fixable).toBe(false);
+		expect(report.issues?.map(({ details }) => details).join()).toContain(copy);
+		expect(tree.read(PAGE, 'utf-8')).toBe(page);
+		expect(hasAppliedMigration(tree, 'tabs-activation')).toBe(false);
+	});
+
+	it('records nothing while a 1.x copy is left, also when every list is migrated', async () => {
+		tree.write(PAGE, '<hlm-tabs tab="a"><hlm-tabs-list activateOnFocus></hlm-tabs-list></hlm-tabs>');
+
+		await runHealthcheck(tree, tabs2Healthcheck, context.importAlias);
+
 		expect(hasAppliedMigration(tree, 'tabs-activation')).toBe(false);
 	});
 

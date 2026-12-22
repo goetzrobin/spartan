@@ -1,23 +1,18 @@
 import { BRN_COLLAPSIBLE, migrateCollapsibleGenerator } from '../../migrate-collapsible/generator';
 import { HELM_COLLAPSIBLE_FILES } from '../../migrate-collapsible/helm-collapsible-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
-import { usesOnlyBrain } from '../utils/rewrite-files';
-import { visitUserFiles } from '../utils/user-files';
+import { visitCodeOf1x } from '../utils/code-of-1x';
 
 export const brainCollapsibleHealthcheck: Healthcheck = {
 	name: 'Brain Collapsible',
 	async detect(tree, failure) {
-		visitUserFiles(tree, (file) => {
+		visitCodeOf1x(tree, null, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
 			// skip the Helm Collapsible and Trace implementations
 			if (HELM_COLLAPSIBLE_FILES.some((name) => file.endsWith(name))) {
-				return;
-			}
-
-			if (usesOnlyBrain(tree, file, 'collapsible')) {
 				return;
 			}
 

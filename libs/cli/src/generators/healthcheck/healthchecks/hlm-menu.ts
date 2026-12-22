@@ -1,16 +1,16 @@
-import migrateMenuGenerator, { ignoreMenuFiles, usesBrainMenuOf2 } from '../../migrate-menu/generator';
+import migrateMenuGenerator, { ignoreMenuFiles, menuOnlyIn1x } from '../../migrate-menu/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
-import { visitUserFiles } from '../utils/user-files';
+import { visitCodeOf1x } from '../utils/code-of-1x';
 
 export const helmMenuHealthcheck: Healthcheck = {
 	name: 'Helm Menu',
 	async detect(tree, failure, _, { importAlias }) {
-		visitUserFiles(tree, (file) => {
+		visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			if (ignoreMenuFiles.some((menuFile) => file.endsWith(menuFile)) || usesBrainMenuOf2(tree, file, importAlias)) {
+			if (ignoreMenuFiles.some((menuFile) => file.endsWith(menuFile))) {
 				return;
 			}
 

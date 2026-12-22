@@ -1,0 +1,32 @@
+import type { Tree } from '@nx/devkit';
+import { basename, dirname, join } from 'node:path/posix';
+import { componentOf, isRewriteReleased } from './rewrite-files';
+import { visitUserFiles } from './user-files';
+
+/** The template files of a TypeScript file: the ones it names, and the one beside it. */
+export function templateFilesOf(tree: Tree, file: string, contents: string): string[] {
+	if (!file.endsWith('.ts')) return [];
+	const named = [...contents.matchAll(/templateUrl:\s*['"`]([^'"`]+)['"`]/g)].map(([, url]) =>
+		join(dirname(file), url),
+	);
+	const beside = join(dirname(file), basename(file).replace(/\.ts$/, '.html'));
+	return [...new Set([beside, ...named])].filter((path) => tree.exists(path));
+}
+
+/**
+ * Visits the user's files that a fix of an early 1.x release may change. On 1.x that is every file. 2.0 has
+ * libraries, classes and elements with the names those fixes look for, so on 2.0 it is only a file whose
+ * component or template has something 2.0 never had (`onlyIn1x`); null when nothing tells the two apart.
+ */
+export function visitCodeOf1x(tree: Tree, onlyIn1x: RegExp | null, visitor: (file: string) => void): void {
+	const released = isRewriteReleased(tree);
+	if (released && onlyIn1x === null) return;
+	visitUserFiles(tree, (file) => {
+		if (!released) return visitor(file);
+		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
+		const contents = tree.read(file, 'utf-8') ?? '';
+		const templates = templateFilesOf(tree, file, contents).map((path) => tree.read(path, 'utf-8') ?? '');
+		const texts = [contents, componentOf(tree, file) ?? '', ...templates];
+		if (texts.some((text) => onlyIn1x?.test(text))) visitor(file);
+	});
+}

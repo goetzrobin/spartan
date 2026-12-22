@@ -1,7 +1,9 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { ownedHelmCopies } from '../../utils/helm-files';
-import { visitFiles } from '../../utils/visit-files';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnToggleGroupGeneratorSchema } from './schema';
+
+/** 1.x styled the brain element with an `hlm` attribute, which 2.0 does not have. */
+export const TOGGLE_GROUP_ONLY_IN_1X = /<brn-toggle-group\b[^>]*\shlm(?=[\s>])/;
 
 export async function migrateBrnToggleGroupGenerator(tree: Tree, { skipFormat }: MigrateBrnToggleGroupGeneratorSchema) {
 	updateImports(tree);
@@ -16,10 +18,9 @@ export async function migrateBrnToggleGroupGenerator(tree: Tree, { skipFormat }:
  * Update imports remove BrnToggleGroup import
  */
 function updateImports(tree: Tree) {
-	const owned = ownedHelmCopies(tree);
-	visitFiles(tree, '/', (path) => {
-		// skip HlmToggleGroup itself, and every helm copy the CLI replaces instead of migrating
-		if (owned(path) || path.endsWith('hlm-toggle-group.ts') || path.endsWith('hlm-toggle-group-item.ts')) {
+	visitCodeOf1x(tree, TOGGLE_GROUP_ONLY_IN_1X, (path) => {
+		// skip HlmToggleGroup itself
+		if (path.endsWith('hlm-toggle-group.ts') || path.endsWith('hlm-toggle-group-item.ts')) {
 			return;
 		}
 
@@ -44,10 +45,9 @@ function updateImports(tree: Tree) {
 }
 
 function replaceSelector(tree: Tree) {
-	const owned = ownedHelmCopies(tree);
 	// if the element is `<brn-toggle-group hlm` then we need to replace it with `<hlm-toggle-group`
-	visitFiles(tree, '.', (path) => {
-		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || owned(path)) {
+	visitCodeOf1x(tree, TOGGLE_GROUP_ONLY_IN_1X, (path) => {
+		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 

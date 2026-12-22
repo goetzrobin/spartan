@@ -1,7 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { helmImport } from '../../utils/import-alias';
-import { componentOf, usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
-import { visitUserFiles } from '../healthcheck/utils/user-files';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateMenuGeneratorSchema } from './schema';
 
 export const ignoreMenuFiles = [
@@ -22,15 +21,11 @@ export const ignoreMenuFiles = [
 	'menu/src/index.ts',
 ];
 
-/**
- * Whether a file on brain 2.0 imports the brain menu of 2.0, which has the name of a library that 1.x removed.
- * No release after 1.x has a helm menu, so a file that imports it is 1.x code.
- */
-export function usesBrainMenuOf2(tree: Tree, path: string, importAlias: string): boolean {
-	if (!usesOnlyBrain(tree, path, 'menu')) return false;
-	const component = componentOf(tree, path) ?? '';
-	return !component.includes(`'${importAlias}/menu'`) && !component.includes("'@spartan-ng/helm/menu'");
-}
+/** What code with the 1.x menu had and 2.0 never had. */
+export const menuOnlyIn1x = (importAlias: string) =>
+	new RegExp(
+		`brnMenuTriggerFor|brnCtxMenuTrigger(?:For|Data)|<hlm-(?:sub-)?menu\\b|hlmMenu(?:Bar)?Item|'(?:@spartan-ng/helm|${importAlias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})/menu'`,
+	);
 
 export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias }: MigrateMenuGeneratorSchema) {
 	updateImports(tree, importAlias);
@@ -45,12 +40,12 @@ export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias
  * Update imports, removes '@spartan-ng/brain/menu' and '@spartan-ng/helm/menu'
  */
 function updateImports(tree: Tree, importAlias: string) {
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile)) || usesBrainMenuOf2(tree, path, importAlias)) {
+		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
 			return;
 		}
 
@@ -126,12 +121,12 @@ function updateImports(tree: Tree, importAlias: string) {
 }
 
 function replaceSelector(tree: Tree, importAlias: string) {
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile)) || usesBrainMenuOf2(tree, path, importAlias)) {
+		if (ignoreMenuFiles.some((menuFile) => path.endsWith(menuFile))) {
 			return;
 		}
 

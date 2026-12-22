@@ -1,7 +1,9 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
-import { visitUserFiles } from '../healthcheck/utils/user-files';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnSelectGeneratorSchema } from './schema';
+
+/** What a template with the 1.x select had and 2.0 never had. */
+export const SELECT_ONLY_IN_1X = /<hlm-option\b|<hlm-select-scroll-(?:up|down)\b/;
 
 export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: MigrateBrnSelectGeneratorSchema) {
 	updateImports(tree);
@@ -16,12 +18,12 @@ export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: Migr
  * Update imports
  */
 function updateImports(tree: Tree) {
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, path, 'select')) {
+		if (path.match(/hlm-select(-.*)?\.ts$/)) {
 			return;
 		}
 
@@ -42,12 +44,12 @@ function updateImports(tree: Tree) {
 }
 
 function replaceSelector(tree: Tree) {
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, path, 'select')) {
+		if (path.match(/hlm-select(-.*)?\.ts$/)) {
 			return;
 		}
 

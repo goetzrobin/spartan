@@ -1,6 +1,5 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { usesOnlyBrain } from '../healthcheck/utils/rewrite-files';
-import { visitUserFiles } from '../healthcheck/utils/user-files';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import { HELM_COLLAPSIBLE_FILES } from './helm-collapsible-files';
 import type { MigrateCollapsibleGeneratorSchema } from './schema';
 
@@ -20,9 +19,9 @@ export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: Mi
  * Update imports remove BrnCollapsible import
  */
 function updateImports(tree: Tree) {
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, null, (path) => {
 		// skip the Helm Collapsible and Trace implementations
-		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name)) || usesOnlyBrain(tree, path, 'collapsible')) {
+		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name))) {
 			return;
 		}
 
@@ -57,12 +56,8 @@ function updateImports(tree: Tree) {
 
 function replaceSelector(tree: Tree) {
 	// if the element is `<brn-collapsible` then we need to replace it with `<hlm-collapsible`
-	visitUserFiles(tree, (path) => {
+	visitCodeOf1x(tree, null, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
-			return;
-		}
-
-		if (usesOnlyBrain(tree, path, 'collapsible')) {
 			return;
 		}
 

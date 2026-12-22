@@ -124,7 +124,11 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		reports.push(report);
 	}
 
-	for (const report of reports) {
+	// the version fix runs last: every check looked at the versions from before it, and its fix must see the same
+	const isVersion = ({ healthcheck }: HealthcheckReport) => healthcheck === versionHealthcheck;
+	const inFixOrder = [...reports.filter((report) => !isVersion(report)), ...reports.filter(isVersion)];
+
+	for (const report of inFixOrder) {
 		if (report.status !== HealthcheckStatus.Failure || !report.fixable || !isHealthcheckFixable(report.healthcheck)) {
 			continue;
 		}
@@ -146,7 +150,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 
 	if (!startedReleased && isRewriteReleased(tree)) {
 		const message = upgradeMessage(options.angularCli ?? false);
-		const dependencies = reports.find(({ healthcheck }) => healthcheck === versionHealthcheck);
+		const dependencies = reports.find(isVersion);
 		if (dependencies) dependencies.reason = message;
 		logger.warn(message);
 	}

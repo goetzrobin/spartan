@@ -1,17 +1,16 @@
-import migrateBrnSelectGenerator from '../../migrate-brn-select/generator';
+import migrateBrnSelectGenerator, { SELECT_ONLY_IN_1X } from '../../migrate-brn-select/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
-import { usesOnlyBrain } from '../utils/rewrite-files';
-import { visitUserFiles } from '../utils/user-files';
+import { visitCodeOf1x } from '../utils/code-of-1x';
 
 export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
 	async detect(tree, failure, _, { importAlias }) {
-		visitUserFiles(tree, (file) => {
+		visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			if (file.match(/hlm-select(-.*)?\.ts$/) || usesOnlyBrain(tree, file, 'select')) {
+			if (file.match(/hlm-select(-.*)?\.ts$/)) {
 				return;
 			}
 
