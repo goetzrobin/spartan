@@ -5,7 +5,8 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `c162dcbae`. The long checks ran on `527077c60`, which has the same `.ts` files.
+- Last fully gated sha: `efb595a3d`, Playwright included. Pull request 194 merged with main `3272f20d` passed the
+  same checks without Playwright. Item 1 below (`523a5d3ff`) passed its review; its full gate is still running.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
@@ -79,8 +80,8 @@ then "drag".
 
 ### Next unit, in this order
 
-1. Open: `'by-backdrop'` means two things, "the component named it" and "nobody named anything"
-   (`brn-popover-behavior.ts:76`, `brnRegisteredPressPolicy`). Make them two values. No component names it today.
+1. Done: a component that names no policy has the value `'unnamed'`, and `'by-backdrop'` always follows the
+   backdrop (`brnRegisteredPressPolicy`). No behaviour change.
 2. Each component names its policy from the table above, with a migration row where a touch user sees a change.
    "drag" leaves the union with the last one.
 3. The helm popover forwards `outsidePress`.
