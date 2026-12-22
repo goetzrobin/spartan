@@ -51,7 +51,7 @@ export type BrnFormOutsideEvent<Cause, Field> = Extract<
 >;
 
 export type BrnFormCommand<Cause, Field> =
-	| { readonly type: 'validate-fields'; readonly submit: boolean; readonly fields: readonly Field[] }
+	| { readonly type: 'validate-field'; readonly submit: boolean; readonly field: Field }
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| {
 			readonly type: 'emit-submit';
@@ -131,6 +131,13 @@ function focusFirst<Cause, Field>(blocked: readonly Field[]): readonly BrnFormCo
 	return first === undefined ? [] : [{ type: 'focus-field', field: first }];
 }
 
+function validateEach<Cause, Field>(
+	fields: readonly Field[],
+	submit: boolean,
+): readonly BrnFormCommand<Cause, Field>[] {
+	return fields.map((field) => ({ type: 'validate-field', submit, field }));
+}
+
 function live<Cause, Field>(
 	state: Exclude<BrnFormState<Field>, { readonly kind: 'destroyed' }>,
 	event: BrnFormEvent<Cause, Field>,
@@ -201,10 +208,7 @@ function live<Cause, Field>(
 		case 'submit-attempted': {
 			return {
 				state,
-				commands: [
-					{ type: 'validate-fields', submit: true, fields },
-					{ type: 'settle-submit', cause: event.cause, fields },
-				],
+				commands: [...validateEach<Cause, Field>(fields, true), { type: 'settle-submit', cause: event.cause, fields }],
 				result: ACCEPTED,
 			};
 		}
@@ -244,7 +248,7 @@ function live<Cause, Field>(
 		case 'validation-requested': {
 			const requested = named(state.fields, event.name);
 			if (requested.length === 0) return stay(state);
-			return { state, commands: [{ type: 'validate-fields', submit: false, fields: requested }], result: ACCEPTED };
+			return { state, commands: validateEach(requested, false), result: ACCEPTED };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };

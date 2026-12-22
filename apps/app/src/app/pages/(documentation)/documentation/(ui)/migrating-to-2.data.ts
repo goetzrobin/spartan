@@ -3616,7 +3616,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the field has data-invalid and forceInvalid',
 				to: "new: name, disabled, invalid, touched, dirty, validate, validationMode and validationDebounceTime, as Base UI's Field.Root; validateNow() validates on demand",
 				by: 'nothing',
-				note: 'validate, the debounce and the native constraint validation apply to a field without a forms library. Under Angular forms the validators stay on the form control.',
+				note: "validate, the debounce and the native constraint validation apply to a field without a forms library. Under Angular forms the validators stay on the form control. When validate throws or its promise rejects, the error goes to Angular's ErrorHandler, also when a newer validation replaced that one (an aborted request, for example) or the field is gone. As in Base UI, such a failure does not block the submit by itself; an error the field still has does. After a throw the field keeps the result it had. After a rejection it has no result until it validates again, except for a failing native constraint and, outside validationMode onSubmit, an earlier error from validate.",
 			},
 		],
 	},
