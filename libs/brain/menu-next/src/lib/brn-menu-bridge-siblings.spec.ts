@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 interface Point {
 	readonly x: number;
@@ -63,6 +64,9 @@ interface Point {
 })
 class SiblingTriggersHost {}
 
+/** Between two pointer moves of a sweep, on the test clock: well inside the rest that ends the corridor. */
+const MOVE_MS = 40;
+
 describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 	let fixture: ComponentFixture<SiblingTriggersHost>;
 
@@ -73,6 +77,7 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 	});
 
 	afterEach(() => {
+		vi.useRealTimers();
 		fixture.destroy();
 	});
 
@@ -80,6 +85,15 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		const target = document.elementFromPoint(point.x, point.y) ?? document.body;
 		const box = target.getBoundingClientRect();
 		await userEvent.hover(target, { position: { x: point.x - box.left, y: point.y - box.top }, force: true });
+	}
+
+	/** Moves over the points at a fixed pace, so a slow machine cannot let the pointer rest on the way. */
+	async function sweep(...points: readonly Point[]): Promise<void> {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		for (const [index, point] of points.entries()) {
+			if (index > 0) vi.advanceTimersByTime(MOVE_MS);
+			await moveTo(point);
+		}
 	}
 
 	async function openSubmenuA(): Promise<HTMLElement> {
@@ -98,13 +112,16 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		const b = get('trigger-b').getBoundingClientRect();
 		const submenu = get('submenu-a').getBoundingClientRect();
 
-		await moveTo({ x: a.left + 10, y: b.top + 2 });
-		await moveTo({ x: a.left + 50, y: b.top + b.height / 2 });
-		await moveTo({ x: submenu.left + 10, y: submenu.bottom - 10 });
+		await sweep(
+			{ x: a.left + 10, y: b.top + 2 },
+			{ x: a.left + 50, y: b.top + b.height / 2 },
+			{ x: submenu.left + 10, y: submenu.bottom - 10 },
+		);
 
 		expect(find('submenu-b')).toBeNull();
 		expect(find('submenu-a')).not.toBeNull();
-		await settle(fixture, 150);
+		vi.advanceTimersByTime(150);
+		await settle(fixture);
 		expect(find('submenu-b')).toBeNull();
 		expect(get('submenu-a').hasAttribute('data-open')).toBe(true);
 	});
@@ -113,8 +130,8 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		await openSubmenuA();
 		const b = get('trigger-b').getBoundingClientRect();
 
-		await moveTo({ x: b.left + 50, y: b.top + 16 });
-		await wait(50);
+		await sweep({ x: b.left + 50, y: b.top + 16 });
+		vi.advanceTimersByTime(50);
 		await settle(fixture);
 
 		expect(find('submenu-b')).toBeNull();
@@ -179,8 +196,8 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		const b = get('trigger-b').getBoundingClientRect();
 		const submenu = get('submenu-a').getBoundingClientRect();
 
-		await moveTo({ x: a.left + 10, y: b.top + 2 });
-		await moveTo({ x: submenu.left + 10, y: submenu.bottom - 10 });
+		await sweep({ x: a.left + 10, y: b.top + 2 }, { x: submenu.left + 10, y: submenu.bottom - 10 });
+		vi.useRealTimers();
 		await userEvent.hover(get('submenu-a-item-1'));
 
 		await until(fixture, () => expect(focused()).toBe('submenu-a-item-1'));
