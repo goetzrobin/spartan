@@ -1,4 +1,6 @@
 import * as N from './new.mjs'; import * as O from './main.mjs';
+// how often a throw cut a command list short under main's rule
+export const cutLists = { count: 0 };
 export function program(isNew, initial, update, run) {
   let state = initial; const q = [];
   return { get state(){return state}, send(ev){
@@ -15,7 +17,7 @@ export function program(isNew, initial, update, run) {
         if(errs.length) throw errs[0];
       } else {
         let g=0;
-        while(q.length){ if(++g>3000) throw new Error('LOOP'); const n=update(state,q[0]); state=n.state; for(const c of n.commands) run(c); q.shift(); }
+        while(q.length){ if(++g>3000) throw new Error('LOOP'); const n=update(state,q[0]); state=n.state; for(const [i,c] of n.commands.entries()) try{ run(c); }catch(e){ if(i<n.commands.length-1) cutLists.count++; throw e; } q.shift(); }
       }
     } finally { q.length=0; }
   }};

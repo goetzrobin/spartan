@@ -1,4 +1,4 @@
-import {play} from './sim.mjs';
+import {play,cutLists} from './sim.mjs';
 const mode=process.argv[2], N=+(process.argv[3]||0);
 const A={ listener:['w:x','w:y','w:a','w:b','dis','en','ro','rw','p:c','p:b','throw','destroy','blur'],
  touched:['w:z','w:b','w:a','dis','en','ro','rw','p:d','throw','destroy'],
@@ -12,12 +12,12 @@ const size=(sc)=>Object.values(sc.plan).flat().length+(sc.first?.length||1)*.5+(
 const thr=(sc)=>JSON.stringify(sc.plan).includes('throw');
 const t=(sc)=>thr(sc)?'/throw':'';
 // the same sequence with one or all of its throws left out: does main show the fault there?
-function explain(sc,extra){ const spots=[]; for(const p in sc.plan) sc.plan[p].forEach((a,i)=>{ if(a==='throw') spots.push([p,i]); });
+function explain(sc,extra,cut){ const spots=[]; for(const p in sc.plan) sc.plan[p].forEach((a,i)=>{ if(a==='throw') spots.push([p,i]); });
  const without=(drop)=>({...sc,plan:Object.fromEntries(Object.entries(sc.plan).map(([p,l])=>[p,l.filter((_,i)=>!drop.some(([q,j])=>q===p&&j===i))]))});
  const seen=new Set([without(spots),...spots.map((s)=>without([s]))].flatMap((v)=>play(false,v).bad));
- if(extra.some((x)=>!seen.has(x))) stats.unexplained=(stats.unexplained??0)+1;
+ if(extra.some((x)=>!seen.has(x))) { stats.unexplained=(stats.unexplained??0)+1; if(cut) stats.cut=(stats.cut??0)+1; }
  for(const x of extra){ const e=(stats.why??={})[x+(seen.has(x)?' also on main without a throw':' ONLY HERE')]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} } }
-function check(sc){ stats.n++; const a=play(true,sc),b=play(false,sc); if(a.end!==b.end){ const k=(thr(sc)?'with':'without')+' a throw, '+(a.bad.length<b.bad.length?'fewer':a.bad.length>b.bad.length?'more':'as many')+' faults'; const e=(stats.diff??={})[k]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} if(k.includes('more')) explain(sc,a.bad.filter((x)=>!b.bad.includes(x))); } for(const x of b.bad) if(!a.bad.includes(x)) { const e=(stats.fixed??={})[x+t(sc)]??={c:0}; e.c++; } 
+function check(sc){ stats.n++; const a=play(true,sc); cutLists.count=0; const b=play(false,sc), cut=cutLists.count>0; if(a.end!==b.end){ const k=(thr(sc)?'with':'without')+' a throw, '+(a.bad.length<b.bad.length?'fewer':a.bad.length>b.bad.length?'more':'as many')+' faults'; const e=(stats.diff??={})[k]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} if(k.includes('more')) explain(sc,a.bad.filter((x)=>!b.bad.includes(x)),cut); } for(const x of b.bad) if(!a.bad.includes(x)) { const e=(stats.fixed??={})[x+t(sc)]??={c:0}; e.c++; } 
  for(const x of b.bad) (stats.main[x+t(sc)]??={c:0}).c++;
  for(const x of a.bad){ for(const [k,ok] of [['new',true],['reg',!b.bad.includes(x)]]) if(ok){ const e=stats[k][x+t(sc)]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} } } }
 const ctxs=[]; for(const eq of ['reported','refused','announced']) for(const touch of [false,true]) ctxs.push({eq,touch,owner:'form'});
@@ -40,4 +40,4 @@ console.log(mode,'n=',stats.n); console.log('MAIN',Object.entries(stats.main).ma
 
 console.log('DIFFERENT', JSON.stringify(stats.diff??{},null,1)); console.log('FIXED', Object.entries(stats.fixed??{}).map(([k,v])=>k+':'+v.c).join(' '));
 console.log('WHY', JSON.stringify(stats.why??{},null,1));
-console.log('UNEXPLAINED', stats.unexplained??0);
+console.log('UNEXPLAINED', stats.unexplained??0, 'of them with a list cut short on main', stats.cut??0);
