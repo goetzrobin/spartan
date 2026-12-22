@@ -47,7 +47,7 @@ next, and which gaps to close first. The report has the repository, the commit, 
 
 ## Time
 
-The run of localess took 5 to 10 minutes of machine time with a build of the CLI. Reading the results takes longer than the runs. If an
+The run of localess takes a few minutes of machine time, with the build of brain and the CLI. Reading the results takes longer than the runs. If an
 app does not install or build at first, I report that before I spend more on it.
 
 ## What it cannot show
