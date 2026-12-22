@@ -1,4 +1,5 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
+import { measureClosing, measureOpening } from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -93,17 +94,34 @@ test.describe('hover-card-next placement', () => {
 		near(end.card.x + end.card.width, end.link.x + end.link.width);
 	});
 
+	// BRN_HOVER_CARD_DEFAULTS: what a card waits when the 0 it was given is ignored.
+	const DEFAULT_DELAY = 600;
+	const DEFAULT_CLOSE_DELAY = 300;
+
 	test('opens at once with no delay and waits when the delay is long [pc-14, ngpc-39]', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--delays');
+		const slow = page.locator('#slow-card');
+		await expect(slow).toHaveCount(0);
+		const slowOpened = await measureOpening(page, '#slow-link', '#slow-card');
 		await page.locator('#slow-link').hover();
-		await page.waitForTimeout(500);
-		await expect(page.locator('#slow-card')).toHaveCount(0);
-		await expect(page.locator('#slow-card')).toBeVisible();
+		const waited = await slowOpened();
+		await expect(slow).toBeVisible();
+		// The inputs of the story are not in the DOM, but its card states them.
+		const delay = Number(/delay and closeDelay are (\d+)/.exec(await slow.innerText())?.[1]);
+		expect(delay, 'the story sets a delay to wait for').toBeGreaterThan(0);
+		expect(waited).toBeGreaterThanOrEqual(delay);
 
+		const instant = page.locator('#instant-card');
+		await expect(instant).toHaveCount(0);
+		const instantOpened = await measureOpening(page, '#instant-link', '#instant-card');
 		await page.locator('#instant-link').hover();
-		await expect(page.locator('#instant-card')).toBeVisible({ timeout: 300 });
+		expect(await instantOpened()).toBeLessThan(DEFAULT_DELAY);
+		await expect(instant).toBeVisible();
+
+		const instantClosed = await measureClosing(page, '#instant-link', '#instant-card');
 		await page.mouse.move(5, 5);
-		await expect(page.locator('#instant-card')).toHaveCount(0, { timeout: 500 });
+		expect(await instantClosed()).toBeLessThan(DEFAULT_CLOSE_DELAY);
+		await expect(instant).toHaveCount(0);
 	});
 });
 
