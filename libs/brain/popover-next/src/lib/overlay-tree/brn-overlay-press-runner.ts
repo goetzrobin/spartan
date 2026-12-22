@@ -5,16 +5,15 @@ import {
 	type BrnOverlayPressEvent,
 	type BrnOverlayPressTimer,
 	brnInitialOverlayPress,
-	brnOverlayPresentFor,
-	brnOverlayPressCause,
-	brnOverlayPressPath,
 	nextBrnOverlayPress,
 } from '../model/brn-overlay-press';
-import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
+import { brnOverlayPresentFor, brnOverlayPressCause, brnOverlayPressPath } from '../model/brn-overlay-press-derived';
+import type { BrnOverlayPressInput } from '../model/brn-overlay-press-policy';
+import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import { brnOutsidePlace } from './brn-overlay-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 
-export type BrnOverlayDrag = BrnOverlayTouchDrag<Element, BrnOverlayRegistration>;
+export type BrnOverlayDrag = BrnOverlayTouchStart<Element, BrnOverlayRegistration>;
 
 export type BrnOverlayPressSent = BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event>;
 
@@ -23,7 +22,7 @@ export class BrnOverlayPressRunner {
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
 		finished: (ended) => {
-			if (ended.outcome === 'completed') this.send({ type: 'press-end-elapsed' });
+			if (ended.outcome === 'completed') this._elapsed(ended.token);
 		},
 	});
 	private readonly _program = brnProgram({
@@ -40,14 +39,42 @@ export class BrnOverlayPressRunner {
 		this._program.send(event);
 	}
 
-	public click(outside: readonly BrnOverlayRegistration[]): readonly BrnOverlayRegistration[] {
-		const outcome = this._program.send({ type: 'click', outside });
-		return outcome.kind === 'stepped' && outcome.result.kind === 'click' ? outcome.result.closes : [];
+	public closes(event: BrnOverlayPressSent): readonly BrnOverlayRegistration[] {
+		const outcome = this._program.send(event);
+		if (outcome.kind !== 'stepped') return [];
+		switch (outcome.result.kind) {
+			case 'press':
+			case 'tap':
+			case 'click': {
+				return outcome.result.closes;
+			}
+			case 'none':
+			case 'dragged':
+			case 'lifted': {
+				return [];
+			}
+		}
 	}
 
-	public dragged(moved: Extract<BrnOverlayPressSent, { type: 'touch-moved' }>): BrnOverlayDrag | null {
-		const outcome = this._program.send(moved);
-		return outcome.kind === 'stepped' && outcome.result.kind === 'dragged' ? outcome.result.start : null;
+	public ended(event: BrnOverlayPressSent): BrnOverlayDrag | null {
+		const outcome = this._program.send(event);
+		if (outcome.kind !== 'stepped') return null;
+		switch (outcome.result.kind) {
+			case 'dragged':
+			case 'lifted': {
+				return outcome.result.start;
+			}
+			case 'none':
+			case 'press':
+			case 'tap':
+			case 'click': {
+				return null;
+			}
+		}
+	}
+
+	public input(): BrnOverlayPressInput {
+		return this._program.state().input;
 	}
 
 	public path(): readonly Element[] | null {
@@ -66,6 +93,19 @@ export class BrnOverlayPressRunner {
 
 	public prevented(): boolean {
 		return brnOverlayPressCause(this._program.state())?.defaultPrevented === true;
+	}
+
+	private _elapsed(timer: BrnOverlayPressTimer): void {
+		switch (timer) {
+			case 'press-end': {
+				this.send({ type: 'press-end-elapsed' });
+				return;
+			}
+			case 'touch-hold': {
+				this.send({ type: 'touch-hold-elapsed' });
+				return;
+			}
+		}
 	}
 
 	private _run(command: BrnOverlayPressCommand): void {

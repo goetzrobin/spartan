@@ -29049,6 +29049,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnTooltip",
         "inputs": [
           {
+            "name": "brnTooltip",
+            "required": false,
+            "type": "''",
+          },
+          {
             "name": "disabled",
             "required": false,
             "type": "boolean",
@@ -29313,6 +29318,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmTooltip": {
         "exportAs": "hlmTooltip",
         "inputs": [
+          {
+            "name": "hlmTooltip",
+            "required": false,
+            "type": "''",
+          },
           {
             "name": "disabled",
             "required": false,
