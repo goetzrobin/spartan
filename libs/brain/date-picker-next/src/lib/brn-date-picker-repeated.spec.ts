@@ -25,6 +25,30 @@ async function picker(attributes: string, value: Date | null = null) {
 	return { changed, control, view };
 }
 
+function watchCalendar(view: Awaited<ReturnType<typeof picker>>['view']) {
+	const calendar = view.fixture.debugElement
+		.query(By.directive(BrnDatePickerCalendar))
+		.injector.get<BrnFormControl<Date | null>>(BrnFormControl);
+	const changed = vi.fn();
+	calendar.valueChange.subscribe(changed);
+	return changed;
+}
+
+describe('the change the calendar in the popup reports', () => {
+	it.each([
+		{ pick: 'a taken pick once', attributes: '', reported: [[at(2024, 6, 15)]] },
+		{ pick: 'no canceled pick', attributes: '(valueChangeDetails)="$event.cancel()"', reported: [] },
+	])('is that of the picker: $pick', async ({ attributes, reported }) => {
+		const { changed, view } = await picker(attributes);
+		await userEvent.click(screen.getByTestId('trigger'));
+		await screen.findByTestId('popup');
+		const calendarChanged = watchCalendar(view);
+		await userEvent.click(dayOf(at(2024, 6, 15)));
+		expect(calendarChanged.mock.calls).toEqual(reported);
+		expect(changed.mock.calls).toEqual(reported);
+	});
+});
+
 describe('a date the owner was asked for and has not answered yet', () => {
 	it('is told as repeated and is not reported twice', async () => {
 		const { changed, control } = await picker('');
@@ -51,11 +75,7 @@ describe('a date the owner was asked for and has not answered yet', () => {
 		const { changed, control, view } = await picker('closeOnSelect');
 		await userEvent.click(screen.getByTestId('trigger'));
 		await screen.findByTestId('popup');
-		const calendar = view.fixture.debugElement
-			.query(By.directive(BrnDatePickerCalendar))
-			.injector.get<BrnFormControl<Date | null>>(BrnFormControl);
-		const calendarChanged = vi.fn();
-		calendar.valueChange.subscribe(calendarChanged);
+		const calendarChanged = watchCalendar(view);
 		control.propose(at(2024, 6, 15), 'input-change', new Event('blur'));
 		dayOf(at(2024, 6, 15)).click();
 		expect(changed).toHaveBeenCalledExactlyOnceWith(at(2024, 6, 15));
