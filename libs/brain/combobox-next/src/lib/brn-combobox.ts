@@ -31,6 +31,7 @@ import {
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
+import { provideBrnComboboxMembers } from './brn-combobox-members';
 import {
 	type BrnComboboxInputValueChangeDetails,
 	type BrnComboboxOptions,
@@ -169,6 +170,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			},
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
+		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 	],

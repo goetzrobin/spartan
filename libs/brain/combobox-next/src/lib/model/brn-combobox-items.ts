@@ -34,6 +34,13 @@ export function brnComboboxIsItemsGroup(entry: unknown): entry is BrnComboboxIte
 	return typeof entry === 'object' && entry !== null && 'items' in entry && Array.isArray(entry.items);
 }
 
+export function brnComboboxCollectionValues(items: BrnComboboxItems<unknown, unknown> | null): readonly unknown[] {
+	if (items === null) return [];
+	const accessors = items.accessors;
+	const leaves = brnComboboxLeafItems(items).filter((item) => item !== null && item !== undefined);
+	return accessors === null ? leaves : leaves.map((item) => accessors.getValue(item));
+}
+
 export function brnComboboxLeafItems(items: BrnComboboxItems<unknown, unknown>): readonly unknown[] {
 	const data = items.data ?? [];
 	return data.flatMap((entry) => (brnComboboxIsItemsGroup(entry) ? entry.items : [entry]));
