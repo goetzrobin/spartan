@@ -28,7 +28,7 @@ const LIST = 'libs/cli/src/generators/healthcheck/helm/released-helm-files.json'
 const messages = {
 	'parity baseline down': PARITY.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 4),
 	'parity baseline up': PARITY.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 6),
-	'parity stale map': PARITY.staleMap(),
+	'parity roadmap': PARITY.roadmap('is not a JSON list'),
 	'parity unknown component': PARITY.unknownComponent('nope', ['popover', 'tooltip']),
 	'migration-docs stale': staleMessage(),
 	'ratchet unparsed': RATCHET.unparsed('parse', ['libs/brain/a.ts:3: Parsing error: x']),
