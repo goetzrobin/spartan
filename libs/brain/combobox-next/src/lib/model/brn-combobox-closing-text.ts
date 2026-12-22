@@ -20,26 +20,8 @@ function writesQuery<Key, Value, Cause>(
 	return state.inputPlacement === 'in-popup' || !brnComboboxShowsLabel(state.value, text, context);
 }
 
-function leftBefore(text: BrnComboboxClosingText): string | null {
-	switch (text.kind) {
-		case 'untouched': {
-			return null;
-		}
-		case 'left': {
-			return text.text;
-		}
-		case 'typed': {
-			return text.left;
-		}
-	}
-}
-
-export function brnComboboxTyping<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	typed: string,
-): Live<Key, Value, Cause> {
-	if (state.kind !== 'closing') return state;
-	return { ...state, text: { kind: 'typed', text: typed, left: leftBefore(state.text) } };
+export function brnComboboxTyping<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
+	return state.kind === 'closing' ? { ...state, text: { kind: 'typed' } } : state;
 }
 
 export function brnComboboxQueryAfter<Key, Value, Cause>(
@@ -85,12 +67,19 @@ export function brnComboboxLeftover<Key, Value, Cause>(
 	state: Closing<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
-	const left = leftBefore(state.text);
-	if (left === null || state.inputPlacement !== 'in-popup' || state.inputValue === '') return false;
-	if (state.text.kind === 'typed' && state.inputValue === state.text.text) return false;
-	return (
-		context.normalizeQuery(state.inputValue) === left || state.inputValue === brnComboboxLabelOf(state.value, context)
-	);
+	switch (state.text.kind) {
+		case 'untouched':
+		case 'typed': {
+			return false;
+		}
+		case 'left': {
+			if (state.inputPlacement !== 'in-popup' || state.inputValue === '') return false;
+			return (
+				context.normalizeQuery(state.inputValue) === state.text.text ||
+				state.inputValue === brnComboboxLabelOf(state.value, context)
+			);
+		}
+	}
 }
 
 export function brnComboboxOpenedQuery<Key, Value, Cause>(

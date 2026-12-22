@@ -40,9 +40,7 @@ export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
 export type BrnComboboxQueryEdit = 'untouched' | 'changed';
 export type BrnComboboxClosingText =
-	| { readonly kind: 'untouched' }
-	| { readonly kind: 'left'; readonly text: string }
-	| { readonly kind: 'typed'; readonly text: string; readonly left: string | null };
+	{ readonly kind: 'untouched' } | { readonly kind: 'left'; readonly text: string } | { readonly kind: 'typed' };
 export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };

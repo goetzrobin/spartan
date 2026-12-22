@@ -376,4 +376,20 @@ describe('ComboboxRoot.test.tsx reopening a closing popup that holds the input',
 		await reopened(fixture);
 		expect(input().value).toBe('ap');
 	});
+
+	it('keeps text typed while closing when the parent owns the input value', async () => {
+		const fixture = await parent(() => undefined);
+		await opened(fixture);
+		await userEvent.type(input(), 'an');
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		input().focus();
+		await userEvent.keyboard('a');
+		await until(fixture, () => {
+			expect(get('popup').hasAttribute('data-ending-style')).toBe(false);
+		});
+		await settle(fixture);
+		expect(input().value).toBe('ana');
+		expect(fixture.componentInstance.inputValue()).toBe('ana');
+	});
 });

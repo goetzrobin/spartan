@@ -8,7 +8,7 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'item-removed/unknown': 'same | - | -',
-		'matching-changed': 'same | - | -',
+		'matching-changed': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'labels-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'collection-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'value-changed': 'open "an" value=Cherry [b] user-query in-popup keyboard | - | -',
@@ -88,9 +88,9 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'trigger-approached/mousedown':
 			'open "an" value=Banana [b] user-query in-popup forced keyboard awaiting-clear=first | - | keep mounted true',
 		'trigger-approached/disabled': 'same | - | -',
-		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
+		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
 		'item-hovered/still': 'same | - | -',
-		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
+		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':

@@ -14,6 +14,7 @@ import {
 	listed,
 	single,
 	step,
+	type Context,
 	type State,
 } from './brn-combobox-table-fixture.test';
 
@@ -246,11 +247,11 @@ describe('combobox reopening before the popup has hidden', () => {
 		for (const autoHighlight of ['when-filtered', 'always'] as const) {
 			for (const [key, expected] of [
 				['ArrowDown', 'a'],
-				['ArrowUp', 'd'],
+				['ArrowUp', 'c'],
 			] as const) {
 				const arrow = { ...arrowDown, press: { ...arrowDown.press, key } };
 				const asked = step(after(closing(null, 'an'), [arrow], given('an')), reopen, { ...given('an'), autoHighlight });
-				expect(brnComboboxHighlighted(asked.state)).toBeNull();
+				expect(brnComboboxHighlighted(asked.state)).toBe('b');
 				const emptied = { type: 'input-value-input-changed', value: '' } as const;
 				const answered = step(asked.state, emptied, { ...given(''), autoHighlight });
 				expect(brnComboboxHighlighted(answered.state)).toBe(expected);
@@ -265,16 +266,18 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(brnComboboxHighlighted(after(asked.state, [still, emptied], given('')))).toBe('a');
 	});
 
-	it('asks to clear the left text when the parent refused what was typed while closing', () => {
-		const typed = { type: 'input-edited', value: 'a', typed: true, composing: false, cause: 'input' } as const;
-		const state = after(closing(null, 'an'), [typed], given('an'));
-		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
+	it('keeps the automatic highlight when the parent refuses to clear its text', () => {
+		const context: Partial<Context> = { ...given('an'), autoHighlight: 'always' };
+		const asked = step(after(closing(null, 'an'), [arrowDown], context), reopen, context);
+		expect(brnComboboxHighlighted(after(asked.state, [{ type: 'matching-changed' }], context))).toBe('b');
 	});
 
-	it('clears a selected label the parent wrote over the text typed while closing', () => {
+	it('never clears text typed while closing, not even when the parent refused or replaced it', () => {
 		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
 		const wrote = { type: 'input-value-input-changed', value: 'Banana' } as const;
-		const state = after(closing('Banana', 'an'), [typed, wrote], given('Banana'));
-		expect(step(state, reopen, given('Banana')).commands).toContainEqual(clear);
+		const unanswered = after(closing('Banana', 'an'), [typed], given('an'));
+		expect(step(unanswered, reopen, given('an')).commands).not.toContainEqual(clear);
+		const replaced = after(unanswered, [wrote], given('Banana'));
+		expect(step(replaced, reopen, given('Banana')).commands).not.toContainEqual(clear);
 	});
 });
