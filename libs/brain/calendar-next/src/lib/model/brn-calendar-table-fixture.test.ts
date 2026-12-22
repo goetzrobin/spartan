@@ -13,7 +13,7 @@ function utc(year: number, month: number, date: number): Date {
 	return new Date(Date.UTC(year, month, date));
 }
 
-export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
+export const BRN_CALENDAR_UTC_DATES: Required<BrnCalendarDates<Date>> = {
 	add: (date, { days = 0, months = 0, years = 0 }) =>
 		utc(date.getUTCFullYear() + years, date.getUTCMonth() + months, date.getUTCDate() + days),
 	subtract: (date, { days = 0, months = 0, years = 0 }) =>
@@ -23,11 +23,15 @@ export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
 	compare: (a, b) => a.getTime() - b.getTime(),
 	getYear: (date) => date.getUTCFullYear(),
 	getMonth: (date) => date.getUTCMonth(),
+	monthsInYear: () => 12,
 	getDate: (date) => date.getUTCDate(),
+	getTime: (date) => date.getTime(),
 	getDay: (date) => date.getUTCDay(),
 	startOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), 1),
 	endOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
 	startOfDay: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+	getIsoDay: (date) => date.toISOString().slice(0, 10),
+	supportedDates: () => null,
 };
 
 const HOUR = 60 * 60 * 1000;
@@ -42,11 +46,15 @@ export function offsetDates(hours: number): BrnCalendarDates<Date> {
 		compare: (a, b) => a.getTime() - b.getTime(),
 		getYear: (date) => wall(date).getUTCFullYear(),
 		getMonth: (date) => wall(date).getUTCMonth(),
+		monthsInYear: () => 12,
 		getDate: (date) => wall(date).getUTCDate(),
+		getTime: (date) => date.getTime(),
 		getDay: (date) => wall(date).getUTCDay(),
 		startOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.startOfMonth(wall(date))),
 		endOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.endOfMonth(wall(date))),
 		startOfDay: (date) => back(BRN_CALENDAR_UTC_DATES.startOfDay(wall(date))),
+		getIsoDay: (date) => BRN_CALENDAR_UTC_DATES.getIsoDay(wall(date)),
+		supportedDates: () => null,
 	};
 }
 
@@ -63,6 +71,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	max: null,
 	navStart: null,
 	navEnd: null,
+	supported: null,
 	dateHidden: () => false,
 	showOutsideDays: true,
 	modifiers: {},
@@ -91,6 +100,7 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
 	arriving: { kind: 'arriving', focused: day('2026-05-15'), month: day('2026-05-01') },
+	beyond: { kind: 'beyond', focused: day('2026-05-15'), month: day('2026-05-01'), on: day('2026-06-02') },
 	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
 	'resting-asking': {
 		kind: 'resting-asking',
@@ -109,6 +119,13 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 		focused: day('2026-05-15'),
 		month: day('2026-05-01'),
 		asked: day('2026-06-20'),
+	},
+	'beyond-asking': {
+		kind: 'beyond-asking',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		asked: day('2026-06-20'),
+		on: day('2026-06-02'),
 	},
 	'moving-asking': {
 		kind: 'moving-asking',
@@ -147,6 +164,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'arriving': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)}`;
 		}
+		case 'beyond': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} on ${iso(state.on)}`;
+		}
 		case 'moving': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} from ${iso(state.from)}`;
 		}
@@ -156,6 +176,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'active-asking':
 		case 'arriving-asking': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)}`;
+		}
+		case 'beyond-asking': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)} on ${iso(state.on)}`;
 		}
 		case 'moving-asking': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)} from ${iso(state.from)}`;
@@ -185,6 +208,7 @@ export const calendarTold = (commands: readonly BrnCalendarCommand<Date, string>
 			}
 			case 'focus-cell':
 			case 'propose-change':
+			case 'report-kept':
 			case 'prevent-default':
 			case 'emit-nav-click': {
 				return [];

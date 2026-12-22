@@ -1,4 +1,6 @@
-import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
+import { brnCalendarSupports } from './brn-calendar-availability';
+import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
 import { type BrnCalendarPlace } from './brn-calendar-place';
 import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
@@ -32,6 +34,8 @@ export function brnCalendarViewOf<D>(state: BrnCalendarState<D>): BrnCalendarVie
 		case 'moving-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'moving': {
 			return 'days';
 		}
@@ -64,14 +68,16 @@ export function brnCalendarMonthCells<D>(
 ): readonly BrnCalendarViewCell<D>[] {
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
-	const entries = Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value): Entry<D> => {
+	const shown = brnCalendarSupports(context, context.today);
+	const entries = Array.from({ length: brnMonthsInYear(dates, first) }, (_, value): Entry<D> => {
 		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
+		const exists = dates.getMonth(date) === value;
 		return {
 			date,
 			value,
-			selected: brnCalendarSameMonth(dates, date, focused),
-			today: brnCalendarSameMonth(dates, date, context.today),
-			disabled: brnCalendarMonthOutOfRange(context, date),
+			selected: exists && brnCalendarSameMonth(dates, date, focused),
+			today: exists && shown && brnCalendarSameMonth(dates, date, context.today),
+			disabled: !exists || brnCalendarMonthOutOfRange(context, date),
 		};
 	});
 	return withTabStop(entries, dates.getMonth(first));
@@ -84,16 +90,17 @@ export function brnCalendarYearCells<D>(
 ): readonly BrnCalendarViewCell<D>[] {
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
+	const shown = brnCalendarSupports(context, context.today);
 	const page = brnCalendarYearPage(context, first);
 	const entries = Array.from({ length: BRN_CALENDAR_YEARS_PER_PAGE }, (_, index): Entry<D> => {
 		const value = page.start + index;
-		const date = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
+		const date = brnCalendarInYear(dates, first, value);
 		return {
 			date,
 			value,
 			selected: value === dates.getYear(focused),
-			today: value === dates.getYear(context.today),
-			disabled: brnCalendarYearOutOfRange(context, date),
+			today: shown && value === dates.getYear(context.today),
+			disabled: dates.getYear(date) !== value || brnCalendarYearOutOfRange(context, date),
 		};
 	});
 	return withTabStop(entries, dates.getYear(first) - page.start);
@@ -112,6 +119,8 @@ export function brnCalendarViewCells<D>(
 		case 'moving-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'moving': {
 			return [];
 		}
@@ -141,6 +150,8 @@ export function brnCalendarViewYears<D>(
 		case 'moving-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'moving': {
 			return { start: dates.getYear(place.month), end: dates.getYear(place.month) };
 		}

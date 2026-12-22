@@ -1,0 +1,101 @@
+explicit-state: changes needed
+
+No blocker under the seven explicit-state checklist items. The verdict comes from one item 2 finding (finding 4) plus behaviour faults in forms, focus and migration rows. I read the code at eba3e9dc and ran nothing, so "confirmed" means confirmed by reading.
+
+Path shorthand: `DP` = `libs/brain/date-picker-next/src/lib`, `FC` = `libs/brain/form-control-next/src/lib`.
+
+## HIGH
+
+**1. After a blocked submit, focus goes to the wrong element when the picker has a text field.** Confirmed.
+- Where: `DP/brn-date-picker.ts:46-57` (providers), with `FC/brn-form-control-field.ts:12` and `:28-34`.
+- The picker does not provide `BRN_FORM_CONTROL_MEMBERS`, so the form uses the fallback `brnFormControlFocusTarget(host)`. Its `FOCUSABLE` selector matches only buttons and `[tabindex="0"]`, never a plain `<input>`.
+- Sequence: `form[brnForm]` > `brnField` > picker with input, Clear, Trigger (the order in the stories). The user submits with the field blocked, and the first button in the group is picked, which is Clear.
+  - Empty field: Clear has `hidden`, so `focus()` does nothing and focus moves nowhere.
+  - Rejected text in the field: focus lands on "Clear date".
+- combobox-next avoids this with `provideBrnComboboxMembers` (`focusTarget: input ?? trigger`).
+- Fix: provide members with `focusTarget: () => registered input ?? trigger`. Add a test that submits an invalid form and checks focus is on the text field. No current test covers this; the InField e2e test uses only a trigger.
+
+**2. `required` on the picker is not enforced, although it is a public input.** Confirmed.
+- Where: `DP/brn-date-picker.ts:60`, `DP/brn-date-picker-inputs.ts:13`, `DP/brn-date-picker-input.ts:46`, `DP/brn-date-picker-store.ts:140-153`.
+- a) Trigger only: the only form input is `type="hidden"`, which browsers exclude from constraint validation. `<hlm-date-picker required name="day">` submits `day=` with no error, in a native form and in a `brnField`. select-next uses `hiddenValue` (a visually hidden real input) for this.
+- b) With a text field: type "nope", then blur. The date is null, but the visible `<input required>` is non-empty, so it is natively valid. The form submits `day=` while the field shows `aria-invalid="true"`.
+- c) The calendar in the popup does not know about `required`. `BrnCalendarOwner` has no `required`, and `brn-calendar-root.ts` passes only its own `_control.required()`. Pressing the selected day again clears a required date.
+- `Validators.required` on a form control does work, because the value is null.
+- Fix:
+  - Render the value through a validatable hidden input for the trigger-only case.
+  - Make the rejected state count as invalid for validation.
+  - Add `required()` to `BrnCalendarOwner` and combine it with the calendar's own.
+  - Add one test for each of a, b and c.
+
+## MEDIUM
+
+**3. Migration rows leave out what makes the migrated markup equivalent.** Confirmed. File: `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`, with the same text in `migrating-to-2.data.ts`.
+- `trigger-component` (line 121): the 1.x trigger defaults to `variant="outline"` and adds `justify-between`. The step says only "move ... variant to hlmBtn", and the `hlmBtn` default is `default`. Someone who never set `variant` gets a filled primary button.
+- `input-component` (line 131): 1.x supplied "Clear date" and "Open calendar" as default labels. The step mentions only moving `clearAriaLabel` and `calendarAriaLabel`. Someone who never set them ends up with two unnamed icon buttons.
+- `migrations/README.md:121` says the file lists every changed input, output, part and behaviour. I found no row for these public 1.x members of `HlmDatePicker`: `popover`, `formattedDate`, `hasDate`, `disabledState`.
+- Fix: state the old defaults in both steps, and add a row for the members.
+
+**4. A refused text loses its invalid mark while it is still shown.** Item 2, should fix. Confirmed.
+- Hidden state: whether the text being edited was already refused.
+- Where: `DP/model/brn-date-picker-text-steps.ts:61`. `rejected` + `input-focused` becomes `editing`, and `brnDatePickerTextRejected(editing)` is false (`brn-date-picker-text-derived.ts:56`).
+- Sequence: type "nope" and blur, so the field is marked invalid. Focus it again without typing, and `aria-invalid` and `data-rejected` disappear. A screen reader user who returns to fix the field is not told it is wrong.
+- Pressing Enter on an invalid text also closes the popup and gives no mark until blur.
+- The migration row `rejected-text-is-invalid` (line 208) promises the mark "while it shows a text that is not its date", which is not what happens.
+- The specs do not catch this: `brn-date-picker-text.spec.ts` checks the attribute only after blur or after new typing.
+- Fix: stay in `rejected` with `focused: true` until `input-edited`, and let Enter on an invalid text move to that state. Otherwise, correct the row.
+
+**5. `monthsInYear` is a new required member of the public 1.x interface `BrnDateAdapter`.** Confirmed.
+- Where: `libs/brain/date-time/src/lib/date-adapter.ts:83`, commit 6be5ce1f.
+- Every custom adapter stops compiling, including for people who use only 1.x components. An adapter that escapes type checking fails at runtime in calendar-next.
+- The commit has no breaking-change footer, although there is a migration row.
+- The branch's own handoff file still lists `libs/brain/date-time` as not allowed (`.agents/handoff/helper34-calendar.md:11-13`), while its round 3 notes list this change as done. I could not tell whether the owner approved it.
+- Fix: get the owner's decision, then either keep it and mark it breaking, or make it optional with 12 as the calendar-next fallback. Correct the handoff file either way.
+
+**6. The port of `old-dp-6` changes the scenario, and the trace does not say so.** Confirmed.
+- Where: `libs/helm/date-picker-next/src/lib/hlm-date-picker-form.1x.spec.ts:52-68`.
+- The 1.x test opens and closes the trigger, then expects touched and invalid. The port adds `validationMode="onBlur"` and moves focus to Save first.
+- The `touched-on-blur` row explains the focus move. Nothing explains the validation mode, and `old-dp-6` in `date-picker-traces.md` has no difference note, unlike the calendar traces. It counts as a plain pass.
+- Fix: add the note with the row id, and mention the validation mode.
+
+## LOW
+
+**7. The default `parse` returns a native `Date` for every adapter.** Confirmed by reading the adapters.
+- Where: `DP/brn-date-picker-config.ts:27`, used at `brn-date-picker-store.ts:218`.
+- With the Luxon adapter and no custom `parse`, blurring any non-empty text calls `date.toMillis()` on a `Date` and throws inside the blur handler. In 1.x the parse step itself did not throw.
+- Fix: throw a clear message that `parse` is needed for this adapter, or check that the parsed value belongs to the adapter.
+
+**8. `form.reset()` over a refused text leaves the text, now with an error mark.** Confirmed.
+- `brn-date-picker-text.spec.ts:98` fixes the text part "as 1.x", which is accurate. But 1.x had no error mark, so a form reset after a save now shows a red field.
+- The value goes from null to null, so the model gets no event. Suggest the owner decides whether a reset should clear it.
+
+**9. Two negative popup checks may pass too early.** Suspected.
+- Where: `brn-date-picker-text.spec.ts:220` and `:251`. Both assert the popup is absent right after the key or click, while the positive case waits with `findByTestId`. A popup that opened one render late would not fail them.
+- Fix: wait for a render first, or assert that `openChange` was not called.
+
+**10. The parity status is out of date.** Confirmed. `tools/parity/roadmap.json:116`, and `PARITY.md:39` generated from it, still say "no date picker yet".
+
+**11. Possible lost focus after Enter in one narrow calendar case.** Suspected, very small window.
+- Where: `libs/brain/calendar-next/src/lib/model/brn-calendar-day-steps.ts:133`. The old check on the place was replaced by a check on the state kind.
+- In `moving`, a `day-focused` beyond the month is ignored. Enter on that day before the next render therefore gives `active` with no `focus-day` command, where the old rows gave `arriving` plus `focus-day`.
+- The table rows were changed to match. The normal path through `beyond` is correct.
+
+## Changed assertions
+- calendar-next: `brn-calendar-focus-claims.spec.ts` and `brn-calendar-focus-missed.spec.ts` now expect `beyond` instead of `resting`. That follows from the new state and is not a weakening.
+- The expected outcome of the "enter on the last day beyond" rows also changed; finding 11 covers the one I question.
+- The text model table got stricter: it now also checks the cause and the settle target.
+
+## Checklist
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found. The trigger's Tab `focus-guard` matches `brn-popover-trigger.ts`.
+4. Intercepted outputs: none found. The store listens through `behavior.use({ announced })`, as select-next does.
+5. Undecided pairs: none found. `beyond` and `beyond-asking` have full typed rows, and I saw no `default:` or optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: no count went up and I saw no new lint disable. `a11y-baseline.json` gains five pages at 0.
+
+## Not checked
+- No tests, lint, ratchet, type check, build or browser were run, and I did not use the network.
+- I did not read every line of the diff. I only sampled the long generated parts: the `beyond`, `extend` and text transition tables, the ui docs snapshot, and the docs data copy of the migration rows. I did not compare that copy with the JSON row by row.
+- I did not trace what the popover does when the calendar button is pressed while the text field had opened the popup, or how a native form reset affects the shown text.
+- Server rendering was not reviewed. I saw no server spec for the date picker in the diff.
+- For parity I compared `old-dp-1` to `12` with their 1.x sources. I did not open the 1.x bodies of `old-dp-13` to `21` in `date-picker.manual.spec.ts`.

@@ -9,6 +9,7 @@ export const BRAIN_WITH_FLOATING_UI = [
 	'autocomplete',
 	'combobox',
 	'context-menu',
+	'date-picker',
 	'dialog',
 	'drawer',
 	'hover-card',

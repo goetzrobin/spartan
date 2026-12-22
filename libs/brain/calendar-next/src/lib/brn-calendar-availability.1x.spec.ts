@@ -11,6 +11,7 @@ function limits(overrides: Partial<BrnCalendarLimits<Date>> = {}): BrnCalendarLi
 		max: null,
 		navStart: null,
 		navEnd: null,
+		supported: null,
 		dateDisabled: () => false,
 		dateHidden: () => false,
 		...overrides,

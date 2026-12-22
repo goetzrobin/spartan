@@ -111,7 +111,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		host = fixture.componentInstance;
 		setup(host);
 		await settle(fixture);
-		host.popover()?.behavior.use({ closeWatcher: () => watches });
+		host.popover()?.behavior.add({ closeWatcher: () => watches });
 		if (host.controlled()) {
 			host.open.set(true);
 		} else {
@@ -231,7 +231,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 
 	it('claims Escape for the popover, so the browser does not turn the key into a close request it would not take', async () => {
 		await openWith(true, (host) => host.cancels.set(true));
-		host.popover()?.behavior.use({ closeOnEscape: () => false });
+		host.popover()?.behavior.add({ closeOnEscape: () => false });
 		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 		document.body.dispatchEvent(key);
 		await settle(fixture);
@@ -249,7 +249,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 		host
 			.popovers()
 			.at(-1)
-			?.behavior.use({ closeOnEscape: () => false });
+			?.behavior.add({ closeOnEscape: () => false });
 		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 		document.body.dispatchEvent(key);
 		await settle(fixture);
@@ -260,7 +260,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover close watcher (%s)', (_mode, 
 
 	it('leaves Escape alone for a popover without a watcher that does not take it', async () => {
 		await openWith(false);
-		host.popover()?.behavior.use({ closeOnEscape: () => false });
+		host.popover()?.behavior.add({ closeOnEscape: () => false });
 		const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 		document.body.dispatchEvent(key);
 		await settle(fixture);

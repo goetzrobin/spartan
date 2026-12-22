@@ -123,7 +123,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup initialFocus (%s)', (_m
 
 		it('goes before the initial focus of the behavior, which counts when the popup sets none', async () => {
 			const fixture = await create(true);
-			fixture.componentInstance.popover().behavior.use({ initialFocus: () => false });
+			fixture.componentInstance.popover().behavior.add({ initialFocus: () => false });
 			await open(fixture);
 			expect(document.activeElement).toBe(get('first'));
 

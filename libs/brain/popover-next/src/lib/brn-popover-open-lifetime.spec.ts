@@ -33,7 +33,7 @@ class UnmountOnClose implements OnChanges {
 @Directive({ selector: '[brnTestLeavesFocus]' })
 class LeavesFocus {
 	constructor() {
-		inject(BrnPopover).behavior.use({ initialFocus: () => false });
+		inject(BrnPopover).behavior.add({ initialFocus: () => false });
 	}
 }
 

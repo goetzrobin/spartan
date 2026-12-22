@@ -21,6 +21,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		max: null,
 		navStart: null,
 		navEnd: null,
+		supported: null,
 		dateHidden: () => false,
 		showOutsideDays: true,
 		modifiers: {},

@@ -96,7 +96,9 @@ export function brnTakesPress(
 	input: BrnOverlayPressInput,
 	moment: BrnOverlayPressMoment,
 ): boolean {
-	return overlay.takesOutsidePress() && brnPressCloses(overlay.pressPolicy(), input, moment);
+	if (!overlay.takesOutsidePress()) return false;
+	const policy = overlay.pressPolicy();
+	return policy !== null && brnPressCloses(policy, input, moment);
 }
 
 export function brnReachedBy(

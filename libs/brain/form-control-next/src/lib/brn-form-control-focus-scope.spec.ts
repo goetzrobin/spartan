@@ -243,4 +243,113 @@ describe('BrnFormControl focus scope', () => {
 			expect(warn).toHaveBeenCalledTimes(1);
 		});
 	});
+
+	describe('with registered elements', () => {
+		async function registeredScope() {
+			const view = await render(`<brn-test-registered-scope /><button data-testid="outside">outside</button>`, {
+				imports: [TestRegisteredScope],
+			});
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestRegisteredScope;
+			return control;
+		}
+
+		it('listens on the host alone, so that Angular can replay a focus that came before hydration', async () => {
+			const control = await registeredScope();
+			const listen = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+			control.focusRegions.register(screen.getByTestId('help'));
+			expect(listen).not.toHaveBeenCalled();
+			listen.mockRestore();
+			screen.getByTestId('help').focus();
+			expect(control.focused()).toBe(true);
+		});
+
+		it('counts the focus of a child of a registered element', async () => {
+			const control = await registeredScope();
+			const first = screen.getByTestId('first');
+			const child = document.createElement('input');
+			first.after(child);
+			const wrapper = document.createElement('span');
+			child.replaceWith(wrapper);
+			wrapper.append(child);
+			control.focusRegions.register(wrapper);
+			child.focus();
+			expect(control.focused()).toBe(true);
+			screen.getByTestId('outside').focus();
+			expect(control.focused()).toBe(false);
+		});
+
+		it('sees an element inside the shadow root of a child through that child', async () => {
+			const control = await registeredScope();
+			const child = document.createElement('div');
+			screen.getByTestId('first').after(child);
+			const inside = document.createElement('input');
+			child.attachShadow({ mode: 'open' }).append(inside);
+			control.focusRegions.register(inside);
+			inside.focus();
+			expect(control.focused()).toBe(true);
+			screen.getByTestId('outside').focus();
+			expect(control.focused()).toBe(false);
+		});
+
+		it('keeps the focus in the host scope when it moves inside a registered element of a shadow root', async () => {
+			const touched = vi.fn();
+			const view = await render(`<brn-test-host-scope (touched)="touched()" />`, {
+				imports: [TestHostScope],
+				componentProperties: { touched },
+			});
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestHostScope;
+			const child = document.createElement('div');
+			screen.getByTestId('first').after(child);
+			const [region, one, two] = ['div', 'button', 'button'].map((tag) => document.createElement(tag));
+			if (!region || !one || !two) throw new Error('three elements are made');
+			region.append(one, two);
+			child.attachShadow({ mode: 'open' }).append(region);
+			control.focusRegions.register(region);
+			one.focus();
+			two.focus();
+			expect(control.focused()).toBe(true);
+			expect(touched).not.toHaveBeenCalled();
+		});
+
+		it('lets an element of the page hold the focus of one that is nested in a shadow root', async () => {
+			const control = await registeredScope();
+			const outer = document.createElement('div');
+			const inner = document.createElement('input');
+			outer.attachShadow({ mode: 'open' }).append(inner);
+			const around = document.createElement('div');
+			around.append(outer);
+			screen.getByTestId('first').after(around);
+			const unregister = control.focusRegions.register(inner);
+			control.focusRegions.register(around);
+			inner.focus();
+			unregister();
+			expect(control.focused()).toBe(true);
+		});
+
+		it.each(['outer first', 'inner first'])(
+			'lets the outer one of two nested elements hold the focus, %s',
+			async (order) => {
+				const control = await registeredScope();
+				const outer = document.createElement('div');
+				const inner = document.createElement('input');
+				outer.append(inner);
+				screen.getByTestId('first').after(outer);
+				if (order === 'outer first') control.focusRegions.register(outer);
+				const unregister = control.focusRegions.register(inner);
+				if (order === 'inner first') control.focusRegions.register(outer);
+				inner.focus();
+				unregister();
+				expect(control.focused()).toBe(true);
+			},
+		);
+
+		it('throws for an element outside the control, whose focus the host never sees', async () => {
+			const control = await registeredScope();
+			expect(() => control.focusRegions.register(screen.getByTestId('outside'))).toThrow(
+				'BrnFormControl: the registered element is outside the control. ' +
+					"With `focusScope: 'registered'` the control hears the focus on its host only, so it would never notice this element. " +
+					"Fix: register an element inside the control, or provide `focusScope: 'host'`.",
+			);
+		});
+	});
 });

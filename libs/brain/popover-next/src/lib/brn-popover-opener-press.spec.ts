@@ -51,7 +51,7 @@ describe.each(brnChangeDetectionModes)(
 			TestBed.configureTestingModule({ providers });
 			fixture = TestBed.createComponent(Host);
 			await settle(fixture);
-			fixture.componentInstance.popover().behavior.use({ popupPress: () => 'keeps-hover' });
+			fixture.componentInstance.popover().behavior.add({ popupPress: () => 'keeps-hover' });
 			await userEvent.hover(get('trigger'));
 			await settle(fixture, 20);
 			expect(find('popup')).not.toBeNull();

@@ -42,6 +42,12 @@ describe('shared menu rows', () => {
 		delete kept.step;
 		assert.deepEqual(rowsOf('dropdown-menu')[0], { ...kept, to: part.from, by: 'nothing', note: 'Same name.' });
 		assert.deepEqual(rowsOf('menubar')[0], { ...part, to: 'hlmMenubarItem' });
+
+		const rows = [{ ...part, sameName: 'notice', sameNote: 'Same name, but look.' }];
+		write('tools/migration/menu-rows.json', { menus, rows });
+		const noticed = { ...kept, to: part.from, by: 'notice', note: 'Same name, but look.' };
+		assert.deepEqual(rowsOf('dropdown-menu')[0], noticed);
+		assert.deepEqual(rowsOf('menubar')[0], { ...part, to: 'hlmMenubarItem' });
 	});
 
 	it('names every menu value that the rows of this repo use', () => {

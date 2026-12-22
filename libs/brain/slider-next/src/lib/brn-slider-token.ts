@@ -2,6 +2,7 @@ import { inject, InjectionToken, type Signal } from '@angular/core';
 import type { BrnOrientation, BrnProgramOutcome, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnSliderSettings } from './brn-slider-config';
 import type { BrnSliderAxis, BrnSliderThumbElements } from './brn-slider-dom';
+import type { BrnSliderThumbFocus } from './brn-slider-focus';
 import type { BrnSliderEvent, BrnSliderResult, BrnSliderState } from './model/brn-slider-model';
 import type { BrnSliderLayout, BrnSliderStyle } from './model/brn-slider-views';
 
@@ -41,6 +42,7 @@ export interface BrnSliderRef {
 	formatGiven(): boolean;
 	send(event: BrnSliderEvent<Event>): BrnProgramOutcome<BrnSliderResult>;
 	render(): void;
+	readonly registerThumbFocus: BrnSliderThumbFocus;
 }
 
 export const BRN_SLIDER = new InjectionToken<BrnSliderRef>('BrnSlider');

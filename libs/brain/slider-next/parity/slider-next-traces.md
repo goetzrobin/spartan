@@ -21,7 +21,8 @@ the form control, `valueChangeDetails` (cancelable, with Base UI's `reason` and 
 and reports the start of a drag (`track-press`, then `drag`), `valueCommitted` and `valueCommittedDetails` (with the
 reason) end an interaction. There are no `dragStart` / `dragEnd` outputs (owner decision). Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
 `thumbAlignment`, `thumbCollisionBehavior`, `rangeDrag`, `inverted`, `format`, `locale`, `dir`, `disabled`, `name`, `form`, `id`,
-`aria-labelledby` and `aria-describedby`; a thumb takes `disabled`, `tabIndex`, `getAriaLabel`, `getAriaValueText` and
+`aria-labelledby` and `aria-describedby`; `focusRegion` (`thumbs`, or `root` as in 1.x) is a config setting only, because it is decided once
+when the slider is created; a thumb takes `disabled`, `tabIndex`, `getAriaLabel`, `getAriaValueText` and
 the aria attributes.
 
 ## The model
@@ -514,8 +515,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 4. `sld-175` **forwards focus and blur to the input so `currentTarget` is the input** (react-only: the hidden input)
 5. `sld-176` **does not commit field validation when moving focus between range thumbs** (browser; covered)
    thumb.
-6. `sld-177` **commits field validation when focus moves from a thumb to an arbitrary Control child** (browser; gap)
-   gap, a difference. Upstream (thumb/SliderThumb.test.tsx:389) commits field validation when focus moves from a thumb to another focusable child of the root. The shared form control watches focus on the whole root, so that move does not blur the field. Proposal: an engine change letting the form control take the thumbs as its focus scope.
+6. `sld-177` **commits field validation when focus moves from a thumb to an arbitrary Control child** (browser; covered)
+   focus region. Only the thumbs count as the focus of the form control (`focusScope: 'registered'`, `thumb/SliderThumb.tsx:374-390`). `focusRegion: 'root'` in the config keeps the whole slider as the control, as 1.x did. Other focusable content inside a thumb counts as the thumb here, and leaving it touches the field; upstream listens on the input only. Several thumbs in the shadow root of one child cannot be told apart, so removing one can end the focus of another.
 
 ### change
 

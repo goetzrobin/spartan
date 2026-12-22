@@ -39,8 +39,10 @@ hover card, and renames the config where it holds only delays. It reports the re
 stays on the trigger when the hover card has several triggers, has the input already, or when a bound value
 can read a variable that the template declares between the two.
 
-`../healthchecks/menus-2.ts` only reports. A 1.x menu is a trigger and a `<ng-template>` with dropdown menu
-parts, and all of it moves at once: see the `template-to-parts` examples. The check follows the template
+A 1.x menu is a trigger and a `<ng-template>` with dropdown menu parts, and all of it moves at once: see the
+`template-to-parts` examples. `../healthchecks/menus-2.ts` rewrites one shape of a dropdown menu: a button that opens a
+template right beside it, which nothing else uses, with plain items only (`../utils/menu-rewrite.ts`). It reports every
+other one. A label without a group is reported in 1.x and in 2.0 markup, because the 2.0 menu throws for it. The check follows the template
 reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in.
 A `<hlm-dropdown-menu>` or `<hlm-dropdown-menu-sub>` that no trigger of its file opens is reported one time,
 with the names of all three menus, because the file does not say which menu opens it. The attributes
@@ -55,8 +57,9 @@ overwritten, and `pnpm migration-docs --check` fails. A row that one menu has fo
 
 The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json`. A 1.x tooltip is an attribute
 with a text or a template; `hlmTooltip` alone is the root of 2.0. It rewrites the helm tooltips that surely hold a text
-(`../utils/tooltip-text.ts`) on an element that keeps working (`../utils/tooltip-rewrite.ts`), and reports the others. `../healthchecks/removed-names-2.ts`
-reports names of dialog, sheet, tabs and select that 2.0 does not have and no other check reports.
+(`../utils/tooltip-text.ts`) on an element that keeps working (`../utils/tooltip-rewrite.ts`), and reports the others.
+`../healthchecks/removed-names-2.ts` reports names of dialog, sheet, tabs, collapsible, toggle, toggle group, combobox and
+select that 2.0 does not have and no other check reports.
 
 `tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
@@ -84,7 +87,7 @@ it yet.
 `combobox-1x.json` holds the intended changes that a 1.x combobox test points at (`enter-does-not-open`,
 `tab-not-prevented`, `close-on-trigger-click-removed`), every key of the 1.x config, the helm parts and inputs
 that no longer compile, and every name that 1.x brain exports and 2.0 does not. It is not a full map of the 1.x
-API yet, and no health check reads it.
+API yet. `Names 2.0 does not have` reports its inputs, parts, config keys and type arguments, and no other row.
 
 `autocomplete-1x.json` lists the known intended changes from 1.x to autocomplete-next. No 1.x test is closed
 by a row: each 1.x test has a port in the rewrite. It is not a full map of the 1.x API yet, and no health
@@ -98,15 +101,15 @@ scroll-area-next. 1.x has no tests; the own traces `ng-sa-1` and `ng-sa-2` of th
 `scrollbars-on-hover` and `thumb-track-variables` in their notes. No health check reads it yet.
 
 `toggle-1x.json` lists every intended change from 1.x to toggle-next. One row is pointed at from the
-rewrite's inventory (`generated-ids`, by the note of `old-tgl-4`, whose ported test still covers it);
-no health check reads it yet.
+rewrite's inventory (`generated-ids`, by the note of `old-tgl-4`, whose ported test still covers it).
+`Names 2.0 does not have` reads two rows, `state-input` and `state-change-output`.
 `toggle-group-1x.json` lists every intended change from the 1.x toggle group to toggle-group-next. One row
 is pointed at by 1.x tests (`roving-focus`, by the five keyboard walks of the 1.x e2e specs, which reached
-every item with Tab); the others record changes whose 1.x tests have a port in the rewrite. No health
-check reads it yet.
+every item with Tab); the others record changes whose 1.x tests have a port in the rewrite. `Names 2.0
+does not have` reads two rows, `type-input` and `change-output`.
 `collapsible-1x.json` lists every intended change from 1.x to collapsible-next. One row is pointed at
-by 1.x tests (`aria-controls-while-open`); the others record changes that no 1.x test covers. No
-health check reads it yet.
+by 1.x tests (`aria-controls-while-open`); the others record changes that no 1.x test covers. `Names
+2.0 does not have` reads one row, `open-inputs`.
 `switch-1x.json` lists every intended change from the 1.x switch to switch-next. No 1.x test is closed
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
@@ -127,6 +130,9 @@ reads it yet.
 `carousel-1x.json` lists every intended change from the 1.x carousel (helm only, on embla-carousel-angular)
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
+
+`date-picker-1x.json` lists every input, output, part and behaviour of the 1.x single date picker that changes in
+date-picker-next. The multiple, range and month-year pickers are not in it yet, and no health check reads it yet.
 
 `calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
 accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port

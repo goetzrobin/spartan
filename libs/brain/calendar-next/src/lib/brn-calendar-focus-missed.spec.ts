@@ -37,6 +37,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			back.state,
 			{
 				type: 'key-pressed',
+				repeat: false,
 				key: 'ArrowRight',
 				modifiers: [],
 				direction: 'ltr',
@@ -121,7 +122,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 		expect(calendarRowOf(step.state)).toBe('active 2026-05-13 in 2026-05-01');
 	});
 
-	it('rests when the runner saw the focus on the outside copy of a day whose own month is shown too', () => {
+	it('says where the focus is when the runner saw it on the outside copy of a day whose own month is shown too', () => {
 		const moving: BrnCalendarState<Date> = {
 			kind: 'moving',
 			focused: day('2026-05-20'),
@@ -137,7 +138,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			},
 			calendarContext({ numberOfMonths: 2 }),
 		);
-		expect(calendarRowOf(step.state)).toBe('resting 2026-05-20 in 2026-05-01');
+		expect(calendarRowOf(step.state)).toBe('beyond 2026-05-20 in 2026-05-01 on 2026-06-01');
 		expect(step.commands).toEqual([]);
 	});
 

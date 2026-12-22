@@ -1,0 +1,67 @@
+explicit-state: changes needed
+
+No blocker. I could not disprove the claim that no overlay in this repository behaves differently (what I checked is after the findings). The verdict is "changes needed" because checklist items 1 and 5 are not "none found".
+
+This was a reading review of `git diff 75fbc4212 817ecb2e7 -- libs`. Not run: `pnpm ratchet --only explicitState --report`, vitest, typecheck, lint, Playwright.
+
+## Findings
+
+**1. `libs/brain/popover-next/src/lib/brn-popover-runner.ts:54-55` and `model/brn-popover-outside-press.ts:13-16` (item 1, should fix)**
+- Hidden state: "whether the popover covers the page right now".
+- `scene.cover` is read from `BrnPageBlock._backdrop`, a mutable DOM reference outside the model (`brn-popover-page-block.ts:18`, written at `:73` and `:88`). The read itself is old. This diff makes it an input of a public policy function, next to `scene.modality`, which comes from the model.
+- The two fields can disagree and nothing explains why. Case: a `modal` popover with a hover trigger opens on hover. It is `open`, `mode.kind` is `'hovering'` and `modality.blocksPage` is `true`, but `show-backdrop` only runs on pinning (`pinCommands`, `brn-popover-steps.ts:163-173`). The policy is asked with `{ modality: { blocksPage: true }, cover: 'none' }`. A policy that reads `blocksPage` to mean "there is a backdrop" gives the wrong answer until the popover is pinned.
+- `brn-popover-outside-press-scene.spec.ts` only covers a program open, where the two agree.
+- Explicit form: derive the cover in a pure function of the open state (`mode.kind === 'pinned' && modality.blocksPage` gives `'backdrop'`, otherwise `'none'`) and use it in the runner. Add a hover-opened modal row to the scene spec.
+
+**2. `libs/brain/popover-next/src/lib/brn-popover-runner.ts:55` with `model/brn-popover-option-model.ts:24-28` (item 1, should fix)**
+- Hidden state: "engine state changed by a policy".
+- The runner passes `state.modality` itself, not a copy. `BrnOutsidePressScene.modality` is `readonly`, but the fields of `BrnPopoverModality` are not.
+- Case: `outsidePress: (scene) => { scene.modality.blocksPage = false; return policy; }` compiles and changes the model's state without an event. On close, `unpinCommands` (`brn-popover-steps.ts:175-181`) then sees `blocksPage: false` and does not send `hide-backdrop`, so the backdrop stays over the page. No policy in the repository does this. `api.state()` already exposes the same object, so the hole is wider now, not new.
+- Explicit form: make the three fields of `BrnPopoverModality` `readonly`.
+
+**3. `libs/brain/popover-next/src/lib/model/brn-popover-outside-press.ts:20` and `model/brn-overlay-press-policy.ts:41` (item 5, should fix)**
+- Hidden state: none. This is a state kind that cannot occur.
+- `BrnComponentOutsidePress` has the member `'unnamed'`, but its only production source is `BrnPopoverBehaviors.outsidePress`. That returns `BrnNamedOutsidePress`, because it already falls back to `brnPopoverOutsidePress` (`brn-popover-behavior.ts:74`). Only `brn-overlay-press-policy.spec.ts:37` passes `'unnamed'`.
+- The default for "nobody named a policy" therefore exists twice. Case: someone changes the default in the `'unnamed'` branch and updates that spec. The spec passes and a plain `brnPopover` does not change.
+- Explicit form: delete `'unnamed'`, its branch and its assertion, let `brnRegisteredPressPolicy` take `BrnNamedOutsidePress`, and keep `brnPopoverOutsidePress` as the only default.
+
+**4. `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-registration.ts:21` and `brn-popover-runner.ts:53` (item 2, note)**
+- Hidden state: "registered in the tree, but not open", written as `pressPolicy() === null`.
+- Whether an overlay takes a press is now `takesOutsidePress() && pressPolicy() !== null && ...` (`brn-overlay-press.ts:99-101`). I found no press that reaches the null case: `leave-tree` is the first command of `closeFrom` and of `brnTeardown`. If one did, `closing`, `closed` and `suspended` ignore `outside-press`, so the result is the same as before.
+- Explicit form: one answer from the registration, for example `{ kind: 'not-taken' } | { kind: 'taken'; policy }`, replacing the boolean and the nullable value.
+
+**5. `libs/brain/popover-next/src/lib/brn-popover-behavior-source.ts:9-15` (no checklist item, note: a break for code outside the repository)**
+- `behavior` is public on `BrnPopover`, and `use` was the only way to add to it. Two cases for an app directive on the same element as `brnDialog`:
+  - It calls `use({ closeOnEscape })`. This no longer compiles. If it was compiled against the old version, it throws when it runs after `BrnDialog`, and works when it runs before.
+  - It names a policy in `use` and runs first. Then `BrnDialog`'s own constructor throws, and the stack points at the library, not at the app's directive.
+- A component that returned `'by-backdrop'` now gets `touch: 'sloppy'` without a backdrop, where it got `'drag'` before. The exported type `BrnComponentOutsidePress` is gone.
+- Nothing in `libs` or `apps` is affected. Record it as a breaking change in the pull request body.
+
+**6. `libs/brain/popover-next/src/lib/brn-popover-library-policies.server.spec.ts:5,43-48` (no checklist item, note: test gap)**
+- The "names none" check only finds libraries that host `BrnPopover` directly. `drawer-next` and `sheet-next` host `BrnDialog` (`brn-drawer.ts:90`, `brn-sheet.ts:29`), so no assertion says they get the dialog's policy. `libs/helm` is not scanned.
+- `[^\]]*` in `HOSTS_POPOVER` stops at the first `]`. `hostDirectives: [{ directive: X, inputs: ['a'] }, BrnPopover]` is not seen as hosting the popover. Case: a new library written that way and naming no policy passes this spec.
+
+## Attempt to disprove "no overlay behaves differently"
+
+- **Policy value.** At the base commit no library set `outsidePress`, so all of them got `brnDragPressPolicy(cover)`. Each `use` call now names `brnDragOutsidePress`, which returns `brnDragPressPolicy(scene.cover)` with the same cover. The app's `outsidePress` setting still wins, with the same values.
+- **Merge order.** `merged` gives the same result as the old `use`: the later field wins and `announced` handlers run in call order. `add` can neither set nor remove the policy, so its position relative to `use` does not matter.
+- **Libraries where several directives set one overlay.** I found one `use` per popover in each:
+  - dialog: `BrnDialogNesting` adds, `BrnDialog` uses.
+  - alert dialog: `BrnDialogNesting` adds, `BrnAlertDialog` uses. It does not host `BrnDialog`, so there is no second `use`.
+  - sheet: through `BrnDialog`.
+  - drawer: `BrnDialog` uses; `BrnDrawer` and `BrnDrawerVirtualKeyboardProvider` add.
+  - menu, submenu, context menu, menubar: `BrnMenuStore` uses; `BrnMenuPopup`, `BrnSubmenu`, `BrnContextMenu` and `BrnMenubarMenu` add. The store is provided on the same directive as its popover, so there is one store per popover. If the store is created after the directive's `add`, or before it, the policy is the same.
+  - select, combobox, autocomplete: one `use`, in the store.
+  - tooltip, hover card, navigation menu: one `use`, in the directive.
+- **Overlapping fields.** `closeOnOutsidePress` (context menu), `initialFocus` (menu popup, drawer) and `closeWatcher` (drawer) keep the order they had before. A menu popup that mounts again calls `add`, so it does not throw.
+- **The new "only while open" rule.** See finding 4: no press that changes the outcome.
+
+## Checklist
+
+1. Stored state outside the model: findings 1 and 2. `_source` in `brn-popover-behavior.ts:50` is still a mutable field, as before; no new mutable field, container or timer.
+2. Re-derived modes: finding 4 (`brn-overlay-press.ts:99-101`, `brn-popover-runner.ts:53`).
+3. Untrue events: none found. No event is added, and `outside-press` is still sent only from `onOutsidePress` (`brn-popover-runner.ts`).
+4. Intercepted outputs: none found. The diff adds no subscription, mute or cancel on `openChange`, `openChangeDetails` or `openChangeComplete`.
+5. Undecided pairs: no new state kind or event type in a transition model, no `default:`, no optional field on a state type. Finding 3 is a union member that cannot occur.
+6. Coordination outside a model: none found. The throw on a second `use` (`brn-popover-behavior-source.ts:9`) concerns one overlay, not several.
+7. Ratchet: none found by reading. The commit range changes nothing under `tools/`, and the diff adds no `eslint-disable`, `@ts-ignore`, `any` or `as unknown as`. The rewritten `brn-popover-outside-press.spec.ts` keeps its rows. The ratchet itself was not run.
