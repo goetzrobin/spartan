@@ -50,7 +50,7 @@ export const Filter: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
-      <ng-container hlmDropdownMenu hlmDropdownMenuFilter>
+      <ng-container hlmDropdownMenu hlmDropdownMenuFilterProvider>
         <button id='actions' variant='outline' hlmDropdownMenuTrigger hlmBtn>Actions</button>
         <hlm-dropdown-menu-content id='actions-menu' class='w-56' *hlmDropdownMenuPortal>
           <div class='flex items-center border-b pb-1'>

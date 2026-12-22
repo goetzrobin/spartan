@@ -27,7 +27,7 @@ class PlainMenuHost {}
 		<ng-container brnDialog>
 			<button brnDialogTrigger data-testid="open-palette">Open palette</button>
 			<div brnDialogPopup *brnDialogPortal aria-label="Command palette">
-				<div brnMenu brnMenuFilter autoHighlight="always" [open]="true">
+				<div brnMenu brnMenuFilterProvider autoHighlight="always" [open]="true">
 					<div brnMenuPopup *brnMenuPortal data-testid="popup">
 						<input brnMenuInput aria-label="Search commands" data-testid="input" />
 						<button brnDialogClose>Close palette</button>
@@ -52,7 +52,7 @@ class PaletteHost {}
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			autoHighlight="always"
 			[defaultOpen]="true"
 			[filter]="matches"
@@ -86,7 +86,7 @@ class PreviewHost {
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			[filter]="null"
 			[value]="query()"
 			(valueChange)="query.set($event)"
@@ -155,7 +155,7 @@ const EXIT = `
 
 const hiddenFromAssistiveTechnology = (element: Element) => element.closest('[aria-hidden="true"], [inert]') !== null;
 
-describe('a menu with brnMenuFilter', () => {
+describe('a menu with brnMenuFilterProvider', () => {
 	async function render<Host>(type: Type<Host>): Promise<ComponentFixture<Host>> {
 		const fixture = TestBed.createComponent(type);
 		await settle(fixture);
@@ -204,7 +204,7 @@ describe('a menu with brnMenuFilter', () => {
 			const fixture = await render<unknown>(type);
 			get('trigger').click();
 			await settle(fixture);
-			const message = `BrnMenu: ${part} must be placed in the popup of a menu with brnMenuFilter.`;
+			const message = `BrnMenu: ${part} must be placed in the popup of a menu with brnMenuFilterProvider.`;
 			expect(handleError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining(message) }));
 			fixture.destroy();
 		});

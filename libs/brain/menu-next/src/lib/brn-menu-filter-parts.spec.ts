@@ -12,7 +12,7 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 	template: `
 		<button brnMenuTrigger id="fruit-trigger" [handle]="handle" data-testid="first">Fruit</button>
 		<button brnMenuTrigger [handle]="handle" data-testid="second">More fruit</button>
-		<div brnMenu brnMenuFilter [handle]="handle" [modal]="false" (itemHighlighted)="highlighted($event)">
+		<div brnMenu brnMenuFilterProvider [handle]="handle" [modal]="false" (itemHighlighted)="highlighted($event)">
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter fruit" data-testid="input" />
 				<div brnMenuList data-testid="list"><div brnMenuItem data-testid="apple">Apple</div></div>
@@ -30,7 +30,7 @@ class DetachedHost {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilter defaultOpen [modal]="false">
+		<div brnMenu brnMenuFilterProvider defaultOpen [modal]="false">
 			<button brnMenuTrigger data-testid="trigger" [id]="triggerId()">Fruit</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup" [id]="popupId()">
 				<input brnMenuInput aria-label="Filter fruit" data-testid="input" />

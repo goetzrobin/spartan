@@ -10,7 +10,7 @@ import { HlmDropdownMenuImports } from '../index';
 	template: `
 		<ng-container
 			hlmDropdownMenu
-			hlmDropdownMenuFilter
+			hlmDropdownMenuFilterProvider
 			[defaultOpen]="true"
 			[modal]="false"
 			[defaultValue]="defaultValue()"
@@ -45,7 +45,7 @@ function get(id: string): HTMLElement {
 	return element;
 }
 
-describe('HlmDropdownMenuFilter', () => {
+describe('HlmDropdownMenuFilterProvider', () => {
 	let fixture: ComponentFixture<FilterHost>;
 
 	async function settle(): Promise<void> {

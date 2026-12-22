@@ -18,7 +18,7 @@ const EXIT = `
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			[modal]="false"
 			[value]="query()"
 			(valueChangeDetails)="proposed($event)"

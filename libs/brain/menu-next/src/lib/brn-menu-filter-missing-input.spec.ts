@@ -9,7 +9,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilter defaultOpen [modal]="false">
+		<div brnMenu brnMenuFilterProvider defaultOpen [modal]="false">
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<div brnMenuList>
 					<div brnMenuItem data-testid="rename">Rename</div>
@@ -26,7 +26,7 @@ class MenuWithoutInput {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button brnMenuTrigger [handle]="handle" data-testid="trigger">Actions</button>
-		<div brnMenu brnMenuFilter [handle]="handle" defaultOpen [modal]="false">
+		<div brnMenu brnMenuFilterProvider [handle]="handle" defaultOpen [modal]="false">
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
 				<div brnMenuList><div brnMenuItem>Rename</div></div>

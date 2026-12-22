@@ -35,11 +35,11 @@ import { type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import type { BrnMenuFilterCommand } from './model/brn-menu-focus-state';
 
 @Directive({
-	selector: '[brnMenuFilter]',
-	exportAs: 'brnMenuFilter',
-	providers: [{ provide: BRN_MENU_FILTER, useExisting: forwardRef(() => BrnMenuFilter) }],
+	selector: '[brnMenuFilterProvider]',
+	exportAs: 'brnMenuFilterProvider',
+	providers: [{ provide: BRN_MENU_FILTER, useExisting: forwardRef(() => BrnMenuFilterProvider) }],
 })
-export class BrnMenuFilter implements OnChanges, OnInit {
+export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	public readonly filter = input<BrnMenuFilterFn | null | undefined>(undefined);
 	public readonly autoHighlight = input<BrnMenuAutoHighlight, unknown>(false, { transform: brnMenuAutoHighlightInput });
 	public readonly locale = input<Intl.LocalesArgument>(undefined);
@@ -64,7 +64,7 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	public readonly empty = computed(() => brnFilterEmpty(this._state()));
 	public readonly clearable = computed(() => brnFilterClearShown(this._state()));
 
-	ngOnChanges(changes: SimpleChanges<BrnMenuFilter>): void {
+	ngOnChanges(changes: SimpleChanges<BrnMenuFilterProvider>): void {
 		const value = this.value();
 		if (changes.filter !== undefined || changes.locale !== undefined) {
 			this._menu().send({ type: 'filter', event: { type: 'matching-input-changed', matching: this.matching() } });

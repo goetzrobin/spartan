@@ -12395,8 +12395,8 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "hlm-dropdown-menu-empty",
       },
-      "HlmDropdownMenuFilter": {
-        "exportAs": "hlmDropdownMenuFilter",
+      "HlmDropdownMenuFilterProvider": {
+        "exportAs": "hlmDropdownMenuFilterProvider",
         "inputs": [
           {
             "name": "filter",
@@ -12435,7 +12435,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnMenuFilterChangeDetails",
           },
         ],
-        "selector": "[hlmDropdownMenuFilter]",
+        "selector": "[hlmDropdownMenuFilterProvider]",
       },
       "HlmDropdownMenuGroup": {
         "exportAs": "hlmDropdownMenuGroup",
@@ -15730,8 +15730,8 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuEmpty],brn-menu-empty",
       },
-      "BrnMenuFilter": {
-        "exportAs": "brnMenuFilter",
+      "BrnMenuFilterProvider": {
+        "exportAs": "brnMenuFilterProvider",
         "inputs": [
           {
             "name": "filter",
@@ -15770,7 +15770,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnMenuFilterChangeDetails",
           },
         ],
-        "selector": "[brnMenuFilter]",
+        "selector": "[brnMenuFilterProvider]",
       },
       "BrnMenuGroup": {
         "exportAs": "brnMenuGroup",

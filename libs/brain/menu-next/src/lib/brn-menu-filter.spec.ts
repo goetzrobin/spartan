@@ -11,7 +11,7 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			[autoHighlight]="autoHighlight()"
 			[value]="value()"
 			(valueChangeDetails)="changed($event)"
@@ -53,7 +53,7 @@ const active = () => {
 	return id === null ? null : (document.getElementById(id)?.getAttribute('data-testid') ?? `missing ${id}`);
 };
 
-describe('BrnMenuFilter', () => {
+describe('BrnMenuFilterProvider', () => {
 	let fixture: ComponentFixture<FilterHost>;
 	let host: FilterHost;
 
@@ -217,7 +217,7 @@ it('throws when a filter part is rendered in a plain menu [menu-164]', async () 
 	expect(handleError).toHaveBeenCalledWith(
 		expect.objectContaining({
 			message: expect.stringContaining(
-				'BrnMenu: brnMenuInput must be placed in the popup of a menu with brnMenuFilter.',
+				'BrnMenu: brnMenuInput must be placed in the popup of a menu with brnMenuFilterProvider.',
 			),
 		}),
 	);

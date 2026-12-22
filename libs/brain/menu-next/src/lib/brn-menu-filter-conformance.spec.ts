@@ -18,7 +18,7 @@ const EXIT = `
 		<form #box data-testid="form" (submit)="submitted($event)">
 			<div
 				brnMenu
-				brnMenuFilter
+				brnMenuFilterProvider
 				[open]="open()"
 				[modal]="false"
 				[autoHighlight]="autoHighlight()"
@@ -58,7 +58,7 @@ class ConformanceHost {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilter [modal]="false">
+		<div brnMenu brnMenuFilterProvider [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal aria-label="Explicit popup" data-testid="popup">
 				<input brnMenuInput aria-label="Filter" data-testid="input" />

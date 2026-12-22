@@ -2,7 +2,7 @@ import { BrnMenu, BrnSubmenu } from './lib/brn-menu';
 import { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
 import { BrnMenuCheckboxItem, BrnMenuRadioGroup, BrnMenuRadioItem } from './lib/brn-menu-checks';
 import { BrnMenuEmpty } from './lib/brn-menu-empty';
-import { BrnMenuFilter } from './lib/brn-menu-filter';
+import { BrnMenuFilterProvider } from './lib/brn-menu-filter-provider';
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 import { BrnMenuClear, BrnMenuInput } from './lib/brn-menu-input';
 import { BrnMenuItem } from './lib/brn-menu-item';
@@ -35,7 +35,7 @@ export {
 	type BrnMenuConfig,
 } from './lib/brn-menu-config';
 export { BrnMenuEmpty } from './lib/brn-menu-empty';
-export { BrnMenuFilter } from './lib/brn-menu-filter';
+export { BrnMenuFilterProvider } from './lib/brn-menu-filter-provider';
 export type { BrnMenuAutoHighlight, BrnMenuFilterChangeDetails, BrnMenuFilterFn } from './lib/brn-menu-filter-types';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
@@ -79,7 +79,7 @@ export const BrnMenuImports = [
 	BrnMenuPortal,
 	BrnMenuPopup,
 	BrnMenuList,
-	BrnMenuFilter,
+	BrnMenuFilterProvider,
 	BrnMenuInput,
 	BrnMenuClear,
 	BrnMenuEmpty,

@@ -16,7 +16,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			[open]="open()"
 			[defaultOpen]="defaultOpen()"
 			[disabled]="disabled()"

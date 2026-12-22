@@ -1,19 +1,25 @@
 import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
-import { BrnMenuClear, BrnMenuEmpty, BrnMenuFilter, BrnMenuInput, BrnMenuList } from '@spartan-ng/brain/menu-next';
+import {
+	BrnMenuClear,
+	BrnMenuEmpty,
+	BrnMenuFilterProvider,
+	BrnMenuInput,
+	BrnMenuList,
+} from '@spartan-ng/brain/menu-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
-	selector: '[hlmDropdownMenuFilter]',
-	exportAs: 'hlmDropdownMenuFilter',
+	selector: '[hlmDropdownMenuFilterProvider]',
+	exportAs: 'hlmDropdownMenuFilterProvider',
 	hostDirectives: [
 		{
-			directive: BrnMenuFilter,
+			directive: BrnMenuFilterProvider,
 			inputs: ['filter', 'autoHighlight', 'locale', 'value', 'defaultValue'],
 			outputs: ['valueChange', 'valueChangeDetails'],
 		},
 	],
 })
-export class HlmDropdownMenuFilter {}
+export class HlmDropdownMenuFilterProvider {}
 
 @Directive({
 	selector: 'input[hlmDropdownMenuInput]',

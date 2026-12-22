@@ -34,7 +34,7 @@ class NoResults {
 	template: `
 		<div
 			brnMenu
-			brnMenuFilter
+			brnMenuFilterProvider
 			[modal]="false"
 			[defaultValue]="defaultValue()"
 			(valueChangeDetails)="proposed($event)"

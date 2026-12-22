@@ -31,9 +31,9 @@ import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 const BRN_MENU_FILTER_WITHOUT_INPUT =
-	'BrnMenu: a menu with brnMenuFilter opened without a brnMenuInput. ' +
+	'BrnMenu: a menu with brnMenuFilterProvider opened without a brnMenuInput. ' +
 	'Its items are filtered by what is typed there, and the input keeps the focus while they are highlighted. ' +
-	'Fix: add `<input brnMenuInput>` to its popup, or remove `brnMenuFilter`.';
+	'Fix: add `<input brnMenuInput>` to its popup, or remove `brnMenuFilterProvider`.';
 
 @Directive({
 	selector: '[brnMenuPopup]',

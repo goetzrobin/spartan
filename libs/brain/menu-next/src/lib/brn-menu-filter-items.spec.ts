@@ -10,7 +10,7 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilter [defaultOpen]="true" [modal]="false">
+		<div brnMenu brnMenuFilterProvider [defaultOpen]="true" [modal]="false">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<label for="action-filter">Filter actions</label>
@@ -43,7 +43,7 @@ class ItemKindsHost {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilter [open]="true" [modal]="false">
+		<div brnMenu brnMenuFilterProvider [open]="true" [modal]="false">
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter" data-testid="input" />
 				<div brnMenuEmpty data-testid="empty">No actions found</div>

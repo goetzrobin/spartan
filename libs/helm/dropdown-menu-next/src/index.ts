@@ -2,7 +2,7 @@ import { HlmDropdownMenu, HlmDropdownMenuSub } from './lib/hlm-dropdown-menu';
 import {
 	HlmDropdownMenuClear,
 	HlmDropdownMenuEmpty,
-	HlmDropdownMenuFilter,
+	HlmDropdownMenuFilterProvider,
 	HlmDropdownMenuInput,
 	HlmDropdownMenuList,
 } from './lib/hlm-dropdown-menu-filter';
@@ -52,7 +52,7 @@ export const HlmDropdownMenuImports = [
 	HlmDropdownMenuRadioItemIndicator,
 	HlmDropdownMenuSubTrigger,
 	HlmDropdownMenuSubTriggerIndicator,
-	HlmDropdownMenuFilter,
+	HlmDropdownMenuFilterProvider,
 	HlmDropdownMenuInput,
 	HlmDropdownMenuClear,
 	HlmDropdownMenuList,

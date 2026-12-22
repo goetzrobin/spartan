@@ -86,7 +86,7 @@ menu's. Its state holds one `focus`, a required union (`model/brn-menu-focus-sta
 - `virtual`: the nested filter state (the only item list and the only highlight), the input, whether a render
   is awaited, and whether the focus is on its way back to the input.
 
-The kind is fixed when the store is created, by the presence of `brnMenuFilter`, as in Base UI
+The kind is fixed when the store is created, by the presence of `brnMenuFilterProvider`, as in Base UI
 (`useMenuFilterRoot.ts:24`). An input that is missing does not make the menu roving; it warns (menu-178).
 
 `model/brn-menu-virtual-focus.ts` applies the filter's own update (`nextBrnFilterState`) inside the menu's
@@ -105,7 +105,7 @@ Gap in `overlay-shared-vocabulary`: `BrnFilterModality` (`'keyboard' | 'pointer'
 resizable-next and core-pure. Each of them has a larger union with both members.
 
 Not done in slice 1: about 70 traces, helm parts, an example page, the ui docs snapshot, the parity notes.
-The directive name `brnMenuFilter` is with the owner. Recorded difference to write as a test: filtered-out
+The owner chose the directive name `brnMenuFilterProvider`, after Base UI's `Menu.FilterProvider`. Recorded difference, with a test: filtered-out
 items stay in the DOM with `hidden`; Base UI removes them.
 
 ### After round 6
