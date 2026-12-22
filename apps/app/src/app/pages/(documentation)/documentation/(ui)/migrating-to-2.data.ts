@@ -827,7 +827,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'startDate and endDate on the range calendar, two models of one date each',
 				to: 'value on the calendar with mode="range": { start, end }, or null for an empty range',
 				by: 'agent',
-				note: 'null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled.',
+				note: 'null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled. Start a required form control with null, because Angular counts { start: null, end: null } as filled.',
 				step: 'Bind value and valueChange in place of the two models. Read value?.start and value?.end, because the value is null while no date is selected.',
 			},
 			{
@@ -2398,8 +2398,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'dateChange came once, with the end of the range',
 				to: 'valueChange comes with each press, and the presses follow react-day-picker',
 				by: 'agent',
-				note: 'A form control gets each of these values too. (1) The first press gives a range of one day. (2) A second press on that day clears the range; in 1.x it finished a range of one day, and the popup could close. With required it changes nothing. (3) A press on a complete range moves one end; in 1.x it started a new range. (4) A user who closes the popup after the first press keeps the range of one day; in 1.x the range from before came back. To start a new range at a press on a complete one, write resetOnSelect on hlm-calendar: the first press then gives { start, end: null }, the second sets the end, and a press on the only day of a one-day range still clears it unless required is set.',
-				step: 'Where the app acts on a finished range, act when the popup closes: (openChange) on hlm-date-picker gives false. Do not compare the two ends, because a range of one day is a real choice.',
+				note: 'A form control gets each of these values too. (1) The first press gives a range of one day. (2) A second press on that day clears the range; in 1.x it finished a range of one day, and the popup could close. With required it keeps the range, and closes the popup with closeOnSelect. (3) A press on a complete range moves its start or its end, and a press on its first or last day leaves only that day; in 1.x it started a new range. (4) A user who closes the popup after the first press keeps the range of one day; in 1.x the range from before came back. To start a new range at a press on a complete one, write resetOnSelect on hlm-calendar: the first press then gives { start, end: null }, the second sets the end, and a press on the only day of a one-day range still clears it unless required is set.',
+				step: 'Where the app acts on a finished range, act when the popup closes: (openChange) on hlm-date-picker gives false. A range that is typed, and a clear, come only through (valueChange) while the popup is closed, so with a text field or a clear button act on that too. Do not compare the two ends, because a range of one day is a real choice.',
 			},
 			{
 				id: 'date-to-value',
@@ -2678,7 +2678,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: '<hlm-date-range-picker>',
 				to: '<hlm-date-picker mode="range">',
 				by: 'agent',
-				note: 'The value is { start, end } or null, no longer [start, end]. An empty range is null, as before: read value?.start. The app can also write a range with a start and no end; Validators.required and required take that as filled. The class HlmDateRangePicker becomes HlmDatePicker, its export name hlmDateRangePicker becomes hlmDatePicker, and HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with two exceptions: read p.picker.dates(), the start and the end, in place of value, and not only its first date; and what a press does is said in the row about the first press, not in the row about required.',
+				note: 'The value is { start, end } or null, no longer [start, end]. An empty range is null, as before: read value?.start. The app can also write a range with a start and no end; Validators.required and required take that as filled. Start a required form control with null, because Angular counts { start: null, end: null } as filled. The class HlmDateRangePicker becomes HlmDatePicker, its export name hlmDateRangePicker becomes hlmDatePicker, and HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with two exceptions: read p.picker.dates(), the start and the end, in place of value, and not only its first date; and what a press does is said in the row about the first press, not in the row about required.',
 				step: 'Rename the element, the class in imports and queries, and the export name in template variables, and add mode="range". Turn [start, end] into { start, end } where the app reads or writes the value or the form control. Then follow the rows for hlm-date-picker.',
 			},
 			{
@@ -2708,7 +2708,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'autoCloseOnEndSelection, also as a config key',
 				to: 'closeOnSelect',
 				by: 'agent',
-				note: 'With mode="range" the popup closes at the press that sets the end. When the picker already has a complete range, one press moves an end of it and closes at once; with resetOnSelect on hlm-calendar it starts a new range and stays open.',
+				note: 'With mode="range" the popup closes at the press that sets the end. When the picker already has a complete range, a press that changes its end closes at once, and a press before its start or on its last day changes the start and stays open. With resetOnSelect on hlm-calendar the press starts a new range and stays open.',
 				step: 'Rename the input. The config key becomes closeOnSelect, which holds for every mode, so set it on the element where only this picker closes.',
 			},
 			{
@@ -2738,7 +2738,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'transformDates, also as a config key',
 				to: null,
 				by: 'agent',
-				note: 'As for transformDate: the picker holds the picked range. Before: transformDates = ([start, end]) => [start, endOfDay(end)]. After: (valueChange)="stay = { start: $event.start, end: $event.end && endOfDay($event.end) }".',
+				note: 'As for transformDate: the picker holds the picked range. Before: transformDates = ([start, end]) => [start, endOfDay(end)]. After: (valueChange)="stay = $event && { start: $event.start, end: $event.end && endOfDay($event.end) }". A cleared range comes as null.',
 				step: 'Change the dates in (valueChange), or in the code that reads the form value.',
 			},
 			{

@@ -34,7 +34,7 @@
 			"to": "value on the calendar with mode=\"range\": { start, end }, or null for an empty range",
 			"by": "agent",
 			"step": "Bind value and valueChange in place of the two models. Read value?.start and value?.end, because the value is null while no date is selected.",
-			"note": "null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled."
+			"note": "null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled. Start a required form control with null, because Angular counts { start: null, end: null } as filled."
 		},
 		{
 			"id": "calendar-range-one-day-clear",

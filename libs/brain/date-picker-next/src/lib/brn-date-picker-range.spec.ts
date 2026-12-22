@@ -115,15 +115,22 @@ describe('a date picker of a range', () => {
 	});
 
 	it.each([
+		['no start and no end', { start: undefined, end: undefined }, 'Pick dates', ['', '']],
+		['only a start and no end key set', { start: june(10), end: undefined }, 'Mon Jun 10 2024', ['2024-06-10', '']],
 		['only a start', { start: june(10), end: null }, 'Mon Jun 10 2024', ['2024-06-10', '']],
-		['only an end', { start: null, end: june(13) }, 'Thu Jun 13 2024 - Thu Jun 13 2024', ['2024-06-13', '2024-06-13']],
+		[
+			'only an end, the range of that day',
+			{ start: null, end: june(13) },
+			'Thu Jun 13 2024 - Thu Jun 13 2024',
+			['2024-06-13', '2024-06-13'],
+		],
 		[
 			'swapped ends',
 			{ start: june(13), end: june(10) },
 			'Thu Jun 13 2024 - Mon Jun 10 2024',
 			['2024-06-13', '2024-06-10'],
 		],
-	])('shows and submits a value of the app with %s as it is given', async (_name, stay, text, days) => {
+	])('shows and submits a value of the app with %s', async (_name, stay, text, days) => {
 		const { changed } = await picker('[value]="stay"', { stay });
 		expect(screen.getByTestId('trigger')).toHaveTextContent(text);
 		expect(submitted()).toEqual(days);
@@ -144,5 +151,52 @@ describe('a date picker of a range', () => {
 		expect(changed).not.toHaveBeenCalled();
 		await typed('15/06/2024 - 20/06/2024');
 		expect(changed).toHaveBeenCalledExactlyOnceWith({ start: june(15), end: june(20) });
+	});
+
+	it('closes at a second press on the only day when it is required, and keeps that day', async () => {
+		const { changed } = await picker('closeOnSelect required [defaultValue]="stay"', {
+			stay: { start: june(15), end: june(15) },
+		});
+		await open();
+		await userEvent.click(dayOf(june(15)));
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+		expect(changed).not.toHaveBeenCalled();
+		expect(submitted()).toEqual(['2024-06-15', '2024-06-15']);
+	});
+
+	it.each([
+		['before the start', 8, { start: june(8), end: june(13) }],
+		['on the last day', 13, { start: june(13), end: june(13) }],
+	])('stays open with closeOnSelect after a press %s of a complete range', async (_name, day, stay) => {
+		const { changed } = await picker('closeOnSelect [defaultValue]="stay"', {
+			stay: { start: june(10), end: june(13) },
+		});
+		await open();
+		await userEvent.click(dayOf(june(day)));
+		await vi.waitFor(() => expect(changed).toHaveBeenCalledExactlyOnceWith(stay));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+	});
+
+	it('blocks a native form while a required one is empty', async () => {
+		await picker('required');
+		const form = document.querySelector('form');
+		expect(form?.checkValidity()).toBe(false);
+		await typed('15/06/2024 - 20/06/2024');
+		await vi.waitFor(() => expect(form?.checkValidity()).toBe(true));
+	});
+
+	it('keeps the range of an owner that refuses the change', async () => {
+		const kept = (details: { cancel(): void }): void => {
+			details.cancel();
+		};
+		await picker('[value]="stay" (valueChangeDetails)="kept($event)"', {
+			stay: { start: june(10), end: june(13) },
+			kept,
+		});
+		await open();
+		await userEvent.click(dayOf(june(20)));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(submitted()).toEqual(['2024-06-10', '2024-06-13']);
 	});
 });

@@ -145,9 +145,7 @@ function valueOf<D>(
 		case 'range': {
 			if (others.length > 0) return null;
 			if (second === undefined) return { start: first, end: first };
-			return brnCalendarCompareDays(dates, second, first) < 0
-				? { start: second, end: first }
-				: { start: first, end: second };
+			return dates.compare(second, first) < 0 ? { start: second, end: first } : { start: first, end: second };
 		}
 	}
 }

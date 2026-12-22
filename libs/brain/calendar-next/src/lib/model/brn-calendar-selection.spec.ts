@@ -9,6 +9,7 @@ import {
 	type BrnCalendarSelectionRules,
 	brnCalendarSelectionValue,
 	brnCalendarValueFilled,
+	brnCalendarValueFrom,
 	brnCalendarValuesEqual,
 } from './brn-calendar-selection';
 import { calendarContext, BRN_CALENDAR_UTC_DATES as dates, day, iso } from './brn-calendar-table-fixture.test';
@@ -193,6 +194,15 @@ describe('calendar selection', () => {
 				true,
 			);
 			expect(brnCalendarValuesEqual(dates, { start: noon, end: null }, { start: noon, end: noon })).toBe(false);
+		});
+
+		it('reads missing ends of a range as null, and keeps every other value as it is', () => {
+			const start = day('2026-05-15');
+			const range = { start, end: null };
+			expect(brnCalendarValueFrom({ start: undefined, end: undefined })).toEqual({ start: null, end: null });
+			expect(brnCalendarValueFrom({ start, end: undefined })).toEqual({ start, end: null });
+			expect(brnCalendarValueFrom(undefined)).toBeNull();
+			for (const value of [null, start, [start], range]) expect(brnCalendarValueFrom(value)).toBe(value);
 		});
 
 		it('takes null and a range without dates for the same value', () => {

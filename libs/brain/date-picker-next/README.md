@@ -36,8 +36,9 @@ values.
   of that day.
 - `minSelected` and `maxSelected` count the days from the start to the end: a range of one day has 0.
 - `Validators.required` and `required` take a range with a start and no end as filled. Add a validator of your own where
-  both ends are needed.
-- A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Typed ends are put in order.
+  both ends are needed. Start a required form control with `null`: Angular counts `{ start: null, end: null }` as filled.
+- A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
+  no start counts as the range of that day. Typed ends are put in order.
 - `excludeDisabled` on the calendar holds for presses only. A typed range may still have disabled days between its ends;
   the ends themselves are always checked.
 

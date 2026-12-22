@@ -173,6 +173,13 @@ export function brnCalendarValueFilled<D>(value: BrnCalendarValue<D>): boolean {
 	return value !== null;
 }
 
+export function brnCalendarValueFrom<D>(raw: unknown): BrnCalendarValue<D> {
+	const value = (raw ?? null) as BrnCalendarValue<D>;
+	if (!isRange(value)) return value;
+	const { start, end }: Partial<BrnCalendarRange<D>> = value;
+	return start === undefined || end === undefined ? { start: start ?? null, end: end ?? null } : value;
+}
+
 function withoutEmptyRange<D>(value: BrnCalendarValue<D>): BrnCalendarValue<D> {
 	return isRange(value) && !brnCalendarValueFilled(value) ? null : value;
 }

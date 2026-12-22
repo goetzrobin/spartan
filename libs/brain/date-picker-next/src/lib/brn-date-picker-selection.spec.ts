@@ -110,6 +110,14 @@ describe('a text typed for a date picker', () => {
 		expect(value).toEqual(parsed(range(june(15), june(20))));
 	});
 
+	it('range: puts two times of one day in order', () => {
+		const at18 = new Date(2024, 5, 15, 18);
+		const at9 = new Date(2024, 5, 15, 9);
+		const timed = (text: string): Date => (text === 'late' ? at18 : at9);
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', 'late - early', timed, ' - ');
+		expect(value).toEqual(parsed(range(at9, at18)));
+	});
+
 	it('splits at a separator that is a word only where the word stands alone', () => {
 		const april = (day: number): Date => at(2025, 4, day);
 		const spanish = (text: string): Date | null => {

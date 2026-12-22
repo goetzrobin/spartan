@@ -53,6 +53,12 @@ describe('a date picker of a range in a form control with Validators.required', 
 		expect(stay.valid).toBe(false);
 	});
 
+	it('limit: is valid when the app writes a range with two empty ends, which Angular takes as filled', async () => {
+		const stay = await required({ start: null, end: null });
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates');
+		expect(stay.valid).toBe(true);
+	});
+
 	it('is valid with only a start, which counts as filled', async () => {
 		const stay = await required({ start: june(10), end: null });
 		expect(stay.valid).toBe(true);
