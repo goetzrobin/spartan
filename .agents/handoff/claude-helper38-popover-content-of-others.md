@@ -20,6 +20,8 @@ Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
 - In a file with such a content and a popover, the import gets the new popover parts. The content then lacks its directive
   until a person changes it, and its finding stays until then.
 - A list of parts in a file of its own, without a template, gets the popover parts, as before.
+- An `hlm-select` or `brnSelect` on the element with `*brnPopoverContent` would have the same problem as a combobox root
+  there. No check looks for it.
 - The maps of the two components have no row for `brnPopover` on the root, as the select has with `brain-popover-attribute`.
 
 ## Independent review of 2615a1d17 and of `claude/helper38-select-placeholder-notes`, unedited
@@ -268,4 +270,79 @@ Both misjudged roots and the test gap are fixed after it.
 **Not checked:** browser, lint, typecheck, build, commitlint, the full suite, and the docs commit 83f2aa26a on top.
 
 **Cleanup:** my worktree and folder are removed. `wt-c2` is untouched.
+```
+
+## Independent review of 1088dcd94 by another agent, unedited
+
+1, 2 and 3 are fixed after it: a root on the popover template itself goes to a person, also without a brain content in it.
+
+```text
+# Review of 1088dcd94
+
+**Verdict: request changes, for one medium finding on the `<=` half.** The `search` half is correct. `<=` classifies the template correctly, but it now triggers an automatic rewrite whose 2.0 output looks broken. I established that by reading the code, not by running it. If you accept that as a wider problem of the popover fix (see the last point of finding 1), the commit is otherwise fine to approve.
+
+## Findings
+
+**1. Medium: root on the template element gets a rewrite that ties the popup to the wrong popover.** `libs/cli/src/generators/healthcheck/utils/brain-parts.ts:129`, fixed in place by the test "takes a root on the popover template itself for a whole one".
+- Input: `<div brnCombobox *brnPopoverContent><b brnComboboxContent></b></div>` inside a `brnPopover`.
+- Output now: `<div brnCombobox brnPopoverPopup *brnPopoverPortal>…`. The parent commit left this to a person.
+- In 2.0, `brnCombobox` has `BrnPopover` as a host directive (`libs/brain/combobox-next/src/lib/brn-combobox.ts:203`). `brnAutocomplete` does too (`autocomplete-next/src/lib/brn-autocomplete.ts:136`).
+- `brnPopoverPopup` finds its popover with a plain `inject(BrnPopover)`, without `skipSelf` (`popover-next/src/lib/brn-popover-parent.ts:27`). Angular looks at the element itself first, so the popup should register with the combobox's own popover, not the outer one.
+- In 1.x the plain brain root had no popover of its own (`inject(BrnPopover, { optional: true })`), so the old markup used the outer one.
+- Suggested fix: keep the `<=` classification, but leave this shape to a person with a step such as "put brnPopoverPortal and brnPopoverPopup on an element of their own around brnCombobox". Alternatively, have the fix write that wrapper.
+- Going back to `<` is not a real fix. The parent's step told the person to use `*brnComboboxPortal`, which is also wrong here.
+- The same rewrite already happened before this commit when the template holds no `brn…Content` attribute, e.g. `<hlm-combobox *brnPopoverContent>` with helm content. So the problem is wider than this commit, which adds one more shape to it.
+
+**2. Low: no test limits what the pattern matches.** `brain-parts.ts:101`. Two mutations keep all 42 tests green:
+- Allowing any suffix (`.*$`), so `hlmComboboxTrigger` or `brnComboboxList` would count as a root.
+- Dropping `kind !== 'ref'` in `isOwnRoot`, so `#brnCombobox` would count as a root.
+
+The code is right in both cases. One negative case for each would hold it.
+
+**3. Nit: two of the four new `knows the root of` cases use parts that do not exist.** They are `hlmComboboxSearch` and `hlm-autocomplete-multiple`, a result of `describe.each`. The real forms `hlm-autocomplete-search` (element) and `hlmComboboxMultiple` (attribute) have no test. My probe shows both work.
+
+## Answers
+
+**1. Pattern.** Right for every real 1.x root:
+- Brain: `[brnCombobox]` (single and multiple) and `[brnAutocomplete]` (plain and search).
+- Helm and the CLI templates: `hlmCombobox`, `hlmComboboxMultiple`, `hlmAutocomplete`, `hlmAutocompleteSearch`, each as attribute and element.
+- A search of the git history of these libraries found no other root selector.
+- It matches no real part that is not a root. I probed Trigger, Value, Values, Chips, Input, Label, List, Portal, Group and Status. It also accepts names that do not exist, such as `hlmComboboxSearch` and `brn-combobox`, which is harmless.
+
+**2. `<=`.** The classification is right in every order I probed:
+
+| Shape | Result |
+|---|---|
+| Root and template on one element, either attribute order, also on `ng-template` | popover fix (but see finding 1) |
+| Root outside, template inside | person |
+| Content on the template element, with or without the root there | person |
+| Root on the outer template, second template inside | inner one to a person, outer one stays a popover |
+| Root outside and a second root on the template | popover fix |
+| Sibling root that does not hold the content | person |
+| `#brnCombobox` reference | person |
+
+One odd case predates `<=`: an autocomplete root around a `brnComboboxContent` counts as its root, because roots are not matched by library. I don't consider that markup realistic.
+
+**3. Other changes, tests, checks.**
+- Only the pattern, the comparison and three added test blocks changed. Compared with the parent, only the `search` and same-element shapes changed result.
+- With the parent code, 4 of the 42 tests fail. The `multiple` cases pass there, so they are new coverage, not a fix. The commit title suggests otherwise.
+- These mutations are caught, 2 failures each: `<=` to `<`, no `search`, no `multiple`, no hyphen, no order check.
+- No check was weakened and no test was removed.
+
+## Ran
+- `popover-content-of-others`: 42 passed. All of `src/generators/healthcheck`: 39 files, 1298 tests passed.
+- 7 mutations, the new spec against the parent code, and a 16-shape probe on both versions.
+
+## Only read
+- The 2.0 dependency lookup behind finding 1. I tried to prove it in the brain library's Node server project, but the popup does not render there, so I have no runtime proof. A browser test with the two elements would settle it.
+- The selectors and the two calling health checks.
+
+## Not checked
+Lint, format, typecheck, build, commitlint, and any real app migration.
+
+## Side effects to know about
+- **Browser rule:** my first attempt at that proof ran `npx vitest` in `libs/brain`, which I had not noticed uses Playwright. It tried to start Chromium and failed because the browser is not installed. No browser ran, and I did not retry it.
+- **Main checkout cache:** through the `node_modules` symlink, that run wrote to the Vite cache in `/home/user/spartan/node_modules/.vitest/brain`. I deleted the one temp folder it created. It also refreshed `results.json` and two `deps___vitest_vm__` folders, which I left; they are generated cache.
+- **Clean-up:** the worktree, the symlink and my scratch files are removed.
+- **Not mine:** at the end the main checkout showed a modified `libs/cli/src/generators/healthcheck/healthchecks/brn-select-of-2.spec.ts`. I did not touch that file, and it was not listed as modified at 11:51.
 ```
