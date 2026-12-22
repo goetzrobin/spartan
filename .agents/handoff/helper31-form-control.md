@@ -367,8 +367,8 @@ request.
 - The held write also stays in the state (`resuming.held`) until `held-write-released` takes it, and a later write
   replaces it, also one that equals the value of the control (`holdsWrites` in `brn-form-control-settings-changed.ts`). So the control ends at what the form wrote last, also when the form moves the focus away and writes from
   its touched handler.
-- A governed control asks its group only in a step that needs the group's value, and the group can fail to give it. So
-  what was told also says who governed the control when the report began (`told.role`, `own` or `governed`). With it,
+- The model asks the group of a governed control only in a step that reads the governance, and the group can fail to
+  give it. A report must always end, so what was told also says who governed the control when the report began (`told.role`, `own` or `governed`). With it,
   `queue-resumed` knows whether the field hears the disabling, without asking the group. Before, a toggle whose group
   value could not be compared for a moment never took a press again (`brn-toggle-group-unreadable-value.spec.ts`).
 - These orders are easy to break. Before you change them, run helper30's simulation
@@ -413,8 +413,15 @@ Open:
 - A governor that throws in `disabledChanged` keeps the news from the field, because both stand in one list. The same
   on main. `emit-touched` in `model/brn-form-control-popup.ts` stands behind commands that can throw, too.
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
-- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare: a step that
-  announces, or that takes up a waiting change, needs the value of the group and fails, as on main.
+- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare. A step that
+  reads the governance then loses its event. All of this is on main too, and was found by reading, not by running:
+  - a `pressedChangeDetails` handler that writes such a value leaves the toggle in `announcing` until it is destroyed;
+  - a disabling that arrives outside a report is lost, and the members behind the first one do not hear that the group
+    was disabled;
+  - a press that waits in the group's own queue is never answered, so its toggle stays in `governing`;
+  - a value written to the control itself, also a held one, is lost.
+    Most of these steps need to know only whether there is a group. Plan: the governor says so in a `role` of its own that
+    never reads the group's value; that could replace `told.role`. The press in the queue needs a change in the group.
 - A `settle` that throws while the control is destroyed: the askers behind it hear nothing. The same on main.
 - A value the app cannot compare, proposed while nothing waits: the error reaches the caller, the asker hears nothing.
   The same on main.
@@ -1003,4 +1010,78 @@ There is one regression, narrow but permanent once hit. The three fixes themselv
 5. Undecided pairs: finding 3. No `default:` and no optional state field.
 6. Coordination outside a model: finding 1, the group's governance read before every event.
 7. Ratchet: none found. The commit changes nothing under `tools/` and adds no disable comment. The report was not run, as instructed.
+```
+
+### Review of the toggle fix, at `1167f99f0`
+
+Findings 1 to 3 are on main too and stand under "Open". Finding 4 is corrected above. Findings 5 and 6 are notes, not acted on.
+
+```text
+explicit-state: changes needed
+
+The two fixes work for the sequences they name. The same cause still leaves a toggle dead by two other routes and loses a disabling. Main has these three too. I traced everything by reading and ran nothing.
+
+`M` = `libs/brain/form-control-next/src/lib/model`. Setup: a toggle in a toggle group whose `compareWith` throws on `null`. "Breaks the group" means `group.setValue([null])`.
+
+## Findings
+
+**1. Should fix: a `pressedChangeDetails` handler that breaks the group leaves the toggle in `announcing` for good** (items 1, 6)
+- **Where:** `M/brn-form-control-changes.ts:195`.
+- **Sequence:**
+  1. The toggle is pressed and `announce-change` runs. The handler breaks the group.
+  2. `change-announced` reads `context.governance.kind`, which throws, so the event is dropped.
+  3. The app repairs the group. Every later press only joins `queued` (`:124-129`). Askers hear nothing until the control is destroyed.
+- **Cause:** this step needs only the *kind*. `BrnToggle` knows the kind without comparing (`_group === null`, `brn-toggle.ts:99`, `_groupFacts`).
+- **Explicit form:** give the governor and the context a `role: 'own' | 'governed'` that never reads the group's value. Keep `value` and `locked` for `locked()` and `brnLatestValue`. This also fixes finding 2 and could replace the recorded `told.role`.
+- **Main:** yes.
+
+**2. Should fix: a disabling outside a report is lost** (item 1)
+- **Where:** `M/brn-form-control-relay.ts:37-55`. `roleOf` still asks the group for `none`, `announcing`, `governing` and `resuming` with `heard: everything`.
+- **Sequence A:** a `pressedChange` handler breaks the group, then calls `pressed.disable()`. `queue-resumed` ends in `none`. Then `form-disabled-changed` throws in `roleOf` and its state is dropped. The form is disabled and the toggle stays enabled, also after the group is repaired.
+- **Sequence B:** the group is broken, then disabled. `notify-members-disabled` (`brn-toggle-group.ts`, `_run`) throws on the first member. That member drops the event and the members behind it are never told.
+- **Test gap:** the new test disables in the form listener, never in the `pressedChange` handler.
+- **Main:** yes.
+
+**3. Should fix: a press queued in the group leaves its toggle in `governing` for good** (item 6)
+- **Where:** `brn-toggle-group-update.ts`, `itemToggled`; `brn-form-control-runner.ts`, `govern-change`.
+- **Sequence:**
+  1. Toggle A is pressed. The group's program runs `propose-value`, and the group's `valueChange` handler runs inside it.
+  2. The handler breaks the group and calls `toggleB.toggle()`. The write waits in the group control's queue, so B still reads a good value and reaches `governing`.
+  3. B's `item-toggled` waits in the group's program. When it is stepped, `compareWith` throws and its `settle` is dropped.
+  4. The `catch` in `govern-change` sees nothing, because `propose` had already returned.
+- **Explicit form:** the group must answer an `item-toggled` it cannot compare with `refused`, for example by keeping the asker in its state until answered, as `answering` does here.
+- **Main:** yes. Not listed in the handoff.
+
+**4. Should fix: the handoff is false or incomplete here**
+- "A governed control asks its group only in a step that needs the group's value" is false. `change-announced`, `roleOf` and `brnValueRelayed` need only the kind.
+- The "Open" bullet names only steps that announce or take up a waiting change. It omits disabling (finding 2), and value writes that change the control's own value, including `held-write-released`.
+- It says such a step "fails", not that the toggle is then dead until destroyed (finding 1).
+
+**5. Note: `change-reported` can still throw while `reporting` must end**
+- **Where:** `M/brn-form-control-reporting.ts`, last line of `brnReportEnded`. `brnValueRelayed` reads `context.governance` although `told.role` is there.
+- Governed toggles never reach it, because their `changes` is always false. It takes a custom governor that turns from `own` to an unreadable `governed` during the listener.
+- **Explicit form:** pass the role in.
+
+**6. Note: a focused toggle can lose its label mark**
+- **Sequence:** the form listener breaks the group and disables the focused toggle. The disabling is stored, but `report-field-unfocused` reads the governance (`brn-form-control.ts`, `fieldUnfocused`) and throws. `mark-label` stands behind it and is skipped, so the label is not marked disabled.
+- The spec uses `button.click()`, which does not focus.
+- **Main:** loses the whole event.
+
+## What came out right
+
+- `told.role` is dropped once everything is heard, and `heardNext` keeps it. If the role changes during a report it is stale, but I found no harm in the shipped controls. The field registers a control once, by its first role.
+- In the sequences the commits fix, each asker is told once, and `resume-queue` stands before anything that can throw.
+- A waiting change that meets an unreadable group is `refused` once.
+- I found no wrong table cell in the changed rows I read. `untold-readonly` matches the code. Some governed `reporting` rows start with `changes: true`, which governed controls never reach.
+- Both new test pairs would fail without their fix.
+
+## Checklist
+
+1. Stored state outside the model: no new fields, containers or timers; findings 1 and 2.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no `default:`, no optional state field.
+6. Coordination outside a model: findings 1 and 3.
+7. Ratchet: none found; neither commit touches `tools/`. The report was not run, as instructed.
 ```
