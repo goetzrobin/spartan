@@ -2638,7 +2638,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'formatDates and formatInputDates: functions of the whole list',
 				to: 'displayFormat and editFormat: functions of ONE date, joined with displaySeparator and editSeparator (default ", ")',
 				by: 'agent',
-				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from p.picker.dates(), with #p="hlmDatePicker" on the picker, and write the placeholder there too: @if (p.picker.dates().length; as count) { {{ count }} days } @else { Pick dates }. The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
+				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from p.picker.dates(), with #p="hlmDatePicker" on the picker, and write the placeholder there too: @if (p.picker.dates().length; as count) { {{ count }} days } @else { Pick dates }. In a labelled field also give the trigger an aria-label with the label and the count, because the text in the trigger is not part of its name there. The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
 				step: 'Take the function of one date out of formatDates and formatInputDates, and move what join gets to the separators. Set editFormat and parse where the default dd/MM/yyyy was used.',
 			},
 			{
@@ -2668,7 +2668,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideHlmDatePickerMultiConfig (type HlmDatePickerMultiConfig, injectHlmDatePickerMultiConfig)',
 				to: 'provideHlmDatePickerConfig',
 				by: 'agent',
-				note: 'One config serves every mode. The separators are given per mode: displaySeparator: { multiple: ", ", range: " - " }.',
+				note: 'One config serves every mode. The separators are given per mode, and a mode that is left out keeps its default: displaySeparator: { multiple: " + " }.',
 				step: 'Move the keys to provideHlmDatePickerConfig as the rows of each key say.',
 			},
 			{
@@ -2748,7 +2748,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideHlmDateRangePickerConfig (type HlmDateRangePickerConfig, injectHlmDateRangePickerConfig)',
 				to: 'provideHlmDatePickerConfig',
 				by: 'agent',
-				note: 'One config serves every mode. The separators are given per mode: displaySeparator: { multiple: ", ", range: " - " }.',
+				note: 'One config serves every mode. The separators are given per mode, and a mode that is left out keeps its default: displaySeparator: { range: " to " }.',
 				step: 'Move the keys to provideHlmDatePickerConfig as the rows of each key say. numberOfMonths goes to the calendar.',
 			},
 			{

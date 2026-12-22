@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import type { BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
@@ -5,7 +6,7 @@ import { BrnFieldImports, BrnForm } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
-import { BRN_DATE_PICKER_SEPARATOR_IN_DATE, BrnDatePicker, provideBrnDatePickerConfig } from '../index';
+import { BrnDatePicker, provideBrnDatePickerConfig } from '../index';
 import { at, datePickerImports, dayOf, editFormat, field, parse } from './brn-date-picker-host.test';
 
 const june = (day: number): Date => at(2024, 6, day);
@@ -202,6 +203,43 @@ describe('a date picker of several dates', () => {
 		await vi.waitFor(() => expect(field()).toHaveValue('15/06/2024; 17/06/2024'));
 	});
 
+	it('takes a separator from the config, which can leave out the other modes', async () => {
+		await picker('[defaultValue]="days"', { days: [june(15), june(17)] }, [
+			provideBrnDatePickerConfig({ displaySeparator: { multiple: ' + ' }, editSeparator: { multiple: '; ' } }),
+		]);
+		expect(field()).toHaveValue('Sat Jun 15 2024 + Mon Jun 17 2024');
+		field().focus();
+		await vi.waitFor(() => expect(field()).toHaveValue('15/06/2024; 17/06/2024'));
+	});
+
+	it('uses the default separator when the config names none for its mode', async () => {
+		await picker('[defaultValue]="days"', { days: [june(15), june(17)] }, [
+			provideBrnDatePickerConfig({ displaySeparator: {} }),
+		]);
+		expect(field()).toHaveValue('Sat Jun 15 2024, Mon Jun 17 2024');
+	});
+
+	it('shows the list its owner made of the picked dates', async () => {
+		const days = signal([june(17)]);
+		const sorted = (picked: readonly Date[]): void => {
+			days.set([...picked].sort((a, b) => a.getTime() - b.getTime()));
+		};
+		await picker('[value]="days()" (valueChange)="sorted($event)"', { days, sorted });
+		await open();
+		await userEvent.click(dayOf(june(15)));
+		await vi.waitFor(() => expect(submitted()).toEqual(['2024-06-15', '2024-06-17']));
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Sat Jun 15 2024, Mon Jun 17 2024');
+	});
+
+	it('shows and submits nothing for one date, and replaces it with a list at the next pick', async () => {
+		const { changed } = await picker('[defaultValue]="day"', { day: june(15) });
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates');
+		expect(submitted()).toEqual([]);
+		await open();
+		await userEvent.click(dayOf(june(17)));
+		await vi.waitFor(() => expect(changed).toHaveBeenCalledExactlyOnceWith([june(17)]));
+	});
+
 	it('empties to no dates with the clear button', async () => {
 		const { changed } = await picker('[defaultValue]="days"', { days: [june(15), june(17)] });
 		await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -211,7 +249,9 @@ describe('a date picker of several dates', () => {
 
 	it('is an error when a date in the edit format has the separator', async () => {
 		const long = (date: Date): string => `June ${date.getDate()}, 2024`;
-		await expect(picker('[editFormat]="long"', { long })).rejects.toThrow(BRN_DATE_PICKER_SEPARATOR_IN_DATE);
+		await expect(picker('[editFormat]="long"', { long })).rejects.toThrow(
+			/editFormat writes "June \d+, 2024".*splits at ",".*Fix: set `editSeparator`/,
+		);
 	});
 
 	it('blocks a native form while a required one has no dates', async () => {
@@ -220,5 +260,72 @@ describe('a date picker of several dates', () => {
 		expect(form?.checkValidity()).toBe(false);
 		await typed('15/06/2024, 17/06/2024');
 		await vi.waitFor(() => expect(form?.checkValidity()).toBe(true));
+	});
+
+	it('is an error when a later edit format has the separator', async () => {
+		const errors: string[] = [];
+		const caught = (event: ErrorEvent): void => {
+			errors.push(event.message);
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		window.addEventListener('error', caught, { capture: true });
+		try {
+			const format = signal(editFormat);
+			const { view } = await picker('[editFormat]="format()" [defaultValue]="days"', { format, days: [june(15)] });
+			field().focus();
+			await vi.waitFor(() => expect(field()).toHaveValue('15/06/2024'));
+			format.set((date) => `June ${date.getDate()}, 2024`);
+			expect(() => view.fixture.detectChanges()).toThrow(/editFormat writes "June 15, 2024"/);
+		} finally {
+			window.removeEventListener('error', caught, { capture: true });
+		}
+	});
+});
+
+describe('a date picker whose mode changes', () => {
+	it('reads the value of the new mode', async () => {
+		const mode = signal<'single' | 'multiple'>('single');
+		const value = signal<Date | Date[]>(june(15));
+		const view = await render(
+			`<form><div brnDatePicker [mode]="mode()" name="days" [value]="value()">
+				<button brnDatePickerTrigger data-testid="trigger"><brn-date-picker-value placeholder="Pick dates" /></button>
+				<brn-date-picker-inputs />
+			</div></form>`,
+			{ imports: datePickerImports, componentProperties: { mode, value } },
+		);
+		await view.fixture.whenStable();
+		expect(submitted()).toEqual(['2024-06-15']);
+		mode.set('multiple');
+		await view.fixture.whenStable();
+		expect(submitted()).toEqual([]);
+		value.set([june(15), june(17)]);
+		await view.fixture.whenStable();
+		expect(submitted()).toEqual(['2024-06-15', '2024-06-17']);
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Sat Jun 15 2024, Mon Jun 17 2024');
+	});
+});
+
+describe('the formats of the app', () => {
+	it.each([
+		['single', undefined],
+		['single', 'Asia/Tokyo'],
+		['multiple', undefined],
+		['multiple', 'Asia/Tokyo'],
+	])('get the date and nothing else (%s, time zone %s)', async (mode, timeZone) => {
+		const display = vi.fn((date: Date) => date.toDateString());
+		const edit = vi.fn((date: Date) => date.toDateString());
+		const value = mode === 'single' ? june(15) : [june(15), june(17)];
+		await render(
+			`<div brnDatePicker [mode]="mode" [timeZone]="timeZone" [displayFormat]="display" [editFormat]="edit" [defaultValue]="value">
+				<input brnDatePickerInput aria-label="Dates" />
+			</div>`,
+			{ imports: datePickerImports, componentProperties: { mode, timeZone, display, edit, value } },
+		);
+		expect(display).toHaveBeenCalled();
+		edit.mockClear();
+		field().focus();
+		await vi.waitFor(() => expect(edit).toHaveBeenCalled());
+		for (const call of [...display.mock.calls, ...edit.mock.calls]) expect(call).toEqual([expect.any(Date)]);
 	});
 });

@@ -12,13 +12,12 @@ import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BRN_DATE_PICKER_DEFAULTS, type BrnDatePickerFormat } from './brn-date-picker-config';
 import type { BrnDatePickerOptions } from './brn-date-picker-options';
 import {
-	BRN_DATE_PICKER_SEPARATOR_IN_DATE,
 	brnDatePickerAllowed,
 	brnDatePickerCompletes,
 	brnDatePickerDates,
 	brnDatePickerJoined,
 	brnDatePickerParsed,
-	brnDatePickerSeparatorClashes,
+	brnRequireDatePickerSeparator,
 } from './brn-date-picker-selection';
 import { brnSameWallDate, brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
 import type { BrnDatePickerTextContext } from './model/brn-date-picker-text-model';
@@ -88,9 +87,7 @@ export class BrnDatePickerValues<D> {
 
 	private _editDate(date: D): string {
 		const text = this._formatted(this.options.editFormat())(date);
-		if (isDevMode() && brnDatePickerSeparatorClashes(this.options.mode(), text, this.options.editSeparator())) {
-			throw new Error(BRN_DATE_PICKER_SEPARATOR_IN_DATE);
-		}
+		if (isDevMode()) brnRequireDatePickerSeparator(this.options.mode(), text, this.options.editSeparator());
 		return text;
 	}
 

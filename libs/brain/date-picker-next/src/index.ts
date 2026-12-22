@@ -12,7 +12,7 @@ export * from './lib/brn-date-picker-inputs';
 export * from './lib/brn-date-picker-options';
 export * from './lib/brn-date-picker-parts';
 export * from './lib/brn-date-picker-runner';
-export * from './lib/brn-date-picker-selection';
+export type { BrnDatePickerMode, BrnDatePickerSeparators } from './lib/brn-date-picker-selection';
 export * from './lib/brn-date-picker-trigger';
 export * from './lib/brn-date-picker-value';
 export * from './lib/model/brn-date-picker-parts-model';

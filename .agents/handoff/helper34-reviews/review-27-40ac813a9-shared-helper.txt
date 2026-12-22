@@ -1,4 +1,5 @@
 explicit-state: changes needed
+Paths: one scratch path was replaced by a description; nothing else was edited
 
 Nothing blocks this commit, and I found no regression. The verdict is not `pass` because the skill allows `pass` only when every checklist item is "none found", and item 2 still applies to a condition that this commit touches (finding 1, older than the commit).
 
@@ -66,6 +67,6 @@ Reviewed: `40ac813a9`.
 
 ## Not checked
 - I ran no repo tests, type check, lint, format check, ratchet or build, as asked. That the table rows pass and can fail is from reading. The reordered import was not checked with prettier.
-- My only run was a standalone page with copies of the two functions: `/tmp/claude-0/s/222656531722/scratchpad/composed-check/a.html`, in Chrome only. Firefox and Safari were not checked.
+- My only run was a standalone page with copies of the two functions: (a scratch file of the reviewer, not kept), in Chrome only. Firefox and Safari were not checked.
 - The earlier review's text is part of the commit, so I had read its conclusions. I did not check its claims again beyond what is stated here.
 - Other libraries contain similar walks to the parent across shadow roots (for example `popover-next/src/lib/overlay-tree/brn-overlay-focus-out.ts:20-24`). They existed before and return lists or parents, not this yes/no answer. I did not check whether they could share code.

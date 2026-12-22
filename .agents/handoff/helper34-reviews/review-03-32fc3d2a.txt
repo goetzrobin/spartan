@@ -1,8 +1,9 @@
 explicit-state: changes needed
+Paths: the local prefix of one path was removed; nothing else was edited
 
 I found no blocker: no state outside a model, no raised baseline, no untrue event, no weakened assertion. There are 3 findings to fix and 7 smaller ones. Everything is from reading the code; I ran nothing, so results that depend on the browser are marked.
 
-Path prefix `DP/` = `/home/user/spartan/libs/brain/date-picker-next/src/lib/`.
+Path prefix `DP/` = `libs/brain/date-picker-next/src/lib/`.
 
 ## Should fix
 

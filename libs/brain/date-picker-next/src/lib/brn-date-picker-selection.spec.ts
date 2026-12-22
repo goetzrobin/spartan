@@ -13,6 +13,7 @@ import {
 	brnDatePickerJoined,
 	brnDatePickerParsed,
 	brnDatePickerSeparatorClashes,
+	brnRequireDatePickerSeparator,
 } from './brn-date-picker-selection';
 
 const june = (day: number): Date => at(2024, 6, day);
@@ -127,6 +128,15 @@ describe('a text typed for a date picker', () => {
 		};
 		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 सेब से 7 सेब', apples, ' से ');
 		expect(value).toEqual(parsed(range(june(5), june(7))));
+	});
+
+	it('says what an empty separator and one inside a date do', () => {
+		const check = (mode: BrnCalendarMode, text: string, separator: string) => () =>
+			brnRequireDatePickerSeparator(mode, text, separator);
+		expect(check('multiple', '15/06/2024', '')).toThrow(/editSeparator is empty\. .*Fix: /);
+		expect(check('multiple', 'Jun 15,2024', ', ')).toThrow(/writes "Jun 15,2024", and .* splits at ","/);
+		expect(check('multiple', '15/06/2024', ', ')).not.toThrow();
+		expect(check('single', 'Jun 15, 2024', ', ')).not.toThrow();
 	});
 
 	it('cannot be split again when a date has the separator', () => {

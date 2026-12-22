@@ -1,4 +1,5 @@
 explicit-state: changes needed
+Paths: one scratch path was replaced by a description; nothing else was edited
 
 There is no blocker, and the fix does what it is meant to do. The verdict is not `pass` for two reasons: the helper is a second copy of an existing one (finding 1), and the skill allows `pass` only when every checklist item is "none found" (finding 2). Findings 3 to 6 are notes.
 
@@ -83,7 +84,7 @@ No assertion is weakened.
 
 ## Not checked
 - I ran no repo tests, type check, lint, ratchet or build, as asked. That the shadow spec fails without the fix is from reading, not from a run.
-- My only run was a copy of the helper on a blank page in Chromium, from `/tmp/claude-0/s/222656531722/scratchpad/holds-check/c.cjs`. Firefox and Safari were not checked.
+- My only run was a copy of the helper on a blank page in Chromium, from (a scratch file of the reviewer, not kept). Firefox and Safari were not checked.
 - On the first tries a wrong path pattern made Playwright start Chromium's licence text file as if it were the browser. It failed with shell errors. I checked afterwards and found no files changed by it, and the worktree is clean.
 - I did not review what main brought in.
 - The added file `review-25-45c26f420-fixes.txt` is part of the diff, so I had read the earlier review's conclusions.

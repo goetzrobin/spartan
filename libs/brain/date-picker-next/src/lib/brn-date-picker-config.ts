@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
-import type { BrnDatePickerSeparators } from './brn-date-picker-selection';
+import { BRN_DATE_PICKER_SEPARATORS, type BrnDatePickerSeparators } from './brn-date-picker-selection';
 import type { BrnDatePickerOutOfRange } from './model/brn-date-picker-text-model';
 
 export interface BrnDatePickerConfig<D = unknown> {
@@ -25,8 +25,8 @@ export const BRN_DATE_PICKER_DEFAULTS: BrnDatePickerConfig = {
 	closeOnSelect: false,
 	openOnClick: false,
 	outOfRange: 'refuse',
-	displaySeparator: { multiple: ', ', range: ' - ' },
-	editSeparator: { multiple: ', ', range: ' - ' },
+	displaySeparator: BRN_DATE_PICKER_SEPARATORS,
+	editSeparator: BRN_DATE_PICKER_SEPARATORS,
 	displayFormat: dayText,
 	editFormat: dayText,
 	parse: (text) => new Date(text),
