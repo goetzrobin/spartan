@@ -177,6 +177,9 @@ describe('Brain Select, for the select of 2.0', () => {
 			'<ng-template brnSelectValues let-v>{{ v }}</ng-template>',
 			'<div hlmSelectValuesContent></div>',
 			'<span hlmSelectValue></span>',
+			'<ng-template [hlmSelectValueTemplate]="t"></ng-template>',
+			'<span hlmSelectPlaceholder>Pick</span><hlm-select-value />',
+			'<span brnSelectPlaceholder>Pick</span><hlm-select-value />',
 			'<span class="a" hlmSelectValue />',
 		].map((value): [string, string] => [
 			`the value part ${value}`,
@@ -223,7 +226,7 @@ describe('Brain Select, for the select of 2.0', () => {
 			// what the finding says about 1.x names that give no error
 			expect(
 				compile([
-					'<hlm-select state="open" closeOnOutsidePointerEvents="false" (stateChanged)="go()" (closed)="go()"><button hlmSelectTrigger><ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template><span hlmSelectValue></span><ng-icon name="x" /></button></hlm-select>',
+					'<hlm-select state="open" closeOnOutsidePointerEvents="false" (stateChanged)="go()" (closed)="go()"><button hlmSelectTrigger><ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template><span hlmSelectValue></span><span hlmSelectPlaceholder>Pick</span><ng-icon name="x" /></button></hlm-select>',
 				]),
 			).toEqual([]);
 		} finally {
@@ -322,6 +325,9 @@ describe('Brain Select, for the select of 2.0', () => {
 			const { issues, fixable: canFix } = await check();
 
 			expect(canFix).toBe(false);
+			expect(issues?.[0].details).toMatch(
+				/run the healthcheck again[\s\S]*`hlmSelectValueTemplate`[\s\S]*`selected\.value\(\)`[\s\S]*`hlmSelectPlaceholder`[\s\S]*`value="a"`[\s\S]*multiple select with \[\]/,
+			);
 			expect(issues?.[0].details).toMatch(
 				/needs a decision[\s\S]*`\[items\]`[\s\S]*null, not with undefined[\s\S]*`class="block"`[\s\S]*`\[hlmSelectTrigger\]`[\s\S]*`HlmSelectPortal`[\s\S]*`state="open"`/,
 			);

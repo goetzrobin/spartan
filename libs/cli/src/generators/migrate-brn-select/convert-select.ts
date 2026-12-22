@@ -40,8 +40,12 @@ interface Element {
 	close: number | null;
 }
 
-/** The attributes of 1.x that wrote the value. In 2.0 nothing has them: they compile, and the trigger stays empty. */
-const VALUE_ATTRIBUTE = /[\s*[](?:hlmSelectValue(?:Template|s|sContent)?|brnSelectValue(?:Template|s))(?=[\s=>/\]])/;
+/**
+ * The attributes of 1.x that wrote the value or its placeholder. In 2.0 nothing has them: they compile, the trigger
+ * stays empty, and the placeholder never goes away.
+ */
+const VALUE_ATTRIBUTE =
+	/[\s*[](?:hlmSelectValue(?:Template|s|sContent)?|brnSelectValue(?:Template|s)|(?:hlm|brn)SelectPlaceholder)(?=[\s=>/\]])/;
 
 const GROUP = '<hlm-select-group>';
 const blank = (part: string) => part.replace(/[^\n]/g, ' ');
