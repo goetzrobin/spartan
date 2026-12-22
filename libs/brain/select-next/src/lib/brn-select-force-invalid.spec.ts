@@ -9,11 +9,11 @@ import { get, settle } from './brn-select-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnSelect [forceInvalid]="forced()">
-			<button brnSelectTrigger data-testid="alone"></button>
+			<button brnSelectTrigger data-testid="alone">Fruit</button>
 		</div>
 		<div brnField data-testid="field">
 			<div brnSelect [forceInvalid]="forced()">
-				<button brnSelectTrigger data-testid="in-field"></button>
+				<button brnSelectTrigger data-testid="in-field">Fruit</button>
 			</div>
 		</div>
 	`,
