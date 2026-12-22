@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input } from '@angular/core';
+import { computed, Directive, inject, Injector, input, type OnChanges, type SimpleChanges } from '@angular/core';
 import type { BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
@@ -30,6 +30,7 @@ function brnDatePickerControlOptions<D>(): BrnFormControlOptions<D | null> {
 function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 	const picker = inject<BrnDatePicker<D>>(BrnDatePicker);
 	return {
+		timeZone: picker.timeZone,
 		closeOnSelect: picker.closesOnSelect,
 		openOnClick: picker.opensOnClick,
 		outOfRange: () => picker.config.outOfRange,
@@ -73,9 +74,10 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 		'[attr.name]': 'null',
 	},
 })
-export class BrnDatePicker<D> {
+export class BrnDatePicker<D> implements OnChanges {
 	public readonly config = injectBrnDatePickerConfig<D>();
 
+	public readonly timeZone = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly displayFormat = input<BrnDatePickerFormat<D> | undefined, BrnUnset<BrnDatePickerFormat<D>>>(
@@ -95,6 +97,7 @@ export class BrnDatePicker<D> {
 		{ transform: brnOptional },
 	);
 
+	private readonly _injector = inject(Injector);
 	private readonly _popover = inject(BrnPopover);
 	private readonly _control = inject<BrnFormControl<D | null>>(BrnFormControl);
 	public readonly closesOnSelect = computed(() => this.closeOnSelect() ?? this.config.closeOnSelect);
@@ -102,4 +105,10 @@ export class BrnDatePicker<D> {
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	public readonly value = this._control.value;
+
+	ngOnChanges(changes: SimpleChanges<BrnDatePicker<D>>): void {
+		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
+			this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).zoneChanged(changes.timeZone.previousValue);
+		}
+	}
 }

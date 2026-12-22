@@ -218,6 +218,7 @@ describe('a date adapter of an app without monthsInYear, getIsoDay and supported
 		fixture.destroy();
 		TestBed.resetTestingModule();
 		TestBed.configureTestingModule({ providers: [provided(ownBuddhistDateAdapter())] });
-		expect(() => TestBed.createComponent(DatePickerHost)).toThrow(/no getIsoDay.*Fix: add getIsoDay/);
+		const other = TestBed.createComponent(DatePickerHost);
+		expect(() => other.detectChanges()).toThrow(/no getIsoDay.*Fix: add getIsoDay/);
 	});
 });

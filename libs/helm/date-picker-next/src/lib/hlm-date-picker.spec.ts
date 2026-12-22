@@ -22,6 +22,19 @@ describe('hlm-date-picker', () => {
 		expect(new FormData(form).getAll('day')).toEqual(['2024-06-15']);
 	});
 
+	it.each([
+		['Pacific/Kiritimati', '2024-06-16'],
+		['Pacific/Pago_Pago', '2024-06-14'],
+	])('submits the day of its time zone (%s)', async (zone, day) => {
+		await shown(
+			`<form><hlm-date-picker name="day" [timeZone]="zone" [defaultValue]="instant">${trigger()}</hlm-date-picker></form>`,
+			{ zone, instant: new Date(Date.UTC(2024, 5, 15, day.endsWith('16') ? 12 : 9)) },
+		);
+		const form = document.querySelector('form');
+		if (form === null) throw new Error('no form');
+		expect(new FormData(form).getAll('day')).toEqual([day]);
+	});
+
 	it('takes its formats from the helm config, then the brain config', async () => {
 		await render(`<hlm-date-picker [defaultValue]="june">${trigger()}</hlm-date-picker>`, {
 			imports: [...HlmDatePickerImports],

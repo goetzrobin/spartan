@@ -45,6 +45,8 @@ export interface BrnCalendarGridRef<D> {
 
 export interface BrnCalendarOwner<D> {
 	mode(): BrnCalendarMode;
+	timeZone(): string | undefined;
+	watchTimeZone(changed: (previous: string | undefined) => void): () => void;
 	min(): D | undefined;
 	max(): D | undefined;
 	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
@@ -52,6 +54,7 @@ export interface BrnCalendarOwner<D> {
 	readOnly(): boolean;
 	required(): boolean;
 	selectionKept(cause: Event): void;
+	takesFocus(): boolean;
 }
 
 export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');

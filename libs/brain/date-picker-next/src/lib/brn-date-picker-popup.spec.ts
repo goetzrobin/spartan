@@ -57,6 +57,25 @@ describe('a date picker opened by its trigger', () => {
 	});
 
 	it.each(['mouse', 'Enter'])(
+		'keeps the focus on the trigger after a pick of a day of the next month with closeOnSelect (%s)',
+		async (how) => {
+			await picker('closeOnSelect');
+			await userEvent.click(trigger());
+			await screen.findByTestId('popup');
+			if (how === 'mouse') {
+				await userEvent.click(dayOf(at(2024, 7, 1)));
+			} else {
+				dayOf(at(2024, 7, 1)).focus();
+				await userEvent.keyboard('{Enter}');
+			}
+			await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			expect(trigger()).toHaveFocus();
+			expect(trigger()).toHaveTextContent('Mon Jul 01 2024');
+		},
+	);
+
+	it.each(['mouse', 'Enter'])(
 		'closes with closeOnSelect on the day a required picker has already (%s)',
 		async (how) => {
 			const changed = vi.fn();

@@ -1,0 +1,120 @@
+explicit-state: changes needed
+
+There is no blocker. Each commit does what its message says in the normal cases, and both merges are right. Four things are worth fixing (1 to 4). Findings 1 to 3 concern the new `timeZone` input with unusual adapters, daylight saving gaps or invalid values. Finding 4 is a small gap between the model and what really happened to the focus.
+
+I read committed code only. I also ran three tiny `node` calls to check how `Date` and `Intl` behave. I ran no repo tests.
+
+## Findings
+
+**1. SHOULD FIX: an app adapter that extends ours but counts other years stores the wrong year.**
+- **Where:** `brn-date-picker-wall.ts:3-13`, with `worksOnDate` in `zoned-date-adapter.ts:253-260`.
+- **Confirmed:** by reading. No such adapter exists in the repo, but nothing stops an app from having one.
+- **Cause:** `worksOnDate` uses `instanceof`, so a subclass of `BrnNativeDateAdapter` passes. `[timeZone]` then gives it the Gregorian `BrnZonedDateAdapter`. `brnSameWallTime` copies the year number from one adapter to the other without checking that they count the same way.
+- **Sequence:**
+  1. An app has `class OwnBuddhist extends BrnNativeDateAdapter` with years +543, and no `provideDateAdapterInZone`.
+  2. It sets `timeZone="Asia/Bangkok"` on the date picker.
+  3. The user types 18 June 2568 (2025).
+  4. `getYear` gives 2568, and the zone adapter creates the Gregorian year 2568.
+  5. The form submits `2568-06-18`. In the other direction, a picked day is formatted 543 years too early.
+- **Before:** a calendar alone with `timeZone` only showed Gregorian year numbers. Now the stored value is wrong.
+- **Not affected:** our own Buddhist, Hebrew, Hijri and Ethiopic providers, which bring their own zone adapter. An adapter that does not extend ours gets the clear error.
+- **Fix:** let the built-in zone adapter serve only our exact classes, not subclasses. Or have the store compare both adapters on one instant and throw an error that names `provideDateAdapterInZone`. Add a test.
+
+**2. SHOULD FIX: daylight saving gaps in the browser's own zone leak into a picker in another zone.**
+- **Where:** `brn-date-picker-store.ts:236-249`.
+- **Confirmed:** by reading, plus `node` for the native dates.
+- **Cause:** the wall time goes through a `Date` in the app's zone. If that wall time does not exist there, it shifts.
+- **Sequences:**
+  - **Day only:** the browser is in Cairo and the picker is in `Europe/London`. The user types 25/04/2025. The native date is 01:00, because midnight is skipped. The value becomes 01:00 London, while a calendar pick gives 00:00. The submitted day is the same, but the instant is an hour off, and the two values are not equal.
+  - **With a time:** the browser is in New York and the picker is in `UTC`. The value is 02:30 on 9 March 2025. A format with a time shows 03:30, and typing 02:30 stores 03:30.
+  - **Whole day skipped (very rare):** the browser is in `Pacific/Apia` and the date is 30 December 2011. It shows and parses as the 31st.
+- **What is right:** gaps in the picker's zone keep the day. In an overlap the first of the two times is taken, as the native adapter does.
+- **Fix:** if the parsed date is the start of its day in the app's adapter, use `startOfDay` in the zone adapter. That repairs the Cairo case. The other two cannot be fixed while formats take a `Date`, so record them as a limit in the handoff.
+
+**3. SHOULD FIX (low): an invalid `Date` as value breaks rendering once `timeZone` is set.**
+- **Where:** `brn-date-picker-store.ts:248`, then `BrnZonedDateAdapter._wall` (`zoned-date-adapter.ts:204`).
+- **Confirmed:** by reading; `node` confirms the `RangeError: Invalid time value`.
+- **Sequence:** a form writes `new Date('')` into a picker with a `timeZone`. `displayText` throws inside the computed, so the field or value part throws on every render. Without `timeZone` the same value shows "Invalid Date" and submits an empty string.
+- **Older part:** a calendar with a `timeZone` already failed on this value.
+- **Fix:** in `_formatted`, pass a date whose `getTime` is NaN straight to the app's format. Making the zoned getters return NaN would fix the calendar too. Add a test.
+
+**4. SHOULD FIX (low), checklist item 1: the model is not told that the calendar did not take the focus.**
+- **Where:** `brn-calendar-runner.ts:55`.
+- **Hidden state:** "the focus move was dropped because the owner closed". The state stays `arriving` or `moving`, although no focus is coming.
+- **Confirmed:** that no event is sent, yes. The visible effect is by reading only.
+- **Sequence:**
+  1. The picker has `keepMounted` and `closeOnSelect`, and the user picks a day of the next month.
+  2. The render removes the focused button. If the browser sends no blur for a removed button, the state stays `arriving`.
+  3. The picker is opened again with the focus outside the days, and the user presses Next. The calendar treats the focus as "unknown" and should pull it from the button to a day.
+- **When it does not matter:** a normal popup is unmounted on close. A blur or a new day focus also repairs it.
+- **Related case:** `takesFocus` is the popover's `isOpen`. A `brnDatePickerCalendar` placed outside the popup no longer moves focus on arrow keys. I found no example or doc of that layout.
+- **Fix:** send `day-focus-missed` with `{ kind: 'elsewhere' }` instead of returning silently. The model already settles that to `resting`. Extend the runner test, which now expects no miss.
+
+**5. NOTE: dates that are not formats follow a different rule, and nothing tells the app.**
+- `displayFormat`, `editFormat` and `parse` get the day in the app's adapter. `min`, `max`, `dateDisabled`, `today`, `defaultFocusedDate` and the value are instants read in the zone.
+- **Example:** in New York with `Asia/Tokyo`, `dateDisabled = d => d.getDay() === 0` closes Mondays. The calendar passes Monday's midnight in Tokyo, which is still Sunday in New York.
+- This is consistent with the calendar's own `timeZone`, and the picker and its calendar agree with each other.
+- **Fix:** say it in the README or on the input. The handoff records only the format half.
+
+**6. NOTE: errors inside the computeds repeat on every read.**
+- **Calendar with its own zone:** `dates` throws on each render while the popup is mounted, so one render error can stop the views after it. It throws even if both zones are equal, where the message "would show and submit another day" is not true.
+- **Bad zone name, or no zone adapter:** `_dates` throws, so text, `locked` and every key or blur of the field throw too. A closed picker is enough. The calendar already behaved this way, but only while shown.
+- For a mistake in the app's code this is acceptable. If zones come from user data, one clear error that names the input would be better.
+
+**7. NOTE: exported types changed.**
+- `BrnCalendarOwner` gains `timeZone`, `watchTimeZone` and `takesFocus`, all required. An app with its own owner stops compiling.
+- `BrnDatePickerOptions` gains a required `timeZone`, and the exported parts-model types gain a third type parameter.
+- The only owner in the repo is updated. Mention it in the release notes if these entry points are already published.
+
+## Does each change do what it says?
+
+| Change | Result |
+|---|---|
+| 5e2ab5799 | Yes. The owner is asked after the render, when the popup is already closing. A refused close keeps the popup open, so the focus still moves. |
+| d94364c51 | Yes, except findings 1 to 3. |
+| 9e38c6277 | Yes. No change in behaviour. |
+| b11aee5c0 | Yes. It pins the lost month request and the focus on the old day, and it checks for exactly one error. |
+| 3f300d4f3 | Yes. Test only. |
+| 3a9629916 | Right. The conflict result keeps the filter for missing months and uses `brnMonthsInYear`. No direct calls to the optional adapter members remain in the calendar or date picker. |
+| e7bb11cee | Clean merge with no manual resolution. The diff against the base contains only this branch's work. |
+
+## Time zone points you asked about
+
+| Point | Result |
+|---|---|
+| `min`, `max`, `dateDisabled` | Picker and calendar compare days in the same zone. |
+| `today`, `defaultFocusedDate` | Instants, read in the zone. |
+| Value from a form or parent | Read in the zone; only an invalid date fails (finding 3). |
+| `preserveTime` | Calendar picks use the zone adapter. Typed text does not keep the time, as before. |
+| Zone changes while open | The picker's inputs are already new when the calendar is told, and the focused day is kept. A bound `[month]` arrives just after, through its own event. |
+| Zone changes while closed | There is no listener, and the next calendar starts fresh. A kept-mounted calendar still listens. |
+| Text model | It compares no dates. Unfinished text is parsed in the new zone when committed. |
+| `getIsoDay` check | It now checks the adapter in use, and again after a zone change. It throws at the first render instead of at creation. |
+| Listener | Always removed when the calendar is destroyed; the same object is attached and detached. |
+
+## Would the tests fail without the changes?
+- **Yes, by reading:** the trigger focus test, the runner test, the picked and typed day tests, the focused day after a zone change, the calendar error test, and the parts table.
+- **Not covered:**
+  - daylight saving gaps, and an invalid value
+  - `min`, `max` and `dateDisabled` in a zone
+  - a value written by a form
+  - `preserveTime`
+  - a non-Gregorian adapter, or `provideDateAdapterInZone`, in the picker
+  - a zone change while closed or kept mounted
+  - removal of the listener
+  - `timeZone` through `hlm-date-picker` (only the docs snapshot lists it)
+
+## Checklist
+1. Stored state outside the model: finding 4 (`brn-calendar-runner.ts:55`). The zone listeners live in the parts model, which is fine.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The calendar sends `time-zone-input` to itself when its zone really changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The new `calendar` part has its row in `brn-date-picker-parts-model.spec.ts`; no `default:` and no optional field.
+6. Coordination outside a model: none found. `takesFocus` reads the popover's own state.
+7. Ratchet: none found. Nothing under `tools/` differs from the base, and I saw no new disable in the commits I read.
+
+## What I did not check
+- I ran no unit, browser or type check, no lint and no ratchet report.
+- I did not test whether browsers send a blur for a removed focused button, which finding 4 depends on.
+- I did not check server rendering, or adapters whose dates are not `Date`, beyond reading the types.
+- I did not re-review the page-key and focus-order commits, or the work the merges brought in from other branches.

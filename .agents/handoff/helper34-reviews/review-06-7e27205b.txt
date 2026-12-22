@@ -1,8 +1,9 @@
 explicit-state: changes needed
+Paths: the local prefix of two paths was removed; nothing else was edited
 
 There are no blockers. No untrue events, no intercepted outputs, and no raised baselines in the diff. The verdict is not "pass" because of finding 4 (item 2 of the checklist) and the note in finding 6. The findings that matter most are behaviour bugs around `supportedDates`. Everything below comes from reading code; I ran nothing. "Confirmed" means I followed the code path to its end.
 
-Path shorthand: `cal/` = `/home/user/spartan/libs/brain/calendar-next/src/lib/`, `dp/` = `/home/user/spartan/libs/brain/date-picker-next/src/lib/`.
+Path shorthand: `cal/` = `libs/brain/calendar-next/src/lib/`, `dp/` = `libs/brain/date-picker-next/src/lib/`.
 
 # Fix before the merge
 
