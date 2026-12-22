@@ -29,6 +29,10 @@ and the root.
   scrollbars (`ignoreDefaultArgs: ['--hide-scrollbars']`): no click arrives, so no option restores the 1.x
   behaviour. `popover-next.scrollbar.spec.ts` in `apps/ui-e2e` records it. Firefox and WebKit are unverified
   until the work of pull request 148 lands.
+- Recorded difference: the scrollbar measurement is stricter than `useDismiss.ts:440-474`. Base UI also takes
+  these presses for a scrollbar press, ours closes on them: the border of a scrolling element, the `html`
+  element of a page scrolled on both axes, and in RTL the first pixel column. A click without a pointer is
+  never one. Without this, ordinary clicks that close an overlay today would stop closing it.
 - A mousedown closes nothing while a finger is down for 1000 ms or longer. After the lift it closes at any
   length, because Base UI clears its touch state on `touchend` (`useDismiss.ts:704-705`).
 - Next: the policy of each component below, then gaps 4, 5 and 7, each with a design note to the lead first.
