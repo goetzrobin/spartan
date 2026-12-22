@@ -51,17 +51,13 @@ export class HlmSelectTriggerIcon {
 @Component({
 	selector: 'hlm-select-value',
 	exportAs: 'hlmSelectValue',
-	imports: [BrnSelectValue],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { 'data-slot': 'select-value' },
-	template: `
-		<ng-content><brn-select-value [placeholder]="placeholder()" /></ng-content>
-	`,
+	template: '<ng-content>{{ text() }}</ng-content>',
 })
-export class HlmSelectValue {
-	public readonly placeholder = input<string | undefined>(undefined);
-
+export class HlmSelectValue extends BrnSelectValue {
 	constructor() {
+		super();
 		classes(() => 'flex flex-1 text-start');
 	}
 }

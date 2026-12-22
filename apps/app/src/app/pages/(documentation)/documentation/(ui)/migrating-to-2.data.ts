@@ -5571,7 +5571,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'content of brn-select-value',
 				by: 'agent',
 				note: 'The content replaces the label and the placeholder, and is also rendered while nothing is selected.',
-				step: 'Move the content of the template into <brn-select-value #selected="brnSelectValue">...</brn-select-value> and read selected.value() where the template read its variable. Put it in @if (selected.value() !== null) { ... } @else { ... }, with the placeholder in the else; do not test the value itself, or 0 and false show the placeholder. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: narrow it in a method of your component. HlmSelectImports does not hold BrnSelectValue: import it from @spartan-ng/brain/select-next.',
+				step: 'Move the content of the template into <brn-select-value #selected="brnSelectValue">...</brn-select-value> and read selected.value() where the template read its variable. Put it in @if (selected.value() !== null) { ... } @else { ... }, with the placeholder in the else; do not test the value itself, or 0 and false show the placeholder. In helm, write the content straight into <hlm-select-value #selected="hlmSelectValue"> instead. selected.value() is unknown: narrow it in a method of your component.',
 			},
 			{
 				id: 'values-template',
@@ -5582,7 +5582,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'content of brn-select-value',
 				by: 'agent',
 				note: 'In a multiple select selected.value() is always a list, [] while nothing is selected. In a single select it is the value itself, where 1.x gave a list of one.',
-				step: 'Move the content of the template into <brn-select-value #selected="brnSelectValue">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: turn it into your list type in a method of your component. HlmSelectImports does not hold BrnSelectValue: import it from @spartan-ng/brain/select-next.',
+				step: 'Move the content of the template into <brn-select-value #selected="brnSelectValue">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, write the content straight into <hlm-select-value #selected="hlmSelectValue"> instead. selected.value() is unknown: turn it into your list type in a method of your component.',
 			},
 			{
 				id: 'helm-values-content',
@@ -5593,7 +5593,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'class="flex gap-2" on an element of your own',
 				by: 'agent',
 				note: 'It laid out the values in a row with a gap.',
-				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the brn-select-value of the row values-template.',
+				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the value of the row values-template.',
 			},
 			{
 				id: 'item-to-string',
