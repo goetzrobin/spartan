@@ -1,0 +1,100 @@
+explicit-state: changes needed
+
+No blocker. I found one case that is worse than at c5e0f2b8f: a rare page layout in the Tab search (finding 1). I found no order of events in which visible behaviour is worse. I judged from the source at e22eaafad and ran nothing. Points marked "from the spec" were not checked in a browser.
+
+## Findings
+
+**1. `checkVisibility` drops two kinds of element that can take the focus**
+- **Where:** `libs/brain/popover-next/src/lib/brn-popover-tabbables.ts:41`. No checklist item; it is a DOM bug.
+- **Order:** the popup is open, and Tab (or Shift+Tab) leaves it. The nearest tabbable element beside the trigger has no layout box of its own. It is one of:
+  - an element with `display: contents` and `tabindex="0"`, or a link or button styled that way;
+  - a control inside `<canvas>` (fallback content).
+- **Outcome:** `checkVisibility()` returns false for any element without a box. From the HTML spec, both kinds are still focusable areas. They are now skipped, and focus lands one element too far. Browser support for focusing `display: contents` varies.
+- **Compared with c5e0f2b8f:** WORSE wherever the browser can focus such an element. The parent found it and focused it.
+- **In this repo:** I found only `display: contents` wrappers around the real control, not on a tabbable element. This affects consumer pages only.
+- **Explicit form:** test for "cannot take the focus" instead of "has no box". Keep a `display: contents` element that is not `visibility: hidden` and has no `display: none` ancestor, and keep canvas fallback. Otherwise, record the limit with a spec.
+- **Severity:** should fix (low likelihood).
+- **Safe cases:**
+  - `content-visibility: auto` off screen, `opacity: 0` and zero-size elements stay in.
+  - Closed `<details>` content, `content-visibility: hidden`, `visibility: collapse` and unslotted light DOM are dropped correctly.
+  - The unguarded call adds no new requirement: `brn-popover-active-focus.ts:12` already calls `checkVisibility` unguarded.
+
+**2. No directive in the workspace sends the release that the new model branch settles**
+- **Where:** `libs/brain/menu-next/src/lib/brn-menu-trigger.ts:128`, with `brn-popover-closed.ts:207` and `brn-popover-closing.ts:250`. Checklist item 3 (an event that happened is not reported).
+- **Order:** a controlled menu has `openOnHover`.
+  1. Hover asks to open, so `openRequested` is a hover owner with `release: 'pending'`.
+  2. The mouse button comes up before the parent answers.
+  3. The parent opens the menu.
+  4. A later mouseup lands outside.
+- **Outcome:** `onDocumentMouseUp` returns early at step 2, because `_active()` needs `state.kind === 'open'`. The model never hears that release, and step 4 still closes the menu as `cancel-open`. This is the fault the commit describes.
+- **Other senders of `press-released-*`:** only the context menu, whose owner is `area`, which the new code leaves unchanged. The select and the tooltip send `pending` presses but never send a release.
+- **Compared with c5e0f2b8f:** the same in every shipped component. Better but incomplete overall, since only app code that sends the event itself gains.
+- **Explicit form:** let the menu trigger also report the release while its own trigger is in `openRequested`, and add a DOM spec. Otherwise, say in the commit that the fix is model-only.
+- **Severity:** should fix.
+
+**3. The select's `consumed` for touch has no visible effect and no test**
+- **Where:** `libs/brain/select-next/src/lib/brn-select-trigger.ts:128-129`. Checklist item 3.
+- Nothing in select-next sends `press-released-*`, so `consumed` and `pending` behave the same there today. No select spec checks the value; `brn-select-touch-tap.spec.ts` passes either way.
+- `lastInput` is written only by a `pointerdown` on this trigger. Whether the value is true, by order:
+
+| Order | Value sent | True? | Against c5e0f2b8f |
+|---|---|---|---|
+| Touch tap (mousedown after the finger is up) | `consumed` | yes | better |
+| Long press (normally no mousedown) | nothing sent | n/a | same |
+| Long press followed by a late mousedown | `consumed` | yes | better |
+| Mouse after touch (own `pointerdown` first) | `pending` | yes | same |
+| Pen, where mousedown comes at contact | `pending` | yes | same |
+| Pen, where the browser sends mousedown after lift (iPadOS, Android stylus) | `pending` | no | same, incomplete |
+| Touch tap on the trigger, then right button pressed elsewhere and held, then left pressed on the trigger (chorded: mousedown without `pointerdown`) | `consumed`, input `touch` | no, the button is down | value WORSE (was `pending`); no visible change |
+| Touch `pointerdown`, then a mouse `pointerdown` before the touch's own mousedown | `pending` for the touch | no | same |
+
+- **Explicit form:** derive the release from what was observed, by recording pointer down and up in the trigger cell's model. Add one select spec that checks the sent release for touch, mouse and pen.
+- **Severity:** should fix for the missing spec, note for the rare orders.
+
+**4. Two different functions are now called `brnRequestReleased`**
+- **Where:** `model/brn-popover-release-gesture.ts:37` and `model/brn-popover-close-answer.ts:39`. No checklist item; it goes against "one concept, one definition" in AGENTS.md.
+- The older one marks a close request `at-once` on `program-unmount`. The new one settles the pointer release of an open request. `brn-popover-transition.ts:2` imports the older one, while `closed.ts:19` and `closing.ts:18` import the new one. A wrong import could go unnoticed.
+- **Explicit form:** rename the new one, for example `brnOpenRequestReleaseConsumed`.
+- **Compared with c5e0f2b8f:** same behaviour. **Severity:** should fix.
+
+**5. The transition table cannot see the new outcome**
+- **Where:** `model/brn-popover-transition-table.spec.ts:41964-41979`. Checklist item 5.
+- The `requested/*` rows start from a press with `release: 'consumed'`, and the label is only `+requested`. The cells therefore read the same whether or not the release is settled.
+- `brn-popover-release-gesture.spec.ts:62-76` does cover the new outcome: closed and closing, release inside and outside, for a held press.
+- **Not covered by any row or spec:**
+  - a pending hover request settled by a release;
+  - `area` and `program` requests left unchanged by a release;
+  - `press-released-inside` and any `release: 'pending'` press in the explorer's event list (`brn-popover-explorer.spec.ts:33-38`).
+- **Explicit form:** add a `requested/closed/held` and a `requested/closing/held` row whose label shows the release, and add the events to the explorer.
+- **Compared with c5e0f2b8f:** better but incomplete. **Severity:** should fix.
+
+**6. The Tab search still returns some elements that cannot take the focus**
+- **Where:** `brn-popover-tabbables.ts:13-18` and `:20-25`. No checklist item.
+- **Disabled fieldset:** a control in `<fieldset disabled>` matches `button:not([disabled])` and is visible, so focus still goes nowhere. Same as c5e0f2b8f.
+- **Radio group:** the group's single radio is picked before the visibility filter. If the checked or first radio is hidden, the whole group is skipped, including its visible radios. The parent focused the hidden radio and nothing happened, so this is better but incomplete.
+- **Explicit form:** filter by "can take the focus" before the radio choice, and use `:disabled` instead of `[disabled]`.
+- **Severity:** note.
+
+**7. A drag that was released outside still opens the popover once the parent answers**
+- **Where:** `brn-popover-closed.ts:207-210` and `brn-popover-closing.ts:250-253`. Checklist item 5.
+- **Order:** a held press asks to open, the button comes up outside, then the parent opens. The popover opens and stays. The same gesture on an uncontrolled popover closes it as `cancel-open`.
+- `inside` and `outside` are treated alike on purpose, and the spec pins it.
+- **Compared with c5e0f2b8f:** it opened there too, and then a later, unrelated release outside closed it. Now better. **Severity:** note, for the owner to confirm.
+
+## The questions you asked
+
+- **Five reopen sites** (hover, press, swipe, area press, program/owner open): identical to before. Each had the same `controlled ? brnAskToReopen(...) : brnReopen(..., 'impatient')`, and the arguments map one to one. Hover still passes the state with `pendingOpen` cleared. The two `brnReopen` calls driven by `[open]` were rightly left alone.
+- **Release while closed or closing:** only `openRequested.release` changes, from `pending` to `consumed`. There are no commands and no request, and the same state object is returned when nothing is pending. `finishClose` carries the settled request from closing to closed. A new press or hover records its own release. A closing popover that ends suspended has no request to settle.
+- **`checkVisibility`:** it can drop an element that could take the focus (finding 1).
+- **Coverage of new outcomes:** partial (finding 5).
+- **`consumed` for touch:** true for taps and long presses, not for every order (finding 3).
+
+## Checklist
+
+1. **Stored state outside the model:** none found.
+2. **Re-derived modes:** none found as a compound condition. `brn-select-trigger.ts:129` infers "the finger is already up" from the input type (finding 3).
+3. **Untrue events:** findings 2 and 3.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no `default:`, no optional field, no new kind or event type. The table does not show the new outcome (findings 5 and 7).
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. Neither commit touches `tools/ratchet`, adds an `eslint-disable` or weakens a test. I did not run the ratchet, as you asked.

@@ -1,0 +1,103 @@
+explicit-state: changes needed
+
+There is no blocker, and no order I traced is worse than the parent for submit behaviour. The core fix works: a validator that throws synchronously no longer stops the form, and which submits are blocked matches Base UI 1.10.0. Two things should change before merge: an `ErrorHandler` that throws brings the original bug back, and the migration note is false for the default mode. I read the code only and ran nothing.
+
+## Findings
+
+**1. An ErrorHandler that throws brings the original bug back. Should fix.** `libs/brain/field-next/src/lib/brn-field-cell.ts:166-169` (checklist 1; hidden state: whether the queued `validator-failed` survives the report)
+- **Order:**
+  1. On submit, field A runs `run-validator` inside a step of A's program, and the validator throws.
+  2. `program.send('validator-failed')` is only queued, because the program is mid-step.
+  3. `appErrors.handleError` runs and throws.
+  4. The `finally` in `brnProgram.send` (`core/src/helpers/brn-program.ts`) sets `queue.length = 0`, so the event is lost and A stays `validating`.
+  5. The throw goes on through the form's `validate-field` command. Field B is not validated, `settle-submit` never runs, `formSubmit` does not fire, and the browser submits the page.
+- **When:** apps or test setups with a rethrowing `ErrorHandler`.
+- **Parent:** same outcome. **Base UI:** cannot happen, because the error is a promise rejection and never reaches `onSubmit`.
+- **Related effect:** a handler that works normally still runs before the state has moved, so it sees the field as `validating`.
+- **Proposed form:** report after the transition has settled and outside the program step. `popover-next/src/lib/brn-popover-observer.ts:44-50` already reports from a microtask, which is also close to Base UI's timing. Add a test with a throwing handler.
+- **Async path (line 192-195):** not affected. The send there completes before the handler runs, so a throwing handler only causes an unhandled rejection.
+
+**2. The migration note is false for a rejected promise in the default mode. Should fix.** `libs/cli/src/generators/healthcheck/migrations/field-1x.json:300`, and the same text in `apps/app/.../migrating-to-2.data.ts:3160`
+
+The note says that when `validate` throws "or its promise rejects", the field "keeps its earlier result". That holds for a synchronous throw. For a rejection it holds only for an earlier custom error outside `onSubmit` mode.
+- **Order in `onSubmit` mode (the default):**
+  1. The field shows "Taken".
+  2. On submit the validator returns a promise. `validating()` picks `shown: 'pending'` (`model/brn-field-commit.ts:170-180`), and `validator-deferred` replaces the error with `pending`.
+  3. The promise rejects. `validator-failed` goes back to idle and keeps `pending`.
+- **Result:** the error is gone, the submit went through, and `snapshot.pending` stays true until the next validation. A field that was `valid` also ends as `pending`, in every mode.
+- **Evidence:** the model spec "keeps a rejected validator from retiring the state it published" asserts exactly this `pending` result.
+- **Comparison:** the behaviour is the same as the parent and as Base UI. Only the note, and the commit message's "as after a rejected promise", are wrong.
+- **The last sentence is also unclear.** "Only a known error blocks the submit" does not tell an app developer that a crashed validator lets the form submit.
+- **Suggested text:** "When validate throws, the error goes to Angular's ErrorHandler, the field keeps the result it had, and the form can still submit. When its promise rejects, the error goes there too, and the field stays without a result until it validates again; outside onSubmit mode it keeps an earlier error from validate. Errors of validations that were replaced, or whose field is gone, are reported as well."
+
+**3. No test covers the fix for the stuck `validating` state. Should fix.** `brn-field-validator-throws.spec.ts`
+- The commit message names "The field stayed in its validating state" as a bug. By reading, if you delete the `validator-failed` send at `brn-field-cell.ts:167`, every new test still passes: blocking reads `validity`, and a new commit starts from `validating` just as well.
+- "can validate the field again afterwards" (line 103) therefore does not prove its title. Against the parent only its `submitted` count fails.
+- Assert that the field's `state().kind` is `idle` after the throw.
+
+**4. Splitting `validate-fields` into `validate-field` isolates nothing. Note.** `model/brn-form-model.ts:134-139, 211, 251`; `brn-form-cell.ts:78-81`
+- `brnProgram` runs a step's commands in a plain loop. A throw in the first `validate-field` still skips the others and `settle-submit`, exactly like the old `for` loop. The `catch` in the field cell is the whole fix.
+- The commit message ("the form asks each field on its own") and the new model test (transition table, line 350) suggest otherwise. The test pins only the list of commands.
+- Either revert the split or describe it as a refactor.
+
+**5. App code outside the `try` still stops the form at the first throw. Note.** All of these are the same as the parent.
+- **`errorsOf(result)`, `brn-field-cell.ts:176`:** a validator that breaks its type, for example `[null]` or `true`, throws a `TypeError`. The field stays `validating`, the later fields are skipped and the browser submits. Base UI accepts both (`[].concat(result).filter(Boolean)`). The async twin at line 188 becomes an unhandled rejection and leaves the field `validating`.
+- **A custom `showErrors` rule that throws:** it is called from `nextBrnFieldState` (`brnFieldDisplayOf`) and from `blockedInOrder` (`brn-form-cell.ts:57`), so it can stop a submit. It has no Base UI counterpart.
+- **`emit-submit`, `brn-form-cell.ts:95-98`:** `valuesOf` calls the app's `itemToStringValue` for select and combobox. A throw there loses `formSubmit`. The page does not submit unless `preventsDefault` is false. Base UI also throws at this point.
+
+**6. One broken `itemToStringValue` is reported once per field, and no validator runs. Note.** `brn-field-cell.ts:161-165`
+- `form.values()` is inside the `try`. If select B's serializer throws, every native field that reaches `run-validator` fails with B's error, even a field with no `validate`. The handler gets the same error once per such field, and then `emit-submit` throws.
+- Base UI does the same with rejections. In the parent the form stopped at the first throw.
+
+**7. Errors of abandoned async validations are now reported. Note.** `brn-field-cell.ts:192-195`
+- An app that aborts its request when a newer validation starts, or when the field is destroyed, now gets an `AbortError` in its `ErrorHandler` each time. The parent dropped it.
+- This matches Base UI, where it is an unhandled rejection. The note should say it (see the text in finding 2).
+
+**8. The ErrorHandler runs in the caller's reactive context. Note.** `brn-field-cell.ts:168`
+- If an app calls `form.validate()` from an `effect`, a handler that reads a signal, such as a toast list, makes that effect depend on it. If it also writes that signal, the effect can loop.
+- Angular's own `OutputEmitterRef.emit` clears the active consumer first. The validator itself already had this exposure in the parent; the handler is new. Finding 1's microtask would solve it.
+
+## Event orders checked
+
+| Order | Result | Against parent |
+|---|---|---|
+| Submit, sync throw | Others validate, and only an existing error blocks. As Base UI | better |
+| On change, debounce, blur, sync throw | Contained in the field. Before, it escaped into the input listener or the timer callback | better |
+| Sync throw while an earlier async validation is pending | Field stays `pending` and the late result is ignored as stale. As Base UI | better (no stop) |
+| Sync throw with a failing native constraint in on-change mode | The native error is not published, so an empty required field can submit. As Base UI, but not named in the commit | better (`formSubmit` fires) |
+| Field or form destroyed inside the validator, then a throw | `validator-failed` is ignored, the error is reported once | better |
+| Rejection after destroy | Reported once, no send | better |
+| Validator sends to the form (`validate()`) or its own field (`validateNow()`), then throws | Queued and run after the current step. If it does so on every run it loops without end | worse for the always-throwing case, because the throw used to clear the queue. An app bug; Base UI recurses too |
+| `formSubmit` listener throws | Angular's output catches it | same |
+
+- **Double reporting:** I found no path that reports one validator error twice, apart from finding 6.
+- **Angular forms fields:** they never reach `run-validator`, so the change does not affect them.
+
+## Tests
+
+- By reading, every new behaviour test would fail on the parent, though "can validate the field again afterwards" would do so only through its submit count.
+- "reports the error once" (line 130) cannot detect a second, later report, because `waitFor` passes at the first match.
+- **Outcomes with no test:**
+  - an `ErrorHandler` that throws
+  - a throw on change, after the debounce, or on blur
+  - a throw while an async validation is pending
+  - a throw together with a native error
+  - a throw in a field without a form
+  - `validate(name)`
+  - the field's state after a rejection in `onSubmit` mode, at directive level (the model spec covers it)
+
+## Checklist
+
+1. Stored state outside the model: no new field, timer or flag. Finding 1 is a transition lost through the queue.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `validator-failed` is now also true for a sync throw; finding 6 stretches it.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new event or state kind, and the table is updated for the renamed command.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No baseline, allowlist or disable comment is in the diff.
+
+## Not checked
+
+- I ran no tests, type check, lint or ratchet. "Would fail" and "would pass" come from reading only.
+- I did not check the behaviour in a real browser, server rendering, or the docs pages other than the migration data.
+- I did not read the specs of other `-next` libraries that use `validate`; I only listed them.

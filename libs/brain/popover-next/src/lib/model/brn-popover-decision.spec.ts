@@ -55,6 +55,7 @@ describe('brnDecisionOpens', () => {
 		trigger: toBrnTriggerId(trigger),
 		input: 'mouse',
 		action: 'activate',
+		release: 'consumed',
 	});
 
 	it('is true for a granted open from a closed popover and false for the close that follows', () => {

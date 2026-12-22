@@ -8,7 +8,8 @@ export function brnWithinBranch(overlays: readonly BrnOverlayRegistration[], pop
 	for (const overlay of overlays.slice(start + 1)) {
 		const elements = overlay.elements();
 		if (!elements.some((element) => branch.some((member) => member.contains(element)))) continue;
-		if (elements.some((element) => element.contains(node))) return true;
+		if (elements.some((element) => element.contains(node)) || overlay.backdrop?.()?.contains(node) === true)
+			return true;
 		const own = overlay.popup?.() ?? null;
 		if (own !== null) branch.push(own);
 	}

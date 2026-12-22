@@ -107,6 +107,7 @@ function brnAsksToOpen(event: BrnStateEvent): boolean {
 		case 'popup-press':
 		case 'popup-opener-press':
 		case 'hover-cross':
+		case 'hover-nested':
 		case 'hover-aim':
 		case 'hover-leave':
 		case 'dismiss':
@@ -212,6 +213,7 @@ export function fromSuspended(state: SuspendedState, event: BrnStateEvent, conte
 		case 'popup-press':
 		case 'popup-opener-press':
 		case 'hover-cross':
+		case 'hover-nested':
 		case 'hover-aim':
 		case 'hover-leave':
 		case 'timer-elapsed':

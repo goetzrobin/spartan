@@ -8,7 +8,13 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 const T1 = toBrnTriggerId('t1');
 const dialog: BrnPopoverContext = { ...brnDefaultContext(false), modal: true, closePart: true };
 const controlled: BrnPopoverContext = { ...brnDefaultContext(true), modal: true, closePart: true };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const swipe: BrnPopoverEvent = { type: 'swipe-dismiss' };
 
 function opened(context: BrnPopoverContext): BrnPopoverState {

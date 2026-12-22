@@ -1,0 +1,100 @@
+explicit-state: changes needed
+
+Reviewed 108a73f96 and 77aa054c2 against 95850a3c3, from source only. Nothing was run, so every outcome below comes from reading the code. Paths are under `libs/brain/`, line numbers at 77aa054c2.
+
+**Answer to the main question:** yes, there are orders and layouts where behaviour is worse.
+- **Finding 1** matters most. It hits the default combobox layout (input beside the trigger).
+- **Findings 2 and 3** are narrower.
+- The intended fixes are real improvements: ArrowDown on the trigger with the input inside the popup, and Tab past a non-tabbable trigger.
+
+## Findings
+
+### 1. Input beside the trigger: ArrowDown on the trigger now anchors the popup to the small trigger button. WORSE. Should fix (I would fix it before merge)
+- **Where:** `combobox-next/src/lib/brn-combobox-trigger.ts:106`, through `popover-next/src/lib/brn-popover-positioning.ts:126-128`. Checklist item 2.
+- **Layout:** `<input brnComboboxInput>`, then `<button brnComboboxTrigger>`, then clear. This is the Default story and the `combobox-next/default` test page.
+- **Order A:** focus is on the trigger → ArrowDown.
+- **Order B:** the popup was opened from the input → Escape → ArrowDown on the trigger while the popup is still closing. The reopen now sends `start-positioning` with a different anchor, so the popup jumps.
+- **Before:** the trigger was null, so `triggerElement(null)` returned the first registered cell. In this layout that is the input.
+- **Now:** the anchor is the trigger button.
+- **Visible result:** the helm content is `w-(--anchor-width)`, so the list moves under the "▾" and takes its width. This contradicts the repo's own rule in `brn-combobox-anchor.spec.ts`, "uses the input when input group is absent [cbx-269]".
+- **Same cause, second effect:** Shift+Tab out of the popup now goes to the trigger (`tabindex="-1"` in this mode). Before, it went to the input.
+- **Reach:** limited. This trigger is not in the tab order, and mousedown on it does not focus it, so focus has to arrive by script or assistive technology. `brn-combobox-trigger-keys.spec.ts` [cbx-687] focuses it by script, but only checks that the popup opens, with the trigger placed first.
+- **Already wrong before:** a click on the trigger (`trigger-press`) anchors to the trigger too. These commits spread that fault to the keyboard path.
+- **Hidden state:** "which element the popup is placed against". It is derived from "which trigger opened it", or from registration order when that is null.
+- **Explicit form:** the combobox states its anchor (the input when it is beside the trigger, otherwise the trigger), for example through `parts.anchor`. `owner-open.trigger` then carries only ownership and focus. This also fixes the click path.
+
+### 2. Trigger is the last tabbable element of its shadow root, or is not tabbable with nothing tabbable after it: Tab out of the popup focuses nothing. WORSE in outcome, though the old target was also wrong. Should fix
+- **Where:** `popover-next/src/lib/brn-popover-focus-mover.ts:236-248`. Checklist item: none, plain behaviour.
+- **Order:** the popup is open → Tab on its last element → `preventDefault` (`brn-popover-parts.ts`, `onKeyDown`) → `focus-guard: after-popup` → `after-trigger`.
+- **Before:** the trigger's index was -1, so focus went to the first tabbable element of the page. Wrong place, but focus was somewhere.
+- **Now:** `find` returns undefined and nothing is focused.
+  - Uncontrolled: the popup closes and unmounts with focus inside it, so focus falls to `<body>`.
+  - Controlled popover that keeps itself open, or a cancelled close: every Tab is swallowed and focus stays in the popup.
+- **Shadow root case:** it happens even when the page has tabbable elements after the shadow host, because the search never leaves the root. A popover whose trigger is the last control of a web component is an ordinary layout.
+- **Unchanged:** a tabbable trigger that is last in the light DOM already focused nothing.
+- **Better:** other elements in the root after the trigger are now found, and so is the element before it for `before-trigger`.
+- **Explicit form:** when the root has no neighbour, continue from `root.host` in the parent root. When there is none at all, use a defined fallback such as the trigger, or do not prevent the browser's own Tab.
+
+### 3. Trigger removed while the popup it opened with ArrowDown is open: the popup loses its anchor. WORSE than before, the same as after a click. Note
+- **Where:** `popover-next/src/lib/model/brn-popover-moves.ts` (`brnTriggerRemoved`) and `brn-popover-owner.ts` (`anchorTrigger`, `owner.trigger ?? owner.removed`).
+- **Order:** ArrowDown on trigger T → T is destroyed, for example by an `@if` on the open state → no trigger with the same id replaces it.
+- **Before:** the owner was null, so removal changed nothing. The popup stayed anchored to the first remaining cell (the input or the clear button).
+- **Now:** the owner becomes `removed: T`, `triggerElement(T)` is null, and the positioner gets `data-anchor-hidden`. Helm styles that as `invisible`, so the state is open but the popup cannot be seen.
+- **Safe case:** a replacement trigger with the same id is picked up again.
+- **Fix:** the explicit anchor from finding 1 fixes this for the input-beside layout.
+
+### 4. Two comboboxTriggers in one combobox: clicking the second one no longer closes. DIFFERENT, consistent with a click-open. Note
+- **Where:** `popover-next/src/lib/model/brn-popover-press.ts`, `pressWhileOpen`.
+- **Order:** ArrowDown on T1 → click T2.
+- **Before:** the owner's anchor was null, so any trigger press closed the popup.
+- **Now:** the popup moves to T2 and reports a second `open: true`.
+- Clicking T1 itself still closes, in both versions.
+- This matches the existing behaviour after a click on T1. It deserves a line in the commit, because "No existing cell changes" hides it.
+
+### 5. Null senders still fall back to registration order. SAME for anchor and Shift+Tab, BETTER BUT INCOMPLETE for Tab. Note
+- **Where:** `popover-next/src/lib/brn-popover-registry.ts:117-122`. The senders are:
+  - `brn-combobox-input.ts:185`
+  - `brn-combobox-chips.ts:27` and `:70`
+  - `brn-combobox-input-area.ts:38`
+  - `brn-autocomplete-input.ts:149`
+- **Order:** the clear button is placed before the input → type in the input → the popup is anchored to the clear button, and Shift+Tab goes to it. Same as before.
+- **Better part:** Tab forward now continues from the clear button's position instead of jumping to the top of the page.
+- **Hidden state:** "the input opened this", which is known at the sender and dropped. The input already has its own registered cell, so it could name itself, or finding 1's anchor could cover it.
+
+### 6. Detached trigger. Unclear, very narrow. Note
+- **Where:** `brn-popover-focus-mover.ts:38-40`.
+- If a registered trigger element is out of the document but its directive is alive, `compareDocumentPosition` is implementation-specific. Every element then counts as after it, or every element as before it.
+- Tab goes to the first page element (as before) or nowhere. Shift+Tab through `before-trigger` could reach the last page element, where before it did nothing.
+- An `isConnected` guard settles it.
+
+### 7. Missing tests. Note
+`brn-popover-owner-open.spec.ts` uses a test owner on a plain popover. There is no test for:
+- a real combobox with the clear button first and ArrowDown on its trigger, which is the bug the commit describes;
+- the anchor after ArrowDown with the input beside the trigger (finding 1);
+- a trigger in a shadow root, which 108a73f96 claims to fix;
+- a trigger with no tabbable element after it (finding 2);
+- `triggerId` in `openChangeDetails` for a controlled combobox.
+
+## Cases you listed that are not worse
+
+- **Input inside the popup:** better. Anchor, Shift+Tab and Tab all use the real trigger. There is no rename on first open, because the initial placement is already `in-popup`, so the id sent is current.
+- **Disabled trigger:** ArrowDown on it is still ignored. Disabling it while open does not close the popup, because the combobox never sends `trigger-disabled`. Tab forward from a disabled trigger is better. Shift+Tab to it does nothing, as after a click-open.
+- **Renamed trigger while open:** followed (`trigger-renamed`). In a closed controlled popover, a rename between the request and the answer is not reported, so the stored id goes stale. A click has the same gap, and I found no realistic combobox order that reaches it.
+- **Reopen while closing:** with the input inside the popup it is better, because the same trigger no longer causes a move to the first cell. With the input beside the trigger, see finding 1.
+- **Controlled popover:** the request keeps the trigger until the answer. The reported `triggerId` is now the trigger instead of null, as intended.
+- **Focus return on close:** unchanged in practice. The owner kind is still `program`, so the element focused before opening wins, and the named trigger is only the fallback. With the input beside the trigger, final focus is `none`, as before.
+- **Trigger with a tabbable child:**
+  - For a tabbable trigger the result is the same: Tab goes to the child, and an ancestor still counts as before it.
+  - For a non-tabbable wrapper trigger it is better but incomplete: Tab lands on the wrapper's own child instead of the page's first element.
+- **Popup element in the tab order:** same. It and its content are still filtered out.
+- **Dialog, menu, select, popover, tooltip:** for a tabbable light-DOM trigger the new search gives the same element as `index ± 1`. Trapped dialogs do not use this path. Only non-tabbable, shadow-root and detached triggers differ. `owner-open` has no senders outside combobox and autocomplete.
+
+## Checklist
+
+1. **Stored state outside the model:** none new. The mover still reads DOM order at the moment of the command.
+2. **Re-derived modes:** findings 1 and 5. The anchor is derived from the opener, or from registration order when that is null.
+3. **Untrue events:** none found. `brn-combobox-trigger.ts:106` names its own cell, sent to its own popover.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The field is required and nullable, and `owner-open/trigger` has a cell in every table. While open it is ignored, like `owner-open`.
+6. **Coordination outside a model:** none new. Choosing the neighbour was already in the mover.
+7. **Ratchet:** none found. No file under `tools/` changed, there is no new disable, and no assertion was weakened. The existing specs only gained `trigger: null`.
