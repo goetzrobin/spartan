@@ -9,3 +9,12 @@ else at the trigger that opened it. It is never placed at the clear button.
 
 A picker without a text field gives its own `id` to its first trigger. A trigger that is added later keeps the id it
 got, also when the first one is removed. Set `id` on a trigger that a `<label for>` of yours points at.
+
+## Time zone
+
+Set `timeZone` on the date picker, not on its calendar. The functions you pass see two kinds of date:
+
+- `displayFormat` and `editFormat` get the day and time of the zone in the app's own time zone, so `getDate()` is right,
+  and `parse` returns its date the same way. A format that converts to the zone itself would convert twice.
+- `min`, `max` and `dateDisabled` work with the real instant. `(day) => day.getDay() === 0` reads the weekday in the
+  browser's zone, which can be another day. Use a matcher such as `{ dayOfWeek: [0] }`, or read the day in the zone.

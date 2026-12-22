@@ -80,8 +80,16 @@ format has a time, a typed 01:00 is stored as 00:00, because `parse` returns onl
 finds only adapters that are more than a year apart. An invalid date throws in the calendar until helper37's fix of
 `BrnZonedDateAdapter` is in; then add a test that opens a picker with one.
 
-A `brnDatePickerCalendar` belongs in the popup: outside it, it takes no focus while the popup is closed
-(`brn-date-picker-inline.spec.ts` pins it).
+A `brnDatePickerCalendar` outside the popup moves the focus as any calendar does (`brn-date-picker-inline.spec.ts`). It
+once took no focus while the popup was closed, a regression of the `closeOnSelect` fix that `review-24` found.
+
+Open, from `review-24-f9aa38a7c-whole-diff.txt` (read in source, not run): when the validator of a date picker's form
+throws, the control of the calendar never hears the outcome, so later picks in that popup wait for ever and
+`closeOnSelect` does not close. Main has it too. Fix it with helper31's `failed` outcome, together with the month a
+throwing form keeps from the parent (`brn-calendar-failing-form.spec.ts` pins both cases of the month).
+
+Open: `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
+to the old text (`20/06/2024` and then `1` gives `20/06/20241`). Run in the helm field, one date.
 
 `timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
 in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
