@@ -125,7 +125,9 @@ describe('what the keys of the filter input reach', () => {
 
 	it('does not run the first match with Enter when autoHighlight highlighted one the page does not show', async () => {
 		await renderFocused((created) => created.autoHighlight.set(true));
-		await press(fixture, 'secret{Enter}');
+		await press(fixture, 'secret');
+		expect(activeItem()).toBe('Secret');
+		await press(fixture, '{Enter}');
 		expect(host.ran).not.toHaveBeenCalled();
 	});
 
@@ -174,6 +176,19 @@ describe('what the keys of the filter input reach', () => {
 		edit('名');
 		await settle(fixture);
 		expect(host.changed.mock.calls).toEqual([['名']]);
+	});
+
+	it('reports the composed text again when it is pasted after the query was cleared', async () => {
+		await renderFocused();
+		field().value = '名';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: '名', bubbles: true }));
+		await settle(fixture);
+		get('clear').click();
+		await settle(fixture);
+		edit('名');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['名'], [''], ['名']]);
+		expect(field().value).toBe('名');
 	});
 
 	it('reports it once, too, when the app that controls the query rejects it', async () => {

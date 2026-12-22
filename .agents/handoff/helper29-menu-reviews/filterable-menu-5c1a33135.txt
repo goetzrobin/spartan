@@ -1,0 +1,84 @@
+explicit-state: pass with notes
+
+I judged both diffs and the `gate` worktree (HEAD 5c1a33135) by reading only. I ran nothing, so every behaviour below is derived from code, not proven. Paths without a prefix are under `libs/brain/menu-next/src/lib/`.
+
+I found no Blocker. Findings 1 to 7 of the last review are fixed. The fix for finding 5 leaves one rare case that loses input. It is a small change and can follow the merge.
+
+## Findings
+
+**1. After an IME composition and a click on Clear, pasting the same text with the mouse is lost. Should fix, need not block.** `model/brn-menu-virtual-focus.ts:66-72`, `model/brn-menu-virtual-input.ts:82-84, 99-102`. Checklist item 1.
+- The draft stays `composed` until the next key, a new edit, `hidden`, or the input's removal. `clear-pressed` leaves it alone (`filterEdited` returns `focus` unchanged), and so do `value-changed` and `closed`.
+- **Input:** uncontrolled query. Compose 名, click Clear with the mouse, then paste 名 from the context menu, so no keydown reaches the input.
+- **Result:** the input event equals `draft.text`, so it is dropped as a repeat. `items-settled` then runs `write-input`, which sets the field back to `''`. The paste disappears without a `valueChange`. A second paste works.
+- Drag and drop does the same, and so does an app that resets the query itself. Typing or a new composition is not affected.
+- Before this change the event was compared with the accepted query, so this paste was reported. The case is new.
+- **Explicit form:** end `composed` on `clear-pressed` and on `closed`. For `value-changed`, end it only with care: the second comparison (`brnFilterInputValue`) is needed when the app rewrites the text between `compositionend` and `input`. Add a test that clears and then edits without a key.
+
+**2. An item whose label starts to match is skipped for one frame. Note.** `brn-menu-filter-items.ts:59`, `model/brn-menu-virtual-input.ts:47`.
+- `item-changed` can make an item match, but it does not set `rendering` to `pending`. The same holds when `items-settled` reads the items, because it sets `settled` first and then sends `item-changed`.
+- **Input:** with query `ren`, an item's text changes from "Foo" to "Rename", and ArrowDown arrives before the next render.
+- **Result:** the item still has the filter's `hidden`, so the key steps over it. The old unconditional `hidden` clause covered this. The next key works.
+- **Explicit form:** count `item-changed` in `changesItems`, after checking that reading the items cannot then repeat without end.
+
+**3. The reverse gap: during a pending render an item hidden by the app with `[attr.hidden]` still counts as reachable. Note.** `brn-menu-filter-items.ts:59`.
+- Typing and then pressing ArrowDown or Enter within the same frame can still reach or run it. The handoff records that `hidden` counts as reachable while pending, but does not name this consequence.
+
+**4. Test gaps. Note.**
+- `brn-menu-filter-unreachable.spec.ts:126-130` (autoHighlight) never asserts that "Secret" was highlighted before Enter. It would also pass if `autoHighlight` stopped working.
+- No test covers a plain menu with a `visibility: hidden` item, although `brn-menu-dom.ts:24` changed plain menus too.
+- `!event.press.composing` (`model/brn-menu-virtual-input.ts:121`) has no table column with a composing key. Removing that condition would not fail the table.
+
+**5. Carried over: `keyStepped` still reuses `disabled` for "not reachable by this key". Note.** `model/brn-menu-virtual-focus.ts:81-86`.
+- The result is correct and the real entries are restored. The previous review noted it too.
+
+## Question 1: findings 1 to 7
+
+| # | State | Evidence | Would the new test fail without the fix? |
+|---|---|---|---|
+| 1. `visibility: hidden` | Fixed | `brn-menu-dom.ts:24` passes `{ visibilityProperty: true }`. | Yes. "Unseen" sits between "Rename" and "Delete" (`unreachable.spec.ts:32, 81-91`), so the second ArrowDown would land on it. |
+| 2. Guess from DOM `hidden` | Fixed, apart from notes 2 and 3 | `hidden` is ignored only while the model's `rendering` is `pending` (`brn-menu-filter-items.ts:53-60`, `model/brn-menu-derived.ts`). `value-changed` and `matching-input-changed` now set `pending`, which covers Clear. | Yes. `[attr.hidden]` set after the first render would make "Archive" reachable. Without `pending` on `value-changed`, the "cleared" case would highlight "Delete". |
+| 3. `menu-186`, `menu-187` | Fixed | Moved to `brn-menu-filter-tab.spec.ts:56-68`, where the host is modal by default. They check the outside element, as Base UI does. | They can fail now. If a modal menu without a close part trapped focus (`focusScope`, `brn-popover-steps.ts`), `after` would be hidden. |
+| 4. `menu-298` | Fixed | The item press is added at `brn-menu-filter-setups.spec.ts:304`, beside Escape and the outside press. | Yes, if an item press reset the query or the list before the exit ended. |
+| 5. Repeat check | Fixed as reported; finding 1 is new | The model keeps the reported text as `draft: composed`. Ordinary edits are no longer compared at all. | Yes, both. The controlled rejection would report 名 twice, and the `a` then `''` case would lose the second edit. |
+| 6. Enter on an unreachable highlight | Fixed and recorded | `model/brn-menu-virtual-focus.ts:87-90` returns `block`. The handoff records the difference from Base UI. | Yes, both, because `press()` calls `click()` and that fires on a `display: none` item too. See note 4 for the weak assertion. |
+| 7. Notes | `menu-253` closed; `keyStepped` open | `brn-menu-filter-focus.spec.ts:95-112` matches the parts of the Base UI test I read. The baseline goes from 857 to 858, which is this one trace. | `menu-253`: yes. |
+
+The handoff text on `[attr.hidden]` is now correct.
+
+## Question 2: new bugs or hidden state
+
+- **Hidden state:** I found no new mutable field, timer, module-level container, `effect` or `linkedSignal`. `composed` is a proper state kind with its own table row. It only lives too long (finding 1).
+- **Keyboard:** Enter on an unreachable highlight is blocked and prevented, and the highlight stays. A natively disabled one is also blocked; before, its click did nothing.
+- **IME, Chrome order** (last `input`, then `compositionend`): reported once. The next plain key ends `composed`.
+- **IME, Firefox order** (`compositionend`, then `input`): the repeat is dropped, controlled or not. It also holds when the app has rewritten or rejected the text in between.
+- **IME, Safari order** (`compositionend`, then keydown 229): the key does nothing and `composed` stays. The next plain key ends it.
+- **Android:** `compositionend` is ignored, so `composed` never occurs.
+- **Pointer and touch:** hover, leave and press are unchanged. Finding 1 needs a mouse or touch path without a key.
+- **`keepMounted`:** `hidden` ends `composed`. If the menu reopens before its exit ends, `composed` survives until the next key.
+- **Controlled query:** each accepted value now waits for a render and rewrites the input. During a composition it writes the composed text, so nothing is lost.
+- **Plain menus and `visibility: hidden`:** I found no regression.
+  - Helm makes the positioner `invisible` while the anchor is hidden, so such a menu now has no entries. DOM focus could not enter an invisible element before either.
+  - A kept-mounted popup can keep a stale `data-anchor-hidden` from its last session. Positioning restarts in the opening event and settles in microtasks. The items are read after a render, so the attribute should be gone by then. This is the least certain point; a browser test would settle it.
+  - Base UI also skips these items, for arrow keys and for typeahead (`internals/composite/listIndex.ts`, `useTypeahead.ts`).
+
+## Question 3: rest of the diff
+
+Nothing I read blocks the merge. I saw no new suppression, weakened assertion or grown allowlist. `a11y-baseline.json` gains one entry at 0.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. Finding 1 is state inside the model that outlives its meaning.
+2. **Re-derived modes:** none that block. `pending && element.hidden` still reads the DOM, but only under an explicit model state (notes 2 and 3).
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. `composed` has a full row, and the changed switches list every case without `default:`. The composing-key variant has no column (note 4).
+6. **Coordination outside a model:** none found. The submenu gap is recorded for a later slice.
+7. **Ratchet:** no violation count went up. `tools/ratchet/baseline.json` is not in the diff.
+
+## Not checked
+
+- No test, lint, type check, build, ratchet or browser was run, including `pnpm ratchet --only explicitState --report`.
+- No real IME, Firefox, Safari, Android or iOS. The event orders above are from general knowledge, not observed.
+- I read the changes since the last review in full, except that I sampled the generated table: the first rows and most of the `composed` row.
+- In the rest of the diff I read the brain model, the directives and the helm code. I did not re-read the older specs or compare the older covered traces again; that relies on the previous reviews.
+- I did not review the look of the helm parts, screen reader output or server rendering.

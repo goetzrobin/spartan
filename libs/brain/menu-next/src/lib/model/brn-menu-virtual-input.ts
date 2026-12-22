@@ -68,6 +68,10 @@ function without<Item>(items: readonly Item[], item: Item): readonly Item[] {
 	return items.includes(item) ? items.filter((other) => other !== item) : items;
 }
 
+function compositionForgotten<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualFocus<Item, Input> {
+	return focus.draft.kind === 'composed' ? { ...focus, draft: COMMITTED } : focus;
+}
+
 function filterEdited<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuFilterEvent<Item>,
@@ -78,6 +82,9 @@ function filterEdited<Item, Input>(
 		}
 		case 'input-edited': {
 			return { ...focus, draft: event.composing ? { kind: 'composing', text: event.value } : COMMITTED };
+		}
+		case 'clear-pressed': {
+			return compositionForgotten(focus);
 		}
 		case 'composition-ended': {
 			return { ...focus, draft: { kind: 'composed', text: event.value } };
@@ -96,7 +103,6 @@ function filterEdited<Item, Input>(
 		case 'list-pointed':
 		case 'item-hovered':
 		case 'items-left':
-		case 'clear-pressed':
 		case 'highlight-requested':
 		case 'move-requested': {
 			return focus;
@@ -118,8 +124,10 @@ export function brnMenuInputStepped<Item, Input>(
 			return { focus: removed ? { ...focus, input: null, draft: COMMITTED } : focus, commands: [] };
 		}
 		case 'input-key-pressed': {
-			const ended = focus.draft.kind === 'composed' && !event.press.composing;
-			return { focus: ended ? { ...focus, draft: COMMITTED } : focus, commands: [] };
+			return { focus: event.press.composing ? focus : compositionForgotten(focus), commands: [] };
+		}
+		case 'closed': {
+			return { focus: compositionForgotten(focus), commands: [] };
 		}
 		case 'input-focus-asked': {
 			if (focus.input === null) return { focus, commands: [] };
@@ -171,7 +179,6 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'rest-elapsed':
 		case 'idle-elapsed':
 		case 'opened':
-		case 'closed':
 		case 'destroyed': {
 			return { focus, commands: [] };
 		}

@@ -122,11 +122,18 @@ The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the f
 - While a render is pending, an item that is still `hidden` counts as reachable: the filter may just show it.
 - A key the IME composes (`brnMenuComposing`) does nothing in the popup.
 - The menu's own `disabled` sends `items-changed`.
-- After a composition the draft is `composed` and keeps the reported text until the next key or edit. An input
+- After a composition the draft is `composed` and keeps the reported text until the next key, edit,
+  clear or close. An input
   event with that text is not reported again; some browsers may send one (not checked in one that does).
+
+The fourth review read `5c1a33135` (`filterable-menu-5c1a33135.txt`): pass with notes. Its finding 1 (text
+pasted after Clear) and its test gaps are fixed after it.
 
 Left from them:
 
+- After a composition, a paste of the same text by mouse is lost once when the app itself reset the query between.
+- An item whose own text starts to match is stepped over until the next render, and an item hidden with
+  `[attr.hidden]` counts as reachable during a pending render.
 - A keyboard request to open that a controlling app ignores stays in the popover, so a later opening by the app
   reads as `by: 'keyboard'` (`popover-next/src/lib/model/brn-popover-closed.ts:77`, `:162`). An engine change.
 - `autoHighlight` that becomes true while a query is typed highlights the first match at once. Base UI does so

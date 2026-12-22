@@ -33,6 +33,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing.t
 				</div>
 				@if (extra()) {
 					<div brnMenuItem data-testid="hidden" style="display: none">Avocado</div>
+					<div brnMenuItem data-testid="unseen" style="visibility: hidden">Apricot</div>
 				}
 			</div>
 		</div>

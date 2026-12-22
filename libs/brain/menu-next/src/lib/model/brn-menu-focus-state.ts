@@ -24,8 +24,8 @@ export type BrnMenuInputFocus = 'settled' | 'returning';
 
 /**
  * What the input shows: the query, or the text of an IME composition in progress. After a composition,
- * `composed` keeps the reported text until the next key or edit, because some browsers send that text
- * again in an input event.
+ * `composed` keeps the reported text until the next key, edit, clear or close, because some browsers send
+ * that text again in an input event.
  */
 export type BrnMenuInputDraft =
 	| { readonly kind: 'committed' }

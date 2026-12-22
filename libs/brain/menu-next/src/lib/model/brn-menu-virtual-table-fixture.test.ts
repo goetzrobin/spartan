@@ -152,6 +152,11 @@ export const columns = {
 	'input-key-pressed/up': sent({ type: 'input-key-pressed', press: pressOf('ArrowUp'), unreachable: [] }),
 	'input-key-pressed/enter': sent({ type: 'input-key-pressed', press: pressOf('Enter'), unreachable: [] }),
 	'input-key-pressed/text': sent({ type: 'input-key-pressed', press: pressOf('x'), unreachable: [] }),
+	'input-key-pressed/composing': sent({
+		type: 'input-key-pressed',
+		press: { ...pressOf('ArrowUp'), composing: true },
+		unreachable: [],
+	}),
 	'input-key-pressed/unreachable': sent({
 		type: 'input-key-pressed',
 		press: pressOf('ArrowUp'),
