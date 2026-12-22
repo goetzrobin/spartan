@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
+import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import { toBrnTriggerId } from './model/brn-popover-model';
 
 @Component({
@@ -29,8 +30,9 @@ class Rows {
 	}
 
 	public ownerRenamed(owner: string): void {
+		const before = this._names.owner;
 		this._names.owner = owner;
-		this.handle.ownerRenamed();
+		this.handle.ownerRenamed((id) => toBrnTriggerId(id.replace(new RegExp(`^${before}-`), `${owner}-`)));
 	}
 
 	private _button(first: string) {
@@ -137,39 +139,52 @@ describe.each([
 	});
 });
 
-describe('known limit: the owner is renamed while no button holds the open row', () => {
-	const changes = {
-		'two buttons swap their rows': { rows: ['a', 'b'], open: 'a', first: 'b', then: ['a'] },
-		'the list scrolls back': { rows: ['b', 'c', 'd'], open: 'b', first: 'a', then: ['b', 'c'] },
+describe.each([
+	['without a rename by the owner', 'x'],
+	['with a rename while no button holds the open row', 'y'],
+])('the open row changes its button, %s', (_name, owner) => {
+	const middle = (list: Rows) => {
+		if (owner !== 'x') list.ownerRenamed(owner);
 	};
 
-	it.each(Object.entries(changes))('%s: the popup stays without the rename', async (_name, change) => {
-		const list = await opened(change.rows, change.open);
-		list.buttons[0]?.show(change.first);
-		change.then.forEach((row, index) => list.buttons[index + 1]?.show(row));
+	it.each([
+		{ name: 'two buttons swap their rows', rows: ['a', 'b'], open: 'a', first: 'b', then: ['a'] },
+		{ name: 'the list scrolls back', rows: ['b', 'c', 'd'], open: 'b', first: 'a', then: ['b', 'c'] },
+	])('$name: the popup moves with the row', async ({ rows, open, first, then }) => {
+		const list = await opened(rows, open);
+		list.buttons[0]?.show(first);
+		middle(list);
+		then.forEach((row, index) => list.buttons[index + 1]?.show(row));
 		await settled();
-		expect(list.handle.triggerId()).toBe(`x-${change.open}`);
+		expect(list.handle.triggerId()).toBe(`${owner}-${open}`);
+		expect(holder(list, `${owner}-${open}`)).toBe(list.buttons[1]?.element);
 	});
 
-	it.each(Object.entries(changes))('%s: with it, the popup lets go of a row that is there', async (_name, change) => {
-		const list = await opened(change.rows, change.open);
-		list.buttons[0]?.show(change.first);
-		list.ownerRenamed('y');
-		change.then.forEach((row, index) => list.buttons[index + 1]?.show(row));
+	it('the row left in an earlier pass and comes back: the popup sits at it again', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[0]?.show('b');
+		list.buttons[1]?.show('c');
 		await settled();
-		expect(holder(list, `y-${change.open}`)).toBe(list.buttons[1]?.element);
-		expect(list.handle.isOpen()).toBe(true);
 		expect(list.handle.triggerId()).toBeNull();
+		middle(list);
+		list.buttons[0]?.show('a');
+		list.buttons[1]?.show('b');
+		await settled();
+		const target = list.handle.target();
+		if (target === null) throw new Error('the handle has no popover');
+		expect(brnPopoverAnchorTrigger(target.api.state())).toBe(`${owner}-a`);
+		expect(holder(list, `${owner}-a`)).toBe(list.buttons[0]?.element);
 	});
 });
 
-it('follows two renames by the owner in one pass', async () => {
+it('keeps the changes of the pass over two renames by the owner', async () => {
 	const list = await opened(['a', 'b'], 'a');
+	list.buttons[1]?.remove();
 	list.ownerRenamed('y');
 	list.ownerRenamed('z');
-	list.buttons[1]?.remove();
+	list.buttons[0]?.show('b');
 	await settled();
-	expect(list.handle.triggerId()).toBe('z-a');
+	expect(list.handle.triggerId()).toBeNull();
 });
 
 it('tells a closing popover, which still sits at its trigger', async () => {

@@ -30,9 +30,19 @@ class TestNames implements OnChanges {
 	public readonly swapped = input(false);
 	private readonly _popover = inject(BrnPopover);
 
+	/** The new id of an id that this owner gave: the new names, and `one` and `two` swapped or not. */
+	private _renameAll(changes: SimpleChanges<TestNames>): void {
+		const names = changes.brnTestNames?.previousValue ?? this.brnTestNames();
+		const swaps = changes.swapped !== undefined;
+		this._popover.owner().ownerRenamed((id) => {
+			if (!id.startsWith(`${names}-`)) return id;
+			const own = id.slice(names.length + 1);
+			return toBrnTriggerId(`${this.brnTestNames()}-${swaps ? (SWAPPED.get(own) ?? own) : own}`);
+		});
+	}
+
 	ngOnChanges(changes: SimpleChanges<TestNames>): void {
-		if (changes.brnTestNames?.firstChange === false || changes.swapped?.firstChange === false)
-			this._popover.owner().ownerRenamed();
+		if (changes.brnTestNames?.firstChange === false || changes.swapped?.firstChange === false) this._renameAll(changes);
 	}
 }
 
@@ -456,6 +466,18 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 
 		expect(owner(fixture)).toBeNull();
 		expect(get('two')?.getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('stays with a trigger that got its own name just before the owner gave the old one to another', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.one.set('uno');
+		fixture.detectChanges();
+		fixture.componentInstance.swapped.set(true);
+		fixture.detectChanges();
+		await settle(fixture);
+
+		expect([get('one')?.id, get('two')?.id]).toEqual(['first-uno', 'first-one']);
+		expect(owner(fixture)).toBe('first-uno');
 	});
 
 	it('stays with a trigger that changed its own name just before', async () => {

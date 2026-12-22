@@ -43,3 +43,10 @@ export function brnHoldersLast<Trigger>(registered: Registered<Trigger>): readon
 	const holders = registered.filter(({ holdsId }) => holdsId);
 	return [...evicted, ...holders].map(({ trigger }) => trigger);
 }
+
+export function brnRenamedKeys<Trigger>(
+	triggers: ReadonlyMap<BrnTriggerId, Trigger>,
+	newId: (id: BrnTriggerId) => BrnTriggerId,
+): ReadonlyMap<BrnTriggerId, Trigger> {
+	return new Map([...triggers].map(([id, trigger]) => [newId(id), trigger]));
+}

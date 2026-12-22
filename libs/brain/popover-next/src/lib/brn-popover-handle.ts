@@ -4,6 +4,7 @@ import type { BrnPopoverInline } from './brn-popover-inline';
 import {
 	type BrnRegisteredTrigger,
 	brnHoldersLast,
+	brnRenamedKeys,
 	brnTriggerHolders,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
@@ -120,23 +121,18 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	/**
 	 * Tells the popover that the owner of the triggers gave them new ids. Every trigger takes its new id
-	 * in this call, and the popover hears of it at once: a removal or a replacement later in the same
-	 * pass ends as it does without the rename.
-	 *
-	 * Call it before any of the triggers changes its own id in the pass, or after all of them did. An
-	 * owner above its triggers does so in its `ngOnChanges`, which Angular runs before theirs. In the
-	 * middle of such changes no trigger may hold the id of the open row. The handle then cannot know the
-	 * new one, and the popup lets go of its row even if the row is still there.
+	 * in this call. `newId` gives the new id of an id the owner gave, and any other id as it is: the
+	 * popover may know an id that no trigger holds now, of a row that is out of the list for example.
 	 */
-	public ownerRenamed(): void {
+	public ownerRenamed(newId: (id: BrnTriggerId) => BrnTriggerId): void {
 		const target = this.target();
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
-		const trigger = known === null ? undefined : this._triggers().get(known);
+		const holder = known === null ? undefined : this._triggers().get(known);
 		for (const each of brnHoldersLast(this._registered())) each.ownerRenamed();
-		const to = trigger?.registeredAs() ?? null;
-		if (target === null || trigger === undefined || known === null || to === null || to === known) return;
-		if (this._beforeRenames !== null) this._beforeRenames = new Map(this._beforeRenames).set(to, trigger);
-		target.send({ type: 'trigger-renamed', from: known, to }, null);
+		if (this._beforeRenames !== null) this._beforeRenames = brnRenamedKeys(this._beforeRenames, newId);
+		if (target === null || known === null) return;
+		const to = holder?.registeredAs() ?? newId(known);
+		if (to !== known) target.send({ type: 'trigger-renamed', from: known, to }, null);
 	}
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
