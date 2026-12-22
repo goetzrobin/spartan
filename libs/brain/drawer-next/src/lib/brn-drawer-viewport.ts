@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
-import { brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core';
 import { BrnDialogViewport } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
 import {
@@ -73,7 +73,7 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.send({
 			type: 'swipe-released',
 			source: brnDrawerPointerSource(event),
-			pointer: brnDrawerPointerSample(event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 
@@ -115,7 +115,7 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.sendTouch({
 			type: 'touch-ended',
 			source: brnDrawerTouchSource(touch),
-			sample: brnDrawerTouchSample(touch, event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 
@@ -126,7 +126,7 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.sendTouch({
 			type: 'touch-cancelled',
 			source: brnDrawerTouchSource(touch),
-			sample: brnDrawerTouchSample(touch, event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 }

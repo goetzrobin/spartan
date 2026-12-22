@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnDrawerDragging,
 	brnDrawerActiveResolved,
@@ -88,12 +89,7 @@ function cancel(state: Tracking, source: BrnDrawerSwipeSource): BrnDrawerStep {
 	return brnDrawerSameSource(source, state.source) ? { state: rest(state), commands: freed(state) } : unchanged(state);
 }
 
-function release(
-	state: Tracking,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
-	context: BrnDrawerContext,
-): BrnDrawerStep {
+function release(state: Tracking, source: BrnDrawerSwipeSource, time: BrnMs, context: BrnDrawerContext): BrnDrawerStep {
 	if (!brnDrawerSameSource(source, state.source)) {
 		return unchanged(state);
 	}
@@ -105,7 +101,7 @@ function release(
 	const decision = brnDrawerRelease({
 		swipeDirection: context.swipeDirection,
 		attributed: state.kind === 'swiping',
-		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time: pointer.time }),
+		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time }),
 		size: brnDrawerSwipeSize(state.layout, context),
 		snapPoints,
 		active: brnDrawerActiveResolved(state, context),
@@ -244,7 +240,7 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return move(state, event.source, event.pointer, context);
 		}
 		case 'swipe-released': {
-			return release(state, event.source, event.pointer, context);
+			return release(state, event.source, event.time, context);
 		}
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button': {

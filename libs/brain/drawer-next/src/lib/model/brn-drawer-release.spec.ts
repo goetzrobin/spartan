@@ -52,7 +52,7 @@ function eventOf(step: Step): BrnDrawerEvent {
 		case 'move':
 			return { type: 'swipe-moved', source: mouse, pointer };
 		case 'up':
-			return { type: 'swipe-released', source: mouse, pointer };
+			return { type: 'swipe-released', source: mouse, time: pointer.time };
 	}
 }
 
