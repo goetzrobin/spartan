@@ -245,8 +245,8 @@ export class BrnCombobox implements OnChanges, OnInit {
 		}
 		const matching = changes.filter ?? changes.limit;
 		if (matching?.firstChange === false) this._injector.get(BrnComboboxStore).matchingChanged();
-		const labels = changes.itemToStringLabel ?? changes.items;
-		if (labels?.firstChange === false) this._injector.get(BrnComboboxStore).labelsChanged();
+		if (changes.items?.firstChange === false) this._injector.get(BrnComboboxStore).collectionChanged();
+		if (changes.itemToStringLabel?.firstChange === false) this._injector.get(BrnComboboxStore).labelsChanged();
 	}
 
 	ngOnInit(): void {

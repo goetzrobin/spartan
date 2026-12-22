@@ -6,9 +6,9 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 > = {
 	'closed/awaiting-autofill': {
 		'item-added':
-			'closed "Banana" value=Banana [a b c d e] pending=none forced list-rendered | - | propose Elderberry none by none',
+			'closed "Banana" value=Banana [a b c d e] pending=none forced list-rendering | - | propose Elderberry none by none, await items render',
 		'item-added/first':
-			'closed "Banana" value=Banana [e a b c d] pending=none forced list-rendered | - | propose Elderberry none by none',
+			'closed "Banana" value=Banana [e a b c d] pending=none forced list-rendering | - | propose Elderberry none by none, await items render',
 		'item-changed':
 			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | await items render',
 		'item-changed/unknown':
@@ -18,6 +18,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'matching-changed': 'same | - | -',
 		'labels-changed':
 			'closed "Blueberry" value=Banana [b] forced list-rendering autofill="elderberry" | - | input "Blueberry" none, await items render',
+		'collection-changed':
+			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendering | - | propose Elderberry none by none, await items render',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] forced list-rendered | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] forced list-rendered | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] forced list-rendered | - | -',
@@ -148,6 +150,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "Blueberry" value=Banana [b] forced autofill="elderberry" | - | input "Blueberry" none',
+		'collection-changed':
+			'closed "Banana" value=Banana [a b c d] pending=none forced | - | propose Elderberry none by none',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] forced | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] forced | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] forced | - | -',

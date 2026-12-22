@@ -10,6 +10,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'same | - | -',
+		'collection-changed': 'same | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'same | - | -',

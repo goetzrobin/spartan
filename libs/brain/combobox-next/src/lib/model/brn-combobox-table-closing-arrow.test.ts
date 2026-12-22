@@ -12,6 +12,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] close-query="" opening=first | - | input "Blueberry" none',
+		'collection-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | - | -',
 		'value-changed': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" none',
 		'value-changed/echo': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'value-changed/given': 'closing "Banana" value=Cherry [a b*@1/none c d] close-query="" | - | -',

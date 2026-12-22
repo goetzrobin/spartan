@@ -107,7 +107,7 @@ function settledAwaitingRender<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const byValue = settled(step, context, 'value');
 	const state = byValue.state;
-	if (state.kind === 'destroyed' || state.autofill.kind === 'none') return byValue;
+	if (state.kind === 'destroyed') return byValue;
 	switch (state.list) {
 		case 'absent':
 		case 'rendering': {
@@ -145,6 +145,7 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 	switch (event.type) {
 		case 'item-added':
 		case 'item-changed':
+		case 'collection-changed':
 		case 'labels-changed': {
 			return settledAwaitingRender(step, context);
 		}

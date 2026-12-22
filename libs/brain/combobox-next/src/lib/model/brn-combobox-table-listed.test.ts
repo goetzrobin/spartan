@@ -2,14 +2,16 @@ import type { ColumnName } from './brn-combobox-table-columns.test';
 
 export const LISTED_ROWS: Record<'closed/list-rendered' | 'open/list-rendered', Record<ColumnName, string>> = {
 	'closed/list-rendered': {
-		'item-added': 'closed "Banana" value=Banana [a b c d e] list-rendered | - | -',
-		'item-added/first': 'closed "Banana" value=Banana [e a b c d] list-rendered | - | -',
-		'item-changed': 'closed "Banana" value=Banana [a b c d] list-rendered | - | -',
-		'item-changed/unknown': 'same | - | -',
+		'item-added': 'closed "Banana" value=Banana [a b c d e] list-rendering | - | await items render',
+		'item-added/first': 'closed "Banana" value=Banana [e a b c d] list-rendering | - | await items render',
+		'item-changed': 'closed "Banana" value=Banana [a b c d] list-rendering | - | await items render',
+		'item-changed/unknown': 'closed "Banana" value=Banana [a b c d] list-rendering | - | await items render',
 		'item-removed': 'closed "Banana" value=Banana [a c d] list-rendered | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
-		'labels-changed': 'closed "Blueberry" value=Banana [b] list-rendered | - | input "Blueberry" none',
+		'labels-changed':
+			'closed "Blueberry" value=Banana [b] list-rendering | - | input "Blueberry" none, await items render',
+		'collection-changed': 'closed "Banana" value=Banana [a b c d] list-rendering | - | await items render',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] list-rendered | - | input "Cherry" none',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] list-rendered | - | -',
@@ -126,15 +128,19 @@ export const LISTED_ROWS: Record<'closed/list-rendered' | 'open/list-rendered', 
 		destroyed: 'destroyed | - | -',
 	},
 	'open/list-rendered': {
-		'item-added': 'open "Banana" value=Banana [a b*@1/none c d e] list-rendered pointer | - | -',
+		'item-added': 'open "Banana" value=Banana [a b*@1/none c d e] list-rendering pointer | - | await items render',
 		'item-added/first':
-			'open "Banana" value=Banana [e a b*@2/none c d] list-rendered pointer | - | report b@2 none, scroll b',
-		'item-changed': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
-		'item-changed/unknown': 'same | - | -',
+			'open "Banana" value=Banana [e a b*@2/none c d] list-rendering pointer | - | report b@2 none, scroll b, await items render',
+		'item-changed': 'open "Banana" value=Banana [a b*@1/none c d] list-rendering pointer | - | await items render',
+		'item-changed/unknown':
+			'open "Banana" value=Banana [a b*@1/none c d] list-rendering pointer | - | await items render',
 		'item-removed': 'open "Banana" value=Banana [a c d] list-rendered pointer | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
-		'labels-changed': 'open "Blueberry" value=Banana [b*@0/none] list-rendered pointer | - | input "Blueberry" none',
+		'labels-changed':
+			'open "Blueberry" value=Banana [b*@0/none] list-rendering pointer | - | input "Blueberry" none, await items render',
+		'collection-changed':
+			'open "Banana" value=Banana [a b*@1/none c d] list-rendering pointer | - | await items render',
 		'value-changed':
 			'open "Cherry" value=Cherry [a b c d] list-rendered pointer | - | input "Cherry" none, report none@-1 none',
 		'value-changed/echo': 'same | - | -',

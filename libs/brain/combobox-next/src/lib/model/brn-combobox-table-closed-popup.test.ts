@@ -10,6 +10,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | -',
+		'collection-changed': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | -',
 		'value-changed': 'closed "" value=Cherry [a b c d] hidden-in-popup in-popup | - | -',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'closed "" value=Cherry [a b c d] hidden-in-popup in-popup | - | -',

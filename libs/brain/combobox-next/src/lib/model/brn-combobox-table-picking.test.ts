@@ -10,6 +10,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'item-removed/unknown': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [b*@0/none] pointer | - | input "Blueberry" none',
+		'collection-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none, report none@-1 none',
 		'value-changed/echo': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'value-changed/given': 'open "Banana" value=Cherry [b] pointer | - | report none@-1 none',

@@ -22,6 +22,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'item-changed':
 		case 'item-removed':
 		case 'matching-changed':
+		case 'collection-changed':
 		case 'labels-changed': {
 			return true;
 		}

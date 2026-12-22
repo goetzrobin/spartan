@@ -10,6 +10,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [] pointer | - | input "Blueberry" none',
+		'collection-changed': 'open "Banana" value=Banana [] pointer awaiting-items=none | - | -',
 		'value-changed': 'open "Cherry" value=Cherry [] pointer | - | input "Cherry" none',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'open "Banana" value=Cherry [] pointer | - | -',

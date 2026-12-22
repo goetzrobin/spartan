@@ -58,6 +58,10 @@ export const columns = {
 		{ type: 'labels-changed', entries: [{ ...entry('b', 'Banana'), label: 'Blueberry' }] },
 		{ itemToStringLabel: (value) => (value === 'Banana' ? 'Blueberry' : value) },
 	),
+	'collection-changed': sent(
+		{ type: 'collection-changed', entries: [{ ...entry('b', 'Banana'), label: 'Blueberry' }] },
+		{ collection: ['Elderberry'] },
+	),
 	'value-changed': sent({ type: 'value-changed', value: single('Cherry') }),
 	'value-changed/echo': sent({ type: 'value-changed', value: single('Banana') }),
 	'value-changed/given': sent({ type: 'value-changed', value: single('Cherry') }, { inputValueGiven: true }),

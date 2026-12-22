@@ -11,6 +11,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'labels-changed': 'closing "Blueberry" value=Banana [a b*@1/none c d] close-query="" | - | input "Blueberry" none',
+		'collection-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'value-changed': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" none',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'closing "Banana" value=Cherry [a b*@1/none c d] close-query="" | - | -',
@@ -137,6 +138,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | input "Blueberry" none',
+		'collection-changed':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'value-changed': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" item-press',
 		'value-changed/echo':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close)/answered close-query="" | - | -',
