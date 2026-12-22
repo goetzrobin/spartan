@@ -7,7 +7,7 @@ export interface BrnSliderWatchTarget {
 	readonly alive: AbortSignal;
 	control(): HTMLElement | null;
 	axis(): BrnSliderAxis;
-	pressedBy(pointerId: number): boolean;
+	isPress(press: number): boolean;
 	send(event: BrnSliderEvent<Event>): void;
 }
 
@@ -37,7 +37,7 @@ function eventOf(target: BrnSliderWatchTarget, event: PointerEvent): BrnSliderEv
 	}
 }
 
-export function brnSliderWatchPointer(target: BrnSliderWatchTarget, pointerId: number): void {
+export function brnSliderWatchPointer(target: BrnSliderWatchTarget, press: number): void {
 	const watch = new AbortController();
 	const stop = () => {
 		watch.abort();
@@ -45,9 +45,9 @@ export function brnSliderWatchPointer(target: BrnSliderWatchTarget, pointerId: n
 	if (target.alive.aborted) return;
 	target.alive.addEventListener('abort', stop, { signal: watch.signal });
 	const observe = (event: PointerEvent) => {
-		const observed = eventOf(target, event);
+		const observed = target.isPress(press) ? eventOf(target, event) : null;
 		if (observed !== null) target.send(observed);
-		if (!target.pressedBy(pointerId)) stop();
+		if (!target.isPress(press)) stop();
 	};
 	for (const type of ['pointermove', 'pointerup', 'pointercancel'] as const) {
 		target.document.addEventListener(type, observe, { signal: watch.signal });

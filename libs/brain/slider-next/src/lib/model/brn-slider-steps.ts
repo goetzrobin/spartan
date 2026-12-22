@@ -8,12 +8,6 @@ import type {
 } from './brn-slider-model';
 import { brnSliderSameSize } from './brn-slider-model';
 import {
-	brnSliderInputValue,
-	brnSliderKeepsDistance,
-	brnSliderRoundToStep,
-	brnSliderStepped,
-} from './brn-slider-numbers';
-import {
 	brnSliderDisabled,
 	brnSliderMousePressed,
 	brnSliderMoved,
@@ -22,6 +16,12 @@ import {
 	brnSliderReleased,
 } from './brn-slider-pointer';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
+import {
+	BRN_SLIDER_NAVIGATION_KEYS,
+	BRN_SLIDER_PAGE_KEYS,
+	brnSliderKeyValue,
+	brnSliderNativeValue,
+} from './brn-slider-thumb-values';
 import {
 	brnSliderPointerCancelled,
 	brnSliderTouched,
@@ -32,52 +32,20 @@ import {
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
 type KeyPressed<Cause> = Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-key-pressed' }>;
 
-const NAVIGATION_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
-const PAGE_KEYS: readonly string[] = ['PageUp', 'PageDown'];
-
-function keyTarget(key: string, shift: boolean, index: number, context: BrnSliderContext): number | null {
-	const { values, step, min, max, minStepsBetweenValues } = context;
-	const value = values[index];
-	if (value === undefined) return null;
-	const range = values.length > 1;
-	const gap = step * minStepsBetweenValues;
-	if (key === 'End') {
-		const after = values[index + 1];
-		return range && after !== undefined ? after - gap : max;
-	}
-	if (key === 'Home') {
-		const before = values[index - 1];
-		return range && before !== undefined ? before + gap : min;
-	}
-	const increase = context.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-	const forward = key === 'ArrowUp' || key === 'PageUp' || key === increase;
-	const large = shift || PAGE_KEYS.includes(key);
-	const rounded = brnSliderRoundToStep(value, step, min);
-	return brnSliderStepped(rounded, large ? context.largeStep : step, forward ? 1 : -1, min, max);
-}
-
 function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
-	const handled = NAVIGATION_KEYS.includes(event.key) || PAGE_KEYS.includes(event.key);
+	const handled = BRN_SLIDER_NAVIGATION_KEYS.includes(event.key) || BRN_SLIDER_PAGE_KEYS.includes(event.key);
 	if (event.prevented || !handled || context.disabled) return brnSliderIgnored(state);
-	const stop: readonly BrnSliderCommand<Cause>[] = NAVIGATION_KEYS.includes(event.key)
+	const stop: readonly BrnSliderCommand<Cause>[] = BRN_SLIDER_NAVIGATION_KEYS.includes(event.key)
 		? [{ type: 'stop-propagation', cause: event.cause }]
 		: [];
-	const target = keyTarget(event.key, event.shift, event.index, context);
+	const value = brnSliderKeyValue(state.thumbs, event, context);
 	const prevent: BrnSliderCommand<Cause> = { type: 'prevent-default', cause: event.cause };
 	const refocus: readonly BrnSliderCommand<Cause>[] = event.focusVisible
 		? []
 		: [{ type: 'refocus-thumb', index: event.index }];
-	if (target === null) return { state, commands: [...stop, ...refocus, prevent], result: BRN_SLIDER_ACCEPTED };
-	const array = context.value !== null && typeof context.value !== 'number';
-	const value = brnSliderInputValue(target, event.index, context.min, context.max, array, context.values);
-	const asked = brnSliderKeepsDistance(value, context.step, context.minStepsBetweenValues)
-		? brnSliderAsked(
-				state,
-				{ value, reason: 'keyboard', thumbIndex: event.index, swapped: false },
-				event.cause,
-				context,
-			)
-		: { state, commands: [] };
+	if (value === null) return { state, commands: [...stop, ...refocus, prevent], result: BRN_SLIDER_ACCEPTED };
+	const proposal = { value, reason: 'keyboard', thumbIndex: event.index, swapped: false } as const;
+	const asked = brnSliderAsked(state, proposal, event.cause, context);
 	return {
 		state: asked.state,
 		commands: [...stop, ...refocus, ...asked.commands, prevent],
@@ -106,10 +74,13 @@ function settled<Cause>(
 	}
 }
 
-function registered<Cause>(state: Live, id: string, position: number): BrnSliderStep<Cause> {
+function registered<Cause>(
+	state: Live,
+	{ id, position, disabled }: Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-registered' }>,
+): BrnSliderStep<Cause> {
 	if (state.thumbs.some((thumb) => thumb.id === id)) return brnSliderIgnored(state);
 	const at = Math.min(Math.max(position, 0), state.thumbs.length);
-	const thumbs = [...state.thumbs.slice(0, at), { id, size: null }, ...state.thumbs.slice(at)];
+	const thumbs = [...state.thumbs.slice(0, at), { id, size: null, disabled }, ...state.thumbs.slice(at)];
 	return { state: { ...state, thumbs }, commands: [], result: BRN_SLIDER_ACCEPTED };
 }
 
@@ -138,17 +109,32 @@ function unregistered<Cause>(state: Live, id: string): BrnSliderStep<Cause> {
 	};
 }
 
+function thumbDisabled<Cause>(
+	state: Live,
+	id: string,
+	disabled: boolean,
+	context: BrnSliderContext,
+): BrnSliderStep<Cause> {
+	const position = state.thumbs.findIndex((thumb) => thumb.id === id);
+	if (position === -1) return brnSliderIgnored(state);
+	const index = context.values.length > 1 ? position : 0;
+	const lost = disabled && state.active === index;
+	if (!lost && state.thumbs[position]?.disabled === disabled) return brnSliderIgnored(state);
+	const thumbs = state.thumbs.map((thumb) => (thumb.id === id ? { ...thumb, disabled } : thumb));
+	return {
+		state: { ...state, thumbs, active: lost ? null : state.active },
+		commands: lost ? [{ type: 'release-focus' }] : [],
+		result: BRN_SLIDER_ACCEPTED,
+	};
+}
+
 function inputChanged<Cause>(
 	state: Live,
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-input-changed' }>,
 	context: BrnSliderContext,
 ): BrnSliderStep<Cause> {
-	if (context.disabled || Number.isNaN(event.value) || context.values[event.index] === undefined) {
-		return brnSliderIgnored(state);
-	}
-	const array = context.value !== null && typeof context.value !== 'number';
-	const value = brnSliderInputValue(event.value, event.index, context.min, context.max, array, context.values);
-	if (!brnSliderKeepsDistance(value, context.step, context.minStepsBetweenValues)) return brnSliderIgnored(state);
+	const value = brnSliderNativeValue(state.thumbs, event, context);
+	if (context.disabled || value === null) return brnSliderIgnored(state);
 	const proposal = { value, reason: 'input-change', thumbIndex: event.index, swapped: false } as const;
 	const asked = brnSliderAsked(state, proposal, event.cause, context);
 	if (asked.commands.length === 0) return brnSliderIgnored(state);
@@ -158,7 +144,7 @@ function inputChanged<Cause>(
 function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
 	switch (event.type) {
 		case 'thumb-registered': {
-			return registered(state, event.id, event.position);
+			return registered(state, event);
 		}
 		case 'thumb-unregistered': {
 			return unregistered(state, event.id);
@@ -211,7 +197,7 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			return brnSliderPointerCancelled(state, event.cause, event.pointerId, context);
 		}
 		case 'control-touched': {
-			return brnSliderTouched(state, event.identifier, context);
+			return brnSliderTouched(state, event, context);
 		}
 		case 'touch-moved': {
 			return brnSliderTouchMoved(state, event, context);
@@ -233,8 +219,7 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			};
 		}
 		case 'thumb-disabled-changed': {
-			if (!event.disabled || state.active !== event.index) return brnSliderIgnored(state);
-			return { state: { ...state, active: null }, commands: [{ type: 'release-focus' }], result: BRN_SLIDER_ACCEPTED };
+			return thumbDisabled(state, event.id, event.disabled, context);
 		}
 		case 'disabled-changed': {
 			return brnSliderDisabled(state, event.disabled);
