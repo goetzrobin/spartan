@@ -249,6 +249,13 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     inert) is applied to a closed popover: it gets Escape first and may block the page. `BrnPopover.send` has
     no queue for events sent while commands run; `brnProgram` has one. One design note with item 23, the
     failing test first (helper35 writes it).
+29. helper35 writes `modal` (the value at open) into `BrnPopoverModality` in place of `blocksPage`; I review it.
+    It comes before its step B of the press policy.
+30. From helper32: the note of popover trace ngp-24 gives a wrong reason. An output can still emit from
+    `ngOnDestroy` (ng-primitives does), so staying silent there is our choice, not NG0953. Check it with a
+    small test, then correct the note.
+31. The hover card's follow-up of root-102 is 5a0a7a8e2: `hover-nested` takes back a leave of a popover opened
+    by hover. Two cells of the table changed. Browser tests, review and gate are still to come.
 
 ## Gotchas
 
