@@ -29,6 +29,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxArrowOpened } from './brn-combobox-opening';
 import { brnComboboxPicking } from './brn-combobox-pick';
+import { brnComboboxTyping } from './brn-combobox-popup';
 import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxProposed } from './brn-combobox-selection';
@@ -63,6 +64,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
+	const edited = typed ? brnComboboxTyping(state) : state;
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
@@ -70,8 +72,8 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
-			? brnComboboxProposed(state, { kind: 'single', value: null }, { reason: 'input-clear' }, cause, commands)
-			: brnComboboxStepped(state, commands);
+			? brnComboboxProposed(edited, { kind: 'single', value: null }, { reason: 'input-clear' }, cause, commands)
+			: brnComboboxStepped(edited, commands);
 	return brnComboboxRequesting(step, request);
 }
 
@@ -93,7 +95,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state)), {
 				kind: 'open',
 				reason: 'input-change',
 			});

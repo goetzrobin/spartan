@@ -132,6 +132,7 @@ export function describeState(state: State): string {
 		}
 		case 'closing': {
 			parts.push(`close-query="${state.closeQuery}"`);
+			if (state.text === 'typed') parts.push('typed-while-closing');
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
 			break;
 		}

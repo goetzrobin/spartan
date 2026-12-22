@@ -15,11 +15,14 @@ const CLOSE_STYLE = `
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button type="button" data-testid="refetch" (click)="items.set([...items()])">refetch</button>
+		<button type="button" data-testid="reopen" (click)="open.set(true)">Reopen</button>
 		<div
 			brnCombobox
 			[items]="items()"
 			[multiple]="multiple()"
 			[defaultValue]="initial()"
+			[open]="open()"
+			(openChange)="openChanged($event)"
 			(inputValueChangeDetails)="inputChanged($event)"
 		>
 			<input brnComboboxInput data-testid="input" />
@@ -38,16 +41,25 @@ class ClosingHost {
 	public readonly items = signal<readonly string[]>(['apple', 'apricot', 'banana']);
 	public readonly multiple = signal(false);
 	public readonly initial = signal<unknown>(null);
+	public readonly open = signal<boolean | undefined>(undefined);
+	public readonly refetchesOnInput = signal(false);
 	public readonly inputChanges: BrnComboboxInputValueChangeDetails[] = [];
+
+	public openChanged(open: boolean): void {
+		if (this.open() !== undefined) this.open.set(open);
+	}
 
 	public inputChanged(details: BrnComboboxInputValueChangeDetails): void {
 		this.inputChanges.push(details);
+		if (this.refetchesOnInput()) this.items.set([...this.items()]);
 	}
 }
 
 interface Mount {
 	readonly multiple?: boolean;
 	readonly initial?: unknown;
+	readonly open?: boolean;
+	readonly refetchesOnInput?: boolean;
 }
 
 describe('ComboboxRoot.test.tsx › reopening during the close animation on the rewrite', () => {
@@ -68,6 +80,8 @@ describe('ComboboxRoot.test.tsx › reopening during the close animation on the 
 		const host = fixture.componentInstance;
 		host.multiple.set(options.multiple ?? false);
 		host.initial.set(options.initial ?? (options.multiple ? [] : null));
+		host.open.set(options.open);
+		host.refetchesOnInput.set(options.refetchesOnInput ?? false);
 		await settle(fixture);
 		return host;
 	}
@@ -132,6 +146,52 @@ describe('ComboboxRoot.test.tsx › reopening during the close animation on the 
 		expect(input().value).toBe('apple');
 		await until(fixture, () => {
 			expect(visibleOptions()).toHaveLength(3);
+		});
+	});
+
+	it('keeps a keystroke typed into an empty input when items refresh synchronously [cbx-450]', async () => {
+		const host = await mount({ initial: 'apple', refetchesOnInput: true });
+		expect(input().value).toBe('apple');
+		await userEvent.click(input());
+		await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}');
+		await settle(fixture);
+		expect(input().value).toBe('');
+		await userEvent.keyboard('{Escape}');
+		await closing();
+		await userEvent.keyboard('a');
+		await settle(fixture);
+		expect(input().value).toBe('a');
+		expect(host.inputChanges.at(-1)?.value).toBe('a');
+	});
+
+	it('releases the frozen query when controlled open reopens the popup [cbx-451]', async () => {
+		const host = await mount({ multiple: true, open: false });
+		await userEvent.type(input(), 'app');
+		await userEvent.keyboard('{Escape}');
+		await closing();
+		await userEvent.click(get('reopen'));
+		await settle(fixture);
+		expect(input().value).toBe('');
+		await until(fixture, () => {
+			expect(visibleOptions()).toContain(get('banana'));
+		});
+		host.inputChanges.length = 0;
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(host.inputChanges).toEqual([]);
+	});
+
+	it('releases the frozen query when reopening during the close animation with the input outside the popup [cbx-481]', async () => {
+		await mount({ multiple: true });
+		await userEvent.type(input(), 'app');
+		await userEvent.keyboard('{Escape}');
+		await closing();
+		expect(visibleOptions()).toHaveLength(1);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(input().value).toBe('');
+		await until(fixture, () => {
+			expect(visibleOptions()).toContain(get('banana'));
 		});
 	});
 });

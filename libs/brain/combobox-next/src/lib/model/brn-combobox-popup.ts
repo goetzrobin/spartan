@@ -14,6 +14,27 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxFilterQuery, brnComboboxLabelOf } from './brn-combobox-query';
 
+function clearedInput<Key, Value, Cause>(): BrnComboboxCommand<Key, Value, Cause> {
+	return { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null };
+}
+
+function leftover<Key, Value, Cause>(
+	state: Extract<BrnComboboxLive<Key, Value, Cause>, { readonly kind: 'closing' }>,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	if (state.text === 'typed' || state.inputPlacement !== 'in-popup' || state.inputValue === '') return false;
+	return (
+		context.normalizeQuery(state.inputValue) === state.closeQuery ||
+		state.inputValue === brnComboboxLabelOf(state.value, context)
+	);
+}
+
+export function brnComboboxTyping<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
+): BrnComboboxLive<Key, Value, Cause> {
+	return state.kind === 'closing' ? { ...state, text: 'typed' } : state;
+}
+
 export function brnComboboxPopupOpened<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	modality: BrnFilterModality,
@@ -69,6 +90,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 				state.opening === 'none'
 					? BRN_COMBOBOX_LIST_SETTLE
 					: { cause: 'opened', opening: state.opening, clearedBy: 'none' },
+				leftover(state, context) ? [clearedInput()] : [],
 			);
 		}
 	}
@@ -86,9 +108,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 		case 'open': {
 			const clears =
 				state.value.kind === 'multiple' && state.inputPlacement === 'beside-trigger' && state.inputValue !== '';
-			const cleared: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears
-				? [{ type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null }]
-				: [];
+			const cleared: readonly BrnComboboxCommand<Key, Value, Cause>[] = clears ? [clearedInput()] : [];
 			return brnComboboxStepped(
 				{
 					kind: 'closing',
@@ -103,6 +123,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					autofill: state.autofill,
 					highlight: state.highlight,
 					closeQuery: brnComboboxFilterQuery(state, context),
+					text: 'leftover',
 					opening: 'none',
 				},
 				cleared,

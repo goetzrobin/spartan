@@ -38,6 +38,7 @@ export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
+export type BrnComboboxClosingText = 'leftover' | 'typed';
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
 export type BrnComboboxKey =
@@ -138,6 +139,7 @@ export interface BrnComboboxOpenFields<Key, Value, Cause> extends BrnComboboxBas
 export interface BrnComboboxClosingFields<Key, Value> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly closeQuery: string;
+	readonly text: BrnComboboxClosingText;
 	readonly opening: BrnOpenHighlight;
 }
 

@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { brnComboboxHighlighted } from './brn-combobox-derived';
 import { brnInitialComboboxState } from './brn-combobox-steps';
-import { added, after, CONTEXT, ENTRIES, entry, listed, single } from './brn-combobox-table-fixture.test';
+import {
+	added,
+	after,
+	BESIDE,
+	CONTEXT,
+	describeState,
+	ENTRIES,
+	entry,
+	IN_POPUP,
+	listed,
+	single,
+	step,
+	type State,
+} from './brn-combobox-table-fixture.test';
 
 const arrowDown = {
 	type: 'key-pressed',
@@ -81,5 +94,52 @@ describe('combobox items that register after the popup opened', () => {
 			...late.slice(1),
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
+	});
+});
+
+describe('combobox reopening before the popup has hidden', () => {
+	const clear = { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null } as const;
+	const reopen = { type: 'popup-opened', modality: 'pointer' } as const;
+
+	function closing(value: string | null, text: string, placement = IN_POPUP): State {
+		return after(listed(single(value)), [
+			placement,
+			reopen,
+			{ type: 'input-value-changed', value: text, reason: 'input-change', typed: true },
+			{ type: 'popup-closed' },
+		]);
+	}
+
+	it('clears the query the interrupted close left in a popup input', () => {
+		expect(step(closing(null, 'an'), reopen).commands).toContainEqual(clear);
+	});
+
+	it('clears a selected label the parent wrote while the popup was closing', () => {
+		const state = after(closing('Banana', 'an'), [{ type: 'input-value-input-changed', value: 'Banana' }]);
+		expect(step(state, reopen).commands).toContainEqual(clear);
+	});
+
+	it('keeps a value the parent wrote for the reopen', () => {
+		const state = after(closing(null, 'an'), [{ type: 'input-value-input-changed', value: 'Cherry' }]);
+		expect(step(state, reopen).commands).not.toContainEqual(clear);
+	});
+
+	it('keeps text typed after the popup started to close, even when it spells the selected label', () => {
+		const typed = { type: 'input-edited', value: 'Banana', typed: true, composing: false, cause: 'input' } as const;
+		expect(step(after(closing('Banana', 'Banan'), [typed]), reopen).commands).not.toContainEqual(clear);
+	});
+
+	it('keeps the text a composition started after the popup began to close', () => {
+		const composed = { type: 'input-edited', value: 'an', typed: true, composing: true, cause: 'input' } as const;
+		expect(step(after(closing(null, 'an'), [composed]), reopen).commands).not.toContainEqual(clear);
+	});
+
+	it('keeps the text of an input beside the trigger', () => {
+		expect(step(closing(null, 'an', BESIDE), reopen).commands).not.toContainEqual(clear);
+	});
+
+	it('only asks for the clear when the parent owns the input value', () => {
+		const state = step(closing(null, 'an'), reopen, { inputValueGiven: true }).state;
+		expect(describeState(state)).toContain('open "an"');
 	});
 });

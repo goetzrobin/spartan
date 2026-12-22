@@ -29,16 +29,17 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
-		'input-edited/composing': 'same | - | open input-change',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
+		'input-edited/composing':
+			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" typed-while-closing | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -164,17 +165,18 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
-		'input-edited/composing': 'same | - | open input-change',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
+		'input-edited/composing':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" typed-while-closing | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
