@@ -24,6 +24,7 @@ export {
 	BrnTooltipViewportContent,
 } from './lib/brn-tooltip-parts';
 export { BrnTooltipProvider } from './lib/brn-tooltip-provider';
+export { brnRejectTooltipText, type BrnTooltipRootNames } from './lib/brn-tooltip-reject-text';
 export { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
 export {
 	BRN_TOOLTIP_DEFAULTS,

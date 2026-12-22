@@ -2,11 +2,16 @@ import {
 	Directive,
 	Injector,
 	type OnChanges,
+	type OnInit,
 	type SimpleChanges,
+	ViewContainerRef,
 	booleanAttribute,
+	computed,
+	contentChildren,
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import {
 	BRN_COMBOBOX_CONTAINS,
@@ -16,17 +21,21 @@ import {
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
-import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { type BrnHighlightReason, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
-import type { BrnAutocompleteOptions } from './brn-autocomplete-options';
-import { BrnAutocompleteStore, provideBrnAutocompleteStore } from './brn-autocomplete-store';
+import { injectBrnAutocompleteConfig } from './brn-autocomplete-config';
+import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
+import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
+import { BrnAutocompleteStore } from './brn-autocomplete-store';
+import { BrnAutocompleteTrigger } from './brn-autocomplete-trigger';
 import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 
 export type BrnAutocompleteItemToString = (value: never) => string;
@@ -80,9 +89,26 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		matching: () => matchingOf(autocomplete.filter(), autocomplete.itemToStringValue(), autocomplete.locale()),
 		itemToStringValue: autocomplete.itemToStringValue,
+		trigger: () => untracked(autocomplete.triggers)[0]?.element ?? null,
 		itemHighlighted: (value, index, reason, event) => {
 			autocomplete.itemHighlighted.emit({ value, index, reason, event });
 		},
+	};
+}
+
+function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
+	const injector = inject(Injector);
+	const config = injectBrnAutocompleteConfig();
+	return {
+		idPrefix: 'brn-autocomplete-',
+		equalProposal: computed(() => {
+			const announces = injector.get(BrnAutocomplete).announceEqualValue() ?? config.announceEqualValue;
+			return announces ? 'announced' : 'reported';
+		}),
+		empty: '',
+		labelTarget: false,
+		parse: (raw) => (raw === null || raw === undefined ? '' : String(raw)),
+		equal: (a, b) => a === b,
 	};
 }
 
@@ -93,16 +119,10 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		provideBrnPopoverInstantRule('press-popup'),
 		{
 			provide: BRN_FORM_CONTROL_OPTIONS,
-			useValue: {
-				idPrefix: 'brn-autocomplete-',
-				equalProposal: 'refused',
-				empty: '',
-				labelTarget: false,
-				parse: (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw)),
-				equal: (a: string, b: string) => a === b,
-			},
+			useFactory: brnAutocompleteControlOptions,
 		},
-		provideBrnAutocompleteStore(brnAutocompleteOptions),
+		{ provide: BRN_AUTOCOMPLETE_OPTIONS, useFactory: brnAutocompleteOptions },
+		BrnAutocompleteStore,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnAutocompleteStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 	],
@@ -114,12 +134,22 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'suspended: inline',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
 })
-export class BrnAutocomplete implements OnChanges {
+export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
 	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
 		transform: brnComboboxAutoHighlightInput,
@@ -128,18 +158,24 @@ export class BrnAutocomplete implements OnChanges {
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly openOnInputClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly announceEqualValue = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
 	public readonly submitOnItemClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly inline = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly itemToStringValue = input<BrnAutocompleteItemToString | undefined>(undefined);
 	public readonly locale = input<Intl.LocalesArgument | undefined>(undefined);
 
+	public readonly triggers = contentChildren(BrnAutocompleteTrigger, { descendants: true });
 	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	private readonly _injector = inject(Injector);
+	private readonly _container = inject(ViewContainerRef);
 
 	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
 		const store = this._injector.get(BrnAutocompleteStore);
@@ -147,5 +183,10 @@ export class BrnAutocomplete implements OnChanges {
 		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.modeChanged();
+		if (changes.inline) store.inlineChanged(this.inline());
+	}
+
+	ngOnInit(): void {
+		this._container.createComponent(BrnAutocompleteInputs, { injector: this._injector });
 	}
 }

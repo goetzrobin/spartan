@@ -5,12 +5,13 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteHolds } from './brn-autocomplete-derived';
+import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
 	BRN_AUTOCOMPLETE_HANDLED,
 	BRN_AUTOCOMPLETE_NO_REQUEST,
-	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	BRN_AUTOCOMPLETE_PASSED,
 	BRN_AUTOCOMPLETE_STOPPED,
 	type BrnAutocompleteClosed,
@@ -21,13 +22,13 @@ import {
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteRequest,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
-import { BRN_AUTOCOMPLETE_LIST_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
+import { BRN_AUTOCOMPLETE_HELD_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
+import { brnAutocompleteSubmitAfter } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
@@ -68,6 +69,19 @@ export function brnAutocompleteInputEdited<Key, Value, Cause>(
 	return brnAutocompleteRequesting(step, editRequest(state, value, typed, context));
 }
 
+export function brnAutocompleteInputEditedToSame<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	value: string,
+	typed: boolean,
+	context: BrnAutocompleteContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (!brnAutocompleteEditable(context)) return brnAutocompleteStepped(state);
+	return brnAutocompleteRequesting(
+		brnAutocompleteStepped<Key, Value, Cause>({ ...state, typing: 'idle' }),
+		editRequest(state, value, typed, context),
+	);
+}
+
 export function brnAutocompleteComposing<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	value: string,
@@ -79,7 +93,7 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 		case 'open': {
 			const keeps = context.autoHighlight !== 'off' && query !== '';
 			const cleared = keeps ? state : { ...state, highlight: BRN_LIST_NO_HIGHLIGHT };
-			const step = brnAutocompleteSettled<Key, Value, Cause>(state, cleared, context, BRN_AUTOCOMPLETE_LIST_SETTLE);
+			const step = brnAutocompleteSettled<Key, Value, Cause>(state, cleared, context, BRN_AUTOCOMPLETE_HELD_SETTLE);
 			return brnAutocompleteRequesting(
 				step,
 				clearCloses(state, value, context) ? { kind: 'close', reason: 'input-clear' } : BRN_AUTOCOMPLETE_NO_REQUEST,
@@ -98,7 +112,7 @@ export function brnAutocompleteComposing<Key, Value, Cause>(
 
 function valueChangeCause(typed: boolean, requeried: boolean): BrnAutocompleteSettleCause {
 	if (typed) return 'typed';
-	return requeried ? 'requeried' : 'list';
+	return requeried ? 'requeried' : 'held';
 }
 
 export function brnAutocompleteValueChanged<Key, Value, Cause>(
@@ -108,18 +122,17 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const typed = state.typing === 'typed';
 	const typing = typed && context.normalizeQuery(value) !== '' ? 'queried' : 'idle';
-	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		state.submit.kind === 'awaiting-value' && state.submit.value === value ? [{ type: 'request-submit', value }] : [];
+	const submitting = brnAutocompleteSubmitAfter<Key, Value, Cause>(state, value);
 	const reset: Live<Key, Value, Cause> = {
 		...state,
 		value,
 		completion: '',
 		typing,
-		submit: BRN_AUTOCOMPLETE_NO_SUBMIT,
+		submit: submitting.submit,
 	};
 	const requeried = !typed && context.normalizeQuery(value) !== context.normalizeQuery(state.value);
 	const changed = requeried ? brnAutocompleteRequeried(reset) : reset;
-	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submit);
+	if (state.value === value && state.completion === '') return brnAutocompleteStepped(changed, submitting.commands);
 	const scroll: readonly BrnAutocompleteCommand<Key, Cause>[] =
 		typed && state.kind === 'open' ? [{ type: 'reset-scroll' }] : [];
 	return brnAutocompleteSettled<Key, Value, Cause>(
@@ -132,8 +145,19 @@ export function brnAutocompleteValueChanged<Key, Value, Cause>(
 			clearedBy: 'none',
 			movedBy: requeried ? 'list' : 'user',
 		},
-		[...scroll, ...submit],
+		[...scroll, ...submitting.commands],
 	);
+}
+
+export function brnAutocompleteValueTaken<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	value: string,
+	context: BrnAutocompleteContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	const pending = state.typing === 'typed' || state.submit.kind === 'awaiting-value';
+	return pending && state.value === value
+		? brnAutocompleteValueChanged(state, value, context)
+		: brnAutocompleteStepped(state);
 }
 
 function moved<Key, Value, Cause>(
@@ -188,7 +212,7 @@ function closedKey<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	switch (key) {
 		case 'Escape': {
-			if (state.value === '') return brnAutocompleteStepped(state);
+			if (brnAutocompleteHolds(state, '')) return brnAutocompleteStepped(state);
 			return brnAutocompleteStepped(
 				state,
 				[{ type: 'propose-value', value: '', reason: 'escape-key', cause }],
@@ -228,7 +252,7 @@ function navigated<Key, Value, Cause>(
 				state,
 				{ ...state, highlight: brnAutocompleteHighlightWith(moved(state, key, context), 'user'), modality: 'keyboard' },
 				context,
-				{ cause: 'list', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
+				{ cause: 'held', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
 			);
 			return { ...step, result: BRN_AUTOCOMPLETE_HANDLED };
 		}
