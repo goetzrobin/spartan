@@ -12,7 +12,9 @@ import { get, settle } from './brn-combobox-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnCombobox [formControl]="control">
-			<input brnComboboxInput data-testid="input" [aria-invalid]="override()" [disabled]="partDisabled()" />
+			<div brnComboboxInputGroup data-testid="group">
+				<input brnComboboxInput data-testid="input" [aria-invalid]="override()" [disabled]="partDisabled()" />
+			</div>
 			<button brnComboboxTrigger data-testid="trigger" [disabled]="partDisabled()">open</button>
 		</div>
 	`,
@@ -72,6 +74,7 @@ class ForcedHost {
 
 const NONE = [null, null, null];
 const INVALID = ['true', '', 'true'];
+const INVALID_BESIDE = ['true', '', null];
 
 function marks(id: string): readonly (string | null)[] {
 	return ['aria-invalid', 'data-invalid', 'data-matches-spartan-invalid'].map((name) => get(id).getAttribute(name));
@@ -92,7 +95,25 @@ describe('an invalid combobox', () => {
 		created.componentInstance.control.markAsTouched();
 		await settle(fixture);
 		expect(marks('input')).toEqual(INVALID);
-		expect(marks('trigger')).toEqual(INVALID);
+		expect(marks('trigger')).toEqual(INVALID_BESIDE);
+	});
+
+	it('gives the input group the state of the field, as Base UI does', async () => {
+		const states = ['data-invalid', 'data-valid', 'data-touched', 'data-dirty', 'data-filled', 'data-focused'];
+		const shown = () => states.filter((name) => get('group').hasAttribute(name));
+		const created = TestBed.createComponent(BesideHost);
+		fixture = created;
+		await settle(fixture);
+		expect(shown()).toEqual([]);
+		created.componentInstance.control.markAsTouched();
+		await settle(fixture);
+		expect(shown()).toEqual(['data-invalid', 'data-touched']);
+		created.componentInstance.control.setValue('a');
+		created.componentInstance.control.markAsDirty();
+		await settle(fixture);
+		get('input').focus();
+		await settle(fixture);
+		expect(shown()).toEqual(['data-valid', 'data-touched', 'data-dirty', 'data-filled', 'data-focused']);
 	});
 
 	it('has no mark while the control is valid [old-cbx-22] [old-cbx-24]', async () => {
@@ -172,7 +193,7 @@ describe('an invalid combobox', () => {
 		created.componentInstance.forced.set(true);
 		await settle(fixture);
 		expect(marks('input')).toEqual(INVALID);
-		expect(marks('trigger')).toEqual(INVALID);
+		expect(marks('trigger')).toEqual(INVALID_BESIDE);
 		expect(get('chips').getAttribute('data-matches-spartan-invalid')).toBe('true');
 		expect(get('field').hasAttribute('data-invalid')).toBe(true);
 		created.componentInstance.forced.set(false);

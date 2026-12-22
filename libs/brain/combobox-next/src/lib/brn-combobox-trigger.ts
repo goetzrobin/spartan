@@ -46,7 +46,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
-		'[attr.data-matches-spartan-invalid]': '_store.control.invalid() ? "true" : null',
+		'[attr.data-matches-spartan-invalid]': '_store.inputInsidePopup() && _store.control.invalid() ? "true" : null',
 		'[attr.data-filled]': '_store.filled() ? "" : null',
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
