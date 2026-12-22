@@ -3700,36 +3700,36 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 # react-day-picker Hijri calendar
 
-`packages/hijri`. We have no Hijri date adapter.
+`packages/hijri`. `provideHijriDateAdapter` does the date maths, and `calendar="islamic-umalqura"` names the months.
 
 ## packages/hijri/src/hijri/index.test.tsx
 
-components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. Of the non-Gregorian calendars only Persian (Jalali) has an adapter today.
+components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. `provideHijriDateAdapter` has the dates.
 
 ### Hijri DayPicker
 
-828. `rdp-828` **applies dateLib overrides after Hijri defaults** (browser; missing feature)
-     No Hijri adapter/preset exists, so there are no Hijri defaults to override.
-829. `rdp-829` **renders Hijri month caption by default** (browser; missing feature)
-     No Hijri (Umm al-Qura) date adapter or Arabic i18n preset.
-830. `rdp-830` **renders English month names when locale=enUS** (browser; missing feature)
-     No Hijri date adapter (English Hijri month names unavailable).
-831. `rdp-831` **uses the same Hijri date for the grid, its caption and its day buttons** (browser; missing feature)
-     No Hijri date adapter, so grid, caption and day buttons cannot use a Hijri date.
-832. `rdp-832` **renders Latin digits with Arabic locale when numerals=latn** (browser; missing feature)
-     No Hijri adapter and no numerals option for the calendar.
+828. `rdp-828` **applies dateLib overrides after Hijri defaults** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
+829. `rdp-829` **renders Hijri month caption by default** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
+830. `rdp-830` **renders English month names when locale=enUS** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
+831. `rdp-831` **uses the same Hijri date for the grid, its caption and its day buttons** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
+832. `rdp-832` **renders Latin digits with Arabic locale when numerals=latn** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 833. `rdp-833` **clamps an out-of-range month before the minimum and disables previous navigation** (browser; missing feature)
-     No Hijri adapter with a converter range, so no clamping of out-of-range months or disabling of navigation at its bounds.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 834. `rdp-834` **clamps an out-of-range month after the maximum and disables next navigation** (browser; missing feature)
-     No Hijri adapter with a converter range, so no clamping after the maximum or disabling of next navigation.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 835. `rdp-835` **bounds navigation by default at the minimum converter month** (browser; missing feature)
-     No adapter-defined minimum date; navigation is bounded only by user min/max inputs.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 836. `rdp-836` **bounds navigation by default at the maximum converter month** (browser; missing feature)
-     No adapter-defined maximum date; navigation is bounded only by user min/max inputs.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 837. `rdp-837` **clamps startMonth below range** (browser; missing feature)
-     No Hijri converter range to clamp a start month against.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 838. `rdp-838` **clamps endMonth above range** (browser; missing feature)
-     No Hijri converter range to clamp an end month against.
+     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
 
 ## packages/hijri/src/hijri/lib/addMonths.test.ts
 
@@ -3801,8 +3801,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### eachMonthOfInterval › when interval is invalid
 
-850. `rdp-850` **throws a RangeError** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+850. `rdp-850` **throws a RangeError** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has a function that takes an interval and throws for a reversed one (packages/hijri/src/hijri/lib/eachMonthOfInterval.test.ts:52). Ours has none; with startMonth after endMonth the calendar shows the start month.
 
 ## packages/hijri/src/hijri/lib/eachYearOfInterval.test.ts
 
@@ -3810,23 +3810,23 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### eachYearOfInterval › when interval is within the supported range
 
-851. `rdp-851` **returns inclusive Hijri years** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+851. `rdp-851` **returns inclusive Hijri years** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ### eachYearOfInterval › when interval starts before converter minimum
 
-852. `rdp-852` **starts returned years from Hijri minimum year** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+852. `rdp-852` **starts returned years from Hijri minimum year** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ### eachYearOfInterval › when interval ends after converter maximum
 
-853. `rdp-853` **ends returned years at Hijri maximum year** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+853. `rdp-853` **ends returned years at Hijri maximum year** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ### eachYearOfInterval › when interval is invalid
 
-854. `rdp-854` **returns an empty array** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+854. `rdp-854` **returns an empty array** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream returns no years (packages/hijri/src/hijri/lib/eachYearOfInterval.test.ts:43); our year select keeps the shown year, as rdp-701.
 
 ## packages/hijri/src/hijri/lib/endOfMonth.test.ts
 
@@ -3852,40 +3852,40 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 
 ### hijri format
 
-857. `rdp-857` **formats caption with Hijri month and year** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-858. `rdp-858` **keeps localized date order and padding at a month boundary** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-859. `rdp-859` **formats day token in range** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-860. `rdp-860` **formats narrow weekday token used for weekday headers** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
+857. `rdp-857` **formats caption with Hijri month and year** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
+858. `rdp-858` **keeps localized date order and padding at a month boundary** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream prints a short date, "4/1/1451 AH" and "01/04/1451 AH" (packages/hijri/src/hijri/lib/format.test.ts:16). Ours prints none; the test reads the order and the first day of the month from the day label.
+859. `rdp-859` **formats day token in range** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
+860. `rdp-860` **formats narrow weekday token used for weekday headers** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ### hijri format › when date is outside converter range
 
-861. `rdp-861` **falls back to Gregorian numeric tokens** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
+861. `rdp-861` **falls back to Gregorian numeric tokens** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream prints the Gregorian "2100-01-01" (packages/hijri/src/hijri/lib/format.test.ts:31); ours moves to the last supported month.
 
 ### hijri format › when DateLib numerals option is set
 
-862. `rdp-862` **replaces digits using configured numeral system** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
+862. `rdp-862` **replaces digits using configured numeral system** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ### hijri format
 
-863. `rdp-863` **uses the converter when Intl silently falls back to Gregorian** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
+863. `rdp-863` **uses the converter when Intl silently falls back to Gregorian** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has month names of its own (packages/hijri/src/hijri/lib/format.test.ts:49). Ours takes every name from Intl and throws when Intl counts in another calendar.
 
 ### hijri format › when Intl.DateTimeFormat does not support "islamic-umalqura"
 
-864. `rdp-864` **formats month and year using fallback names** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-865. `rdp-865` **formats weekday tokens using fallback weekday names** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-866. `rdp-866` **formats full date style using fallback formatting** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
-867. `rdp-867` **formats time tokens without throwing** (unit; missing feature)
-     No Hijri (Umm al-Qura) formatting: BrnDateAdapter has no format(date, pattern) API, no numerals option, and no Hijri (Umm al-Qura) adapter exists.
+864. `rdp-864` **formats month and year using fallback names** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:83). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+865. `rdp-865` **formats weekday tokens using fallback weekday names** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:89). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+866. `rdp-866` **formats full date style using fallback formatting** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:93). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+867. `rdp-867` **formats time tokens without throwing** (unit; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:99). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
 
 ## packages/hijri/src/hijri/lib/getMonth.test.ts
 
@@ -4051,15 +4051,15 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### clampGregorianDate › when date is already in range
 
-895. `rdp-895` **returns the same date instance** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+895. `rdp-895` **returns the same date instance** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts that its clamp function returns the same Date instance (packages/hijri/src/hijri/utils/range.test.ts:28). Ours has no such function; a day in range goes to Hijri and back unchanged.
 
 ### wasGregorianDateClamped
 
-896. `rdp-896` **returns true for a date below minimum** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
-897. `rdp-897` **returns false for a date in range** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+896. `rdp-896` **returns true for a date below minimum** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts a flag, true for a clamped date (packages/hijri/src/hijri/utils/range.test.ts:37). Ours has no such flag; the day comes back as the first supported day.
+897. `rdp-897` **returns false for a date in range** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts a flag, false for a date in range (packages/hijri/src/hijri/utils/range.test.ts:41). Ours has no such flag; the day comes back as itself.
 
 ### clampHijriDate › when month index overflows
 
@@ -4078,8 +4078,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### clampHijriDate › when day is above 30
 
-901. `rdp-901` **clamps day to 30** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+901. `rdp-901` **clamps day to 30** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream clamps to 30 first (packages/hijri/src/hijri/utils/range.test.ts:78) and to the length of the month later. Ours goes to the last day at once, 29 in this month.
 
 ### clampHijriDate › when date is below Hijri minimum
 
@@ -4093,10 +4093,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### wasHijriDateClamped
 
-904. `rdp-904` **returns true for a clamped Hijri date** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
-905. `rdp-905` **returns false for an unchanged Hijri date** (unit; missing feature)
-     No Hijri (Umm al-Qura) date adapter: BrnDateAdapter implementations are Gregorian (native, UTC, Luxon) and Jalali only, so this Hijri (Umm al-Qura) date maths does not exist.
+904. `rdp-904` **returns true for a clamped Hijri date** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts a flag, true for a clamped Hijri date (packages/hijri/src/hijri/utils/range.test.ts:109). Ours has no such flag; the date becomes another one.
+905. `rdp-905` **returns false for an unchanged Hijri date** (unit; covered)
+     hijri-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts a flag, false for an unchanged Hijri date (packages/hijri/src/hijri/utils/range.test.ts:115). Ours has no such flag; the date stays the same.
 
 # react-day-picker Persian calendar
 

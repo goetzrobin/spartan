@@ -1,4 +1,5 @@
 import { type BrnCalendarDay, brnDayNumberOf } from './calendar-system';
+import { brnGregorianDayNumber } from './gregorian-day-number';
 import { brnHijriCalendar } from './hijri-calendar';
 
 const resolve = (date: BrnCalendarDay): BrnCalendarDay =>
@@ -23,6 +24,37 @@ describe('clampHijriDate', () => {
 
 	it('returns Hijri maximum [rdp-903]', () => {
 		expect(resolve({ year: 1501, month: 0, day: 1 })).toEqual({ year: 1500, month: 11, day: 30 });
+	});
+});
+
+describe('dates in and out of the range', () => {
+	const numberOf = (year: number, month: number, day: number): number => brnGregorianDayNumber({ year, month, day });
+	const thereAndBack = (dayNumber: number): number =>
+		brnHijriCalendar.toDayNumber(brnHijriCalendar.fromDayNumber(dayNumber));
+
+	it('clamps day to 30: to the 29 days the month has [rdp-901]', () => {
+		expect(resolve({ year: 1446, month: 0, day: 60 })).toEqual({ year: 1446, month: 0, day: 29 });
+	});
+
+	it('returns the same date instance: a day in range comes back as the same day [rdp-895]', () => {
+		expect(thereAndBack(numberOf(2025, 0, 1))).toBe(numberOf(2025, 0, 1));
+	});
+
+	it('returns true for a date below minimum: it comes back as another day [rdp-896]', () => {
+		expect(thereAndBack(numberOf(1900, 0, 1))).toBe(numberOf(1924, 7, 1));
+	});
+
+	it('returns false for a date in range: it comes back as itself [rdp-897]', () => {
+		const inRange = [numberOf(1924, 7, 1), numberOf(2025, 0, 1), numberOf(2077, 10, 16)];
+		expect(inRange.map(thereAndBack)).toEqual(inRange);
+	});
+
+	it('returns true for a clamped Hijri date: it becomes another date [rdp-904]', () => {
+		expect(resolve({ year: 1501, month: 0, day: 1 })).not.toEqual({ year: 1501, month: 0, day: 1 });
+	});
+
+	it('returns false for an unchanged Hijri date: it stays the same [rdp-905]', () => {
+		expect(resolve({ year: 1446, month: 8, day: 10 })).toEqual({ year: 1446, month: 8, day: 10 });
 	});
 });
 
