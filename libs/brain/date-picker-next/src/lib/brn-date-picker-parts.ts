@@ -28,6 +28,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnDatePickerHolds } from './brn-date-picker-dom';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -70,7 +71,7 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	}
 
 	public takesFocus(): boolean {
-		return this._popover.isOpen() || this._popover.parts.content()?.contains(this._element) !== true;
+		return this._popover.isOpen() || !brnDatePickerHolds(this._popover.parts.content(), this._element);
 	}
 
 	public selectionKept(cause: Event): void {
