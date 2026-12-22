@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, type Provider } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports, provideBrnMenuConfig } from '../index';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
@@ -48,6 +49,7 @@ describe('BrnSubmenuTrigger closeOnPointerReversal', () => {
 	let fixture: ComponentFixture<ReversalHost>;
 
 	afterEach(() => {
+		vi.useRealTimers();
 		fixture.destroy();
 	});
 
@@ -70,6 +72,7 @@ describe('BrnSubmenuTrigger closeOnPointerReversal', () => {
 		const trigger = get('submenu-trigger').getBoundingClientRect();
 		await moveTo({ x: trigger.left + 100, y: trigger.top + trigger.height / 2 });
 		await until(fixture, () => expect(find('submenu')).not.toBeNull());
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		const row = get('item-1').getBoundingClientRect();
 		await moveTo({ x: trigger.left + 100, y: trigger.bottom + 1 });
 		const ahead = { x: trigger.left + 150, y: row.top + 10 };
@@ -99,6 +102,7 @@ describe('BrnSubmenuTrigger closeOnPointerReversal', () => {
 		const ahead = await headForSubmenu(reversal, [provideBrnMenuConfig({ closeOnPointerReversal: closes })]);
 
 		await moveTo({ x: ahead.x - 20, y: ahead.y });
+		vi.advanceTimersByTime(0);
 		fixture.detectChanges();
 
 		expect(submenuOpen()).toBe(false);
@@ -111,7 +115,8 @@ describe('BrnSubmenuTrigger closeOnPointerReversal', () => {
 		const trigger = get('submenu-trigger').getBoundingClientRect();
 
 		await moveTo({ x: ahead.x - 20, y: trigger.top + trigger.height / 2 });
-		await settle(fixture, 300);
+		vi.advanceTimersByTime(300);
+		await settle(fixture);
 
 		expect(submenuOpen()).toBe(true);
 	});
