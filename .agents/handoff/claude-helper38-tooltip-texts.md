@@ -17,9 +17,11 @@ Branch `claude/helper38-tooltip-texts`. The fix rewrote only fixed texts. It now
 ## What stays, and what would change that
 
 - A bound `[disabled]` without `hlmBtn`. The trigger of 2.0 has an input of that name and takes it from the element. Writing
-  `[attr.disabled]` instead does not work: `HlmInputGroupButton`, the trigger of a menu and `ngModel` would then lose the state,
-  and a disabled control would be enabled without a message. If `HlmInputGroupButton` gave `disabled` on to `HlmButton`, as
-  `HlmButton` does to `BrnButton`, the fix could take it like `hlmBtn`. In localess that is 17 tooltips.
+  `[attr.disabled]` instead does not work: a control whose directive owns the input, like one with `ngModel`, would then be enabled
+  without a message.
+- Of these, `hlmInputGroupButton` could be taken like `hlmBtn`, with `[disabled]` as it is: `BrnButton` inside it gets the input
+  too. In Chromium, on `button` and on `button-next`, it is disabled and enabled as without a tooltip. In localess that is 17
+  tooltips. The case "the same on an input group button" in the spec says the opposite, so the lead decides.
 - A `hlmDropdownMenuTrigger` on the same element. Both triggers of 2.0 bind the `id`, and the one of the tooltip wins, so the
   `aria-labelledby` of the open menu points to an id that is not there. That is a fault of the 2.0 libraries, seen in Chromium.
 
@@ -102,4 +104,41 @@ WHAT HELD
 - tooltip-2-rewrite.spec.ts passes, 104 of 104.
 
 The worktree is clean at f22578661. My probe files are deleted and nothing was committed.
+```
+
+## Confirmation of 077cb1912 by the same agent, unedited
+
+The first two new points are handled in the commit after it.
+
+```text
+Confirmation: approve
+
+Checked at 077cb1912. I reran the rewrite in vitest. No Chromium run this time, because both conversions are gone.
+
+**Findings**
+1. Closed. `[disabled]` with ngModel, hlmInputGroupButton, hlmDropdownMenuTrigger, `div appDrop` and `a appLink`, plus `bind-disabled`, `[(disabled)]` and `ng-icon`: each unchanged, 1 finding, 0 edits.
+2. Closed. The input group button case is back in LEFT, unchanged from origin/main.
+3. Closed. Both quote mixes: unchanged, 1 finding. With `hlmBtn` and mixed quotes, `[disabled]="mode === 'x' // later"` is kept as written.
+4. Closed. `hlmDropdownMenuTrigger` with a tooltip: unchanged, 1 finding.
+5. Closed. `off // later` and `" "`: unchanged, 1 finding.
+6. Closed. All unchanged and still reported: `'Hi ' + TEXT`, `'d ' +⏎ ' | date'`, `'Save ' +⏎ '{{ d }}'`, `[disabled]="' + X + '"`, `${…}` in an attribute or behind the element, and a condition between two templates. In a file with two components, only the one with the whole template is rewritten.
+7. Open as agreed, recorded in the handoff. `name | uppercase` still gives only `!(name | uppercase)`.
+8. Closed. The conversion is gone, and ngModel, input group button, menu trigger and joined templates have tests. `!(text)` still has no behaviour test in the repository; the handoff says so.
+
+**Spec against origin/main**
+Two lines are missing, both with good reason:
+- "a bound text" is now "a value, which can be a template", with the same input.
+- "an interpolated text" (`Save {{ name }}`) is now meant to be rewritten.
+
+The spec passes, 104 of 104.
+
+**New points, none blocking**
+- Handoff, "What stays": the sentence "If `HlmInputGroupButton` gave `disabled` on to `HlmButton` …" looks wrong. In my first Chromium run, `<button hlmInputGroupButton [disabled]="off">` rendered with `disabled="true"`, `data-disabled="true"` and `tabindex="-1"`. So BrnButton already gets the input, and the 17 localess tooltips may be rewritable like `hlmBtn`. I did not run that with the trigger and `[disabled]` kept. Please correct the sentence or test it.
+- `<button disabled="{{ off }}" hlmTooltip="Save">` is still rewritten, because `isBound` counts only `[…]`. The trigger would take that input from the button too (reasoned, not rendered). The condition is the same on origin/main, and it is rare.
+- `template: ('<b …>')` in parentheses now stays a finding. That is safe, only more cautious.
+
+**Still holds**
+Conditions, `Bold {{ key }}`, dates with either quote, escaped quotes in single-quoted TypeScript, CRLF and `[tooltipDisabled]` with mixed quotes are rewritten correctly. A second run finds nothing in what was rewritten. No finding disappeared without an edit.
+
+The worktree is clean at 077cb1912, and my probe file is deleted.
 ```

@@ -124,6 +124,7 @@ const LEFT: [string, string][] = [
 	['a structural directive that needs its element', '<b *hlmDialogPortal hlmTooltip="Save">x</b>'],
 	['a disabled that the trigger would take from the element', '<button hlmTooltip="Save" [disabled]="off">x</button>'],
 	['the same on an input group button', '<button hlmInputGroupButton hlmTooltip="Save" [disabled]="off">x</button>'],
+	['the same with an expression in the attribute', '<button hlmTooltip="Save" disabled="{{ off }}">x</button>'],
 	['the same on a field', '<input [(ngModel)]="v" [disabled]="off" hlmTooltip="Save" />'],
 	['an input the trigger has too', '<b hlmTooltip="Save" [payload]="p">x</b>'],
 	['another popup trigger on the element', '<button hlmDialogTrigger hlmTooltip="Save">x</button>'],

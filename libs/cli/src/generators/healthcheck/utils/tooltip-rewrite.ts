@@ -23,7 +23,8 @@ const SELECTING = /^hlm-?(?:avatar|carousel|radio|command|scroll-?area|date)/i;
 const OPAQUE = ['svg', 'math'];
 
 const isNative = (name: string) => !name.includes('-');
-const isBound = ({ kind }: TemplateAttribute) => kind === 'input' || kind === 'two-way';
+const isBound = ({ kind, value }: TemplateAttribute) =>
+	kind === 'input' || kind === 'two-way' || (kind === 'plain' && !!value?.includes('{{'));
 
 function isNeutral({ name, attributes }: TemplateTag): boolean {
 	return (
