@@ -12,6 +12,7 @@ import {
 	type BrnMessageScrollerOutcome,
 	brnMessageScrollerPixels,
 	brnMessageScrollerPosition,
+	brnMessageScrollerReleasedRoom,
 	type BrnMessageScrollerScrollOptions,
 	brnMessageScrollerSettings,
 	injectBrnMessageScrollerConfig,
@@ -25,6 +26,7 @@ import type {
 	BrnMessageScrollerDefaultScrollPosition,
 	BrnMessageScrollerEdge,
 	BrnMessageScrollerOutsideEvent,
+	BrnMessageScrollerReleasedRoom,
 	BrnMessageScrollerSettings,
 	BrnMessageScrollerTarget,
 } from './model/brn-message-scroller-model';
@@ -53,6 +55,9 @@ export class BrnMessageScrollerProvider implements BrnMessageScroller, OnInit, O
 		transform: brnMessageScrollerPixels,
 	});
 	public readonly scrollMargin = input<number | undefined, unknown>(undefined, { transform: brnMessageScrollerPixels });
+	public readonly releasedRoom = input<BrnMessageScrollerReleasedRoom | undefined, unknown>(undefined, {
+		transform: brnMessageScrollerReleasedRoom,
+	});
 
 	public readonly scrollable = computed(() => brnMessageScrollerScrollable(this._engine.machine()));
 	public readonly visibility = computed(() => brnMessageScrollerVisibility(this._engine.machine()));
@@ -119,6 +124,7 @@ export class BrnMessageScrollerProvider implements BrnMessageScroller, OnInit, O
 			scrollEdgeThreshold: this.scrollEdgeThreshold() ?? config.scrollEdgeThreshold,
 			scrollPreviousItemPeek: this.scrollPreviousItemPeek() ?? config.scrollPreviousItemPeek,
 			scrollMargin: this.scrollMargin() ?? config.scrollMargin,
+			releasedRoom: this.releasedRoom() ?? config.releasedRoom,
 		});
 	}
 }

@@ -31,6 +31,11 @@ function renameMaxLengthInput(tree: Tree) {
 	});
 }
 
+/** Whether an input otp sets the 1.x maxLength input; `[length]="maxLength"` does not. */
+export function hasLegacyMaxLengthInput(content: string): boolean {
+	return [...content.matchAll(inputOtpTagPattern)].some(([tag]) => renameLegacyMaxLengthInput(tag) !== tag);
+}
+
 function renameLegacyMaxLengthInput(tag: string) {
 	return tag.replace(/(\s)\[maxLength\](\s*=)/g, '$1[length]$2').replace(/(\s)maxLength(\s*=)/g, '$1length$2');
 }

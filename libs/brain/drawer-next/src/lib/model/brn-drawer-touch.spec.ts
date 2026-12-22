@@ -59,15 +59,11 @@ describe('BrnDrawer touch arbitration', () => {
 			},
 			down,
 		);
-		const ended = nextBrnDrawerTouchState(
-			moved.state,
-			{ type: 'touch-ended', source: finger, sample: sample(140) },
-			down,
-		);
+		const ended = nextBrnDrawerTouchState(moved.state, { type: 'touch-ended', source: finger, time: brnMs(140) }, down);
 		expect([...started.commands, ...moved.commands, ...ended.commands]).toEqual([
-			{ type: 'press-swipe', source: finger, pointer: sample(100) },
+			{ type: 'press-swipe', baseline: 'first-move', source: finger, pointer: sample(100) },
 			{ type: 'drive-swipe', source: finger, pointer: sample(130) },
-			{ type: 'release-swipe', cause: 'tracked-touch-ended', source: finger, pointer: sample(140) },
+			{ type: 'release-swipe', cause: 'tracked-touch-ended', source: finger, time: brnMs(140) },
 		]);
 	});
 
@@ -82,7 +78,7 @@ describe('BrnDrawer touch arbitration', () => {
 		);
 		expect(restarted.commands).toEqual([
 			{ type: 'cancel-swipe', source: finger },
-			{ type: 'press-swipe', source: second, pointer: sample(150) },
+			{ type: 'press-swipe', baseline: 'first-move', source: second, pointer: sample(150) },
 		]);
 	});
 
@@ -104,11 +100,7 @@ describe('BrnDrawer touch arbitration', () => {
 			},
 			down,
 		);
-		const ended = nextBrnDrawerTouchState(
-			moved.state,
-			{ type: 'touch-ended', source: other, sample: { clientX: brnPx(300), clientY: brnPx(400), time: brnMs(150) } },
-			down,
-		);
+		const ended = nextBrnDrawerTouchState(moved.state, { type: 'touch-ended', source: other, time: brnMs(150) }, down);
 		expect([ended.state.kind, ended.commands]).toEqual([
 			'idle',
 			[
@@ -116,19 +108,19 @@ describe('BrnDrawer touch arbitration', () => {
 					type: 'release-swipe',
 					cause: 'other-touch-ended',
 					source: finger,
-					pointer: { clientX: brnPx(100), clientY: brnPx(130), time: brnMs(150) },
+					time: brnMs(150),
 				},
 			],
 		]);
 	});
 
-	it('releases the tracked touch from its last point when another touch is cancelled, as Base UI ends the swipe on touchcancel', () => {
+	it('releases the tracked touch when another touch is cancelled, as Base UI ends the swipe on touchcancel', () => {
 		const other: BrnDrawerSwipeSource = { kind: 'touch', touchId: 2 };
 		const touch = { type: 'touch-started', source: finger, sample: sample(100), target } as const;
 		const tracking = nextBrnDrawerTouchState(brnInitialDrawerTouchState(), touch, down).state;
 		const cancelled = nextBrnDrawerTouchState(
 			tracking,
-			{ type: 'touch-cancelled', source: other, sample: { ...sample(400), time: brnMs(150) } },
+			{ type: 'touch-cancelled', source: other, time: brnMs(150) },
 			down,
 		);
 		expect(cancelled.commands).toEqual([
@@ -136,7 +128,7 @@ describe('BrnDrawer touch arbitration', () => {
 				type: 'release-swipe',
 				cause: 'touch-cancelled',
 				source: finger,
-				pointer: { clientX: brnPx(100), clientY: brnPx(100), time: brnMs(150) },
+				time: brnMs(150),
 			},
 		]);
 	});
@@ -157,6 +149,7 @@ describe('BrnDrawer touch arbitration', () => {
 			[
 				{
 					type: 'press-swipe',
+					baseline: 'press',
 					source: finger,
 					pointer: { clientX: brnPx(100), clientY: brnPx(100), time: brnMs(300) },
 				},

@@ -42,6 +42,27 @@ class AlignTriggerHost {
 })
 class KeptAlignTriggerHost {}
 
+@Component({
+	imports: [HlmSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="margin-left: 120px; min-height: 600px; padding-top: 200px">
+			<hlm-select defaultValue="banana">
+				<button hlmSelectTrigger data-testid="trigger" style="padding-left: 60px">
+					<hlm-select-value #selected="hlmSelectValue" data-testid="value">
+						Fruit: {{ selected.value() }}
+					</hlm-select-value>
+				</button>
+				<hlm-select-content *hlmSelectPortal data-testid="content">
+					<hlm-select-item value="apple">Apple</hlm-select-item>
+					<hlm-select-item value="banana" data-testid="banana">Banana</hlm-select-item>
+				</hlm-select-content>
+			</hlm-select>
+		</div>
+	`,
+})
+class OwnTextHost {}
+
 function get(id: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 	if (element === null) throw new Error(`no element with data-testid="${id}"`);
@@ -78,6 +99,20 @@ async function render(top: string): Promise<ComponentFixture<AlignTriggerHost>> 
 }
 
 describe('HlmSelectContent data-align-trigger', () => {
+	it('lines the selected item up with text written straight into hlm-select-value', async () => {
+		const fixture = TestBed.createComponent(OwnTextHost);
+		await settle(fixture);
+		expect(get('value').textContent?.trim()).toBe('Fruit: banana');
+
+		press('mouse');
+		await until(fixture, () => {
+			expect(get('content')).toHaveAttribute('data-align-trigger', 'true');
+			const text = get('banana').querySelector('[brnSelectItemText]');
+			expect(text?.getBoundingClientRect().left).toBeCloseTo(get('value').getBoundingClientRect().left, 0);
+		});
+		fixture.destroy();
+	});
+
 	it('is true for a popup that opens aligned over its trigger', async () => {
 		const fixture = await render('200px');
 		press('mouse');

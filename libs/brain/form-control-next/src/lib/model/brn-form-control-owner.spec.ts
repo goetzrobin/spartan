@@ -10,10 +10,10 @@ import {
 	brnOwnerWithTouch,
 } from './brn-form-control-owner';
 
-type Owner = BrnFormControlOwner<string, string>;
+type Owner = BrnFormControlOwner<string, string, string>;
 
 const SELF: Owner = { kind: 'self' };
-const INPUT: Owner = { kind: 'input' };
+const INPUT: Owner = { kind: 'input', answer: { kind: 'settled' } };
 const FORM: Owner = { kind: 'form', listener: 'a', touchListener: null };
 const BOTH: Owner = { ...FORM, kind: 'input-and-form' };
 
