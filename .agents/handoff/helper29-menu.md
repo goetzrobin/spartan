@@ -77,22 +77,32 @@ From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects me
 cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
 about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
-### Filterable menu slice 1: BEFORE THE ONE-PROGRAM CHANGE
+### Filterable menu slice 1: one program per menu
 
-Round 6 is pull request 193 (branch `claude/menu-round-6`). The code of slice 1 on this branch still has two
-programs per filterable menu: the menu's and an embedded `BrnFilterProgram` (`brn-menu-filter.ts`).
-The lead decided on 22 December that it becomes one:
+Round 6 is pull request 193 (branch `claude/menu-round-6`). The filterable menu has one program: the
+menu's. Its state holds one `focus`, a required union (`model/brn-menu-focus-state.ts`):
 
-1. filter-next's pure model moves to `libs/brain/core/pure`, as one behaviour-neutral commit and its own pull
-   request. filter-next re-exports it; command, combobox and autocomplete do not change.
-2. The menu state gets a required union, `filter: { kind: 'none' } | { kind: 'filtering', ... }`, that nests
-   the filter state. Filter events arrive as one wrapped event `{ type: 'filter', event }`, with a table row
-   for every pair. Where behaviour could differ, a red test comes first.
-3. The directives and the browser tests stay. Read these for the behaviour: `brn-menu-filter*.spec.ts`
-   (101 upstream traces), `brn-menu-filter.ts`, `brn-menu-input.ts`, `brn-menu-empty.ts`, `brn-menu-list.ts`.
+- `roving`: the items, the highlight and its reason, the entry and the focus request of a plain menu.
+- `virtual`: the nested filter state (the only item list and the only highlight), the input, whether a render
+  is awaited, and whether the focus is on its way back to the input.
 
-helper32 nests the same state in the select and adds the rule for a press in a multiple list. command-next
-keeps its embedded program for now; whether it follows is a later question for the lead.
+The kind is fixed when the store is created, by the presence of `brnMenuFilter`, as in Base UI
+(`useMenuFilterRoot.ts:24`). An input that is missing does not make the menu roving; it warns (menu-178).
+
+`model/brn-menu-virtual-focus.ts` applies the filter's own update (`nextBrnFilterState`) inside the menu's
+step. Filter events arrive as `{ type: 'filter', event }`. The filter's opened, closed, hidden, destroyed
+and item-removed events cannot be sent: the update derives them from the menu's own events.
+`model/brn-menu-virtual-transition-table.spec.ts` has a row for every menu phase with every filter phase.
+
+The filter's model and `BrnFilterProgram` moved to core in one behaviour-neutral commit, 32e6e725d
+(local branch `helper29-filter-move`, based on `claude/menu-round-6`). Its pull request comes after 193.
+On this branch the core file also has the 7 methods of slice 1 (`keyPressed`, `inputFocused`, ...).
+command-next keeps its embedded program for now; whether it follows is a later question for the lead.
+helper32 nests the same state in the select.
+
+Gap in `overlay-shared-vocabulary`: `BrnFilterModality` (`'keyboard' | 'pointer'`) is not listed in
+`tools/ratchet/shared-vocabulary.json`, because it would raise three counts from 0 to 1: context-menu-next,
+resizable-next and core-pure. Each of them has a larger union with both members.
 
 Not done in slice 1: about 70 traces, helm parts, an example page, the ui docs snapshot, the parity notes.
 The directive name `brnMenuFilter` is with the owner. Recorded difference to write as a test: filtered-out
