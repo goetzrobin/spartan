@@ -56,7 +56,8 @@ Dropdown menu has no inventory of its own: it is the menu with a button trigger 
 menu (`libs/brain/menu-next/parity/specs.json`).
 
 The CLI migration is on main (PR 183, and PR 206, which converts a 1.x select to the final
-`select-next`). It is tested on one public 1.x app; the second app waits for the owner's yes. Not
+`select-next`). It is tested on one public 1.x app; two more are named by the owner and wait for his yes in the
+migration helper's own session. Not
 started: stage 3, the docs and "How it works" sections, stage 5. Migration rows are written with each
 change (`libs/cli/src/generators/healthcheck/migrations/*.json`, shown on the "migrating to 2" docs
 page).
@@ -203,7 +204,8 @@ Things that cost time:
 - The verification comment on a pull request lists changed screenshots. Some change on every run and
   are noise, not behaviour: the explorer's overview totals and its event log (it prints the time of
   day), carousel `car-7`, `car-8` and `car-14`, button `btn-2` (the last frame is taken mid-load).
-  Not fixed yet.
+  Fixed in PR 223: the explorer screenshots are masked with a frozen clock and those tests shoot at rest.
+  A proof shows unrelated changes again only when `ci-proof/baseline/main` is older than main (question 5).
 - Two navigation menu tests (`nav-89`) print "ResizeObserver loop completed with undelivered
   notifications" in the vitest log. The tests pass and vitest counts no error; the notice is old.
 - If vitest ends with "Browser connection was closed while running tests", the browser ran out of
