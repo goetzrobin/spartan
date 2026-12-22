@@ -19,7 +19,27 @@ there, and a field that is left or disabled before the next render keeps the wro
 
 ## Left as it is
 
-- The two low findings of the second review.
+The two low findings of the second review, both rare:
+
+- With zone.js, a click can select the whole date if the field loses focus while the window is in the background: tab
+  in, switch the window, the page disables and enables the field or moves focus, come back and click.
+- The guard uses `instanceof Document` and `instanceof ShadowRoot`. In a field that was moved into the document of an
+  iframe or of another window, the old bug is back.
+
+## What the end-to-end test proves
+
+"replaces the date when a user tabs in and types, also after the window was minimized" minimizes the window and restores
+it. It does not open a second window. The first version brought a second page to the front and failed in CI: in the
+headless shell that CI runs, a second page takes no focus from the first one. This was measured on a small page with
+focus emulation off:
+
+| Browser                   | Second page to the front   | Window minimized           |
+| ------------------------- | -------------------------- | -------------------------- |
+| headless shell (CI)       | no blur                    | blur, then focus on return |
+| full Chrome, new headless | blur, then focus on return | blur, then focus on return |
+
+The events of a minimized window come from the browser, in the same order as those of a page switch in full Chrome. The
+reviews below are of the first version of the test.
 
 ## Reviews by a fresh agent, unedited
 

@@ -98,27 +98,26 @@ test.describe('date-picker-next', () => {
 		await expect(field).toHaveValue('nope');
 	});
 
-	test('replaces the date when a user tabs in and types, also after a visit to another window', async ({ page }) => {
+	test('replaces the date when a user tabs in and types, also after the window was minimized', async ({ page }) => {
 		await gotoStory(page, 'date-picker-next--input');
 		const field = page.locator('#date-input');
 		await field.fill('20/06/2024');
 		await field.press('Enter');
 		await field.blur();
 		await expect(field).toHaveValue('Thu Jun 20 2024');
-		// Playwright keeps every page focused, so a visit to another window fires no blur until this is off.
+		// Playwright keeps every page focused, so a window that loses focus fires no blur until this is off.
 		const session = await page.context().newCDPSession(page);
 		await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
 		await page.getByRole('button', { name: 'Clear date' }).focus();
 		await page.keyboard.press('Shift+Tab');
 		await expect(field).toHaveValue('20/06/2024');
 
-		const other = await page.context().newPage();
-		await other.bringToFront();
+		const { windowId } = await session.send('Browser.getWindowForTarget');
+		await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'minimized' } });
 		await expect(field).toHaveValue('Thu Jun 20 2024');
-		await page.bringToFront();
+		await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
 		await expect(field).toHaveValue('20/06/2024');
 		await page.keyboard.press('1');
 		await expect(field).toHaveValue('1');
-		await other.close();
 	});
 });
