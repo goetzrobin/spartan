@@ -218,7 +218,7 @@ describe('select/trigger/SelectTrigger.tsx onFocus', () => {
 });
 
 describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
-	const cherry: Event = { type: 'value-changed', value: single('cherry') };
+	const cherry: Event = { type: 'value-changed', value: single('cherry'), source: 'written' };
 	const relisted: Event = changed(entry('a', 'Apple'));
 
 	it('gives the same selected index for the same events in any order', () => {
@@ -241,12 +241,14 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex while open', () => {
 
 describe('selection mode', () => {
 	it('ignores a value of the other mode, so a select never changes mode in place', () => {
-		const result = step(closed, { type: 'value-changed', value: multiple('cherry') });
+		const result = step(closed, { type: 'value-changed', value: multiple('cherry'), source: 'written' });
 		expect(describeResult(result.result)).toBe('ignored');
 		expect(result.state).toBe(closed);
-		expect(describeResult(step(opened(multiple()), { type: 'value-changed', value: single('cherry') }).result)).toBe(
-			'ignored',
-		);
+		expect(
+			describeResult(
+				step(opened(multiple()), { type: 'value-changed', value: single('cherry'), source: 'written' }).result,
+			),
+		).toBe('ignored');
 	});
 });
 

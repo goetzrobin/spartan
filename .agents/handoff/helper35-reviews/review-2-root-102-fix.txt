@@ -1,0 +1,76 @@
+explicit-state: changes needed
+
+Reviewed `d2588ce04` against `claude/helper35-engine-users`. I traced the sequences below in the code and ran no tests.
+
+## Findings
+
+**1. `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts:11`, taking effect at `libs/brain/popover-next/src/lib/brn-popover-hover.ts:61`. Checklist items 1 and 6.**
+- **Hidden state:** "the pointer left the trigger and is now on a nested overlay's surface."
+- **What happens:** `triggerLeft` returns without sending any event when `relatedTarget` is inside the branch. That was safe when the branch meant "the popup": the popup's own `pointerenter` / `pointerleave` take over. A backdrop has no such listeners on behalf of the outer popover. The model stays in `hovering`, as if the pointer were still on the trigger, and `track-hover-exit` never runs.
+- **Compare:** `popupLeft` (`brn-popover-hover.ts:117`) does send `hover-cross` for the same destination.
+- **Result:** a hover-opened popover stays open with the pointer elsewhere on the page. Sequence in note (a) 1.
+- The early return is older than this diff and could already be hit through a nested popup lying over the trigger. This diff makes it easy to hit, because a modal backdrop covers the whole page.
+- **Explicit form:** in `triggerLeft`, return early only when `content.contains(relatedTarget)`. For a node held only by the branch, send a true event that starts exit tracking. Plain `hover-cross` from `{ kind: 'trigger' }` is not enough: `_follow` calls `aim(exit, null)` at once, which can start the 40 ms intent timer or leave. Either give `hover-cross` a destination (`to: 'popup' | 'nested-overlay'`) or add a `crossing` variant for "on a nested overlay". Both need transition-table entries.
+- **Severity:** blocker.
+
+**2. `.agents/handoff/helper35-engine-users.md:48-53`, `libs/brain/popover-next/parity/popover-traces.md:303-306`, `libs/brain/popover-next/parity/baseline.json:2`. Checklist item 7 (process, not a weakened rule).**
+- The base branch says `root-102` was decided "on wrong information" and "stays open until the owner has seen that". This diff removes that sentence, records "by the owner's decision", and moves the trace from `gap` to `covered` (376 to 377).
+- Nothing in the diff shows that the owner has seen the corrected information. The direction of the number is fine. The claim needs confirming before merge.
+- `popover-traces.md:305-306` also has `New upstream since 315eba7.` twice.
+- **Explicit form:** not a state finding. Get the owner's confirmation or keep the trace open, and delete the duplicate line.
+- **Severity:** should fix.
+
+**3. `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts:11`. Checklist item 6.**
+- **Hidden state:** "a nested overlay holds this popover open."
+- It is recomputed from the overlay stack and DOM containment on each pointer event, and the outer model never learns it. A `hover-close` timer that is already running therefore ignores it (note (a) 2). The structure is older than this diff, which widens it.
+- **Explicit form:** engine change needed: a model field or context setting such as `heldBy: 'none' | 'nested-overlay'`, decided when a child enters or leaves the tree.
+- **Severity:** note.
+
+## Checklist
+
+1. Stored state outside the model: no new field, container or timer. Finding 1: the pointer's place on a nested overlay is dropped without an event.
+2. Re-derived modes: none found. The new `||` at `brn-overlay-branch.ts:11` is a containment test, not a mode.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No state kind or event type was added; the fix for finding 1 may need one.
+6. Coordination outside a model: findings 1 and 3, `brn-overlay-branch.ts:11`.
+7. Ratchet: `tools/ratchet/` is unchanged, and `pnpm ratchet --only explicitState --report` says "ok, no count is above its baseline". No new disable or allowlist entry. The parity `done` count went up; see finding 2.
+
+---
+
+## Extra notes
+
+### (a) Other callers
+
+`BrnOverlayTree.within` has two production callers: `brn-popover-hover.ts:257` (`holds`) and `brn-menu-trigger.ts:137` (`_releasedInside`). All the popover-based hover families share the first.
+
+1. **popover-next: worse (finding 1).**
+   1. Hover the trigger so the popover opens, and leave the mouse on the trigger.
+   2. Move focus to a modal select in the popover by keyboard and press Enter. Its backdrop lands under the pointer. The trigger gets `pointerleave` with `relatedTarget` = backdrop, and nothing is sent.
+   3. Move the mouse over the backdrop to an empty part of the page, then press Escape. The select closes.
+   4. Keep moving the mouse. The popover never closes by hover. It needs another Escape, an outside press, or a new visit to the trigger or popup.
+
+   Before the change, step 2 closed the popover together with the select. That was the original bug, but it did not leave a stuck popover.
+
+   The same `triggerLeft` path serves:
+   - **hover-card-next** (`brn-hover-card-trigger.ts:156`): a modal select or dialog opened by keyboard inside the card.
+   - **menu-next** with `openOnHover` (`brn-menu-trigger.ts:157`): only with a modal overlay nested in the menu. Submenus are non-modal (`brn-menu.ts:168`), so ordinary submenus are unaffected.
+   - **tooltip-next** (`brn-tooltip.ts:181`): only with a modal overlay inside a tooltip, which is unlikely.
+   - **navigation-menu-next** (`brn-navigation-menu-trigger.ts:115`): the same call. I did not trace its own pointer handling.
+
+2. **Not worse, but root-102 is only partly fixed:**
+   - **Close delay already running.** With `closeDelay` 300, move the pointer off the popover onto the page, then open the select by keyboard within 300 ms. The backdrop sends no `hover-enter`, so the timer still closes the popover and the select.
+   - **Leaving the window.** With the select open and exit tracking on, move the mouse out of the browser window. `gone` runs on the document's `pointerleave` without consulting `holds`, so both close.
+   - **Animated dialog backdrop.** `hideBackdrop` (`brn-popover-page-block.ts:87-99`) clears its reference at once but leaves the element in the page until its exit animation ends. A pointer moving over that fading backdrop is no longer "within", so a hover-opened popover can close while the pointer is visually over it.
+
+3. **menu-next `_releasedInside`: no regression found.** Releasing on a nested overlay's backdrop is now `press-released-inside` instead of `press-released-outside`. A pending or armed release is consumed instead of cancelling the menu, which looks right. The change is untested.
+
+### (b) Tests that could pass without proving their title
+
+- **`hlm-popover-select-hover.spec.ts`, the title.** It says "currently closes a hover-opened popover..." while the test asserts the popover stays open. This follows the existing convention for recorded differences (`root-103`), but only the parity file explains it. A comment or suffix would help.
+- **The same matrix, four of six rows.** The three non-modal rows have no page backdrop. In the modal `press` row, the removed trace text says the popover already stayed open "after a press inside". So these four should pass without the fix. Only modal/keyboard and modal/click test it.
+- **Modal rows do not prove a backdrop was involved.** Nothing asserts that `[data-brn-popover-backdrop]` exists or is under the pointer. If `[modal]` stopped applying, or the select popup covered the resting pointer, they would still pass. Assert that `document.elementFromPoint(...)` at the pointer is the backdrop before the wait.
+- **"The pointer leaves it for a select popup" is not a real crossing.** One `hover(get('select'))` jumps to the target, so the gap between the popups is not sampled. For the modal rows, add a move over the bare backdrop followed by `longerThanAnyClose()`.
+- **"closes when the pointer moves on the page after..."** starts from the pointer resting on the popup, the path that does get tracking. It passes despite finding 1. Add the same test with the pointer left on `trigger`; from the code I expect it to fail.
+- **The same test's first "still open" check** waits only for `settle` (three frames), not `longerThanAnyClose()`. It could miss a late close, although the later check after Escape partly covers that.
+- **`brn-overlay-tree.spec.ts:742`** does prove its title for the tree, but with a hand-made registration whose `backdrop()` never becomes null. It does not cover the real runner, or a backdrop two levels down (an overlay inside a nested overlay). No brain-level hover spec covers the change; the only hover coverage is in the helm library.

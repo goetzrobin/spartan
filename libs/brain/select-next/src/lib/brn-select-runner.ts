@@ -13,10 +13,10 @@ import {
 	brnResizeAlignedSelect,
 	brnSizeAlignedSelect,
 } from './brn-select-align-dom';
+import { brnSelectScroller } from './brn-select-run-dom';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
-	BrnSelectEntry,
 	BrnSelectEvent,
 	BrnSelectScrollMeasure,
 	BrnSelectState,
@@ -229,6 +229,12 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			});
 			return;
 		}
+		case 'capture-initial': {
+			afterRender(target, () => {
+				target.send({ type: 'initialised' });
+			});
+			return;
+		}
 		case 'measure-alignment':
 		case 'size-aligned-popup':
 		case 'place-aligned-popup':
@@ -274,25 +280,6 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		case 'release-placement': {
 			target.releasePlacement();
 			return;
-		}
-	}
-}
-
-export function brnSelectFollows(item: Item, other: Item): boolean {
-	return (other.element.compareDocumentPosition(item.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-export function brnSelectEntryOf(item: Item): BrnSelectEntry<Item, unknown> {
-	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled() };
-}
-
-export function brnSelectScroller(popup: HTMLElement | null, source: BrnSelectListSource<List>): HTMLElement | null {
-	switch (source.kind) {
-		case 'popup': {
-			return popup;
-		}
-		case 'list': {
-			return source.ref.element;
 		}
 	}
 }

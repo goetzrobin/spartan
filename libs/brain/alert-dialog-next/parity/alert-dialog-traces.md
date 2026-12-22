@@ -28,7 +28,7 @@ Each suite is one line here. Its tests are listed once, under the dialog.
    brn-alert-dialog.spec.ts: "opens from a detached trigger and through the handle, and leaves the other trigger alone".
    Re-read for v1.10.0: the suite gained a test that keeps focus in the popup when a controlled `triggerId` moves it (`dlg-218` under the dialog's detachedTriggersConformanceTests).
 4. `adlg-15` **popupDismissConformanceTests with the alert dialog parts, without outside presses** (browser; gap)
-   New upstream in v1.10.0 (#6488): AlertDialogRoot.test.tsx calls it with `outsidePressEvent: false` and the backdrop as the outside target. Its tests are listed once, under the dialog's popupDismissConformanceTests; no alert dialog test runs them.
+   New upstream in v1.10.0 (#6488): AlertDialogRoot.test.tsx calls it with `outsidePressEvent: false` and the backdrop as the outside target. Its tests are listed once, under the dialog's popupDismissConformanceTests. brn-alert-dialog-dismiss-conformance.spec.ts runs them, except the two about a composition that ends around a reopen (`dlg-247`), which wait for the engine; the trace stays open until they pass.
 
 5. `adlg-4` **ARIA attributes** (browser; covered)
    brn-alert-dialog.spec.ts: "opens with the role alertdialog, modal, labelled and described by its parts". hlm-alert-dialog.spec.ts: "opens a styled alert dialog over a styled backdrop". alert-dialog-next.spec.ts: "opens centered over a backdrop as a labelled alert dialog with focus on Cancel".
