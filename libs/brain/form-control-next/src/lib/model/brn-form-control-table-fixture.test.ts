@@ -29,6 +29,7 @@ export const LABEL = 'label-1';
 export const OTHER_LABEL = 'label-2';
 export const PENDING_ID = 1;
 const STALE_ID = 7;
+const AWAITED_ID = 3;
 
 export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	kind: 'configuring',
@@ -76,11 +77,7 @@ export function asked(): void {
 	return undefined;
 }
 
-const awaited: Pick<TestReady, 'ownerAnswer'> = { ownerAnswer: { kind: 'awaited', value: true, given: false } };
-const governing: Pick<TestReady, 'pending' | 'proposals'> = {
-	proposals: PENDING_ID,
-	pending: { kind: 'governing', id: PENDING_ID, value: false, settle: null, queued: [] },
-};
+const awaited: Pick<TestReady, 'ownerAnswer'> = { ownerAnswer: { kind: 'awaited', id: AWAITED_ID, value: true } };
 
 export const starts = {
 	configuring,
@@ -222,8 +219,6 @@ export const starts = {
 			],
 		},
 	},
-	'ready/governing/awaiting-answer': { ...ready, ...governing, ...awaited },
-	'ready/form/governing/awaiting-answer': { ...ready, ...governing, ...awaited, owner: form },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
 
@@ -342,7 +337,8 @@ export const columns = {
 	'popup-closed/outside-press': { type: 'popup-closed', reason: 'outside-press' },
 	'popup-closed/focus-out': { type: 'popup-closed', reason: 'focus-out' },
 	'field-render-passed': { type: 'field-render-passed' },
-	'owner-render-passed': { type: 'owner-render-passed' },
+	'owner-render-passed': { type: 'owner-render-passed', id: AWAITED_ID },
+	'owner-render-passed/stale': { type: 'owner-render-passed', id: STALE_ID },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 

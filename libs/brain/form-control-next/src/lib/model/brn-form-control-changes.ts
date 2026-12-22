@@ -65,7 +65,7 @@ export function brnPendingRefused<Value, Cause, Change, Touch>(
 type Answer<Value, Cause, Change, Touch> =
 	| { readonly kind: 'announce' }
 	| {
-			readonly kind: 'refuse' | 'report';
+			readonly kind: 'refuse' | 'take';
 			readonly commands: readonly Command<Value, Cause, Change, Touch>[];
 	  };
 
@@ -82,13 +82,14 @@ function answerTo<Value, Cause, Change, Touch>(
 		}
 		case 'refused': {
 			if (!context.equal(brnLatestValue(state, context), value)) return { kind: 'announce' };
+			if (state.ownerAnswer.kind === 'awaited') return { kind: 'take', commands: settled(settle, true) };
 			return { kind: 'refuse', commands: settled(settle, false) };
 		}
 		case 'reported': {
 			if (!context.equal(brnLatestValue(state, context), value)) return { kind: 'announce' };
 			const listener = brnOwnerListener(state.owner);
 			const report = listener === null ? [] : [{ type: 'report-change' as const, listener, value }];
-			return { kind: 'report', commands: [...report, ...settled<Value, Cause, Change, Touch>(settle, true)] };
+			return { kind: 'take', commands: [...report, ...settled<Value, Cause, Change, Touch>(settle, true)] };
 		}
 	}
 }
@@ -130,7 +131,7 @@ function proposedNow<Value, Cause, Change, Touch>(
 		case 'refuse': {
 			return { state, commands: answer.commands, result: IGNORED };
 		}
-		case 'report': {
+		case 'take': {
 			return { state, commands: answer.commands, result: ACCEPTED };
 		}
 	}
@@ -198,7 +199,7 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 					const touched = touches ? { ...state, touched: true } : state;
 					const owner = brnOwnerTakesChange(state.owner)
 						? { state: { ...touched, value }, commands: [] }
-						: brnOwnerAsked(touched, value, context);
+						: brnOwnerAsked(touched, id, value, context);
 					return announced(owner.state, queued, context, [
 						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
 						{ type: 'emit-change', value },
@@ -229,13 +230,11 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 			const listener = brnOwnerListener(state.owner);
 			const touches = taken && context.touchesOnChange && !state.touched;
 			const touched = touches ? { ...state, touched: true } : state;
-			const owner = taken ? brnOwnerAsked(touched, value, context) : { state: touched, commands: [] };
-			return announced(owner.state, queued, context, [
+			return announced(touched, queued, context, [
 				...(taken && listener !== null ? [{ type: 'report-change' as const, listener, value }] : []),
 				...(taken ? [{ type: 'emit-change' as const, value }] : []),
 				...(touches ? [{ type: 'emit-touched' as const }] : []),
 				...settled<Value, Cause, Change, Touch>(settle, taken),
-				...owner.commands,
 			]);
 		}
 	}

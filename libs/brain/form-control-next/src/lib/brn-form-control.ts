@@ -75,6 +75,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
 	private readonly _injector = inject(Injector);
+	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _binding = inject(BrnFieldBinding, { self: true });
 	private readonly _source = this._binding.source;
@@ -144,7 +145,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 					this._binding.send({ type: 'control-blurred', source: this._source, role, value });
 				},
 				afterRender: (callback) => {
-					afterNextRender(callback, { injector: this._injector });
+					if (!this._destroyRef.destroyed) afterNextRender(callback, { injector: this._injector });
 				},
 				send: (event) => {
 					this._program.send(event);
@@ -172,7 +173,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			this._program.send({ type: 'field-disabled-changed', disabled });
 		},
 	};
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+	protected readonly _teardown = this._destroyRef.onDestroy(() => {
 		this._binding.unwatch(this._fieldWatcher);
 		this._program.send({ type: 'destroyed' });
 		this._binding.send({ type: 'control-unregistered', source: this._source });

@@ -217,7 +217,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnFieldRendered(state, context);
 		}
 		case 'owner-render-passed': {
-			return brnOwnerRendered(state);
+			return brnOwnerRendered(state, event.id);
 		}
 		case 'destroyed': {
 			return destroyed(state);

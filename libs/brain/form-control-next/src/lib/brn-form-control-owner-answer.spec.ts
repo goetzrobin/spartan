@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ComponentRef, inject, signal, ViewContainerRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnFormControl } from './brn-form-control';
 import { BRN_FORM_CONTROL, type BrnFormControlRef, provideBrnFormControl } from './brn-form-control-token';
@@ -23,6 +23,7 @@ const equalProposal = signal<BrnEqualProposal>('reported');
 })
 class TestControlled {
 	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+	public readonly changes = inject<BrnFormControl<string>>(BrnFormControl).valueChange;
 }
 
 @Component({
@@ -42,6 +43,11 @@ class TestParent {
 		this.emitted.push(value);
 		if (this.apply()) this.value.set(value);
 	}
+}
+
+@Component({ selector: 'brn-test-container', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
+class TestContainer {
+	public readonly container = inject(ViewContainerRef);
 }
 
 async function renderParent(answer: BrnEqualProposal, apply: boolean) {
@@ -76,7 +82,7 @@ describe('BrnFormControl with a controlled value', () => {
 		propose('b');
 		propose('b');
 		expect(parent.emitted).toEqual(['b']);
-		expect(settled).toEqual([true, answer === 'reported']);
+		expect(settled).toEqual([true, true]);
 		await rendered();
 		expect(control.value()).toBe('b');
 	});
@@ -102,6 +108,29 @@ describe('BrnFormControl with a controlled value', () => {
 			parent.value.set('b');
 			await rendered();
 			expect(control.value()).toBe('b');
+		},
+	);
+
+	it.each([true, false])(
+		'is destroyed by the listener of its change without an error (controlled: %s)',
+		(controlled) => {
+			equalProposal.set('refused');
+			const fixture = TestBed.createComponent(TestContainer);
+			fixture.detectChanges();
+			const ref: ComponentRef<TestControlled> = fixture.componentInstance.container.createComponent(TestControlled);
+			if (controlled) ref.setInput('value', 'a');
+			fixture.detectChanges();
+			const { control, changes } = ref.instance;
+			const settled = vi.fn();
+			changes.subscribe(() => {
+				ref.destroy();
+			});
+			expect(() => {
+				control.propose('b', 'none', null, settled);
+			}).not.toThrow();
+			expect(settled.mock.calls).toEqual([[true]]);
+			control.propose('c', 'none', null, settled);
+			expect(settled.mock.calls).toEqual([[true], [false]]);
 		},
 	);
 });

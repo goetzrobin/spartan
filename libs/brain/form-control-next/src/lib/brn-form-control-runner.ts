@@ -95,7 +95,7 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'await-owner-render': {
 			target.afterRender(() => {
-				target.send({ type: 'owner-render-passed' });
+				target.send({ type: 'owner-render-passed', id: command.id });
 			});
 			return;
 		}

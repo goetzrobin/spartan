@@ -18,13 +18,13 @@ export interface BrnOwnerAsked<Value, Cause, Change, Touch> {
 	readonly commands: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[];
 }
 
-function brnGivenValue<Value, Cause, Change, Touch>(
+export function brnLatestValue<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Value {
 	switch (context.governance.kind) {
 		case 'own': {
-			return state.value;
+			return state.ownerAnswer.kind === 'awaited' ? state.ownerAnswer.value : state.value;
 		}
 		case 'governed': {
 			return context.governance.value;
@@ -32,37 +32,17 @@ function brnGivenValue<Value, Cause, Change, Touch>(
 	}
 }
 
-export function brnLatestValue<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
-): Value {
-	const given = brnGivenValue(state, context);
-	switch (state.ownerAnswer.kind) {
-		case 'settled': {
-			return given;
-		}
-		case 'awaited': {
-			return context.equal(given, state.ownerAnswer.given) ? state.ownerAnswer.value : given;
-		}
-	}
-}
-
 export function brnOwnerAsked<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
+	id: number,
 	value: Value,
 	context: BrnFormControlContext<Value>,
 ): BrnOwnerAsked<Value, Cause, Change, Touch> {
-	const given = brnGivenValue(state, context);
-	if (context.equal(given, value)) return { state: brnOwnerAnswered(state), commands: [] };
-	const asked = { ...state, ownerAnswer: { kind: 'awaited', value, given } } as const;
-	switch (state.ownerAnswer.kind) {
-		case 'settled': {
-			return { state: asked, commands: [{ type: 'await-owner-render' }] };
-		}
-		case 'awaited': {
-			return { state: asked, commands: [] };
-		}
-	}
+	if (context.equal(state.value, value)) return { state: brnOwnerAnswered(state), commands: [] };
+	return {
+		state: { ...state, ownerAnswer: { kind: 'awaited', id, value } },
+		commands: [{ type: 'await-owner-render', id }],
+	};
 }
 
 export function brnOwnerAnswered<Value, Cause, Change, Touch>(
@@ -73,7 +53,15 @@ export function brnOwnerAnswered<Value, Cause, Change, Touch>(
 
 export function brnOwnerRendered<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
+	id: number,
 ): BrnFormControlStep<Value, Cause, Change, Touch> {
-	const answered = brnOwnerAnswered(state);
-	return { state: answered, commands: [], result: answered === state ? IGNORED : ACCEPTED };
+	switch (state.ownerAnswer.kind) {
+		case 'settled': {
+			return { state, commands: [], result: IGNORED };
+		}
+		case 'awaited': {
+			if (state.ownerAnswer.id !== id) return { state, commands: [], result: IGNORED };
+			return { state: brnOwnerAnswered(state), commands: [], result: ACCEPTED };
+		}
+	}
 }
