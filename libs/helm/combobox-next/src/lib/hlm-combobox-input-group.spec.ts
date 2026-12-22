@@ -82,6 +82,40 @@ class DisabledHost {
 })
 class NearestBoxHost {}
 
+@Component({
+	imports: [HlmComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmCombobox defaultValue="Apple">
+			<div hlmComboboxInputGroup>
+				<button hlmComboboxTrigger data-testid="opener">Apple</button>
+				<button hlmComboboxClear aria-label="Clear" data-testid="opener-clear">x</button>
+			</div>
+			<div hlmComboboxContent *hlmComboboxPortal>
+				<input hlmComboboxInput aria-label="Search" data-testid="search" />
+			</div>
+		</div>
+		<div hlmCombobox>
+			<div hlmComboboxInputGroup>
+				<input hlmComboboxInput aria-label="Outer" />
+				<div hlmCombobox>
+					<input hlmComboboxInput aria-label="Inner" data-testid="inner-input" />
+					<button hlmComboboxTrigger aria-label="Open" data-testid="inner-trigger">v</button>
+					<button hlmComboboxClear aria-label="Clear" data-testid="inner-clear">x</button>
+				</div>
+			</div>
+		</div>
+		<div hlmCombobox multiple>
+			<div hlmComboboxChips>
+				<div hlmComboboxInputGroup>
+					<input hlmComboboxInput aria-label="Box in chips" data-testid="box-in-chips" />
+				</div>
+			</div>
+		</div>
+	`,
+})
+class OpenerHost {}
+
 function find(selector: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(selector);
 	if (element === null) throw new Error(`no element matches "${selector}"`);
@@ -133,9 +167,7 @@ describe('HlmComboboxInputGroup', () => {
 		const hides = 'group-has-data-[slot=combobox-clear]/input-group:hidden';
 		const hidesShown = 'group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden';
 		expect(open).toContain(hides);
-		expect(classesOf(get('trigger'))).toEqual(
-			[...open.filter((name) => name !== hides), hidesShown, 'spartan-combobox-trigger'].sort(),
-		);
+		expect(classesOf(get('trigger'))).toEqual([...open.filter((name) => name !== hides), hidesShown].sort());
 		expect(classesOf(get('clear'))).toEqual(clear);
 		expect([get('trigger').dataset['slot'], get('clear').dataset['slot']]).toEqual([
 			'input-group-button',
@@ -167,6 +199,24 @@ describe('HlmComboboxInputGroup', () => {
 		await userEvent.click(get('boxed-trigger'));
 		await expect.poll(() => document.querySelector('[data-testid="boxed-in-popup"]')).not.toBeNull();
 		expect(get('boxed-in-popup').dataset['slot']).toBe('input-group-control');
+	});
+
+	it('keeps a trigger that is the only way to open, although the clear button shows', async () => {
+		await mount(OpenerHost);
+		expect(get('opener-clear').hasAttribute('hidden')).toBe(false);
+		expect(classesOf(get('opener'))).toEqual(['spartan-combobox-trigger']);
+		expect(get('opener').dataset['slot']).toBe('combobox-trigger');
+		await userEvent.click(get('opener'));
+		await expect.poll(() => document.querySelector('[data-testid="search"]')).not.toBeNull();
+		expect(classesOf(get('opener'))).toEqual(['spartan-combobox-trigger']);
+	});
+
+	it('gives its look to the parts of its own combobox, also when it sits in chips', async () => {
+		await mount(OpenerHost);
+		expect(get('inner-input').dataset['slot']).toBe('combobox-input');
+		expect(get('inner-trigger').dataset['slot']).toBe('combobox-trigger');
+		expect(classesOf(get('inner-clear'))).toEqual([]);
+		expect(get('box-in-chips').dataset['slot']).toBe('input-group-control');
 	});
 
 	it('leaves an input without a box as it was', async () => {

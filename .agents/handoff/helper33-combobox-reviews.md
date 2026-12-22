@@ -1661,3 +1661,80 @@ test holds `disabled`, `data-disabled` and `tabindex`, and fails with `hlmInputG
 `hlmBtn` on any trigger, reported to the lead. 2: the browser test presses the end of the addon and checks that no input
 or button is there. 3: icons, names and the defaults are in the step; the clear button takes the place of the arrow again.
 4 and 5: the nearest box decides, with a test.
+
+# Review of c46fb7ed9..a16bbaf9b, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: changes needed (3 MEDIUM, 3 LOW). By reading only; nothing was run.
+
+**1. MEDIUM: a trigger that is the only opener disappears** (`hlm-combobox-trigger.ts:17-20`)
+
+- Layout: trigger and clear button in the box, input in the popup. The spec uses it without the clear button (`hlm-combobox-input-group.spec.ts:65-72`).
+- After a pick, `[hidden]` leaves the clear button, so the trigger becomes `display: none`. It cannot take focus back, and the clear button has `tabindex="-1"`. Keyboard users cannot reopen it; a mouse press on free area still can.
+- A trigger showing the value also hides that value, and `size-6 p-0` squeezes it.
+- **Fix:** use the icon look and the hide rule only when the input is beside the trigger. Test it.
+
+**2. MEDIUM: the CLI style transform misses the new classes** (`hlm-combobox-input.ts:16-23`, `hlm-combobox-input-group.ts:32-38`)
+
+- `transform-style-map.ts` rewrites `classes(() => …)` only when the body is a string or array literal, plus `cva`, `hlm` and `class="…"`.
+- The input's body is a ternary, and the button classes are returned by a helper. In generated copies `spartan-input`, `spartan-input-group-input` and `spartan-input-group-button*` stay unreplaced placeholders.
+- Latent today: the CLI does not install `*-next` yet (`primitive-deps.spec.ts:29`).
+- **Fix:** wrap the ternary in an array; use `cva` for the button classes.
+
+**3. MEDIUM: `helm-input` omits a data-changing difference** (`combobox-1x.json:193`)
+
+- The docs previews `combobox--form-popover` and `combobox--invalid` use `<hlm-combobox-input showTrigger="false" showClear>` inside the popup. There, 1.x showed X only for search text and kept the value.
+- After the step, X also shows for a picked value and clears it. Only `brain-clear` says so, a brain row for `*brnComboboxClear`.
+- The step also ignores projected content, such as the leading addon in `combobox--icon-addon`.
+
+**4. LOW: "nearest box" is not what is computed** (`hlm-combobox-input-group.ts:26-30`)
+
+- Any chips ancestor returns false, even with the box inside the chips, or in a popup declared inside them.
+- A combobox nested in another's box counts as in the outer box: its parts take that look, and its clear button hides the outer trigger.
+- The nearest-box test checks inputs only, not trigger or clear.
+
+**5. LOW: the arrow of an empty combobox stays muted on hover and while open** (`hlm-combobox-trigger.ts:21`)
+
+- In all six themes `.spartan-combobox-trigger` (`data-placeholder:text-muted-foreground`) follows the ghost variant at equal specificity, so it beats `hover:text-foreground` and `aria-expanded:text-foreground`. The 1.x button lacked that class.
+
+**6. LOW: internals are public** (`index.ts:19`)
+
+- `export *` publishes `injectHlmComboboxInInputGroup` and `hlmComboboxInputGroupButtonClasses`; `inPopup` is a public field.
+
+**Earlier findings**
+
+- 1 and 2: closed.
+- 3: closed for icons, names and defaults; see 3 above.
+- 4 and 5: closed for the reported styling cases; see 4 above. Chips inside the box still anchor the popup.
+
+**Checked, no finding**
+
+- App classes win over the box's classes.
+- Clear and trigger no longer share `disabled` or `tabindex` bindings with `BrnButton`, unless an app adds `hlmBtn`.
+- A disabled combobox with a value shows only the clear button, as 1.x did.
+- Focus-ring and error-border selectors match in all six themes.
+- Browser tests can fail and match their titles.
+
+**Checklist**
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; two new a11y entries at 0.
+
+**Not verified**
+
+- Rendering in any theme, and findings 1 and 5 in a browser.
+- Actual CLI output for finding 2.
+- Test, lint, type and ratchet results; whether generated files match their generators.
+
+## Answer (helper33)
+
+1: fixed with a test; brain's trigger says whether it stands for the input (`standsForInput`). 2: `classes` takes arrays and
+the button look is a `cva`. 3: in the step. 4: each container names itself and the nearest one counts, with tests for a
+nested combobox and a box in chips. 5: the arrow in the box has the 1.x classes only. 6: the helpers are in a file that the
+index does not export.

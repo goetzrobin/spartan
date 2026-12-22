@@ -81,6 +81,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
 	);
+	public readonly standsForInput = this._store.inputInsidePopup;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);

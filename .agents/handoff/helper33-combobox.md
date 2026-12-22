@@ -182,9 +182,11 @@ control that stands for the combobox (the input, or the trigger when the input i
 trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
 `forceInvalid` is an input of the root, as in select-next.
 
-`hlmComboboxInputGroup` is the box of the 1.x `hlm-combobox-input`. Right inside it (`injectHlmComboboxInInputGroup`) the
-input, the trigger and the clear button take the classes and slots of the 1.x parts, which the theme's focus ring looks
-for; without a box they stay bare. Chips inside the box are the box of their input, and a popup starts anew.
+`hlmComboboxInputGroup` is the box of the 1.x `hlm-combobox-input`. Each container says what it is (`hlm-combobox-box.ts`:
+the box, the chips, and `none` for the popup and the root), and a part looks at the nearest one: inside a box the input,
+the trigger and the clear button take the classes and slots of the 1.x parts, which the theme's focus ring looks for. A
+trigger that stands for the input (the input is in the popup) is the field, not the icon: it never gives way to the clear
+button, because nothing else could open the popup.
 Do not put `hlmBtn` or `hlmInputGroupButton` on these buttons: the 1.x `BrnButton` binds `disabled`, `data-disabled` and
 `tabindex` too, and whichever directive is imported last wins the first render, so a disabled trigger looks enabled.
 autocomplete-next's `hlmAutocompleteInput` has another slot in its group, so its box probably shows no focus ring (read,
