@@ -20,7 +20,7 @@ export class BrnSliderGovernor implements BrnFormControlGovernor<BrnSliderNumeri
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(): void {

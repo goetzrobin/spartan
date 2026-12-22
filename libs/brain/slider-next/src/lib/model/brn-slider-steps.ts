@@ -54,14 +54,13 @@ function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSl
 	};
 }
 
-function settled<Cause>(
+function emitted<Cause>(
 	state: Live,
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
 ): BrnSliderStep<Cause> {
 	switch (event.reason) {
 		case 'input-change':
 		case 'keyboard': {
-			if (!event.taken) return brnSliderIgnored(state);
 			return {
 				state,
 				commands: [{ type: 'commit-change', value: event.value, cause: event.cause, reason: event.reason }],
@@ -71,6 +70,22 @@ function settled<Cause>(
 		case 'track-press':
 		case 'drag': {
 			return brnSliderPointerSettled(state, event);
+		}
+	}
+}
+
+function settled<Cause>(
+	state: Live,
+	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
+): BrnSliderStep<Cause> {
+	switch (event.outcome) {
+		case 'emitted': {
+			return emitted(state, event);
+		}
+		case 'repeated':
+		case 'equal':
+		case 'refused': {
+			return brnSliderIgnored(state);
 		}
 	}
 }

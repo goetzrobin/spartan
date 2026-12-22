@@ -92,7 +92,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(): void {
@@ -110,14 +110,14 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 	private _run(command: BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>): void {
 		switch (command.type) {
 			case 'propose-change': {
-				untracked(() => this._control()).propose(command.value, 'none', command.cause, (taken) => {
-					command.settle(taken);
-					this._program.send({ type: 'change-settled', id: command.id, taken });
+				untracked(() => this._control()).propose(command.value, 'none', command.cause, (outcome) => {
+					command.settle(outcome);
+					this._program.send({ type: 'change-settled', id: command.id, outcome });
 				});
 				return;
 			}
 			case 'refuse-member': {
-				command.settle(false);
+				command.settle('refused');
 				return;
 			}
 			case 'await-render': {

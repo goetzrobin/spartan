@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, provideZonelessChangeDetection } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	inject,
+	provideZonelessChangeDetection,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
@@ -27,9 +35,39 @@ class TestServerChoice {
 	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
 }
 
+@Directive({ selector: '[brnTestServerPart]' })
+class TestServerPart {
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	protected readonly _unregister = inject(DestroyRef).onDestroy(
+		inject(BRN_FORM_CONTROL).focusRegions.register(this._element),
+	);
+}
+
+@Component({
+	selector: 'brn-test-server-parts',
+	imports: [TestServerPart],
+	providers: [
+		provideBrnFormControl<string>({
+			idPrefix: 'brn-test-server-parts-',
+			equalProposal: 'refused',
+			focusScope: 'registered',
+			empty: '',
+			parse: (raw) => (typeof raw === 'string' ? raw : ''),
+			equal: (a, b) => a === b,
+		}),
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [BrnFormControl],
+	template: `
+		<button type="button" id="part" brnTestServerPart>part</button>
+		<button type="button" brnTestServerPart>other part</button>
+	`,
+})
+class TestServerParts {}
+
 @Component({
 	selector: 'brn-test-server-app',
-	imports: [BrnFieldImports, ReactiveFormsModule, TestServerChoice],
+	imports: [BrnFieldImports, ReactiveFormsModule, TestServerChoice, TestServerParts],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnField id="field">
@@ -38,6 +76,7 @@ class TestServerChoice {
 		</div>
 		<label for="loose">Loose</label>
 		<brn-test-server-choice id="loose" disabled />
+		<brn-test-server-parts />
 	`,
 })
 class ServerApp {
@@ -64,6 +103,7 @@ describe('BrnFormControl on the server', () => {
 		expect(html).toMatch(/<label[^>]*id="label"[^>]*for="plan"/);
 		expect(html).toMatch(/<brn-test-server-choice[^>]*id="loose"[^>]*data-disabled=""/);
 		expect(html).toContain('basic');
+		expect(html).toMatch(/<button[^>]*id="part"/);
 		expect(errors).not.toHaveBeenCalled();
 		errors.mockRestore();
 	});
