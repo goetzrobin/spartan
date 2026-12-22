@@ -1,4 +1,4 @@
-import type { BrnOverlayPressState } from './brn-overlay-press';
+import type { BrnOverlayPressSpot, BrnOverlayPressState } from './brn-overlay-press';
 
 export function brnOverlayPressPath<Node, Overlay, Press>(
 	state: BrnOverlayPressState<Node, Overlay, Press>,
@@ -26,4 +26,19 @@ export function brnOverlayPresentFor<Node, Overlay, Press>(
 	overlay: Overlay,
 ): readonly Node[] | null {
 	return state.pages.find((page) => page.overlay === overlay)?.present ?? null;
+}
+
+export function brnOverlayPressedOn<Node, Overlay, Press>(
+	state: BrnOverlayPressState<Node, Overlay, Press>,
+): BrnOverlayPressSpot {
+	switch (state.pointer.kind) {
+		case 'down':
+		case 'released': {
+			return state.pointer.on;
+		}
+		case 'idle':
+		case 'canceled': {
+			return 'content';
+		}
+	}
 }

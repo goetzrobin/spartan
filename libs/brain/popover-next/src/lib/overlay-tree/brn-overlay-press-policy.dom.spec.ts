@@ -286,6 +286,17 @@ describe('an overlay with a press policy', () => {
 			expect(closedBy()).toEqual([]);
 		});
 
+		it('drag: a drag on the backdrop of the inner one closes neither', () => {
+			register(brnDragPressPolicy('none'));
+			registerInner(brnDragPressPolicy('backdrop'));
+			touch(innerBackdrop, 'touchstart', 0);
+			touch(innerBackdrop, 'touchmove', 12);
+			expect([innerCauses, closedBy()]).toEqual([[], []]);
+			touch(outside, 'touchstart', 0);
+			touch(outside, 'touchmove', 12);
+			expect([innerCauses, closedBy()]).toEqual([[], ['touchmove']]);
+		});
+
 		it.each([SLOPPY, INTENTIONAL])(
 			'drag: an overlay that reopened during a touch stays open, whatever the policy of the other is',
 			(other) => {
@@ -295,6 +306,7 @@ describe('an overlay with a press policy', () => {
 				member.leave();
 				member = tree.register(registration);
 				touch(outside, 'touchmove', 12);
+				expect(innerCauses).toEqual(other === SLOPPY ? ['touchmove'] : []);
 				expect(closedBy()).toEqual([]);
 			},
 		);

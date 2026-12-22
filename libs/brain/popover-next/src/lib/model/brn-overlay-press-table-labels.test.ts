@@ -4,6 +4,8 @@ export type State = BrnOverlayPressState<string, string, string>;
 
 const list = (items: readonly string[]): string => items.join('') || '-';
 
+const spot = (on: 'content' | 'scrollbar'): string => (on === 'scrollbar' ? ',on=scrollbar' : '');
+
 function describePointer(state: State): string {
 	const pointer = state.pointer;
 	switch (pointer.kind) {
@@ -12,10 +14,10 @@ function describePointer(state: State): string {
 			return pointer.kind;
 		}
 		case 'down': {
-			return `down(${list(pointer.path)},inside=${list(pointer.inside)})`;
+			return `down(${list(pointer.path)},inside=${list(pointer.inside)}${spot(pointer.on)})`;
 		}
 		case 'released': {
-			return `released(${list(pointer.path)},within=${list(pointer.within)})`;
+			return `released(${list(pointer.path)},within=${list(pointer.within)}${spot(pointer.on)})`;
 		}
 	}
 }

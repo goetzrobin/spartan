@@ -8,9 +8,10 @@ const TOUCHING = { kind: 'started', x: brnPx(0), y: brnPx(0), path: ['t'], open:
 
 const WATCHED = { ...TOUCHING, kind: 'watched', sloppy: ['a'], lift: 'keeps', hold: 'short' } as const;
 const IDLE = { input: 'touch', pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [] } as const;
+const NONE = { kind: 'none' } as const;
 const LIFTED = { kind: 'lifted', sloppy: ['a'] } as const;
-const DOWN = { pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' }, seen: ['a'] } as const;
-const RELEASED = { pointer: { kind: 'released', path: ['x'], within: [] }, seen: ['a'] } as const;
+const DOWN = { pointer: { kind: 'down', path: ['x'], inside: [], press: 'p', on: 'content' }, seen: ['a'] } as const;
+const RELEASED = { pointer: { kind: 'released', path: ['x'], within: [], on: 'content' }, seen: ['a'] } as const;
 
 export const starts = {
 	idle: { input: 'mouse', pointer: { kind: 'idle' }, seen: [], ignores: [], pages: [], touch: { kind: 'none' } },
@@ -35,7 +36,7 @@ export const starts = {
 	},
 	down: {
 		input: 'mouse',
-		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' },
+		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p', on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -43,7 +44,7 @@ export const starts = {
 	},
 	'down/inside': {
 		input: 'mouse',
-		pointer: { kind: 'down', path: ['x'], inside: ['a'], press: 'p' },
+		pointer: { kind: 'down', path: ['x'], inside: ['a'], press: 'p', on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -51,7 +52,7 @@ export const starts = {
 	},
 	released: {
 		input: 'mouse',
-		pointer: { kind: 'released', path: ['x'], within: [] },
+		pointer: { kind: 'released', path: ['x'], within: [], on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -59,7 +60,7 @@ export const starts = {
 	},
 	'released/within': {
 		input: 'mouse',
-		pointer: { kind: 'released', path: ['x'], within: ['a'] },
+		pointer: { kind: 'released', path: ['x'], within: ['a'], on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -94,7 +95,7 @@ export const starts = {
 	},
 	'down/touching': {
 		input: 'mouse',
-		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p' },
+		pointer: { kind: 'down', path: ['x'], inside: [], press: 'p', on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -102,7 +103,7 @@ export const starts = {
 	},
 	'released/touching': {
 		input: 'mouse',
-		pointer: { kind: 'released', path: ['x'], within: [] },
+		pointer: { kind: 'released', path: ['x'], within: [], on: 'content' },
 		seen: ['a'],
 		ignores: [],
 		pages: [],
@@ -126,6 +127,15 @@ export const starts = {
 	'released/lifted': { ...IDLE, ...RELEASED, touch: LIFTED },
 	'canceled/watched': { ...IDLE, pointer: { kind: 'canceled' }, touch: WATCHED },
 	'canceled/lifted': { ...IDLE, pointer: { kind: 'canceled' }, touch: LIFTED },
+	'idle/watched-long-lift-closes': { ...IDLE, touch: { ...WATCHED, hold: 'long', lift: 'closes' } },
+	'down/on-scrollbar': { ...IDLE, input: 'mouse', ...DOWN, pointer: { ...DOWN.pointer, on: 'scrollbar' }, touch: NONE },
+	'released/on-scrollbar': {
+		...IDLE,
+		input: 'mouse',
+		...RELEASED,
+		pointer: { ...RELEASED.pointer, on: 'scrollbar' },
+		touch: NONE,
+	},
 } as const satisfies Record<string, State>;
 
 export type Row = keyof typeof starts;
@@ -169,8 +179,8 @@ export const columns = {
 	'pointer-up/prevented': { type: 'pointer-up', within: [], prevented: true },
 	'pointer-cancel': { type: 'pointer-cancel', prevented: false },
 	'pointer-cancel/prevented': { type: 'pointer-cancel', prevented: true },
-	click: { type: 'click', outside: ['a', 'b'], on: 'content' },
-	'click/inside': { type: 'click', outside: [], on: 'content' },
+	click: { type: 'click', outside: ['a', 'b'] },
+	'click/inside': { type: 'click', outside: [] },
 	'press-end-elapsed': { type: 'press-end-elapsed' },
 	'overlay-registered': { type: 'overlay-registered', overlay: 'a', present: ['p'] },
 	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c', present: ['p'] },
@@ -244,7 +254,6 @@ export const columns = {
 		on: 'scrollbar',
 	},
 	'mouse-down/scrollbar': { type: 'mouse-down', outside: ['a', 'b'], on: 'scrollbar' },
-	'click/scrollbar': { type: 'click', outside: ['a', 'b'], on: 'scrollbar' },
 } as const satisfies Record<string, Event>;
 
 export type Column = keyof typeof columns;

@@ -12,6 +12,7 @@ import {
 } from './brn-overlay-press-table-fixture.test';
 import { idleRows } from './brn-overlay-press-table-idle.test';
 import { pressedRows } from './brn-overlay-press-table-pressed.test';
+import { scrollbarRows } from './brn-overlay-press-table-scrollbar.test';
 import { tappingRows } from './brn-overlay-press-table-tapping.test';
 import { touchingRows } from './brn-overlay-press-table-touching.test';
 import { watchedRows } from './brn-overlay-press-table-watched.test';
@@ -22,6 +23,7 @@ const table: { readonly [R in Row]: Cells } = {
 	...touchingRows,
 	...watchedRows,
 	...tappingRows,
+	...scrollbarRows,
 };
 
 function declared(source: string, union: string, discriminant: string): string[] {

@@ -1,7 +1,14 @@
 import type { Cells } from './brn-overlay-press-table-fixture.test';
 
 export const watchedRows: {
-	readonly [R in 'idle/watched' | 'idle/watched-lift-closes' | 'idle/watched-long' | 'idle/lifted']: Cells;
+	readonly [
+		R in
+			| 'idle/watched'
+			| 'idle/watched-lift-closes'
+			| 'idle/watched-long'
+			| 'idle/lifted'
+			| 'idle/watched-long-lift-closes'
+	]: Cells;
 } = {
 	'idle/watched': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
@@ -38,9 +45,8 @@ export const watchedRows: {
 		'touch-ended/remaining': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
 		'pointer-down/scrollbar':
-			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
+			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
-		'click/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(-)',
 	},
 	'idle/watched-lift-closes': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,short) | cancel-timer(press-end) | ',
@@ -77,9 +83,8 @@ export const watchedRows: {
 		'touch-ended/remaining': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
 		'pointer-down/scrollbar':
-			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,short) | cancel-timer(press-end) | ',
+			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,closes,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,short) |  | ',
-		'click/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,short) |  | closes(-)',
 	},
 	'idle/watched-long': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,long) | cancel-timer(press-end) | ',
@@ -116,9 +121,8 @@ export const watchedRows: {
 		'touch-ended/remaining': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
 		'pointer-down/scrollbar':
-			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,long) | cancel-timer(press-end) | ',
+			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,long) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
-		'click/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | closes(-)',
 	},
 	'idle/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -149,8 +153,45 @@ export const watchedRows: {
 		'touch-ended': 'idle seen=- ignore=- lifted(a) |  | ',
 		'touch-ended/remaining': 'idle seen=- ignore=- lifted(a) |  | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- lifted(a) |  | ',
-		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
+		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- |  | ',
-		'click/scrollbar': 'idle seen=- ignore=- lifted(a) |  | closes(-)',
+	},
+	'idle/watched-long-lift-closes': {
+		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
+		'pointer-down/inside':
+			'down(y,inside=a) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
+		'pointer-down/other': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
+		'pointer-up': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'pointer-up/within': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'pointer-up/prevented': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'pointer-cancel':
+			'canceled seen=- ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end), start-timer(press-end,0) | ',
+		'pointer-cancel/prevented':
+			'canceled seen=- ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end), start-timer(press-end,0) | ',
+		click: 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | closes(ab)',
+		'click/inside': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | closes(-)',
+		'press-end-elapsed': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'overlay-registered': 'idle seen=- ignore=- pages=a:p watched=t(-,sloppy=-,closes,long) |  | ',
+		'overlay-registered/unseen': 'idle seen=- ignore=- pages=c:p watched=t(a,sloppy=a,closes,long) |  | ',
+		'touch-started': 'idle seen=- ignore=- touch=u(ab) | cancel-timer(touch-hold) | ',
+		'touch-started/two-fingers': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
+		'touch-moved': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'touch-moved/far': 'idle seen=- ignore=- | cancel-timer(touch-hold) | dragged(t)',
+		'touch-moved/two-fingers': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
+		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end), cancel-timer(touch-hold) | ',
+		'pointer-down/sloppy':
+			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy':
+			'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'mouse-down/inside': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'touch-started/sloppy':
+			'idle seen=- ignore=- watched=u(ab,sloppy=b,keeps,short) | cancel-timer(touch-hold), start-timer(touch-hold,1000) | ',
+		'touch-ended': 'idle seen=- ignore=- | cancel-timer(touch-hold) | lifted(t)',
+		'touch-ended/remaining': 'idle seen=- ignore=- | cancel-timer(touch-hold) | ',
+		'touch-hold-elapsed': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
+		'pointer-down/scrollbar':
+			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
 	},
 };

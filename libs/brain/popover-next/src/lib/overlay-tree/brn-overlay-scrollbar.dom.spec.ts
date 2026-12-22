@@ -70,6 +70,18 @@ describe('brnPressSpot, read in a capture listener on the document', () => {
 		expect(spot(box, 495, 100)).toBe('content');
 	});
 
+	it('takes the pixels of the scrollbar and not the one after it', () => {
+		const ltr = withBars(add(scroller('border: 1px solid')));
+		expect([488, 489, 498, 499].map((x) => spot(ltr, x, 100))).toEqual([
+			'content',
+			'scrollbar',
+			'scrollbar',
+			'content',
+		]);
+		const rtl = withBars(add(scroller('direction: rtl')));
+		expect([300, 309, 310].map((x) => spot(rtl, x, 100))).toEqual(['scrollbar', 'scrollbar', 'content']);
+	});
+
 	it('does not take the first pixel for a scrollbar in RTL when scrollbars take no space', () => {
 		expect(spot(add(scroller('direction: rtl')), 300, 100)).toBe('content');
 	});
@@ -161,6 +173,14 @@ describe('brnPressSpot, read in a capture listener on the document', () => {
 			expect(spot(page, width + 5, height + 5)).toBe('content');
 		});
 
+		it.each(['hidden', 'clip'])('takes the gutter of a page locked with overflow %s for content', (overflow) => {
+			add(document.createElement('div')).style.cssText = 'width: 4000px; height: 4000px';
+			page.style.overflow = overflow;
+			expect(spot(page, width + 5, 20)).toBe('content');
+			expect(spot(page, 20, height + 5)).toBe('content');
+			page.style.overflow = '';
+		});
+
 		it('takes no edge for a scrollbar on an axis that does not scroll', () => {
 			Object.defineProperties(page, {
 				scrollWidth: { value: width, configurable: true },
@@ -171,13 +191,6 @@ describe('brnPressSpot, read in a capture listener on the document', () => {
 			Reflect.deleteProperty(page, 'scrollWidth');
 			Reflect.deleteProperty(page, 'scrollHeight');
 		});
-	});
-
-	it('takes a click without a pointer for content', () => {
-		const box = withBars(add(scroller('direction: rtl; left: 0; top: 0')));
-		press(box, 'click', 0, 0, { detail: 0 });
-		press(box, 'click', 0, 0, { detail: 1 });
-		expect(spots).toEqual(['content', 'scrollbar']);
 	});
 });
 
@@ -295,6 +308,23 @@ describe('an overlay beside a scrolling element', () => {
 		const inner = withBars(host.attachShadow({ mode: 'open' }).appendChild(scroller()));
 		clickAt(inner, 350, 100);
 		host.remove();
+		expect(closedBy).toEqual(['click']);
+	});
+
+	it.each([
+		{ from: 'the content', to: 'the scrollbar', down: 350, up: 495, closes: ['click'] },
+		{ from: 'the scrollbar', to: 'the content', down: 495, up: 350, closes: [] },
+	])('judges a click by its press: from $from to $to it closes on $closes', ({ down, up, closes }) => {
+		policy = CLICK;
+		press(box, 'pointerdown', down, 100);
+		press(box, 'pointerup', up, 100);
+		press(box, 'click', up, 100, { detail: 1 });
+		expect(closedBy).toEqual(closes);
+	});
+
+	it('closes on a click without a press, wherever it says it is', () => {
+		policy = CLICK;
+		press(box, 'click', 495, 100, { detail: 0 });
 		expect(closedBy).toEqual(['click']);
 	});
 });

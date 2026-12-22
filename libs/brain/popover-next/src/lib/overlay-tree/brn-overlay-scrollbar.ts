@@ -1,6 +1,7 @@
 import type { BrnOverlayPressSpot } from '../model/brn-overlay-press';
 
 const SCROLLS = /auto|scroll/;
+const LOCKED = /hidden|clip/;
 const ROUNDING = 1;
 
 function offsetIn(target: HTMLElement, event: MouseEvent, style: CSSStyleDeclaration): { x: number; y: number } {
@@ -13,7 +14,7 @@ function offsetIn(target: HTMLElement, event: MouseEvent, style: CSSStyleDeclara
 }
 
 function onBar(across: number, start: number, bar: number, along: number, length: number): boolean {
-	return bar > ROUNDING && across >= start && across <= start + bar && along <= length;
+	return bar > ROUNDING && across >= start && across < start + bar && along < length;
 }
 
 function onElementScrollbar(target: HTMLElement, event: MouseEvent): boolean {
@@ -40,14 +41,24 @@ function onElementScrollbar(target: HTMLElement, event: MouseEvent): boolean {
 
 function onPageScrollbar(page: HTMLElement, { clientX, clientY }: MouseEvent): boolean {
 	const { clientWidth, clientHeight, scrollWidth, scrollHeight } = page;
-	const vertical = scrollHeight > clientHeight && clientX > clientWidth + ROUNDING && clientY < clientHeight;
-	return vertical || (scrollWidth > clientWidth && clientY > clientHeight + ROUNDING && clientX < clientWidth);
+	const { overflowX, overflowY } = getComputedStyle(page);
+	const vertical =
+		!LOCKED.test(overflowY) &&
+		scrollHeight > clientHeight &&
+		clientX >= clientWidth + ROUNDING &&
+		clientY < clientHeight;
+	return (
+		vertical ||
+		(!LOCKED.test(overflowX) &&
+			scrollWidth > clientWidth &&
+			clientY >= clientHeight + ROUNDING &&
+			clientX < clientWidth)
+	);
 }
 
 export function brnPressSpot(event: MouseEvent): BrnOverlayPressSpot {
 	const [target] = event.composedPath();
-	const withoutPointer = event.type === 'click' && event.detail === 0;
-	if (!(target instanceof HTMLElement) || withoutPointer) return 'content';
+	if (!(target instanceof HTMLElement)) return 'content';
 	const page = target === target.ownerDocument.documentElement;
 	return (page ? onPageScrollbar(target, event) : onElementScrollbar(target, event)) ? 'scrollbar' : 'content';
 }

@@ -31,9 +31,8 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-ended': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'touch-ended/remaining': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- |  | ',
-		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- |  | ',
-		'click/scrollbar': 'idle seen=a ignore=- |  | closes(-)',
 	},
 	'down/inside': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -66,9 +65,8 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-ended': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'touch-ended/remaining': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'touch-hold-elapsed': 'down(x,inside=a) seen=a ignore=- |  | ',
-		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=a) seen=a ignore=- |  | ',
-		'click/scrollbar': 'idle seen=a ignore=- |  | closes(-)',
 	},
 	released: {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -100,9 +98,8 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-ended': 'released(x,within=-) seen=a ignore=- |  | ',
 		'touch-ended/remaining': 'released(x,within=-) seen=a ignore=- |  | ',
 		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- |  | ',
-		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- |  | ',
-		'click/scrollbar': 'idle seen=a ignore=- |  | closes(-)',
 	},
 	'released/within': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -134,8 +131,7 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-ended': 'released(x,within=a) seen=a ignore=- |  | ',
 		'touch-ended/remaining': 'released(x,within=a) seen=a ignore=- |  | ',
 		'touch-hold-elapsed': 'released(x,within=a) seen=a ignore=- |  | ',
-		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=a) seen=a ignore=- |  | ',
-		'click/scrollbar': 'idle seen=a ignore=- |  | closes(-)',
 	},
 };
