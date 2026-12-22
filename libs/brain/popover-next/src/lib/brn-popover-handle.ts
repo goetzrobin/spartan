@@ -115,12 +115,13 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 */
 	public ownerRenamed(): void {
 		this._reportRenames();
-		const active = this._active();
-		const trigger = active === null ? undefined : this._triggers().get(active);
+		const target = this.target();
+		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
+		const trigger = known === null ? undefined : this._triggers().get(known);
 		for (const each of [...this._triggers().values()]) each.ownerRenamed();
 		const to = trigger?.registeredAs() ?? null;
-		if (active === null || to === null || to === active) return;
-		this.target()?.send({ type: 'trigger-renamed', from: active, to }, null);
+		if (target === null || known === null || to === null || to === known) return;
+		target.send({ type: 'trigger-renamed', from: known, to }, null);
 	}
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {

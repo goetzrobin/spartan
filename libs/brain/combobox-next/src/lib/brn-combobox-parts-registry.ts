@@ -6,10 +6,6 @@ export interface BrnComboboxPart {
 	readonly element: HTMLElement;
 }
 
-export interface BrnComboboxTriggerPart extends BrnComboboxPart {
-	renamed(): void;
-}
-
 function partList<Part extends BrnComboboxPart>() {
 	const program = brnProgram<readonly Part[], BrnComboboxPartListEvent<Part>, never, null>({
 		initial: [],
@@ -35,6 +31,6 @@ function byPageOrder(a: BrnComboboxPart, b: BrnComboboxPart): number {
 
 @Injectable()
 export class BrnComboboxPartsRegistry {
-	public readonly triggers = partList<BrnComboboxTriggerPart>();
+	public readonly triggers = partList<BrnComboboxPart>();
 	public readonly chips = partList<BrnComboboxPart>();
 }

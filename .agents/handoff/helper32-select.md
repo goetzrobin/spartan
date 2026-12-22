@@ -63,7 +63,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
 - Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
   (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
-  new one (`root-id`). Reviews 8 to 14 are in `helper32-reviews/`. Open from
+  new one (`root-id`). Reviews 8 to 15 are in `helper32-reviews/`. Open from
   review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
@@ -71,10 +71,14 @@ This file records the state of the select work for whoever continues it. `pnpm p
      Built, not gated: the rename of triggers by their owner. The root calls `popover.owner().ownerRenamed()`, which
      renames all triggers and tells the popover at once, so removals and replacements in the same pass end as they do
      without a rename. Reviews 12 to 14 are about an earlier form that reported at the end of the pass. Two triggers with one id throw (row `two-triggers-id`).
-     Helper33 adds the combobox side: `ownerRenamed` of its input and trigger, and the call in its root.
+     Combobox already renames its trigger this way when the input moves into the popup. Helper33 adds the changed root
+     id: the call in its root and `ownerRenamed` of its input.
      Autocomplete has the same gap: its input, trigger and clear button keep the old id when the root id changes.
-     Open, older than this unit, in helper30's queue: a rename while the popover is closing, closed or suspended is
-     not reported, so a later open by the api can return the focus by the old id. It needs one event with all pairs.
+     Open, older than this unit, in helper30's queue: a rename while the popover is closed or suspended is not
+     reported, so a later open by the api can return the focus by the old id. It needs one event with all pairs.
+     Open, older: a renamed trigger goes to the end of the handle's map, so a popup that is open without a trigger can
+     jump to another trigger, because it sits at the first one (review 15, finding 3).
+     Intended: a trigger that takes the id of the open one before that one is removed takes the popup.
      Not documented, a guess of helper30 and me: the scroll listener of `scrollBehavior: 'close'` waits one frame so
      that scrolling caused by the opening does not close the popup. `brn-select-scroll-close.spec.ts` pins the frame.
      Open, rare: a trigger that passes through an id another trigger holds removes that one from the handle.

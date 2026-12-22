@@ -154,9 +154,6 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		chips: () => parts.chips.inPageOrder().map((chip) => chip.element),
 		items: () => brnComboboxItemsOf(combobox.items()),
 		trigger: () => parts.triggers.inPageOrder()[0]?.element ?? null,
-		renameTriggers: () => {
-			for (const trigger of parts.triggers.inPageOrder()) trigger.renamed();
-		},
 		inputValueProposed: (details) => {
 			combobox.inputValueChange.emit(details.value);
 			combobox.inputValueChangeDetails.emit(details);

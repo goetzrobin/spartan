@@ -94,7 +94,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			afterNextRender(() => this.send({ type: 'list-changes-rendered' }), { injector: this._injector });
 		},
 		renameTriggers: () => {
-			this._options.renameTriggers();
+			this.popover.owner().ownerRenamed();
 		},
 		send: (event) => {
 			this.send(event);
