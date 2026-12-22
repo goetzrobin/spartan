@@ -1,8 +1,8 @@
+import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	type BrnFilterCommand,
 	type BrnFilterContext,
 	type BrnFilterEvent,
-	type BrnTextDirection,
 	brnFilterTrimQuery,
 	nextBrnFilterState,
 } from '@spartan-ng/brain/core/pure';

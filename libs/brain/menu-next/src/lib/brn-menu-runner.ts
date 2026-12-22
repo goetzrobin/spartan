@@ -19,11 +19,6 @@ export interface BrnMenuTimeCommand<Item> {
 	readonly token: BrnMenuTimerStart<Item>;
 }
 
-export type BrnMenuRunnerEvent<Item> = Extract<
-	BrnMenuEvent<Item>,
-	{ type: 'rendered' | 'items-settled' | 'input-focus-returned' | 'rest-elapsed' | 'idle-elapsed' }
->;
-
 export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
@@ -35,7 +30,7 @@ export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	focusInput(): void;
 	writeInput(): void;
 	readItems(): void;
-	send(event: BrnMenuRunnerEvent<Item>): void;
+	send(event: BrnMenuEvent<Item>): void;
 }
 
 function focusItem<Item extends BrnMenuRunItem>(

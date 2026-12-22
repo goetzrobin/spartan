@@ -31,7 +31,7 @@ export class HlmDropdownMenuInput {
 	constructor() {
 		classes(
 			() =>
-				'spartan-command-input placeholder:text-muted-foreground block h-8 min-w-0 flex-1 bg-transparent px-2 outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
+				'placeholder:text-muted-foreground block h-8 min-w-0 flex-1 bg-transparent px-2 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
 		);
 	}
 }
@@ -60,7 +60,7 @@ export class HlmDropdownMenuClear {
 export class HlmDropdownMenuList {
 	constructor() {
 		classes(() => [
-			'spartan-command-list block overflow-x-hidden overflow-y-auto outline-hidden',
+			'no-scrollbar block max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-hidden',
 			'**:data-highlighted:bg-accent **:data-highlighted:text-accent-foreground **:data-highlighted:data-[variant=destructive]:bg-destructive/10 **:data-highlighted:data-[variant=destructive]:text-destructive',
 		]);
 	}
@@ -73,7 +73,7 @@ export class HlmDropdownMenuList {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { 'data-slot': 'dropdown-menu-empty' },
 	template: `
-		<div brnMenuEmpty class="spartan-command-empty empty:p-0"><ng-content /></div>
+		<div brnMenuEmpty class="py-6 text-center text-sm empty:p-0"><ng-content /></div>
 	`,
 })
 export class HlmDropdownMenuEmpty {
