@@ -132,8 +132,9 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 
 1. `drw-287` **lets document listeners receive navigation keys when $name** (browser)
    Two variants: standalone, and under a Menu.Root with no open menu (menu-next's `brnMenu`).
-2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
-   Two variants: portaled outside and inside a Toolbar.Root. Base UI's `useDialogPopupKeyDown` stops the composite keys when the popup sits inside a composite root's DOM; that is the dialog popup's behaviour (`BrnDialogPopup`), and there is no toolbar-next to port the test against.
+2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser)
+   Two variants: portaled outside and inside a toolbar, a `composite-next` root here. `BrnDialogPopup`, which the drawer
+   popup hosts, stops the composite keys inside a composite root (`dialog/popup/useDialogPopupKeyDown.ts:8-21`).
 3. `drw-289` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser)
 
 ### prop: id

@@ -76,6 +76,36 @@ describe('HlmScrollArea', () => {
 		}
 	});
 
+	it('shows the scrollbars only while the pointer is over the scroll area [ng-sa-1]', async () => {
+		const sizeFull = document.createElement('style');
+		sizeFull.textContent = '.size-full{width:100%;height:100%}';
+		document.head.append(sizeFull);
+		onTestFinished(() => sizeFull.remove());
+		const fixture = TestBed.createComponent(Host);
+		await settle(fixture);
+
+		const scrollbars = slot('scroll-area-scrollbar');
+		expect(scrollbars).toHaveLength(2);
+		for (const bar of scrollbars) {
+			expect(bar).not.toHaveAttribute('data-hovering');
+			expect(getComputedStyle(bar).display).not.toBe('none');
+			expect(getComputedStyle(bar).opacity).toBe('1');
+			expect(bar.className).not.toMatch(/hover/);
+		}
+	});
+
+	it('styles the thumb and track through the ngx-scrollbar CSS variables [ng-sa-2]', async () => {
+		const fixture = TestBed.createComponent(Host);
+		await settle(fixture);
+		const parts = [...slot('scroll-area-scrollbar'), ...slot('scroll-area-thumb')];
+		expect(parts).toHaveLength(4);
+		for (const part of parts) {
+			expect(part.className).not.toContain('--scrollbar-');
+			expect(part.getAttribute('style') ?? '').not.toContain('--scrollbar-');
+		}
+		for (const thumb of slot('scroll-area-thumb')) expect(thumb).toHaveClass('bg-border');
+	});
+
 	it('sizes both thumbs from the viewport once laid out', async () => {
 		const sizeFull = document.createElement('style');
 		sizeFull.textContent = '.size-full{width:100%;height:100%}';
