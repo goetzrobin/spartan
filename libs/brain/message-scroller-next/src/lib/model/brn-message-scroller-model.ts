@@ -58,6 +58,7 @@ export type BrnMessageScrollerMode<Part> =
 	| { readonly kind: 'following-bottom' }
 	| { readonly kind: 'pinned-bottom' }
 	| { readonly kind: 'free-scrolling' }
+	| { readonly kind: 'free-over-released-room' }
 	| {
 			readonly kind: 'anchored-to-message';
 			readonly turn: Part;

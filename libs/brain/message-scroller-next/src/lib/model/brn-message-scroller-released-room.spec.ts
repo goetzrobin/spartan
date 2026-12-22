@@ -1,66 +1,107 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it, test } from 'vitest';
-import { brnMessageScrollerDraft } from './brn-message-scroller-draft';
-import type { BrnMessageScrollerLive, BrnMessageScrollerMode } from './brn-message-scroller-model';
-import { type BrnMessageScrollerRoomUse, brnMessageScrollerRoomUse } from './brn-message-scroller-released-room';
+import type {
+	BrnMessageScrollerEvent,
+	BrnMessageScrollerLive,
+	BrnMessageScrollerSettings,
+} from './brn-message-scroller-model';
 import { context, item, live, measurement } from './brn-message-scroller-table-fixture.test';
+import { brnMessageScrollerUpdate } from './brn-message-scroller-update';
 
 type Live = BrnMessageScrollerLive<string, string>;
-type Mode = BrnMessageScrollerMode<string>;
 
 const ROOM = 100;
 const CONTENT_BOTTOM = 300;
+const POSITIONS = { above: 100, inside: 130, 'at the end': 200 } as const;
 
-const modes: Record<Mode['kind'], Mode> = {
-	'following-bottom': { kind: 'following-bottom' },
-	'pinned-bottom': { kind: 'pinned-bottom' },
-	'free-scrolling': { kind: 'free-scrolling' },
-	'anchored-to-message': { kind: 'anchored-to-message', turn: 'a', room: 'tail-spacer', after: 'follow' },
-	'settling-jump': { kind: 'settling-jump' },
-};
+const idle = { kind: 'idle' } as const;
+const scrolling = { kind: 'autoscrolling', timer: 1, delay: context.autoscrollingClearDelay } as const;
+const resize = {
+	kind: 'pending',
+	wait: { kind: 'frame', timer: 1 },
+	due: { paint: false, resize: true, target: false, commit: false, visibility: false },
+} as const;
 
-function roomAt(scrollTop: number, mode: Mode, changes: Partial<Live> = {}): BrnMessageScrollerRoomUse {
-	const view = measurement(scrollTop, [item('a', -scrollTop, CONTENT_BOTTOM, true)], { spacerHeight: brnPx(ROOM) });
-	return brnMessageScrollerRoomUse(
-		brnMessageScrollerDraft(live(mode, { spacerHeight: brnPx(ROOM), ...changes }), view, context),
+function over(changes: Partial<Live> = {}): Live {
+	return live(
+		{ kind: 'free-over-released-room' },
+		{ spacerHeight: brnPx(ROOM), visibility: { kind: 'off' }, frame: idle, ...changes },
 	);
 }
 
-describe('message scroller released room', () => {
-	const inside: Record<Mode['kind'], BrnMessageScrollerRoomUse> = {
-		'following-bottom': { kind: 'not-released' },
-		'pinned-bottom': { kind: 'not-released' },
-		'free-scrolling': { kind: 'entered', left: 70 },
-		'anchored-to-message': { kind: 'not-released' },
-		'settling-jump': { kind: 'not-released' },
-	};
-	for (const mode of Object.values(modes)) {
-		test(`${mode.kind}: a reader 30px into the room`, () => {
-			expect(roomAt(130, mode)).toEqual(inside[mode.kind]);
+const settings: BrnMessageScrollerSettings = over().settings;
+
+function at(scrollTop: number) {
+	return measurement(scrollTop, [item('a', -scrollTop, CONTENT_BOTTOM, true)], {
+		spacerHeight: brnPx(ROOM),
+		scrollHeight: brnPx(CONTENT_BOTTOM + ROOM),
+	});
+}
+
+const cases: Record<
+	string,
+	{ start: Live; event: (scrollTop: number) => BrnMessageScrollerEvent<string, string>; outcomes: readonly string[] }
+> = {
+	scrolled: {
+		start: over(),
+		event: (top) => ({ type: 'scrolled', measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 70', 'following-bottom 0'],
+	},
+	'a frame with a resize due': {
+		start: over({ frame: resize }),
+		event: (top) => ({ type: 'wait-ended', wait: resize.wait, measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 70', 'following-bottom 0'],
+	},
+	'scrolled during an automatic scroll': {
+		start: over({ autoscrolling: { kind: 'on', wait: scrolling } }),
+		event: (top) => ({ type: 'scrolled', measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 100', 'free-over-released-room 100'],
+	},
+	'an automatic scroll that ends, which leaves the reader in place as shadcn does': {
+		start: over({ autoscrolling: { kind: 'on', wait: scrolling } }),
+		event: (top) => ({ type: 'wait-ended', wait: scrolling, measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 100', 'free-over-released-room 100'],
+	},
+	'scrolled without autoScroll': {
+		start: over({ settings: { ...settings, autoScroll: false } }),
+		event: (top) => ({ type: 'scrolled', measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 100', 'free-over-released-room 100'],
+	},
+	'autoScroll switched on': {
+		start: over({ settings: { ...settings, autoScroll: false } }),
+		event: (top) => ({ type: 'settings-changed', settings, measurement: at(top) }),
+		outcomes: ['free-over-released-room 100', 'free-over-released-room 70', 'following-bottom 0'],
+	},
+	'releasedRoom switched to keep': {
+		start: over(),
+		event: (top) => ({
+			type: 'settings-changed',
+			settings: { ...settings, releasedRoom: 'keep' },
+			measurement: at(top),
+		}),
+		outcomes: ['free-scrolling 100', 'free-scrolling 100', 'free-scrolling 100'],
+	},
+};
+
+describe('message scroller over a released room', () => {
+	for (const [name, { start, event, outcomes }] of Object.entries(cases)) {
+		Object.entries(POSITIONS).forEach(([position, top], index) => {
+			test(`${name}, the reader ${position}`, () => {
+				const { state } = brnMessageScrollerUpdate(start, event(top), context);
+				expect(state.kind === 'destroyed' ? state.kind : `${state.kind} ${state.spacerHeight}`).toBe(outcomes[index]);
+			});
 		});
 	}
 
-	it('says how far a free reader has come', () => {
-		expect(roomAt(100, modes['free-scrolling'])).toEqual({ kind: 'not-reached' });
-		expect(roomAt(199, modes['free-scrolling'])).toEqual({ kind: 'entered', left: 1 });
-		expect(roomAt(200, modes['free-scrolling'])).toEqual({ kind: 'used-up' });
-	});
-
-	it('leaves the room alone without autoScroll, with keep, without room and during an automatic scroll', () => {
-		const settings = live(modes['free-scrolling']).settings;
-		const left: readonly Partial<Live>[] = [
-			{ settings: { ...settings, autoScroll: false } },
-			{ settings: { ...settings, releasedRoom: 'keep' } },
-			{ spacerHeight: brnPx(0) },
-			{
-				autoscrolling: {
-					kind: 'on',
-					wait: { kind: 'autoscrolling', timer: 1, delay: context.autoscrollingClearDelay },
-				},
-			},
-		];
-		for (const changes of left) {
-			expect(roomAt(200, modes['free-scrolling'], changes)).toEqual({ kind: 'not-released' });
-		}
+	it('enters the state only when the reader leaves a turn that still has room, and the room drains', () => {
+		const leave = (changes: Partial<Live>) =>
+			brnMessageScrollerUpdate(
+				live({ kind: 'anchored-to-message', turn: 'a', room: 'tail-spacer', after: 'follow' }, changes),
+				{ type: 'scroll-intent' },
+				context,
+			).state.kind;
+		expect(leave({ spacerHeight: brnPx(40) })).toBe('free-over-released-room');
+		expect(leave({ spacerHeight: brnPx(0) })).toBe('free-scrolling');
+		expect(leave({ spacerHeight: brnPx(40), settings: { ...settings, releasedRoom: 'keep' } })).toBe('free-scrolling');
 	});
 });

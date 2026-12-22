@@ -20,7 +20,10 @@ import {
 	brnMessageScrollerToAnchor,
 	brnMessageScrollerToEnd,
 } from './brn-message-scroller-jumps';
-import { brnMessageScrollerDrainReleasedRoom } from './brn-message-scroller-released-room';
+import {
+	brnMessageScrollerDrainReleasedRoom,
+	brnMessageScrollerReleasedMode,
+} from './brn-message-scroller-released-room';
 
 type Draft<Part, Watch> = BrnMessageScrollerDraft<Part, Watch>;
 
@@ -108,8 +111,8 @@ export function brnMessageScrollerScrolled<Part, Watch>(draft: Draft<Part, Watch
 }
 
 export function brnMessageScrollerIntent<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	if (draft.state.kind === 'free-scrolling') return draft;
-	return brnMessageScrollerWithMode(draft, { kind: 'free-scrolling' });
+	if (draft.state.kind === 'free-scrolling' || draft.state.kind === 'free-over-released-room') return draft;
+	return brnMessageScrollerWithMode(draft, brnMessageScrollerReleasedMode(draft.state));
 }
 
 export function brnMessageScrollerTargetDue<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {

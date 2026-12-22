@@ -29,7 +29,8 @@ applies, on `scrollToMessage`, or when the transcript mounts empty (`msc-20` to 
 The room below an anchored turn drains once the reader has scrolled away from it, as in shadcn's
 `drainReleasedSpacer` (`use-message-scroller-controller.ts`): `msc-34`, `msc-35`, `msc-74`. 1.x kept the room and
 followed again at its bottom; `releasedRoom="keep"` restores that (migration row
-`message-scroller-1x.json` `released-room-drains`).
+`message-scroller-1x.json` `released-room-drains`). `msc-74` holds only while the scroll to the end from the opening still
+counts as automatic (180 ms), as in shadcn, so its port stops that timer.
 
 The performance tests (`msc-88` to `msc-93`) keep shadcn's sizes and limits. Its `getMessageScrollerScrollable` is our
 measurement plus the edges computed from it. Its React commit is a change detection pass; the scroller answers a growing

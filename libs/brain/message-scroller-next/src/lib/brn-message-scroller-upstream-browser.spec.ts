@@ -1,5 +1,5 @@
 import { fireEvent } from '@testing-library/angular';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { type FixtureMessage, settle, setup, type SetupOverrides } from './brn-message-scroller-testing.test';
 
 function rows(count: number, prefix = 'm'): FixtureMessage[] {
@@ -89,6 +89,10 @@ describe('BrnMessageScroller against the shadcn browser tests', () => {
 	});
 
 	it('drains a released spacer after a manual scroll during an anchored stream [msc-74]', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		onTestFinished(() => {
+			vi.useRealTimers();
+		});
 		const initial = rows(6);
 		const user = { id: 'new-user', height: 80, anchor: true };
 		const view = await browser({ autoScroll: true, messages: initial });
@@ -99,6 +103,7 @@ describe('BrnMessageScroller against the shadcn browser tests', () => {
 		fireEvent.wheel(view.viewport, { deltaY: 20 });
 		view.viewport.scrollTop += 20;
 		await settle(view);
+		expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
 		const scrollTopAfterRelease = view.viewport.scrollTop;
 
 		view.host.messages.set([...initial, user, { id: 'new-assistant', height: 200 }]);

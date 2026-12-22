@@ -182,6 +182,14 @@ describe('BrnQuestionnaireItem Signal Forms', () => {
 		expect(screen.getByTestId('item-color').getAttribute('name')).toBe('color');
 	});
 
+	it('keeps the active item visible when bound with [formField], without a name by default', async () => {
+		await setupFormField();
+
+		expect(screen.getByTestId('item-color').hasAttribute('hidden')).toBe(false);
+		expect(screen.getByTestId('item-size').hasAttribute('hidden')).toBe(true);
+		expect(screen.getByTestId('item-color').hasAttribute('name')).toBe(false);
+	});
+
 	it('writes the selected choice into the signal model [old-qst-28]', async () => {
 		const { user, host } = await setupFormField();
 
