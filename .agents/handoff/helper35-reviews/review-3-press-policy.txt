@@ -1,0 +1,102 @@
+explicit-state: changes needed
+
+Reviewed 0f7febfaf against a7fbf654d by reading only; no tests were run. I ran `pnpm ratchet --only explicitState --report` once, and it passed. No blocker found. The claim that behaviour does not change holds for everything that ships today. The findings concern the new states (which no library reaches yet), their table, and the wording of the commit message.
+
+Paths are relative to `libs/brain/popover-next/src/lib/`. "Base UI" means `/home/user/mui/base-ui/packages/react/src/utils/popups/interactions/useDismiss.ts`.
+
+## Findings
+
+**1. should fix: `model/brn-overlay-touch.ts:86-88`, `:132-140` (item 2, hold length lost on lift)**
+- Hidden state: "whether the tap that just ended was short".
+- Sequence under touch `sloppy`:
+  1. touchstart, then 1000 ms pass, giving `watched{still, long}`.
+  2. touchend gives `lifted{sloppy}`, and `hold` is dropped.
+  3. mousedown returns `tap(a)` and closes.
+- The commit message says "the mousedown of a tap that lasted less than 1000 ms". The code only enforces that when the mousedown arrives before the touchend. The table pins the current outcome (`brn-overlay-press-table-watched.test.ts:107`, then `:134`).
+- By reading, Base UI also closes here: touchend sets its touch state to null, so its mousedown guard (lines 593-599) does not apply.
+- Explicit form: either `watched{long}` + `touch-ended` goes to `none`, or keep the outcome, record it as the Base UI behaviour, and correct the message.
+- Not reachable today.
+
+**2. should fix: `model/brn-overlay-press-table-fixture.test.ts`, rows `idle/watched*` and `idle/lifted` (item 5, undecided pairs)**
+- The new touch kinds are tabled only with the pointer `idle`. There are no `down`, `released` or `canceled` rows for `watched` or `lifted`.
+- `down` + `watched` is the normal state of a real touch, because pointerdown comes before touchstart. `released` + `lifted` is the normal state just before the mousedown.
+- The older `started` kind has a row for every pointer kind.
+- Explicit form: add `down/`, `released/` and `canceled/` rows for both kinds, and extend the independence test at `brn-overlay-press-transition-table.spec.ts:45` to them.
+
+**3. note: `model/brn-overlay-touch.ts:16-17`, `:108` (item 2, a field that says something untrue)**
+- When the hold timer elapses, `travel` is set back to `'still'` even if the finger moved 6 px. Here `still` really means "a lift does not close".
+- A later move over 5 px sets `moved` again, so a lift after more than 1000 ms does close. Base UI does the same.
+- Hidden state: "what a lift does now". Explicit form: a field such as `lift: 'closes' | 'keeps'`, or separate kinds.
+
+**4. note: `overlay-tree/brn-overlay-tree.ts:67`, `:90`, `:100`, `:239` (item 6, decision outside the model)**
+- The model stores `input` but never reads it. The tree reads it back, applies the policy, and sends an already filtered list. `mouse-down.outside` therefore means "outside and closes on a tap", not "outside".
+- For touch, the policy is read at touchstart (`sloppy`) and again at mousedown or touchend. A policy that changes during the touch is judged by both values.
+- The filtered click list existed before; this commit extends the pattern.
+- Explicit form: the event carries each reached overlay with its policy, and `update` decides from `state.input`.
+
+**5. note: `model/brn-overlay-touch.ts:119-125` (item 2, same event, two rules)**
+- `overlay-registered` removes a reopened overlay from `open` in `watched`, but not in `started`.
+- Sequence: touchstart, overlay A (`drag`) closes and reopens while another overlay stays open, then a 12 px move.
+  - No sloppy overlay open: A closes again, as before this commit.
+  - A sloppy overlay open: A stays open.
+- So A's result depends on another overlay's policy. This matters only once policies are mixed.
+
+**6. note: before any library switches to `sloppy` (`overlay-tree/brn-overlay-press.ts:100-130`)**
+- Scrollbar: under mouse `sloppy`, a pointerdown on a scrollbar outside closes the overlay. Base UI ignores scrollbar presses (lines 442-474). The click policy hides this, since a scrollbar press normally produces no click.
+- Nested backdrops: `brnDraggedOutside` lacks the "press on the inner backdrop stops there" rule of `brnClickedOutside` (`:82-84`). With touch `sloppy` on two nested overlays that both have backdrops, a drag on the inner backdrop closes both, while a click closes only the inner one. The old code excluded every overlay with a backdrop from drags.
+
+**7. note: "A pen counts as a mouse" (`overlay-tree/brn-overlay-tree.ts:57`, `model/brn-overlay-press.ts:209`)**
+- This is true for the pointerdown only. A stylus that also fires touch events sets `input` to `touch` at touchstart, and from then on it follows the touch policy.
+- Base UI does the same (line 576). The message should say so.
+
+**8. note: vocabulary (`model/brn-overlay-press-policy.ts:3`, `:14-23`, `:28`)**
+- `'mouse' | 'touch'` is spelled out; it could be `keyof BrnPressPolicies`.
+- `brnDragPressPolicy` repeats the by-backdrop rule of `componentPolicies` in `model/brn-popover-outside-press.ts`. Acceptable if "drag" really is temporary.
+- The mouse branch uses a ternary, so a third policy would silently mean "click". A `switch` would not.
+
+## Does behaviour change?
+
+No sequence with a different outcome found. `brn-popover-runner.ts:261` is the only production caller of `tree.register`, so every shipped overlay gets `intentional` for mouse and either `drag` or `intentional` for touch.
+
+| Case | Result |
+|---|---|
+| Mouse, pen | Same. `press` is never a closing moment, so pointerdown gives an empty list. Click is allowed by every shipped policy. |
+| Right button | Same state and commands (`idle`, cancel the timer). |
+| Touch tap | Same. `sloppy` is always empty, so `watched` and `lifted` are never entered and no hold timer starts. The new mousedown and touchend handlers close nothing. |
+| Touch drag | Same 10 px limit and same start path. |
+| Multi touch | Same. A second finger at start or during a move still ends the touch. The new touchend leaves `started` untouched. |
+| Shadow roots | Same. The new listeners use the same `_seenInRoot` guard, and add and remove share one list with matching capture flags. |
+| Nested overlays | Same filters, same closing order (top first). |
+| With and without a backdrop | Same. The old check and the new policy both read `this._page.backdrop`, at the moment of the drag. |
+| Reopened during a press | Same. `seen`, `ignores` and `pages` are handled as before, and `started` still keeps the reopened overlay. |
+
+- `closeOnOutsidePress()` is now also called on pointerdown, mousedown and touchstart. The in-repo implementations only read state, so this has no effect.
+- `BrnOverlayTree` is exported from the package. Outside code that calls `register` must now supply `pressPolicy`: a compile error in TypeScript, and in untyped code a throw on the first outside pointerdown.
+- "All existing cells keep their outcome" is true for the text of the cells: no cell line was removed or changed. The cells do not print the new `input` field.
+
+## Checklist
+
+1. Stored state outside the model: none found. `input`, the touch kinds and the hold timer are all in the model.
+2. Re-derived modes: findings 1, 3 and 5.
+3. Untrue events: none found. All new events come from the DOM event or timer that caused them. The naming of `mouse-down.outside` is in finding 4.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 2. No `default:` and no optional field on a state type.
+6. Coordination outside a model: finding 4.
+7. Ratchet: none found. Nothing under `tools/` changed, there is no new disable, and no count is above its baseline. `overlay-no-closure-state` for popover-next is 3 against a baseline of 4; this commit removes no `let`, so that drop appears to predate it.
+
+## Extra notes
+
+Tests that could pass without proving their title:
+
+- **`brn-overlay-press-transition-table.spec.ts:66`, "remembers the input of the last press, which only a press or a touch start changes".** It starts from `mouse` and looks only for columns that end in `touch`.
+  - An event that wrongly reset `touch` to `mouse` would pass.
+  - The title is also untrue: `tree-emptied` resets the input to `mouse`.
+  - No column sends a pointerdown with input `touch`. Since `describeState` omits `input`, the cells would not catch an error either.
+- **Same file `:38`, "has a row for every touch kind".** It checks four row names, not the `touch.kind` of the start states. A row named `idle/lifted` holding another kind would pass this test.
+- **Same file `:45`, "a touch never changes the pointer and a pointer never the touch".** It covers only `started`, not `watched` or `lifted`.
+- **`brn-overlay-press-policy.dom.spec.ts:78`, the pen case.** It sends no touch events, so it does not cover a stylus that fires them (finding 7).
+- **Same file `:139`, "a mousedown 1000 ms into a touch closes on nothing".** The title is accurate, but the test sends no touchend. It does not support the commit message's claim about a tap shorter than 1000 ms (finding 1).
+- **Same file `:84`, "ignores ... a click without a press".** Under `sloppy` no click ever closes, so the missing press plays no part. The click also has `detail: 1` and follows a press inside, so it is not a press-less click.
+- **`brn-overlay-tree.spec.ts` and the new DOM spec, backdrop cases.** The policy is passed in by hand, so they do not prove that the runner picks `intentional` when a real backdrop exists. I did not check whether a component test covers a drag on a real backdrop.
+
+Not covered by the new DOM spec: the right button under `sloppy`, mousedown and touchend inside a shadow root, two overlays with different policies, a policy that changes during a touch, and removal of the two new listeners when the last overlay leaves.

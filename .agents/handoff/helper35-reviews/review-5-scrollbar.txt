@@ -1,0 +1,93 @@
+explicit-state: changes needed
+
+Reviewed by reading only, as asked: `git show d726b0098` and `git diff 931a0bfa5 c011cf3e2`, against Base UI 37df60d. No test, browser, typecheck or ratchet was run. Claims about browser behaviour come from the specification and upstream code unless I say otherwise.
+
+## Findings, most severe first
+
+**1. blocker. An ordinary press inside another component's shadow DOM is reported as a scrollbar press.**
+`libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-scrollbar.ts:19-22` (with 15-16). Checklist item 3 (untrue event).
+
+- **Cause:** the box comes from `composedPath()[0]`, the inner element. `event.offsetX/offsetY` are read in the capture listener on `document`. There `event.target` is retargeted to the outermost shadow host, and `offsetX/Y` are relative to `event.target`. So the code compares an offset from the host with the size of the inner element.
+- **Upstream is right here:** `useDismiss.ts` (`addTargetEventListenerOnce`) runs `closeOnPressOutside` from a listener on the inner target, where `event.target` is that target. This is a divergence, not parity.
+- **Sequence:** a popover is open in the page. A web component with an open shadow root holds a list with `overflow-y: auto`, 200px wide (`clientWidth` 185), 300px from the host's left edge. The user clicks list content 50px in. `offsetX` reads 350, 350 > 185, and the list overflows, so the event says `on: 'scrollbar'` and the popover stays open.
+- **It affects users now:** the parent commit closed on that real click. The same happens vertically with a horizontally scrolling table lower down in the host.
+- **The reverse also happens:** in RTL, the host's offset hides a real scrollbar press.
+- **When it is correct:** if the overlay sits in the same shadow root as the press, the listener on that root sees the right target. A further nested root fails again.
+- **Hidden state:** which element the event's coordinates are relative to.
+- **Explicit form:** measure the offset against the same element whose box is read. Either derive it from `clientX/clientY` and the target's rect plus `clientLeft/clientTop` (mind CSS transforms, which `offsetX` ignores), or read it in a target-phase listener as upstream does. The model needs no change.
+- **Severity:** the layout is narrow, but the skill rates an untrue event as a blocker.
+
+**2. should fix. The DOM wiring that the feature exists for has no test.**
+`overlay-tree/brn-overlay-press.ts:164` (pointerdown) and `overlay-tree/brn-overlay-tree.ts:60` (mousedown).
+
+- All three conformance suites run under the default policy, which closes on the click. They only prove the click at `brn-overlay-tree.ts:86`.
+- Write `on: 'content'` at lines 164 and 60 and, as far as I can read, every test stays green.
+- The commit says the rule matters "once a policy closes on the pointerdown". `brn-overlay-press-policy.dom.spec.ts` already has a `SLOPPY` policy and no scrollbar case.
+- Add three cases there: a sloppy pointerdown, the mousedown of a sloppy tap, and an open shadow root (finding 1).
+
+**3. should fix. The commit message is not true in full.**
+
+- "users see no difference yet" is false. Real clicks change today in the cases of finding 1 and in the border, RTL and two-axis page cases of the layout table. None of those is on a scrollbar, so Chromium does send the click.
+- "measured against the scrollbars of its target, as Base UI does" is false for a target in a shadow tree (finding 1).
+- "today every overlay closes on the click" leaves out the touch drag, which also closes when there is no backdrop (`brnDragPressPolicy('none')`).
+- True: "Touch events are not measured", as upstream. The pointerdown, mousedown and click of a tap are measured, also as upstream.
+
+**4. should fix. The migration row overclaims.**
+`libs/cli/src/generators/healthcheck/migrations/popover-1x.json:467-475`, same text in `migrating-to-2.data.ts:4373-4381`.
+
+- `from` is true: 1.x closes on the CDK's outside `click`, which does not look at scrollbars.
+- `to` says a press "never closes the popover". A touch drag of more than 10px that starts on a scrollbar still closes a popover without a backdrop. "Closes nothing by itself with a mouse or pen" would be accurate.
+- "Only a click event that code sends to a scrollbar is affected" is false for the cases in finding 3. It also says nothing of Firefox and WebKit, which the handoff file calls unverified.
+- To check, not claimed: a mouse press on the scrollbar of a focusable scroller (`tabindex="0"`) may move focus there, and the popover may then close with `focus-out`.
+
+**5. note. The row exists only for the popover.**
+The rule sits in the shared tree, so it applies to every overlay on the engine. The Escape row beside it is repeated in nine migration files, and this one is in one. Check at least dialog without a backdrop, sheet and the menus.
+
+**6. note. Layout is read when nothing depends on it.**
+`brn-overlay-press.ts:164`, `brn-overlay-tree.ts:60,86`. While an overlay is open, every pointerdown, mousedown and click calls `getComputedStyle` and reads six layout sizes, including presses inside the popup and presses that reach no overlay. Upstream measures only in the handler that is about to close.
+
+**Refactor `931a0bfa5..c011cf3e2`: no findings.** The nested switch became `mouseMoments` and `touchMoments`. Each pair of input and policy gives the same moments as before, both switches are exhaustive, and there is no `default:`.
+
+## The seven checklist answers
+
+1. **Stored state outside the model:** none found. `brnPressSpot` is a pure read per event; `SCROLLS` is a constant regex without the `g` flag.
+2. **Re-derived modes:** none found. The conditions at `brn-overlay-scrollbar.ts:13-16` derive a geometric fact, which reaches the model as an explicit `on`.
+3. **Untrue events:** finding 1 (`brn-overlay-scrollbar.ts:19-22`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. `pointer-down/scrollbar`, `mouse-down/scrollbar` and `click/scrollbar` have a cell in every row, `on` is required, and `closedOn` lists both cases without a `default:`.
+6. **Coordination outside a model:** none found. The model decides that a scrollbar press closes nothing (`model/brn-overlay-press.ts:120-129`).
+7. **Ratchet:** none found. Nothing under `tools/ratchet` changed and there is no new disable or allowlist entry. The three parity `done` counts rose by one each, which matches the three traces closed.
+
+## Does the measurement match upstream?
+
+The formulas are the same: overflow regex, `clientWidth/Height > 0`, scroll size against client size, RTL `<=`, LTR and bottom `>`, and html/body skipping the overflow check. `isPageRoot` compares by identity and upstream by node name, with no practical difference. The one real difference is where `offsetX/Y` is read (finding 1).
+
+A scrollbar click returns before a pending "ignore the next click" is used up, as upstream. The table cells record that.
+
+### Layouts where the answer is wrong
+
+| Layout | What happens | Same upstream? |
+| --- | --- | --- |
+| Target in an open shadow root, listener outside it | Content taken for a scrollbar; in RTL also the reverse | **No** (finding 1) |
+| Page overflows on both axes and is scrolled down; press lands on `html` (e.g. beside a centred, narrow body) | `offsetY` includes the page scroll and passes the viewport height, so it reads as the horizontal scrollbar; no close | Yes |
+| Page overflows on both axes and is scrolled right; press on `html` | The same with `offsetX` and the vertical scrollbar | Yes |
+| Page overflows on one axis only, LTR (the usual page) | Correct | Yes |
+| `body` as target | Correct except on its own border; its box moves with the page. In RTL also its first pixel column | Yes |
+| Overflowing scroller with a border, LTR | A click on its right or bottom border counts as a scrollbar, even with overlay scrollbars | Yes |
+| Overflowing scroller with a border, RTL | The left border and as many content pixels as both side borders are wide count as a scrollbar | Yes |
+| RTL scroller with overlay scrollbars and no border | `offsetX <= 0` is true for the first pixel column | Yes |
+| RTL page whose scrollbar the browser draws on the right | A real scrollbar press is missed; matters only under a sloppy policy | Yes, upstream's comment accepts it |
+| `html` with a left margin | The offset starts later, so a press on the page scrollbar can be missed | Yes |
+| Keyboard click, `element.click()` or assistive technology (coordinates 0,0) | LTR: usually correct, because the offset is negative. RTL: if the clicked element itself scrolls vertically, it counts as a scrollbar. In both: an element scrolled far enough above or left of the viewport that scrolls on the matching axis does too | Yes, upstream measures before its virtual-click check |
+
+The rows marked "Yes" are parity and I would not change them. They do make findings 3 and 4 true.
+
+## Extra notes: tests that could pass without proving their title
+
+- **`apps/ui-e2e/src/popover-next/popover-next.scrollbar.spec.ts:39-40`, "leaves the popover open".** `toBeVisible()` passes at the first look, so a popover that has started to close but is still mounted passes. The content click at line 42 then expects count 0, which also holds if the popover was already closing. Assert `aria-expanded="true"` on `#edge-trigger` or `data-open` on the popup after the bar press.
+- **Same file, the feature itself.** Both tests pass with `brn-overlay-scrollbar.ts` removed, because no click arrives. The title says so honestly, but the file is evidence about Chromium, not about the rule. Do not count it as cover.
+- **Same file, line 39.** The listeners sit on `document` and record events for any target. The test never checks that the press hit `#scroller`. The missing click makes a scrollbar likely; recording `event.target` would prove it. `size` is measured for the vertical bar only and reused for the horizontal one.
+- **`[dismiss-conformance-11]`, `[pc-154]`, `[tt-222]`, "on a press on ...".** The "stays open" cases do fail without the feature, but only through the click (finding 2). For the tooltip and hover card, upstream runs this test under a sloppy policy, so the pointerdown path that trace covers upstream is not covered here.
+- **The same three, "closes" cases.** They pass without the feature. That is fine as a control, but they add no cover.
+- **All sizes and offsets are stubbed**, as upstream does. No test covers html or body as target, a scrolled page, a target in a shadow root, or a press past `clientWidth` on an element that does not scroll. I see no test that would notice if `page ||`, the overflow regex or the `> 0` checks were removed.
+- **Transition table.** The `scrollbar` columns are sound: against `pointer-down/sloppy`, `mouse-down` in the watched and lifted rows, and `click`, the outcome differs. They prove the model only.
