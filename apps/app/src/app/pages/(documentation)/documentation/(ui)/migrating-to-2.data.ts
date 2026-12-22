@@ -1257,7 +1257,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/combobox-next',
 			helm: '@spartan-ng/helm/combobox-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'enter-does-not-open',

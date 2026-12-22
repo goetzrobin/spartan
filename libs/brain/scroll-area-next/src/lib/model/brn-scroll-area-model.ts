@@ -201,6 +201,12 @@ export type BrnScrollAreaEvent<Part, Source> =
 	  }
 	| { readonly type: 'capture-gained'; readonly thumb: Part; readonly pointerId: number }
 	| { readonly type: 'capture-lost'; readonly thumb: Part; readonly pointerId: number }
+	| {
+			readonly type: 'capture-read';
+			readonly thumb: Part;
+			readonly pointerId: number;
+			readonly held: boolean;
+	  }
 	| { readonly type: 'pointer-released'; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly pointerId: number }
 	| {
