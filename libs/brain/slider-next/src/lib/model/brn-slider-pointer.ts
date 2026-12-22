@@ -15,7 +15,7 @@ import type {
 } from './brn-slider-model';
 import { BRN_SLIDER_IDLE, BRN_SLIDER_QUIET, brnSliderLength } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
-import { brnSliderPointerOf, brnSliderPressInputOf } from './brn-slider-press-input';
+import { brnSliderFingerOf, brnSliderPointerOf, brnSliderPressInputOf } from './brn-slider-press-input';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
@@ -112,6 +112,11 @@ export function brnSliderStarted(
 	return result === null ? null : { gesture, result };
 }
 
+function watchedPress(gesture: BrnSliderGesture, pointerId: number): number | null {
+	const watched = brnSliderFingerOf(gesture) === null && brnSliderPointerOf(gesture) === pointerId;
+	return watched && gesture.kind === 'pressed' ? gesture.press : null;
+}
+
 export function brnSliderPressed<Cause>(
 	state: Live,
 	event: Pressing<Cause>,
@@ -121,13 +126,17 @@ export function brnSliderPressed<Cause>(
 	const input = brnSliderPressInputOf(event.pointerType, event.pointerId);
 	const started = brnSliderStarted(state, event, input, context);
 	if (started === null) return brnSliderIgnored(state);
-	const { gesture, result } = started;
+	const { result } = started;
+	const watched = watchedPress(state.gesture, event.pointerId);
+	const gesture: Pressed = watched === null ? started.gesture : { ...started.gesture, press: watched };
+	const watch: readonly BrnSliderCommand<Cause>[] =
+		watched === null ? [{ type: 'watch-pointer', press: gesture.press }] : [];
 	const focus: BrnSliderCommand<Cause> =
 		event.focusedThumb === result.thumbIndex
 			? { type: 'prevent-default', cause: event.cause }
 			: { type: 'focus-thumb', index: result.thumbIndex, visible: false };
 	const prior = brnSliderEnded(state, event.cause, context);
-	const pressed: Live = { ...prior.state, presses: gesture.press, gesture };
+	const pressed: Live = { ...prior.state, presses: Math.max(state.presses, gesture.press), gesture };
 	const asked =
 		gesture.grabOffset === null
 			? brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context)
@@ -139,7 +148,7 @@ export function brnSliderPressed<Cause>(
 			focus,
 			...asked.commands,
 			{ type: 'capture-pointer', pointerId: event.pointerId },
-			{ type: 'watch-pointer', press: gesture.press },
+			...watch,
 		],
 		result: BRN_SLIDER_ACCEPTED,
 	};

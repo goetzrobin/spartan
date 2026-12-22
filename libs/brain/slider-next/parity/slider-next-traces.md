@@ -294,7 +294,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    touch. A `touchstart` that no `pointerdown` came before starts a gesture of its own, as in Base UI; `data-dragging`
    waits there for the third move, while a pointer press sets it at once. Fails when the touch sets it at once.
    A refused `pointerdown` (prevented by the consumer) leaves the touch to start the gesture too, also as in Base UI
-   (control/SliderControl.tsx:445 returns before it marks the pointer gesture). A second `touchstart` ends the gesture
+   (control/SliderControl.tsx:445 returns before it marks the pointer gesture). When that `pointerdown` was on a thumb,
+   Base UI has kept the grab offset (thumb/SliderThumb.tsx) and ours has not: the value goes to the finger. A second `touchstart` ends the gesture
    that is running, commits it and starts over, so a lost `touchend` cannot leave the slider pressed.
    Difference: Base UI starts over without a commit (control/SliderControl.tsx:195), as in ng-sld-12.
 2. `sld-88` **should apply data-dragging for dragging modality** (browser; covered)
@@ -1130,7 +1131,7 @@ We have no `dragStart` or `dragEnd` outputs.
    method.
 2. `ngsld-162` **should set data-press on the thumb while it is pressed** (browser; covered)
    Recorded difference. Upstream (slider-state.test.ts:54) sets `data-press`. Ours sets Base UI's `data-dragging` on
-   every part while a thumb is pressed. Fails when the thumb gets `data-press`, and when `data-dragging` is not set.
+   every part while a pointer presses a thumb. Fails when the thumb gets `data-press`, and when `data-dragging` is not set.
 3. `ngsld-163` **should move focus to the requested thumb when focusThumb is called** (browser; covered)
    Recorded difference. Upstream (slider-state.test.ts:69) has a `focusThumb` method on the slider state. Base UI
    has none and neither has ours: an app focuses the thumb's `input()`. Fails when the root gets a `focusThumb`
