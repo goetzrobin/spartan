@@ -8,6 +8,7 @@ import {
 	ElementRef,
 	inject,
 	input,
+	NgZone,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
@@ -76,6 +77,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	protected readonly _slider = injectBrnSlider('BrnSliderThumb');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _zone = inject(NgZone);
 	private readonly _generatedId = inject(BrnIds).next('brn-slider-thumb-');
 
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
@@ -197,7 +199,9 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 
 	private _listen(): void {
 		const pressed = (event: KeyboardEvent) => {
-			this._keyPressed(event);
+			this._zone.run(() => {
+				this._keyPressed(event);
+			});
 		};
 		this._element.addEventListener('keydown', pressed);
 		this._destroyRef.onDestroy(() => {

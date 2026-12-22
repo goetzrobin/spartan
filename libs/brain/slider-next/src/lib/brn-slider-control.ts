@@ -7,6 +7,7 @@ import {
 	Directive,
 	ElementRef,
 	inject,
+	NgZone,
 	PLATFORM_ID,
 	untracked,
 } from '@angular/core';
@@ -46,6 +47,7 @@ export class BrnSliderControl implements AfterContentInit {
 	protected readonly _slider = injectBrnSlider('BrnSliderControl');
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _zone = inject(NgZone);
 	private readonly _server = isPlatformServer(inject(PLATFORM_ID));
 	private readonly _nonce = inject(CSP_NONCE, { optional: true });
 	protected readonly _observed = afterNextRender(() => {
@@ -100,12 +102,14 @@ export class BrnSliderControl implements AfterContentInit {
 		const touched = (event: TouchEvent) => {
 			const touch = event.changedTouches[0];
 			if (touch === undefined) return;
-			this._slider.send({
-				type: 'control-touched',
-				cause: event,
-				identifier: touch.identifier,
-				...this._contactOf(event.target, touch),
-			});
+			this._zone.run(() =>
+				this._slider.send({
+					type: 'control-touched',
+					cause: event,
+					identifier: touch.identifier,
+					...this._contactOf(event.target, touch),
+				}),
+			);
 		};
 		this._element.addEventListener('touchstart', touched, { passive: true });
 		this._destroyRef.onDestroy(() => {

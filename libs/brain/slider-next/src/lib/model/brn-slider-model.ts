@@ -31,9 +31,9 @@ export interface BrnSliderThumbEntry {
 }
 
 export type BrnSliderPressInput =
-	| { readonly kind: 'pointer' }
-	| { readonly kind: 'touch-pending' }
-	| { readonly kind: 'touch-tracked'; readonly identifier: number }
+	| { readonly kind: 'pointer'; readonly pointerId: number }
+	| { readonly kind: 'touch-pending'; readonly pointerId: number }
+	| { readonly kind: 'touch-tracked'; readonly pointerId: number; readonly identifier: number }
 	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: number }
 	| { readonly kind: 'touch-dragged'; readonly identifier: number };
 
@@ -41,7 +41,6 @@ export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pressed';
-			readonly pointerId: number | null;
 			readonly thumbIndex: number;
 			readonly grabOffset: BrnPx | null;
 			readonly insetSize: BrnPx | null;
@@ -222,16 +221,4 @@ export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrie
 
 export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
 	return a !== null && a.width === b.width && a.height === b.height;
-}
-
-export function brnSliderPressInputOf(pointerType: BrnPointerType): BrnSliderPressInput {
-	switch (pointerType) {
-		case 'mouse': {
-			return { kind: 'pointer' };
-		}
-		case 'touch':
-		case 'pen': {
-			return { kind: 'touch-pending' };
-		}
-	}
 }

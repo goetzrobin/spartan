@@ -1,3 +1,6 @@
+import { NgZone, provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { fireEvent } from '@testing-library/angular';
 import { cdp } from 'vitest/browser';
 import { renderSlider } from './brn-slider-host.test';
 import { byTestId, pointer, thumbInput, x } from './brn-slider-testing.test';
@@ -123,6 +126,56 @@ describe('BrnSlider touch fallbacks (Base UI)', () => {
 			await update();
 			expect(host.changes).toEqual([20, 40]);
 			expect(host.commits).toEqual([40]);
+		});
+
+		it.each([1, 2])('starts over on touch %i when the end of touch 1 never arrived', async (identifier) => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(90));
+			const control = byTestId('control');
+			touchEvent('touchstart', control, 1, x(20));
+			touchEvent('touchstart', control, identifier, x(60));
+			await update();
+			expect(host.changes).toEqual([20, 60]);
+			expect(host.commits).toEqual([20]);
+
+			touchEvent('touchmove', document.body, identifier, x(70));
+			touchEvent('touchmove', document.body, identifier, x(70));
+			await update();
+			expect(host.changes).toEqual([20, 60, 70]);
+			expect(control).not.toHaveAttribute('data-dragging');
+			touchEvent('touchend', document.body, identifier, x(70));
+			expect(host.commits).toEqual([20, 70]);
+		});
+
+		it('starts on the touch that follows a prevented pointerdown', async () => {
+			const { host, update } = await renderSlider((h) => h.defaultValue.set(90));
+			const control = byTestId('control');
+			const prevent = (event: Event) => {
+				event.preventDefault();
+			};
+			control.parentElement?.addEventListener('pointerdown', prevent, { capture: true });
+			pointer('pointerdown', control, x(20), { pointerId: 1, pointerType: 'touch' });
+			expect(host.changes).toEqual([]);
+			touchEvent('touchstart', control, 1, x(20));
+			await update();
+			expect(host.changes).toEqual([20]);
+			touchEvent('touchend', document.body, 1, x(20));
+		});
+
+		it('emits a change of a touch and of a key inside the Angular zone', async () => {
+			TestBed.configureTestingModule({ providers: [provideZoneChangeDetection()] });
+			const zones: boolean[] = [];
+			await renderSlider((h) => {
+				h.defaultValue.set(90);
+				h.cancelWhen.set(() => {
+					zones.push(NgZone.isInAngularZone());
+					return false;
+				});
+			});
+			touchEvent('touchstart', byTestId('control'), 1, x(20));
+			touchEvent('touchend', document.body, 1, x(20));
+			expect(zones).toEqual([true]);
+			fireEvent.keyDown(thumbInput(), { key: 'ArrowRight' });
+			expect(zones).toEqual([true, true]);
 		});
 	});
 });
