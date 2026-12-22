@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnHoverEndReason,
 	BrnPopoverCommand,
@@ -12,7 +13,7 @@ type LeavingMode = Extract<HoveringMode, { phase: 'leaving' }>;
 
 const CANCEL_SWITCH: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
 
-function start(state: OpenState, mode: LeavingMode, closeDelay: number): BrnPopoverStep {
+function start(state: OpenState, mode: LeavingMode, closeDelay: BrnMs): BrnPopoverStep {
 	return {
 		state: { ...state, mode },
 		commands: [CANCEL_SWITCH, { type: 'start-timer', timer: 'hover-close', ms: closeDelay, trigger: null }],
@@ -38,7 +39,7 @@ export function brnReturnGivenUp(state: OpenState, mode: LeavingMode): OpenState
 export function leaveHovering(
 	state: OpenState,
 	mode: HoveringMode,
-	closeDelay: number,
+	closeDelay: BrnMs,
 	endReason: BrnHoverEndReason,
 ): BrnPopoverStep {
 	if (mode.phase === 'leaving') {
@@ -47,7 +48,7 @@ export function leaveHovering(
 	return start(state, { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason }, closeDelay);
 }
 
-export function brnPointerLeaves(state: OpenState, mode: HoveringMode, closeDelay: number): BrnPopoverStep {
+export function brnPointerLeaves(state: OpenState, mode: HoveringMode, closeDelay: BrnMs): BrnPopoverStep {
 	if (mode.phase === 'leaving') return { state, commands: [CANCEL_SWITCH], request: null };
 	const left: LeavingMode = { kind: 'hovering', phase: 'leaving', returnsTo: 'nested', endReason: 'trigger-hover' };
 	return start(state, left, closeDelay);

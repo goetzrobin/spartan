@@ -118,6 +118,20 @@ describe('BrnHoverCard inside a hover card', () => {
 		expect(find('outer')).toBeNull();
 	});
 
+	it('closes both when the pointer comes back only after the close delay has ended', async () => {
+		await openOuter();
+		await openInner();
+		await moveIntoInner();
+		const inner = get('inner');
+		leaveInnerToThePage();
+		await wait(60);
+		pointer('pointerenter', inner);
+		moveOver(inner);
+		await settle(fixture, 80);
+		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
+	});
+
 	it('keeps both open when the pointer crosses a gap between the outer card and the inner one', async () => {
 		await openOuter();
 		await openInner();

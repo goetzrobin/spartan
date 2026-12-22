@@ -44470,7 +44470,7 @@ function pinMemoryOf(state: BrnPopoverState): string {
 	if (state.kind !== 'open') return rowOf(state);
 	const mode = state.mode;
 	if (mode.kind === 'pinned') return `${rowOf(state)} source=${sourceLabel(mode.source)}`;
-	if (mode.phase !== 'leaving' || mode.returnsTo === 'following') return rowOf(state);
+	if (mode.phase !== 'leaving' || mode.returnsTo === 'following' || mode.returnsTo === 'nested') return rowOf(state);
 	return `${rowOf(state)} exit=${mode.exit} source=${sourceLabel(mode.source)}`;
 }
 
