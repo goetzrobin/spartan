@@ -166,8 +166,7 @@ export const routeMeta: RouteMeta = {
 				<code class="${hlmCode}">required()</code>
 				and
 				<code class="${hlmCode}">validate()</code>
-				to return to an invalid item and present its error.
-				Your
+				to return to an invalid item and present its error. Your
 				<code class="${hlmCode}">(submit)</code>
 				handler also runs when a required item has no answer: return early when
 				<code class="${hlmCode}">event.defaultPrevented</code>
