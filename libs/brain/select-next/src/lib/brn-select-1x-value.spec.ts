@@ -46,6 +46,29 @@ async function pickOrange(fixture: ComponentFixture<ValueHost>, id: string): Pro
 	return get(id).textContent?.trim() ?? '';
 }
 
+@Component({
+	imports: [BrnSelectImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect [multiple]="multiple()" [value]="bound()" (valueChange)="changes.push($event)">
+			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (item of ['apple', 'orange']; track item) {
+					<div brnSelectItem [value]="item" [attr.data-testid]="item">
+						{{ item }}
+						<span *brnSelectItemIndicatorPresence [attr.data-testid]="item + '-check'">✓</span>
+					</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class MarksHost {
+	public readonly multiple = signal(false);
+	public readonly bound = signal<unknown>('apple');
+	public readonly changes: unknown[] = [];
+}
+
 describe('the value of a 1.x select on select-next (select-1x:value)', () => {
 	it('keeps a one-way value after a pick, and only emits the pick', async () => {
 		const fixture = TestBed.createComponent(ValueHost);
@@ -68,5 +91,33 @@ describe('the value of a 1.x select on select-next (select-1x:value)', () => {
 
 		expect(await pickOrange(fixture, 'written-back')).toBe('orange');
 		expect(fixture.componentInstance.value()).toBe('orange');
+	});
+
+	it.each([
+		{ kind: 'single', multiple: false, bound: 'apple', picked: 'orange' },
+		{ kind: 'multiple', multiple: true, bound: ['apple'], picked: ['apple', 'orange'] },
+	])('marks only the one-way value in the list of a $kind select after a pick', async ({ multiple, bound, picked }) => {
+		const fixture = TestBed.createComponent(MarksHost);
+		const host = fixture.componentInstance;
+		host.multiple.set(multiple);
+		host.bound.set(bound);
+		await settle(fixture);
+
+		const opened = () => until(fixture, () => expect(find('orange')?.checkVisibility()).toBe(true));
+		await userEvent.click(get('trigger'));
+		await opened();
+		await userEvent.click(get('orange'));
+		await until(fixture, () => expect(host.changes).toEqual([picked]));
+		if (!multiple) {
+			await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('false'));
+			await userEvent.click(get('trigger'));
+			await opened();
+		}
+		await settle(fixture);
+
+		expect(get('apple').getAttribute('aria-selected')).toBe('true');
+		expect(get('orange').getAttribute('aria-selected')).toBe('false');
+		expect(find('apple-check')).not.toBe(null);
+		expect(find('orange-check')).toBe(null);
 	});
 });
