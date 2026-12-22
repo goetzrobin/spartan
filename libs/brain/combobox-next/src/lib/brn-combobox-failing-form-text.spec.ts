@@ -32,7 +32,7 @@ describe('BrnCombobox with a bound inputValue when its form throws', () => {
 		fixture.destroy();
 	});
 
-	it('takes the picked value but keeps the typed text, until a failed change is told as taken', async () => {
+	it('known gap: a pick whose form throws leaves the bound text at what was typed, although the value is taken', async () => {
 		fixture = TestBed.createComponent(BoundTextHost);
 		const { control, text } = fixture.componentInstance;
 		control.setValidators(({ value }) => {
