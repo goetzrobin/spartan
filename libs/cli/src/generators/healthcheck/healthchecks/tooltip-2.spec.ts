@@ -1,6 +1,9 @@
 import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckStatus } from '../healthchecks';
+import dialogMap from '../migrations/dialog-1x.json';
+import sheetMap from '../migrations/sheet-1x.json';
+import tabsMap from '../migrations/tabs-1x.json';
 import map from '../migrations/tooltip-1x.json';
 import { runHealthcheck } from '../utils/runner';
 import { findRemovedNames, removedNames2Healthcheck } from './removed-names-2';
@@ -69,6 +72,23 @@ describe('Names 2.0 does not have', () => {
 	])('reports %s with its step', (text, step) => {
 		expect(found(text)).toHaveLength(1);
 		expect(found(text)[0]).toContain(step);
+	});
+
+	it('names a row that its map has', () => {
+		const maps: Record<string, { rows: { id: string }[] }> = {
+			'dialog-1x': dialogMap,
+			'sheet-1x': sheetMap,
+			'tabs-1x': tabsMap,
+		};
+		const text =
+			'<hlm-sheet [state]="s"></hlm-sheet><hlm-dialog [state]="s"></hlm-dialog><hlm-tabs tab="a"></hlm-tabs>' +
+			'<b [hlmSheetTriggerFor]="s"></b><b [hlmDialogTriggerFor]="s"></b> injectBrnDialogContext({ optional: true })';
+		const named = findRemovedNames(text).map(({ row }) => row ?? '');
+
+		expect(named).toHaveLength(6);
+		expect(named.filter((row) => !maps[row.split(':')[0]]?.rows.some(({ id }) => id === row.split(':')[1]))).toEqual(
+			[],
+		);
 	});
 
 	it('leaves the code of 2.0 and other elements alone', () => {

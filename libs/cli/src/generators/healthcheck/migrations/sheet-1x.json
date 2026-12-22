@@ -170,6 +170,26 @@
 			"to": "showCloseButton set to null or undefined means not set, so the close button shows",
 			"by": "notice",
 			"note": "A binding such as options()?.showCloseButton gives no value while options() is null. Bind false to hide the close button."
+		},
+		{
+			"id": "trigger-for",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnSheetTriggerFor / hlmSheetTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed, with its selector. A trigger outside its sheet connects through a handle, as in Base UI.",
+			"step": "Create a handle with createBrnSheetHandle(). Bind [handle] on the trigger and on the root."
+		},
+		{
+			"id": "root-state",
+			"kind": "input",
+			"lib": "both",
+			"from": "state on the root",
+			"to": "open",
+			"by": "agent",
+			"note": "open takes a boolean where state took open or closed. A bound open makes the parent its only writer.",
+			"step": "Bind [open] to a boolean, and write the new value back in (openChange)."
 		}
 	]
 }

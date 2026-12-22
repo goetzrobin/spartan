@@ -173,6 +173,36 @@
 			"by": "agent",
 			"note": "Removed.",
 			"step": "Read the values that apply from the settings of BrnDialog, for example inject(BrnDialog).settings.closeOnEscape()."
+		},
+		{
+			"id": "trigger-for",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnDialogTriggerFor / hlmDialogTriggerFor / brnAlertDialogTriggerFor / hlmAlertDialogTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed, with its selector. A trigger outside its dialog connects through a handle, as in Base UI.",
+			"step": "Create a handle with createBrnDialogHandle(), or createBrnAlertDialogHandle() for an alert dialog. Bind [handle] on the trigger and on the root."
+		},
+		{
+			"id": "root-state",
+			"kind": "input",
+			"lib": "both",
+			"from": "state on the root",
+			"to": "open",
+			"by": "agent",
+			"note": "open takes a boolean where state took open or closed. A bound open makes the parent its only writer.",
+			"step": "Bind [open] to a boolean, and write the new value back in (openChange)."
+		},
+		{
+			"id": "context-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnDialogContext(options)",
+			"to": "injectBrnDialogContext()",
+			"by": "agent",
+			"note": "It takes no options, and throws outside a dialog that has a context.",
+			"step": "Where the context can be missing, write inject(BRN_DIALOG_CONTEXT, { optional: true }). Elsewhere remove the options."
 		}
 	]
 }
