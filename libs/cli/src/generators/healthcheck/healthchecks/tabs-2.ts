@@ -272,7 +272,7 @@ export function migrateTabsActivation(tree: Tree, always = false): { changed: st
  * so the two go together: with the lists alone the tabs would stop selecting on focus without a word.
  */
 async function tabsHelmCopies(tree: Tree, importAlias: string): Promise<{ replaced: Set<string>; lost: string[] }> {
-	const tabs = ((await scanHelmCopies(tree, importAlias)) ?? []).filter(({ name }) => name === 'tabs');
+	const tabs = (await scanHelmCopies(tree, importAlias, 'tabs')) ?? [];
 	const known = new Set(tabs.flatMap(({ files }) => files.map(({ path }) => path)));
 	const owned = ownedHelmCopies(tree);
 	return {
