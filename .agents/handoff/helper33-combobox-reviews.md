@@ -1365,3 +1365,83 @@ Paths: `1x` = `libs/brain/combobox/src/lib`, `next` = `libs/brain/combobox-next/
 Finding 3 was a bug, not only a missing row: an invalid combobox was neither announced nor drawn as invalid. Fixed with
 `brn-combobox-invalid.spec.ts` and `hlm-combobox-invalid.spec.ts`. The other findings: rows corrected or added
 (`force-invalid`, `attr-data-hidden`, `attr-data-state`, `list-id`), README corrected.
+
+# Review of 317e1e4a4..3df3079ba, the invalid state (fresh agent, unedited)
+
+explicit-state: pass
+
+**Overall: changes needed.** There is no hidden state. Two attribute or migration gaps, one trace that is only partly covered, and some migration steps need fixing. I read the code and ran nothing.
+
+## Findings
+
+**1. MEDIUM: `brnComboboxInputGroup` has no invalid mark** (`libs/brain/combobox-next/src/lib/brn-combobox-input-area.ts:13-22`)
+
+- Base UI's `ComboboxInputGroup` spreads the field state and maps validity, so it renders `data-invalid` and `data-valid`. `BrnAutocompleteInputGroup` has both too.
+- The change marks the input, the trigger and the chips box, but skips this box.
+- Scenario: a brain user puts the border on the group, as the edited `brain-popover-trigger` row now suggests. `[data-invalid]` on the group never matches.
+- Fix: bind the field-state attributes as autocomplete-next does. The helm input group is not affected: its theme rule looks for a marked descendant.
+
+**2. MEDIUM: no migration row for the changed `data-invalid`** (`combobox-1x.json`)
+
+- 1.x set `data-invalid="true"` on the input and trigger as soon as the control was invalid, even untouched. 2.0 sets `data-invalid=""`, and only once the error shows.
+- Scenario: `[data-invalid="true"]` silently stops matching. `data-touched` and `data-dirty` also lost their `"true"`.
+- `field-1x.json` and `checkbox-1x.json` have such rows. The handoff knows the timing difference (`old-cbx-1`, `-20` and `-46` stay open), but users are not told.
+
+**3. MEDIUM: `[old-cbx-45]` does not assert all of the 1.x test** (`hlm-combobox-invalid.spec.ts:56`)
+
+- The 1.x test (`combobox-form.spec.ts`) puts the combobox in an `hlmField` with `formControlName`. It expects `aria-invalid="true"` and `data-touched` on the input.
+- The port has no field and never checks `data-touched`, yet the trace counts as done.
+- Fix: add the field and the assertion, or reopen the trace.
+
+**4. LOW: `attr-data-hidden` has an unreliable last sentence and an overbroad note**
+
+- `[hidden] { display: none }` has the same specificity as `.item { display: flex }`, so source order decides. A global rule loses to a component-scoped `.item[_ngcontent-x]`, and filtered items stay visible.
+- Suggest `.item[hidden] { display: none }`. The first sentence of the step, replacing an existing `[data-hidden]` rule, works.
+- The row says `lib: both`, but the note is not true with Tailwind 4 preflight, which hides `[hidden]` with `!important`.
+
+**5. LOW: steps incomplete when followed alone**
+
+- `sym-item-token`: 1.x `item.id()` was public. In 2.0 the input is `idInput` and `_id` is protected, so `item.id()` no longer compiles. The step does not mention it.
+- `sym-filters`: it gives code only for "starts with". "Ends with" and "contains, ignoring punctuation" are left to the reader.
+- `sym-base`: in multiple mode, 1.x `select()` cleared the search and closed only when there was search text and `closeOnSelect` was on. The step covers only the array.
+
+**6. LOW: helm marks draw nothing, or twice, depending on composition**
+
+- `hlmComboboxInput` adds only `w-auto`, and `spartan-combobox-trigger` has no invalid rule. The single combobox in the story, with no input group or button class, shows no error border.
+- An `hlmComboboxTrigger` with `hlmInputGroupButton` inside an `hlmInputGroup` matches both the group rule and the `spartan-button` rule, so both get a red border and ring. The 1.x inner button had no mark.
+- Please check in a browser.
+
+**Note: disabled parts differ between siblings.** The combobox drops `aria-invalid` when disabled, as Base UI does. `BrnSelectTrigger` and `BrnAutocompleteInput` do not. With `forceInvalid`, a disabled select announces the error and a disabled combobox does not. The combobox is right; record the difference.
+
+## Checked and right
+
+- **Input and trigger:** they match `getValidationProps`. An input in the popup gets no automatic mark, a consumer's `aria-invalid` wins, and the disabled part, root and field are all considered. Read-only does not suppress the mark, as in Base UI.
+- **`forceInvalid`:** the root input goes through the form-control binding, as in select-next, and reaches a `brnField`.
+- **Theme:** the chips box matches five themes through its own mark. Luma matches through the marked input inside it, as in 1.x.
+- **Traces:** `old-cbx-2`, `3`, `4`, `21`–`24`, `30`, `31`, `47`, `48` and `49` assert what their 1.x tests assert.
+- **Rows:** `force-invalid`, `attr-data-state`, `list-id`, `brain-multiple`, `chip-value`, `brain-popover-trigger` and `sym-types` are true. The `note`, `step` and `from` texts match `migrating-to-2.data.ts`.
+
+## Checklist
+
+1. Stored state outside the model: none found; only inputs and `computed`.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `control-invalid-changed` is sent when the input changes.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: `tools/ratchet` untouched. The parity baseline rose 507→520 (more is better), matching the 13 new ids, one of them disputed in finding 3.
+
+## Not verified
+
+- Test, type-check, lint and ratchet results.
+- Rendered appearance (finding 6 comes from CSS rules).
+- Whether the tests fail without the change.
+- Host-binding order when `hlmInputGroupInput` and `hlmComboboxInput` share one element.
+
+## Answer (helper33)
+
+1: fixed, the input group has the states of the field. 2: rows `data-invalid-shown` and `data-attribute-presence`;
+`old-cbx-1`, `-20` and `-46` point at the first. 3: the port has a field and checks `data-touched`. 4 and 5: texts corrected.
+6: a trigger beside the input no longer has the theme mark, so it draws no second border. A single input
+without an input group has no error border in the theme; the 1.x helm input always brought its own group.
+The note on disabled parts is in the handoff.

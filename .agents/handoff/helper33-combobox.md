@@ -175,10 +175,12 @@ controlled open state", ...); replace a note only when its trace closes. Known b
 
 ## Invalid state
 
-`aria-invalid` and `data-matches-spartan-invalid` (the theme's error border) are on the trigger and on an input beside it,
-as Base UI's `getValidationProps`; an input inside the popup has neither. `aria-invalid` on a part wins over the form, and
-a disabled part is not announced. `forceInvalid` is an input of the root, as in select-next. The chips box has the theme
-attribute only. `old-cbx-1`, `-20` and `-46` stay open: in 1.x `data-invalid` came before the error was shown.
+`aria-invalid` is on the trigger and on an input beside it, as Base UI's `getValidationProps`; an input inside the popup
+has none. On a part it wins over the form, and a disabled part is not announced (select-next and autocomplete-next do
+announce a disabled one; Base UI does not). `data-matches-spartan-invalid`, which the theme's error border needs, is on the
+control that stands for the combobox (the input, or the trigger when the input is in the popup) and on the chips box. A
+trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
+`forceInvalid` is an input of the root, as in select-next.
 
 ## Before reporting a round: compare the story images
 

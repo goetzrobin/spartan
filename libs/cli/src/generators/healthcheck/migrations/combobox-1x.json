@@ -535,7 +535,7 @@
 			"to": "BrnCombobox",
 			"by": "agent",
 			"note": "There is one root, so there is no shared base or token. The input reports by itself whether it is inside the popup. There is no `keyManager`: `(itemHighlighted)` reports the highlight, and nothing moves it from code.",
-			"step": "Inject or query `BrnCombobox`. `isExpanded()` becomes `isOpen()`, and `open()` and `close()` are on its `api`. Read the value and the text from your own bindings. Replace `select(value)` with a write to your value binding followed by `api.close()`; in a multiple combobox, add or remove the value in the array yourself. Replace `resetValue()` and `resetSearch()` with writes to your bindings."
+			"step": "Inject or query `BrnCombobox`. `isExpanded()` becomes `isOpen()`, and `open()` and `close()` are on its `api`. Read the value and the text from your own bindings. Replace `select(value)` with a write to your value binding followed by `api.close()`; in a multiple combobox, add or remove the value in the array yourself, clear the text, and call `api.close()` only where there was a text to search for. Replace `resetValue()` and `resetSearch()` with writes to your bindings."
 		},
 		{
 			"id": "sym-item-token",
@@ -545,7 +545,7 @@
 			"to": "BrnComboboxItem",
 			"by": "agent",
 			"note": "There is no token, because items report themselves to their combobox.",
-			"step": "Inject `BrnComboboxItem`, or query it with `contentChildren(BrnComboboxItem)`. Rename `active()` to `selected()` and `getLabel()` to `label()`, and call `disabled()`, which was a property. `value()` returns `unknown`."
+			"step": "Inject `BrnComboboxItem`, or query it with `contentChildren(BrnComboboxItem)`. Rename `active()` to `selected()` and `getLabel()` to `label()`, and call `disabled()`, which was a property. `value()` returns `unknown`. `id()` is gone: read the id from `element.id`."
 		},
 		{
 			"id": "sym-value-accessors",
@@ -565,7 +565,7 @@
 			"to": null,
 			"by": "agent",
 			"note": "A combobox without a `filter` finds the text anywhere in the label, ignoring case and accents. Unlike `comboboxContainsFilter` it does not ignore punctuation. The other two have no counterpart.",
-			"step": "Remove `comboboxContainsFilter` where it was the filter itself. For the other two, or to ignore punctuation, write the function with your own `new Intl.Collator(undefined, { usage: \"search\", sensitivity: \"base\", ignorePunctuation: true })`. For the start of the label: `(item: Fruit, search: string, itemToString: (value: unknown) => string) => collator.compare(itemToString(item).slice(0, search.length), search) === 0`."
+			"step": "Remove `comboboxContainsFilter` where it was the filter itself. For the other two, or to ignore punctuation, write the function with your own `new Intl.Collator(undefined, { usage: \"search\", sensitivity: \"base\", ignorePunctuation: true })`. For the start of the label: `(item: Fruit, search: string, itemToString: (value: unknown) => string) => collator.compare(itemToString(item).slice(0, search.length), search) === 0`. For the end, compare `itemToString(item).slice(-search.length)`. To find the text anywhere, compare every slice of that length."
 		},
 		{
 			"id": "sym-types",
@@ -594,8 +594,8 @@
 			"from": "data-hidden on items and groups that the filter hides",
 			"to": "hidden",
 			"by": "agent",
-			"note": "2.0 has no `data-hidden`. The attribute `hidden` loses against any `display` that your own class sets, so a filtered item would stay visible.",
-			"step": "Replace `[data-hidden]` with `[hidden]` in selectors, and `data-hidden:` with `[&[hidden]]:` in classes. Add `[hidden] { display: none }` for items and groups whose class sets `display`."
+			"note": "2.0 has no `data-hidden`. A `display` in your own class can win over the attribute `hidden`, and a filtered item would then stay visible.",
+			"step": "Replace `[data-hidden]` with `[hidden]` in selectors, and `data-hidden:` with `[&[hidden]]:` in classes. Where a class of an item or a group sets `display`, add a rule with that class: `.item[hidden] { display: none }`."
 		},
 		{
 			"id": "attr-data-state",
@@ -616,6 +616,24 @@
 			"by": "agent",
 			"note": "The list takes its id from the popup, because `aria-controls` of the input has to name it.",
 			"step": "Remove `[id]` from the list. Read the id from the element where a test or a script needs it."
+		},
+		{
+			"id": "data-invalid-shown",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-invalid on the input and the trigger is the raw state of the form control, set while an untouched required combobox is empty",
+			"to": "data-invalid is the state the user sees, set once the error shows, together with aria-invalid. data-valid is its counterpart",
+			"by": "notice",
+			"note": "As Base UI, where both follow the validated state. `data-matches-spartan-invalid=\"true\"` stays on the control that stands for the combobox: the input, or the trigger when the input is inside the popup."
+		},
+		{
+			"id": "data-attribute-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-invalid=\"true\", data-touched=\"true\" and data-dirty=\"true\" on the input and the trigger",
+			"to": "data-invalid, data-touched and data-dirty are present without a value while the state holds",
+			"by": "notice",
+			"note": "As Base UI. A selector `[data-invalid=\"true\"]` becomes `[data-invalid]`, and the class `data-[invalid=true]:` becomes `data-invalid:`."
 		}
 	]
 }
