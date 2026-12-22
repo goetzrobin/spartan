@@ -28,7 +28,9 @@ import { type ExplorerLogEntry, explorerLogLabel, explorerOpenChange, explorerTi
 							{{ row.badge }}
 						</span>
 						<span class="truncate font-mono" [title]="entry.popover">{{ _label(entry) }}</span>
-						<span class="text-muted-foreground font-mono text-[10px] tabular-nums">{{ _time(entry.at) }}</span>
+						<span class="text-muted-foreground font-mono text-[10px] tabular-nums" data-slot="explorer-event-time">
+							{{ _time(entry.at) }}
+						</span>
 						<span class="text-muted-foreground col-start-2 col-end-4 truncate text-[10px]">
 							{{ entry.popover }} · {{ entry.from }} → {{ entry.to }}
 						</span>

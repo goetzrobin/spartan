@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, gotoStory, recordA11y, STORY_ROOT, test, ZONELESS } from '../support';
+import { expect, EXPLORER_COUNTS, gotoStory, recordA11y, STORY_ROOT, test, ZONELESS } from '../support';
 
 type TestPage = { id: string; route: string };
 
@@ -12,6 +12,9 @@ const selected = only ? pages.filter((page) => only.includes(page.id.split('--')
 
 const NETWORK_NOISE = /Failed to load resource|net::ERR_/;
 const LONGEST_TIMER_THAT_FIRES_MS = 2500;
+
+// The last test of this file ends on the explorer's overview.
+test.use({ finalScreenshotMask: EXPLORER_COUNTS });
 
 test.describe('test pages render without errors', () => {
 	for (const { id } of selected) {
