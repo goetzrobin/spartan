@@ -495,7 +495,10 @@ I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no r
    - No allowlist grew, no rule changed, and I saw no `eslint-disable` in the files I read.
    - `explicitState` has no `autocomplete-next` entry, before or after this change. `ratchet.mjs` applies `startAtZero` to that section, which I take to mean a limit of 0. I did not confirm the current counts, and I cannot tell from the diff whether the baseline was edited by hand.
 
-## Review of the whole branch, on `4e4b8825`
+## Review of the whole branch, on `58b9f849`
+
+The text below calls this commit `4e4b8825e`: the commits were recreated with a signature before the push,
+with the same contents.
 
 After it: 1 to 5 are fixed, each with a test that fails without the fix (3 is text). Of 6, the expanded state, the shared autofill helper and the `requestSubmit` check are done. 7 is older and needs a form-control change.
 
@@ -608,7 +611,9 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
  - I did not run `pnpm ratchet`.
 ```
 
-## Review of the fixes above (`4e4b8825..b846c82a`)
+## Review of the fixes above (`58b9f849..2e23ac2b`)
+
+The text below uses the ids from before the signature: `4e4b8825e` and `b846c82a9`.
 
 Fixed after it: the owed report of finding 3 and finding 4. Findings 1 and 2 are open: they need the
 form control to say whether the owner still has to answer.
