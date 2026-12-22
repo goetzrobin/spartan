@@ -95,7 +95,7 @@ export function brnCalendarYearCells<D>(
 			value,
 			selected: value === dates.getYear(focused),
 			today: value === dates.getYear(context.today),
-			disabled: brnCalendarYearOutOfRange(context, date),
+			disabled: dates.getYear(date) !== value || brnCalendarYearOutOfRange(context, date),
 		};
 	});
 	return withTabStop(entries, dates.getYear(first) - page.start);

@@ -33,7 +33,7 @@ export interface BrnCalendarRef<D> {
 	direction(): BrnTextDirection;
 	labelId(month: D): string;
 	marks(month: D, date: D): BrnCalendarDayMarks;
-	weekNumber(date: D): number;
+	weekNumber(date: D): number | null;
 	holdsDay(target: EventTarget | null): boolean;
 }
 

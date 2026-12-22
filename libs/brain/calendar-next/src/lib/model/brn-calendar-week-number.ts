@@ -27,22 +27,32 @@ export function brnCalendarWeekRulesOf(settings: BrnCalendarWeekSettings): BrnCa
 
 const WEEKS_LIMIT = 54;
 
-function firstWeekStart<D>(dates: BrnCalendarDates<D>, date: D, year: number, rules: BrnCalendarWeekRules): D {
-	const anchor = dates.startOfDay(dates.set(date, { year, month: 0, day: rules.firstWeekContainsDate }));
-	return brnCalendarWeekStart(dates, anchor, rules.weekStartsOn);
+function firstWeekDate<D>(dates: BrnCalendarDates<D>, date: D, year: number, rules: BrnCalendarWeekRules): D {
+	return dates.startOfDay(dates.set(date, { year, month: 0, day: rules.firstWeekContainsDate }));
 }
 
-export function brnCalendarWeekYearStart<D>(dates: BrnCalendarDates<D>, date: D, rules: BrnCalendarWeekRules): D {
+export function brnCalendarWeekYearStart<D>(
+	dates: BrnCalendarDates<D>,
+	date: D,
+	rules: BrnCalendarWeekRules,
+): D | null {
 	const year = dates.getYear(date);
-	const next = firstWeekStart(dates, date, year + 1, rules);
+	const next = brnCalendarWeekStart(dates, firstWeekDate(dates, date, year + 1, rules), rules.weekStartsOn);
 	if (brnCalendarCompareDays(dates, date, next) >= 0) return next;
-	const current = firstWeekStart(dates, date, year, rules);
-	return brnCalendarCompareDays(dates, date, current) >= 0 ? current : firstWeekStart(dates, date, year - 1, rules);
+	const current = brnCalendarWeekStart(dates, firstWeekDate(dates, date, year, rules), rules.weekStartsOn);
+	if (brnCalendarCompareDays(dates, date, current) >= 0) return current;
+	const previous = firstWeekDate(dates, date, year - 1, rules);
+	return dates.getYear(previous) === year ? null : brnCalendarWeekStart(dates, previous, rules.weekStartsOn);
 }
 
-export function brnCalendarWeekNumber<D>(dates: BrnCalendarDates<D>, date: D, rules: BrnCalendarWeekRules): number {
+export function brnCalendarWeekNumber<D>(
+	dates: BrnCalendarDates<D>,
+	date: D,
+	rules: BrnCalendarWeekRules,
+): number | null {
 	const first = brnCalendarWeekYearStart(dates, date, rules);
 	const start = brnCalendarWeekStart(dates, dates.startOfDay(date), rules.weekStartsOn);
+	if (first === null) return null;
 	const weeks = Array.from({ length: WEEKS_LIMIT }, (_, index) => index);
 	const passed = weeks.find(
 		(index) =>

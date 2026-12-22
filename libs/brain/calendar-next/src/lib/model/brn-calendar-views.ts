@@ -20,6 +20,7 @@ import {
 	brnCalendarSameMonth,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonthStart,
+	brnCalendarSupports,
 	brnCalendarWeekEnd,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
@@ -48,7 +49,14 @@ export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): 
 	const { dates, navEnd } = context;
 	return Array.from({ length: Math.max(context.numberOfMonths, 1) }, (_, index) =>
 		brnCalendarShiftMonthStart(dates, month, index),
-	).filter((each, index) => index === 0 || navEnd === null || brnCalendarCompareMonths(dates, each, navEnd) <= 0);
+	).filter((each, index, months) => {
+		const before = months[index - 1];
+		if (before === undefined) return true;
+		return (
+			!brnCalendarSameMonth(dates, before, each) &&
+			(navEnd === null || brnCalendarCompareMonths(dates, each, navEnd) <= 0)
+		);
+	});
 }
 
 export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): readonly (readonly D[])[] {
@@ -127,7 +135,7 @@ export function brnCalendarDayMarks<D>(
 	date: D,
 ): BrnCalendarDayMarks {
 	const { dates } = context;
-	const outside = !brnCalendarSameMonth(dates, date, month);
+	const outside = !brnCalendarSameMonth(dates, date, month) || !brnCalendarSupports(dates, date);
 	const selection = brnCalendarDaySelection(dates, context.selection, date);
 	const hidden = brnCalendarDayHidden(context, date, outside);
 	const modifiers = Object.keys(context.modifiers).filter((name) =>

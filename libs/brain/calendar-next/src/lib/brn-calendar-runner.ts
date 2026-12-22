@@ -79,6 +79,7 @@ export function brnRunCalendarCommand<D>(
 				Array.from(context.element.querySelectorAll<HTMLElement>(CELLS))
 					.find(
 						(button) =>
+							!button.matches(':disabled') &&
 							button.getAttribute(BRN_CALENDAR_CELL_MARK) === cell &&
 							button.getAttribute(BRN_CALENDAR_VIEW_MARK) === command.view &&
 							button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,

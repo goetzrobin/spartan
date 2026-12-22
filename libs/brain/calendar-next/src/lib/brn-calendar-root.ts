@@ -281,7 +281,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		return brnCalendarDayMarks(this.state(), this.context(), this.place(), month, date);
 	}
 
-	public weekNumber(date: D): number {
+	public weekNumber(date: D): number | null {
 		return brnCalendarWeekNumber(this.dates(), date, {
 			weekStartsOn: this.settings.weekStartsOn(),
 			firstWeekContainsDate: this.settings.firstWeekContainsDate(),

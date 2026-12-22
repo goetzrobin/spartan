@@ -68,12 +68,14 @@ export function brnCalendarViewStepTarget<D>(
 	switch (state.kind) {
 		case 'months': {
 			const target = brnCalendarShiftYearStart(dates, state.cursor, step);
-			return brnCalendarYearOutOfRange(context, target) ? null : target;
+			const stays = dates.getYear(target) === dates.getYear(state.cursor);
+			return stays || brnCalendarYearOutOfRange(context, target) ? null : target;
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);
-			const edge = brnCalendarInYear(dates, state.cursor, step < 0 ? page.start - 1 : page.end + 1);
-			return brnCalendarYearOutOfRange(context, edge)
+			const wanted = step < 0 ? page.start - 1 : page.end + 1;
+			const edge = brnCalendarInYear(dates, state.cursor, wanted);
+			return dates.getYear(edge) !== wanted || brnCalendarYearOutOfRange(context, edge)
 				? null
 				: brnCalendarShiftYearStart(dates, state.cursor, step * BRN_CALENDAR_YEARS_PER_PAGE);
 		}

@@ -10,6 +10,11 @@ export interface BrnCalendarUnits {
 	readonly day?: number;
 }
 
+export interface BrnCalendarSupportedDates<D> {
+	readonly first: D;
+	readonly last: D;
+}
+
 export interface BrnCalendarDates<D> {
 	add(date: D, duration: BrnCalendarDuration): D;
 	subtract(date: D, duration: BrnCalendarDuration): D;
@@ -24,6 +29,7 @@ export interface BrnCalendarDates<D> {
 	endOfMonth(date: D): D;
 	startOfDay(date: D): D;
 	getIsoDay(date: D): string | null;
+	supportedDates(): BrnCalendarSupportedDates<D> | null;
 }
 
 export const BRN_CALENDAR_DAYS_PER_WEEK = 7;
@@ -34,6 +40,15 @@ export function brnCalendarCompareDays<D>(dates: BrnCalendarDates<D>, a: D, b: D
 
 export function brnCalendarSameDay<D>(dates: BrnCalendarDates<D>, a: D, b: D): boolean {
 	return brnCalendarCompareDays(dates, a, b) === 0;
+}
+
+export function brnCalendarSupports<D>(dates: BrnCalendarDates<D>, date: D): boolean {
+	const supported = dates.supportedDates();
+	return (
+		supported === null ||
+		(brnCalendarCompareDays(dates, date, supported.first) >= 0 &&
+			brnCalendarCompareDays(dates, date, supported.last) <= 0)
+	);
 }
 
 export function brnCalendarSameMonth<D>(dates: BrnCalendarDates<D>, a: D, b: D): boolean {
@@ -95,6 +110,7 @@ export function brnCalendarWeekEnd<D>(dates: BrnCalendarDates<D>, date: D, weekS
 }
 
 export function brnCalendarDayKey<D>(dates: BrnCalendarDates<D>, date: D): string {
+	if (!brnCalendarSupports(dates, date)) return `beyond-${brnCalendarIsoDay(dates, date)}`;
 	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
 }
 

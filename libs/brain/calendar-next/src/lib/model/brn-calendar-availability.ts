@@ -4,6 +4,7 @@ import {
 	brnCalendarMonthStart,
 	brnCalendarShiftDays,
 	type BrnCalendarDates,
+	type BrnCalendarSupportedDates,
 } from './brn-calendar-dates';
 import { brnCalendarDateMatches, type BrnCalendarMatchers } from './brn-calendar-matchers';
 
@@ -22,14 +23,26 @@ export interface BrnCalendarNavMonths<D> {
 	readonly navEnd: D | null;
 }
 
+function supportedDate<D>(dates: BrnCalendarDates<D>, { first, last }: BrnCalendarSupportedDates<D>, date: D): D {
+	if (brnCalendarCompareDays(dates, date, first) < 0) return first;
+	return brnCalendarCompareDays(dates, date, last) > 0 ? last : date;
+}
+
 export function brnCalendarNavMonths<D>(
 	dates: BrnCalendarDates<D>,
 	startMonth: D | null,
 	endMonth: D | null,
 ): BrnCalendarNavMonths<D> {
+	const supported = dates.supportedDates();
+	if (supported === null) {
+		return {
+			navStart: startMonth === null ? null : brnCalendarMonthStart(dates, startMonth),
+			navEnd: endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth),
+		};
+	}
 	return {
-		navStart: startMonth === null ? null : brnCalendarMonthStart(dates, startMonth),
-		navEnd: endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth),
+		navStart: brnCalendarMonthStart(dates, supportedDate(dates, supported, startMonth ?? supported.first)),
+		navEnd: brnCalendarMonthEnd(dates, supportedDate(dates, supported, endMonth ?? supported.last)),
 	};
 }
 
