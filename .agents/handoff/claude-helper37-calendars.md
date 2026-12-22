@@ -7,8 +7,8 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 - Last fully gated sha: see the last report to the lead. Commits after it are listed there.
 - Red tests: none.
-- Done: the Buddhist, Ethiopic and Hebrew arithmetic and adapters, 103 traces closed, 3 out of the total
-  (rdp-773, 774, 778: no locale object to export).
+- Done: the Buddhist, Ethiopic and Hebrew arithmetic and adapters, 105 traces closed, 2 out of the total
+  (rdp-773, 774: no locale object to export).
 
 ## Design
 
@@ -33,11 +33,9 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Waiting for a decision
 
-- rdp-821: a Date in the years 0 to 99. `BrnNativeDateAdapter` builds dates with `new Date(year, ...)`, which reads
-  them as 1900 to 1999. The 1.x calendar uses that adapter too, so the lead decides whether it changes.
-- rdp-414, 475 and 496 say that the adapters do not exist. Their notes are outside the range of this branch.
-- rdp-704: a `test.todo` without a body. The parity tool refuses `skipped upstream` for this library.
-- rdp-778 (the Amharic week starts on Monday): put back into the total and test it with `weekStartsOn`, or leave it out.
+- `BrnUtcDateAdapter` reads the years 0 to 99 as 1900 to 1999 (`Date.UTC`), the defect fixed in the native adapter.
+- rdp-704: the owner lets `pnpm parity` take `skipped upstream` for this library (pull request 176). When that is on
+  main, mark it with packages/ethiopic/src/ethiopic/lib/endOfWeek.test.ts:1.
 
 ## Gotchas
 
