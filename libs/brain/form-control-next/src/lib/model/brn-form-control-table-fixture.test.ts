@@ -102,6 +102,11 @@ const awaited: Pick<TestReady, 'owner'> = {
 	owner: { kind: 'input', answer: { kind: 'awaited', id: AWAITED_ID, value: true } },
 };
 
+const waiting = [
+	{ value: true, reason: 'keyboard', cause: 'second', settle: asked },
+	{ value: false, reason: 'input-clear', cause: 'third', settle: asked },
+] as const;
+
 export const starts = {
 	configuring,
 	'configuring/input': { ...configuring, owner: { kind: 'input', answer: { kind: 'settled' } } },
@@ -238,11 +243,20 @@ export const starts = {
 		owner: form,
 	},
 
-	'ready/resuming': { ...ready, pending: { kind: 'resuming', queued: [] } },
+	'ready/resuming': { ...ready, pending: { kind: 'resuming', turn: 'next', queued: [] } },
 	'ready/resuming/queued': {
 		...ready,
-		pending: { kind: 'resuming', queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }] },
+		pending: { kind: 'resuming', turn: 'next', queued: waiting },
 	},
+	'ready/resuming/answering': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'answering', queued: waiting },
+	},
+	'ready/resuming/answering-same': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'answering', queued: [...waiting].reverse() },
+	},
+
 	'ready/input/awaiting-answer': { ...ready, ...awaited },
 	'ready/input/announcing/awaiting-answer': {
 		...ready,
@@ -390,14 +404,7 @@ export const columns = {
 	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
 	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
 	'queue-resumed': { type: 'queue-resumed' },
-	'waiting-change-released': {
-		type: 'waiting-change-released',
-		proposal: { value: true, reason: 'keyboard', cause: 'second', settle: asked },
-	},
-	'waiting-change-released/same': {
-		type: 'waiting-change-released',
-		proposal: { value: false, reason: 'keyboard', cause: 'second', settle: asked },
-	},
+	'waiting-change-due': { type: 'waiting-change-due' },
 	'held-write-released': { type: 'held-write-released', value: true },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
@@ -427,7 +434,10 @@ function featureOf(state: TestReady): string | null {
 	if (state.label.kind === 'marked') return 'labelled';
 	switch (state.pending.kind) {
 		case 'resuming': {
-			return state.pending.queued.length > 0 ? 'resuming/queued' : 'resuming';
+			const [first] = state.pending.queued;
+			if (first === undefined) return 'resuming';
+			if (state.pending.turn === 'next') return 'resuming/queued';
+			return first.value ? 'resuming/answering' : 'resuming/answering-same';
 		}
 		case 'none': {
 			return state.fieldReport.kind === 'awaiting-render' ? 'awaiting-render' : null;
@@ -508,13 +518,13 @@ export function outcomeOf(
 type TestStep = ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>>;
 type TestCommand = TestStep['commands'][number];
 
+const BETWEEN_STEPS = new Set<TestCommand['type']>(['release-held-write', 'resume-queue', 'answer-waiting-change']);
+
 function answersTo(command: TestCommand, write: BrnFormControlWrite): readonly TestEvent[] {
 	if (command.type === 'report-change') return [{ type: 'change-reported', id: command.id, write }];
 	if (command.type === 'release-held-write') return [{ type: 'held-write-released', value: command.value }];
 	if (command.type === 'resume-queue') return [{ type: 'queue-resumed' }];
-	return command.type === 'release-waiting-change'
-		? [{ type: 'waiting-change-released', proposal: command.proposal }]
-		: [];
+	return command.type === 'answer-waiting-change' ? [{ type: 'waiting-change-due' }] : [];
 }
 
 function stepped(
@@ -527,7 +537,7 @@ function stepped(
 	if (event === undefined) return step;
 	const next = nextBrnFormControlState(step.state, event, under);
 	const answers = next.commands.flatMap((command) => answersTo(command, write));
-	const seen = next.commands.filter(({ type }) => !type.startsWith('release-') && type !== 'resume-queue');
+	const seen = next.commands.filter(({ type }) => !BETWEEN_STEPS.has(type));
 	return stepped({ ...next, commands: [...step.commands, ...seen] }, [...later, ...answers], under, write);
 }
 

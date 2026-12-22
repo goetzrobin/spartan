@@ -251,9 +251,9 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(() => {
 			propose('b');
 		}).toThrow('comparison failed');
-		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed']);
+		expect(entries).toEqual(['emitted b at b', 'b emitted', 'heard b proposed', 'incomparable refused']);
 		propose('c');
-		expect(entries.slice(3)).toEqual(['emitted c at c', 'c emitted', 'heard c proposed']);
+		expect(entries.slice(4)).toEqual(['emitted c at c', 'c emitted', 'heard c proposed']);
 		expect(control.value()).toBe('c');
 	});
 
@@ -274,6 +274,20 @@ describe('BrnFormControl while its form handles a change', () => {
 			'd emitted',
 		]);
 		expect(control.value()).toBe('d');
+	});
+
+	it('answers the changes that wait in their order when a valueChange handler destroys the control', () => {
+		const { accessor, entries, propose, told } = renderTold();
+		accessor.valueChangeDetails.subscribe(({ value }) => {
+			if (value !== 'b') return;
+			propose('c');
+			propose('d');
+		});
+		accessor.valueChange.subscribe(() => {
+			told.destroy();
+		});
+		propose('b');
+		expect(entries.filter((entry) => entry.endsWith('refused'))).toEqual(['c refused', 'd refused']);
 	});
 
 	it('hears that the form disabled it after it has heard the outcome', () => {

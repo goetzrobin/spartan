@@ -79,8 +79,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring | ignored | {} | []',
 		'change-reported/stale': 'configuring | ignored | {} | []',
 		'queue-resumed': 'configuring | ignored | {} | []',
-		'waiting-change-released': 'configuring | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same': 'configuring | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring | ignored | {} | []',
 		'held-write-released':
 			'configuring/awaiting-render | accepted | {"value":true,"initialValue":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -159,9 +158,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring/input | ignored | {} | []',
 		'change-reported/stale': 'configuring/input | ignored | {} | []',
 		'queue-resumed': 'configuring/input | ignored | {} | []',
-		'waiting-change-released': 'configuring/input | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'configuring/input | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring/input | ignored | {} | []',
 		'held-write-released':
 			'configuring/input/awaiting-render | accepted | {"value":true,"initialValue":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -241,9 +238,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring/form | ignored | {} | []',
 		'change-reported/stale': 'configuring/form | ignored | {} | []',
 		'queue-resumed': 'configuring/form | ignored | {} | []',
-		'waiting-change-released': 'configuring/form | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'configuring/form | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring/form | ignored | {} | []',
 		'held-write-released':
 			'configuring/form/awaiting-render | accepted | {"value":true,"initialValue":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -325,10 +320,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring/input-and-form | ignored | {} | []',
 		'change-reported/stale': 'configuring/input-and-form | ignored | {} | []',
 		'queue-resumed': 'configuring/input-and-form | ignored | {} | []',
-		'waiting-change-released':
-			'configuring/input-and-form | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'configuring/input-and-form | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring/input-and-form | ignored | {} | []',
 		'held-write-released':
 			'configuring/input-and-form/awaiting-render | accepted | {"value":true,"initialValue":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -411,10 +403,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring/awaiting-render | ignored | {} | []',
 		'change-reported/stale': 'configuring/awaiting-render | ignored | {} | []',
 		'queue-resumed': 'configuring/awaiting-render | ignored | {} | []',
-		'waiting-change-released':
-			'configuring/awaiting-render | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'configuring/awaiting-render | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring/awaiting-render | ignored | {} | []',
 		'held-write-released':
 			'configuring/awaiting-render | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -498,10 +487,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'configuring/form-written | ignored | {} | []',
 		'change-reported/stale': 'configuring/form-written | ignored | {} | []',
 		'queue-resumed': 'configuring/form-written | ignored | {} | []',
-		'waiting-change-released':
-			'configuring/form-written | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'configuring/form-written | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'configuring/form-written | ignored | {} | []',
 		'held-write-released':
 			'configuring/form-written/awaiting-render | accepted | {"value":true,"initialValue":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -587,9 +573,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready | ignored | {} | []',
 		'change-reported/stale': 'ready | ignored | {} | []',
 		'queue-resumed': 'ready | ignored | {} | []',
-		'waiting-change-released':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready | ignored | {} | []',
 		'held-write-released':
 			'ready/awaiting-render | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -678,10 +662,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/awaiting-render | ignored | {} | []',
 		'change-reported/stale': 'ready/awaiting-render | ignored | {} | []',
 		'queue-resumed': 'ready/awaiting-render | ignored | {} | []',
-		'waiting-change-released':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/awaiting-render | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/awaiting-render | ignored | {} | []',
 		'held-write-released':
 			'ready/awaiting-render | accepted | {"value":true} | [{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -770,10 +751,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form-written | ignored | {} | []',
 		'change-reported/stale': 'ready/form-written | ignored | {} | []',
 		'queue-resumed': 'ready/form-written | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form-written/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/form-written | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/form-written | ignored | {} | []',
 		'held-write-released':
 			'ready/form-written/awaiting-render | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -859,9 +837,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input | ignored | {} | []',
 		'change-reported/stale': 'ready/input | ignored | {} | []',
 		'queue-resumed': 'ready/input | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/input | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/input | ignored | {} | []',
 		'held-write-released':
 			'ready/input/awaiting-render | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -949,9 +925,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form | ignored | {} | []',
 		'change-reported/stale': 'ready/form | ignored | {} | []',
 		'queue-resumed': 'ready/form | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/form | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/form | ignored | {} | []',
 		'held-write-released':
 			'ready/form/awaiting-render | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1040,10 +1014,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input-and-form | ignored | {} | []',
 		'change-reported/stale': 'ready/input-and-form | ignored | {} | []',
 		'queue-resumed': 'ready/input-and-form | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input-and-form/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/input-and-form | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/input-and-form | ignored | {} | []',
 		'held-write-released':
 			'ready/input-and-form/awaiting-render | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1120,8 +1091,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/disabled | ignored | {} | []',
 		'change-reported/stale': 'ready/disabled | ignored | {} | []',
 		'queue-resumed': 'ready/disabled | ignored | {} | []',
-		'waiting-change-released': 'ready/disabled | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same': 'ready/disabled | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/disabled | ignored | {} | []',
 		'held-write-released':
 			'ready/disabled | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1201,8 +1171,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/readonly | ignored | {} | []',
 		'change-reported/stale': 'ready/readonly | ignored | {} | []',
 		'queue-resumed': 'ready/readonly | ignored | {} | []',
-		'waiting-change-released': 'ready/readonly | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same': 'ready/readonly | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/readonly | ignored | {} | []',
 		'held-write-released':
 			'ready/readonly | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1289,9 +1258,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/focused | ignored | {} | []',
 		'change-reported/stale': 'ready/focused | ignored | {} | []',
 		'queue-resumed': 'ready/focused | ignored | {} | []',
-		'waiting-change-released':
-			'ready/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/focused | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/focused | ignored | {} | []',
 		'held-write-released':
 			'ready/focused | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1379,10 +1346,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form/focused | ignored | {} | []',
 		'change-reported/stale': 'ready/form/focused | ignored | {} | []',
 		'queue-resumed': 'ready/form/focused | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/form/focused | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/form/focused | ignored | {} | []',
 		'held-write-released':
 			'ready/form/focused | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1471,9 +1435,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/popup-open | ignored | {} | []',
 		'change-reported/stale': 'ready/popup-open | ignored | {} | []',
 		'queue-resumed': 'ready/popup-open | ignored | {} | []',
-		'waiting-change-released':
-			'ready/announcing/asked/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/popup-open | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/popup-open | ignored | {} | []',
 		'held-write-released':
 			'ready/awaiting-render/popup-open | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1564,10 +1526,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/focused/popup-open | ignored | {} | []',
 		'change-reported/stale': 'ready/focused/popup-open | ignored | {} | []',
 		'queue-resumed': 'ready/focused/popup-open | ignored | {} | []',
-		'waiting-change-released':
-			'ready/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/focused/popup-open | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/focused/popup-open | ignored | {} | []',
 		'held-write-released':
 			'ready/focused/popup-open | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1657,10 +1616,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form/focused/popup-open | ignored | {} | []',
 		'change-reported/stale': 'ready/form/focused/popup-open | ignored | {} | []',
 		'queue-resumed': 'ready/form/focused/popup-open | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/focused/popup-open | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/form/focused/popup-open | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/form/focused/popup-open | ignored | {} | []',
 		'held-write-released':
 			'ready/form/focused/popup-open | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1742,9 +1698,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form/disabled | ignored | {} | []',
 		'change-reported/stale': 'ready/form/disabled | ignored | {} | []',
 		'queue-resumed': 'ready/form/disabled | ignored | {} | []',
-		'waiting-change-released': 'ready/form/disabled | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'ready/form/disabled | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/form/disabled | ignored | {} | []',
 		'held-write-released':
 			'ready/form/disabled | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1824,10 +1778,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/disabled/governor | ignored | {} | []',
 		'change-reported/stale': 'ready/disabled/governor | ignored | {} | []',
 		'queue-resumed': 'ready/disabled/governor | ignored | {} | []',
-		'waiting-change-released':
-			'ready/disabled/governor | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'ready/disabled/governor | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/disabled/governor | ignored | {} | []',
 		'held-write-released':
 			'ready/disabled/governor | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1909,9 +1860,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/disabled/field | ignored | {} | []',
 		'change-reported/stale': 'ready/disabled/field | ignored | {} | []',
 		'queue-resumed': 'ready/disabled/field | ignored | {} | []',
-		'waiting-change-released': 'ready/disabled/field | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'ready/disabled/field | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/disabled/field | ignored | {} | []',
 		'held-write-released':
 			'ready/disabled/field | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -1999,9 +1948,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/labelled | ignored | {} | []',
 		'change-reported/stale': 'ready/labelled | ignored | {} | []',
 		'queue-resumed': 'ready/labelled | ignored | {} | []',
-		'waiting-change-released':
-			'ready/labelled | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/labelled | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/labelled | ignored | {} | []',
 		'held-write-released':
 			'ready/labelled | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2093,10 +2040,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/announcing | ignored | {} | []',
 		'change-reported/stale': 'ready/announcing | ignored | {} | []',
 		'queue-resumed': 'ready/announcing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/announcing | ignored | {} | []',
 		'held-write-released':
 			'ready/announcing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2186,10 +2130,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input/announcing | ignored | {} | []',
 		'change-reported/stale': 'ready/input/announcing | ignored | {} | []',
 		'queue-resumed': 'ready/input/announcing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/input/announcing | ignored | {} | []',
 		'held-write-released':
 			'ready/input/announcing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2280,10 +2221,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form/announcing | ignored | {} | []',
 		'change-reported/stale': 'ready/form/announcing | ignored | {} | []',
 		'queue-resumed': 'ready/form/announcing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/announcing | ignored | {} | []',
 		'held-write-released':
 			'ready/form/announcing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2374,10 +2312,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input-and-form/announcing | ignored | {} | []',
 		'change-reported/stale': 'ready/input-and-form/announcing | ignored | {} | []',
 		'queue-resumed': 'ready/input-and-form/announcing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/input-and-form/announcing | ignored | {} | []',
 		'held-write-released':
 			'ready/input-and-form/announcing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2453,10 +2388,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-proposed/same/asked':
 			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-canceled':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-canceled/stale': 'ready/queued | ignored | {} | []',
 		'change-announced':
-			'ready/resuming/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/resuming/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-announced/stale': 'ready/queued | ignored | {} | []',
 		'change-governed': 'ready/queued | ignored | {} | []',
 		'change-governed/vetoed': 'ready/queued | ignored | {} | []',
@@ -2469,10 +2404,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/queued | ignored | {} | []',
 		'change-reported/stale': 'ready/queued | ignored | {} | []',
 		'queue-resumed': 'ready/queued | ignored | {} | []',
-		'waiting-change-released':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/queued | ignored | {} | []',
 		'held-write-released':
 			'ready/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2562,10 +2494,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/governing | ignored | {} | []',
 		'change-reported/stale': 'ready/governing | ignored | {} | []',
 		'queue-resumed': 'ready/governing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/governing | ignored | {} | []',
 		'held-write-released':
 			'ready/governing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2645,26 +2574,23 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced': 'ready/governing/queued | ignored | {} | []',
 		'change-announced/stale': 'ready/governing/queued | ignored | {} | []',
 		'change-governed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":true}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":true}]',
 		'change-governed/vetoed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-governed/repeated':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-governed/equal':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-governed/stale': 'ready/governing/queued | ignored | {} | []',
 		'change-governed/failed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-governed/destroyed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-reported': 'ready/governing/queued | ignored | {} | []',
 		'change-reported/failed': 'ready/governing/queued | ignored | {} | []',
 		'change-reported/stale': 'ready/governing/queued | ignored | {} | []',
 		'queue-resumed': 'ready/governing/queued | ignored | {} | []',
-		'waiting-change-released':
-			'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/governing/queued | ignored | {} | []',
 		'held-write-released':
 			'ready/governing/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2755,10 +2681,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/form/governing | ignored | {} | []',
 		'change-reported/stale': 'ready/form/governing | ignored | {} | []',
 		'queue-resumed': 'ready/form/governing | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/governing/queued | accepted | {"pending":{"kind":"governing","id":1,"value":true,"settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/governing | ignored | {} | []',
 		'held-write-released':
 			'ready/form/governing | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2834,10 +2757,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-proposed/same/asked':
 			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-canceled':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
 		'change-canceled/stale': 'ready/announcing/asked | ignored | {} | []',
 		'change-announced':
-			'ready/resuming/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/resuming/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-announced/stale': 'ready/announcing/asked | ignored | {} | []',
 		'change-governed': 'ready/announcing/asked | ignored | {} | []',
 		'change-governed/vetoed': 'ready/announcing/asked | ignored | {} | []',
@@ -2850,10 +2773,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/announcing/asked | ignored | {} | []',
 		'change-reported/stale': 'ready/announcing/asked | ignored | {} | []',
 		'queue-resumed': 'ready/announcing/asked | ignored | {} | []',
-		'waiting-change-released':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"input-paste","cause":"first","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/announcing/asked | ignored | {} | []',
 		'held-write-released':
 			'ready/announcing/asked | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -2934,26 +2854,23 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced': 'ready/governing/asked | ignored | {} | []',
 		'change-announced/stale': 'ready/governing/asked | ignored | {} | []',
 		'change-governed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"}]',
 		'change-governed/vetoed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
 		'change-governed/repeated':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"repeated"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"repeated"}]',
 		'change-governed/equal':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"equal"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"equal"}]',
 		'change-governed/stale': 'ready/governing/asked | ignored | {} | []',
 		'change-governed/failed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"}]',
 		'change-governed/destroyed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"destroyed"}]',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"destroyed"}]',
 		'change-reported': 'ready/governing/asked | ignored | {} | []',
 		'change-reported/failed': 'ready/governing/asked | ignored | {} | []',
 		'change-reported/stale': 'ready/governing/asked | ignored | {} | []',
 		'queue-resumed': 'ready/governing/asked | ignored | {} | []',
-		'waiting-change-released':
-			'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/governing/asked | accepted | {"pending":{"kind":"governing","id":1,"value":true,"queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/governing/asked | ignored | {} | []',
 		'held-write-released':
 			'ready/governing/asked | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -3038,10 +2955,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input/awaiting-answer | ignored | {} | []',
 		'change-reported/stale': 'ready/input/awaiting-answer | ignored | {} | []',
 		'queue-resumed': 'ready/input/awaiting-answer | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input/awaiting-answer | accepted | {} | [{"type":"settle-proposal","outcome":"repeated"}]',
-		'waiting-change-released/same':
-			'ready/input/announcing/asked/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":false,"reason":"keyboard","cause":"second"}]',
+		'waiting-change-due': 'ready/input/awaiting-answer | ignored | {} | []',
 		'held-write-released':
 			'ready/input/awaiting-render | accepted | {"value":true,"owner":{"kind":"input","answer":{"kind":"settled"}},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -3133,10 +3047,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input/announcing/awaiting-answer | ignored | {} | []',
 		'change-reported/stale': 'ready/input/announcing/awaiting-answer | ignored | {} | []',
 		'queue-resumed': 'ready/input/announcing/awaiting-answer | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input/queued/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/input/queued/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/input/announcing/awaiting-answer | ignored | {} | []',
 		'held-write-released':
 			'ready/input/announcing | accepted | {"value":true,"owner":{"kind":"input","answer":{"kind":"settled"}},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -3214,10 +3125,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-proposed/same/asked':
 			'ready/input/queued/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-canceled':
-			'ready/input/resuming/queued/awaiting-answer | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"}]',
+			'ready/input/resuming/queued/awaiting-answer | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"}]',
 		'change-canceled/stale': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'change-announced':
-			'ready/input/resuming/queued | accepted | {"owner":{"kind":"input","answer":{"kind":"settled"}},"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":false}]',
+			'ready/input/resuming/queued | accepted | {"owner":{"kind":"input","answer":{"kind":"settled"}},"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null}]}} | [{"type":"resume-queue"},{"type":"emit-change","value":false}]',
 		'change-announced/stale': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'change-governed': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'change-governed/vetoed': 'ready/input/queued/awaiting-answer | ignored | {} | []',
@@ -3230,10 +3141,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'change-reported/stale': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'queue-resumed': 'ready/input/queued/awaiting-answer | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input/queued/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/input/queued/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":1,"value":false,"reason":"input-paste","cause":"first","settle":null,"queued":[{"value":true,"reason":"keyboard","cause":"second","settle":null},{"value":false,"reason":"input-clear","cause":"third","settle":null},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/input/queued/awaiting-answer | ignored | {} | []',
 		'held-write-released':
 			'ready/input/queued | accepted | {"value":true,"owner":{"kind":"input","answer":{"kind":"settled"}},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -3322,10 +3230,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/awaiting-render | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"none"}} | [{"type":"await-field-render"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/form/reporting | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3413,10 +3318,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input-and-form/awaiting-render | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"none"}} | [{"type":"await-field-render"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/input-and-form/reporting | ignored | {} | []',
 		'queue-resumed': 'ready/input-and-form/reporting | ignored | {} | []',
-		'waiting-change-released':
-			'ready/input-and-form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/input-and-form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/input-and-form/reporting | ignored | {} | []',
 		'held-write-released':
 			'ready/input-and-form/reporting/held | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3503,10 +3405,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/awaiting-render | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"none"}} | [{"type":"await-field-render"},{"type":"settle-proposal","outcome":"failed"},{"type":"emit-touched"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/form/reporting/touches | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/touches | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":true},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":true},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting/touches | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":true},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3593,10 +3492,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","outcome":"failed"}]',
 		'change-reported/stale': 'ready/form/reporting/equal | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/equal | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"equal"},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"equal"},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting/equal | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"equal"},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3683,10 +3579,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/awaiting-render | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"none"}} | [{"type":"await-field-render"},{"type":"release-held-write","value":false},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/form/reporting/held | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/held | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":false},"queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":false},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting/held | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3768,15 +3661,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-governed/failed': 'ready/form/reporting/queued | ignored | {} | []',
 		'change-governed/destroyed': 'ready/form/reporting/queued | ignored | {} | []',
 		'change-reported':
-			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/failed':
-			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/form/reporting/queued | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/queued | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"none"},"queued":[{"value":false,"reason":"keyboard","cause":"second"},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting/queued | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
 		'program-value-set':
@@ -3857,10 +3747,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/disabled | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"none"}} | [{"type":"await-field-render"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"},{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
 		'change-reported/stale': 'ready/form/reporting/disabled-since | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/disabled-since | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/disabled-since | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same':
-			'ready/form/reporting/disabled-since | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'ready/form/reporting/disabled-since | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/disabled-since | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[]}} | []',
 		'program-value-set':
@@ -3942,15 +3829,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-governed/failed': 'ready/form/reporting/held-and-queued | ignored | {} | []',
 		'change-governed/destroyed': 'ready/form/reporting/held-and-queued | ignored | {} | []',
 		'change-reported':
-			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"release-held-write","value":false},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"release-held-write","value":false},{"type":"resume-queue"},{"type":"emit-change","value":true},{"type":"settle-proposal","outcome":"emitted"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/failed':
-			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"release-held-write","value":false},{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
+			'ready/form/resuming/queued | accepted | {"fieldReport":{"kind":"awaiting-render"},"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | [{"type":"await-field-render"},{"type":"release-held-write","value":false},{"type":"resume-queue"},{"type":"settle-proposal","outcome":"failed"},{"type":"relay-value","value":true,"source":"proposed"}]',
 		'change-reported/stale': 'ready/form/reporting/held-and-queued | ignored | {} | []',
 		'queue-resumed': 'ready/form/reporting/held-and-queued | ignored | {} | []',
-		'waiting-change-released':
-			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":false},"queued":[{"value":false,"reason":"keyboard","cause":"second"},{"value":true,"reason":"keyboard","cause":"second"}]}} | []',
-		'waiting-change-released/same':
-			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":false},"queued":[{"value":false,"reason":"keyboard","cause":"second"},{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
+		'waiting-change-due': 'ready/form/reporting/held-and-queued | ignored | {} | []',
 		'held-write-released':
 			'ready/form/reporting/held-and-queued | accepted | {"pending":{"kind":"reporting","id":1,"value":true,"reported":{"kind":"change","changes":true,"touches":false},"told":{"disabled":false,"readonly":false,"own":false},"held":{"kind":"value","value":true},"queued":[{"value":false,"reason":"keyboard","cause":"second"}]}} | []',
 		'program-value-set':
@@ -4007,25 +3891,25 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/resuming | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/resuming | ignored | {} | []',
 		'change-proposed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
 		'change-proposed/same':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
 		'change-proposed/same-announced':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
 		'change-proposed/same-reported':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"none","cause":"program"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-proposed/item-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/clear-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/escape-key':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
 		'change-proposed/chip-remove-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/asked':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"input-change","cause":"click"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"input-change","cause":"click"}]}} | []',
 		'change-proposed/same/asked':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":false,"reason":"none","cause":"program"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-canceled': 'ready/resuming | ignored | {} | []',
 		'change-canceled/stale': 'ready/resuming | ignored | {} | []',
 		'change-announced': 'ready/resuming | ignored | {} | []',
@@ -4041,9 +3925,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/resuming | ignored | {} | []',
 		'change-reported/stale': 'ready/resuming | ignored | {} | []',
 		'queue-resumed': 'ready | accepted | {"pending":{"kind":"none"}} | []',
-		'waiting-change-released':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same': 'ready/resuming | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'waiting-change-due': 'ready/resuming | ignored | {} | []',
 		'held-write-released':
 			'ready/resuming | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -4099,25 +3981,25 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/resuming/queued | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/resuming/queued | ignored | {} | []',
 		'change-proposed':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
 		'change-proposed/same':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
 		'change-proposed/same-announced':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
 		'change-proposed/same-reported':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-proposed/item-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/clear-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/escape-key':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
 		'change-proposed/chip-remove-press':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
 		'change-proposed/asked':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"input-change","cause":"click"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"input-change","cause":"click"}]}} | []',
 		'change-proposed/same/asked':
-			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program"}]}} | []',
 		'change-canceled': 'ready/resuming/queued | ignored | {} | []',
 		'change-canceled/stale': 'ready/resuming/queued | ignored | {} | []',
 		'change-announced': 'ready/resuming/queued | ignored | {} | []',
@@ -4133,11 +4015,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'ready/resuming/queued | ignored | {} | []',
 		'change-reported/stale': 'ready/resuming/queued | ignored | {} | []',
 		'queue-resumed':
-			'ready/resuming | accepted | {"pending":{"kind":"resuming","queued":[]}} | [{"type":"release-waiting-change","proposal":{"value":true,"reason":"keyboard","cause":"second"}},{"type":"resume-queue"}]',
-		'waiting-change-released':
-			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[{"value":true,"reason":"keyboard","cause":"second"}]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
-		'waiting-change-released/same':
-			'ready/resuming/queued | ignored | {} | [{"type":"settle-proposal","outcome":"equal"}]',
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"answer-waiting-change"},{"type":"resume-queue"}]',
+		'waiting-change-due': 'ready/resuming/queued | ignored | {} | []',
 		'held-write-released':
 			'ready/resuming/queued | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
 		'program-value-set':
@@ -4154,7 +4033,194 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-render-passed': 'ready/resuming/queued | ignored | {} | []',
 		'owner-render-passed': 'ready/resuming/queued | ignored | {} | []',
 		'owner-render-passed/stale': 'ready/resuming/queued | ignored | {} | []',
-		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | [{"type":"settle-proposal","outcome":"refused"}]',
+		destroyed:
+			'destroyed | accepted | {"kind":"destroyed"} | [{"type":"settle-proposal","outcome":"refused"},{"type":"settle-proposal","outcome":"refused"}]',
+	},
+	'ready/resuming/answering': {
+		'value-input-changed':
+			'ready/input/resuming/answering | accepted | {"value":true,"owner":{"kind":"input","answer":{"kind":"settled"}},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		'value-input-changed/same':
+			'ready/input/resuming/answering | accepted | {"owner":{"kind":"input","answer":{"kind":"settled"}}} | []',
+		'value-input-changed/undefined': 'ready/resuming/answering | ignored | {} | []',
+		'default-value-input-changed': 'ready/resuming/answering | ignored | {} | []',
+		'disabled-input-changed':
+			'ready/disabled | accepted | {"disabledByInput":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'disabled-input-changed/off': 'ready/resuming/answering | ignored | {} | []',
+		'governor-disabled-changed':
+			'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'governor-disabled-changed/off': 'ready/resuming/answering | ignored | {} | []',
+		'field-disabled-changed':
+			'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+		'field-disabled-changed/off': 'ready/resuming/answering | ignored | {} | []',
+		'readonly-input-changed':
+			'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
+		'readonly-input-changed/off': 'ready/resuming/answering | ignored | {} | []',
+		'id-input-changed': 'ready/resuming/answering | accepted | {} | [{"type":"await-render"}]',
+		initialised: 'ready/resuming/answering | ignored | {} | []',
+		rendered: 'ready/resuming/answering | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/resuming/answering | ignored | {} | []',
+		'label-resolved/none': 'ready/resuming/answering | ignored | {} | []',
+		'form-value-written':
+			'ready/form-written/resuming/answering | accepted | {"value":true,"formWrite":{"kind":"seen"},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-form-written","value":true},{"type":"relay-value","value":true,"source":"written"}]',
+		'form-disabled-changed':
+			'ready/disabled | accepted | {"disabledByForm":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'form-disabled-changed/off': 'ready/resuming/answering | ignored | {} | []',
+		'form-change-registered':
+			'ready/form/resuming/answering | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/resuming/answering | ignored | {} | []',
+		'change-proposed':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
+		'change-proposed/same':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+		'change-proposed/same-announced':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+		'change-proposed/same-reported':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+		'change-proposed/item-press':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/clear-press':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/escape-key':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
+		'change-proposed/chip-remove-press':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/asked':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"input-change","cause":"click"}]}} | []',
+		'change-proposed/same/asked':
+			'ready/resuming/answering | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"input-clear","cause":"third"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+		'change-canceled': 'ready/resuming/answering | ignored | {} | []',
+		'change-canceled/stale': 'ready/resuming/answering | ignored | {} | []',
+		'change-announced': 'ready/resuming/answering | ignored | {} | []',
+		'change-announced/stale': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/vetoed': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/repeated': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/equal': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/stale': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/failed': 'ready/resuming/answering | ignored | {} | []',
+		'change-governed/destroyed': 'ready/resuming/answering | ignored | {} | []',
+		'change-reported': 'ready/resuming/answering | ignored | {} | []',
+		'change-reported/failed': 'ready/resuming/answering | ignored | {} | []',
+		'change-reported/stale': 'ready/resuming/answering | ignored | {} | []',
+		'queue-resumed':
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":false,"reason":"input-clear","cause":"third"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due':
+			'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"reason":"keyboard","cause":"second","queued":[{"value":false,"reason":"input-clear","cause":"third"}]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"reason":"keyboard","cause":"second"}]',
+		'held-write-released':
+			'ready/resuming/answering | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		'program-value-set':
+			'ready/resuming/answering | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/resuming/answering | ignored | {} | [{"type":"report-field-blurred"}]',
+		'focus-lost': 'ready/resuming/answering | ignored | {} | []',
+		'popup-opened': 'ready/resuming/answering/popup-open | accepted | {"popup":"open"} | []',
+		'popup-closed': 'ready/resuming/answering | ignored | {} | []',
+		'popup-closed/escape-key': 'ready/resuming/answering | ignored | {} | []',
+		'popup-closed/outside-press': 'ready/resuming/answering | ignored | {} | []',
+		'popup-closed/focus-out': 'ready/resuming/answering | ignored | {} | []',
+		'field-render-passed': 'ready/resuming/answering | ignored | {} | []',
+		'owner-render-passed': 'ready/resuming/answering | ignored | {} | []',
+		'owner-render-passed/stale': 'ready/resuming/answering | ignored | {} | []',
+		destroyed:
+			'destroyed | accepted | {"kind":"destroyed"} | [{"type":"settle-proposal","outcome":"refused"},{"type":"settle-proposal","outcome":"refused"}]',
+	},
+	'ready/resuming/answering-same': {
+		'value-input-changed':
+			'ready/input/resuming/answering-same | accepted | {"value":true,"owner":{"kind":"input","answer":{"kind":"settled"}},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		'value-input-changed/same':
+			'ready/input/resuming/answering-same | accepted | {"owner":{"kind":"input","answer":{"kind":"settled"}}} | []',
+		'value-input-changed/undefined': 'ready/resuming/answering-same | ignored | {} | []',
+		'default-value-input-changed': 'ready/resuming/answering-same | ignored | {} | []',
+		'disabled-input-changed':
+			'ready/disabled | accepted | {"disabledByInput":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'disabled-input-changed/off': 'ready/resuming/answering-same | ignored | {} | []',
+		'governor-disabled-changed':
+			'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'governor-disabled-changed/off': 'ready/resuming/answering-same | ignored | {} | []',
+		'field-disabled-changed':
+			'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+		'field-disabled-changed/off': 'ready/resuming/answering-same | ignored | {} | []',
+		'readonly-input-changed':
+			'ready/readonly | accepted | {"readonly":true} | [{"type":"relay-readonly","readonly":true}]',
+		'readonly-input-changed/off': 'ready/resuming/answering-same | ignored | {} | []',
+		'id-input-changed': 'ready/resuming/answering-same | accepted | {} | [{"type":"await-render"}]',
+		initialised: 'ready/resuming/answering-same | ignored | {} | []',
+		rendered: 'ready/resuming/answering-same | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/resuming/answering-same | ignored | {} | []',
+		'label-resolved/none': 'ready/resuming/answering-same | ignored | {} | []',
+		'form-value-written':
+			'ready/form-written/resuming/answering-same | accepted | {"value":true,"formWrite":{"kind":"seen"},"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-form-written","value":true},{"type":"relay-value","value":true,"source":"written"}]',
+		'form-disabled-changed':
+			'ready/disabled | accepted | {"disabledByForm":true} | [{"type":"relay-disabled","disabled":true},{"type":"report-field-disabled","disabled":true}]',
+		'form-disabled-changed/off': 'ready/resuming/answering-same | ignored | {} | []',
+		'form-change-registered':
+			'ready/form/resuming/answering-same | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-proposed':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"input-change","cause":"click","settle":null}]}} | []',
+		'change-proposed/same':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+		'change-proposed/same-announced':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program","settle":null}]}} | []',
+		'change-proposed/same-reported':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+		'change-proposed/item-press':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"item-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/clear-press':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"clear-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/escape-key':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"escape-key","cause":"key","settle":null}]}} | []',
+		'change-proposed/chip-remove-press':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"chip-remove-press","cause":"click","settle":null}]}} | []',
+		'change-proposed/asked':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":true,"reason":"input-change","cause":"click"}]}} | []',
+		'change-proposed/same/asked':
+			'ready/resuming/answering-same | accepted | {"pending":{"kind":"resuming","turn":"answering","queued":[{"value":false,"reason":"input-clear","cause":"third"},{"value":true,"reason":"keyboard","cause":"second"},{"value":false,"reason":"none","cause":"program"}]}} | []',
+		'change-canceled': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-canceled/stale': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-announced': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-announced/stale': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/vetoed': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/repeated': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/equal': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/stale': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/failed': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-governed/destroyed': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-reported': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-reported/failed': 'ready/resuming/answering-same | ignored | {} | []',
+		'change-reported/stale': 'ready/resuming/answering-same | ignored | {} | []',
+		'queue-resumed':
+			'ready/resuming/queued | accepted | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"resume-queue"},{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due':
+			'ready/resuming/queued | ignored | {"pending":{"kind":"resuming","turn":"next","queued":[{"value":true,"reason":"keyboard","cause":"second"}]}} | [{"type":"settle-proposal","outcome":"equal"}]',
+		'held-write-released':
+			'ready/resuming/answering-same | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		'program-value-set':
+			'ready/resuming/answering-same | accepted | {"value":true,"fieldReport":{"kind":"awaiting-render"}} | [{"type":"await-field-render"},{"type":"relay-value","value":true,"source":"written"}]',
+		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/resuming/answering-same | ignored | {} | [{"type":"report-field-blurred"}]',
+		'focus-lost': 'ready/resuming/answering-same | ignored | {} | []',
+		'popup-opened': 'ready/resuming/answering-same/popup-open | accepted | {"popup":"open"} | []',
+		'popup-closed': 'ready/resuming/answering-same | ignored | {} | []',
+		'popup-closed/escape-key': 'ready/resuming/answering-same | ignored | {} | []',
+		'popup-closed/outside-press': 'ready/resuming/answering-same | ignored | {} | []',
+		'popup-closed/focus-out': 'ready/resuming/answering-same | ignored | {} | []',
+		'field-render-passed': 'ready/resuming/answering-same | ignored | {} | []',
+		'owner-render-passed': 'ready/resuming/answering-same | ignored | {} | []',
+		'owner-render-passed/stale': 'ready/resuming/answering-same | ignored | {} | []',
+		destroyed:
+			'destroyed | accepted | {"kind":"destroyed"} | [{"type":"settle-proposal","outcome":"refused"},{"type":"settle-proposal","outcome":"refused"}]',
 	},
 	destroyed: {
 		'value-input-changed': 'destroyed | ignored | {} | []',
@@ -4206,8 +4272,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-reported/failed': 'destroyed | ignored | {} | []',
 		'change-reported/stale': 'destroyed | ignored | {} | []',
 		'queue-resumed': 'destroyed | ignored | {} | []',
-		'waiting-change-released': 'destroyed | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
-		'waiting-change-released/same': 'destroyed | ignored | {} | [{"type":"settle-proposal","outcome":"refused"}]',
+		'waiting-change-due': 'destroyed | ignored | {} | []',
 		'held-write-released': 'destroyed | ignored | {} | []',
 		'program-value-set': 'destroyed | ignored | {} | []',
 		focused: 'destroyed | ignored | {} | []',
@@ -4311,6 +4376,7 @@ describe('form control transition table', () => {
 			expect(rows).toContain('ready/form/reporting/held-and-queued');
 			expect(rows).toContain('ready/resuming');
 			expect(rows).toContain('ready/resuming/queued');
+			expect(rows).toContain('ready/resuming/answering');
 			expect(labelKinds).toEqual(['marked', 'none']);
 			expect(rows).toContain('ready/labelled');
 		});

@@ -20,7 +20,7 @@ import type {
 import { brnOwnerRendered } from './brn-form-control-owner-answer';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnChangesRelayed } from './brn-form-control-relay';
-import { brnQueueResumed, brnWaitingChangeReleased } from './brn-form-control-resuming';
+import { brnQueueResumed, brnWaitingChangeDue } from './brn-form-control-resuming';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
 import { brnPendingDestroyed, brnProposalRefused } from './brn-form-control-settlement';
@@ -103,7 +103,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-governed':
 		case 'change-reported':
 		case 'queue-resumed':
-		case 'waiting-change-released':
+		case 'waiting-change-due':
 		case 'focused':
 		case 'focus-lost':
 		case 'popup-opened':
@@ -160,9 +160,9 @@ function unready<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> | null {
-	if (event.type === 'change-proposed') return { state, commands: brnProposalRefused(event.settle), result: IGNORED };
-	if (event.type !== 'waiting-change-released') return null;
-	return { state, commands: brnProposalRefused(event.proposal.settle), result: IGNORED };
+	return event.type === 'change-proposed'
+		? { state, commands: brnProposalRefused(event.settle), result: IGNORED }
+		: null;
 }
 
 function ready<Value, Cause, Change, Touch>(
@@ -216,8 +216,8 @@ function ready<Value, Cause, Change, Touch>(
 		case 'queue-resumed': {
 			return brnValueKept(brnQueueResumed(state));
 		}
-		case 'waiting-change-released': {
-			return brnValueKept(brnWaitingChangeReleased(state, event.proposal, context));
+		case 'waiting-change-due': {
+			return brnValueKept(brnWaitingChangeDue(state, context));
 		}
 		case 'focused': {
 			return brnValueKept(

@@ -138,8 +138,8 @@ export function brnRunFormControlCommand<Value>(
 			target.send({ type: 'queue-resumed' });
 			return;
 		}
-		case 'release-waiting-change': {
-			target.send({ type: 'waiting-change-released', proposal: command.proposal });
+		case 'answer-waiting-change': {
+			target.send({ type: 'waiting-change-due' });
 			return;
 		}
 		case 'emit-touched': {

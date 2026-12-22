@@ -110,7 +110,7 @@ export function brnChangeEnded<Value, Cause, Change, Touch>(
 ): BrnFormControlReadyStep<Value, Cause, Change, Touch> {
 	if (queued.length === 0) return { state: { ...state, pending: { kind: 'none' } }, commands, result: ACCEPTED };
 	return {
-		state: { ...state, pending: { kind: 'resuming', queued } },
+		state: { ...state, pending: { kind: 'resuming', turn: 'next', queued } },
 		commands: [{ type: 'resume-queue' }, ...commands],
 		result: ACCEPTED,
 	};
