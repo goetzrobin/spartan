@@ -5,16 +5,23 @@ import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, get, settle } from './brn-navigation-menu-testing.test';
 
-const inner = (extra = '') => `
+const inner = (extra = '', more = '') => `
 	<div brnNavigationMenu ${extra}>
 		<ul brnNavigationMenuList style="list-style: none">
 			<li brnNavigationMenuItem value="one">
 				<button brnNavigationMenuTrigger data-testid="trigger">One</button>
 				<ng-template brnNavigationMenuContent><div data-testid="content" style="padding: 8px"><button data-testid="button">Button</button></div></ng-template>
 			</li>
+			${more}
 		</ul>
 		<brn-navigation-menu-viewport />
 	</div>`;
+
+const secondItem = `
+	<li brnNavigationMenuItem value="two">
+		<button brnNavigationMenuTrigger data-testid="second-trigger">Two</button>
+		<ng-template brnNavigationMenuContent>Two</ng-template>
+	</li>`;
 
 @Component({
 	imports: [BrnNavigationMenuImports],
@@ -25,7 +32,7 @@ const inner = (extra = '') => `
 				<li brnNavigationMenuItem value="outer">
 					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
 					<ng-template brnNavigationMenuContent>
-						<div data-testid="outer-content" style="width: 300px">${inner()}</div>
+						<div data-testid="outer-content" style="width: 300px">${inner('', secondItem)}</div>
 					</ng-template>
 				</li>
 			</ul>
@@ -53,6 +60,7 @@ class InPopover {}
 	template: `
 		<button data-testid="before">Before</button>
 		${inner('defaultValue="one"')}
+		<button data-testid="after">After</button>
 		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 0">Elsewhere</p>
 	`,
 })
@@ -112,6 +120,24 @@ describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer mo
 		await settle(fixture, 400);
 		expect(find('content')).not.toBeNull();
 	});
+	it('Tab from the open trigger moves on when the content holds nothing to focus', async () => {
+		await start(Root);
+		get('button').remove();
+		get('trigger').focus();
+		await key('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
+		expect(find('content')).not.toBeNull();
+	});
+
+	it('Tab from the open trigger of a nested menu reaches a plain button in its content', async () => {
+		await start(Nested);
+		await click('outer-trigger');
+		await click('trigger');
+		get('trigger').focus();
+		await key('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('button');
+	});
+
 	it('Tab from the open trigger reaches a plain button in the content', async () => {
 		await start(Root);
 		get('trigger').focus();

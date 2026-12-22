@@ -133,7 +133,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		) {
 			event.preventDefault();
 			event.stopPropagation();
-			if (this._active()) this._enterPanel();
+			if (this._active()) this._panelEntry()?.focus();
 			else this._press('keyboard', event);
 			return;
 		}
@@ -150,19 +150,27 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		}
 		if (state.kind !== 'open') return;
 		if (state.mode.kind === 'hovering') return;
+		if (!event.shiftKey) {
+			this._focusOn(this._panelEntry(), event);
+			return;
+		}
 		event.preventDefault();
-		if (event.shiftKey) this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
-		else this._enterPanel();
-	}
-
-	private _enterPanel(): void {
-		const content = this._menu.popover.parts.content();
-		const first = content === null ? null : (brnTabbables(content)[0] ?? content);
-		(this._menu.tabTarget(this._element, false) ?? first)?.focus();
+		this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
 	}
 
 	private _nestedTab(event: KeyboardEvent): void {
-		const target = this._menu.tabTarget(this._element, event.shiftKey);
+		const into = this._active() && !event.shiftKey;
+		this._focusOn(into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey), event);
+	}
+
+	private _panelEntry(): HTMLElement | null {
+		const parts = this._menu.popover.parts;
+		const area = parts.hoverArea();
+		const first = area === null ? null : (brnTabbables(area)[0] ?? parts.content());
+		return this._menu.tabTarget(this._element, false) ?? first;
+	}
+
+	private _focusOn(target: HTMLElement | null, event: KeyboardEvent): void {
 		if (target === null) return;
 		event.preventDefault();
 		target.focus();
