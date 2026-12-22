@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopover } from '../brn-popover';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
 import { injectBrnPopover, injectBrnPopoverWithPosition } from '../inject-brn-popover';
-import { provideBrnPopoverConfig, provideBrnPopoverConfigLayer } from './brn-popover-settings';
+import {
+	type BrnPopoverSettingInput,
+	provideBrnPopoverConfig,
+	provideBrnPopoverConfigLayer,
+} from './brn-popover-settings';
 
 @Directive({
 	selector: '[brnTestTip]',
@@ -92,5 +96,36 @@ describe.each(brnChangeDetectionModes)('two config layers on one host (%s)', (_m
 		fixture.detectChanges();
 		expect(document.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-settings')).toBe(settings);
 		fixture.destroy();
+	});
+});
+
+@Component({
+	imports: [BrnPopover],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: '<div brnPopover [outsidePress]="outsidePress()"></div>',
+})
+class OutsidePressHost {
+	public readonly outsidePress = signal<BrnPopoverSettingInput<'outsidePress'>>(undefined);
+	public readonly popover = viewChild.required(BrnPopover);
+}
+
+describe('the outsidePress setting', () => {
+	it('is what the component decides, until the config or the input says otherwise', () => {
+		const plain = TestBed.createComponent(OutsidePressHost);
+		plain.detectChanges();
+		expect(plain.componentInstance.popover().api.settings.outsidePress()).toBe('component');
+
+		TestBed.resetTestingModule();
+		TestBed.configureTestingModule({ providers: [provideBrnPopoverConfig({ outsidePress: 'sloppy' })] });
+		const configured = TestBed.createComponent(OutsidePressHost);
+		configured.detectChanges();
+		expect(configured.componentInstance.popover().api.settings.outsidePress()).toBe('sloppy');
+
+		configured.componentInstance.outsidePress.set({ mouse: 'intentional', touch: 'sloppy' });
+		configured.detectChanges();
+		expect(configured.componentInstance.popover().api.settings.outsidePress()).toEqual({
+			mouse: 'intentional',
+			touch: 'sloppy',
+		});
 	});
 });

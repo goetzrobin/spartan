@@ -1,6 +1,7 @@
 import type { Provider } from '@angular/core';
 import { type BrnConfigLayer, type BrnPx, brnLayeredConfig, brnPx } from '@spartan-ng/brain/core';
 import type { BrnScrollBehavior } from '../model/brn-popover-model';
+import type { BrnOutsidePressSetting } from '../model/brn-popover-outside-press';
 import type {
 	BrnAlign,
 	BrnAlignCollision,
@@ -24,6 +25,7 @@ export interface BrnPopoverConfig {
 	readonly arrowPadding: BrnPx;
 	readonly trackPosition: boolean;
 	readonly scrollBehavior: BrnScrollBehavior;
+	readonly outsidePress: BrnOutsidePressSetting;
 }
 
 export type BrnPopoverSetting = keyof BrnPopoverConfig;
@@ -46,6 +48,7 @@ export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
 	'arrowPadding',
 	'trackPosition',
 	'scrollBehavior',
+	'outsidePress',
 ];
 
 export const BRN_POPOVER_DEFAULTS: BrnPopoverConfig = {
@@ -60,6 +63,7 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverConfig = {
 	arrowPadding: brnPx(5),
 	trackPosition: false,
 	scrollBehavior: 'reposition',
+	outsidePress: 'component',
 };
 
 const popoverConfig = brnLayeredConfig<BrnPopoverConfig>('BrnPopoverConfig', BRN_POPOVER_DEFAULTS);

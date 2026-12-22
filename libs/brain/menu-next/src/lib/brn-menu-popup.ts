@@ -61,6 +61,7 @@ export class BrnMenuPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: null,
 	});
 
 	private readonly _ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
