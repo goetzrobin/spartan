@@ -71,24 +71,27 @@ async function flick(page: Page, drawer: Locator, grab: { x: number; y: number }
 		([start, end]) => {
 			const target = document.elementFromPoint(start.x, start.y);
 			if (target === null) throw new Error('nothing under the pointer');
-			const fire = (type: string, point: { x: number; y: number }, buttons: number) =>
-				target.dispatchEvent(
-					new PointerEvent(type, {
-						bubbles: true,
-						cancelable: true,
-						composed: true,
-						pointerId: 1,
-						pointerType: 'mouse',
-						button: type === 'pointermove' ? -1 : 0,
-						buttons,
-						clientX: point.x,
-						clientY: point.y,
-					}),
-				);
-			fire('pointerdown', start, 1);
-			fire('pointermove', start, 1);
-			fire('pointermove', end, 1);
-			fire('pointerup', end, 0);
+			const pressedAt = performance.now();
+			const fire = (type: string, point: { x: number; y: number }, buttons: number, afterMs: number) => {
+				const event = new PointerEvent(type, {
+					bubbles: true,
+					cancelable: true,
+					composed: true,
+					pointerId: 1,
+					pointerType: 'mouse',
+					button: type === 'pointermove' ? -1 : 0,
+					buttons,
+					clientX: point.x,
+					clientY: point.y,
+				});
+				// Events sent in one task can share a timestamp, and a drag of no duration has no velocity.
+				Object.defineProperty(event, 'timeStamp', { value: pressedAt + afterMs });
+				target.dispatchEvent(event);
+			};
+			fire('pointerdown', start, 1, 0);
+			fire('pointermove', start, 1, 16);
+			fire('pointermove', end, 1, 32);
+			fire('pointerup', end, 0, 40);
 		},
 		[from, { x: from.x + by.x, y: from.y + by.y }] as const,
 	);
