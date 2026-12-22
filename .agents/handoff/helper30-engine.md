@@ -188,11 +188,15 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - the menu trigger sends no release while its open is only requested (`_active()` in
       `brn-menu-trigger.ts`), so a controlled hover menu keeps the old fault. That is for the menu's helper;
     - a spec in select-next for the `release` it sends (mouse, pen, touch), with the release events of sel-374.
-20. brnProgram (commit 38f93dd78 on `claude/helper30-program`): a throwing command no longer stops the later
-    ones. It lands only together with helper31's form-control `failed` change (one pull request, this commit
-    first) and after the field-next fix. Still to do there: the rule in AGENTS.md, a model lists a command
-    only if it is true without the one before it. A nested program's errors stay an `AggregateError` inside
-    the outer one. Review: finding 1 (field-next), finding 2 (form-control-next).
+20. brnProgram, branch `claude/helper30-program`. The rule (lead, 2026-12-22): a command that throws stops the
+    commands behind it in its own list; the queued events are still stepped, also behind a queued event whose
+    `update` throws; `send` throws at the end, one error as it is, several as one `AggregateError`. Lands with
+    helper31's form-control `failed` unit, after field-next. The AGENTS.md paragraph goes to the owner through
+    the lead, not into a commit. Reviews: `program-review-2-f21abbd8b.txt` (of the first, dropped rule) and
+    `program-command-lists-b6ee4bb26.txt` (every command list under three rules). The second names the states
+    that hang after a throw, on main too: O1 to O5 and O9 end with an explicit answer to a failed
+    `report-change` (helper31); O6 to O8 (a panel, tab or indicator whose view throws while it is created),
+    O10 and O11 are open.
     Parked, not on any branch: `run(command, answer)`. The program hands the runner a function that steps the
     command's own result before the events queued meanwhile; once per command, only while it runs, else an
     error; `overlay-true-events` judges it like a send. Written with 9 core tests (never run) and lint tests

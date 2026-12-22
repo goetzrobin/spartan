@@ -1,0 +1,151 @@
+STATIC READING ONLY. Nothing was changed, committed or run. Paths are under /tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain.
+
+**The tree moved while I read.** HEAD is now b6ee4bb26, "skip the rest of a step when one of its commands throws, but keep the queue". So HEAD already implements your third rule. Rule names below:
+- **MAIN** = the rest of the list and the queue are dropped.
+- **RUN-ALL** = commits 38f93dd78..f21abbd8b.
+- **SKIP+QUEUE** = your third rule = current HEAD.
+
+## Result
+
+- **RUN-ALL is harmful only in the four known cases.** I found no fifth one in the assigned libraries.
+- **There are many opposite cases**, where skipping leaves a state waiting for ever. The worst ones are bugs on main today, and HEAD keeps them.
+- **Queued events:** I found no case where stepping the queue after a throw (RUN-ALL and SKIP+QUEUE) is untrue or harmful.
+- **For HEAD I found nothing worse than main**, so nothing here blocks landing it. RUN-ALL would need K1-K4 fixed first.
+- **Recommended fix, whichever rule wins:** `report-change` in form-control should always end in an explicit answer to `settle` and to the relay. `announce-change` already does this with try/finally. That closes K2, O1, O2, O3, O4, O5 and O9.
+
+**What can throw**
+- Angular's `OutputEmitterRef.emit` catches listener errors (I read `@angular/core/fesm2022/_resource-chunk.mjs:38-58`). So `(valueChange)`, `(openChange)` and similar handlers do not stop a list, unless the app's own ErrorHandler throws.
+- What does throw:
+  - the form change function (a validator that throws inside `setValue`; this Angular detail is from memory, not checked)
+  - callback inputs
+  - `createEmbeddedView`
+  - storage
+
+**Tests:** I searched the specs for throwing code and found no component test for any case below. Only core/src/helpers/brn-program.spec.ts tests the rule itself. The nearest others cover output handlers that throw: toggle-next/src/lib/brn-toggle.spec.ts:608 and tabs-next/src/lib/brn-tabs-review.spec.ts:560.
+
+## A. Later command untrue after a throw (speaks against RUN-ALL)
+
+All four were known. I read K1 and K2 fully, K3 and K4 only at the lines named.
+
+**K1. field-next submit** (field-next/src/lib/model/brn-form-model.ts:204, runner brn-form-cell.ts:78)
+- Order: `validate-fields` (a `validate` input throws), then `settle-submit`.
+- MAIN: no `formSubmit`. But the capture listener (brn-form.ts:96-103) throws before any `preventDefault`, so a plain form is submitted natively by the browser.
+- RUN-ALL: the field is `validating`, which does not block, so `formSubmit` is emitted for an unvalidated form.
+- SKIP+QUEUE: same as MAIN, native submit included.
+- Must fix for RUN-ALL. For HEAD it is an old bug: prevent the event before validating.
+
+**K2. form-control-next failed write** (form-control-next/src/lib/model/brn-form-control-changes.ts:186-191, runner `report-change`)
+- Order: `report-change` throws, then `emit-change`, `emit-touched`, `settle(true)`, the next `announce-change`, `relay-value`, `await-field-render`.
+- RUN-ALL effects:
+  - input-otp submits (brn-input-otp-entry.ts:78)
+  - autocomplete `submitOnItemClick` submits (brn-autocomplete-input.ts:111)
+  - slider emits its commit (brn-slider-steps.ts:67). A drag records `applied`, so it also commits on release (brn-slider-pointer.ts:82).
+- MAIN and SKIP+QUEUE: none of that happens, but see O1-O5.
+- Must fix for RUN-ALL.
+
+**K3. questionnaire-next `brnSkip`** (model/brn-questionnaire-navigation.ts:127-135)
+- Order: `emit-value` (form listener throws), then `submit-form`.
+- MAIN and SKIP+QUEUE: no submit. RUN-ALL: submits. Must fix for RUN-ALL.
+
+**K4. Same root as K2:** `valueChange` is emitted although the form write threw. MAIN and SKIP+QUEUE: not emitted. RUN-ALL: emitted.
+
+## B. Skipping leaves a state waiting (speaks for RUN-ALL)
+
+In every row SKIP+QUEUE behaves like MAIN, because the skipped command is in the same list. Worst first. None blocks HEAD.
+
+**O1. A grouped toggle is dead for ever**
+- Where: toggle-group-next/src/lib/brn-toggle-group.ts:190; form-control-next/src/lib/model/brn-form-control-changes.ts:174-179 and 210.
+- Order: click a toggle in a group bound to a form; the item control goes to `governing`; the group control's `report-change` throws; its `settle-proposal` is skipped.
+- MAIN and SKIP+QUEUE: the item leaves `governing` only through `change-governed`, which only that settle sends. Every later click on that toggle is queued and never answered.
+- RUN-ALL: answered.
+- checkbox-group has the same shape (checkbox-next/src/lib/brn-checkbox-group-program.ts:113-116), and its group `pending` hangs too. I read only that part of checkbox.
+
+**O2. Reports to the field stop for ever**
+- Where: form-control-next/src/lib/model/brn-form-control-field.ts:34-43.
+- The state goes to `awaiting-render`, then `await-field-render` is skipped because `report-change` or `relay-value` threw. `relay-value` throws when a value set from outside reaches an app comparer or `itemToStringLabel` that throws.
+- MAIN and SKIP+QUEUE: `awaiting-render` never ends, so this control never reports a value to its field again. Without Angular forms that kills dirty, on-change validation and server-error clearing.
+- RUN-ALL: works.
+
+**O3. A control stays `announcing`**
+- Where: brn-form-control-changes.ts:110-114. A second proposal was made during the first one's details handler, and the first write throws.
+- MAIN and SKIP+QUEUE: the next `announce-change` is skipped, so every later proposal only queues.
+- RUN-ALL: continues.
+
+**O4. combobox**
+- (a) combobox-next/src/lib/model/brn-combobox-selection.ts:219: `pending: proposed` waits for `value-settled`. After a failed write, a later form write only makes it `answered`, and the input text stops following the value until the next successful pick. RUN-ALL: commits, and matches the control's value.
+- (b) brn-combobox-mount.ts:117: `propose-value`, then `await-list-render`. The list stays `rendering`, so a later autofill matches by value only until the list unmounts.
+
+**O5. The component shows the old value**
+- `relay-value` is skipped after a failed write, although the control already holds the new value.
+- radio-group: the radios are not told, so `aria-checked` is stale. autocomplete and select: the model keeps the old value.
+- RUN-ALL: in step.
+
+**O6. accordion**
+- Where: accordion-next/src/lib/model/brn-accordion-changes.ts:62-79 and 173; brn-accordion-entries.ts:218-225.
+- Order: item B opens and its `mount-panel` throws (a component constructor in the template).
+- MAIN and SKIP+QUEUE: `measure-panel` of B and of every later entry is skipped. B hangs in `opening`, and a later item that was closing hangs in `closing` and never unmounts. A skipped `render-lazy` is already marked `rendered: true`, so it never renders.
+- RUN-ALL: only B's content is missing.
+
+**O7. tabs**
+- Where: tabs-next/src/lib/model/brn-tabs-slots.ts:118 and 153; brn-tabs-proposals.ts:233.
+- `mount-presence` throws. MAIN and SKIP+QUEUE: `emit-value-change` is lost although the tab changed (uncontrolled), the new slot hangs in `starting`, and the old one may hang in `ending`.
+- RUN-ALL: all run, and the emits are true to the model.
+
+**O8. Other mount failures**
+- collapsible (brn-collapsible-moves.ts:33, brn-collapsible-requests.ts:135 and 144): `mount-panel` is first, so `openChange` and `measure-panel` are lost and the state hangs in `opening`.
+- radio (brn-radio-step-parts.ts:134, brn-radio-steps.ts:32-36): hangs in `entering`, and the button's `aria-checked` is not synced.
+- select item indicator (brn-select-indicator-steps.ts:56): hangs in `starting`.
+- RUN-ALL: all go on. `openChange(true)` is then emitted for a panel that failed to render. I judge that acceptable, because the model is open.
+
+**O9. calendar**
+- Where: calendar-next/src/lib/model/brn-calendar-day-steps.ts:143-147 and 204.
+- `propose-change` throws. MAIN and SKIP+QUEUE: `focus-day` and `emit-month-change` are skipped, so `arriving` / `moving` / `*-asking` wait for an answer nothing asked for. Another focus, blur or month input still ends them.
+- RUN-ALL: focus moves, which is true.
+
+**O10. select, Enter on an item**
+- Where: select-next/src/lib/model/brn-select-keys.ts:111. `propose-change` throws, then `click-item` is skipped.
+- MAIN and SKIP+QUEUE: `activation` stays `echoing`; after key-up, the next virtual click on that item is swallowed once.
+- RUN-ALL: clean.
+
+**O11. Small ones**
+- resizable (brn-resizable-moves.ts:143, brn-resizable-steps.ts:240): `save-layout` throws (quota), so the panels' `resized` outputs are lost.
+- input-otp (brn-input-otp-entry.ts:163): `restore-slot` is skipped, so the slot shows raw text.
+- field (brn-field-steps.ts:264-269): a `validate` that throws loses `report-display`, so the error element keeps its old message. The field also stays `validating` until the next commit under all three rules.
+- form-control blur (brn-form-control-popup.ts:20-24): the touch listener throws, so `touched` and the field blur are lost.
+
+**Where the queue rule alone helps (MAIN against HEAD)**
+- menu `focus-item`, then `item-rested` throws: MAIN drops the queued `item-focused` and the highlight is wrong. HEAD keeps it.
+- form-control: a `setValue` from a details handler survives a later failed write on HEAD.
+
+**The same under all three rules:** loops inside one command stop at the first throw. These are `notify-radios`, `notify-members-disabled`, `notify-selection`, `validate-fields`, `notify-display` and `items-unhighlighted`.
+
+## Coverage
+
+Counts are places in the source that can build a list of two or more commands, counted by hand. "All" means every file that builds commands or runs them, not every file in the library.
+
+| Library | Lists | Files read | Status |
+|---|---|---|---|
+| autocomplete | 4 | all | complete |
+| combobox | 9 | all | complete |
+| select | 19 | all | complete |
+| filter | 3 | all, plus the list runner in command-next | complete |
+| field | 20 | all | complete |
+| menu | 7 | all | complete |
+| resizable | 9 | all | complete |
+| radio-group | 8 | all | complete |
+| collapsible | 9 | all | complete |
+| accordion | 9 | all | complete |
+| composite | 2 | all | complete |
+| toggle-group, switch, toggle | 0 | all | complete, single commands only |
+| progress, menubar | 0 | all | complete, no commands |
+| context-menu | 1 | all | complete |
+| tooltip, alert-dialog, hover-card, input, separator, sheet, textarea | - | - | skipped: no `brnProgram` |
+| popover, `brnProgram` cells | 8 | all 15 cells (4 only via their model: their command type is `never`) | complete; own loops out of scope |
+| calendar | 8 | asking, zone, day-focus and the rest | complete; those three build none of their own |
+| message-scroller | about 15 | reconcile and the rest | complete; DOM calls only, no case |
+| tabs | about 15 | contents, registry, slots-rest and the rest | complete |
+| drawer | 7 | brn-drawer-keyboard.ts and its runner only | complete for that file; helper lists in brn-drawer-keyboard-session.ts and -align.ts not read |
+| form-control | 10 | label, settings and the rest | complete; settings builds none |
+| input-otp | 5 | keys and the rest | complete |
+| slider | 6 | touch and the rest | complete |
+| libs/helm/*-next | - | grep | no `brnProgram` |
