@@ -21,13 +21,7 @@ import {
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
-import {
-	type BrnHighlightReason,
-	type BrnUnset,
-	brnBooleanOrTrue,
-	brnOptional,
-	brnOptionalBoolean,
-} from '@spartan-ng/brain/core';
+import { type BrnHighlightReason, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -38,7 +32,6 @@ import {
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { injectBrnAutocompleteConfig } from './brn-autocomplete-config';
-import { BrnAutocompleteInput } from './brn-autocomplete-input';
 import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -177,8 +170,6 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly locale = input<Intl.LocalesArgument | undefined>(undefined);
 
 	public readonly triggers = contentChildren(BrnAutocompleteTrigger, { descendants: true });
-	private readonly _inputs = contentChildren(BrnAutocompleteInput, { descendants: true });
-	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly itemHighlighted = output<BrnAutocompleteHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);
@@ -189,9 +180,6 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 
 	ngOnChanges(changes: SimpleChanges<BrnAutocomplete>): void {
 		const store = this._injector.get(BrnAutocompleteStore);
-		if (changes.id?.firstChange === false) {
-			for (const named of [...untracked(this._inputs), ...untracked(this.triggers)]) named.renamed();
-		}
 		if (changes.itemToStringValue?.firstChange === false) store.labelsChanged();
 		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();

@@ -207,6 +207,13 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 
 - `id` on `brnAutocomplete` names the text input. The input alone has it in the page, so `<label for>` reaches the input;
   the root element has no `id`. Before, a plain `id` was in the page twice.
-- The trigger gets `<id>-trigger`. Both follow an `id` that changes, and an `id` of the input or trigger itself wins.
-- `Element` queries that looked for the root by that `id` now find the input.
-- Same rule as select since pull request 220. Specs: `brn-autocomplete-root-id.spec.ts`.
+- With the input inside the popup, the trigger has it, as in Base UI (`ComboboxTrigger.tsx:90`), and the input is
+  `<id>-input`. Otherwise the trigger is `<id>-trigger`.
+- All of them follow an `id` that changes. An `id` of the input or the trigger itself wins.
+- A query that looked for the root by that `id` now finds the input or the trigger.
+- The parts keep the key they registered with in the popover; only the `id` in the page changes. So `triggerId` in
+  `openChangeDetails` is that key, and can differ from the `id` in the page: after a change, and for the trigger when the
+  input is inside the popup. A rename in the popover was tried first. It took three parts of one owner for a reused list:
+  an open popup lost its anchor, and typing opened it at the clear button.
+- Select and combobox do rename. Whether an open one loses its anchor there too was not checked.
+- Specs: `brn-autocomplete-root-id.spec.ts`, `hlm-autocomplete-root-id.spec.ts`.

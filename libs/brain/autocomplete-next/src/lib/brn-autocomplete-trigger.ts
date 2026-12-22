@@ -1,15 +1,12 @@
 import {
 	Directive,
 	ElementRef,
-	type OnChanges,
 	type OnDestroy,
 	type OnInit,
-	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
-	untracked,
 } from '@angular/core';
 import {
 	BrnPopover,
@@ -40,7 +37,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteTrigger implements OnChanges, OnInit, OnDestroy {
+export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -58,19 +55,13 @@ export class BrnAutocompleteTrigger implements OnChanges, OnInit, OnDestroy {
 	protected readonly _disabled = computed(
 		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
 	);
-	private readonly _ownId = computed(() => this.id() ?? `${this._store.control.controlId()}-trigger`);
-	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	public readonly triggerId = computed(() => {
+		const controlId = this._store.control.controlId();
+		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
+	});
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
-	}
-
-	ngOnChanges(changes: SimpleChanges<BrnAutocompleteTrigger>): void {
-		if (changes.id?.firstChange === false) this.renamed();
-	}
-
-	public renamed(): void {
-		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this.triggerId()));
 	}
 
 	ngOnDestroy(): void {
