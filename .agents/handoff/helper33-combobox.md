@@ -173,6 +173,13 @@ controlled open state", ...); replace a note only when its trace closes. Known b
 - cbx-285, cbx-540, 541, 544, cbx-8, 14, 15, 16, 28: engine or core changes named under "Decisions given".
 - cbx-620, 483: need a Combobox.Value part. cbx-566..574: need `inline`. cbx-435: no mutation fails a port.
 
+## Invalid state
+
+`aria-invalid` and `data-matches-spartan-invalid` (the theme's error border) are on the trigger and on an input beside it,
+as Base UI's `getValidationProps`; an input inside the popup has neither. `aria-invalid` on a part wins over the form, and
+a disabled part is not announced. `forceInvalid` is an input of the root, as in select-next. The chips box has the theme
+attribute only. `old-cbx-1`, `-20` and `-46` stay open: in 1.x `data-invalid` came before the error was shown.
+
 ## Before reporting a round: compare the story images
 
 An attribute can switch on a theme rule: `data-placeholder` turned the trigger arrow grey in 12 CI images that nobody had

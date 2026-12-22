@@ -1275,3 +1275,93 @@ I read the code and ran nothing. The one source change, `'[attr.id]': 'null'` in
 
 Findings 1 to 4: texts corrected. Finding 5: the helm test is split, and the second title says what it checks; no helm case
 with the input inside the popup, because brain covers that rule.
+
+# Review of the migration rows of c9387dc81 (fresh agent, unedited)
+
+**Verdict: changes needed.** Every `from` is a real 1.x form and every `to` exists in 2.0. But five steps lose behaviour or fail to compile when followed alone, and some brain changes still have no row. This is from reading the code; I ran nothing.
+
+Paths: `1x` = `libs/brain/combobox/src/lib`, `next` = `libs/brain/combobox-next/src/lib`.
+
+## Findings
+
+**1. High: no row for `data-hidden` becoming `hidden` on items and groups.**
+
+- 1.x sets `data-hidden` (`1x/brn-combobox-item.ts`, `brn-combobox-group.ts`). 2.0 sets only `hidden` (`next/brn-combobox-item.ts`, `brn-combobox-group.ts`).
+- Before: `.item{display:flex} .item[data-hidden]{display:none}`.
+- After: the second rule never matches and `display:flex` beats the browser's `[hidden]` style, so filtered-out items stay visible.
+- Fix: a row saying to use `.item[hidden]{display:none}`.
+- `data-state` on the content has no row either (2.0: `data-open`/`data-closed`).
+
+**2. High: `sym-base` loses the close after `select`.**
+
+- 1.x `select()` sets the value and closes when `closeOnSelect` is on, the default (`1x/brn-combobox.ts`). In multiple mode it toggles the item, and closes only if there is a search text.
+- The step says only to write to your own binding.
+- Before: `combobox.select(v)`. After: `value.set(v)`, and the popup stays open.
+- Fix: add `combobox.api.close()`, and mention the toggle for multiple.
+- `keyManager` was also used to move the highlight (`setActiveItem`). `(itemHighlighted)` only reports it.
+
+**3. High: `forceInvalid` and automatic `aria-invalid` have no row.**
+
+- `forceInvalid` is an input on brain `BrnComboboxInput` and `BrnComboboxTrigger`, and on helm input, trigger and chips. No 2.0 combobox part has it, so `<input brnComboboxInput [forceInvalid]="bad()">` no longer compiles.
+- 1.x also sets `aria-invalid` from the form state on both inputs and the trigger. `aria-invalid` appears nowhere in `combobox-next` (brain or helm); the parts set only `data-invalid`. An invalid control silently loses it.
+- This also affects `brain-chip-input`, whose step is only a rename.
+
+**4. Medium: the `sym-filters` step changes matching and may not compile.**
+
+- 1.x `comboboxStartsWithFilter` and `comboboxEndsWithFilter` compare with a collator (`sensitivity: 'base'`, `ignorePunctuation: true`). The example uses `toLowerCase()`.
+- Before: "e" finds "Émile". After: it does not.
+- As a class field, `filter = (item, search, itemToString) => …` has implicit `any` parameters, an error under `strict`. It is typed only when written inline in `provideBrnComboboxConfig`.
+- The note "as `comboboxContainsFilter` did" contradicts `input-filter-options`, which correctly says 2.0 does not ignore punctuation.
+- "Remove `comboboxContainsFilter`" does not help code that calls it inside its own filter.
+- Fix: a typed example using `Intl.Collator`.
+
+**5. Medium: the `brain-popover-trigger` step loses the press on a wrapper.**
+
+- The 1.x selector matches any element. 1.x helm puts it on the chips box.
+- Before: `<div brnComboboxAnchor brnComboboxPopoverTrigger>` opens on a click anywhere in the box.
+- After "Remove the attribute", a click on the empty area does nothing: the 2.0 anchor has no press handler.
+- Fix: use `brnComboboxChips` or `brnComboboxInputGroup` there. Both open on press (`next/brn-combobox-chips.ts`, `brn-combobox-input-area.ts`).
+
+**6. Medium: `sym-item-token` omits renamed members.**
+
+- `active()` is now `selected()`, and `getLabel()` is `label()`.
+- `disabled` was a boolean getter and is now a method. `items().filter((i) => !i.disabled)` returns nothing after the swap.
+- `value()` now returns `unknown`.
+
+**7. Medium: `brain-multiple` omits the template reference name.**
+
+- 1.x exports `brnComboboxMultiple` (`1x/brn-combobox-multiple.ts:48`); 2.0 exports only `brnCombobox`.
+- `#c="brnComboboxMultiple"` fails to compile. Add: change it to `#c="brnCombobox"`.
+
+**8. Low: `chip-value` leaves an empty helm button.**
+
+- The 1.x helm chip rendered `<ng-icon name="lucideX" />` inside the button. The 2.0 directive adds only classes.
+- The step's bare `<button hlmComboboxChipRemove>` shows no icon. Mention the icon, as `helm-trigger` does for its chevron.
+
+**9. Low: `sym-types` misses a 1.x export.**
+
+- 1.x also exports a type named `BrnComboboxFilter`, generic and with a collator (`1x/brn-combobox-filter.ts`). 2.0 reuses the name for a different signature, with no row.
+
+**10. Low: `id` on the list has no row.**
+
+- 1.x brain and helm lists take an `id` input. The 2.0 list derives its id from the popup and has no such input.
+
+**11. Low: README.**
+
+- It describes the file as covering config keys and helm parts, without the new brain rows. It also says no health check reads it, and I found none that does.
+
+## Checked and right
+
+`helm-chip-show-remove`, `brain-chip-input` (rename itself; Backspace still removes the last value outside `brnComboboxChips`), `brain-content`, `brain-label`, `brain-separator`, `brain-status`, `brain-value`, `brain-placeholder`, `brain-value-templates`, `brain-clear`, `sym-value-accessors`.
+
+## Not verified
+
+- Compile and run-time results: I inferred them from selectors, inputs and types.
+- Whether popup placement matches 1.x when `brnPopover` is removed and no `align` is set.
+- `migrating-to-2.data.ts`: I did not compare it row by row with the JSON.
+
+## Answer (helper33)
+
+Finding 3 was a bug, not only a missing row: an invalid combobox was neither announced nor drawn as invalid. Fixed with
+`brn-combobox-invalid.spec.ts` and `hlm-combobox-invalid.spec.ts`. The other findings: rows corrected or added
+(`force-invalid`, `attr-data-hidden`, `attr-data-state`, `list-id`), README corrected.
