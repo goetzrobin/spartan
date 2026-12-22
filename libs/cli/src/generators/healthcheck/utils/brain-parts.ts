@@ -99,7 +99,8 @@ const isOwnContent = (tag: TemplateTag, name: string) =>
 	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
 
 const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete)(?:-?(?:multiple|search))?$/i;
-const isOwnRoot = (tag: TemplateTag) =>
+/** Whether an element is the root of a combobox or an autocomplete, which brings a popover of its own in 2.0. */
+export const isOwnRoot = (tag: TemplateTag) =>
 	OWN_ROOT.test(tag.name) || tag.attributes.some(({ name, kind }) => kind !== 'ref' && OWN_ROOT.test(name));
 
 /** Whether an element carries the 1.x template of a popover: `*brnPopoverContent`, or an `ng-template` with it. */

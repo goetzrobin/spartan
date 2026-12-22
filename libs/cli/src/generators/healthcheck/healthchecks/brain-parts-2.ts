@@ -21,6 +21,7 @@ import {
 	type BrainPart,
 	type BrainPartFinding,
 	isHelmContent,
+	isOwnRoot,
 	isPopoverTemplate,
 	ownPortalsIn,
 	rewritten,
@@ -221,6 +222,13 @@ function templateParts(
 			}
 			if (attribute.kind !== 'star' || part.portal === null) {
 				return rewrite(name, attribute.raw.replace(attribute.name, name));
+			}
+			if (part.library === 'popover' && isOwnRoot(tag)) {
+				return report(
+					`becomes ${name} with *brn${part.portal} on an element of their own`,
+					'The root on this element brings a popover of its own in 2.0, and the popup would belong to that one',
+					`put ${name} and *brn${part.portal} on a new element around this one, and remove *brn${part.from} here`,
+				);
 			}
 			if (isHelmContent(tag, part)) {
 				const helmPortal = `*hlm${part.portal}`;

@@ -105,16 +105,39 @@ describe.each(['Combobox', 'Autocomplete'])('the popover template of a 1.x brain
 	it.each([
 		`<hlm-${name.toLowerCase()}-multiple><b ${content}></b></hlm-${name.toLowerCase()}-multiple>`,
 		`<div hlm${name}Search><b ${content}></b></div>`,
+		`<hlm-${name.toLowerCase()}-search><b ${content}></b></hlm-${name.toLowerCase()}-search>`,
+		`<div hlm${name}Multiple><b ${content}></b></div>`,
 	])('knows the root of %s', async (inner) => {
 		tree.write(PAGE, page('BrnPopoverContent', `<div *brnPopoverContent>${inner}</div>`));
 
 		expect(await fix()).toContain(`<div brnPopoverPopup *brnPopoverPortal>${inner}</div>`);
 	});
 
-	it('takes a root on the popover template itself for a whole one', async () => {
-		tree.write(PAGE, page('BrnPopoverContent', `<div brn${name} *brnPopoverContent><b ${content}></b></div>`));
+	it.each([
+		`<div brn${name} *brnPopoverContent><b ${content}></b></div>`,
+		`<hlm-${name.toLowerCase()} *brnPopoverContent />`,
+	])('leaves a root on the popover template itself to a person: %s', async (template) => {
+		tree.write(PAGE, page('BrnPopoverContent', template));
 
-		expect(await fix()).toContain(`<div brn${name} brnPopoverPopup *brnPopoverPortal><b ${content}></b></div>`);
+		const { details } = await detailsOf();
+
+		expect(details.filter((text) => text?.includes('*brnPopoverContent'))).toEqual([
+			expect.stringContaining(
+				'put brnPopoverPopup and *brnPopoverPortal on a new element around this one, and remove *brnPopoverContent here',
+			),
+		]);
+		expect(await fix()).toContain(template);
+	});
+
+	it.each([
+		`<b #brn${name}><i ${content}></i></b>`,
+		`<b brn${name}List><i ${content}></i></b>`,
+		`<b hlm${name}Trigger><i ${content}></i></b>`,
+	])('takes no root from %s', async (inner) => {
+		const text = page('BrnPopoverContent', `<div *brnPopoverContent>${inner}</div>`);
+		tree.write(PAGE, text);
+
+		expect(await fix()).toBe(text);
 	});
 
 	it('is one for a person inside its own root, and beside a popover before it', async () => {
