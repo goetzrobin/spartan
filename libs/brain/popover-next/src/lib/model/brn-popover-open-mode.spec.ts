@@ -512,9 +512,15 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		const free = run(plain, [press(), [closeParts, dialog], [focusOut, dialog]]);
 		expect(free.steps[1]?.commands).toEqual([{ type: 'restore-outside' }]);
 		expect(free.steps[2]?.state.kind).toBe('closing');
-		const trapped = run(trapping, [press(), [closeParts, plain], [focusOut, plain]]);
+		const trapped = run(trapping, [
+			press(),
+			[closeParts, plain],
+			[closeParts, { ...plain, closePart: true }],
+			[focusOut, plain],
+		]);
 		expect(trapped.steps[1]?.commands).toEqual([{ type: 'make-outside-inert' }]);
-		expect(trapped.steps[2]?.state.kind).toBe('open');
+		expect(trapped.steps[2]?.commands).toEqual([{ type: 'make-outside-inert' }]);
+		expect(trapped.steps[3]?.state.kind).toBe('open');
 	});
 });
 
