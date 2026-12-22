@@ -1177,8 +1177,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: "hlm-command-dialog [state]=\"'open' | 'closed'\" and (stateChange)",
 				to: 'hlm-command-dialog [open] (boolean), defaultOpen and (openChange), on dialog-next',
 				by: 'agent',
-				note: 'The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog. On 1.x the dialog could still close itself under a one-way [state].',
-				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), which replaces (stateChange), because nothing else can close the dialog. A binding that only sets the start value becomes defaultOpen as well.',
+				note: "The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog. On 1.x the dialog could still close itself under a one-way [state], and stateChange emitted 'open' for a dialog that starts open. With defaultOpen, openChange does not report the start, and openChangeComplete emits true once the dialog has opened.",
+				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), which replaces (stateChange), because the user cannot close the dialog without it. A binding that only sets the start value becomes defaultOpen as well.',
 			},
 			{
 				id: 'dialog-closed',
@@ -4625,8 +4625,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'state',
 				to: 'open',
 				by: 'script',
-				note: "A popover on 1.x reads `state` when the value changes, so it can still close itself, and in 2.0 a bound `open` has the parent as its only writer. The outputs do not report a start with `defaultOpen`, where 1.x emitted stateChanged with 'open'.",
-				step: 'The literal state="open" becomes defaultOpen, and state="closed" goes. Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because the popover cannot be closed without it. A binding that only sets the start value becomes defaultOpen as well.',
+				note: "A popover on 1.x reads `state` when the value changes, so it can still close itself, and in 2.0 a bound `open` has the parent as its only writer. With `defaultOpen` the outputs openChange and openChangeDetails do not report the start, where 1.x emitted stateChanged with 'open', and openChangeComplete emits true once the popover has opened.",
+				step: 'The literal state="open" becomes defaultOpen, and state="closed" goes. Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because the user cannot close the popover without it. A binding that only sets the start value becomes defaultOpen as well.',
 			},
 			{
 				id: 'root-restore-focus',
