@@ -284,6 +284,40 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 
 		const CASES: [string, Record<string, string>][] = [
 			[
+				'host directives',
+				{ 'a.ts': own("@Directive({ selector: '[appC]', hostDirectives: [BrnCollapsible] })\nexport class C {}\n") },
+			],
+			[
+				'the host directives of a component',
+				{ 'a.ts': own(component('', `hostDirectives: [BrnCollapsible], template: '${CLOSED}'`)) },
+			],
+			['a list with a type', { 'a.ts': own('export const LIST: Type<unknown>[] = [BrnCollapsible];\n') }],
+			[
+				'an import with a type among its names',
+				{ 'a.ts': "import { type BrnCollapsible } from '@spartan-ng/brain/collapsible';\n" },
+			],
+			[
+				'a component beside one whose template file gets the parts from a module',
+				{
+					'a.ts': `${COLLAPSIBLE}${component('', `imports: [BrnCollapsibleImports], template: '${CLOSED}'`)}@Component({ templateUrl: './a2.html' })\nexport class A2 {}\n`,
+					'a2.html': CLOSED,
+					'b.ts': NEEDS_BRAIN,
+				},
+			],
+			...[
+				'template: `<p>${FIELD}</p>`',
+				"template: '<p></p>' + FIELD",
+				'template',
+				'templateUrl: url',
+				"...FIELD, template: '<p></p>'",
+			].map((config): [string, Record<string, string>] => [
+				`a component with ${config}`,
+				{
+					'a.ts': `${COLLAPSIBLE}${component('', `imports: [BrnCollapsibleImports], ${config}`)}`,
+					'b.ts': NEEDS_BRAIN,
+				},
+			]),
+			[
 				'a file that imports only a type',
 				{ 'a.ts': "import type { BrnCollapsible } from '@spartan-ng/brain/collapsible';\n" },
 			],
@@ -513,6 +547,121 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 
 			expect(tree.read(FILE, 'utf-8')?.match(/import \{/g)).toHaveLength(1);
 		});
+	});
+
+	describe('the select conversion', () => {
+		const select = (template: string) =>
+			`${SELECT}@Component({ imports: [BrnSelectImports, HlmSelectImports], template: \`${template}\` })\nexport class A {}\n`;
+		const again = () => runHealthcheck(tree, brnSelectHealthcheck, ALIAS);
+
+		it.each([
+			['a brain value', '<brn-select><hlm-select-trigger><brn-select-value /></hlm-select-trigger></brn-select>'],
+			['a brain content', '<brn-select><brn-select-content></brn-select-content></brn-select>'],
+			['a root without content', '<brn-select />'],
+		])('leaves %s to a person, whole', async (_, template) => {
+			tree.write(FILE, select(template));
+
+			expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(select(template));
+			expect((await again()).issues).toHaveLength(1);
+		});
+
+		it.each(['brn-select', 'hlm-select'])('converts the options of <%s>, once', async (root) => {
+			tree.write(
+				FILE,
+				select(
+					`<${root} placeholder="Pick"><hlm-select-value /><hlm-select-content class="c"><hlm-option>a</hlm-option></hlm-select-content></${root}>`,
+				),
+			);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')?.replace(/\n/g, '')).toContain(
+				'imports: [HlmSelectImports], template: `<hlm-select><hlm-select-value placeholder="Pick" /><hlm-select-content *hlmSelectPortal class="c"><hlm-select-group><hlm-select-item>a</hlm-select-item></hlm-select-group></hlm-select-content></hlm-select>`',
+			);
+			expect((await again()).issues).toBeUndefined();
+		});
+
+		it('adds no second portal to a content that has one', async () => {
+			tree.write(FILE, select('<brn-select><hlm-select-content *hlmSelectPortal></hlm-select-content></brn-select>'));
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')?.match(/\*hlmSelectPortal/g)).toHaveLength(1);
+		});
+
+		it('converts the options in a component of their own', async () => {
+			tree.write(
+				FILE,
+				"@Component({ imports: [HlmSelectImports], template: '<hlm-option>a</hlm-option>' })\nexport class Options {}\n",
+			);
+
+			expect((await run(brnSelectHealthcheck)).fixable).toBe(true);
+
+			expect(tree.read(FILE, 'utf-8')).toContain('<hlm-select-item>a</hlm-select-item>');
+		});
+
+		it('converts every template of a component file on 2.0, when one is of 1.x', async () => {
+			writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+			tree.write(
+				FILE,
+				`${SELECT}${['one', 'two'].map((name) => `@Component({ imports: [BrnSelectImports], templateUrl: './${name}.html' })\nexport class ${name} {}\n`).join('')}`,
+			);
+			tree.write('app/one.html', '<brn-select><hlm-option></hlm-option></brn-select>');
+			tree.write('app/two.html', '<brn-select></brn-select>');
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/two.html', 'utf-8')).toBe('<hlm-select></hlm-select>');
+		});
+	});
+
+	it.each([
+		['a selector in a test', "it('x', () => find(By.css('brn-collapsible')));\n"],
+		['a comment', '// wraps brn-collapsible\n'],
+	])('report %s as work by hand, because the fix does not change it', async (_, code) => {
+		tree.write(FILE, code);
+
+		const report = await run(brainCollapsibleHealthcheck);
+
+		expect(report.issues).toHaveLength(1);
+		expect(report.fixable).toBe(false);
+		expect(tree.read(FILE, 'utf-8')).toBe(code);
+	});
+
+	it('report a comment that names the brain select as work by hand', async () => {
+		const code = "// was in '@spartan-ng/brain/select'\n";
+		tree.write(FILE, code);
+
+		const report = await run(brnSelectHealthcheck);
+
+		expect(report.issues).toHaveLength(1);
+		expect(report.fixable).toBe(false);
+	});
+
+	it('write one import for two of the brain collapsible', async () => {
+		tree.write(
+			FILE,
+			"import { BrnCollapsible } from '@spartan-ng/brain/collapsible';\nimport { BrnCollapsibleTrigger } from '@spartan-ng/brain/collapsible';\n@Component({ imports: [BrnCollapsible, BrnCollapsibleTrigger], template: '<brn-collapsible></brn-collapsible>' })\nexport class A {}\n",
+		);
+
+		await run(brainCollapsibleHealthcheck);
+
+		expect(tree.read(FILE, 'utf-8')?.match(/import \{/g)).toHaveLength(1);
+	});
+
+	it('change a component beside a component without the parts, while another file needs brain', async () => {
+		tree.write('app/b.ts', "@Component({ template: '<div brnCollapsible></div>' })\nexport class B {}\n");
+		tree.write('app/dialog.html', '<p></p>');
+		tree.write(
+			FILE,
+			`${COLLAPSIBLE}@Component({ imports: [BrnCollapsibleImports], template: '<brn-collapsible></brn-collapsible>' })\nexport class A {}\n@Component({ templateUrl: './dialog.html' })\nexport class D {}\n`,
+		);
+
+		await run(brainCollapsibleHealthcheck);
+
+		expect(tree.read(FILE, 'utf-8')).toContain('<hlm-collapsible>');
 	});
 
 	it('leave the element of a select in a file that keeps its import', async () => {

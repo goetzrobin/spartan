@@ -1,6 +1,7 @@
 import {
 	BRAIN_COLLAPSIBLE_IMPORT,
 	BRN_COLLAPSIBLE,
+	convertCollapsible,
 	migrateCollapsibleGenerator,
 	usesBrainCollapsibleParts,
 } from '../../migrate-collapsible/generator';
@@ -29,7 +30,7 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 			}
 
 			if (BRAIN_COLLAPSIBLE_IMPORT.test(contents) || BRN_COLLAPSIBLE.test(contents)) {
-				if (keepsBrain(file)) {
+				if (keepsBrain(file) || convertCollapsible(contents) === contents) {
 					failure(
 						`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: write \`<hlm-collapsible>\` and its parts by hand.`,
 						HealthcheckSeverity.Error,

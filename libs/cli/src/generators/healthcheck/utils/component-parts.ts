@@ -11,6 +11,18 @@ export interface DecoratedClass {
 	/** Where the inline template stands in the file, or null when it is a file of its own. */
 	template: { start: number; end: number } | null;
 	templateUrl: string | null;
+	/** Whether a part of the template is not in the decorator: a name, a value put into a string, or a spread config. */
+	hasOpaqueTemplate: boolean;
+}
+
+/** Whether the config gives the template in a way that only running the code can tell. */
+function isTemplateOpaque(config: ts.ObjectLiteralExpression): boolean {
+	return config.properties.some((property) => {
+		if (ts.isSpreadAssignment(property)) return true;
+		const name = property.name?.getText().replace(/['"]/g, '');
+		if (name !== 'template' && name !== 'templateUrl') return false;
+		return !ts.isPropertyAssignment(property) || !ts.isStringLiteralLike(property.initializer);
+	});
 }
 
 const DECORATORS = ['Component', 'Directive', 'NgModule'] as const;
@@ -24,8 +36,10 @@ const propertyOf = (config: ts.ObjectLiteralExpression, name: string) =>
 	)?.initializer;
 
 /** The components, directives and modules of a TypeScript file. */
-export function decoratedClasses(text: string): DecoratedClass[] {
-	const source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true);
+export function decoratedClasses(
+	text: string,
+	source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true),
+): DecoratedClass[] {
 	const found: DecoratedClass[] = [];
 	const walk = (node: ts.Node) => {
 		if (ts.isClassDeclaration(node)) {
@@ -44,6 +58,7 @@ export function decoratedClasses(text: string): DecoratedClass[] {
 					declarations: propertyOf(config, 'declarations')?.getText() ?? '',
 					template: template === undefined ? null : { start: template.getStart(), end: template.end },
 					templateUrl: url !== undefined && ts.isStringLiteralLike(url) ? url.text : null,
+					hasOpaqueTemplate: isTemplateOpaque(config),
 				});
 			}
 		}
