@@ -35,7 +35,7 @@ describe('the handles the select model holds for indicators and measured parts',
 		expect(notice?.indicator === mark).toBe(true);
 		expect(notice?.shown).toBe(true);
 
-		const changed = step(added.state, { type: 'value-changed', value: single('cherry') });
+		const changed = step(added.state, { type: 'value-changed', value: single('cherry'), source: 'written' });
 		const [later] = commandOf(changed.commands, 'notify-selection').notices;
 		expect(later?.indicator === mark).toBe(true);
 		expect(later?.shown).toBe(false);

@@ -79,6 +79,10 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		return undefined;
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): undefined {
 		return undefined;
 	}

@@ -170,6 +170,10 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		this.send({ type: 'value-changed' });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): undefined {
 		return undefined;
 	}
