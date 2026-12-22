@@ -126,11 +126,14 @@ the brain config they are skipped without a word.
 12. Reopening during the exit (`open` false then true, or the end of a suspension), older than this branch:
     with several triggers and no trigger id the popup jumps to the first trigger, and `by: { kind: 'prop',
 keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. Round 6 tried
-    "stay at the trigger" three times and took it out again (reviews 5 to 9 in `helper30-engine-reviews/`).
+    "stay at the trigger" three times and took it out again (reviews 5 to 10 in `helper30-engine-reviews/`).
     A design must answer these orders first, each with a table row:
     - the trigger is removed or renamed during the exit, or in the same render that opens it again;
     - `ownerRemoved: 'close'` must not close what the parent just opened;
     - one render sets `open` to true and clears the trigger id;
+    - the hovered trigger is removed, renamed or disabled, or the parent names another trigger, while the
+      popover is suspended or closed: the kept hover wins today. Before round 6 the popover stayed closed
+      when `open` had turned true during the suspension; now it opens, at the missing or older trigger;
     - a program owner with a `fallback` or a `removed` trigger;
     - renames are reported only for an open popover (`_reportRenames` in `brn-popover-handle.ts`).
       Browser test, two cases red today: `helper30-engine-tests/brn-popover-reopen-in-place.spec.ts`.
