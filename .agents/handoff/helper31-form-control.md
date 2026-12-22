@@ -378,8 +378,10 @@ request.
 
 Open:
 
-- Combobox and autocomplete hear "not taken" for a failed change, although the control has the value. The `taken` /
-  `asked` split changes the same two events.
+- Combobox and autocomplete hear "not taken" for a failed change, although the control and the form have the value. So
+  a combobox with a bound `inputValue` keeps the typed text: type "Ap", pick Apple, the validator throws, the value is
+  Apple and the input still says "Ap". Pinned in `brn-combobox-failing-form-text.spec.ts`; the `taken` / `asked` split
+  changes the same event and turns that test around.
 - Calendar: after a failed change the focus does not move (`brn-calendar-day-steps.ts:143-147`, `:204`), because the
   move stands behind `propose-change` in one list. Moving it first would change the order of `valueChange` and
   `focusedDateChange` for apps, so it is a question for helper34 and the lead.
