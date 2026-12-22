@@ -145,7 +145,8 @@ describe('the fixes of names that 1.x renamed', () => {
 			'<brn-toggle-group hlm></brn-toggle-group>',
 		],
 	])('on brain 2.0 still migrate the %s code only 1.x had', async (_, healthcheck, imports, template) => {
-		tree.write(FILE, component(imports, '', template));
+		const names = [...imports.matchAll(/\{ (\w+) \}/g)].map(([, name]) => name).join(', ');
+		tree.write(FILE, component(imports, names, template));
 
 		const report = await run(healthcheck);
 
@@ -209,7 +210,7 @@ describe('the fixes of names that 1.x renamed', () => {
 		it('keeps the lines of the code after the template', async () => {
 			setBrain('^1.11.3');
 			const code = (tag: string) =>
-				`${HELM}\n@Component({ template: \`${tag}\` })\nexport class A {\n\t// the state\n\tpublic readonly on = signal(false);\n}\n`;
+				`${HELM}\n@Component({ imports: [HlmToggle], template: \`${tag}\` })\nexport class A {\n\t// the state\n\tpublic readonly on = signal(false);\n}\n`;
 			tree.write(FILE, code('<input\n\tbrnToggle\n\thlm\n\t(x)="a > b" />'));
 
 			await run(brainToggleHealthcheck);

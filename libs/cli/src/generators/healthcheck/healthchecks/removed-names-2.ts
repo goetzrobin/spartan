@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import collapsibleMap from '../migrations/collapsible-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
@@ -53,7 +54,11 @@ const PARTS: RemovedInputs[] = [
 		part: /^(?:hlm|brn)Toggle$/,
 		rows: { state: 'state-input', stateChange: 'state-change-output' },
 	},
-	{ map: 'toggle-group', part: /^(?:hlm|brn)(?:-toggle-group|ToggleGroup)$/, rows: { type: 'type-input' } },
+	{
+		map: 'toggle-group',
+		part: /^(?:hlm|brn)(?:-toggle-group|ToggleGroup)$/,
+		rows: { type: 'type-input', change: 'change-output' },
+	},
 ];
 const TRIGGER_FOR = /^(?:hlm|brn)(Sheet|Dialog|AlertDialog)TriggerFor$/;
 const MULTIPLE = /^(hlm|brn)(?:-select-multiple|SelectMultiple)$/;
@@ -66,6 +71,20 @@ export const REMOVED_NAMES_ROWS: { map: MapName; row: string }[] = [
 	{ map: 'sheet', row: 'trigger-for' },
 	{ map: 'dialog', row: 'context-options' },
 ];
+
+/** The offsets of the calls of a function that have an argument. */
+function callsWithArguments(text: string, name: string): number[] {
+	if (!text.includes(name)) return [];
+	const offsets: number[] = [];
+	const walk = (node: ts.Node) => {
+		if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+			if (node.expression.text === name && node.arguments.length > 0) offsets.push(node.getStart());
+		}
+		ts.forEachChild(node, walk);
+	};
+	walk(ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true));
+	return offsets;
+}
 
 /** Lists what 1.x templates and code have that 2.0 has under another name, and that no other health check reports. */
 export function findRemovedNames(text: string): RemovedName[] {
@@ -85,8 +104,8 @@ export function findRemovedNames(text: string): RemovedName[] {
 			for (const { map, rows } of parts) if (Object.hasOwn(rows, name)) add(map, rows[name], start, raw);
 		}
 	}
-	for (const call of text.matchAll(/(?<![\w$])injectBrnDialogContext\s*(?:<[^;]*?>)?\s*\(\s*(?=[^\s)])/g)) {
-		add('dialog', 'context-options', call.index, 'injectBrnDialogContext(options)');
+	for (const offset of callsWithArguments(text, 'injectBrnDialogContext')) {
+		add('dialog', 'context-options', offset, 'injectBrnDialogContext(options)');
 	}
 	return findings;
 }

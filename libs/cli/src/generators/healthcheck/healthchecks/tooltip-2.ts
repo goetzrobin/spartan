@@ -1,5 +1,7 @@
+import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/tooltip-1x.json';
+import { decoratedClasses, ownerOf } from '../utils/component-parts';
 import {
 	applyEdits,
 	describeFinding,
@@ -13,7 +15,8 @@ import { componentOf } from '../utils/rewrite-files';
 import { lineOf } from '../utils/template-tags';
 import { templateTextsOf } from '../utils/template-text';
 import { elementsOf } from '../utils/template-tree';
-import { canRewriteTooltips, tooltipRewrite } from '../utils/tooltip-rewrite';
+import { importsTooltipParts, readsTooltip, tooltipRewrite } from '../utils/tooltip-rewrite';
+import { scanHelmCopies, updateHelmCopies } from './helm-copies';
 
 const rows = rowsById(map);
 const MENTIONS = /tooltip/i;
@@ -51,11 +54,19 @@ export function findTooltipMigrations(
 	text: string,
 	file = 'page.html',
 	component: string | null = null,
+	hasOwnDefaults = false,
 ): MigrationFinding[] {
 	const findings: MigrationFinding[] = [];
 	const add = (row: string, offset: number, found: string, edits?: Edit[]) =>
 		findings.push({ row, line: lineOf(text, offset), found, edits });
-	const canRewrite = canRewriteTooltips(component);
+	const isClosed = component === null || readsTooltip(component);
+	const inline = file.endsWith('.ts') ? decoratedClasses(text) : [];
+	const owner = isClosed || file.endsWith('.ts') ? null : ownerOf(component, file);
+	const canRewrite = (offset: number) =>
+		!isClosed &&
+		importsTooltipParts(
+			owner ?? inline.find(({ template }) => template !== null && template.start <= offset && offset < template.end),
+		);
 
 	for (const template of templateTextsOf(file, text)) {
 		const elements = elementsOf(template);
@@ -65,7 +76,9 @@ export function findTooltipMigrations(
 				({ name, kind, value }) => TOOLTIPS.includes(name) && (kind === 'plain' || kind === 'input') && !!value,
 			);
 			if (content === undefined) continue;
-			const edits = (canRewrite && tooltipRewrite(template, element, elements, content)) || undefined;
+			const edits =
+				(canRewrite(content.start) && tooltipRewrite(template, element, elements, content, hasOwnDefaults)) ||
+				undefined;
 			const found = content.kind === 'plain' ? `${content.raw}="${content.value}"` : content.raw;
 			add('text-input', content.start, found, edits);
 			if (edits !== undefined) continue;
@@ -82,26 +95,62 @@ export function findTooltipMigrations(
 	return findings;
 }
 
+/**
+ * Whether the tooltips can be written as 2.0 ones: the helm of the workspace has the 2.0 parts, or gets them with the
+ * fix. A copy the user changed and kept on 1.x has none, and its templates stay.
+ */
+async function helmHasParts(tree: Tree, importAlias: string): Promise<boolean> {
+	const tooltip = ((await scanHelmCopies(tree, importAlias)) ?? []).find(({ name }) => name === 'tooltip');
+	if (tooltip === undefined) return false;
+	const has = tooltip.files.some(
+		({ path }) => tree.exists(path) && tree.read(path, 'utf-8')?.includes('HlmTooltipTrigger'),
+	);
+	return has || tooltip.files.every(({ state }) => ['current', 'unchanged', 'missing', 'obsolete'].includes(state));
+}
+
+/** Whether code of the app sets the delays of its tooltips. */
+function setsDefaults(tree: Tree): boolean {
+	let found = false;
+	visitMigratable(tree, /provideBrnTooltipDefaultOptions/, () => {
+		found = true;
+	});
+	return found;
+}
+
 export const tooltip2Healthcheck: Healthcheck = {
 	name: 'Tooltip 2.0',
-	detect(tree, failure, skip) {
+	async detect(tree, failure, skip, { importAlias }) {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
+		const hasParts = await helmHasParts(tree, importAlias);
+		const hasOwnDefaults = setsDefaults(tree);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
-			for (const finding of findTooltipMigrations(contents, file, componentOf(tree, file))) {
+			for (const finding of findTooltipMigrations(
+				contents,
+				file,
+				hasParts ? componentOf(tree, file) : null,
+				hasOwnDefaults,
+			)) {
 				failure(describeFinding(rows, file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
 			}
 		});
 	},
-	fix(tree) {
+	async fix(tree, { importAlias }) {
 		if (skipReason(tree)) return false;
+		if (!(await helmHasParts(tree, importAlias))) return false;
+		await updateHelmCopies(tree, importAlias, 'tooltip');
+		const hasOwnDefaults = setsDefaults(tree);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
-			const fixed = applyEdits(contents, findTooltipMigrations(contents, file, componentOf(tree, file)));
+			const fixed = applyEdits(
+				contents,
+				findTooltipMigrations(contents, file, componentOf(tree, file), hasOwnDefaults),
+			);
 			if (fixed !== contents) tree.write(file, fixed);
 		});
 		return true;
 	},
-	prompt: 'Would you like to write the tooltips with a fixed text as 2.0 tooltips?',
+	prompt:
+		'Would you like to write the tooltips with a fixed text as 2.0 tooltips? It also replaces the tooltip helm files you did not change.',
 };

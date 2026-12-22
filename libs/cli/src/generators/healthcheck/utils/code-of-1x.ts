@@ -2,6 +2,7 @@ import type { Tree } from '@nx/devkit';
 import { basename, dirname, join } from 'node:path/posix';
 import { brainMajorOfNewWorkspace, majorOfBrain, REWRITE_MAJOR } from '../../../utils/applied-migrations';
 import { componentOf } from './rewrite-files';
+import { templateTextsOf } from './template-text';
 import { visitUserFiles } from './user-files';
 
 /**
@@ -39,4 +40,23 @@ export function visitCodeOf1x(tree: Tree, onlyIn1x: RegExp | null, visitor: (fil
 		const texts = [contents, componentOf(tree, file) ?? '', ...templates];
 		if (texts.some((text) => onlyIn1x?.test(text))) visitor(file);
 	});
+}
+
+/**
+ * Whether a template that a file serves uses one of the brain parts `part` finds. A component has its own templates. A
+ * module, or an array that components share, can serve any template of the workspace.
+ */
+export function servesBrainParts(tree: Tree, file: string, part: RegExp): boolean {
+	const contents = componentOf(tree, file) ?? tree.read(file, 'utf-8') ?? '';
+	const hasPart = (path: string, text: string) => templateTextsOf(path, text).some((template) => part.test(template));
+	if (contents.includes('@Component')) {
+		const paths = [file, ...templateFilesOf(tree, file.replace(/\.html$/, '.ts'), contents)];
+		return hasPart('component.ts', contents) || paths.some((path) => hasPart(path, tree.read(path, 'utf-8') ?? ''));
+	}
+	let found = false;
+	visitUserFiles(tree, (path) => {
+		if (found || (!path.endsWith('.ts') && !path.endsWith('.html'))) return;
+		found = hasPart(path, tree.read(path, 'utf-8') ?? '');
+	});
+	return found;
 }

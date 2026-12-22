@@ -6869,6 +6869,24 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 		healthChecks: ['Tooltip 2.0'],
 		rows: [
 			{
+				id: 'default-delay',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'a tooltip opens at once: showDelay is 0 (150 before 1.5)',
+				to: 'a tooltip opens after 600ms: delay is 600',
+				by: 'notice',
+				note: 'As in Base UI. The health check writes delay="0" on the triggers it rewrites, unless the app provides its own tooltip defaults. For the whole app, set delay in provideHlmTooltipConfig.',
+			},
+			{
+				id: 'content-arrow',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'every tooltip has an arrow',
+				to: 'the arrow is a part: hlm-tooltip-arrow inside the content',
+				by: 'notice',
+				note: 'As in Base UI. The health check writes the arrow into the tooltips it rewrites.',
+			},
+			{
 				id: 'default-gap',
 				kind: 'behaviour',
 				lib: 'helm',
@@ -6949,7 +6967,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: null,
 				by: 'agent',
 				note: 'Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. A plain hlmTooltip="text" still compiles, because hlmTooltip is the selector of the root, and shows no tooltip.',
-				step: 'Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open. A text that is null or empty showed no tooltip in 1.x: bind [disabled] on the root for it. The health check does this for a fixed text on the helm tooltip where the element has no other popup part.',
+				step: 'Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open. A text that is null or empty showed no tooltip in 1.x: bind [disabled] on the root for it. The 2.0 tooltip opens after 600ms, has no arrow of its own and stands 4px away instead of 8px: write delay="0" on the trigger, <hlm-tooltip-arrow /> in the content and sideOffset="8" on the root to keep each. The health check does this, except for the distance, for a fixed text on the helm tooltip where the element has no other popup part.',
 			},
 			{
 				id: 'position',

@@ -27,10 +27,11 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 			}
 
 			if (contents.includes("'@spartan-ng/brain/collapsible'") || BRN_COLLAPSIBLE.test(contents)) {
+				const canFix = !usesBrainCollapsibleParts(tree, file);
 				failure(
-					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: ${canFix ? 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'write `<hlm-collapsible>` and its parts by hand'}.`,
 					HealthcheckSeverity.Error,
-					!usesBrainCollapsibleParts(tree, file),
+					canFix,
 				);
 			}
 		});

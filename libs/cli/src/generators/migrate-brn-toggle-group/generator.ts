@@ -12,11 +12,16 @@ export const toggleGroupOf = (tree: Tree): BrainToHelm => ({
 	uses: /<brn-toggle-group\b|(?<![\w"'=-])brnToggleGroup(?:Item)?(?![\w-])/,
 	convert: ({ name, start, attributes }) => {
 		if (name !== 'brn-toggle-group') return null;
-		const multiple = attributes.find(({ raw, value }) => raw === 'multiple' && (value === 'true' || value === 'false'));
-		const type = `type="${multiple?.value === 'true' ? 'multiple' : 'single'}"`;
+		const isOn2 = mayBeOn2(tree);
+		const multiple = attributes.find((attribute) => attribute.name === 'multiple');
+		const isFixed = multiple?.kind === 'plain' && [null, '', 'true', 'false'].includes(multiple.value);
+		// the 1.x helm group has neither a bound multiple nor the output change
+		if (!isOn2 && multiple !== undefined && !isFixed) return null;
+		if (attributes.some((attribute) => attribute.name === 'change' && attribute.kind === 'output')) return null;
+		const type = `type="${multiple?.value === 'false' ? 'single' : 'multiple'}"`;
 		return [
 			{ start: start + 1, end: start + 1 + name.length, text: 'hlm-toggle-group' },
-			...(multiple === undefined || mayBeOn2(tree) ? [] : [{ start: multiple.start, end: multiple.end, text: type }]),
+			...(multiple === undefined || isOn2 ? [] : [{ start: multiple.start, end: multiple.end, text: type }]),
 		];
 	},
 	isHelm: (file) => file.endsWith('hlm-toggle-group.ts') || file.endsWith('hlm-toggle-group-item.ts'),

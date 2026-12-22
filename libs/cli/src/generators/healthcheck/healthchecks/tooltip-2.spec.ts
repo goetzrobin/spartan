@@ -105,7 +105,12 @@ describe('Names 2.0 does not have', () => {
 			'<button hlmToggle type="button" pressed></button><hlm-toggle-group multiple></hlm-toggle-group>' +
 			'<app-map [state]="s" tab="1" expanded (closed)="c()" />';
 
-		expect(rowsIn(`${templates} injectBrnDialogContext<Data>(); injectBrnDialogContext( );`)).toEqual([]);
+		expect(
+			rowsIn(
+				`${templates}; x(injectBrnDialogContext<A>(), inject<B>(TOKEN)); injectBrnDialogContext( )\nopen = signal<boolean>(false)`,
+			),
+		).toEqual([]);
+		expect(rowsIn('a = injectBrnDialogContext<A>()\nopen = signal<boolean>(false)')).toEqual([]);
 		expect(describeRemovedNames('a.html', templates)).toEqual([]);
 	});
 });

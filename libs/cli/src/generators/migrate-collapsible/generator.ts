@@ -1,20 +1,14 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { templateFilesOf, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
-import { componentOf } from '../healthcheck/utils/rewrite-files';
+import { servesBrainParts, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import { HELM_COLLAPSIBLE_FILES } from './helm-collapsible-files';
 import type { MigrateCollapsibleGeneratorSchema } from './schema';
 
 /** The 1.x element, and not the css variable `--brn-collapsible-content-height`. */
 export const BRN_COLLAPSIBLE = /(?<![\w-])brn-collapsible/;
 
-/** Whether a component uses the root or the content as attributes, which the helm elements do not replace. */
-export function usesBrainCollapsibleParts(tree: Tree, file: string): boolean {
-	const component = componentOf(tree, file) ?? '';
-	const templates = templateFilesOf(tree, file, component).map((path) => tree.read(path, 'utf-8') ?? '');
-	return [tree.read(file, 'utf-8') ?? '', component, ...templates].some((text) =>
-		/(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/.test(text),
-	);
-}
+/** Whether a file serves the root or the content as attributes, which the helm elements do not replace. */
+export const usesBrainCollapsibleParts = (tree: Tree, file: string) =>
+	servesBrainParts(tree, file, /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/);
 
 export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: MigrateCollapsibleGeneratorSchema) {
 	updateImports(tree);
@@ -31,7 +25,7 @@ export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: Mi
 function updateImports(tree: Tree) {
 	visitCodeOf1x(tree, null, (path) => {
 		// skip the Helm Collapsible and Trace implementations
-		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name)) || usesBrainCollapsibleParts(tree, path)) {
+		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name))) {
 			return;
 		}
 
@@ -41,7 +35,7 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (content.includes("'@spartan-ng/brain/collapsible';")) {
+		if (content.includes("'@spartan-ng/brain/collapsible';") && !usesBrainCollapsibleParts(tree, path)) {
 			const updatedContent = content
 				// Handle `import { * } from '@spartan-ng/brain/collapsible';` including multi-line imports
 				.replace(
@@ -71,17 +65,16 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		if (usesBrainCollapsibleParts(tree, path)) {
-			return;
-		}
-
 		let content = tree.read(path, 'utf-8');
 
 		if (!content) {
 			return;
 		}
 
-		if (BRN_COLLAPSIBLE.test(content) || content.includes('brnCollapsibleTrigger')) {
+		if (
+			(BRN_COLLAPSIBLE.test(content) || content.includes('brnCollapsibleTrigger')) &&
+			!usesBrainCollapsibleParts(tree, path)
+		) {
 			content = replaceBrnCollapsible(content);
 
 			tree.write(path, content);

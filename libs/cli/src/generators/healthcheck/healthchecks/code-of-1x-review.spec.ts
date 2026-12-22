@@ -96,7 +96,7 @@ describe('the fixes of names that 1.x renamed, on code that must stay as it is',
 		setBrain('^1.11.3');
 		tree.write(
 			'app/module.ts',
-			`${from('HlmToggle', 'helm/toggle')}\n@NgModule({ imports: [HlmToggle] })\nexport class M {}\n`,
+			`${from('HlmToggle', 'helm/toggle')}\n@NgModule({ declarations: [A], imports: [HlmToggle] })\nexport class M {}\n`,
 		);
 
 		const { after } = await run(
@@ -211,5 +211,106 @@ describe('the fixes of names that 1.x renamed, on code that must stay as it is',
 
 		expect(after).toBe(code);
 		expect(report.fixable).toBe(false);
+	});
+
+	describe('found in the second review', () => {
+		const brain = (name: string, entry: string) => `import { ${name} } from '@spartan-ng/brain/${entry}'`;
+
+		it.each(['^1.11.3', '^2.0.0'])('on brain %s keeps a used class in a file without semicolons', async (version) => {
+			setBrain(version);
+			const code = [
+				brain('BrnToggle', 'toggle'),
+				"import { HlmToggle } from '@spartan-ng/helm/toggle'",
+				'@Component({',
+				'	imports: [BrnToggle, HlmToggle],',
+				"	template: '<button brnToggle></button><button brnToggle hlm></button>',",
+				"	styles: ':host { display: block; }',",
+				'})',
+				'export class A {}',
+			].join('\n');
+
+			expect((await run(brainToggleHealthcheck, code)).after).toBe(code.replace('brnToggle hlm', 'hlmToggle'));
+		});
+
+		it.each<[string, Healthcheck, string, string]>([
+			[
+				'a module with the select',
+				brnSelectHealthcheck,
+				`${brain('BrnSelectImports', 'select')};\n@NgModule({ imports: [BrnSelectImports], declarations: [A] })\nexport class M {}\n`,
+				'<div brnSelect></div>',
+			],
+			[
+				'a shared array with the select',
+				brnSelectHealthcheck,
+				`${brain('BrnSelectImports', 'select')};\nexport const UI = [BrnSelectImports, CommonModule];\n`,
+				'<div brnSelect></div>',
+			],
+			[
+				'a module with the collapsible',
+				brainCollapsibleHealthcheck,
+				`${brain('BrnCollapsibleImports', 'collapsible')};\n@NgModule({ imports: [BrnCollapsibleImports] })\nexport class M {}\n`,
+				'<div brnCollapsible></div>',
+			],
+		])('on brain 1.x keeps the import of %s, which another template needs', async (_, healthcheck, code, template) => {
+			setBrain('^1.11.3');
+			tree.write('app/a.html', template);
+
+			const { report, after } = await run(healthcheck, code);
+
+			expect(after).toBe(code);
+			expect(report.fixable).toBe(false);
+		});
+
+		it('does not take an unrelated module for the one of the component', async () => {
+			setBrain('^1.11.3');
+			tree.write('app/other.ts', '@NgModule({ declarations: [Other], imports: [HlmToggle] })\nexport class M {}\n');
+			const code = '@Component({ template: `<button brnToggle hlm></button>` })\nexport class A {}\n';
+
+			const { report, after } = await run(brainToggleHealthcheck, code);
+
+			expect(after).toBe(code);
+			expect(report.fixable).toBe(false);
+		});
+
+		it('reads the imports of each component of a file', async () => {
+			setBrain('^1.11.3');
+			const parts = (used: string, template: string, name: string) =>
+				`@Component({ imports: [${used}], template: \`${template}\` })\nexport class ${name} {}\n`;
+			const code = (second: string) =>
+				`${brain('BrnToggle', 'toggle')};\n${parts('HlmToggle', second, 'A')}${parts('BrnToggle', '<button brnToggle hlm></button>', 'B')}`;
+
+			expect((await run(brainToggleHealthcheck, code('<button brnToggle hlm></button>'))).after).toBe(
+				code('<button hlmToggle></button>'),
+			);
+		});
+
+		it.each([
+			['<brn-toggle-group hlm multiple></brn-toggle-group>', '<hlm-toggle-group type="multiple"></hlm-toggle-group>'],
+			['<brn-toggle-group hlm [multiple]="on"></brn-toggle-group>', null],
+			['<brn-toggle-group hlm (change)="x()"></brn-toggle-group>', null],
+		])('on brain 1.x reads the inputs of %s', async (before, expected) => {
+			setBrain('^1.11.3');
+			const code = (template: string) =>
+				component(from('HlmToggleGroupImports', 'helm/toggle-group'), 'HlmToggleGroupImports', template);
+
+			const { report, after } = await run(brainToggleGroup2Healthcheck, code(before));
+
+			expect(after).toBe(code(expected ?? before));
+			expect(report.issues).toHaveLength(1);
+			expect(report.fixable).toBe(expected !== null);
+		});
+
+		it('on brain 2.0 reports a toggle with hlm that it cannot convert', async () => {
+			setBrain('^2.0.0');
+			const template = '<button #t="brnToggle" brnToggle hlm></button>';
+
+			const { report } = await run(
+				brainToggleHealthcheck,
+				component(from('HlmToggle', 'helm/toggle'), 'HlmToggle', template),
+			);
+
+			expect(report.issues).toHaveLength(1);
+			expect(report.fixable).toBe(false);
+		});
 	});
 });

@@ -7,15 +7,16 @@ import { runHealthcheck } from '../utils/runner';
 import { fixable } from './fixable.test';
 import { findTooltipMigrations, tooltip2Healthcheck } from './tooltip-2';
 
-const CODE = "import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';";
+const COMPONENT = "@Component({ imports: [HlmTooltipImports], templateUrl: './page.html' })\nexport class Page {}\n";
+const CODE = `import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';\n${COMPONENT}`;
 const fixed = (template: string, code: string | null = CODE) =>
 	applyEdits(template, findTooltipMigrations(template, 'page.html', code));
 const wrapped = (element: string, text = 'Save', root = '') =>
-	`<ng-container hlmTooltip${root}>${element}<hlm-tooltip-content *hlmTooltipPortal>${text}</hlm-tooltip-content></ng-container>`;
+	`<ng-container hlmTooltip${root}>${element}<hlm-tooltip-content *hlmTooltipPortal>${text}<hlm-tooltip-arrow /></hlm-tooltip-content></ng-container>`;
 
 /** The 1.x templates the fix rewrites, with what they become. */
 const REWRITTEN: [string, string, string][] = [
-	['a text', '<button hlmTooltip="Save">x</button>', wrapped('<button hlmTooltipTrigger>x</button>')],
+	['a text', '<button hlmTooltip="Save">x</button>', wrapped('<button hlmTooltipTrigger delay="0">x</button>')],
 	[
 		'every input that has a place in 2.0',
 		'<b hlmTooltip="Save" position="right" [showDelay]="1" hideDelay="2" sideOffset="4" [tooltipDisabled]="off">x</b>',
@@ -28,30 +29,39 @@ const REWRITTEN: [string, string, string][] = [
 	[
 		'an element with other directives and children of the same name',
 		'<div class="a" hlmTooltip="Save" (click)="go()"><div>x</div></div>',
-		wrapped('<div class="a" hlmTooltipTrigger (click)="go()"><div>x</div></div>'),
+		wrapped('<div class="a" hlmTooltipTrigger delay="0" (click)="go()"><div>x</div></div>'),
 	],
 	[
 		'a button that is disabled',
 		'<button hlmBtn hlmTooltip="Save" [disabled]="off">x</button>',
-		wrapped('<button hlmBtn hlmTooltipTrigger [disabled]="off">x</button>'),
+		wrapped('<button hlmBtn hlmTooltipTrigger delay="0" [disabled]="off">x</button>'),
 	],
-	['a void element', '<input hlmTooltip="Save">', wrapped('<input hlmTooltipTrigger>')],
-	['a self-closing element', '<ng-icon hlm hlmTooltip="Save" />', wrapped('<ng-icon hlm hlmTooltipTrigger />')],
+	['a void element', '<input hlmTooltip="Save">', wrapped('<input hlmTooltipTrigger delay="0">')],
+	[
+		'a self-closing element',
+		'<ng-icon hlm hlmTooltip="Save" />',
+		wrapped('<ng-icon hlm hlmTooltipTrigger delay="0" />'),
+	],
 	[
 		'a structural directive, which goes to the root',
 		'<b *ngIf="on" hlmTooltip="Save">x</b>',
-		wrapped('<b hlmTooltipTrigger>x</b>', 'Save', ' *ngIf="on"'),
+		wrapped('<b hlmTooltipTrigger delay="0">x</b>', 'Save', ' *ngIf="on"'),
 	],
-	['an entity', '<b hlmTooltip="A &amp; B">x</b>', wrapped('<b hlmTooltipTrigger>x</b>', 'A &amp; B')],
+	['an entity', '<b hlmTooltip="A &amp; B">x</b>', wrapped('<b hlmTooltipTrigger delay="0">x</b>', 'A &amp; B')],
 	[
 		'two elements side by side',
 		'<b hlmTooltip="Save">x</b><b hlmTooltip="Go">y</b>',
-		wrapped('<b hlmTooltipTrigger>x</b>') + wrapped('<b hlmTooltipTrigger>y</b>', 'Go'),
+		wrapped('<b hlmTooltipTrigger delay="0">x</b>') + wrapped('<b hlmTooltipTrigger delay="0">y</b>', 'Go'),
+	],
+	[
+		'a reference with the name of an input',
+		'<b #position hlmTooltip="Save">x</b>',
+		wrapped('<b #position hlmTooltipTrigger delay="0">x</b>'),
 	],
 	[
 		'an element in a helm component',
 		'<hlm-card><b hlmTooltip="Save">x</b></hlm-card>',
-		`<hlm-card>${wrapped('<b hlmTooltipTrigger>x</b>')}</hlm-card>`,
+		`<hlm-card>${wrapped('<b hlmTooltipTrigger delay="0">x</b>')}</hlm-card>`,
 	],
 ];
 
@@ -76,8 +86,23 @@ const LEFT: [string, string][] = [
 	['a component of the app', '<app-menu hlmTooltip="Save"></app-menu>'],
 	['a parent that can select its children', '<mat-card><b hlmTooltip="Save">x</b></mat-card>'],
 	['such a parent around a block', '<app-card><ng-container><b hlmTooltip="Save">x</b></ng-container></app-card>'],
+	['an element of an svg', '<svg><circle hlmTooltip="Save" /></svg>'],
+	['an element of a translated message', '<p i18n="@@id">a <b hlmTooltip="Save">x</b></p>'],
+	['a template that is shown as text', '<p ngNonBindable><b hlmTooltip="Save">x</b></p>'],
+	['a reference named as the tooltip', '<b #hlmTooltip="hlmTooltip" hlmTooltip="Save">x</b>'],
+	['a second, bound text', '<b hlmTooltip="Save" [hlmTooltip]="label">x</b>'],
+	['a tag inside that cannot be read', '<div hlmTooltip="Save"><hlm-dialog [class.w-1/2]="a"></hlm-dialog></div>'],
 	['a helm parent that selects its children', '<hlm-avatar><img hlmTooltip="Save" /></hlm-avatar>'],
 ];
+
+/** The tooltip helm of a workspace, as a copy the CLI does not know: only what it holds counts. */
+function withHelm(tree: Tree, code: string): void {
+	writeJson(tree, 'tsconfig.base.json', {
+		compilerOptions: { paths: { '@spartan-ng/helm/tooltip': ['./libs/ui/tooltip/src/index.ts'] } },
+	});
+	tree.write('libs/ui/tooltip/src/index.ts', "export * from './lib/hlm-tooltip';\n");
+	tree.write('libs/ui/tooltip/src/lib/hlm-tooltip.ts', `${code}\n`);
+}
 
 describe('the rewrite of the 1.x tooltip', () => {
 	it.each(REWRITTEN)('rewrites %s', (_, before, after) => {
@@ -97,7 +122,11 @@ describe('the rewrite of the 1.x tooltip', () => {
 
 	it.each([
 		['the component is not found', null],
-		['the component does not import all parts', "import { HlmTooltip } from '@spartan-ng/helm/tooltip';"],
+		['the component does not import all parts', CODE.replace('[HlmTooltipImports]', '[HlmTooltip]')],
+		[
+			'another component of the file imports them',
+			`${CODE.replace('[HlmTooltipImports]', '[HlmTooltip]')}${COMPONENT.replace('page', 'other')}`,
+		],
 		['the component reads the tooltip', `${CODE} class A { tip = viewChild(HlmTooltip); }`],
 	])('leaves the template when %s', (_, code) => {
 		const template = '<b hlmTooltip="Save">x</b>';
@@ -107,11 +136,11 @@ describe('the rewrite of the 1.x tooltip', () => {
 
 	it('rewrites an inline template, and no other string of the file', () => {
 		const file = (template: string) =>
-			`${CODE}\n@Component({ template: '${template}' })\nexport class A { text = '<b hlmTooltip="Save">x</b>'; }\n`;
+			`@Component({ imports: [HlmTooltipImports], template: '${template}' })\nexport class A { text = '<b hlmTooltip="Save">x</b>'; }\n`;
 		const text = file('<b hlmTooltip="Save">x</b>');
 
 		expect(applyEdits(text, findTooltipMigrations(text, 'a.ts', text))).toBe(
-			file(wrapped('<b hlmTooltipTrigger>x</b>')),
+			file(wrapped('<b hlmTooltipTrigger delay="0">x</b>')),
 		);
 	});
 
@@ -129,7 +158,8 @@ describe('the rewrite of the 1.x tooltip', () => {
 	it('writes the template file of a component, once', async () => {
 		const tree: Tree = createTreeWithEmptyWorkspace();
 		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
-		tree.write('app/page.ts', `${CODE}\n@Component({ templateUrl: './page.html' })\nexport class Page {}\n`);
+		tree.write('app/page.ts', CODE);
+		withHelm(tree, 'export class HlmTooltipTrigger {}');
 		tree.write('app/page.html', REWRITTEN[0][1]);
 
 		expect((await runHealthcheck(tree, tooltip2Healthcheck, '@spartan-ng/helm')).fixable).toBe(true);
@@ -138,6 +168,35 @@ describe('the rewrite of the 1.x tooltip', () => {
 
 		expect(tree.read('app/page.html', 'utf-8')).toBe(REWRITTEN[0][2]);
 		expect((await runHealthcheck(tree, tooltip2Healthcheck, '@spartan-ng/helm')).issues).toBeUndefined();
+	});
+
+	it.each([
+		[
+			'a helm copy of the user has no 2.0 parts',
+			(tree: Tree) => withHelm(tree, 'export class HlmTooltip { mine = 1; }'),
+		],
+		['the helm tooltip is not found', () => undefined],
+	])('leaves the templates when %s', async (_, prepare) => {
+		const tree: Tree = createTreeWithEmptyWorkspace();
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+		tree.write('app/page.ts', CODE);
+		tree.write('app/page.html', REWRITTEN[0][1]);
+		prepare(tree);
+
+		const report = await runHealthcheck(tree, tooltip2Healthcheck, '@spartan-ng/helm');
+		await fixable(tooltip2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+		expect(report.issues).toHaveLength(1);
+		expect(report.fixable).toBe(false);
+		expect(tree.read('app/page.html', 'utf-8')).toBe(REWRITTEN[0][1]);
+	});
+
+	it('writes no delay in an app that has its own defaults, which would lose against it', () => {
+		const text = '<b hlmTooltip="Save">x</b>';
+
+		expect(applyEdits(text, findTooltipMigrations(text, 'page.html', CODE, true))).toBe(
+			wrapped('<b hlmTooltipTrigger>x</b>'),
+		);
 	});
 
 	it('writes templates that compile with strict templates against the 2.0 helm', async () => {

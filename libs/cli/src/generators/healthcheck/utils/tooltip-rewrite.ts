@@ -1,3 +1,4 @@
+import type { DecoratedClass } from './component-parts';
 import { closeTagStart, type Edit, openTagEnd, removeAttribute, renameAttribute } from './overlay-migration';
 import { type TemplateAttribute, type TemplateTag, VOID_ELEMENTS } from './template-tags';
 import type { TemplateAncestor, TemplateElement } from './template-tree';
@@ -15,6 +16,8 @@ const NEUTRAL = ['hlm', 'hlmBtn', 'hlmInputGroupButton', 'hlmBadge', 'hlmKbd', '
 const NEUTRAL_ELEMENTS = ['ng-icon', 'hlm-icon', 'hlm-spinner', 'ng-container'];
 /** Helm components that select their children, so a container between them would hide the child. */
 const SELECTING = /^hlm-?(?:avatar|carousel|radio|command|scroll-?area|date)/i;
+/** Elements that give their content another namespace, where the tooltip content cannot be an HTML element. */
+const OPAQUE = ['svg', 'math'];
 /** Characters that text content reads as syntax and an attribute does not. */
 const SYNTAX = /[{}@<]/;
 
@@ -37,25 +40,26 @@ function keepsChildren(ancestors: TemplateAncestor[]): boolean {
 	return parent.tag.attributes.every(({ name }) => !SELECTING.test(name) && !/^(?:mat|cdk)/.test(name));
 }
 
-/** Whether the component has every part of the helm tooltip, and reads none of them. */
-export function canRewriteTooltips(component: string | null): boolean {
-	return (
-		component !== null &&
-		/\bHlmTooltipImports\b/.test(component) &&
-		!/(?:viewChild|contentChild|inject)\w*(?:\.required)?\s*(?:<[^()]*>)?\s*\(\s*(?:Hlm|Brn)Tooltip\b/i.test(component)
-	);
-}
+/** Whether the component reads the 1.x tooltip of its template. */
+export const readsTooltip = (component: string) =>
+	/(?:viewChild|contentChild|inject)\w*(?:\.required)?\s*(?:<[^()]*>)?\s*\(\s*(?:Hlm|Brn)Tooltip\b/i.test(component);
+
+/** Whether the component of a template imports every part of the helm tooltip. */
+export const importsTooltipParts = (owner: DecoratedClass | null | undefined) =>
+	/\bHlmTooltipImports\b/.test(owner?.imports ?? '');
 
 /**
  * The edits that make a 1.x tooltip with a fixed text a 2.0 one, or null when the template does not show that the
  * element keeps working: a root around it, the trigger on it and the text in a portal behind it. `text` is the
- * template the elements come from.
+ * template the elements come from. The trigger gets the delay of 0 that 1.x had, and the content its arrow. An app
+ * with defaults of its own (`hasOwnDefaults`) gets no delay written, because that would win over its config.
  */
 export function tooltipRewrite(
 	text: string,
 	{ tag, ancestors }: TemplateElement,
 	elements: readonly TemplateElement[],
 	content: TemplateAttribute,
+	hasOwnDefaults: boolean,
 ): Edit[] | null {
 	const { attributes } = tag;
 	const value = content.value ?? '';
@@ -63,9 +67,17 @@ export function tooltipRewrite(
 		return null;
 
 	const own = [content.name, ...Object.keys(TO_ROOT), ...Object.keys(TO_TRIGGER)];
-	const others = attributes.filter(({ name }) => !own.includes(name));
+	const isInput = ({ kind }: TemplateAttribute) => kind === 'plain' || kind === 'input';
+	const isOwn = (attribute: TemplateAttribute) => own.includes(attribute.name) && isInput(attribute);
+	const others = attributes.filter((attribute) => !isOwn(attribute));
 	if (!isNeutral({ ...tag, attributes: others }) || tag.name === 'ng-container' || !keepsChildren(ancestors))
 		return null;
+	if (attributes.filter(({ name, kind }) => name === content.name && kind !== 'ref').length > 1) return null;
+	if (
+		ancestors.some(({ name, written }) => OPAQUE.includes(name) || /\s(?:i18n|ngNonBindable)(?=[\s=>/])/.test(written))
+	) {
+		return null;
+	}
 	const isButton = others.some(({ name }) => name === 'hlmBtn');
 	const blocks = ({ name, kind, value: target }: TemplateAttribute) =>
 		(kind === 'ref' && /Tooltip$/.test(target ?? '')) ||
@@ -85,21 +97,36 @@ export function tooltipRewrite(
 	const closing = isEmpty ? openEnd : closeTagStart(text, tag);
 	if (closing === -1) return null;
 	const end = text.indexOf('>', closing) + 1;
-	if (elements.some((inner) => inner.tag.start > tag.start && inner.tag.start < end && !isNeutral(inner.tag)))
-		return null;
+	// the closing tags and text aside, every tag inside has to be one the scanner can read
+	const written = [...text.slice(openEnd + 1, end).matchAll(/<[a-z]/gi)].length;
+	const inside = elements.filter((inner) => inner.tag.start > tag.start && inner.tag.start < end);
+	if (written !== inside.length) return null;
+	if (inside.some((inner) => !isNeutral(inner.tag))) return null;
 
-	const toRoot = attributes.filter((attribute) => attribute.name in TO_ROOT || attribute.kind === 'star');
-	const written = toRoot.map((attribute) => {
+	const toRoot = attributes.filter(
+		(attribute) => (attribute.name in TO_ROOT && isInput(attribute)) || attribute.kind === 'star',
+	);
+	const moved = toRoot.map((attribute) => {
 		const source = text.slice(attribute.start, attribute.end);
 		return ` ${source.replace(attribute.name, TO_ROOT[attribute.name] ?? attribute.name)}`;
 	});
+	const needsDelay = !hasOwnDefaults && !attributes.some(({ name }) => name === 'showDelay');
+	const quote = text[content.valueStart - 1] === "'" ? "'" : '"';
 	return [
-		{ start: tag.start, end: tag.start, text: `<ng-container hlmTooltip${written.join('')}>` },
-		{ start: content.start, end: content.end, text: 'hlmTooltipTrigger' },
+		{ start: tag.start, end: tag.start, text: `<ng-container hlmTooltip${moved.join('')}>` },
+		{
+			start: content.start,
+			end: content.end,
+			text: `hlmTooltipTrigger${needsDelay ? ' delay=' + quote + '0' + quote : ''}`,
+		},
 		...toRoot.map((attribute) => removeAttribute(text, attribute)),
 		...attributes
-			.filter(({ name }) => name in TO_TRIGGER)
+			.filter((attribute) => attribute.name in TO_TRIGGER && isInput(attribute))
 			.map((attribute) => renameAttribute(attribute, TO_TRIGGER[attribute.name])),
-		{ start: end, end, text: `<hlm-tooltip-content *hlmTooltipPortal>${value}</hlm-tooltip-content></ng-container>` },
+		{
+			start: end,
+			end,
+			text: `<hlm-tooltip-content *hlmTooltipPortal>${value}<hlm-tooltip-arrow /></hlm-tooltip-content></ng-container>`,
+		},
 	];
 }
