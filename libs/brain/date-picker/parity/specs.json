@@ -4,5 +4,8 @@
 	"apps/ui-e2e/src/calendar",
 	"libs/brain/calendar-next/src",
 	"libs/helm/calendar-next/src",
-	"apps/ui-e2e/src/calendar-next"
+	"apps/ui-e2e/src/calendar-next",
+	"libs/brain/date-picker-next/src",
+	"libs/helm/date-picker-next/src",
+	"apps/ui-e2e/src/date-picker-next"
 ]

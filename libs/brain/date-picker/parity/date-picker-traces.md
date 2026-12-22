@@ -2227,7 +2227,7 @@ Maps onto the date adapter: a Hijri calendar system with an English locale, whic
 Maps onto components: the date picker input (HlmDatePickerInput) bound to the calendar.
 
 501. `rdp-501` **renders a textbox** (browser; covered)
-     apps/ui-e2e/src/date-picker/date-picker.spec.ts: "renders the input [ng-dp-5]".
+     hlm-date-picker-single.1x.spec.ts: "renders a textbox". The field of the date picker is that text box.
 502. `rdp-502` **updates the calendar when a date is typed in** (browser; covered)
      hlm-calendar-input.react-day-picker.spec.ts: "updates the calendar when a date is typed in". The example puts a text field of its own beside hlm-calendar and controls value and month.
 503. `rdp-503` **updates the input when a day is picked from the calendar** (browser; covered)
@@ -4206,7 +4206,7 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 
 ## 1.x
 
-Every 1.x test of the date picker and calendar, once, under its spec file, with its title word for word. The date picker and calendar are still on their 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+Every 1.x test of the date picker and calendar, once, under its spec file, with its title word for word. The rewrite is calendar-next and date-picker-next beside the 1.x code. A trace is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
 
 <!-- prettier-ignore -->
 ### libs/helm/date-picker/src/lib/__tests__/hlm-date-picker-align.spec.ts

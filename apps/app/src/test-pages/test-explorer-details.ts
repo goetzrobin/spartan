@@ -652,6 +652,48 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
+	'date-picker-next/date-of-birth': {
+		description: 'A date of birth: selects for the month and the year, and a popup that closes after a pick.',
+		notes: {
+			try: 'Open the calendar, pick a year and a month in the selects, then pick a day.',
+			expect: 'The selects do not close the popup. The pick of the day closes it and shows the date in the button.',
+		},
+		args: [],
+	},
+	'date-picker-next/default': {
+		description: 'A button that opens a calendar. The popup stays open after a pick.',
+		notes: {
+			try: 'Press the button, pick a day, then press Escape.',
+			expect:
+				'The button shows the picked day. The calendar stays open until Escape, and focus goes back to the button.',
+		},
+		args: [],
+	},
+	'date-picker-next/in-field': {
+		description: 'A required date in a field with a description and an error.',
+		notes: {
+			try: 'Press Save without a date, then pick one.',
+			expect: 'The error shows and the button is marked as invalid. After the pick the error is gone.',
+		},
+		args: [],
+	},
+	'date-picker-next/input': {
+		description: 'A text field to type the date in, with a button that clears it and one that opens the calendar.',
+		notes: {
+			try: 'Type 15/06/2024 and press Enter, then Tab. Type something that is not a date and leave the field. Press the clear button.',
+			expect:
+				'Enter keeps the typed format and leaving the field shows the long one. A text that is not a date stays in the field and the date is empty. The clear button empties the field and focuses it.',
+		},
+		args: [],
+	},
+	'date-picker-next/input-closing': {
+		description: 'A text field whose popup closes after a pick.',
+		notes: {
+			try: 'Press the down arrow in the field and pick a day.',
+			expect: 'The popup closes and the field shows the picked day.',
+		},
+		args: [],
+	},
 	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
