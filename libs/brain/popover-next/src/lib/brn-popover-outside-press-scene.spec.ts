@@ -11,6 +11,7 @@ import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover [modal]="modal()">
+			<button brnPopoverTrigger openOnHover [delay]="0" [closeDelay]="0" data-testid="trigger">Open</button>
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 				Popup
 				<button brnPopoverClose>Close</button>
@@ -24,34 +25,45 @@ class SceneHost {
 	public readonly popover = viewChild.required(BrnPopover);
 }
 
+function hover(target: Element): void {
+	for (const type of ['pointerenter', 'pointermove']) {
+		target.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: type === 'pointermove' }));
+	}
+}
+
 describe.each(brnChangeDetectionModes)('the scene an outside press policy is asked with (%s)', (_mode, providers) => {
 	it.each([
-		{ modal: false, focus: 'free', blocksPage: false, cover: 'none' },
-		{ modal: 'trap-focus', focus: 'trapped', blocksPage: false, cover: 'none' },
-		{ modal: true, focus: 'trapped', blocksPage: true, cover: 'backdrop' },
-	] as const)('is $focus, $blocksPage and $cover for modal $modal', async ({ modal, focus, blocksPage, cover }) => {
-		TestBed.configureTestingModule({ providers });
-		const fixture = TestBed.createComponent(SceneHost);
-		fixture.componentInstance.modal.set(modal);
-		await until(fixture, () => fixture.componentInstance.popover().modal() === modal);
-		const popover = fixture.componentInstance.popover();
-		const scenes: BrnOutsidePressScene[] = [];
-		popover.behavior.use({
-			outsidePress: (scene) => {
-				scenes.push(scene);
-				return { mouse: 'sloppy', touch: 'sloppy' };
-			},
-		});
-		popover.api.open();
-		await until(fixture, () => find('popup') !== null);
-		clickMouse(document.querySelector<HTMLElement>('[data-brn-popover-backdrop]') ?? get('outside'));
-		expect(popover.isOpen()).toBe(false);
-		expect(scenes.length).toBeGreaterThan(0);
-		for (const scene of scenes) {
-			expect(scene).toMatchObject({ modality: { focus, blocksPage }, cover });
-		}
-		fixture.destroy();
-	});
+		{ by: 'code', modal: false, focus: 'free', blocksPage: false, cover: 'none' },
+		{ by: 'code', modal: 'trap-focus', focus: 'trapped', blocksPage: false, cover: 'none' },
+		{ by: 'code', modal: true, focus: 'trapped', blocksPage: true, cover: 'backdrop' },
+		{ by: 'hover', modal: true, focus: 'trapped', blocksPage: true, cover: 'none' },
+	] as const)(
+		'is $focus, $blocksPage and $cover for modal $modal opened by $by',
+		async ({ by, modal, focus, blocksPage, cover }) => {
+			TestBed.configureTestingModule({ providers });
+			const fixture = TestBed.createComponent(SceneHost);
+			fixture.componentInstance.modal.set(modal);
+			await until(fixture, () => fixture.componentInstance.popover().modal() === modal);
+			const popover = fixture.componentInstance.popover();
+			const scenes: BrnOutsidePressScene[] = [];
+			popover.behavior.use({
+				outsidePress: (scene) => {
+					scenes.push(scene);
+					return { mouse: 'sloppy', touch: 'sloppy' };
+				},
+			});
+			if (by === 'code') popover.api.open();
+			else hover(get('trigger'));
+			await until(fixture, () => find('popup') !== null);
+			clickMouse(document.querySelector<HTMLElement>('[data-brn-popover-backdrop]') ?? get('outside'));
+			expect(popover.isOpen()).toBe(false);
+			expect(scenes.length).toBeGreaterThan(0);
+			for (const scene of scenes) {
+				expect(scene).toMatchObject({ modality: { focus, blocksPage }, cover });
+			}
+			fixture.destroy();
+		},
+	);
 });
 
 describe('an overlay in the tree that has no policy, because it is not open', () => {

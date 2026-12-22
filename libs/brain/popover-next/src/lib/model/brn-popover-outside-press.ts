@@ -11,13 +11,11 @@ export interface BrnOverlayPressPolicy {
 export type BrnOverlayPageCover = 'backdrop' | 'none';
 
 export interface BrnOutsidePressScene {
-	readonly modality: BrnPopoverModality;
+	readonly modality: Readonly<BrnPopoverModality>;
 	readonly cover: BrnOverlayPageCover;
 }
 
 export type BrnNamedOutsidePress = 'by-backdrop' | BrnOverlayPressPolicy;
-
-export type BrnComponentOutsidePress = 'unnamed' | BrnNamedOutsidePress;
 
 export function brnAppPressPolicies(setting: Exclude<BrnOutsidePressSetting, 'component'>): BrnPressPolicies {
 	return typeof setting === 'object' ? setting : { mouse: setting, touch: setting };

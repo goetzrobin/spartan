@@ -1,10 +1,10 @@
 import type { BrnPressPolicies } from '@spartan-ng/brain/core';
 import { brnRegisteredPressPolicy } from './brn-overlay-press-policy';
-import type { BrnComponentOutsidePress, BrnOutsidePressSetting } from './brn-popover-outside-press';
+import type { BrnNamedOutsidePress, BrnOutsidePressSetting } from './brn-popover-outside-press';
 
 const split: BrnPressPolicies = { mouse: 'sloppy', touch: 'intentional' };
 
-const rows: readonly [BrnOutsidePressSetting, BrnComponentOutsidePress, boolean, BrnPressPolicies][] = [
+const rows: readonly [BrnOutsidePressSetting, BrnNamedOutsidePress, boolean, BrnPressPolicies][] = [
 	['component', 'by-backdrop', false, { mouse: 'intentional', touch: 'sloppy' }],
 	['component', 'by-backdrop', true, { mouse: 'intentional', touch: 'intentional' }],
 	['component', split, false, split],

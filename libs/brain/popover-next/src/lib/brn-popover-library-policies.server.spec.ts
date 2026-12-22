@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import ts from 'typescript';
 
 const BRAIN = resolve(import.meta.dirname, '../../..');
-const HOSTS_POPOVER = /\bdirective: BrnPopover\b|\bhostDirectives: \[[^\]]*\bBrnPopover\b/;
 const USE = /\bbehavior\.use\(\{/g;
 const NAMED = /\bbehavior\.use\(\{\s*outsidePress: (\w+),/g;
 
@@ -19,6 +19,7 @@ const NAMES: Record<string, string> = {
 };
 
 const FOLLOWS_MENU = ['context-menu-next', 'menubar-next'];
+const FOLLOWS_DIALOG = ['drawer-next', 'sheet-next'];
 
 function sourceOf(library: string): string {
 	const src = join(BRAIN, library, 'src');
@@ -26,6 +27,27 @@ function sourceOf(library: string): string {
 		.filter((file) => file.endsWith('.ts') && !/\.(spec|test)\.ts$/.test(file))
 		.map((file) => readFileSync(join(src, file), 'utf8'))
 		.join('\n');
+}
+
+function hostedBy(source: string): Set<string> {
+	const hosted = new Set<string>();
+	const directiveOf = (entry: ts.Expression): ts.Expression | undefined => {
+		if (!ts.isObjectLiteralExpression(entry)) return entry;
+		const named = entry.properties.find((property) => property.name?.getText() === 'directive');
+		return named !== undefined && ts.isPropertyAssignment(named) ? named.initializer : undefined;
+	};
+	const visit = (node: ts.Node): void => {
+		if (
+			ts.isPropertyAssignment(node) &&
+			node.name.getText() === 'hostDirectives' &&
+			ts.isArrayLiteralExpression(node.initializer)
+		) {
+			for (const entry of node.initializer.elements) hosted.add(directiveOf(entry)?.getText() ?? entry.getText());
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(ts.createSourceFile('library.ts', source, ts.ScriptTarget.Latest, true));
+	return hosted;
 }
 
 const libraries = readdirSync(BRAIN, { withFileTypes: true })
@@ -42,8 +64,22 @@ describe('the outside press policy of every library on the popover engine', () =
 	});
 
 	it('comes from the menu store in each library that hosts BrnPopover and names none', () => {
-		const silent = libraries.filter(({ name, source }) => HOSTS_POPOVER.test(source) && !(name in NAMES));
+		const silent = libraries.filter(({ name, source }) => hostedBy(source).has('BrnPopover') && !(name in NAMES));
 		expect(silent.map(({ name }) => name)).toEqual(FOLLOWS_MENU);
 		for (const { source } of silent) expect(source).toContain('provideBrnMenuStore(');
+	});
+
+	it('comes from the dialog in each library that hosts BrnDialog', () => {
+		const onDialog = libraries.filter(({ source }) => hostedBy(source).has('BrnDialog')).map(({ name }) => name);
+		expect(onDialog).toEqual(FOLLOWS_DIALOG);
+		expect(onDialog.filter((name) => name in NAMES)).toEqual([]);
+	});
+
+	it.each([
+		'@Directive({ hostDirectives: [BrnPopover] }) class A {}',
+		"@Directive({ hostDirectives: [{ directive: Other, inputs: ['a'] }, BrnPopover] }) class A {}",
+		"@Directive({ hostDirectives: [{ inputs: ['a'], directive: BrnPopover }] }) class A {}",
+	])('finds the popover in %s', (source) => {
+		expect(hostedBy(source).has('BrnPopover')).toBe(true);
 	});
 });

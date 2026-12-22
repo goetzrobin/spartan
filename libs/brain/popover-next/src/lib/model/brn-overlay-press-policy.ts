@@ -1,6 +1,6 @@
 import type { BrnPressPolicies } from '@spartan-ng/brain/core/pure';
 import {
-	type BrnComponentOutsidePress,
+	type BrnNamedOutsidePress,
 	type BrnOutsidePressScene,
 	type BrnOutsidePressSetting,
 	type BrnOverlayPageCover,
@@ -34,11 +34,10 @@ export const brnPopoverOutsidePress = brnDragOutsidePress;
 
 export function brnRegisteredPressPolicy(
 	setting: BrnOutsidePressSetting,
-	component: BrnComponentOutsidePress,
+	component: BrnNamedOutsidePress,
 	cover: BrnOverlayPageCover,
 ): BrnOverlayPressPolicy {
 	if (setting !== 'component') return brnAppPressPolicies(setting);
-	if (component === 'unnamed') return brnDragPressPolicy(cover);
 	return brnComponentPressPolicies(component, cover === 'backdrop');
 }
 
