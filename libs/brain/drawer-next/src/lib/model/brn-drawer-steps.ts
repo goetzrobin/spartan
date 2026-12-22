@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnDrawerDragging,
 	brnDrawerActiveResolved,
@@ -61,9 +62,9 @@ function move(
 	source: BrnDrawerSwipeSource,
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerContext,
-): BrnDrawerStep {
+): Tracking {
 	if (!brnDrawerSameSource(source, state.source)) {
-		return unchanged(state);
+		return state;
 	}
 	const { origin, startTime, track } = based(state, pointer);
 	const moved = sampleOf(origin, pointer);
@@ -81,19 +82,14 @@ function move(
 		track: brnDrawerRecordSample(track, { offset, time: pointer.time }),
 		parentReport: state.kind === 'pressed' ? 'quiet' : state.parentReport,
 	};
-	return { state: { ...dragging, parentReport: brnDrawerParentReport(dragging, context) }, commands: [] };
+	return { ...dragging, parentReport: brnDrawerParentReport(dragging, context) };
 }
 
 function cancel(state: Tracking, source: BrnDrawerSwipeSource): BrnDrawerStep {
 	return brnDrawerSameSource(source, state.source) ? { state: rest(state), commands: freed(state) } : unchanged(state);
 }
 
-function release(
-	state: Tracking,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
-	context: BrnDrawerContext,
-): BrnDrawerStep {
+function release(state: Tracking, source: BrnDrawerSwipeSource, time: BrnMs, context: BrnDrawerContext): BrnDrawerStep {
 	if (!brnDrawerSameSource(source, state.source)) {
 		return unchanged(state);
 	}
@@ -105,7 +101,7 @@ function release(
 	const decision = brnDrawerRelease({
 		swipeDirection: context.swipeDirection,
 		attributed: state.kind === 'swiping',
-		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time: pointer.time }),
+		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time }),
 		size: brnDrawerSwipeSize(state.layout, context),
 		snapPoints,
 		active: brnDrawerActiveResolved(state, context),
@@ -206,7 +202,9 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return touchListened(unchanged(state));
 		}
 		case 'swipe-moved':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':
@@ -241,10 +239,14 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return requested(state, event.value);
 		}
 		case 'swipe-moved': {
-			return move(state, event.source, event.pointer, context);
+			return unchanged(move(state, event.source, event.pointer, context));
 		}
-		case 'swipe-released': {
-			return release(state, event.source, event.pointer, context);
+		case 'swipe-moved-unpressed': {
+			return release(move(state, event.source, event.pointer, context), event.source, event.pointer.time, context);
+		}
+		case 'swipe-released':
+		case 'swipe-pointer-cancelled': {
+			return release(state, event.source, event.time, context);
 		}
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button': {

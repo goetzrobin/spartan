@@ -55,9 +55,10 @@ export function brnFormControlContext<Value>(
 	options: BrnFormControlOptions<Value>,
 	governance: BrnFormControlGovernance<Value>,
 ): BrnFormControlContext<Value> {
+	const { equalProposal } = options;
 	return {
 		touchesOnChange: options.touchesOnChange ?? false,
-		equalProposal: options.equalProposal,
+		equalProposal: typeof equalProposal === 'function' ? equalProposal() : equalProposal,
 		equal: options.equal,
 		governance,
 	};

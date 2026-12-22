@@ -133,17 +133,27 @@ const columns = {
 		disabled: false,
 	},
 	'change-settled': {
-		event: { type: 'change-settled', id: PENDING_ID, taken: true },
+		event: { type: 'change-settled', id: PENDING_ID, outcome: 'emitted' },
 		value: ['a', 'b'],
 		disabled: false,
 	},
 	'change-settled/refused': {
-		event: { type: 'change-settled', id: PENDING_ID, taken: false },
+		event: { type: 'change-settled', id: PENDING_ID, outcome: 'refused' },
+		value: ['a'],
+		disabled: false,
+	},
+	'change-settled/repeated': {
+		event: { type: 'change-settled', id: PENDING_ID, outcome: 'repeated' },
+		value: ['a'],
+		disabled: false,
+	},
+	'change-settled/equal': {
+		event: { type: 'change-settled', id: PENDING_ID, outcome: 'equal' },
 		value: ['a'],
 		disabled: false,
 	},
 	'change-settled/stale': {
-		event: { type: 'change-settled', id: STALE_ID, taken: true },
+		event: { type: 'change-settled', id: STALE_ID, outcome: 'emitted' },
 		value: ['c'],
 		disabled: false,
 	},
@@ -193,6 +203,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -223,6 +235,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered':
 			'live/stored | {"last":{"kind":"changed","id":1,"proposed":[],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"set","value":["b"]}}} | []',
@@ -254,6 +268,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -284,6 +300,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -314,6 +332,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -346,6 +366,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled':
 			'live/changed | {"last":{"kind":"changed","id":1,"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"none"}} | [{"type":"await-render","id":1}]',
 		'change-settled/refused': 'live | {"pending":{"kind":"none"}} | []',
+		'change-settled/repeated': 'live | {"pending":{"kind":"none"}} | []',
+		'change-settled/equal': 'live | {"pending":{"kind":"none"}} | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -379,6 +401,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending/waiting | {"last":{"kind":"changed","id":1,"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]},"stored":{"kind":"unset"}},"pending":{"kind":"asked","id":2,"change":{"proposed":[],"mixed":["a","b"],"origin":{"kind":"parent","from":["a","b"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"await-render","id":1},{"type":"refuse-member"},{"type":"propose-change","id":2,"value":[],"cause":"key"}]',
 		'change-settled/refused':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":2,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":["a","b"],"cause":"key"}]',
+		'change-settled/repeated':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":2,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":["a","b"],"cause":"key"}]',
+		'change-settled/equal':
+			'live/pending/waiting | {"pending":{"kind":"asked","id":2,"change":{"proposed":["a","b"],"mixed":["a"],"origin":{"kind":"parent","from":["a"]}},"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"key"}]},"proposals":2} | [{"type":"refuse-member"},{"type":"propose-change","id":2,"value":["a","b"],"cause":"key"}]',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -411,6 +437,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b","c"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b","c"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -441,6 +469,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pending | {"pending":{"kind":"asked","id":1,"change":{"proposed":["a","b"],"mixed":[],"origin":{"kind":"parent","from":[]}},"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"key"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -466,6 +496,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'parent-toggled/forced': 'same | [{"type":"refuse-member"}]',
 		'change-settled': 'same | []',
 		'change-settled/refused': 'same | []',
+		'change-settled/repeated': 'same | []',
+		'change-settled/equal': 'same | []',
 		'change-settled/stale': 'same | []',
 		'change-rendered': 'same | []',
 		'change-rendered/stale': 'same | []',
@@ -571,7 +603,7 @@ describe('checkbox group transition table', () => {
 				starts.live,
 				[
 					{ type: 'parent-toggled', forced: false, cause: 'click', settle: asked },
-					{ type: 'change-settled', id: 1, taken: false },
+					{ type: 'change-settled', id: 1, outcome: 'refused' },
 				],
 				['a'],
 			);
@@ -585,7 +617,7 @@ describe('checkbox group transition table', () => {
 			expect(pressed.commands).toEqual([
 				{ type: 'propose-change', id: 2, value: ['a', 'b'], cause: 'click', settle: asked },
 			]);
-			const taken = after(pressed.state, [{ type: 'change-settled', id: 2, taken: true }], ['a', 'b']);
+			const taken = after(pressed.state, [{ type: 'change-settled', id: 2, outcome: 'emitted' }], ['a', 'b']);
 			expect(taken).toEqual({
 				...starts.live,
 				proposals: 2,
@@ -605,7 +637,7 @@ describe('checkbox group transition table', () => {
 				starts.live,
 				[
 					{ type: 'parent-toggled', forced: false, cause: 'click', settle: asked },
-					{ type: 'change-settled', id: 1, taken: false },
+					{ type: 'change-settled', id: 1, outcome: 'refused' },
 					{ type: 'parent-toggled', forced: false, cause: 'click', settle: asked },
 				],
 				['a'],
@@ -615,7 +647,7 @@ describe('checkbox group transition table', () => {
 
 		it('a toggle that arrives before the answer waits for it, and is asked with what the answer left', () => {
 			const parent = { type: 'parent-toggled', forced: false, cause: 'click', settle: asked } as const;
-			const on = after(starts.live, [parent, { type: 'change-settled', id: 1, taken: true }], ['a']);
+			const on = after(starts.live, [parent, { type: 'change-settled', id: 1, outcome: 'emitted' }], ['a']);
 			expect(on).toMatchObject({ last: { proposed: ['a', 'b'], mixed: ['a'], stored: { kind: 'unset' } } });
 
 			const waiting = after(
@@ -629,7 +661,7 @@ describe('checkbox group transition table', () => {
 
 			const answered = nextBrnCheckboxGroupState(
 				waiting,
-				{ type: 'change-settled', id: 2, taken: true },
+				{ type: 'change-settled', id: 2, outcome: 'emitted' },
 				contextOf(['a']),
 			);
 			expect(answered.commands).toEqual([
@@ -644,7 +676,7 @@ describe('checkbox group transition table', () => {
 
 		it('stores the value of the first render after a taken change, and only that one', () => {
 			const parent = { type: 'parent-toggled', forced: false, cause: 'click', settle: asked } as const;
-			const taken = after(starts.live, [parent, { type: 'change-settled', id: 1, taken: true }], ['a']);
+			const taken = after(starts.live, [parent, { type: 'change-settled', id: 1, outcome: 'emitted' }], ['a']);
 			expect(after(taken, [{ type: 'change-rendered', id: STALE_ID }], ['b'])).toEqual(taken);
 			const once = after(taken, [{ type: 'change-rendered', id: 1 }], ['b']);
 			expect(once).toMatchObject({ last: { stored: { kind: 'set', value: ['b'] } } });
@@ -653,7 +685,7 @@ describe('checkbox group transition table', () => {
 
 		it('an answer to another proposal changes nothing', () => {
 			const one = after(starts.live, [{ type: 'parent-toggled', forced: false, cause: 'click', settle: asked }], ['a']);
-			expect(after(one, [{ type: 'change-settled', id: STALE_ID, taken: true }], ['a', 'b'])).toEqual(one);
+			expect(after(one, [{ type: 'change-settled', id: STALE_ID, outcome: 'emitted' }], ['a', 'b'])).toEqual(one);
 		});
 	});
 
