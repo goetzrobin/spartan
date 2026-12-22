@@ -13,6 +13,7 @@ import {
 	BRN_FILTER_NO_KEY_RESULT,
 	type BrnFilterContext,
 	type BrnFilterFocusSource,
+	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
 } from '@spartan-ng/brain/core/pure';
 import {
@@ -139,6 +140,12 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'filter'; readonly event: BrnMenuFilterEvent<Item> }
 	| { readonly type: 'input-rendered'; readonly input: Input }
 	| { readonly type: 'input-removed'; readonly input: Input }
+	| {
+			readonly type: 'input-key-pressed';
+			readonly press: BrnFilterKeyPress;
+			/** The items no arrow key reaches now: the page does not show them, or they are natively disabled. */
+			readonly unreachable: readonly Item[];
+	  }
 	| { readonly type: 'input-focus-asked' }
 	| { readonly type: 'input-focus-returned' }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }

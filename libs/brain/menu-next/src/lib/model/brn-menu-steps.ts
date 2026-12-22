@@ -235,6 +235,7 @@ export function brnMenuStepped<Item, Input>(
 		case 'input-rendered':
 		case 'input-removed':
 		case 'input-focus-asked':
+		case 'input-key-pressed':
 		case 'input-focus-returned':
 		case 'input-focused':
 		case 'item-hidden':

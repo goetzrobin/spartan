@@ -245,6 +245,11 @@ export const columns = {
 	'input-removed': sent({ type: 'input-removed', input: 'box' }),
 	'input-removed/other': sent({ type: 'input-removed', input: 'old' }),
 	'input-focus-asked': sent({ type: 'input-focus-asked' }),
+	'input-key-pressed': sent({
+		type: 'input-key-pressed',
+		press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'none' } },
+		unreachable: [],
+	}),
 	'input-focus-returned': sent({ type: 'input-focus-returned' }),
 	'input-focused': sent({ type: 'input-focused', from: 'item' }),
 	'item-hidden': sent({ type: 'item-hidden', item: 'c' }),

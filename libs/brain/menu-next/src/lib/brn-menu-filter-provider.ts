@@ -22,7 +22,7 @@ import {
 	brnFilterItemMatched,
 } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
-import { brnMenuFilterRead } from './brn-menu-filter-items';
+import { brnMenuFilterRead, brnMenuFilterUnreachable } from './brn-menu-filter-items';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
 import {
 	type BrnMenuAutoHighlight,
@@ -82,6 +82,10 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 
 	public groupHidden(key: string): boolean {
 		return brnFilterGroupHidden(this._state(), key);
+	}
+
+	public unreachable(): readonly BrnMenuItemRef[] {
+		return untracked(() => brnMenuFilterUnreachable(this._state()));
 	}
 
 	public run(command: BrnMenuFilterCommand<BrnMenuItemRef>): void {

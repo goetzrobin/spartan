@@ -1,0 +1,149 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { BrnMenuImports } from '../index';
+import { activeItem, field, press } from './brn-menu-filter-testing.test';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnMenu
+			brnMenuFilterProvider
+			[(open)]="open"
+			[modal]="false"
+			[keepMounted]="true"
+			[disabled]="disabled()"
+			[skipDisabled]="skipDisabled()"
+			(valueChange)="changed($event)"
+		>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<input brnMenuInput aria-label="Filter" data-testid="input" />
+				<div brnMenuList>
+					<div brnMenuItem>Rename</div>
+					<div brnMenuItem [style.display]="styled()" (click)="ran()">Secret</div>
+					<div [style.display]="wrapped()"><div brnMenuItem (click)="ran()">Internal</div></div>
+					<button brnMenuItem [disabled]="locked()" [focusableWhenDisabled]="false" (click)="ran()">Locked</button>
+					<div brnMenuItem>Delete</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class UnreachableHost {
+	public readonly open = signal(true);
+	public readonly disabled = signal(false);
+	public readonly skipDisabled = signal(false);
+	public readonly styled = signal('none');
+	public readonly wrapped = signal('none');
+	public readonly locked = signal(true);
+	public readonly ran = vi.fn<() => void>();
+	public readonly changed = vi.fn<(value: string) => void>();
+}
+
+const IME_KEY_CODE = 229;
+
+function composingKey(key: string): KeyboardEvent {
+	return new KeyboardEvent('keydown', { key, keyCode: IME_KEY_CODE, bubbles: true, cancelable: true });
+}
+
+function edit(value: string): void {
+	field().value = value;
+	field().dispatchEvent(new InputEvent('input', { bubbles: true }));
+}
+
+describe('what the keys of the filter input reach', () => {
+	let fixture: ComponentFixture<UnreachableHost>;
+	let host: UnreachableHost;
+
+	async function render(setUp: (host: UnreachableHost) => void = () => undefined): Promise<void> {
+		fixture = TestBed.createComponent(UnreachableHost);
+		host = fixture.componentInstance;
+		setUp(host);
+		await settle(fixture);
+	}
+
+	async function renderFocused(setUp?: (host: UnreachableHost) => void): Promise<void> {
+		await render(setUp);
+		await until(fixture, () => expect(focused()).toBe('input'));
+	}
+
+	it('steps over items hidden with CSS, on themselves or around them, and natively disabled ones', async () => {
+		await renderFocused();
+		await press(fixture, '{ArrowDown}');
+		expect(activeItem()).toBe('Rename');
+		await press(fixture, '{ArrowDown}');
+		expect(activeItem()).toBe('Delete');
+		await press(fixture, '{ArrowUp}');
+		expect(activeItem()).toBe('Rename');
+	});
+
+	it('highlights nothing, and Enter runs nothing, when a query leaves only an item hidden with CSS', async () => {
+		await renderFocused();
+		await press(fixture, 'secret{ArrowDown}');
+		expect(activeItem()).toBeNull();
+		await press(fixture, '{Enter}');
+		expect(host.ran).not.toHaveBeenCalled();
+	});
+
+	it('reaches such an item as soon as its style shows it, without any other change', async () => {
+		await renderFocused();
+		host.styled.set('block');
+		host.wrapped.set('block');
+		host.locked.set(false);
+		await settle(fixture);
+		await press(fixture, '{ArrowDown}{ArrowDown}');
+		expect(activeItem()).toBe('Secret');
+		await press(fixture, '{ArrowDown}');
+		expect(activeItem()).toBe('Internal');
+		await press(fixture, '{ArrowDown}');
+		expect(activeItem()).toBe('Locked');
+	});
+
+	it('reaches an item the query has just shown, before the page has rendered it', async () => {
+		await renderFocused();
+		await press(fixture, 'del');
+		edit('ren');
+		field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		await settle(fixture);
+		expect(activeItem()).toBe('Rename');
+	});
+
+	it('reaches the items once a disabled menu that stays mounted is enabled', async () => {
+		await render((created) => {
+			created.open.set(false);
+			created.disabled.set(true);
+			created.skipDisabled.set(true);
+		});
+		host.disabled.set(false);
+		await settle(fixture);
+		host.open.set(true);
+		await until(fixture, () => expect(focused()).toBe('input'));
+		await press(fixture, '{ArrowDown}');
+		expect(activeItem()).toBe('Rename');
+	});
+
+	it.each(['ArrowDown', 'ArrowUp', 'Home', 'End', 'Tab'])('leaves %s to the IME while it composes', async (key) => {
+		await renderFocused();
+		await press(fixture, '{ArrowDown}');
+		const event = composingKey(key);
+		field().dispatchEvent(event);
+		await settle(fixture);
+		expect(event.defaultPrevented).toBe(false);
+		expect(activeItem()).toBe('Rename');
+		expect(host.open()).toBe(true);
+		expect(find('popup')).not.toBeNull();
+	});
+
+	it('reports a composed text once when the browser sends its input event after the composition', async () => {
+		await renderFocused();
+		field().value = '名';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: '名', bubbles: true }));
+		edit('名');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['名']]);
+		expect(get('input')).toBe(field());
+	});
+});

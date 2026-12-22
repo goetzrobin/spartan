@@ -4,16 +4,14 @@ import { brnModifiersOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
-import { brnMenuAndroid } from './brn-menu-item-dom';
+import { brnMenuAndroid, brnMenuComposing } from './brn-menu-item-dom';
 import { BrnMenuStore } from './brn-menu-store';
-
-const IME_KEY_CODE = 229;
 
 function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKeyPress {
 	return {
 		key: event.key,
 		modifiers: brnModifiersOf(event),
-		composing: event.isComposing || event.keyCode === IME_KEY_CODE,
+		composing: brnMenuComposing(event),
 		caret: { kind: 'field', start: field.selectionStart, end: field.selectionEnd, length: field.value.length },
 	};
 }
@@ -112,7 +110,10 @@ export class BrnMenuInput implements OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
 		const press = keyPressOf(event, this._element);
-		const { key } = this._menu.send({ type: 'filter', event: { type: 'key-pressed', press } }, event);
+		const { key } = this._menu.send(
+			{ type: 'input-key-pressed', press, unreachable: this._filter.unreachable() },
+			event,
+		);
 		if (key.preventDefault) event.preventDefault();
 		if (key.stopPropagation) event.stopPropagation();
 		if (key.action === 'activate') this._menu.highlighted()?.press(event);

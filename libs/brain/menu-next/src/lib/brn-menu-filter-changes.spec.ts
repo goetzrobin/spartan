@@ -87,7 +87,7 @@ class CancelHost {
 
 describe('changes of a filterable menu', () => {
 	describe('the query', () => {
-		it('stays as it is until the app that controls it changes it [menu-213]', async () => {
+		it('stays as it is until the app that controls it changes it', async () => {
 			const fixture = await renderFilterMenu((host) => {
 				host.value.set('dup');
 			});
@@ -96,6 +96,21 @@ describe('changes of a filterable menu', () => {
 			await press(fixture, 'x');
 			expect(fixture.componentInstance.changed).toHaveBeenCalledWith('dupx', 'input-change');
 			expect(field().value).toBe('dup');
+		});
+
+		it('highlights the first match of a query the app controls and accepts [menu-213]', async () => {
+			const fixture = await renderFilterMenu((host) => {
+				host.items.set(['Rename', 'Delete']);
+				host.autoHighlight.set(true);
+				host.value.set('');
+				host.changed.mockImplementation((value) => {
+					host.value.set(value);
+				});
+			});
+			await press(fixture, 'del');
+			expect(field().value).toBe('del');
+			expect(shownItems()).toEqual(['Delete']);
+			expect(activeItem()).toBe('Delete');
 		});
 
 		it('clears the highlight when a controlled query replaces the visible item [menu-237]', async () => {
@@ -257,14 +272,16 @@ describe('changes of a filterable menu', () => {
 			expect(fixture.componentInstance.changed).toHaveBeenLastCalledWith('', 'clear-press');
 		});
 
-		it('does nothing while it is disabled [menu-775]', async () => {
+		it.each(['the button', 'the menu'])('does nothing while %s is disabled [menu-775]', async (disabled) => {
 			const fixture = await renderFilterMenu((host) => {
 				host.defaultValue.set('re');
-				host.disabled.set(true);
 				host.open.set(true);
+				if (disabled === 'the button') host.clearDisabled.set(true);
+				else host.disabled.set(true);
 			});
 			await until(fixture, () => expect(find('clear')).not.toBeNull());
 			expect(get('clear').matches(':disabled')).toBe(true);
+			expect(field().disabled).toBe(disabled === 'the menu');
 			get('clear').click();
 			await settle(fixture);
 			expect(field().value).toBe('re');
@@ -356,6 +373,9 @@ describe('changes of a filterable menu', () => {
 			await userEvent.click(get('checkbox'));
 			await until(fixture, () => expect(get('checkbox').getAttribute('aria-checked')).toBe('true'));
 			expect(find('popup')).not.toBeNull();
+			host.checked.set(false);
+			await settle(fixture);
+			expect(get('checkbox').getAttribute('aria-checked')).toBe('false');
 		});
 
 		it('creates the content of Empty with the menu, and puts it in the page only while nothing matches [menu-306]', async () => {

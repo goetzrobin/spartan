@@ -54,7 +54,10 @@ export type BrnMenuFocusModel = BrnMenuFocus<unknown, unknown>['kind'];
 
 export type BrnMenuFilterEvent<Item> = Exclude<
 	BrnFilterEvent<Item>,
-	{ readonly type: 'item-removed' | 'input-focused' | 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed' }
+	{
+		readonly type:
+			'item-removed' | 'key-pressed' | 'input-focused' | 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed';
+	}
 >;
 
 export type BrnMenuFilterCommand<Item> = Extract<

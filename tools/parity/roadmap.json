@@ -51,7 +51,7 @@
 		"primitive": "Menu base",
 		"state": "on the engine",
 		"inventory": "menu",
-		"notes": "Submenus in a filterable menu only half work (no key opens or closes them from the input), and it has no pointer and touch focus handoff yet."
+		"notes": "Submenus in a filterable menu only half work: from the input Enter opens one but the arrow keys do not, and one opened by hover can stay open when the highlight moves on. It has no pointer and touch focus handoff yet."
 	},
 	{
 		"step": 5,

@@ -13,6 +13,12 @@ export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget 
 	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 }
 
+const IME_KEY_CODE = 229;
+
+export function brnMenuComposing(event: KeyboardEvent): boolean {
+	return event.isComposing || event.keyCode === IME_KEY_CODE;
+}
+
 export function brnMenuAndroid(element: Element): boolean {
 	return /android/i.test(element.ownerDocument.defaultView?.navigator.userAgent ?? '');
 }

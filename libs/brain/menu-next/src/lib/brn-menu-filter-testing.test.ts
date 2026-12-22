@@ -34,7 +34,7 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 			<button brnMenuTrigger [openOnHover]="openOnHover()" [delay]="0" data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" (focus)="inputFocused()" />
-				<button brnMenuClear aria-label="Clear filter" data-testid="clear">x</button>
+				<button brnMenuClear [disabled]="clearDisabled()" aria-label="Clear filter" data-testid="clear">x</button>
 				<div brnMenuEmpty data-testid="empty">No actions found.</div>
 				<div brnMenuList data-testid="list">
 					@for (item of items(); track track(item, $index)) {
@@ -58,6 +58,7 @@ export class FilterMenuHost {
 	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly defaultOpen = signal(true);
 	public readonly disabled = signal(false);
+	public readonly clearDisabled = signal(false);
 	public readonly items = signal<readonly string[]>(['Rename', 'Duplicate', 'Delete']);
 	public readonly orientation = signal<'vertical' | 'horizontal'>('vertical');
 	public readonly openOnHover = signal(false);

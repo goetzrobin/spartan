@@ -107,13 +107,32 @@ The virtual focus also holds the items the app hides (`hidden`) and the text of 
   submenu trigger, and a highlight that moves by key or pointer does not close a sibling's submenu.
 - `aria-activedescendant` reads the item's DOM id, so an id that changes while the item is highlighted is stale.
 - `[attr.hidden]` on an item or group loses against the host binding; `[hidden]` and `hidden` work.
-- Duplicate candidate: Android detection exists in drawer-next, input-otp-next and menu-next.
+- Duplicate candidate: Android detection exists in drawer-next, input-otp-next and menu-next. Ours reads the
+  user agent only; drawer-next and Base UI also read the platform.
+- `activate-item` of the filter is dropped, and the input reads the highlight again to press the item.
+- "Open" is stored in the menu's popover and in the nested filter.
+
+The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the first). Fixed after it:
+
+- A key in the input is its own menu event, `input-key-pressed`. It names the `unreachable` items: matched, but
+  not visible or natively disabled. The model steps over them. An item that is still `hidden` although the
+  filter shows it waits for a render, so it counts as reachable.
+- A key the IME composes (`brnMenuComposing`) does nothing in the popup.
+- The menu's own `disabled` sends `items-changed`.
+- An input event that repeats the current query is not reported. Browsers may send one after a composition.
+
+Left from it:
+
+- A keyboard request to open that a controlling app ignores stays in the popover, so a later opening by the app
+  reads as `by: 'keyboard'` (`popover-next/src/lib/model/brn-popover-closed.ts:77`, `:162`). An engine change.
+- `autoHighlight` that becomes true while a query is typed highlights the first match at once. Base UI does so
+  only while nothing is filtered.
+- A group whose items are all hidden by the app keeps its label during a query (`core/pure/src/filter-match.ts:143`).
 
 Gap in `overlay-shared-vocabulary`: `BrnFilterModality` (`'keyboard' | 'pointer'`) is not listed in
 `tools/ratchet/shared-vocabulary.json`, because it would raise three counts from 0 to 1: context-menu-next,
 resizable-next and core-pure. Each of them has a larger union with both members.
 
-Not done in slice 1: about 70 traces, helm parts, an example page, the ui docs snapshot, the parity notes.
 The owner chose the directive name `brnMenuFilterProvider`, after Base UI's `Menu.FilterProvider`. Recorded difference, with a test: filtered-out
 items stay in the DOM with `hidden`; Base UI removes them.
 

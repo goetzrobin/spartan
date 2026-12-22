@@ -4,7 +4,6 @@ import type { BrnMenuEvent } from './brn-menu-model';
 
 function brnMenuFilterHighlightReason<Item>(event: BrnMenuFilterEvent<Item>): BrnHighlightReason {
 	switch (event.type) {
-		case 'key-pressed':
 		case 'move-requested': {
 			return 'keyboard';
 		}
@@ -48,6 +47,7 @@ export function brnMenuHighlightReason<Item, Input>(
 ): BrnHighlightReason {
 	switch (event.type) {
 		case 'key-moved':
+		case 'input-key-pressed':
 		case 'typed': {
 			return 'keyboard';
 		}

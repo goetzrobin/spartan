@@ -3,13 +3,15 @@ import {
 	type BrnFilterCommand,
 	type BrnFilterContext,
 	type BrnFilterEvent,
+	type BrnFilterState,
+	type BrnFilterStep,
 	brnFilterAutoHighlights,
 	brnFilterFirstHighlight,
 	brnFilterTrimQuery,
 	brnFilterVisibleEntries,
 	nextBrnFilterState,
 } from '@spartan-ng/brain/core/pure';
-import type { BrnMenuVirtualFocus } from './brn-menu-focus-state';
+import type { BrnMenuFilterEvent, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type {
 	BrnMenuContext,
 	BrnMenuEvent,
@@ -59,6 +61,26 @@ function firstSought<Item, Input>(
 	return first.kind === 'item' ? { type: 'highlight-requested', key: first.key, reason: first.reason } : null;
 }
 
+function repeatsTheQuery<Item>(filter: BrnFilterState<Item>, event: BrnMenuFilterEvent<Item>): boolean {
+	return event.type === 'input-edited' && !event.composing && filter.kind === 'open' && filter.value === event.value;
+}
+
+function keyStepped<Item>(
+	filter: BrnFilterState<Item>,
+	event: BrnFilterEvent<Item>,
+	unreachable: readonly Item[],
+	context: BrnFilterContext,
+): BrnFilterStep<Item> {
+	if (filter.kind !== 'open' || unreachable.length === 0) return nextBrnFilterState(filter, event, context);
+	const entries = filter.entries.map((entry) => ({
+		...entry,
+		disabled: unreachable.includes(entry.key) || (context.skipDisabled && entry.disabled),
+	}));
+	const step = nextBrnFilterState({ ...filter, entries }, event, { ...context, skipDisabled: true });
+	const state = step.state.kind === 'destroyed' ? step.state : { ...step.state, entries: filter.entries };
+	return { ...step, state };
+}
+
 function filterEventOf<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
@@ -67,7 +89,10 @@ function filterEventOf<Item, Input>(
 ): BrnFilterEvent<Item> | null {
 	switch (event.type) {
 		case 'filter': {
-			return event.event;
+			return repeatsTheQuery(focus.filter, event.event) ? null : event.event;
+		}
+		case 'input-key-pressed': {
+			return { type: 'key-pressed', press: event.press };
 		}
 		case 'input-focused': {
 			return { type: 'input-focused', from: event.from, refocus: focus.inputFocus === 'returning' };
@@ -156,7 +181,8 @@ export function brnMenuVirtualStepped<Item, Input>(
 	const filterEvent = filterEventOf(before, event, step.focus, context);
 	const input = brnMenuInputStepped(before, event);
 	if (filterEvent === null) return withFocus(step, input.focus, [...step.commands, ...input.commands]);
-	const filtered = nextBrnFilterState(before.filter, filterEvent, context);
+	const unreachable = event.type === 'input-key-pressed' ? event.unreachable : [];
+	const filtered = keyStepped(before.filter, filterEvent, unreachable, context);
 	const present = before.input === null ? 'missing' : 'present';
 	const commands = [
 		...step.commands,

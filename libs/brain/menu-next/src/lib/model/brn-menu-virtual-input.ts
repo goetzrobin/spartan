@@ -50,7 +50,6 @@ function changesItems<Item>(event: BrnMenuFilterEvent<Item>): boolean {
 		case 'matching-input-changed':
 		case 'value-changed':
 		case 'change-accepted':
-		case 'key-pressed':
 		case 'input-blurred':
 		case 'input-pressed':
 		case 'input-hovered':
@@ -91,7 +90,6 @@ function filterEdited<Item, Input>(
 		case 'matching-input-changed':
 		case 'value-changed':
 		case 'change-accepted':
-		case 'key-pressed':
 		case 'input-blurred':
 		case 'input-pressed':
 		case 'input-hovered':
@@ -149,6 +147,7 @@ export function brnMenuInputStepped<Item, Input>(
 			return changesItems(event.event) ? itemsAwaited(edited) : { focus: edited, commands: [] };
 		}
 		case 'item-registered':
+		case 'input-key-pressed':
 		case 'input-focused':
 		case 'auto-highlight-changed':
 		case 'opening':

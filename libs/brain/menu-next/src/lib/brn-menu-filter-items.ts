@@ -1,5 +1,5 @@
-import type { BrnFilterEntry, BrnFilterState } from '@spartan-ng/brain/core';
-import { brnInDocumentOrder } from './brn-menu-dom';
+import { type BrnFilterEntry, type BrnFilterState, brnFilterItemMatched } from '@spartan-ng/brain/core';
+import { brnInDocumentOrder, brnVisible } from './brn-menu-dom';
 import type { BrnMenuItemRef } from './brn-menu-store';
 
 export interface BrnMenuFilterReading {
@@ -47,4 +47,17 @@ export function brnMenuFilterRead(
 		}),
 		order: order.every((item, index) => item === items[index]) ? null : order,
 	};
+}
+
+function visibleOrWaitingToRender(item: BrnMenuItemRef): boolean {
+	return item.element.hidden || brnVisible(item.element);
+}
+
+function stops(item: BrnMenuItemRef): boolean {
+	return item.focusability() !== 'native-disabled' && visibleOrWaitingToRender(item);
+}
+
+export function brnMenuFilterUnreachable(state: BrnFilterState<BrnMenuItemRef>): readonly BrnMenuItemRef[] {
+	if (state.kind === 'destroyed') return [];
+	return state.entries.flatMap(({ key }) => (brnFilterItemMatched(state, key) && !stops(key) ? [key] : []));
 }
