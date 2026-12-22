@@ -51,7 +51,7 @@ import {
 	brnSelectItemsSettled,
 } from './brn-select-reconcile';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
-import { brnSelectTriggerPressed, brnSelectTriggerReleased } from './brn-select-trigger-press';
+import { brnSelectTriggerPressed } from './brn-select-trigger-press';
 import { brnSelectFocusLeft, brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
 type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
@@ -177,6 +177,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectTriggerFocused(state, context);
 		}
 		case 'trigger-pressed':
+		case 'trigger-press-left':
 		case 'trigger-clicked': {
 			return brnSelectTriggerPressed(state, event);
 		}
@@ -221,7 +222,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return whenOpen(state, (open) => brnSelectItemDragged(open, event.dy, context));
 		}
 		case 'item-released': {
-			return whenOpen(state, (open) => brnSelectItemReleased(brnSelectTriggerReleased(open), event, context));
+			return whenOpen(state, (open) => brnSelectItemReleased(open, event, context));
 		}
 		case 'item-clicked': {
 			return whenOpen(state, (open) => brnSelectItemClicked(open, event, context));

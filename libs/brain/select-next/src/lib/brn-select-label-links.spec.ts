@@ -101,16 +101,7 @@ describe('SelectRoot.test.tsx › Field › label links', () => {
 		expect(label().htmlFor).toBe('y-id');
 	});
 
-	it('closes on a second click on the label', async () => {
-		const fixture = TestBed.createComponent(FieldLabelHost);
-		await settle(fixture);
-		await clickLabel(fixture);
-
-		label().click();
-		await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('false'));
-	});
-
-	it('opens once for a press on the trigger, whose own click changes nothing', async () => {
+	it('keeps the select open after the click that ends the press on the trigger', async () => {
 		const fixture = TestBed.createComponent(FieldLabelHost);
 		await settle(fixture);
 

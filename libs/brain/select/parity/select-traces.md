@@ -946,7 +946,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; covered)
    rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
-   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open". Fails when the engine reports a close from closed.
+   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open". Fails when the open is not canceled.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)

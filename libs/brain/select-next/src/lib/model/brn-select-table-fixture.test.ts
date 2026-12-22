@@ -435,6 +435,7 @@ export const columns = {
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
 	'trigger-pressed': sent({ type: 'trigger-pressed' }),
+	'trigger-press-left': sent({ type: 'trigger-press-left' }),
 	'trigger-clicked': sent({ type: 'trigger-clicked' }),
 	'window-resized': sent({ type: 'window-resized' }),
 	'focus-left': sent({ type: 'focus-left' }),
@@ -571,6 +572,7 @@ export const columnsByType = {
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
 	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
 	'trigger-pressed': ['trigger-pressed'],
+	'trigger-press-left': ['trigger-press-left'],
 	'trigger-clicked': ['trigger-clicked'],
 	'window-resized': ['window-resized'],
 	'focus-left': ['focus-left'],
@@ -839,6 +841,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'report-second-list': {
 			return 'second list ignored';
+		}
+		case 'await-trigger-release': {
+			return 'await trigger release';
 		}
 		case 'reset-popup-origin': {
 			return 'reset popup origin';

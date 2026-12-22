@@ -25,6 +25,7 @@ export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 			readonly index: number;
 			readonly reason: BrnHighlightReason;
 	  }
+	| { readonly type: 'await-trigger-release' }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }

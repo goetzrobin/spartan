@@ -152,7 +152,9 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 			this._press('keyboard', 'activate', event);
 			return;
 		}
-		if (this._select.send({ type: 'trigger-clicked' }).request === 'toggle') this._press('mouse', 'activate', event);
+		if (this._select.send({ type: 'trigger-clicked' }).request === 'toggle') {
+			this._press(brnPressInput(event), 'activate', event);
+		}
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

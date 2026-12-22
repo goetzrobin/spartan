@@ -23865,6 +23865,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "brn-select-value,[brnSelectValue]",
       },
+      "BrnSelectValueBase": {
+        "inputs": [
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSelectValueBase]",
+      },
     },
     "helm": {
       "HlmSelect": {
