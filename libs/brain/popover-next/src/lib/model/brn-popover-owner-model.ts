@@ -1,5 +1,18 @@
 import type { BrnAreaHold } from './brn-popover-area-release';
-import type { BrnGestureRelease, BrnPressInput, BrnTriggerGesture, BrnTriggerId } from './brn-popover-model';
+import type {
+	BrnGestureRelease,
+	BrnPressAction,
+	BrnPressInput,
+	BrnTriggerGesture,
+	BrnTriggerId,
+} from './brn-popover-model';
+
+export interface BrnPressOnTrigger {
+	trigger: BrnTriggerId;
+	input: BrnPressInput;
+	action: BrnPressAction;
+	release: BrnGestureRelease;
+}
 
 export type BrnPopoverOwner =
 	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture; release: BrnGestureRelease }

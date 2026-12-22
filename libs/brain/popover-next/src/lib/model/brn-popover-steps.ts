@@ -1,5 +1,6 @@
 import { brnAreaReleaseTimer } from './brn-popover-area-timer';
 import { brnCloseFocusCommands } from './brn-popover-close-focus';
+import type { BrnParentRelease } from './brn-popover-command';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import { brnOpenedByPointerHover } from './brn-popover-hover-change';
 import type {
@@ -7,7 +8,6 @@ import type {
 	BrnFocusScope,
 	BrnHoverFocus,
 	BrnInputSource,
-	BrnParentRelease,
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,

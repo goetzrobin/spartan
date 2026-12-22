@@ -1,0 +1,117 @@
+explicit-state: changes needed
+
+Read-only review of 132813aaf, f52a784df and ee8d7e6e5 against 95850a3c3. All findings come from reading the code; I ran nothing.
+
+**Main answer**
+- I found two narrow cases that are worse than at 95850a3c3: finding 2 (commit 1) and finding 3 (commit 2).
+- For the third commit I found no order of library events that behaves worse. A stored `pending` does no harm today, because nothing sends a release event to a select or tooltip popover.
+- One of the third commit's sender values is untrue (finding 1), and three stored-`pending` paths need solving before release events are sent (findings 4 and 5).
+
+Paths below are under `/home/user/spartan/libs/brain/`, with line numbers as at ee8d7e6e5.
+
+## Findings
+
+**1. The select says the button is still down after a touch tap has ended** (item 3, untrue event)
+- **Where:** `select-next/src/lib/brn-select-trigger.ts:126-129`
+- **Order:** pointerdown (touch), pointerup, touchend, then the browser's compatibility mousedown. `onMouseDown` sends `release: 'pending'` with `input: 'touch'`, but the finger is already up. The repo's own `brn-select-touch-tap.spec.ts` (`tapWithTouch`) fires the events in this order.
+- **Outcome today:** none, since no one reads this value for a select.
+- **Outcome later:** the compatibility mouseup follows immediately. If the release sender judges that mouseup as outside, a tap would open and then cancel the select.
+- **Hidden state:** whether this mousedown is a real press or the echo of a finished tap.
+- **Explicit form:** send `consumed` when `lastInput()` is `touch`, and add a sender test for mouse, pen and touch.
+- **Severity:** blocker by the skill's rule on untrue events, with no visible effect today.
+- **Against 95850a3c3:** same behaviour. The untrue value is new.
+
+**2. Tab past a non-tabbable trigger can land on an element that cannot take focus** (behaviour, no checklist item)
+- **Where:** `popover-next/src/lib/brn-popover-tabbables.ts:31-45`, called from `brn-popover-focus-mover.ts:232-235`
+- **Layout:** the trigger has `tabindex="-1"` or sits in a shadow root. The next match in the DOM is an `<input type="hidden">`, or a control inside a `display: none` or `visibility: hidden` block. `TABBABLE` matches all of these, and only `[hidden]` and `[inert]` are filtered out.
+- **Order:** Tab at the end of the popup, the popup closes, `focus()` runs on that element and does nothing, and focus drops to `body` when the popup unmounts.
+- **At 95850a3c3:** focus went to the first tabbable element of the page. That was the wrong place, but it was real focus if that element was visible.
+- **Fix:** skip elements that cannot take focus (`type=hidden`, and `checkVisibility({ visibilityProperty: true })` as `recoveredElement` already does), then take the next one.
+- **Severity:** should fix.
+- **Against 95850a3c3:** worse for this layout. For an ordinary tabbable trigger the failure already existed and is unchanged.
+
+**3. Controlled combobox with two triggers: a press on the second trigger does nothing** (behaviour, no checklist item)
+- **Where:** `combobox-next/src/lib/brn-combobox-trigger.ts:105-113`, together with `popover-next/src/lib/model/brn-popover-press.ts:125-127`
+- **Order:** `[open]` is bound, the input is inside the popup, and there are two `brnComboboxTrigger`s with different ids. ArrowDown on T1 opens it, then T2 is clicked.
+- **At 95850a3c3:** the owner had no trigger, so the click asked to close and the popup closed.
+- **Now:** the owner is T1, so the click asks for `{ open: true, trigger: T2 }`. The app sets `open` to true, which it already is. The popup neither moves nor closes. T2 counts as inside, so no outside press closes it either.
+- **Cause:** the engine's existing rule for controlled moves. A popup opened by a click on T1 already behaves this way. `BrnCombobox` does not expose a `triggerId` input, so the app cannot complete the move.
+- **Explicit form:** engine change needed, or expose the active trigger on the combobox. At minimum, record it.
+- **Severity:** should fix (rare layout).
+- **Against 95850a3c3:** worse for this order. It is the same as after a click open. Uncontrolled, the popup moves to T2, which is the stated intent.
+
+**4. A controlled open can keep a `pending` that is already over** (item 1, state that goes stale)
+- **Where:** `popover-next/src/lib/model/brn-popover-closed.ts:76, 161, 279-280`; `brn-popover-closing.ts:43, 288-289`; `brn-popover-reopen.ts:30`
+- **Order A (late answer):** mousedown on the select stores `openRequested` with `pending`. The mouseup arrives while the popover is still closed and would be ignored. The app then sets `open` to true, and the popover opens as `pending` although the button is up.
+- **Order B (ignored request):** the app never answers the request, and much later opens the select for its own reasons. The old request is used as the owner, `pending` included.
+- **Outcome later:** the next `press-released-outside` closes the popup with `cancel-open`.
+- **Explicit form:** in `closed` and `closing`, `press-released-inside` and `press-released-outside` must settle `openRequested`. Inside makes it `consumed`; outside makes it `consumed` or drops the request, which needs a decision. Give each a table row.
+- **Severity:** should fix, before any release sender is added.
+- **Against 95850a3c3:** same today. A stale `openRequested` already existed, but for presses it always said `consumed`.
+
+**5. A press on a popover opened by hover or focus drops its `release`** (item 5)
+- **Where:** `popover-next/src/lib/model/brn-popover-press.ts:54, 82` (`brnStick`)
+- **Order A:** hover opens (owner `pending`), then a press with `consumed` pins it. The owner still says `pending`.
+- **Order B:** focus opens (owner `consumed`), then a held press with `pending` pins it. The owner still says `consumed`.
+- **Why the table does not show it:** rows do not include `release`, so the `trigger-press/held` cells look the same as the `consumed` ones. The separate release table does not cover this pair.
+- **Explicit form:** decide whether an early click takes over the release, and add those rows to the release table.
+- **Severity:** should fix.
+- **Against 95850a3c3:** same behaviour. The event now carries a fact the model ignores without saying so.
+
+**6. Tab out of a nested popover wraps to the start of the page** (behaviour, no checklist item)
+- **Where:** `popover-next/src/lib/brn-popover-tabbables.ts:44`
+- **Layout:** the child's trigger is the last tabbable element in a parent popup that is portalled to the end of `body`.
+- **Outcome:** focus goes to the first tabbable element of the page. It should go to the element after the parent's trigger. If the parent blocks the page without making it inert (`modal` true, no close part), focus lands behind its backdrop.
+- **At 95850a3c3:** there was no next element, so focus did not move and then dropped to `body`.
+- **Severity:** note.
+- **Against 95850a3c3:** better but incomplete.
+
+**7. Content slotted into the shadow host counts as after the trigger** (behaviour, no checklist item)
+- **Where:** `popover-next/src/lib/brn-popover-tabbables.ts:27-29, 43`
+- **Outcome:** `compareDocumentPosition` reports the host's light children as following the host. Tab from a trigger that stands after the `<slot>` goes back to the slotted content.
+- **Severity:** note.
+- **Against 95850a3c3:** better but incomplete, since focus used to go to the first element of the page.
+
+**8. The new sender values have no tests in their own libraries** (test gap)
+- **Where:** f52a784df changes no spec in `combobox-next`. ee8d7e6e5 changes none in `select-next` or `tooltip-next`.
+- **Outcome:** swapping the id and null, or `pending` and `consumed`, in a sender would not fail any test these commits add.
+- **Severity:** should fix.
+- **Against 95850a3c3:** not a behaviour change.
+
+## Is every sender's `release` true?
+
+| Sender | Value | Verdict |
+|---|---|---|
+| Select, mousedown with mouse or pen | `pending` | True |
+| Select, mousedown after a touch tap | `pending` | Untrue (finding 1) |
+| Select, click with `detail` 0, or a key | `consumed` | True |
+| Tooltip, pointerdown | `pending` | True, but never stored: its press is only `closes` or `ignored`, so no owner is built from it |
+| Tooltip, click with `detail` 0 | `consumed` | True |
+| Popover, menu, submenu, navigation menu, combobox, autocomplete | `consumed` | True, all sent on click or key |
+| Menubar, click or key | `consumed` | True |
+| Menubar, `switch` on pointer enter (`brn-menubar-trigger.ts:138`) | `consumed` | Imprecise: the sender does not look at the button, which can be held during a drag across. No effect, same as before |
+
+## Can a stored `pending` do harm?
+
+- **Release event from another sender:** no. Only the menu trigger and the context menu trigger send release events, each to its own popover. App code could send one, because both events are in the outside contract.
+- **Owner kept across a reopen:** no. `brnPropReopen` keeps only hover owners, so a press owner is dropped.
+- **Rename:** `pending` is kept, which is right for the same press.
+- **Recycle or removal of the trigger:** the owner becomes a program owner and `pending` is gone. If the id is still in use, `pending` stays.
+- **Refused open:** the state from before the press is kept, so nothing is stored.
+- **Controlled open:** can go stale (finding 4).
+- **Sibling trigger:** the new press replaces the owner and its `release`.
+
+## The other senders in f52a784df
+
+- Passing null keeps the old behaviour for the autocomplete input and for the combobox input, chips and input group.
+- With the input beside the trigger, null is a chosen convention: ArrowDown did happen on that trigger.
+
+## Checklist
+
+1. Stored state outside the model: none found outside it. Inside it, `openRequested` can hold a stale `pending` (finding 4).
+2. Re-derived modes: none found. `inputInsidePopup() ? id : null` at `brn-combobox-trigger.ts:110` reads one model field.
+3. Untrue events: `brn-select-trigger.ts:128` for touch (finding 1).
+4. Intercepted outputs: none found.
+5. Undecided pairs: both new columns are filled, with no `default:` and no optional state field. Release after an early click is not decided visibly (finding 5).
+6. Coordination outside a model: none found. Choosing the neighbour is DOM work in the focus mover, as before.
+7. Ratchet: none found. `tools/` has no change between 95850a3c3 and ee8d7e6e5, and the touched files contain no `eslint-disable`, `@ts-` comment or `as unknown as`. I did not run the ratchet, as you asked. The `BrnTriggerPress` column test now counts only `consumed` columns, and a new `BrnGestureRelease` test covers the rest, so it is not weakened.
