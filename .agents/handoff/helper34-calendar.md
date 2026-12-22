@@ -88,6 +88,11 @@ throws, the control of the calendar never hears the outcome, so later picks in t
 `closeOnSelect` does not close. Main has it too. Fix it with helper31's `failed` outcome, together with the month a
 throwing form keeps from the parent (`brn-calendar-failing-form.spec.ts` pins both cases of the month).
 
+Limit of a typed day: one that the BROWSER's zone skipped is lost inside `parse` (`review-25`, finding 2). In a browser in
+Samoa, 30/12/2011 is taken as the 31st with `timeZone="UTC"` and without a time zone.
+
+For the duplicate hunter: `brnDatePickerHolds` and `brnDrawerContains` both look for an ancestor across shadow roots.
+
 Open: `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
 to the old text (`20/06/2024` and then `1` gives `20/06/20241`). Run in the helm field, one date.
 

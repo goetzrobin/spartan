@@ -154,6 +154,7 @@ describe('a date picker in another time zone', () => {
 			await userEvent.click(field());
 			await userEvent.fill(field(), text);
 			field().blur();
+			await vi.waitFor(() => expect(field().hasAttribute('data-rejected')).toBe(day === ''));
 			await vi.waitFor(() => expect(submitted()).toBe(day));
 		}
 	});
