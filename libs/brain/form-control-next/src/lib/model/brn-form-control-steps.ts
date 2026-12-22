@@ -6,7 +6,7 @@ import {
 	brnPendingRefused,
 	brnProposalRefused,
 } from './brn-form-control-changes';
-import { brnFieldRendered, brnOwnDisabledReports, brnValueRelayed } from './brn-form-control-field';
+import { brnFieldRendered } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
@@ -19,12 +19,14 @@ import type {
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
+import { brnChangesRelayed } from './brn-form-control-relay';
 import { brnSettingsAfter } from './brn-form-control-settings';
-import { brnFormWriteSeen, brnValueSourceOf } from './brn-form-control-source';
-import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
+import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
+import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
+type Sourced<Value, Cause, Change, Touch> = BrnFormControlSourcedStep<Value, Cause, Change, Touch>;
 type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Change, Touch>;
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
@@ -48,33 +50,35 @@ function configuring<Value, Cause, Change, Touch>(
 	state: BrnFormControlConfiguring<Value, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	switch (event.type) {
 		case 'default-value-input-changed': {
 			return state.owner.kind === 'self'
-				? moved({ ...state, value: event.value, initialValue: event.value })
-				: stay(state);
+				? brnValueWritten(moved({ ...state, value: event.value, initialValue: event.value }))
+				: brnValueKept(stay(state));
 		}
 		case 'field-render-passed': {
-			return brnFieldRendered(state, context);
+			return brnValueKept(brnFieldRendered(state, context));
 		}
 		case 'initialised': {
-			return moved({
-				...state,
-				kind: 'ready',
-				touched: false,
-				focus: { kind: 'blurred' },
-				popup: 'closed',
-				pending: { kind: 'none' },
-				proposals: 0,
-				label: { kind: 'none' },
-			});
+			return brnValueKept(
+				moved({
+					...state,
+					kind: 'ready',
+					touched: false,
+					focus: { kind: 'blurred' },
+					popup: 'closed',
+					pending: { kind: 'none' },
+					proposals: 0,
+					label: { kind: 'none' },
+				}),
+			);
 		}
 		case 'destroyed': {
-			return moved({ kind: 'destroyed' });
+			return brnValueKept(moved({ kind: 'destroyed' }));
 		}
 		case 'blurred': {
-			return { ...stay(state), commands: FIELD_BLURRED };
+			return brnValueKept({ ...stay(state), commands: FIELD_BLURRED });
 		}
 		case 'value-input-changed':
 		case 'form-value-written':
@@ -97,22 +101,26 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'focus-lost':
 		case 'popup-opened':
 		case 'popup-closed': {
-			const change = brnSettingsAfter(state, event, context);
-			if (change === null) return stay(state);
-			const next = { ...state, ...change };
-			return moved({ ...next, initialValue: next.value });
+			const after = brnSettingsAfter(state, event, context);
+			switch (after.kind) {
+				case 'unchanged': {
+					return brnValueKept(stay(state));
+				}
+				case 'settings': {
+					return brnValueKept(moved({ ...state, ...after.change, initialValue: state.value }));
+				}
+				case 'value-written': {
+					return brnValueWritten(moved({ ...state, ...after.change, initialValue: after.change.value }));
+				}
+			}
 		}
 	}
 }
 
-function settingsChanged<Value, Cause, Change, Touch>(
+function settingsMoved<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
-	event: Event<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
+	next: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
-	const change = brnSettingsAfter(state, event, context);
-	if (change === null) return stay(state);
-	const next: Ready<Value, Cause, Change, Touch> = { ...state, ...change };
 	const now = brnSettingsDisabled(next);
 	if (brnSettingsDisabled(state) === now) return moved(next);
 	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
@@ -124,6 +132,25 @@ function settingsChanged<Value, Cause, Change, Touch>(
 		}
 		case 'marked': {
 			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
+		}
+	}
+}
+
+function settingsChanged<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	event: Event<Value, Cause, Change, Touch>,
+	context: BrnFormControlContext<Value>,
+): Sourced<Value, Cause, Change, Touch> {
+	const after = brnSettingsAfter(state, event, context);
+	switch (after.kind) {
+		case 'unchanged': {
+			return brnValueKept(stay(state));
+		}
+		case 'settings': {
+			return brnValueKept(settingsMoved(state, { ...state, ...after.change }));
+		}
+		case 'value-written': {
+			return brnValueWritten(settingsMoved(state, { ...state, ...after.change }));
 		}
 	}
 }
@@ -172,7 +199,7 @@ function ready<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	switch (event.type) {
 		case 'value-input-changed':
 		case 'form-value-written':
@@ -188,23 +215,23 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'default-value-input-changed':
 		case 'initialised': {
-			return stay(state);
+			return brnValueKept(stay(state));
 		}
 		case 'id-input-changed': {
-			return moved(state, [{ type: 'await-render' }]);
+			return brnValueKept(moved(state, [{ type: 'await-render' }]));
 		}
 		case 'rendered': {
-			return moved(state, [{ type: 'resolve-label' }]);
+			return brnValueKept(moved(state, [{ type: 'resolve-label' }]));
 		}
 		case 'label-resolved': {
-			return brnLabelResolved(state, event.label, event.fieldLabelId);
+			return brnValueKept(brnLabelResolved(state, event.label, event.fieldLabelId));
 		}
 		case 'change-proposed': {
 			const { value, reason, cause, settle } = event;
-			return brnChangeProposed(state, { value, reason, cause, settle }, context);
+			return brnValueKept(brnChangeProposed(state, { value, reason, cause, settle }, context));
 		}
 		case 'change-canceled': {
-			return brnChangeCanceled(state, event.id, context);
+			return brnValueKept(brnChangeCanceled(state, event.id, context));
 		}
 		case 'change-announced': {
 			return brnChangeAnnounced(state, event.id, context);
@@ -213,28 +240,30 @@ function ready<Value, Cause, Change, Touch>(
 			return brnChangeGoverned(state, event.id, event.taken, context);
 		}
 		case 'focused': {
-			return brnSettingsDisabled(state)
-				? stay(state)
-				: moved({ ...state, focus: { kind: 'focused', visible: event.visible } });
+			return brnValueKept(
+				brnSettingsDisabled(state)
+					? stay(state)
+					: moved({ ...state, focus: { kind: 'focused', visible: event.visible } }),
+			);
 		}
 		case 'blurred': {
-			return blurred(state);
+			return brnValueKept(blurred(state));
 		}
 		case 'focus-lost': {
-			if (state.focus.kind !== 'focused') return stay(state);
-			return moved({ ...state, focus: { kind: 'blurred' } }, [{ type: 'report-field-unfocused' }]);
+			if (state.focus.kind !== 'focused') return brnValueKept(stay(state));
+			return brnValueKept(moved({ ...state, focus: { kind: 'blurred' } }, [{ type: 'report-field-unfocused' }]));
 		}
 		case 'popup-opened': {
-			return brnPopupOpened(state);
+			return brnValueKept(brnPopupOpened(state));
 		}
 		case 'popup-closed': {
-			return brnPopupClosed(state, event.reason);
+			return brnValueKept(brnPopupClosed(state, event.reason));
 		}
 		case 'field-render-passed': {
-			return brnFieldRendered(state, context);
+			return brnValueKept(brnFieldRendered(state, context));
 		}
 		case 'destroyed': {
-			return destroyed(state);
+			return brnValueKept(destroyed(state));
 		}
 	}
 }
@@ -243,13 +272,14 @@ function stepped<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	switch (state.kind) {
 		case 'destroyed': {
-			return unready(state, event) ?? stay(state);
+			return brnValueKept(unready(state, event) ?? stay(state));
 		}
 		case 'configuring': {
-			return unready(state, event) ?? configuring(state, event, context);
+			const refused = unready(state, event);
+			return refused === null ? configuring(state, event, context) : brnValueKept(refused);
 		}
 		case 'ready': {
 			return ready(state, event, context);
@@ -257,42 +287,10 @@ function stepped<Value, Cause, Change, Touch>(
 	}
 }
 
-interface Relayed<Value> {
-	readonly value: Value;
-	readonly disabled: boolean;
-	readonly readonly: boolean;
-	readonly own: boolean;
-}
-
-function relayedOf<Value, Cause, Change, Touch>(
-	state: BrnFormControlConfiguring<Value, Change, Touch> | Ready<Value, Cause, Change, Touch>,
-): Relayed<Value> {
-	return {
-		value: state.value,
-		disabled: brnSettingsDisabled(state),
-		readonly: state.readonly,
-		own: brnSettingsOwnDisabled(state),
-	};
-}
-
 export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	const raw = stepped(state, event, context);
-	if (state.kind === 'destroyed' || raw.state.kind === 'destroyed') return raw;
-	const written = brnFormWriteSeen(state, raw.state, event);
-	const step = { ...raw, state: written.state, commands: [...raw.commands, ...written.commands] };
-	const before = relayedOf(state);
-	const after = relayedOf(written.state);
-	const valued = context.equal(before.value, after.value)
-		? step
-		: brnValueRelayed(step, written.state, context, brnValueSourceOf(event));
-	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
-		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
-		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),
-		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
-	];
-	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };
+	return brnChangesRelayed(state, stepped(state, event, context), event, context);
 }
