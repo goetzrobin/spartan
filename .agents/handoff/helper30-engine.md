@@ -307,6 +307,8 @@ Base UI 1.10.0 does not dismiss an open inline menu on a press (`navigation-menu
       NavigationMenuList.mjs:41,47-48`: `useDismiss` is enabled only with a positioner or while closed). - The pointer on a popover opened inside the content closes the menu with `trigger-hover`. Reading:
 `brnWithinBranch` looks for an overlay whose popup is the hover area, and an inline menu registers only
 the hover area (`brn-navigation-menu-popup.ts:120`, `overlay-tree/brn-overlay-branch.ts:5`).
+Confirmed on main e94356ac9. The first goes to helper35, the owner of the outside press, after its current
+gate. The second is ours, in the hover follow-up unit (the close starts only when the child has closed).
 
 ## Gotchas
 
