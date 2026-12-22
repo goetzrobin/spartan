@@ -300,8 +300,8 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; covered)
    helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
-1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; gap)
-   By the owner's decision ours stays open, where Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3802). Not true yet: a modal select opened by keyboard or by a click event closes the popover and the select, because the select's backdrop counts as leaving. Open until the engine is fixed.
+1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; covered)
+   libs/helm/popover-next: helm-popover-select-hover.spec.ts: "currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it". Recorded difference, by the owner's decision ("ours stays open"): Base UI closes both, the title says so; ours keeps the popover open while the pointer is on the select or its backdrop, modal or not, opened by a press, a key or a click. The pointer on a nested overlay is a state of its own (`hovering`, phase `nested`, event `hover-nested`). The popover closes, and the select with it, once the pointer is on the page or leaves the window. After the select is dismissed it closes when the pointer moves on the page.
    New upstream since 315eba7.
 1. `root-103` **currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it** (browser; covered)
    helm (`hlm-popover-hover-families.spec.ts`): the same title. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3756) and its test calls that current behaviour, not the desired one. It stays open: the tooltip popup counts as part of the popover it was opened in.
@@ -720,7 +720,9 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 4. `dismiss-conformance-10` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the popover in v1.10.0.
-5. `dismiss-conformance-11` **$name on a press on $on of a scrolling outside element** (browser; gap)
+5. `dismiss-conformance-11` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   brn-popover-dismiss-conformance.spec.ts: the same title.
+   Recorded difference: ours counts only the strip that the scrollbar occupies. Base UI (`useDismiss.ts:440-474`) also ignores presses on the border of a scrolling element, on `html` when the page is scrolled on both axes, and on the first pixel column in RTL; ours closes there (brn-overlay-scrollbar.dom.spec.ts). Base UI also measures a click where it ends; ours judges it by where its press began, so a press on content that is released over a scrollbar closes.
    New for the popover in v1.10.0.
 6. `dismiss-conformance-12` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    New for the popover in v1.10.0.

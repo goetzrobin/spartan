@@ -55,7 +55,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 }
 
 function press(trigger: BrnTriggerId = T1, input: BrnPressInput = 'mouse'): BrnPopoverEvent {
-	return { type: 'trigger-press', trigger, input, action: 'activate' };
+	return { type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' };
 }
 
 function run(events: BrnPopoverEvent[], ctx = context(), start = initialBrnPopoverState(false, ctx)) {

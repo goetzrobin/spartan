@@ -1,3 +1,4 @@
+import { closeTagStart } from './overlay-migration';
 import type { TemplateTag } from './template-tags';
 
 /** What the 1.x content part of one library is in 2.0. */
@@ -91,9 +92,50 @@ export const isHelmContent = (tag: TemplateTag, part: BrainPart) =>
 			tag.attributes.some((attribute) => attribute.name === `hlm${name}` && attribute.kind === 'plain'),
 	);
 
+/** The libraries whose 1.x brain content stood on the template of a popover, and that have a portal of their own in 2.0. */
+const OWN_PORTALS = ['Combobox', 'Autocomplete', 'Select'];
+
+const isOwnContent = (tag: TemplateTag, name: string) =>
+	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
+
+const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete|select)(?:-?(?:multiple|search))?$/i;
+/** Whether an element is the root of a combobox, an autocomplete or a select, which brings a popover of its own in 2.0. */
+export const isOwnRoot = (tag: TemplateTag) =>
+	OWN_ROOT.test(tag.name) || tag.attributes.some(({ name, kind }) => kind !== 'ref' && OWN_ROOT.test(name));
+
+/** Whether an element carries the 1.x template of a popover: `*brnPopoverContent`, or an `ng-template` with it. */
+export const isPopoverTemplate = (tag: TemplateTag) =>
+	tag.attributes.some(
+		({ name, kind }) =>
+			name === 'brnPopoverContent' && (kind === 'star' || (tag.name === 'ng-template' && kind !== 'ref')),
+	);
+
 /**
- * Whether an element is the content of a 1.x brain select, which stood on the template of a popover. It gets the portal
- * and the popup of the select, as the health check `Select 2.0` says, and not those of the popover.
+ * The 1.x popover templates of a text that hold the brain content of another library, on their element or inside it,
+ * each with the name of that library. They must not get the portal and the popup of the popover. A content in a popover
+ * template or a root further inside belongs to that one.
  */
-export const isSelectContent = (tag: TemplateTag) =>
-	tag.attributes.some(({ name, kind }) => name === 'brnSelectContent' && kind !== 'ref');
+export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): ReadonlyMap<TemplateTag, string> {
+	const popover = BRAIN_PARTS[0];
+	const rangeOf = (tag: TemplateTag) => ({ tag, end: closeTagStart(text, tag) });
+	const holds = ({ tag, end }: { tag: TemplateTag; end: number }, inner: TemplateTag) =>
+		tag.start < inner.start && inner.start < end;
+	const templates = tags.filter(isPopoverTemplate).map(rangeOf);
+	const roots = tags.filter(isOwnRoot).map(rangeOf);
+	const templateOf = (content: TemplateTag) => {
+		if (isPopoverTemplate(content)) return content;
+		const template = templates.filter((each) => holds(each, content)).at(-1)?.tag;
+		// a popover around a whole combobox is a popover
+		const isAround = roots.some(
+			(root) => template !== undefined && template.start <= root.tag.start && holds(root, content),
+		);
+		return isAround ? undefined : template;
+	};
+	const found = new Map<TemplateTag, string>();
+	for (const content of tags) {
+		const name = OWN_PORTALS.find((each) => isOwnContent(content, each));
+		const template = name === undefined ? undefined : templateOf(content);
+		if (name !== undefined && template !== undefined && !isHelmContent(template, popover)) found.set(template, name);
+	}
+	return found;
+}

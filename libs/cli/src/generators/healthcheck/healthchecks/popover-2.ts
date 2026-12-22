@@ -1,6 +1,6 @@
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
-import { BRAIN_PARTS, isHelmContent, isSelectContent } from '../utils/brain-parts';
+import { BRAIN_PARTS, isHelmContent, isOwnRoot, ownPortalsIn } from '../utils/brain-parts';
 import {
 	type AddFinding as Add,
 	applyEdits,
@@ -99,7 +99,9 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 	const refs = new Map<string, 'brain' | 'helm'>();
 	const contexts = new Set<string>();
 
-	for (const tag of scanTemplateTags(text)) {
+	const tags = scanTemplateTags(text);
+	const own = ownPortalsIn(text, tags);
+	for (const tag of tags) {
 		const helmRoot = tag.name === 'hlm-popover' || has(tag, 'hlmPopover');
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
@@ -118,8 +120,8 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
 				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
-			// the content of a select gets the portal and the popup of the select
-			if (kind === 'star' && name === 'brnPopoverContent' && !isSelectContent(tag)) {
+			// `Brain part names 2.0` says what a content with a portal of its own becomes, and a root on the same element
+			if (kind === 'star' && name === 'brnPopoverContent' && !own.has(tag) && !isOwnRoot(tag)) {
 				const isLeftToPerson = /\bclass\s*:/.test(value ?? '');
 				const edits =
 					isLeftToPerson || isHelmContent(tag, POPOVER_PART)

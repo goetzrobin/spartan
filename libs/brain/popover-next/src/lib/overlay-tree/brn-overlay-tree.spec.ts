@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
+import { brnDragPressPolicy } from '../model/brn-overlay-press-policy';
 import type { BrnEscapeOutcome, BrnOutsidePress, BrnOverlayKind, BrnOverlayOrigin } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
@@ -29,6 +30,7 @@ function overlay(
 	name = 'overlay',
 	openedIn: Element = document.body,
 	kind: BrnOverlayKind = 'popup',
+	backdrop: Element | null = null,
 ): TestOverlay {
 	const popup = element();
 	const trigger = element('button', openedIn);
@@ -45,12 +47,14 @@ function overlay(
 	const membership = tree.register({
 		elements: () => [popup, trigger],
 		popup: () => popup,
+		backdrop: () => backdrop,
 		opener: () => trigger,
 		roots: () => [],
 		origin: () => result.origin,
 		holdsFocus: () => false,
 		kind: () => kind,
 		takesOutsidePress: () => true,
+		pressPolicy: () => brnDragPressPolicy('none'),
 		watchesCloseRequests: () => false,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
@@ -248,6 +252,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (pressed) => outside.push(pressed),
 				onEscape: () => KEPT,
@@ -275,6 +280,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				kind: () => 'dialog',
 				roots: () => [],
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (outside) => pressed.push(outside.target),
 				onEscape: () => KEPT,
@@ -348,6 +354,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => log.push('child outside'),
 				onEscape: () => KEPT,
@@ -387,6 +394,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (p) => outside.push(p),
 				onEscape: () => KEPT,
@@ -586,6 +594,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => outside.push('outside'),
 				onEscape: () => KEPT,
@@ -688,6 +697,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => holds,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: none,
 				onEscape: () => KEPT,
@@ -735,6 +745,19 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(tree.within(menu.popup, leaf)).toBe(true);
 			expect(tree.within(submenu.popup, leaf)).toBe(true);
 			expect(tree.within(third.popup, element('span', menu.popup))).toBe(false);
+		});
+
+		it('the backdrop of an overlay opened from within a popup counts as within that popup, and only while it is open', () => {
+			const outer = overlay(tree);
+			const backdrop = element();
+			const nested = overlay(tree, [], 'nested', outer.popup, 'popup', backdrop);
+			const unrelated = element();
+			overlay(tree, [], 'unrelated', document.body, 'popup', unrelated);
+			expect(tree.within(outer.popup, backdrop)).toBe(true);
+			expect(tree.within(outer.popup, unrelated)).toBe(false);
+			expect(tree.within(nested.popup, backdrop)).toBe(false);
+			nested.unregister();
+			expect(tree.within(outer.popup, backdrop)).toBe(false);
 		});
 
 		it('an overlay opened later from elsewhere on the page is not within the popup', () => {

@@ -118,7 +118,8 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 				case 'leaving': {
 					return comeBackWhileLeaving(state, state.mode);
 				}
-				case 'crossing': {
+				case 'crossing':
+				case 'nested': {
 					return unchanged({ ...state, mode: { kind: 'hovering', phase: state.mode.patience } });
 				}
 				case 'impatient':
@@ -214,16 +215,12 @@ export function leaveHovering(
 		case 'held':
 		case 'patient':
 		case 'crossing':
+		case 'nested':
 		case 'interacted': {
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
 				cancelSwitch,
-				{
-					type: 'start-timer',
-					timer: 'hover-close',
-					ms: closeDelay,
-					trigger: null,
-				},
+				{ type: 'start-timer', timer: 'hover-close', ms: closeDelay, trigger: null },
 			);
 		}
 	}

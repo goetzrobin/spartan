@@ -8,8 +8,8 @@ export interface TemplateUse {
 	brain: boolean;
 	/** The content sits on the helm content. */
 	helm: boolean;
-	/** The content sits on the content of a 1.x brain select, which has a portal of its own in 2.0. */
-	select: boolean;
+	/** The libraries with a portal of their own in 2.0, when each template of the part holds the content of one. */
+	own: readonly string[];
 	/** The template uses another brain part of the library. */
 	otherParts: boolean;
 }
@@ -271,7 +271,7 @@ export function findBrainSymbols(
 		const portal = part.portal === null ? [] : [`Brn${part.portal}`];
 		const contents = brainImports(source, old, part.library, context.released);
 		const bundles = brainImports(source, bundle, part.library, context.released);
-		const { helm: isHelmUsed, brain: isBrainUsed, select: isSelectUsed } = context.templateUse(part, null);
+		const { helm: isHelmUsed, own: others } = context.templateUse(part, null);
 		const canMove =
 			context.released && [...contents, ...bundles].every(({ uses }) => uses.length > 0 && uses.every(isList));
 		const contentNodes = new Set(contents.flatMap(({ uses }) => uses.map(({ node }) => node.parent)));
@@ -298,8 +298,8 @@ export function findBrainSymbols(
 			names.map((name) => `${element.isTypeOnly ? 'type ' : ''}${name}`).join(', ');
 
 		for (const found of contents) {
-			if (isSelectUsed && !isHelmUsed && !isBrainUsed) {
-				report(found.element, old, selectStep(old));
+			if (others.length > 0) {
+				report(found.element, old, ownPortalStep(old, others));
 				continue;
 			}
 			if (isHelmUsed && !canMove) {
@@ -516,10 +516,10 @@ const helmStep = (part: BrainPart): BrainPartStep => ({
 	step: `write *hlm${part.portal} in the template, and import Hlm${part.name}Imports in place of Brn${part.from}`,
 });
 
-const selectStep = (old: string): BrainPartStep => ({
-	what: 'is the template of a select content',
-	why: 'A select has a portal of its own in 2.0',
-	step: `write *brnSelectPortal and brnSelectPopup in the template, and import BrnSelectPortal and BrnSelectPopup in place of ${old}`,
+const ownPortalStep = (old: string, names: readonly string[]): BrainPartStep => ({
+	what: `is the template of ${names.map((name) => `brn${name}Content`).join(' and ')}`,
+	why: 'That content has a portal and a popup of its own in 2.0',
+	step: `write ${names.map((name) => `*brn${name}Portal and brn${name}Popup`).join(', and ')} in the template, and import their classes in place of ${old}`,
 });
 
 /** The portal of a family takes its context through a nested host directive, so only the popover portal offers it. */

@@ -251,9 +251,51 @@ describe('Select 2.0', () => {
 			expect(tree.read('app/page.ts', 'utf-8')).toBe(page);
 			expect(parts.fixable).toBe(false);
 			expect(parts.issues?.map(({ details }) => details)).toEqual([
-				'app/page.ts:1 BrnPopoverContent is the template of a select content. A select has a portal of its own in 2.0. Fix: `write *brnSelectPortal and brnSelectPopup in the template, and import BrnSelectPortal and BrnSelectPopup in place of BrnPopoverContent`.',
+				'app/page.ts:1 BrnPopoverContent is the template of brnSelectContent. That content has a portal and a popup of its own in 2.0. Fix: `write *brnSelectPortal and brnSelectPopup in the template, and import their classes in place of BrnPopoverContent`.',
 			]);
 			expect((await run()).issues?.map(({ details }) => details?.split(' ')[1])).toEqual(['brnSelectContent']);
+		});
+
+		it.each([
+			'<ng-template brnPopoverContent><div brnSelectContent></div></ng-template>',
+			'<div *brnPopoverContent><div brnSelectContent></div></div>',
+			'<div brnPopover brnSelect><ng-container *brnPopoverContent><b brnSelectContent></b></ng-container></div>',
+		])('is the only one for %s, too', async (template) => {
+			const page = `import { BrnPopoverImports } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverImports], template: '${template}' })\nexport class Page {}\n`;
+			tree.write('app/page.ts', page);
+
+			const others = [
+				await runHealthcheck(tree, brainParts2Healthcheck, '@spartan-ng/helm'),
+				await runHealthcheck(tree, popover2Healthcheck, '@spartan-ng/helm'),
+			];
+			await fixable(brainParts2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+			await fixable(popover2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+			expect(others.flatMap(({ issues }) => issues ?? [])).toEqual([]);
+			expect(tree.read('app/page.ts', 'utf-8')).toBe(page);
+			expect((await run()).issues?.some(({ details }) => details?.includes(' brnSelectContent '))).toBe(true);
+		});
+
+		it.each([
+			[
+				'a popover around a whole select',
+				'<div *brnPopoverContent><hlm-select><b brnSelectContent></b></hlm-select></div>',
+				'<div brnPopoverPopup *brnPopoverPortal><hlm-select>',
+			],
+			[
+				'a select on the popover template, which is for a person',
+				'<hlm-select *brnPopoverContent></hlm-select>',
+				'<hlm-select *brnPopoverContent>',
+			],
+		])('knows %s', async (_, template, expected) => {
+			tree.write(
+				'app/page.ts',
+				`import { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverContent], template: '${template}' })\nexport class Page {}\n`,
+			);
+
+			await fixable(brainParts2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+			expect(tree.read('app/page.ts', 'utf-8')).toContain(expected);
 		});
 
 		it('leaves the select content also beside a popover, which gets its own parts', async () => {

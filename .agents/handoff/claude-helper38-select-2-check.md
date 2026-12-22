@@ -1,6 +1,6 @@
 # Handoff: the health check `Select 2.0` (helper38, branch `claude/helper38-select-2-check`)
 
-Built on `claude/helper38-select-next-target` (pull request 206), so it goes in after it.
+Built on main, with pull requests 206 and 210.
 
 ## What it does
 
@@ -9,8 +9,9 @@ Built on `claude/helper38-select-next-target` (pull request 206), so it goes in 
 - Report only, no fix. Each finding goes away when the code is changed.
 - The type of a finding takes only a listed row, as in `Tooltip 2.0`.
 - It reads each string of a TypeScript file, so also a template in a constant, a story or a test.
-- `Popover 2.0` and `Brain part names 2.0` leave the content of a 1.x brain select to this check, and `Popover 2.0` also the
-  inputs of a `brnPopover brnSelect`: their fixes wrote the parts of the popover on it.
+- The select is in the shared rule of pull request 210 (`OWN_PORTALS`, `isOwnRoot`): neither `Popover 2.0` nor `Brain part names
+2.0` writes the popover parts on its content, inside the template too, and a select on the template itself goes to a person.
+  `Popover 2.0` also leaves the inputs of a `brnPopover brnSelect` to this check.
 - The 9 rows that look the same in 1.x and in 2.0, and the 19 notices, are no finding. The list is in the design in
   `claude-helper38-select-next-target.md`.
 
@@ -36,8 +37,6 @@ Four fence tests are red on this branch, all on purpose:
 
 - It reads `.ts` and `.html` files, so `--brn-select-width` in a style sheet is not found.
 - `<ng-template brnPopoverContent [context]>` around a 1.x brain content is found by its content only.
-- `Popover 2.0` still offers its fix for a 1.x combobox or autocomplete content on `*brnPopoverContent`, which is wrong in the
-  same way. Their maps belong to other helpers.
 - Not read: `import * as`, a dynamic import, a provider with a spread or a constant, `[ngClass]`, `[class.x]`.
 - A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
   joined from strings outside a `@Component` is not found.
