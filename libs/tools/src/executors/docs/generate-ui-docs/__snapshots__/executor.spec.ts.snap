@@ -2102,6 +2102,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "announceEqualValue",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "submitOnItemClick",
             "required": false,
             "type": "boolean",
@@ -2474,6 +2479,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "submitOnItemClick",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "announceEqualValue",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "inline",
