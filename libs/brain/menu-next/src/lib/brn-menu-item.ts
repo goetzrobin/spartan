@@ -12,6 +12,7 @@ import {
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import {
 	type BrnUnhighlightCause,
@@ -20,6 +21,7 @@ import {
 	brnPointerTypeOf,
 } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { brnMenuFilterEntryOf } from './brn-menu-filter-items';
 import { BrnMenuGroup } from './brn-menu-group';
 import { brnMenuControlIn, brnMenuSpokenText } from './brn-menu-item-dom';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
@@ -141,7 +143,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
 	protected readonly _hidden = computed(() => this.hidden() || this.menu.filter?.shows(this.ref) === false);
 	protected readonly _tabbable = computed(
-		() => this.menu.focusModel() === 'roving' && (this.highlighted() || this._submenuOpen()),
+		() => this.menu.focusModel === 'roving' && (this.highlighted() || this._submenuOpen()),
 	);
 	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
 	protected readonly _describedBy = computed(() =>
@@ -169,19 +171,18 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
-		const filter = this.menu.filter;
-		if (filter === null) return;
+		if (this.menu.filter === null) return;
 		if (this.element.id === '') this.element.id = this._generatedId;
-		filter.itemAdded(this.ref);
+		const entry = untracked(() => brnMenuFilterEntryOf(this.ref));
+		this.menu.send({ type: 'filter', event: { type: 'item-registered', entry } });
 	}
 
 	ngOnChanges(): void {
-		this.menu.filter?.itemChanged();
+		if (this.menu.filter !== null) this.menu.send({ type: 'items-changed' });
 	}
 
 	ngOnDestroy(): void {
 		this.menu.send({ type: 'item-unregistered', item: this.ref });
-		this.menu.reporting(null, 'none', () => this.menu.filter?.itemRemoved(this.ref));
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
@@ -209,7 +210,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
-		if (this.menu.focusModel() === 'virtual') event.preventDefault();
+		if (this.menu.focusModel === 'virtual') event.preventDefault();
 	}
 
 	private _press(cause: KeyboardEvent): void {
@@ -240,12 +241,18 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 			point: { x: event.clientX, y: event.clientY },
 			item: this.ref,
 			focusable:
-				(this.menu.focusModel() === 'virtual' || !this._textEntryFocused()) &&
+				(this.menu.focusModel === 'virtual' || !this._textEntryFocused()) &&
 				brnMenuReachable(this._focusability(), 'pointer'),
 		});
 		if (moved.pointer === 'focus') this.element.focus({ preventScroll: true });
 		if (moved.pointer === 'highlight') {
-			this.menu.reporting(event, 'pointer', () => this.menu.filter?.itemHovered(this.ref, brnPointerTypeOf(event)));
+			const hovered = {
+				type: 'item-hovered',
+				key: this.ref,
+				pointerType: brnPointerTypeOf(event),
+				moved: true,
+			} as const;
+			this.menu.send({ type: 'filter', event: hovered }, event);
 		}
 	}
 
@@ -266,9 +273,11 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		const toItem = this.menu.itemAt(event.relatedTarget) !== null;
-		if (!this._submenuOpen()) {
-			this.menu.reporting(event, 'pointer', () =>
-				this.menu.filter?.list.itemsLeft(brnPointerTypeOf(event), toItem ? 'another-item' : 'outside'),
+		if (this.menu.filter !== null && !this._submenuOpen()) {
+			const to = toItem ? 'another-item' : 'outside';
+			this.menu.send(
+				{ type: 'filter', event: { type: 'items-left', pointerType: brnPointerTypeOf(event), to } },
+				event,
 			);
 		}
 		this.menu.send(

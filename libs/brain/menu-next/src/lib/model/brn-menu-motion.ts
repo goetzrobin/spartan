@@ -1,10 +1,12 @@
 import type { BrnUnhighlightCause } from '@spartan-ng/brain/core/pure';
+import { brnMenuFocusWithout } from './brn-menu-focus-state';
 import { type BrnMenuGraceStep, brnMenuGracePointer } from './brn-menu-grace';
 import {
 	BRN_MENU_BLOCKED,
 	BRN_MENU_DEFERRED,
 	BRN_MENU_FOCUS,
 	BRN_MENU_FREE,
+	BRN_MENU_HIGHLIGHT,
 	type BrnMenuContext,
 	type BrnMenuEvent,
 	type BrnMenuGrace,
@@ -14,10 +16,10 @@ import {
 	type BrnMenuStepped,
 } from './brn-menu-model';
 
-export function brnMenuGraced<Item>(
-	state: BrnMenuLive<Item>,
+export function brnMenuGraced<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
 	step: (grace: BrnMenuGrace<Item>) => BrnMenuGraceStep<Item>,
-): BrnMenuStepped<Item> {
+): BrnMenuStepped<Item, Input> {
 	if (state.kind !== 'browsing') return { state, commands: [], focus: null, result: BRN_MENU_FREE };
 	const next = step(state.grace);
 	return {
@@ -28,15 +30,19 @@ export function brnMenuGraced<Item>(
 	};
 }
 
-export function brnMenuPointed<Item>(
-	state: BrnMenuLive<Item>,
-	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' | 'pointer-moved' }>,
+export function brnMenuPointed<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
+	event: Extract<BrnMenuEvent<Item, Input>, { type: 'pointer-entered' | 'pointer-moved' }>,
 	context: BrnMenuContext,
-): BrnMenuStepped<Item> {
+): BrnMenuStepped<Item, Input> {
 	return brnMenuGraced(state, (grace) => brnMenuGracePointer(grace, event.point, event.item, context.graceRestMs));
 }
 
-function defers<Item>(before: BrnMenuLive<Item>, step: BrnMenuStepped<Item>, hover: BrnMenuHoverTiming): boolean {
+function defers<Item, Input>(
+	before: BrnMenuLive<Item, Input>,
+	step: BrnMenuStepped<Item, Input>,
+	hover: BrnMenuHoverTiming,
+): boolean {
 	if (hover === 'immediate' || before.kind !== 'browsing' || step.state.kind !== 'browsing') return false;
 	return before.motion.kind !== 'moved';
 }
@@ -53,11 +59,11 @@ function settled<Item>(motion: BrnMenuPointerMotion<Item>): BrnMenuPointerMotion
 	}
 }
 
-export function brnMenuEntered<Item>(
-	before: BrnMenuLive<Item>,
-	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-entered' }>,
-	step: BrnMenuStepped<Item>,
-): BrnMenuStepped<Item> {
+export function brnMenuEntered<Item, Input>(
+	before: BrnMenuLive<Item, Input>,
+	event: Extract<BrnMenuEvent<Item, Input>, { type: 'pointer-entered' }>,
+	step: BrnMenuStepped<Item, Input>,
+): BrnMenuStepped<Item, Input> {
 	const item = event.item;
 	if (step.result.pointer !== 'free' || item === null) return step;
 	if (step.state.kind === 'browsing' && defers(before, step, event.hover)) {
@@ -71,11 +77,11 @@ export function brnMenuEntered<Item>(
 	return { ...step, state, commands: [...step.commands, { type: 'item-rested', item }] };
 }
 
-export function brnMenuMoved<Item>(
-	before: BrnMenuLive<Item>,
-	step: BrnMenuStepped<Item>,
+export function brnMenuMoved<Item, Input>(
+	before: BrnMenuLive<Item, Input>,
+	step: BrnMenuStepped<Item, Input>,
 	item: Item | null,
-): BrnMenuStepped<Item> {
+): BrnMenuStepped<Item, Input> {
 	if (before.kind !== 'browsing' || step.state.kind !== 'browsing') return step;
 	const over = step.result.pointer === 'free' ? item : null;
 	const deferred = before.motion.kind === 'entry-deferred' ? before.motion.item : null;
@@ -102,24 +108,25 @@ export function brnMenuMotionWithout<Item>(motion: BrnMenuPointerMotion<Item>, i
 	}
 }
 
-export function brnMenuUnregistered<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuLive<Item> {
-	const next = {
-		...state,
-		items: state.items.filter((other) => other !== item),
-		highlighted: state.highlighted === item ? null : state.highlighted,
-		entry: state.entry === item ? null : state.entry,
-	};
+export function brnMenuUnregistered<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
+	item: Item,
+): BrnMenuLive<Item, Input> {
+	const next = { ...state, focus: brnMenuFocusWithout(state.focus, item) };
 	return next.kind === 'browsing' ? { ...next, motion: brnMenuMotionWithout(next.motion, item) } : next;
 }
 
-export function brnMenuPointerGone<Item>(step: BrnMenuStepped<Item>, item: Item | null): BrnMenuStepped<Item> {
+export function brnMenuPointerGone<Item, Input>(
+	step: BrnMenuStepped<Item, Input>,
+	item: Item | null,
+): BrnMenuStepped<Item, Input> {
 	const state = step.state;
 	if (state.kind !== 'browsing' || state.motion.kind !== 'moved' || state.motion.over === null) return step;
 	if (item !== null && state.motion.over !== item) return step;
 	return { ...step, state: { ...state, motion: { kind: 'moved', over: null } } };
 }
 
-export function brnMenuUnhighlightCause<Item>(state: BrnMenuLive<Item>, item: Item): BrnUnhighlightCause {
+export function brnMenuUnhighlightCause<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnUnhighlightCause {
 	if (state.kind !== 'browsing') return 'moved-away';
 	const motion = state.motion;
 	switch (motion.kind) {
@@ -135,19 +142,32 @@ export function brnMenuUnhighlightCause<Item>(state: BrnMenuLive<Item>, item: It
 
 /**
  * A free pointer move onto an item that may take focus and is not highlighted yet asks the item to focus itself:
- * the result is `focus` and the state keeps the request until an item reports a focus.
+ * the result is `focus` and the state keeps the request until an item reports a focus. Under virtual focus the
+ * result is `highlight`, on the highlighted item too.
  */
-export function brnMenuMovedFocus<Item>(
-	step: BrnMenuStepped<Item>,
-	event: Extract<BrnMenuEvent<Item>, { type: 'pointer-moved' }>,
-): BrnMenuStepped<Item> {
-	if (step.state.kind === 'destroyed') return step;
+export function brnMenuMovedFocus<Item, Input>(
+	step: BrnMenuStepped<Item, Input>,
+	event: Extract<BrnMenuEvent<Item, Input>, { type: 'pointer-moved' }>,
+): BrnMenuStepped<Item, Input> {
+	const state = step.state;
+	if (state.kind === 'destroyed') return step;
 	const item = event.item;
-	const focuses = item !== null && event.focusable && step.result.pointer === 'free' && step.state.highlighted !== item;
-	const pending = step.state.focusing;
-	const unchanged = focuses ? pending?.item === item && pending.reason === 'pointer' : pending === null;
-	const state = unchanged
-		? step.state
-		: { ...step.state, focusing: focuses ? { item, reason: 'pointer' as const } : null };
-	return { ...step, state, result: focuses ? BRN_MENU_FOCUS : step.result };
+	const takes = item !== null && event.focusable && step.result.pointer === 'free';
+	const focus = state.focus;
+	switch (focus.kind) {
+		case 'virtual': {
+			return takes ? { ...step, result: BRN_MENU_HIGHLIGHT } : step;
+		}
+		case 'roving': {
+			const focuses = takes && focus.highlighted !== item;
+			const pending = focus.focusing;
+			const unchanged = focuses ? pending?.item === item && pending.reason === 'pointer' : pending === null;
+			const focusing = focuses ? { item, reason: 'pointer' as const } : null;
+			return {
+				...step,
+				state: unchanged ? state : { ...state, focus: { ...focus, focusing } },
+				result: focuses ? BRN_MENU_FOCUS : step.result,
+			};
+		}
+	}
 }

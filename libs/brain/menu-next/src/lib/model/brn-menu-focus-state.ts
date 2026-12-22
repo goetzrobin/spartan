@@ -1,5 +1,22 @@
-import type { BrnFilterCommand, BrnFilterEvent, BrnFilterLive, BrnHighlightReason } from '@spartan-ng/brain/core/pure';
-import type { BrnMenuFocusRequest, BrnMenuHighlightOrigin } from './brn-menu-model';
+import {
+	type BrnFilterCommand,
+	type BrnFilterEvent,
+	type BrnFilterMatching,
+	type BrnFilterState,
+	type BrnHighlightReason,
+	brnFilterHighlightOfState,
+	brnFilterHighlighted,
+	brnInitialFilterState,
+} from '@spartan-ng/brain/core/pure';
+
+export type BrnMenuHighlightOrigin = 'none' | 'open' | 'move';
+
+/** Focus the model asked for, and why, until an item reports a focus or a blur answers it. */
+export interface BrnMenuFocusRequest<Item> {
+	/** The item asked to take focus, or null when the popup was. */
+	readonly item: Item | null;
+	readonly reason: Exclude<BrnHighlightReason, 'none'>;
+}
 
 export type BrnMenuFilterRendering = 'settled' | 'pending';
 
@@ -11,13 +28,15 @@ export interface BrnMenuRovingFocus<Item> {
 	readonly highlighted: Item | null;
 	readonly entry: Item | null;
 	readonly highlightedBy: BrnMenuHighlightOrigin;
+	/** The focus a step asked for, until an item reports a focus or a blur answers it. */
 	readonly focusing: BrnMenuFocusRequest<Item> | null;
+	/** Why `highlighted` last changed, recorded by the step that changed it. */
 	readonly highlightReason: BrnHighlightReason;
 }
 
 export interface BrnMenuVirtualFocus<Item, Input> {
 	readonly kind: 'virtual';
-	readonly filter: BrnFilterLive<Item>;
+	readonly filter: BrnFilterState<Item>;
 	readonly input: Input | null;
 	readonly rendering: BrnMenuFilterRendering;
 	readonly inputFocus: BrnMenuInputFocus;
@@ -25,9 +44,115 @@ export interface BrnMenuVirtualFocus<Item, Input> {
 
 export type BrnMenuFocus<Item, Input> = BrnMenuRovingFocus<Item> | BrnMenuVirtualFocus<Item, Input>;
 
+export type BrnMenuFocusModel = BrnMenuFocus<unknown, unknown>['kind'];
+
 export type BrnMenuFilterEvent<Item> = Exclude<
 	BrnFilterEvent<Item>,
-	{ readonly type: 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed' }
+	{ readonly type: 'item-removed' | 'popup-opened' | 'popup-closed' | 'popup-hidden' | 'destroyed' }
 >;
 
-export type BrnMenuFilterCommand<Item> = BrnFilterCommand<Item>;
+export type BrnMenuFilterCommand<Item> = Extract<
+	BrnFilterCommand<Item>,
+	{ readonly type: 'propose-value' | 'scroll-into-view' }
+>;
+
+export function brnMenuRovingFocus<Item>(): BrnMenuRovingFocus<Item> {
+	return {
+		kind: 'roving',
+		items: [],
+		highlighted: null,
+		entry: null,
+		highlightedBy: 'none',
+		focusing: null,
+		highlightReason: 'none',
+	};
+}
+
+export function brnMenuVirtualFocus<Item, Input>(matching: BrnFilterMatching): BrnMenuVirtualFocus<Item, Input> {
+	return {
+		kind: 'virtual',
+		filter: brnInitialFilterState('', matching),
+		input: null,
+		rendering: 'settled',
+		inputFocus: 'settled',
+	};
+}
+
+export function brnMenuFocusHighlighted<Item, Input>(focus: BrnMenuFocus<Item, Input>): Item | null {
+	switch (focus.kind) {
+		case 'roving': {
+			return focus.highlighted;
+		}
+		case 'virtual': {
+			return brnFilterHighlighted(focus.filter);
+		}
+	}
+}
+
+export function brnMenuFocusReason<Item, Input>(focus: BrnMenuFocus<Item, Input>): BrnHighlightReason {
+	switch (focus.kind) {
+		case 'roving': {
+			return focus.highlightReason;
+		}
+		case 'virtual': {
+			const highlight = brnFilterHighlightOfState(focus.filter);
+			return highlight.kind === 'item' ? highlight.reason : 'none';
+		}
+	}
+}
+
+export function brnMenuFocusItems<Item, Input>(focus: BrnMenuFocus<Item, Input>): readonly Item[] {
+	switch (focus.kind) {
+		case 'roving': {
+			return focus.items;
+		}
+		case 'virtual': {
+			return focus.filter.kind === 'destroyed' ? [] : focus.filter.entries.map((entry) => entry.key);
+		}
+	}
+}
+
+/** The focus of a menu that opens or closes: no entry and no request, the highlight as it was. */
+export function brnMenuFocusRestarted<Item, Input>(focus: BrnMenuFocus<Item, Input>): BrnMenuFocus<Item, Input> {
+	switch (focus.kind) {
+		case 'roving': {
+			return { ...focus, entry: null, highlightedBy: 'none', focusing: null };
+		}
+		case 'virtual': {
+			return focus;
+		}
+	}
+}
+
+export function brnMenuFocusEntered<Item, Input>(
+	focus: BrnMenuFocus<Item, Input>,
+	entry: Item | null,
+): BrnMenuFocus<Item, Input> {
+	switch (focus.kind) {
+		case 'roving': {
+			return { ...focus, entry };
+		}
+		case 'virtual': {
+			return focus;
+		}
+	}
+}
+
+export function brnMenuFocusWithout<Item, Input>(
+	focus: BrnMenuFocus<Item, Input>,
+	item: Item,
+): BrnMenuFocus<Item, Input> {
+	switch (focus.kind) {
+		case 'roving': {
+			return {
+				...focus,
+				items: focus.items.filter((other) => other !== item),
+				highlighted: focus.highlighted === item ? null : focus.highlighted,
+				entry: focus.entry === item ? null : focus.entry,
+			};
+		}
+		case 'virtual': {
+			return focus;
+		}
+	}
+}

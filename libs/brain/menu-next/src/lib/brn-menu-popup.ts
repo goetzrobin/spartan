@@ -85,13 +85,12 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _readChangedText(): void {
-		const filter = this._menu.filter;
-		if (filter === null) return;
+		if (this._menu.filter === null) return;
 		const destroyRef = inject(DestroyRef);
 		afterNextRender({
 			read: () => {
 				const observer = new MutationObserver(() => {
-					filter.contentMutated();
+					this._menu.send({ type: 'content-mutated' });
 				});
 				observer.observe(this._element, { characterData: true, childList: true, subtree: true });
 				destroyRef.onDestroy(() => {
@@ -106,7 +105,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _filterInitialFocus(touch: boolean): HTMLElement {
-		return (touch ? null : this._menu.filter?.input()?.element) ?? this._element;
+		return (touch ? null : this._menu.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {
@@ -166,7 +165,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _type(event: KeyboardEvent): boolean {
-		if (this._menu.focusModel() === 'virtual') return false;
+		if (this._menu.focusModel === 'virtual') return false;
 		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
 		const key = {
 			key: event.key,

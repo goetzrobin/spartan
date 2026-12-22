@@ -9,11 +9,13 @@ import {
 import { nextBrnMenuState } from './brn-menu-update';
 
 export type Item = string;
-export type TestState = BrnMenuState<Item>;
-export type TestEvent = BrnMenuEvent<Item>;
+export type TestState = BrnMenuState<Item, string>;
+export type TestEvent = BrnMenuEvent<Item, string>;
 
 export const context: BrnMenuContext = {
-	focusModel: 'roving',
+	autoHighlight: false,
+	highlightItemOnHover: true,
+	orientation: 'vertical',
 	loopFocus: true,
 	skipDisabled: false,
 	disabled: false,
@@ -46,7 +48,11 @@ export const REVERSED = { x: 97, y: 75 };
 export const ROWS = [TRIGGER_BOX];
 
 export function after(...sent: TestEvent[]): TestState {
-	let state = brnInitialMenuState<Item>();
+	return afterFrom(brnInitialMenuState<Item, string>(), ...sent);
+}
+
+export function afterFrom(start: TestState, ...sent: TestEvent[]): TestState {
+	let state = start;
 	for (const event of sent) state = nextBrnMenuState(state, event, context).state;
 	return state;
 }
@@ -124,12 +130,12 @@ export const starts = {
 
 export type Row = keyof typeof starts;
 
-interface Sent {
+export interface Sent {
 	readonly event: TestEvent;
 	readonly context: Partial<BrnMenuContext>;
 }
 
-const sent = (event: TestEvent, override: Partial<BrnMenuContext> = {}): Sent => ({ event, context: override });
+export const sent = (event: TestEvent, override: Partial<BrnMenuContext> = {}): Sent => ({ event, context: override });
 
 export const columns = {
 	'item-registered': sent({ type: 'item-registered', item: 'd' }),
@@ -231,7 +237,18 @@ export const columns = {
 	'rest-elapsed': sent({ type: 'rest-elapsed', item: 'a' }),
 	'rest-elapsed/other-item': sent({ type: 'rest-elapsed', item: 'b' }),
 	'idle-elapsed': sent({ type: 'idle-elapsed' }),
+	opened: sent({ type: 'opened', modality: 'keyboard' }),
 	closed: sent({ type: 'closed' }),
+	hidden: sent({ type: 'hidden' }),
+	filter: sent({ type: 'filter', event: { type: 'move-requested', move: 'next' } }),
+	'input-rendered': sent({ type: 'input-rendered', input: 'new' }),
+	'input-removed': sent({ type: 'input-removed', input: 'box' }),
+	'input-removed/other': sent({ type: 'input-removed', input: 'old' }),
+	'input-focus-asked': sent({ type: 'input-focus-asked' }),
+	'input-focus-returned': sent({ type: 'input-focus-returned' }),
+	'items-changed': sent({ type: 'items-changed' }),
+	'content-mutated': sent({ type: 'content-mutated' }),
+	'items-settled': sent({ type: 'items-settled' }),
 	destroyed: sent({ type: 'destroyed' }),
 } as const satisfies Record<string, Sent>;
 

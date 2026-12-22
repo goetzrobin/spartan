@@ -10,10 +10,10 @@ import {
 	untracked,
 } from '@angular/core';
 import {
-	type BrnHighlightReason,
 	type BrnPressInput,
 	type BrnTextDirection,
 	BrnTimeExecutor,
+	brnFilterInputValue,
 	brnMs,
 	brnProgram,
 	brnPx,
@@ -22,6 +22,7 @@ import {
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
+import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
@@ -37,6 +38,13 @@ import {
 	type BrnMenuListRef,
 	type BrnMenuOptions,
 } from './brn-menu-store-types';
+import {
+	brnMenuFilterStateOf,
+	brnMenuInputOf,
+	brnMenuReportedReason,
+	brnMenuReturnsFocus,
+} from './model/brn-menu-derived';
+import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
 import { brnMenuListOf } from './model/brn-menu-list-model';
 import {
 	BRN_MENU_FREE,
@@ -44,13 +52,11 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
-	type BrnMenuFocusModel,
 	type BrnMenuResult,
 	type BrnMenuState,
 	brnInitialMenuState,
 	brnMenuDirection,
 	brnMenuGraceActive,
-	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -79,6 +85,8 @@ export {
 } from './brn-menu-store-types';
 
 type Item = BrnMenuItemRef;
+type State = BrnMenuState<Item, BrnMenuInputRef>;
+type Event = BrnMenuEvent<Item, BrnMenuInputRef>;
 
 @Injectable()
 export class BrnMenuStore {
@@ -101,15 +109,26 @@ export class BrnMenuStore {
 		content: () => this.content(),
 		isOpen: () => this.popover.isOpen(),
 		entries: () => this.entries(),
-		highlight: (item, reason) => {
-			this.filter?.list.highlight(item, reason);
+		filtered: (command) => {
+			this.filter?.run(command);
+		},
+		focusInput: () => {
+			untracked(this.input)?.focus();
+		},
+		writeInput: () => {
+			untracked(this.input)?.write(untracked(() => brnFilterInputValue(this.filterState())));
+		},
+		readItems: () => {
+			this.filter?.readItems();
 		},
 		send: (event) => {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<BrnMenuState<Item>, BrnMenuEvent<Item>, BrnMenuCommand<Item>, BrnMenuResult>({
-		initial: brnInitialMenuState(),
+	private readonly _program = brnProgram<State, Event, BrnMenuCommand<Item>, BrnMenuResult>({
+		initial: brnInitialMenuState(
+			this.filter === null ? brnMenuRovingFocus() : brnMenuVirtualFocus(untracked(this.filter.matching)),
+		),
 		update: (state, event) => nextBrnMenuState(state, event, this._context()),
 		run: (command) => {
 			brnRunMenuCommand(command, this._target);
@@ -126,14 +145,10 @@ export class BrnMenuStore {
 	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
 	/** The element with the menu role: the list, or the popup without one. */
 	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
-	public readonly focusModel = computed<BrnMenuFocusModel>(() =>
-		(this.filter?.input() ?? null) === null ? 'roving' : 'virtual',
-	);
-	public readonly highlighted = computed(() =>
-		this.filter !== null && this.focusModel() === 'virtual'
-			? this.filter.highlighted()
-			: brnMenuHighlighted(this._program.state()),
-	);
+	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
+	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
+	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
+	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
 
@@ -150,53 +165,44 @@ export class BrnMenuStore {
 		});
 	}
 
-	public send(event: BrnMenuEvent<BrnMenuItemRef>, cause: Event | null = null): BrnMenuResult {
-		return this.reporting(cause, null, () => {
-			const outcome = this._program.send(event);
-			return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
-		});
-	}
-
-	public reporting<Result>(cause: Event | null, cleared: BrnHighlightReason | null, step: () => Result): Result {
+	public send(event: Event, cause: globalThis.Event | null = null): BrnMenuResult {
 		const before = untracked(this.highlighted);
-		const result = step();
+		const outcome = this._program.send(event);
 		const after = untracked(this.highlighted);
 		if (after !== before) {
 			this._highlights?.reportHighlight({
 				item: after?.element ?? null,
-				reason: untracked(() => this._highlightReason(cleared)),
+				reason: brnMenuReportedReason(untracked(this._program.state), event),
 				event: cause,
 				label: after?.label() ?? null,
 			});
 		}
-		return result;
-	}
-
-	private _highlightReason(cleared: BrnHighlightReason | null): BrnHighlightReason {
-		if (this.filter === null || this.focusModel() === 'roving') return brnMenuHighlightReasonOf(this._program.state());
-		return this.filter.highlighted() === null ? (cleared ?? 'none') : this.filter.highlightReason();
+		return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				const input = announcement.by === 'hover' ? 'mouse' : untracked(this._openInput);
-				this.filter?.opened(input === null || input === 'keyboard' ? 'keyboard' : 'pointer');
+				this.send({ type: 'opened', modality: input === null || input === 'keyboard' ? 'keyboard' : 'pointer' });
 				return;
 			}
 			case 'announce-closed': {
 				this.send({ type: 'closed' });
-				this.filter?.list.closed();
 				return;
 			}
 			case 'announce-hidden': {
-				this.filter?.list.hidden();
+				this.send({ type: 'hidden' });
 				return;
 			}
 			case 'announce-positioned': {
 				return;
 			}
 		}
+	}
+
+	public returnsFocus(): boolean {
+		return untracked(() => brnMenuReturnsFocus(this._program.state()));
 	}
 
 	public listRendered(list: BrnMenuListRef): void {
@@ -261,7 +267,9 @@ export class BrnMenuStore {
 
 	private _context(): BrnMenuContext {
 		return {
-			focusModel: untracked(this.focusModel),
+			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
+			highlightItemOnHover: this._options.highlightItemOnHover(),
+			orientation: this._options.orientation(),
 			loopFocus: this._options.loopFocus(),
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),

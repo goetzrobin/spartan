@@ -1,6 +1,6 @@
 import { Directive, ElementRef, type OnDestroy, booleanAttribute, computed, inject, input } from '@angular/core';
+import type { BrnFilterKeyPress } from '@spartan-ng/brain/core';
 import { brnModifiersOf } from '@spartan-ng/brain/core';
-import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
@@ -40,9 +40,9 @@ function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKey
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(focus)': 'onFocus($event)',
-		'(blur)': '_filter.list.inputBlurred()',
-		'(pointerdown)': '_filter.list.inputPressed()',
-		'(mouseenter)': '_filter.list.inputHovered()',
+		'(blur)': 'onBlur($event)',
+		'(pointerdown)': 'onPointerDown($event)',
+		'(mouseenter)': 'onMouseEnter($event)',
 	},
 })
 export class BrnMenuInput implements OnDestroy {
@@ -57,7 +57,7 @@ export class BrnMenuInput implements OnDestroy {
 	public readonly inputId = computed(() => this.id() ?? this._generatedId);
 	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
 	protected readonly _controls = computed(() => this._menu.list()?.id() || null);
-	protected readonly _active = computed(() => this._filter.highlighted()?.id() ?? null);
+	protected readonly _active = computed(() => this._menu.highlighted()?.id() ?? null);
 	private readonly _ref: BrnMenuInputRef = {
 		element: this._element,
 		focus: () => {
@@ -72,41 +72,48 @@ export class BrnMenuInput implements OnDestroy {
 	};
 
 	constructor() {
-		this._filter.inputRendered(this._ref);
+		this._menu.send({ type: 'input-rendered', input: this._ref });
 	}
 
 	ngOnDestroy(): void {
-		this._filter.inputRemoved(this._ref);
+		this._menu.send({ type: 'input-removed', input: this._ref });
 	}
 
 	protected onInput(event: Event): void {
 		const composing = event instanceof InputEvent && event.isComposing;
-		this._menu.reporting(event, 'none', () => {
-			this._filter.edited(this._element.value, composing);
-		});
+		this._menu.send({ type: 'filter', event: { type: 'input-edited', value: this._element.value, composing } }, event);
 	}
 
 	protected onCompositionEnd(event: CompositionEvent): void {
-		this._menu.reporting(event, 'none', () => {
-			this._filter.compositionEnded(this._element.value);
-		});
+		this._menu.send({ type: 'filter', event: { type: 'composition-ended', value: this._element.value } }, event);
 	}
 
 	protected onFocus(event: FocusEvent): void {
-		this._menu.reporting(event, 'none', () => {
-			this._filter.inputFocused(this._menu.itemAt(event.relatedTarget) !== null);
-		});
+		const from = this._menu.itemAt(event.relatedTarget) === null ? 'elsewhere' : 'item';
+		const refocus = this._menu.returnsFocus();
+		this._menu.send({ type: 'filter', event: { type: 'input-focused', from, refocus } }, event);
+	}
+
+	protected onBlur(event: FocusEvent): void {
+		this._menu.send({ type: 'filter', event: { type: 'input-blurred' } }, event);
+	}
+
+	protected onPointerDown(event: PointerEvent): void {
+		this._menu.send({ type: 'filter', event: { type: 'input-pressed' } }, event);
+	}
+
+	protected onMouseEnter(event: MouseEvent): void {
+		this._menu.send({ type: 'filter', event: { type: 'input-hovered' } }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
-		const result = this._menu.reporting(event, 'keyboard', () =>
-			this._filter.list.keyPressed(keyPressOf(event, this._element)),
-		);
-		if (result.preventDefault) event.preventDefault();
-		if (result.stopPropagation) event.stopPropagation();
-		if (result.action === 'activate') this._filter.highlighted()?.press(event);
-		if (result.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
+		const press = keyPressOf(event, this._element);
+		const { key } = this._menu.send({ type: 'filter', event: { type: 'key-pressed', press } }, event);
+		if (key.preventDefault) event.preventDefault();
+		if (key.stopPropagation) event.stopPropagation();
+		if (key.action === 'activate') this._menu.highlighted()?.press(event);
+		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
 	}
 }
 
@@ -133,8 +140,6 @@ export class BrnMenuClear {
 
 	protected onClick(event: MouseEvent): void {
 		if (this._disabled()) return;
-		this._menu.reporting(event, 'none', () => {
-			this._filter.list.clearPressed();
-		});
+		this._menu.send({ type: 'filter', event: { type: 'clear-pressed' } }, event);
 	}
 }

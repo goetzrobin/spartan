@@ -1,5 +1,4 @@
-import type { BrnFilterEntry } from '@spartan-ng/brain/core';
-import type { BrnFilterState } from '@spartan-ng/brain/filter-next';
+import type { BrnFilterEntry, BrnFilterState } from '@spartan-ng/brain/core';
 import { brnInDocumentOrder } from './brn-menu-dom';
 import type { BrnMenuItemRef } from './brn-menu-store';
 

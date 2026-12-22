@@ -33,7 +33,9 @@ export class BrnMenuList implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (this._menu.focusModel() === 'virtual' && !event.defaultPrevented) this._menu.filter?.replayed(event);
+		if (event.defaultPrevented || this._menu.input() === null) return;
+		this._menu.send({ type: 'input-focus-asked' }, event);
+		this._menu.input()?.press(event);
 	}
 
 	ngOnDestroy(): void {

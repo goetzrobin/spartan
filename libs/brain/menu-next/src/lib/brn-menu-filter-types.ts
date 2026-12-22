@@ -1,4 +1,4 @@
-import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/filter-next';
+import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/core';
 
 export type BrnMenuFilterFn = (itemText: string, query: string) => boolean;
 

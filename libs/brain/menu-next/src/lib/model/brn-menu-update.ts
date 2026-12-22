@@ -10,20 +10,20 @@ import type {
 import { BRN_MENU_FREE } from './brn-menu-model';
 import { brnMenuPointerNoted, brnMenuStationary } from './brn-menu-pointer';
 import { brnMenuStepped } from './brn-menu-steps';
-import { brnMenuFocusVirtual } from './brn-menu-virtual-focus';
+import { brnMenuFilterContext, brnMenuVirtualStepped } from './brn-menu-virtual-focus';
 
-function focusSettled<Item>(
-	state: BrnMenuLive<Item>,
-	event: BrnMenuEvent<Item>,
+function focusSettled<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
+	event: BrnMenuEvent<Item, Input>,
 	context: BrnMenuContext,
-	step: BrnMenuStepped<Item>,
-): BrnMenuStep<Item> {
-	switch (context.focusModel) {
+	step: BrnMenuStepped<Item, Input>,
+): BrnMenuStep<Item, Input> {
+	switch (state.focus.kind) {
 		case 'roving': {
-			return brnMenuFocusRecorded(state, event, step);
+			return brnMenuFocusRecorded(state.focus, event, step);
 		}
 		case 'virtual': {
-			return brnMenuFocusVirtual(step);
+			return brnMenuVirtualStepped(state.focus, event, step, brnMenuFilterContext(state.direction, context));
 		}
 	}
 }
@@ -33,11 +33,11 @@ function focusSettled<Item>(
  * move reaches. A live one takes a step, which then records the focus request it leaves, why the
  * highlight moved, and where the pointer went.
  */
-export function nextBrnMenuState<Item>(
-	state: BrnMenuState<Item>,
-	event: BrnMenuEvent<Item>,
+export function nextBrnMenuState<Item, Input>(
+	state: BrnMenuState<Item, Input>,
+	event: BrnMenuEvent<Item, Input>,
 	context: BrnMenuContext,
-): BrnMenuStep<Item> {
+): BrnMenuStep<Item, Input> {
 	if (state.kind === 'destroyed') return { state, commands: [], result: BRN_MENU_FREE };
 	const stationary = brnMenuStationary(state, event);
 	if (stationary !== null) return stationary;

@@ -1,10 +1,19 @@
-import type { BrnMenuCommand, BrnMenuFocusModel, BrnMenuPointerMotion, BrnMenuStep } from './brn-menu-model';
+import type { BrnFilterState } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnMenuCommand,
+	brnMenuHighlighted,
+	brnMenuHighlightReasonOf,
+	brnMenuItems,
+	type BrnMenuPointerMotion,
+	type BrnMenuStep,
+} from './brn-menu-model';
 import {
 	type Column,
 	columns,
 	context,
 	type Item,
 	type Row,
+	type Sent,
 	starts,
 	type TestState,
 } from './brn-menu-table-fixture.test';
@@ -17,7 +26,7 @@ export function rowOf(state: TestState): string {
 			return state.kind;
 		}
 		case 'opening': {
-			const highlighted = state.pending === 'none' && state.highlighted !== null ? '/highlighted' : '';
+			const highlighted = state.pending === 'none' && brnMenuHighlighted(state) !== null ? '/highlighted' : '';
 			return `opening/${state.pending}${highlighted}`;
 		}
 		case 'browsing': {
@@ -48,9 +57,15 @@ function label(command: BrnMenuCommand<Item>): string {
 				? `items-unhighlighted(${command.items.join('')})`
 				: `items-unhighlighted(${command.items.join('')},${command.cause})`;
 		}
-		case 'highlight-item': {
-			return `highlight-item(${command.item},${command.reason})`;
+		case 'filter': {
+			return command.command.type === 'propose-value'
+				? `propose-value(${command.command.value || '-'},${command.command.reason})`
+				: `scroll-into-view(${command.command.key})`;
 		}
+		case 'return-focus':
+		case 'write-input':
+		case 'read-items':
+		case 'await-items':
 		case 'focus-popup':
 		case 'await-render': {
 			return command.type;
@@ -85,21 +100,60 @@ function reversalOf(state: TestState): string {
 	}
 }
 
+function filterOf(filter: BrnFilterState<Item>): string {
+	switch (filter.kind) {
+		case 'closed': {
+			return `closed q=${filter.value || '-'}`;
+		}
+		case 'open': {
+			return `open:${filter.modality}${filter.inputFocusVisible ? ':ring' : ''} q=${filter.value || '-'}`;
+		}
+		case 'closing': {
+			return `closing q=${filter.value || '-'} held=${filter.held}`;
+		}
+		case 'destroyed': {
+			return 'destroyed';
+		}
+	}
+}
+
+function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
+	const focus = state.focus;
+	switch (focus.kind) {
+		case 'roving': {
+			return focus.focusing === null ? '' : ` fx=${focus.focusing.item ?? 'popup'}:${focus.focusing.reason}`;
+		}
+		case 'virtual': {
+			const input = `${focus.input ?? '-'}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
+			return ` filter=${filterOf(focus.filter)} in=${input}${focus.rendering === 'pending' ? ' pending' : ''}`;
+		}
+	}
+}
+
 function describeState(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
-	const focusing = state.focusing === null ? '' : ` fx=${state.focusing.item ?? 'popup'}:${state.focusing.reason}`;
-	const reason = state.highlightReason === 'none' ? '' : ` hr=${state.highlightReason}`;
+	const highlightReason = brnMenuHighlightReasonOf(state);
+	const reason = highlightReason === 'none' ? '' : ` hr=${highlightReason}`;
 	const pointer = state.pointer === null ? '' : ` at=${state.pointer.x},${state.pointer.y}`;
-	const described = `${rowOf(state)} items=${state.items.join('')} hl=${state.highlighted ?? '-'}${reason} dir=${state.direction}${focusing}${pointer}`;
+	const described = `${rowOf(state)} items=${brnMenuItems(state).join('')} hl=${brnMenuHighlighted(state) ?? '-'}${reason} dir=${state.direction}${focusOf(state)}${pointer}`;
 	return state.kind === 'browsing' ? `${described} ptr=${motionOf(state.motion)}${reversalOf(state)}` : described;
 }
 
-export function outcomeOf(step: BrnMenuStep<Item>): string {
-	const parts = [describeState(step.state), step.commands.map(label).join(', ')];
+function keyOf(step: BrnMenuStep<Item, string>): string[] {
+	const { action, preventDefault, stopPropagation } = step.result.key;
+	if (action === null) return [];
+	return [`key=${action}${preventDefault ? ':prevent' : ''}${stopPropagation ? ':stop' : ''}`];
+}
+
+export function outcomeOf(step: BrnMenuStep<Item, string>): string {
+	const parts = [describeState(step.state), step.commands.map(label).join(', '), ...keyOf(step)];
 	return step.result.pointer === 'free' ? parts.join(' | ') : [...parts, step.result.pointer].join(' | ');
 }
 
-export function outcome(row: Row, column: Column, focusModel: BrnMenuFocusModel = 'roving'): string {
-	const { event, context: override } = columns[column];
-	return outcomeOf(nextBrnMenuState(starts[row], event, { ...context, ...override, focusModel }));
+export function outcomeFrom(start: TestState, { event, context: override }: Sent): string {
+	return outcomeOf(nextBrnMenuState(start, event, { ...context, ...override }));
+}
+
+export function outcome(row: Row, column: Column): string {
+	return outcomeFrom(starts[row], columns[column]);
 }

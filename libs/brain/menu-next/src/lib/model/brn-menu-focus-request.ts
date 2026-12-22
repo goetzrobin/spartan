@@ -1,22 +1,16 @@
+import type { BrnMenuFocusRequest, BrnMenuRovingFocus } from './brn-menu-focus-state';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
-import type {
-	BrnMenuEvent,
-	BrnMenuFocusAsk,
-	BrnMenuFocusRequest,
-	BrnMenuLive,
-	BrnMenuStep,
-	BrnMenuStepped,
-} from './brn-menu-model';
+import type { BrnMenuEvent, BrnMenuFocusAsk, BrnMenuStep, BrnMenuStepped } from './brn-menu-model';
 
 function askedRequest<Item>(ask: BrnMenuFocusAsk<Item>, highlighted: Item | null): BrnMenuFocusRequest<Item> | null {
 	const item = ask.command.type === 'focus-item' ? ask.command.item : null;
 	return ask.reason === 'none' || item === highlighted ? null : { item, reason: ask.reason };
 }
 
-function requestAfter<Item>(
+function requestAfter<Item, Input>(
 	focusing: BrnMenuFocusRequest<Item> | null,
-	event: BrnMenuEvent<Item>,
-	step: BrnMenuStepped<Item>,
+	event: BrnMenuEvent<Item, Input>,
+	step: BrnMenuStepped<Item, Input>,
 	highlighted: { readonly before: Item | null; readonly after: Item | null },
 ): BrnMenuFocusRequest<Item> | null {
 	if (step.focus !== null) return step.state.kind === 'idle' ? null : askedRequest(step.focus, highlighted.after);
@@ -49,6 +43,16 @@ function requestAfter<Item>(
 		case 'rest-elapsed':
 		case 'idle-elapsed':
 		case 'popup-unmounted':
+		case 'opened':
+		case 'hidden':
+		case 'filter':
+		case 'input-rendered':
+		case 'input-removed':
+		case 'input-focus-asked':
+		case 'input-focus-returned':
+		case 'items-changed':
+		case 'content-mutated':
+		case 'items-settled':
 		case 'closed':
 		case 'destroyed': {
 			return focusing;
@@ -68,18 +72,23 @@ function requestAfter<Item>(
  * A closed menu asks for none. The steps end it on any item's focus, on a pointer move that asks for
  * no focus, and on open and close.
  */
-export function brnMenuFocusRecorded<Item>(
-	before: BrnMenuLive<Item>,
-	event: BrnMenuEvent<Item>,
-	step: BrnMenuStepped<Item>,
-): BrnMenuStep<Item> {
+export function brnMenuFocusRecorded<Item, Input>(
+	before: BrnMenuRovingFocus<Item>,
+	event: BrnMenuEvent<Item, Input>,
+	step: BrnMenuStepped<Item, Input>,
+): BrnMenuStep<Item, Input> {
 	const commands = step.focus === null ? step.commands : [step.focus.command, ...step.commands];
 	const state = step.state;
-	if (state.kind === 'destroyed') return { state, commands, result: step.result };
-	const highlighted = { before: before.highlighted, after: state.highlighted };
-	const focusing = requestAfter(state.focusing, event, step, highlighted);
-	const moved = state.highlighted !== before.highlighted;
-	const highlightReason = moved ? brnMenuHighlightReason(before.focusing, event) : state.highlightReason;
-	const unchanged = focusing === state.focusing && highlightReason === state.highlightReason;
-	return { state: unchanged ? state : { ...state, focusing, highlightReason }, commands, result: step.result };
+	if (state.kind === 'destroyed' || state.focus.kind === 'virtual') return { state, commands, result: step.result };
+	const focus = state.focus;
+	const highlighted = { before: before.highlighted, after: focus.highlighted };
+	const focusing = requestAfter(focus.focusing, event, step, highlighted);
+	const moved = focus.highlighted !== before.highlighted;
+	const highlightReason = moved ? brnMenuHighlightReason(before.focusing, event) : focus.highlightReason;
+	const unchanged = focusing === focus.focusing && highlightReason === focus.highlightReason;
+	return {
+		state: unchanged ? state : { ...state, focus: { ...focus, focusing, highlightReason } },
+		commands,
+		result: step.result,
+	};
 }

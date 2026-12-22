@@ -1,4 +1,5 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
+import { brnMenuFocusEntered, brnMenuFocusHighlighted, brnMenuFocusRestarted } from './brn-menu-focus-state';
 import { brnMenuGraceStopped } from './brn-menu-grace';
 import {
 	BRN_MENU_FREE,
@@ -18,26 +19,21 @@ import { brnMenuEntryIndex, brnMenuReachable } from './brn-menu-navigation';
 import { BRN_TYPEAHEAD_IDLE } from './brn-menu-typeahead';
 
 /** A step to a state with these commands, at most one focus, and a free pointer. */
-export function brnMenuStepOf<Item>(
-	state: BrnMenuState<Item>,
+export function brnMenuStepOf<Item, Input>(
+	state: BrnMenuState<Item, Input>,
 	commands: readonly BrnMenuStepCommand<Item>[] = [],
 	focus: BrnMenuFocusAsk<Item> | null = null,
-): BrnMenuStepped<Item> {
+): BrnMenuStepped<Item, Input> {
 	return { state, commands, focus, result: BRN_MENU_FREE };
 }
 
 /** The step that closes a live menu: idle, with no entry, request or held point. */
-export function brnMenuClosed<Item>(state: BrnMenuLive<Item>): BrnMenuStepped<Item> {
+export function brnMenuClosed<Item, Input>(state: BrnMenuLive<Item, Input>): BrnMenuStepped<Item, Input> {
 	return brnMenuStepOf(
 		{
 			kind: 'idle',
-			items: state.items,
+			focus: brnMenuFocusRestarted(state.focus),
 			direction: state.direction,
-			highlighted: state.highlighted,
-			entry: null,
-			highlightedBy: 'none',
-			focusing: null,
-			highlightReason: state.highlightReason,
 			pointer: null,
 		},
 		state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [],
@@ -45,23 +41,18 @@ export function brnMenuClosed<Item>(state: BrnMenuLive<Item>): BrnMenuStepped<It
 }
 
 /** The step that starts an opening and waits for the popup to render. */
-export function brnMenuOpened<Item>(
-	state: BrnMenuLive<Item>,
+export function brnMenuOpened<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
 	pending: BrnMenuPending,
 	direction: BrnTextDirection | null,
-): BrnMenuStepped<Item> {
+): BrnMenuStepped<Item, Input> {
 	const stopped = state.kind === 'browsing' ? brnMenuGraceStopped(state.grace) : [];
 	return brnMenuStepOf(
 		{
 			kind: 'opening',
 			pending,
-			items: state.items,
+			focus: brnMenuFocusRestarted(state.focus),
 			direction: direction ?? state.direction,
-			highlighted: state.highlighted,
-			entry: null,
-			highlightedBy: 'none',
-			focusing: null,
-			highlightReason: state.highlightReason,
 			pointer: null,
 		},
 		[...stopped, { type: 'await-render' }],
@@ -89,10 +80,10 @@ function entered<Item>(
 }
 
 /** The step for a rendered popup: an opening becomes browsing and focuses its entry. */
-export function brnMenuRendered<Item>(
-	state: BrnMenuLive<Item>,
-	event: Extract<BrnMenuEvent<Item>, { type: 'rendered' }>,
-): BrnMenuStepped<Item> {
+export function brnMenuRendered<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
+	event: Extract<BrnMenuEvent<Item, Input>, { type: 'rendered' }>,
+): BrnMenuStepped<Item, Input> {
 	switch (state.kind) {
 		case 'idle': {
 			return brnMenuStepOf(state);
@@ -101,21 +92,12 @@ export function brnMenuRendered<Item>(
 			return brnMenuStepOf({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
 		}
 		case 'opening': {
-			const base = {
-				items: state.items,
-				direction: state.direction,
-				highlighted: state.highlighted,
-				entry: state.entry,
-				highlightedBy: state.highlightedBy,
-				focusing: state.focusing,
-				highlightReason: state.highlightReason,
-				pointer: state.pointer,
-			};
+			const base = { focus: state.focus, direction: state.direction, pointer: state.pointer };
 			if (!event.open) return brnMenuStepOf({ kind: 'idle', ...base });
-			const focus = entered(event.entries, state.pending, state.highlighted, event.focus);
+			const focus = entered(event.entries, state.pending, brnMenuFocusHighlighted(state.focus), event.focus);
 			const entry = focus?.type === 'focus-item' ? focus.item : null;
 			const ask = focus === null ? null : { command: focus, reason: 'none' as const };
-			return brnMenuStepOf(brnMenuBrowsing({ ...base, entry }), [], ask);
+			return brnMenuStepOf(brnMenuBrowsing({ ...base, focus: brnMenuFocusEntered(state.focus, entry) }), [], ask);
 		}
 	}
 }

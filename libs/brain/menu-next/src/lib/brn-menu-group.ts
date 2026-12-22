@@ -11,6 +11,7 @@ import {
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnMenuStore } from './brn-menu-store';
+import type { BrnMenuFilterEvent } from './model/brn-menu-focus-state';
 
 @Directive({
 	selector: '[brnMenuGroupLabel]',
@@ -69,11 +70,15 @@ export class BrnMenuGroup implements OnInit, OnDestroy {
 	);
 
 	ngOnInit(): void {
-		this.menu?.filter?.groupAdded(this.filterKey);
+		this._filtered({ type: 'group-registered', group: { key: this.filterKey, parent: null, retained: false } });
 	}
 
 	ngOnDestroy(): void {
-		this.menu?.filter?.list.groupRemoved(this.filterKey);
+		this._filtered({ type: 'group-removed', key: this.filterKey });
+	}
+
+	private _filtered(event: Extract<BrnMenuFilterEvent<never>, { type: 'group-registered' | 'group-removed' }>): void {
+		if (this.menu !== null && this.menu.filter !== null) this.menu.send({ type: 'filter', event });
 	}
 }
 
