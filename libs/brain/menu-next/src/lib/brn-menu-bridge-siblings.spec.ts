@@ -197,6 +197,7 @@ describe('BrnSubmenu bridge over sibling submenu triggers', () => {
 		const submenu = get('submenu-a').getBoundingClientRect();
 
 		await sweep({ x: a.left + 10, y: b.top + 2 }, { x: submenu.left + 10, y: submenu.bottom - 10 });
+		vi.advanceTimersByTime(150);
 		vi.useRealTimers();
 		await userEvent.hover(get('submenu-a-item-1'));
 
