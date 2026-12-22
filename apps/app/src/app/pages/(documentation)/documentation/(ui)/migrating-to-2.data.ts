@@ -3442,7 +3442,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'brain',
 				from: "a handler of the form's valueChanges that sets another value or disables the control does it in the middle of the control's own change; whether the form or valueChange hears a change first differs per component",
-				to: 'the form hears a change first and the control finishes that change before it takes what the handler did',
+				to: 'the form hears a change first, and the control finishes that change before it takes a value the handler set; disabling takes effect at once',
 				by: 'notice',
 				note: "valueChange emits the user's value, and then the control takes the value the form set. When the form sets two values in one handler, the control takes only the last. A change that waits for its turn is refused when the handler disables the control. When the form throws, for example in a validator, the control keeps the new value as the form does, valueChange stays silent, nothing is submitted, and the caller gets the error.",
 			},
