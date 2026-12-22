@@ -57,6 +57,9 @@ describe('Brain Select, for the select of 2.0', () => {
 
 	it.each([
 		['a brain value of 2.0', '<hlm-select-value><brn-select-value /></hlm-select-value>', ''],
+		['a reference to the value', '<hlm-select-value #v="hlmSelectValue">{{ v.value() }}</hlm-select-value>', ''],
+		['a value by attribute of brain', '<span brnSelectValue></span>', ''],
+		['a value template in a comment', '<!-- <b hlmSelectValue></b> -->', ''],
 		['a label in a group by attribute', '', '<div hlmSelectGroup><hlm-select-label>L</hlm-select-label></div>'],
 		['an icon outside the trigger', '', '<ng-icon hlm name="x" />'],
 	])('converts the trigger beside %s', (_, inside, beside) => {
@@ -69,6 +72,14 @@ describe('Brain Select, for the select of 2.0', () => {
 		`[class]="on ? 'a' : 'b'"`,
 		`[class]="'a'"`,
 		`[class]="on ? 'w-[4px]' : ''"`,
+		`[class]="on ? 'a' : null"`,
+		`[class]="(on && b) ? 'a' : (c ? 'b' : undefined)"`,
+		`[class]="'w-' + size()"`,
+		`[class]="size() + ' w-56'"`,
+		`[class]="(on ? 'a' : null) ?? 'b'"`,
+		`[class]="on ? 'a' : 'b' + list()"`,
+		'[class]="`w-${size}`"',
+		`[class]='on ? "a[b]" : "c"'`,
 		'[class.a]="on"',
 		'#buttonId="hlmSelectTrigger"',
 	])('keeps %s on the button', (attribute) => {
@@ -103,6 +114,23 @@ describe('Brain Select, for the select of 2.0', () => {
 		);
 	});
 
+	it('reads the classes of a template in a string with escaped quotes', () => {
+		const page = (trigger: string) => `@Component({ template: '${trigger}' })\nexport class A {}\n`;
+		const classes = `[class]="on ? \\'a\\' : \\'b\\'"`;
+
+		expect(convertSelectTemplates('a.ts', page(`<hlm-select-trigger ${classes}></hlm-select-trigger>`), OF_2)).toBe(
+			page(`<button hlmSelectTrigger ${classes}>${ICON}</button>`),
+		);
+	});
+
+	it('keeps a value template with the helm select of 1.x, which still has it', () => {
+		const value = '<ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template>';
+
+		expect(
+			convertSelectTemplates('a.html', `<brn-select>${value}</brn-select>`, { isOn2: true, hasHelmOf2: false }),
+		).toBe(`<hlm-select>${value}</hlm-select>`);
+	});
+
 	it.each([
 		['the validity on the trigger', '<hlm-select-trigger [forceInvalid]="on"></hlm-select-trigger>'],
 		['two ids', '<hlm-select-trigger id="a" buttonId="b"></hlm-select-trigger>'],
@@ -117,6 +145,43 @@ describe('Brain Select, for the select of 2.0', () => {
 		['classes that may be a list', `<hlm-select-trigger [class]="on ? ['a b'] : ''"></hlm-select-trigger>`],
 		['an object of classes', `<hlm-select-trigger [class]="{ 'a b': on }"></hlm-select-trigger>`],
 		['classes from a call', '<hlm-select-trigger bind-class="list(on)"></hlm-select-trigger>'],
+		...[
+			`on && 'a'`,
+			`'a' && on`,
+			'cfg().trigger',
+			'cfg()?.trigger',
+			'cfg?.trigger',
+			'on ? a : b',
+			`on ? wide : ''`,
+			`on ? '' : wide`,
+			`classes() ?? ''`,
+			`'' || classes()`,
+			'cls()!',
+			'(cls())',
+			'classes | async',
+			`'a' | translate`,
+			'a + b',
+			`'a' === 'b'`,
+			`list(\n'a',\n'b')`,
+			`'a'; 'b'`,
+			'',
+		].map((code): [string, string] => [
+			`the classes ${code}`,
+			`<hlm-select-trigger [class]="${code}"></hlm-select-trigger>`,
+		]),
+		...[
+			'<ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template>',
+			'<b *hlmSelectValueTemplate="let v">{{ v }}</b>',
+			'<ng-template brnSelectValueTemplate let-v>{{ v }}</ng-template>',
+			'<ng-template hlmSelectValues let-v>{{ v }}</ng-template>',
+			'<ng-template brnSelectValues let-v>{{ v }}</ng-template>',
+			'<div hlmSelectValuesContent></div>',
+			'<span hlmSelectValue></span>',
+			'<span class="a" hlmSelectValue />',
+		].map((value): [string, string] => [
+			`the value part ${value}`,
+			`<hlm-select-trigger>${value}</hlm-select-trigger>`,
+		]),
 		['classes from a name', '<hlm-select-trigger [class]="classes()"></hlm-select-trigger>'],
 		['a label by attribute outside a group', '<hlm-select-trigger /><b hlmSelectLabel>L</b>'],
 		['an icon the scanner cannot read', '<hlm-select-trigger><ng-icon name="x"hlm /></hlm-select-trigger>'],
@@ -155,6 +220,12 @@ describe('Brain Select, for the select of 2.0', () => {
 		try {
 			expect(compile(CONVERTED.map(([, before]) => convertSelectTemplates('a.html', before, OF_2) ?? ''))).toEqual([]);
 			expect(compile([CONVERTED[1][1]])).not.toEqual([]);
+			// what the finding says about 1.x names that give no error
+			expect(
+				compile([
+					'<hlm-select state="open" closeOnOutsidePointerEvents="false" (stateChanged)="go()" (closed)="go()"><button hlmSelectTrigger><ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template><span hlmSelectValue></span><ng-icon name="x" /></button></hlm-select>',
+				]),
+			).toEqual([]);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -222,6 +293,17 @@ describe('Brain Select, for the select of 2.0', () => {
 			expect([tree.read('app/m.ts', 'utf-8'), tree.read('app/c.html', 'utf-8')]).toEqual([module, left]);
 		});
 
+		it('explains the changes once also when the first file needs a person', async () => {
+			useHelm(NEW_TRIGGER);
+			tree.write(PAGE, '<hlm-select-trigger disabled></hlm-select-trigger>');
+			tree.write('app/z.html', before);
+
+			const details = (await check()).issues?.map((issue) => issue.details ?? '') ?? [];
+
+			expect(details.map((text) => text.split(':')[0])).toEqual([PAGE, 'app/z.html']);
+			expect(details.map((text) => text.includes('`[items]`'))).toEqual([true, false]);
+		});
+
 		it('keeps the import of the brain select, which 2.0 has as well', async () => {
 			useHelm(NEW_TRIGGER);
 			const page = (template: string) =>
@@ -241,7 +323,7 @@ describe('Brain Select, for the select of 2.0', () => {
 
 			expect(canFix).toBe(false);
 			expect(issues?.[0].details).toMatch(
-				/needs a decision[\s\S]*`\[items\]`[\s\S]*null, not with undefined[\s\S]*`class="block"`[\s\S]*`\[hlmSelectTrigger\]`[\s\S]*`HlmSelectPortal`/,
+				/needs a decision[\s\S]*`\[items\]`[\s\S]*null, not with undefined[\s\S]*`class="block"`[\s\S]*`\[hlmSelectTrigger\]`[\s\S]*`HlmSelectPortal`[\s\S]*`state="open"`/,
 			);
 		});
 

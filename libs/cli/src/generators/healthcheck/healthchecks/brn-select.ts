@@ -11,11 +11,12 @@ import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 /** What changes without an error with the select of 2.0. The first finding of a run says it, for all of them. */
 const SILENT_CHANGES = `
   Then read this for every select. The trigger shows the value and never the text of an item. Where they differ, set \`[items]\` to { value: 'Label' }, or \`itemToStringLabel\` where the values are objects.
-  A one-way \`[value]\` keeps the select at that value. Use \`defaultValue\` for a start value, or write each \`(valueChange)\` back. Clear a value with null, not with undefined.
+  A one-way \`[value]\` or a plain \`value="a"\` keeps the select at that value. Use \`defaultValue\` for a start value, or write each \`(valueChange)\` back. Clear a value with null, not with undefined, and a multiple select with [].
   An open select covers its trigger and blocks the page. For the place of 1.x set \`[alignItemWithTrigger]="false"\`, \`align="start"\` and \`[sideOffset]="6"\`. For a page that stays usable set \`[modal]="false"\` and \`[alignItemWithTrigger]="false"\`.
   \`<hlm-select>\` is no block any more: add \`class="block"\` where the layout needs it.
   A style, a test or an \`<ng-content select>\` that names \`hlm-select-trigger\` finds nothing now: use \`[hlmSelectTrigger]\`.
-  Every component with a select needs \`HlmSelectImports\`, or each part its template has now: \`HlmSelectTriggerIcon\`, \`HlmSelectPortal\` and \`HlmSelectGroup\` may be new. Without the portal the select opens nothing.`;
+  Every component with a select needs \`HlmSelectImports\`, or each part its template has now: \`HlmSelectTriggerIcon\`, \`HlmSelectPortal\` and \`HlmSelectGroup\` may be new. Without the portal the select opens nothing.
+  These compile and do nothing now: \`state="open"\`, \`closeOnOutsidePointerEvents="false"\`, \`(stateChanged)\` and \`(closed)\`. The page "Migrating to 2.0" of the docs has all changes of the select.`;
 
 export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
@@ -32,7 +33,7 @@ export const brnSelectHealthcheck: Healthcheck = {
 				isExplained = true;
 				if (isLeft) {
 					failure(
-						`${file}: a template has a select of 1.x that needs a decision. The trigger of 2.0 is a button, and it does not take all that the one of 1.x took. Fix: write \`<button hlmSelectTrigger>\` with \`<hlm-select-trigger-icon />\` last in it, by hand.\n  Look for one of these on the trigger: \`forceInvalid\`, which moves to \`<hlm-select>\`; \`disabled\`, which did nothing in 1.x; \`id\` beside \`buttonId\`; a \`#reference\`, which gives the button now; a \`[class]\` that is or may be a list or an object; an \`<ng-icon hlm>\` in it.\n  Or on the select: \`open\`, which needs \`(openChange)\` or becomes \`defaultOpen\`, and is right already where it has it; \`(openedChange)\` and \`closeDelay\`, which are gone; a label outside a \`<hlm-select-group>\`; a \`<brn-select-value>\` of 1.x; a content with \`*ngIf\` or the like; a select in a select; a placeholder without a value; an attribute without a space before it.${changes}`,
+						`${file}: a template has a select of 1.x that needs a decision. The trigger of 2.0 is a button, and it does not take all that the one of 1.x took. Fix: write \`<button hlmSelectTrigger>\` with \`<hlm-select-trigger-icon />\` last in it, by hand, or change only what is named below and run the healthcheck again.\n  Look for one of these on the trigger: \`forceInvalid\`, which moves to \`<hlm-select>\`; \`disabled\`, which did nothing in 1.x; \`id\` beside \`buttonId\`; a \`#reference\`, which gives the button now; a \`[class]\` that is or may be a list, an object or false, also from a name, a call or \`&&\`; an \`<ng-icon hlm>\` in it.\n  Or on the select: \`open\`, which needs \`(openChange)\` or becomes \`defaultOpen\`, and is right already where it has it; \`(openedChange)\`, which is \`(openChange)\` now; \`closeDelay\`, which is gone; \`hlmSelectValueTemplate\`, \`hlmSelectValues\` or \`hlmSelectValue\` as an attribute, which compile and show nothing now: write the content into \`<hlm-select-value #selected="hlmSelectValue">\` and read \`selected.value()\` there; a label outside a \`<hlm-select-group>\`; a \`<brn-select-value>\` of 1.x; a content with \`*ngIf\` or the like; a select in a select; a placeholder without a value; an attribute without a space before it.${changes}`,
 						HealthcheckSeverity.Error,
 						false,
 					);

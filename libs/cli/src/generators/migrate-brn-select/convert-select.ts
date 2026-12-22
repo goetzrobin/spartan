@@ -40,6 +40,9 @@ interface Element {
 	close: number | null;
 }
 
+/** The attributes of 1.x that wrote the value. In 2.0 nothing has them: they compile, and the trigger stays empty. */
+const VALUE_ATTRIBUTE = /[\s*[](?:hlmSelectValue(?:Template|s|sContent)?|brnSelectValue(?:Template|s))(?=[\s=>/\]])/;
+
 const GROUP = '<hlm-select-group>';
 const blank = (part: string) => part.replace(/[^\n]/g, ' ');
 const withoutComments = (template: string) => template.replace(/<!--[\s\S]*?-->/g, blank);
@@ -104,11 +107,36 @@ function movePlaceholder(source: string, root: Element, values: Element[]): Edit
 	];
 }
 
-/** Whether a bound class can be a list or an object, or is a name or a call that does not say. A button takes no list. */
+/** Whether an expression is text: each value it can have is a string, null or undefined. */
+function isText(node: ts.Expression): boolean {
+	if (isString(node)) return true;
+	if (ts.isParenthesizedExpression(node)) return isText(node.expression);
+	if (ts.isConditionalExpression(node)) return isText(node.whenTrue) && isText(node.whenFalse);
+	if (ts.isBinaryExpression(node)) {
+		const { kind } = node.operatorToken;
+		const isEither = kind === ts.SyntaxKind.BarBarToken || kind === ts.SyntaxKind.QuestionQuestionToken;
+		return isEither && isText(node.left) && isText(node.right);
+	}
+	return node.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(node) && node.text === 'undefined');
+}
+
+/** Whether an expression is always a string. A sum with a string in it is one. */
+function isString(node: ts.Expression): boolean {
+	if (ts.isParenthesizedExpression(node)) return isString(node.expression);
+	if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+		return isString(node.left) || isString(node.right);
+	}
+	return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node);
+}
+
+/** Whether a bound class can be more than text, such as a list, an object or false. A button takes only text. */
 function isUnsafeClass({ raw, value }: TemplateAttribute): boolean {
 	if (raw !== '[class]' && raw !== 'bind-class') return false;
-	const code = (value ?? '').replace(/'[^']*'|"[^"]*"/g, '');
-	return /[[{]/.test(code) || /^\s*[\w$.]+(?:\(.*\))?\s*$/s.test(code);
+	// a template in a string of TypeScript has its quotes escaped
+	const code = (value ?? '').replace(/\\(['"`])/g, '$1');
+	const { statements } = ts.createSourceFile('class.ts', `(${code}\n)`, ts.ScriptTarget.Latest);
+	const [statement] = statements;
+	return statements.length !== 1 || !ts.isExpressionStatement(statement) || !isText(statement.expression);
 }
 
 /**
@@ -165,6 +193,7 @@ function wrapContent(content: Element, groups: Element[], portals: Element[], sc
 function editsOf(text: string, source: string, { isOn2, hasHelmOf2 }: SelectTarget): Edit[] | null {
 	const template = withoutComments(text);
 	if (!SELECT_ELEMENT.test(template)) return [];
+	if (hasHelmOf2 && VALUE_ATTRIBUTE.test(template)) return null;
 	const elements = elementsOf(template, /^(?:brn-select|hlm-select|hlm-option)(?:-|$)/);
 	if (elements === null) return null;
 	const wrappers = template.includes('hlmSelectPortal') ? elementsOf(template, /^ng-(?:template|container)$/) : [];
