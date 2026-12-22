@@ -169,8 +169,8 @@ controlled open state", ...); replace a note only when its trace closes. Known b
    on main).
 5. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
    sequences it. Then delete the `close` / `item-press` branch in `brn-combobox-input.ts`.
-6. `triggers` and `_chips` in `brn-combobox.ts` are content queries: parts inside an app component are missed
-   and those of a nested combobox are seen. The input group and the anchor register themselves; do the same.
+
+Triggers and chips register with their nearest combobox too (`brn-combobox-parts-registry.ts`) and are read in page order.
 
 The anchor of the popup, in order (`brnComboboxAnchorOf` and `BrnCombobox.positioningAnchor`): the `[anchor]`
 input, the last registered `brnComboboxAnchor` (helm's chips box is one), the pressed trigger when the input is in
