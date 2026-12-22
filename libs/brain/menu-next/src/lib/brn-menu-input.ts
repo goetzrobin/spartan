@@ -63,6 +63,9 @@ export class BrnMenuInput implements OnDestroy {
 		focus: () => {
 			this._element.focus({ preventScroll: true });
 		},
+		press: (event) => {
+			this.onKeyDown(event);
+		},
 		write: (value) => {
 			if (this._element.value !== value) this._element.value = value;
 		},

@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { type BrnMenuAutoHighlight, type BrnMenuFilterFn, BrnMenuImports } from '../index';
+import {
+	type BrnMenuAutoHighlight,
+	type BrnMenuFilterFn,
+	type BrnMenuHighlightDetails,
+	BrnMenuImports,
+} from '../index';
 import { focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
@@ -15,6 +20,8 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 			[open]="open()"
 			[defaultOpen]="defaultOpen()"
 			[disabled]="disabled()"
+			[orientation]="orientation()"
+			(itemHighlighted)="highlighted($event)"
 			[modal]="false"
 			[filter]="filter()"
 			[locale]="locale()"
@@ -23,14 +30,22 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 			[defaultValue]="defaultValue()"
 			(valueChangeDetails)="changed($event.value, $event.reason)"
 		>
-			<button brnMenuTrigger data-testid="trigger">Actions</button>
+			<button brnMenuTrigger [openOnHover]="openOnHover()" [delay]="0" data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
 				<button brnMenuClear aria-label="Clear filter" data-testid="clear">x</button>
 				<div brnMenuEmpty data-testid="empty">No actions found.</div>
 				<div brnMenuList data-testid="list">
-					@for (item of items(); track $index) {
-						<div brnMenuItem [attr.data-testid]="'item-' + $index" (click)="chosen(item)">{{ item }}</div>
+					@for (item of items(); track track(item, $index)) {
+						<div
+							brnMenuItem
+							[label]="labels()[item]"
+							[disabled]="disabledItems().includes(item)"
+							[attr.data-testid]="'item-' + $index"
+							(click)="chosen(item)"
+						>
+							{{ item }}
+						</div>
 					}
 				</div>
 			</div>
@@ -42,6 +57,12 @@ export class FilterMenuHost {
 	public readonly defaultOpen = signal(true);
 	public readonly disabled = signal(false);
 	public readonly items = signal<readonly string[]>(['Rename', 'Duplicate', 'Delete']);
+	public readonly orientation = signal<'vertical' | 'horizontal'>('vertical');
+	public readonly openOnHover = signal(false);
+	public readonly disabledItems = signal<readonly string[]>([]);
+	public readonly labels = signal<Readonly<Record<string, string>>>({});
+	public readonly keyed = signal(false);
+	public readonly highlighted = vi.fn<(details: BrnMenuHighlightDetails) => void>();
 	public readonly filter = signal<BrnMenuFilterFn | null | undefined>(undefined);
 	public readonly locale = signal<string | undefined>(undefined);
 	public readonly autoHighlight = signal<BrnMenuAutoHighlight>(false);
@@ -49,6 +70,10 @@ export class FilterMenuHost {
 	public readonly defaultValue = signal('');
 	public readonly changed = vi.fn<(value: string, reason: string) => void>();
 	public readonly chosen = vi.fn<(item: string) => void>();
+
+	public track(item: string, index: number): string | number {
+		return this.keyed() ? item : index;
+	}
 }
 
 /** Renders the menu, open with the focus on its input unless the host starts it closed. */

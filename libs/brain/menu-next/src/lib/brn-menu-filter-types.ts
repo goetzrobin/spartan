@@ -13,6 +13,7 @@ export interface BrnMenuFilterChangeDetails {
 export interface BrnMenuInputRef {
 	readonly element: HTMLElement;
 	focus(): void;
+	press(event: KeyboardEvent): void;
 	write(value: string): void;
 }
 

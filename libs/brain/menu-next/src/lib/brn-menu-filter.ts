@@ -49,6 +49,7 @@ import {
 	type BrnMenuFilterEvent,
 	type BrnMenuFilterState,
 	brnMenuFilterInputOf,
+	brnMenuFilterReturnsFocus,
 	nextBrnMenuFilterState,
 } from './model/brn-menu-filter-model';
 
@@ -174,7 +175,15 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	}
 
 	public inputFocused(fromItem: boolean): void {
-		this.list.inputFocused(fromItem ? 'item' : 'elsewhere', false);
+		this.list.inputFocused(
+			fromItem ? 'item' : 'elsewhere',
+			untracked(() => brnMenuFilterReturnsFocus(this._program.state())),
+		);
+	}
+
+	public replayed(event: KeyboardEvent): void {
+		this._program.send({ type: 'focus-return-asked' });
+		untracked(this.input)?.press(event);
 	}
 
 	public itemHovered(item: BrnMenuItemRef, pointerType: BrnPointerType): void {
@@ -229,7 +238,7 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 				return;
 			}
 			case 'focus-input': {
-				untracked(this.input)?.focus();
+				this._program.send({ type: 'focus-return-asked' });
 				return;
 			}
 			case 'report-highlight':
@@ -257,6 +266,11 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 					for (const entry of changed) this.list.itemChanged(entry);
 					this.list.itemsOrdered(order);
 				});
+				return;
+			}
+			case 'return-focus': {
+				untracked(this.input)?.focus();
+				this._program.send({ type: 'focus-returned' });
 				return;
 			}
 			case 'write-input': {

@@ -173,7 +173,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (this._disabled() || menu === null) return;
 		const rtl = brnTextDirectionOf(this._element) === 'rtl';
 		const edge = brnMenuTriggerOpenEdge(event.key, {
-			orientation: menu.orientation(),
+			orientation: menu.filter === null || menu.popover.isOpen() ? menu.orientation() : 'vertical',
 			side: brnPhysicalSide(menu.popover.api.settings.side(), rtl),
 			rtl,
 		});

@@ -1,13 +1,22 @@
 export type BrnMenuFilterRendering = 'settled' | 'pending';
 
+export type BrnMenuFilterFocus = 'settled' | 'returning';
+
 export type BrnMenuFilterState<Input> =
-	| { readonly kind: 'live'; readonly input: Input | null; readonly rendering: BrnMenuFilterRendering }
+	| {
+			readonly kind: 'live';
+			readonly input: Input | null;
+			readonly rendering: BrnMenuFilterRendering;
+			readonly focus: BrnMenuFilterFocus;
+	  }
 	| { readonly kind: 'destroyed' };
 
 export type BrnMenuFilterEvent<Input> =
 	| { readonly type: 'input-rendered'; readonly input: Input }
 	| { readonly type: 'input-removed'; readonly input: Input }
 	| { readonly type: 'input-edited' }
+	| { readonly type: 'focus-return-asked' }
+	| { readonly type: 'focus-returned' }
 	| { readonly type: 'items-changed' }
 	| { readonly type: 'content-mutated' }
 	| { readonly type: 'render-passed' }
@@ -16,7 +25,10 @@ export type BrnMenuFilterEvent<Input> =
 export type BrnMenuFilterOutsideEvent = never;
 
 export type BrnMenuFilterCommand =
-	{ readonly type: 'await-render' } | { readonly type: 'read-items' } | { readonly type: 'write-input' };
+	| { readonly type: 'await-render' }
+	| { readonly type: 'read-items' }
+	| { readonly type: 'write-input' }
+	| { readonly type: 'return-focus' };
 
 export interface BrnMenuFilterStep<Input> {
 	readonly state: BrnMenuFilterState<Input>;
@@ -30,6 +42,7 @@ export const BRN_MENU_FILTER_WITHOUT_INPUT: BrnMenuFilterState<never> = {
 	kind: 'live',
 	input: null,
 	rendering: 'settled',
+	focus: 'settled',
 };
 
 function stepOf<Input>(
@@ -73,6 +86,12 @@ export function nextBrnMenuFilterState<Input>(
 		case 'input-removed': {
 			return stepOf(state.input === event.input ? { ...state, input: null } : state);
 		}
+		case 'focus-return-asked': {
+			return stepOf({ ...state, focus: 'returning' }, [{ type: 'return-focus' }]);
+		}
+		case 'focus-returned': {
+			return stepOf({ ...state, focus: 'settled' });
+		}
 		case 'input-edited':
 		case 'items-changed': {
 			return awaited(state);
@@ -96,6 +115,17 @@ export function brnMenuFilterInputOf<Input>(state: BrnMenuFilterState<Input>): I
 		}
 		case 'destroyed': {
 			return null;
+		}
+	}
+}
+
+export function brnMenuFilterReturnsFocus<Input>(state: BrnMenuFilterState<Input>): boolean {
+	switch (state.kind) {
+		case 'live': {
+			return state.focus === 'returning';
+		}
+		case 'destroyed': {
+			return false;
 		}
 	}
 }

@@ -11,6 +11,7 @@ import { type BrnMenuListRef, BrnMenuStore } from './brn-menu-store';
 		role: 'menu',
 		tabindex: '-1',
 		'[id]': 'listId()',
+		'(keydown)': 'onKeyDown($event)',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-orientation]': '_menu.orientation() === "horizontal" ? "horizontal" : null',
 	},
@@ -29,6 +30,10 @@ export class BrnMenuList implements OnDestroy {
 
 	constructor() {
 		this._menu.listRendered(this._ref);
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (this._menu.focusModel() === 'virtual' && !event.defaultPrevented) this._menu.filter?.replayed(event);
 	}
 
 	ngOnDestroy(): void {
