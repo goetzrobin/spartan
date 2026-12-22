@@ -36,7 +36,7 @@
 `libs/brain/popover-next/src/lib/brn-popover-state-1x.spec.ts` renders the 1.x and the 2.0 popover in the browser and
 dismisses each with an outside press and with Escape.
 
-The row `dialog-closed` of the command map is marked `script` without a script as well. It is not changed.
+The row `dialog-closed` of the command map was marked `script` without a script as well. It is `agent` now.
 
 ## Independent review of 62b8ed47, unedited
 
