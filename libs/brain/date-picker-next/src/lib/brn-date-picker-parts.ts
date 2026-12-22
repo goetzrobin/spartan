@@ -142,6 +142,7 @@ export class BrnDatePickerClear implements OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
+		ownerRenamed: () => undefined,
 	});
 
 	ngOnInit(): void {

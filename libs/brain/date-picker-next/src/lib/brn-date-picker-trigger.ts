@@ -91,6 +91,7 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
@@ -130,7 +131,7 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	}
 
 	ngDoCheck(): void {
-		this._cell.rename(this._ownId());
+		this._cell.rename(this._ownId(), 'trigger');
 		this._labelled();
 	}
 
