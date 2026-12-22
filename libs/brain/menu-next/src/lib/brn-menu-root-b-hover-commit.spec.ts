@@ -27,6 +27,20 @@ class CloseTransitionHost {}
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger openOnHover [delay]="0" data-testid="trigger">Trigger</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<div brnMenuItem>Item</div>
+			</div>
+		</div>
+	`,
+})
+class ZeroDelayHost {}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
 		<button type="button" data-testid="outside">Outside</button>
 		<div brnMenu [open]="true" [modal]="false" [highlightItemOnHover]="false">
 			<button brnMenuTrigger>Trigger</button>
@@ -82,6 +96,23 @@ describe('BrnMenu root hover commits', () => {
 		hover(submenuTrigger);
 		await until(fixture, () => expect(submenuTrigger.getAttribute('aria-expanded')).toBe('true'));
 		expect(document.activeElement).toBe(outside);
+		fixture.destroy();
+	});
+
+	it('commits a hover open while the hover event is dispatched, unlike Base UI [menu-123]', async () => {
+		const fixture = TestBed.createComponent(ZeroDelayHost);
+		await settle(fixture);
+		const trigger = get('trigger');
+		const presentDuringEvent: boolean[] = [];
+		trigger.addEventListener('pointerenter', () => {
+			presentDuringEvent.push(document.querySelector('[data-testid="popup"]') !== null);
+		});
+		trigger.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		trigger.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true }));
+		await until(fixture, () => {
+			expect(document.querySelector('[data-testid="popup"]')).not.toBeNull();
+		});
+		expect(presentDuringEvent).toEqual([true]);
 		fixture.destroy();
 	});
 });

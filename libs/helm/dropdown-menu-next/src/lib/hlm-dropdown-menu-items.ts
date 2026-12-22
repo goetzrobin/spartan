@@ -9,6 +9,7 @@ import {
 	BrnSubmenuTrigger,
 } from '@spartan-ng/brain/menu-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmDropdownMenuSubTriggerConfigLayer } from './hlm-dropdown-menu.token';
 
 export type HlmDropdownMenuItemVariant = 'default' | 'destructive';
 
@@ -147,7 +148,13 @@ export class HlmDropdownMenuRadioItemIndicator {
 @Directive({
 	selector: '[hlmDropdownMenuSubTrigger],hlm-dropdown-menu-sub-trigger',
 	exportAs: 'hlmDropdownMenuSubTrigger',
-	hostDirectives: [{ directive: BrnSubmenuTrigger, inputs: ['id', 'openOnHover', 'delay', 'closeDelay'] }],
+	providers: [provideHlmDropdownMenuSubTriggerConfigLayer()],
+	hostDirectives: [
+		{
+			directive: BrnSubmenuTrigger,
+			inputs: ['id', 'openOnHover', 'delay', 'closeDelay', 'closeOnPointerReversal'],
+		},
+	],
 	host: {
 		'data-slot': 'dropdown-menu-sub-trigger',
 		'[attr.data-inset]': 'inset() ? "" : null',
