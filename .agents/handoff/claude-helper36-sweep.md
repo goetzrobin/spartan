@@ -58,7 +58,8 @@ which `review-16` confirms (`03c2076c1`).
 
 ## Slider focus region (`sld-177`): known limits
 
-The first user of `focusScope: 'registered'`. Reviews: `review-19` (a fresh agent) and `review-20` (its second read).
+The first user of `focusScope: 'registered'`. Reviews: `review-19` (a fresh agent) `review-20` (its second
+read) and `review-21` (its third, a pass at `2e9e9ee82`).
 
 - An element that is registered before it is in the page, or moved later, and ends up outside the control is never heard,
   and nothing is logged.
