@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import { BrnFormControl } from './brn-form-control';
-import { BRN_FORM_CONTROL_NO_REGION, BrnFormControlRegions } from './brn-form-control-regions';
+import { BrnFormControlRegions } from './brn-form-control-regions';
 import {
 	BRN_FORM_CONTROL,
 	type BrnFormControlFocusScope,
@@ -151,7 +151,13 @@ describe('BrnFormControl focus scope', () => {
 				componentProperties: { shown: false },
 			});
 			await view.fixture.whenStable();
-			expect(warn.mock.calls).toEqual([[BRN_FORM_CONTROL_NO_REGION]]);
+			expect(warn.mock.calls).toEqual([
+				[
+					'BrnFormControl: no focus region is registered. ' +
+						"The control was provided with `focusScope: 'registered'`, so it notices no focus, and the field is neither touched nor blurred, until one is registered. " +
+						"Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.",
+				],
+			]);
 		});
 
 		it('does not warn when the elements register in the first render, or when the host counts', async () => {
