@@ -83,4 +83,29 @@ describe('BrnUtcDateAdapter (UTC)', () => {
 	test('monthsInYear() should return 12', () => {
 		expect(adapter.monthsInYear(new Date(Date.UTC(2024, 9, 5)))).toBe(12);
 	});
+
+	describe('in the years 0 to 99', () => {
+		const date = new Date('0010-01-15T15:30:00.000Z');
+		const iso = (value: Date): string => value.toISOString();
+
+		test('create() and set() keep the year', () => {
+			const values = { year: 10, month: 0, day: 15, hour: 15, minute: 30, second: 0, millisecond: 0 };
+			expect(iso(adapter.create(values))).toBe('0010-01-15T15:30:00.000Z');
+			expect(iso(adapter.set(new Date('2024-01-15T15:30:00.000Z'), { year: 10 }))).toBe('0010-01-15T15:30:00.000Z');
+			expect(iso(adapter.set(date, { month: 1 }))).toBe('0010-02-15T15:30:00.000Z');
+		});
+
+		test('add() and subtract() move from the year and into it', () => {
+			expect(iso(adapter.add(date, { months: 12 }))).toBe('0011-01-15T15:30:00.000Z');
+			expect(iso(adapter.subtract(date, { days: 15 }))).toBe('0009-12-31T15:30:00.000Z');
+			expect(iso(adapter.subtract(new Date('2024-01-15T15:30:00.000Z'), { years: 2014 }))).toBe(iso(date));
+		});
+
+		test('the starts and ends stay in the year', () => {
+			expect(iso(adapter.startOfDay(date))).toBe('0010-01-15T00:00:00.000Z');
+			expect(iso(adapter.endOfDay(date))).toBe('0010-01-15T23:59:59.999Z');
+			expect(iso(adapter.startOfMonth(date))).toBe('0010-01-01T00:00:00.000Z');
+			expect(iso(adapter.endOfMonth(new Date('0004-02-01T00:00:00.000Z')))).toBe('0004-02-29T23:59:59.999Z');
+		});
+	});
 });
