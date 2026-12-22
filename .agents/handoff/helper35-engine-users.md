@@ -5,9 +5,9 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `28227785f` (item 1 and step A, merged with main `e94356ac`), without Playwright. The last
-  Playwright run was on `efb595a3d`. The merge of main
-  `ea0a7c4a` and the shared `brnSelectedValueOf` need the next full gate.
+- Last fully gated sha: `258299003` (item 1 and step A, merged with main `ea0a7c4a`), without Playwright. The last
+  Playwright run was on `efb595a3d`. The merge of main `5aca76f5f` and the policy in the model (`brnOpenPressPolicy`)
+  come after it and need the next full gate.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
