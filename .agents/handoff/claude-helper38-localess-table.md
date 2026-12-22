@@ -86,8 +86,109 @@ Limits: one app; findings and compile errors only, no page was opened and no tes
 
 ## The finding of a kept helm file (this branch)
 
-`Helm copies` compares what the other files of a library take from a kept file with what it exports, and names what is
-missing. For the select it also says that the app is checked only after the merge. Open:
+`Helm copies` compares a kept file with the other files of its library as this CLI writes them: a name they take from it that
+it does not export, and a name it takes from them that they no longer have. For the trigger of the 1.x select it also says that
+the select of the app is checked only once that selector is gone. That is what `Brain Select` goes by, so the names alone are
+not enough.
 
-- A file marked `custom` in `components.json` is not reported at all, also when it makes its library incomplete.
-- Names of a class that another file uses, such as a method, are not compared. The paginated tabs list is such a case.
+Open:
+
+- A file marked `custom` in `components.json` is not reported at all, also when it breaks its library or hides the select.
+- Only relative, named imports are compared: not a name another helm library takes, not a file the user added, and not a member
+  of a class. The paginated tabs list of localess is such a member.
+
+## Independent review of 85b695cfd, unedited
+
+1 to 5 and 7 are fixed after it; 6 is in "Open".
+
+```text
+# Review of the kept helm file finding
+
+**Verdict: request changes.** The export check works for the ordinary case. But the select sentence is false for two of the three real select files that trigger it. Before the fix, "does not compile" is false too. The reverse break, where the kept file needs a name the replaced file dropped, is silent, and it hits the button helm.
+
+I reviewed 85b695cfd only. The main checkout's branch had moved to 89b8f49d9 by the time I finished; I did not look at that.
+
+Unless a path is given, line numbers are in `/home/user/spartan/libs/cli/src/generators/healthcheck/healthchecks/helm-copies.ts` at 85b695cfd and may be off by a line or two.
+
+## Findings
+
+### High
+
+**1. The select sentence is printed when it is false (76-79, 330).**
+- It is keyed on the library name. What decides the check is `selectTargetOf`: `hlm-select-trigger-icon` is present and the plain `hlm-select-trigger` selector is not. Only the trigger file affects that.
+- Probe: `lib/hlm-select-item.ts` kept without `HlmSelectItem`, trigger current. The finding says "The select in this app is checked only after that", while `brnSelectHealthcheck` already reports 1 issue in the same tree.
+- Real files: I put each 1.x file of `libs/helm/select` into `libs/helm/select-next`. `hlm-select-content.ts`, `hlm-select-item.ts` and `hlm-select-trigger.ts` lack names. With content or item kept, `hasHelmOf2` is already true. The sentence holds only for the trigger.
+- Fix: decide it from `selectTargetOf`, or at least from the kept file's selectors.
+
+### Medium
+
+**2. The select goes unchecked and nothing says so.** The sentence depends on a missing export, but the cause is the selector. In each case below, after the fix, an app with `<hlm-select-trigger>` got 0 select issues and no message:
+- The trigger has the new names but keeps `selector: 'hlm-select-trigger'`. A user who merges only the exports the message lists ends up here.
+- The trigger has `export * from './mine'`.
+- The index and the trigger are both kept from 1.x.
+- The trigger is marked `custom`. Silence about the file is by design; silence about the unchecked select is the same gap.
+
+**3. The reverse break is not reported.** `describeIncomplete` only asks what others need from the kept file, never what the kept file needs from replaced files.
+- Button: a customised 1.x `hlm-button.ts` imports `injectBrnButtonConfig` from `./hlm-button.token`. The `button-next` token file does not export it, so the library breaks once the fix replaces the token file.
+- Pagination: a kept `hlm-numbered-pagination-query-params.ts` needs `createPageArray`, `keepPaginationFocus` and `outOfBoundCorrection`, which are also gone.
+- A fixture probe of this shape gave no message.
+- This is outside the literal wording "does not export", but it is the same user-visible failure. `needs` is already collected; what is missing is the export list of the new version of replaced files.
+
+**4. Before the fix, the message is false (328).** "Until then the select helm does not compile" is also printed on the first run, when the old index and the changed file still compile together. It becomes true only if the fix is accepted. The spec asserts the same text before and after, so it locks this in. Suggested wording: "Once the other files are replaced, and until you merge, ...".
+
+### Low
+
+**5. Export parsing (`utils/module-names.ts`, `exportedNames`).**
+- `export namespace X {}` is not counted, which gives a false "does not export X" (probed). By reading, `export import X = ...` and `import { default as X }` have the same problem.
+- `export default class HlmSelectTrigger` is counted as a named export, so a real break is silent (probed).
+- No current template uses these forms, so only user edits reach this.
+
+**6. Other silent cases.**
+- A file the user added that imports a missing name (probed).
+- An obsolete file that stays because something kept imports it (read; the filter at 320 drops all obsolete files).
+- A missing name used by another helm library through the alias, because only relative imports are read (read).
+- `export *` in a kept file gives up entirely, although the target could be read.
+
+**7. Test gaps.** Four of ten mutations survived:
+- Removing `describeIncomplete` from the `customised` branch. Every fixture in the new spec is `unknown`, so the branch for recorded files, the normal one for current users, is untested.
+- Printing the select sentence for every library. That made it "select: undefined"-style text for others, and no test has a non-select library that is incomplete.
+- Dropping the `obsolete` filter.
+- Making `resolveIn` ignore `exists`. The refactored helper has no test for `x/index.ts` in the specs I ran.
+
+## Answers
+
+1. **Is the message true and complete?** No.
+
+| Situation | Result |
+|---|---|
+| Kept file used by a replaced or an added missing file | Correct, tested |
+| Used by a current, another kept or a `custom` file | Handled, by reading |
+| Used by an obsolete or a user-added file | Silent |
+| Kept index that needs no new name | Correctly silent |
+| Type-only imports | Counted, correctly |
+| Aliased imports | Original name used, correctly |
+| Default and namespace imports | Ignored |
+| `export *` in the kept file | Silent |
+| Before the fix | Wrong tense (finding 4) |
+
+2. **Is the select sentence always true?** No. It is false when the kept file is not the trigger, and absent in several cases where it would be true (findings 1 and 2).
+
+3. **Did the refactoring change anything? Cost?** By reading, `relativeImports` / `resolveIn` behave as before: same candidates, order and de-duplication. For all 458 helm files the new parsing takes about 70-80 ms per scan, against 1.3-1.8 s for the whole scan. The scan runs several times per healthcheck (tooltip, tabs, helm copies, fixes). That is acceptable.
+
+4. **Can a user act on it? Do the tests prove it?** Mostly: it names the missing exports, the files that use them and the template to merge. For the select trigger, following only the listed names is not enough (finding 2). The tests prove the main path: six of ten mutations failed as they should. No check was weakened; no existing spec, lint rule or baseline is touched.
+
+## Ran
+- `npx vitest run helm-copies` (35 passed) and `module-names` (3 passed).
+- Ten mutations, one at a time.
+- Temporary probe specs: nine fixture cases, every 1.x file against its `-next` version, and timing.
+
+## Only read
+`brn-select.ts`, `migrate-brn-select/generator.ts`, `tooltip-2.ts`, `tabs-2.ts`, `render-helm.ts`, the healthcheck generator and runner.
+
+## Not checked
+- No TypeScript compile of a broken library. "Does not compile" is inferred from the missing names.
+- The CLI's select templates are still the 1.x ones at this commit. The real-file results assume the `-next` sources become the 2.0 templates.
+- No lint, format, typecheck, build or full test suite, and no run of the generator in a real workspace.
+
+The worktree, its `node_modules` symlink and the probe specs are removed. I made no edits in the main checkout.
+```
