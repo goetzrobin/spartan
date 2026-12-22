@@ -208,12 +208,12 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - O11 resizable `brn-resizable-moves.ts:143`, `brn-resizable-steps.ts:240`; input-otp
       `brn-input-otp-entry.ts:163`; field `brn-field-steps.ts:264-269`; form-control
       `brn-form-control-popup.ts:20-24`.
-    Parked, not on any branch: `run(command, answer)`. The program hands the runner a function that steps the
-    command's own result before the events queued meanwhile; once per command, only while it runs, else an
-    error; `overlay-true-events` judges it like a send. Written with 9 core tests (never run) and lint tests
-    (51 pass); the patch is only in the scratch folder of helper30's session. form-control-next does not
-    need it. Take it up again when a second library has to report a result ahead of the queue; the owner
-    decides then, because it changes the contract of `brnProgram`.
+      Parked, not on any branch: `run(command, answer)`. The program hands the runner a function that steps the
+      command's own result before the events queued meanwhile; once per command, only while it runs, else an
+      error; `overlay-true-events` judges it like a send. Written with 9 core tests (never run) and lint tests
+      (51 pass); the patch is only in the scratch folder of helper30's session. form-control-next does not
+      need it. Take it up again when a second library has to report a result ahead of the queue; the owner
+      decides then, because it changes the contract of `brnProgram`.
 21. field-next (local branch `helper30-field`): a validator that throws is `validator-failed`, as Base UI.
 22. nav-127: state the timing in the test (wait until the list has no `pointer-events: none`, then move one
     pixel). No behaviour change, decided by the owner: "keep as base ui". Check nav-128 and
