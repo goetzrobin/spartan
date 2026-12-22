@@ -300,6 +300,33 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 
     The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
 
+## Next unit: the outer close starts only when the nested overlay has closed
+
+The rule of Base UI 1.10.0 (`utils/popups/interactions/useHoverPopupInteraction.mjs:53-80`, `safePolygon.mjs`):
+
+- The pointer leaves the outer popup while a nested one is open: no close starts, whatever the close delay.
+- The nested one closes because the pointer left it (`nodeHoverClose`, sent only from `closeWithDelay` in
+  `hoverIntent.mjs`): the outer one closes right after it, one 0 ms timer later, unless the pointer entered it.
+- The nested one closes for another reason, Escape for example: nothing closes the outer one until the pointer
+  moves on the page.
+
+Proposal for the model:
+
+- `leaving` with `returnsTo: 'nested'` stays as it is for a leave with nothing open inside.
+- New phase `away`: the pointer is on the page and a nested overlay is open. No timer runs. The listener of
+  `track-nested-return` runs, so the pointer on the overlay leads back to `nested`.
+- `hover-leave` goes to `away` when the context says that an overlay is open inside (`nestedOpen`, read from
+  the overlay tree, which also knows a select).
+- New event `nested-closed` with `by: 'pointer' | 'other'`, from the overlay tree when the last overlay inside has
+  left. By the pointer: the outer one closes now. Otherwise it waits for the next move on the page, which starts
+  the close delay as today.
+- A pin made by the program that the pointer released goes to the same phase, with its way back to the pin (F1).
+- The branch lookup finds an inline navigation menu by its hover area, not only by a popup (F6).
+
+Red tests, failing on main 5aca76f5f: `helper30-engine-tests/red-nested-wait-*.spec.txt` (popover and tooltip with a
+gap and no close delay, hover card with a longer inner delay). Still to write: menu, the pin, the inline
+navigation menu, Escape in the nested overlay while the pointer is on the page.
+
 ## Item 35: renames that nobody reports
 
 `_active` of `brn-popover-handle.ts` is null unless the popover is open, so a trigger renamed while the popover
