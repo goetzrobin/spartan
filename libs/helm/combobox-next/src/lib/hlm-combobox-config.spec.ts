@@ -8,6 +8,7 @@ import {
 	inject,
 	provideZoneChangeDetection,
 	provideZonelessChangeDetection,
+	viewChildren,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BRN_COMBOBOX_OPTIONS, provideBrnComboboxConfig } from '@spartan-ng/brain/combobox-next';
@@ -87,6 +88,50 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	await fixture.whenStable();
 	fixture.detectChanges();
 }
+
+const byLength = (): boolean => true;
+const sameValue = (): boolean => true;
+
+@Directive({
+	selector: '[hlmTestFunctions]',
+	providers: [provideHlmComboboxConfig({ filter: byLength, isItemEqualToValue: sameValue })],
+})
+class FunctionConfig {}
+
+@Directive({ selector: '[hlmTestNoFilter]', providers: [provideHlmComboboxConfig({ filter: null })] })
+class NoFilterConfig {}
+
+@Directive({ selector: '[hlmTestOptions]' })
+class ReadOptions {
+	public readonly options = inject(BRN_COMBOBOX_OPTIONS);
+}
+
+@Component({
+	imports: [HlmComboboxImports, FunctionConfig, NoFilterConfig, ReadOptions],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmTestFunctions>
+			<div hlmCombobox hlmTestOptions></div>
+			<div hlmTestNoFilter><div hlmCombobox hlmTestOptions></div></div>
+		</div>
+	`,
+})
+class FunctionHost {
+	public readonly read = viewChildren(ReadOptions);
+}
+
+describe('HlmCombobox config of the functions', () => {
+	it('passes filter, a null filter and isItemEqualToValue on to the root', () => {
+		const fixture = TestBed.createComponent(FunctionHost);
+		fixture.detectChanges();
+		const [functions, noFilter] = fixture.componentInstance.read().map(({ options }) => options);
+		expect(functions?.matching().kind).toBe('value');
+		expect(functions?.isItemEqualToValue()).toBe(sameValue);
+		expect(noFilter?.matching()).toEqual({ kind: 'off' });
+		expect(noFilter?.isItemEqualToValue()).toBe(sameValue);
+		fixture.destroy();
+	});
+});
 
 describe.each([
 	{ mode: 'zoneless', detection: provideZonelessChangeDetection() },
