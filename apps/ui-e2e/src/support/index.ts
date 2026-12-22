@@ -62,10 +62,20 @@ const PLACEHOLDER_IMAGE = Buffer.from(
 	'base64',
 );
 
+/**
+ * The explorer's counts of stories and traces, and the bars drawn from them. They change with every
+ * pull request that adds a story or a test, so a final screenshot that shows them covers them.
+ */
+export const EXPLORER_COUNTS: readonly string[] = ['[data-explorer-count]'];
+
 export const test = base.extend<
-	{ a11yLog: A11yRecord[]; ownNetworkOnly: void; zonelessKnown: void },
+	{ a11yLog: A11yRecord[]; finalScreenshotMask: readonly string[]; ownNetworkOnly: void; zonelessKnown: void },
 	{ ownTextSelector: void }
 >({
+	// Selectors of the elements the final screenshot paints over. Only for content that changes with
+	// unrelated pull requests; set it with `test.use` in the spec that shows such content.
+	finalScreenshotMask: [[], { option: true }],
+
 	zonelessKnown: [
 		async ({}, use, testInfo) => {
 			const reason = ZONELESS ? ZONELESS_KNOWN[testInfo.titlePath.join(' › ')] : undefined;
@@ -99,7 +109,7 @@ export const test = base.extend<
 	],
 
 	a11yLog: [
-		async ({ page }, use, testInfo) => {
+		async ({ page, finalScreenshotMask }, use, testInfo) => {
 			const log: A11yRecord[] = [];
 			a11yLogs.set(testInfo.testId, log);
 			await use(log);
@@ -114,7 +124,7 @@ export const test = base.extend<
 					path: file,
 					animations: 'disabled',
 					caret: 'hide',
-					style: 'x-pw-glass { display: none !important; }',
+					style: `x-pw-glass { display: none !important; } ${maskStyle(finalScreenshotMask)}`,
 				});
 				await testInfo.attach('final', { path: file, contentType: 'image/png' });
 			} catch {
@@ -126,6 +136,18 @@ export const test = base.extend<
 });
 
 const a11yLogs = new Map<string, A11yRecord[]>();
+
+// Playwright's own `mask` option draws its boxes inside x-pw-glass, which the final screenshot hides
+// together with the action markers of the recording. So the mask is a style of the page: each element
+// keeps its box and shows it in one flat colour, without its text and its children.
+function maskStyle(selectors: readonly string[]): string {
+	if (selectors.length === 0) return '';
+	const each = (suffix: string): string => selectors.map((selector) => `${selector}${suffix}`).join(', ');
+	return (
+		`${each('')} { background: #f0f !important; color: transparent !important; } ` +
+		`${each(' *')} { visibility: hidden !important; }`
+	);
+}
 
 export async function settle(page: Page): Promise<void> {
 	await page.evaluate(async () => {

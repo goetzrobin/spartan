@@ -50,7 +50,8 @@ function pressWhileLeaving(
 		case 'pinned-by-popup-press': {
 			return close;
 		}
-		case 'following': {
+		case 'following':
+		case 'nested': {
 			return brnStick(state, brnPressGesture(press.input, press.action), 'early-click');
 		}
 		case 'pinned-by-program': {

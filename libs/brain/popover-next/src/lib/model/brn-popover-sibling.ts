@@ -1,5 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestCloseFor, staying } from './brn-popover-close-request';
+import { brnReturnGivenUp } from './brn-popover-leaving';
 import type {
 	BrnCloseCause,
 	BrnPinnedSince,
@@ -94,7 +95,9 @@ export function brnSiblingHoveredWhileOpen(
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			return mode.phase === 'leaving' ? unchanged(state) : siblingHoveredWhileHovering(state, timing, context);
+			return mode.phase === 'leaving'
+				? unchanged(brnReturnGivenUp(state, mode))
+				: siblingHoveredWhileHovering(state, timing, context);
 		}
 		case 'pinned': {
 			return siblingHoveredWhilePinned(state, mode, timing, context);

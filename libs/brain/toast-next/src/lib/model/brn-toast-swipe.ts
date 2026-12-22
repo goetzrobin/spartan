@@ -1,18 +1,16 @@
 import type { BrnActivationDirection, BrnOrientation } from '@spartan-ng/brain/core';
-import { brnSwipeReversed, brnSwipeTurnedAt } from '@spartan-ng/brain/core/pure';
+import { type BrnPxPoint, brnSwipeDisplacement, brnSwipeReversed, brnSwipeTurnedAt } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_TOAST_MIN_DRAG,
 	BRN_TOAST_SWIPE_THRESHOLD,
-	type BrnToastPoint,
 	brnToastCandidate,
 	brnToastDamped,
 	brnToastDismissDirection,
-	brnToastDisplacement,
 	brnToastPoint,
 } from './brn-toast-swipe-geometry';
 
 export interface BrnToastTransform {
-	readonly origin: BrnToastPoint;
+	readonly origin: BrnPxPoint;
 	readonly scale: number;
 }
 
@@ -22,10 +20,10 @@ export interface BrnToastSwipeTracking {
 	readonly kind: 'tracking';
 	readonly pointerId: number;
 	readonly phase: BrnToastSwipePhase;
-	readonly start: BrnToastPoint;
-	readonly baseline: BrnToastPoint;
+	readonly start: BrnPxPoint;
+	readonly baseline: BrnPxPoint;
 	readonly initial: BrnToastTransform;
-	readonly drag: BrnToastPoint;
+	readonly drag: BrnPxPoint;
 	readonly locked: BrnOrientation | null;
 	readonly intended: BrnActivationDirection | null;
 	readonly maxDisplacement: number;
@@ -36,20 +34,20 @@ export interface BrnToastSwipeTracking {
 export type BrnToastSwipeState =
 	| { readonly kind: 'idle' }
 	| BrnToastSwipeTracking
-	| { readonly kind: 'dismissed'; readonly direction: BrnActivationDirection; readonly movement: BrnToastPoint };
+	| { readonly kind: 'dismissed'; readonly direction: BrnActivationDirection; readonly movement: BrnPxPoint };
 
 export type BrnToastSwipeEvent =
 	| {
 			readonly type: 'pointer-pressed';
 			readonly pointerId: number;
-			readonly point: BrnToastPoint;
+			readonly point: BrnPxPoint;
 			readonly transform: BrnToastTransform;
 	  }
 	| {
 			readonly type: 'pointer-moved';
 			readonly pointerId: number;
-			readonly point: BrnToastPoint;
-			readonly movement: BrnToastPoint;
+			readonly point: BrnPxPoint;
+			readonly movement: BrnPxPoint;
 	  }
 	| { readonly type: 'pointer-released'; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly pointerId: number };
@@ -96,8 +94,8 @@ function pressed(event: Extract<BrnToastSwipeEvent, { type: 'pointer-pressed' }>
 function aimed(
 	tracking: BrnToastSwipeTracking,
 	directions: readonly BrnActivationDirection[],
-	delta: BrnToastPoint,
-	cancelDelta: BrnToastPoint,
+	delta: BrnPxPoint,
+	cancelDelta: BrnPxPoint,
 	locked: BrnOrientation | null,
 ): Pick<BrnToastSwipeTracking, 'intended' | 'maxDisplacement' | 'cancelled' | 'direction'> {
 	const kept = {
@@ -112,11 +110,11 @@ function aimed(
 		return {
 			...kept,
 			intended: candidate,
-			maxDisplacement: brnToastDisplacement(candidate, delta.x, delta.y),
+			maxDisplacement: brnSwipeDisplacement(candidate, delta.x, delta.y),
 			direction: candidate,
 		};
 	}
-	const current = brnToastDisplacement(tracking.intended, cancelDelta.x, cancelDelta.y);
+	const current = brnSwipeDisplacement(tracking.intended, cancelDelta.x, cancelDelta.y);
 	if (current > BRN_TOAST_SWIPE_THRESHOLD) return { ...kept, cancelled: false, direction: tracking.intended };
 	if (brnSwipeReversed(directions, tracking.maxDisplacement, current)) return { ...kept, cancelled: true };
 	return kept;

@@ -172,7 +172,7 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 	it('a hover open that lost its trigger owner keeps following the pointer when it comes back while leaving', () => {
 		const rename: BrnPopoverEvent = { type: 'trigger-id-input', target: { kind: 'mounted', trigger: T2 } };
 		const { state, steps } = run(blocking, [enter(), openTimer(), rename, leave, enter(T2)]);
-		expect(types(last(steps))).toEqual(['cancel-timer', 'start-timer']);
+		expect(types(last(steps))).toEqual(['cancel-timer', 'start-timer', 'stop-nested-return']);
 		expect(state).toMatchObject({ owner: { kind: 'program' }, mode: { kind: 'hovering', phase: 'impatient' } });
 	});
 });
@@ -268,7 +268,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 
 	it('remembers where a leaving phase returns to', () => {
 		const fromHover = run(plain, [enter(), openTimer(), leave]).state;
-		expect(fromHover).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } });
+		expect(fromHover).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'nested' } });
 		expect(nextBrnPopoverState(fromHover, enter(), plain).state).toMatchObject({
 			mode: { kind: 'hovering', phase: 'impatient' },
 		});
@@ -562,7 +562,7 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		expect(steps.slice(1).map((step) => (step.state.kind === 'open' ? step.state.mode : null))).toEqual([
 			{ kind: 'hovering', phase: 'impatient' },
 			{ kind: 'hovering', phase: 'patient' },
-			{ kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'trigger-hover' },
+			{ kind: 'hovering', phase: 'leaving', returnsTo: 'nested', endReason: 'trigger-hover' },
 			{ kind: 'hovering', phase: 'impatient' },
 		]);
 	});
