@@ -1,4 +1,14 @@
-import { Directive, ElementRef, type OnDestroy, type Provider, computed, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	type Provider,
+	afterNextRender,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	type BrnInitialFocus,
@@ -74,6 +84,25 @@ export class BrnMenuPopup implements OnDestroy {
 					: (input) => this._filterInitialFocus(input === 'touch')),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
+		this._readChangedText();
+	}
+
+	/** The text a filter matches is what the items render, and it can change without an input of theirs changing. */
+	private _readChangedText(): void {
+		const filter = this._menu.filter;
+		if (filter === null) return;
+		const destroyRef = inject(DestroyRef);
+		afterNextRender({
+			read: () => {
+				const observer = new MutationObserver(() => {
+					filter.contentMutated();
+				});
+				observer.observe(this._element, { characterData: true, childList: true, subtree: true });
+				destroyRef.onDestroy(() => {
+					observer.disconnect();
+				});
+			},
+		});
 	}
 
 	private _plainInitialFocus(): HTMLElement | false {

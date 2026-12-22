@@ -57,7 +57,7 @@ export class BrnMenuInput implements OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-input');
 	public readonly inputId = computed(() => this.id() ?? this._generatedId);
 	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
-	protected readonly _controls = computed(() => this._menu.list()?.id() ?? null);
+	protected readonly _controls = computed(() => this._menu.list()?.id() || null);
 	protected readonly _active = computed(() => this._filter.highlighted()?.id() ?? null);
 	private readonly _ref: BrnMenuInputRef = {
 		element: this._element,
