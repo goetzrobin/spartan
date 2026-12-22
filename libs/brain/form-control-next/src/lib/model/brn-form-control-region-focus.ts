@@ -7,6 +7,8 @@ export type BrnRegionFocusEvent<Region> =
 
 export type BrnRegionFocusOutsideEvent = never;
 
+export type BrnFormControlFocusScope = 'host' | 'registered';
+
 export interface BrnRegionFocusCommand {
 	readonly type: 'lose-focus';
 }
@@ -22,6 +24,7 @@ export const BRN_REGION_FOCUS_NONE: { readonly kind: 'none' } = { kind: 'none' }
 export function nextBrnRegionFocus<Region>(
 	state: BrnRegionFocus<Region>,
 	event: BrnRegionFocusEvent<Region>,
+	scope: BrnFormControlFocusScope,
 ): BrnRegionFocusStep<Region> {
 	const held = state.kind === 'held' && state.region === event.region;
 	switch (event.type) {
@@ -33,7 +36,8 @@ export function nextBrnRegionFocus<Region>(
 		}
 		case 'region-removed': {
 			if (!held) return { state, commands: [], result: null };
-			return { state: BRN_REGION_FOCUS_NONE, commands: [{ type: 'lose-focus' }], result: null };
+			const lost: readonly BrnRegionFocusCommand[] = scope === 'registered' ? [{ type: 'lose-focus' }] : [];
+			return { state: BRN_REGION_FOCUS_NONE, commands: lost, result: null };
 		}
 	}
 }

@@ -12,6 +12,7 @@ import type {
 	BrnFormControlState,
 	BrnFormControlValueSource,
 } from './model/brn-form-control-model';
+import type { BrnFormControlFocusScope } from './model/brn-form-control-region-focus';
 
 export type BrnFormControlChangeFn<Value> = (value: Value) => void;
 export type BrnFormControlTouchFn = () => void;
@@ -50,7 +51,7 @@ export interface BrnFormControlFieldState {
 	readonly touched: boolean;
 }
 
-export type BrnFormControlFocusScope = 'host' | 'registered';
+export type { BrnFormControlFocusScope };
 
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;

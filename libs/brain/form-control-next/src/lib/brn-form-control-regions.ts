@@ -8,9 +8,9 @@ import {
 	brnRegistered,
 	nextBrnRegistrations,
 } from '@spartan-ng/brain/core';
-import type { BrnFormControlFocusScope } from './brn-form-control-token';
 import {
 	BRN_REGION_FOCUS_NONE,
+	type BrnFormControlFocusScope,
 	type BrnRegionFocus,
 	type BrnRegionFocusCommand,
 	type BrnRegionFocusEvent,
@@ -40,9 +40,9 @@ export class BrnFormControlRegions {
 		null
 	>({
 		initial: BRN_REGION_FOCUS_NONE,
-		update: nextBrnRegionFocus,
+		update: (state, event) => nextBrnRegionFocus(state, event, this._scope),
 		run: () => {
-			if (this._scope === 'registered') this._focus.left({ type: 'focus-lost' });
+			this._focus.left({ type: 'focus-lost' });
 		},
 	});
 

@@ -1,10 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { type BrnRegionFocus, type BrnRegionFocusEvent, nextBrnRegionFocus } from './brn-form-control-region-focus';
+import {
+	type BrnFormControlFocusScope,
+	type BrnRegionFocus,
+	type BrnRegionFocusEvent,
+	nextBrnRegionFocus,
+} from './brn-form-control-region-focus';
 
 const starts = {
 	none: { kind: 'none' },
 	held: { kind: 'held', region: 'a' },
 } satisfies Record<BrnRegionFocus<string>['kind'], BrnRegionFocus<string>>;
+
+const lostInHostScope = 'none | -';
 
 const columns = {
 	'region-entered': { type: 'region-entered', region: 'a' },
@@ -37,11 +44,14 @@ const table: Record<keyof typeof starts, Record<keyof typeof columns, string>> =
 describe('region focus transition table', () => {
 	for (const row of Object.keys(table) as (keyof typeof table)[]) {
 		for (const column of Object.keys(columns) as (keyof typeof columns)[]) {
-			test(`${row} > ${column}`, () => {
-				const { state, commands } = nextBrnRegionFocus<string>(starts[row], columns[column]);
-				const after = state.kind === 'held' ? `held ${state.region}` : state.kind;
-				expect(`${after} | ${commands.map(({ type }) => type).join() || '-'}`).toBe(table[row][column]);
-			});
+			for (const scope of ['registered', 'host'] satisfies BrnFormControlFocusScope[]) {
+				test(`${scope} > ${row} > ${column}`, () => {
+					const { state, commands } = nextBrnRegionFocus<string>(starts[row], columns[column], scope);
+					const after = state.kind === 'held' ? `held ${state.region}` : state.kind;
+					const outcome = scope === 'host' && column === 'region-removed' ? lostInHostScope : table[row][column];
+					expect(`${after} | ${commands.map(({ type }) => type).join() || '-'}`).toBe(outcome);
+				});
+			}
 		}
 	}
 });
