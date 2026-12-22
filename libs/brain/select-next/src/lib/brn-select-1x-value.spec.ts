@@ -50,17 +50,19 @@ async function pickOrange(fixture: ComponentFixture<ValueHost>, id: string): Pro
 	imports: [BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnSelect [multiple]="multiple()" [value]="bound()" (valueChange)="changes.push($event)">
-			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
-			<div brnSelectPopup *brnSelectPortal>
-				@for (item of ['apple', 'orange']; track item) {
-					<div brnSelectItem [value]="item" [attr.data-testid]="item">
-						{{ item }}
-						<span *brnSelectItemIndicatorPresence [attr.data-testid]="item + '-check'">✓</span>
-					</div>
-				}
+		<form>
+			<div brnSelect name="fruit" [multiple]="multiple()" [value]="bound()" (valueChange)="changes.push($event)">
+				<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+				<div brnSelectPopup *brnSelectPortal>
+					@for (item of ['apple', 'orange']; track item) {
+						<div brnSelectItem [value]="item" [attr.data-testid]="item">
+							{{ item }}
+							<span *brnSelectItemIndicatorPresence [attr.data-testid]="item + '-check'">✓</span>
+						</div>
+					}
+				</div>
 			</div>
-		</div>
+		</form>
 	`,
 })
 class MarksHost {
@@ -119,5 +121,6 @@ describe('the value of a 1.x select on select-next (select-1x:value)', () => {
 		expect(get('orange').getAttribute('aria-selected')).toBe('false');
 		expect(find('apple-check')).not.toBe(null);
 		expect(find('orange-check')).toBe(null);
+		expect(new FormData(document.querySelector('form') ?? undefined).getAll('fruit')).toEqual(['apple']);
 	});
 });

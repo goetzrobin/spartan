@@ -85,7 +85,7 @@ export class BrnMenubarMenu {
 			);
 		this._popover.parts.cutout.set(menubar.element);
 		const membership = menubar.group.join(this._popover);
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			announces: () => true,
 			announced: (announcement) => {
 				membership.announced(announcement, menubar.cooldownOf(this._popover));

@@ -97,6 +97,84 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 		expect(rowsFound(`<ng-template #other>${content}</ng-template>`)).toEqual([]);
 	});
 
+	describe('a label', () => {
+		const LABEL = '<hlm-dropdown-menu-label>L</hlm-dropdown-menu-label>';
+		const own = (part: string) => `hlm-${component}-${part}`;
+
+		it.each([
+			['alone', LABEL],
+			['as an attribute', '<b hlmDropdownMenuLabel>L</b>'],
+			['behind a group', `<hlm-dropdown-menu-group></hlm-dropdown-menu-group>${LABEL}`],
+			['in an element', `<div>${LABEL}</div>`],
+			['in a component, whose own group it does not see', `<my-box>${LABEL}</my-box>`],
+		])('needs a group around it: %s', (_, content) => {
+			const findings = findMenuMigrations(component, menu(`<hlm-dropdown-menu>${content}</hlm-dropdown-menu>`));
+			expect(findings.map(({ row }) => row).sort()).toEqual(
+				changed([
+					'label-group',
+					'part-content',
+					...(content.includes('group') ? ['part-group'] : []),
+					'part-label',
+					'trigger-template',
+				]),
+			);
+		});
+
+		it.each([
+			['a group', `<hlm-dropdown-menu-group>${LABEL}</hlm-dropdown-menu-group>`],
+			['a group as an attribute', `<ul hlmDropdownMenuGroup><li>${LABEL}</li></ul>`],
+		])('says nothing about one in %s', (_, content) => {
+			expect(rowsIn(`<hlm-dropdown-menu>${content}</hlm-dropdown-menu>`)).not.toContain('label-group');
+		});
+
+		it('is reported in the content of 2.0 too, until it has its group', () => {
+			const label = `<${own('label')}>L</${own('label')}>`;
+			const content = (inside: string) => `<${own('content')} *hlm${name}Portal>${inside}</${own('content')}>`;
+
+			expect(findMenuMigrations(component, content(`${label}${label}`))).toEqual([
+				{ row: 'label-group', line: 1, found: `${own('label')} without a group`, edits: undefined },
+				{ row: 'label-group', line: 1, found: `${own('label')} without a group`, edits: undefined },
+			]);
+			expect(rowsFound(content(`<${own('sub-content')}>${label}</${own('sub-content')}>`))).toEqual(['label-group']);
+			expect(rowsFound(`<${own('sub-content')}>${label}</${own('sub-content')}>`)).toEqual(['label-group']);
+			expect(rowsFound(content(`<${own('group')}>${label}</${own('group')}>`))).toEqual([]);
+			expect(rowsFound(content(`<${own('radio-group')}>${label}</${own('radio-group')}>`))).toEqual([]);
+			expect(rowsFound(content(`<b hlm${name}Group hlm${name}Label>L</b>`))).toEqual([]);
+			expect(rowsFound(content(`<ng-container hlm${name}Sub>${label}</ng-container>`))).toEqual(['label-group']);
+		});
+
+		it('is reported one time when the template of its submenu stands in the list', () => {
+			const submenu = `<ng-template #more><hlm-dropdown-menu-sub>${LABEL}</hlm-dropdown-menu-sub></ng-template>`;
+			const text = menu(
+				`<hlm-dropdown-menu><b hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="more"></b>${submenu}</hlm-dropdown-menu>`,
+			);
+
+			expect(rowsFound(text).filter((row) => row === 'label-group')).toHaveLength(1);
+		});
+
+		it('belongs to the nearest list, so that one menu in another reports it one time', () => {
+			const inner = `<${own('content')}>${LABEL}</${own('content')}>`;
+			const outer = ['dropdown-menu', 'context-menu', 'menubar'].find((other) => other !== component);
+			const texts = [
+				`<hlm-${outer}-content>${inner}</hlm-${outer}-content>`,
+				`<hlm-dropdown-menu>${inner}</hlm-dropdown-menu>`,
+			];
+
+			for (const text of texts) {
+				const found = [
+					...MENUS.flatMap((each) => findMenuMigrations(each.component, text)),
+					...findMenuListsAlone(text),
+				];
+				expect(found.filter(({ row }) => row === 'label-group')).toHaveLength(1);
+				expect(rowsFound(text)).toEqual(['label-group']);
+			}
+		});
+
+		it('says nothing about one whose list is not in the file', () => {
+			expect(rowsFound(`${LABEL}<${own('label')} />`)).toEqual([]);
+		});
+	});
+
 	it('follows a submenu trigger to the template of the submenu', () => {
 		const text = `${menu('<button hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="more" side="left"></button>')}
 			<ng-template #more><hlm-dropdown-menu-sub class="data-[state=open]:a" /></ng-template>`;

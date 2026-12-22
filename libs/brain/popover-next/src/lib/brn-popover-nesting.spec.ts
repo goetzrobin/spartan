@@ -15,7 +15,7 @@ class NestedPopover {
 	public readonly bubbles = input<BrnPopoverBubbles>(BRN_NO_BUBBLES);
 
 	constructor() {
-		inject(BrnPopover).behavior.use({ bubbles: () => this.bubbles() });
+		inject(BrnPopover).behavior.add({ bubbles: () => this.bubbles() });
 	}
 }
 

@@ -11,7 +11,7 @@ class TestOwnsPlacement {
 	public readonly afterGivingBack: string[] = [];
 
 	constructor() {
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			ownsPlacement: () => 'always',
 			announced: (announcement) => {
 				if (announcement.type !== 'announce-positioned') return;
