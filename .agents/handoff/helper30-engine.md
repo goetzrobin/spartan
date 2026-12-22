@@ -66,7 +66,7 @@ apply. This file holds what changed since.
 - A popover that opens again after a suspension is an open by its parent (`model/brn-popover-resume.ts`):
   owned by the program, pinned, with the initial focus. It does not remember a hovered trigger. An
   attempt to remember it (6365efed) had a stale case for every order of leaving, pressing and disabling.
-  The same staleness exists for `by: { kind: 'prop', keeps }`, older than this branch and not fixed.
+  During the exit it stays at its trigger.
 
 ## Open bug
 
@@ -121,6 +121,10 @@ the brain config they are skipped without a word.
     safe polygon only restores `pointer-events` and starts the close (`hoverIntent.mjs:238-239` of the
     published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
     event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
+12. A reopen by the `open` input alone (`open` false, then true), older than this branch: `by: { kind: 'prop',
+keeps }` remembers a hovered trigger although the pointer left or the trigger is gone, and during the
+    exit a popup with two triggers and no trigger id jumps to the first one (`openedByInput`). The resume
+    path has neither problem any more; use the same answer.
 
 ## Gotchas
 
