@@ -1,4 +1,4 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core/pure';
+import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import type {
 	BrnDrawerPointerSample,
@@ -66,8 +66,8 @@ export type BrnDrawerTouchEvent =
 			readonly target: BrnDrawerTouchTarget;
 	  }
 	| ({ readonly type: 'touch-moved' } & BrnDrawerTouchMove)
-	| { readonly type: 'touch-ended'; readonly source: BrnDrawerSwipeSource; readonly sample: BrnDrawerPointerSample }
-	| { readonly type: 'touch-cancelled'; readonly source: BrnDrawerSwipeSource; readonly sample: BrnDrawerPointerSample }
+	| { readonly type: 'touch-ended'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
+	| { readonly type: 'touch-cancelled'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
 	| { readonly type: 'pointer-pressed'; readonly pointerType: BrnPointerType }
 	| { readonly type: 'pointer-ended' };
 
@@ -83,7 +83,12 @@ export type BrnDrawerTouchReleaseCause = 'tracked-touch-ended' | 'other-touch-en
 export type BrnDrawerTouchCommand =
 	| ({ readonly type: 'press-swipe'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerTouchSwipeSample)
 	| ({ readonly type: 'drive-swipe' } & BrnDrawerTouchSwipeSample)
-	| ({ readonly type: 'release-swipe'; readonly cause: BrnDrawerTouchReleaseCause } & BrnDrawerTouchSwipeSample)
+	| {
+			readonly type: 'release-swipe';
+			readonly cause: BrnDrawerTouchReleaseCause;
+			readonly source: BrnDrawerSwipeSource;
+			readonly time: BrnMs;
+	  }
 	| { readonly type: 'cancel-swipe'; readonly source: BrnDrawerSwipeSource };
 
 export type BrnDrawerTouchResult =

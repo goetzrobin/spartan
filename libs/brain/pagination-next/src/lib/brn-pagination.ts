@@ -116,7 +116,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 	public readonly governor: BrnFormControlGovernor<number> = {
 		governance: computed(() => BRN_FORM_CONTROL_OWN),
 		propose: (_value, _reason, _cause, settle) => {
-			settle(false);
+			settle('refused');
 		},
 		valueChanged: () => {
 			this._program.send({ type: 'page-changed' });

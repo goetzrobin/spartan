@@ -113,12 +113,12 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		const group = this._groupProgram;
 		const role = untracked(this.role);
 		if (group === null) {
-			settle(false);
+			settle('refused');
 			return;
 		}
 		switch (role.kind) {
 			case 'standalone': {
-				settle(false);
+				settle('refused');
 				return;
 			}
 			case 'parent': {

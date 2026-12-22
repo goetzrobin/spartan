@@ -17,6 +17,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
@@ -73,8 +74,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
-			this.control.propose(raw, reason, cause, (taken) => {
-				this.send({ type: 'value-settled', taken });
+			this.control.propose(raw, reason, cause, (outcome) => {
+				this.send({ type: 'value-settled', taken: brnFormControlTaken(outcome) });
 			});
 		},
 		proposeInput: (value, reason, cause) => {
@@ -222,7 +223,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: unknown): void {

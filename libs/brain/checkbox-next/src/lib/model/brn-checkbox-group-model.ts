@@ -1,4 +1,4 @@
-import type { BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
+import type { BrnFormControlOutcome, BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
 
 export type BrnCheckboxGroupOrigin =
 	{ readonly kind: 'child' } | { readonly kind: 'parent'; readonly from: readonly string[] };
@@ -73,7 +73,7 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 			readonly cause: Cause;
 			readonly settle: BrnFormControlSettle;
 	  }
-	| { readonly type: 'change-settled'; readonly id: number; readonly taken: boolean }
+	| { readonly type: 'change-settled'; readonly id: number; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'change-rendered'; readonly id: number }
 	| { readonly type: 'display-changed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
