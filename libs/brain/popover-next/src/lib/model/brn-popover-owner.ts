@@ -242,7 +242,7 @@ export function brnProgramRequest(
 			return { trigger: event.trigger, reason: 'imperative-action' };
 		}
 		case 'owner-open': {
-			return { trigger: null, reason: event.reason };
+			return { trigger: event.trigger, reason: event.reason };
 		}
 	}
 }

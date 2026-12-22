@@ -208,7 +208,7 @@ export type BrnPopoverEvent =
 	| { type: 'payload-changed'; trigger: BrnTriggerId }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
-	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason }
+	| { type: 'owner-open'; reason: BrnPopoverOwnerOpenReason; trigger: BrnTriggerId | null }
 	| { type: 'owner-close'; reason: BrnPopoverOwnerCloseReason }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'open-input-initial'; open: boolean; entry: BrnInitialEntry }

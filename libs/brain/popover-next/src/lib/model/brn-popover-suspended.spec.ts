@@ -54,7 +54,7 @@ const opens: readonly [string, BrnPopoverEvent][] = [
 	['area-press', { type: 'area-press', input: 'mouse', releaseDelay: brnMs(500) }],
 	['swipe-open', { type: 'swipe-open', trigger: T1, input: 'touch' }],
 	['program-open', { type: 'program-open', trigger: T1 }],
-	['owner-open', { type: 'owner-open', reason: 'input-change' }],
+	['owner-open', { type: 'owner-open', reason: 'input-change', trigger: null }],
 	['open-input', openInput(true)],
 	['hover-enter', { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false }],
 ];
