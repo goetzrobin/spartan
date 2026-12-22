@@ -28,5 +28,6 @@ export function brnSettingSignals(
 		arrowPadding: setting('arrowPadding'),
 		trackPosition: setting('trackPosition'),
 		scrollBehavior: setting('scrollBehavior'),
+		outsidePress: setting('outsidePress'),
 	};
 }

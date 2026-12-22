@@ -59,6 +59,7 @@ export type Row =
 	| 'open/placed-fixed'
 	| 'open/refused'
 	| 'open/anchored'
+	| 'open/pen-over'
 	| 'open/dragged'
 	| 'closing/placed'
 	| 'open/touched'
@@ -331,6 +332,7 @@ export const starts: Record<Row, State> = {
 	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
 	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
+	'open/pen-over': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'pen' }]),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
@@ -757,7 +759,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.arrows.down, 'down'],
 		[state.openedBy !== 'mouse', `by=${state.openedBy ?? 'program'}`],
 	]);
-	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
+	const lit = state.highlight.kind === 'item' ? `lit=${brnSelectHighlightedKey(state) ?? ''}` : '';
+	if (state.kind === 'closing') return [...base, arrows, lit].filter((part) => part !== '').join(' ');
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
@@ -900,6 +903,7 @@ export function rowOf(state: State): Row {
 	if (state.value.kind === 'multiple') return 'open/multiple';
 	if (state.autoScroll !== null) return 'open/scrolling';
 	if (state.gesture.pointerType === 'touch') return 'open/touched';
+	if (state.gesture.pointerType === 'pen') return 'open/pen-over';
 	if (state.list.kind === 'present') return 'open/listed';
 	if (state.alignment.kind === 'sizing') return 'open/sizing';
 	if (state.alignment.kind === 'placed')

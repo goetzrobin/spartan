@@ -70,6 +70,28 @@ describe('the entry of a popover that is open from the start', () => {
 		expect(brnPopoverInstant(nextBrnPopoverState(started, settled, controlled).state, 'press-popup')).toBeNull();
 	});
 
+	const initialOpen = (entry: 'still' | 'with-parent') => ({ type: 'open-input-initial', open: true, entry }) as const;
+
+	it('opens still, without an entry, on the open input it was created with', () => {
+		const closed = initialBrnPopoverState(false, controlled);
+		const opened = nextBrnPopoverState(closed, initialOpen('still'), controlled);
+		expect(opened.request).toBeNull();
+		expect(opened.state).toMatchObject({ kind: 'open', entering: { kind: 'none' } });
+		const later = nextBrnPopoverState(closed, { type: 'open-input', open: true }, controlled);
+		expect(later.state).toMatchObject({ kind: 'open', entering: { kind: 'own' } });
+	});
+
+	it('enters with its parent on the open input it was created with, with the instant of the parent', () => {
+		const opened = nextBrnPopoverState(
+			initialBrnPopoverState(false, controlled),
+			initialOpen('with-parent'),
+			controlled,
+		).state;
+		expect(opened).toMatchObject({ kind: 'open', entering: { kind: 'own' } });
+		const settled = { type: 'parts-settled-entering', trigger: T1, instant: 'click' } as const;
+		expect(brnPopoverInstant(nextBrnPopoverState(opened, settled, controlled).state, 'press-popup')).toBe('click');
+	});
+
 	it('drops the inherited instant when the popover closes and opens again', () => {
 		const state = run([
 			{ type: 'created-open' },

@@ -1,5 +1,9 @@
 import { brnSelectAlignsItemWithTrigger } from './brn-select-derived';
-import { brnSelectHighlightCommands, brnSelectRelistedHighlight } from './brn-select-highlight';
+import {
+	brnSelectClosingHighlight,
+	brnSelectHighlightCommands,
+	brnSelectRelistedHighlight,
+} from './brn-select-highlight';
 import { type BrnSelectListPart, brnSelectListSourceOf } from './brn-select-list-part';
 import {
 	type BrnSelectCommand,
@@ -62,9 +66,12 @@ function relisted<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	const { reconcile, commands: repair } = brnSelectReconcileMarked<Key, Value, List, Mark, Part, Cause>(state, change);
 	switch (state.kind) {
-		case 'closed':
-		case 'closing': {
+		case 'closed': {
 			return brnSelectStepped({ ...state, entries, reconcile }, repair);
+		}
+		case 'closing': {
+			const { highlight, commands } = brnSelectClosingHighlight<Key, Value, List, Mark, Part, Cause>(state, entries);
+			return brnSelectStepped({ ...state, entries, highlight, reconcile }, [...repair, ...commands]);
 		}
 		case 'open': {
 			const heldAnchor = heldAfter(state, entries, fresh, context);

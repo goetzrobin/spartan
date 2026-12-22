@@ -48,6 +48,7 @@ export class BrnTooltipPopup implements OnDestroy {
 			id: this.id,
 			instant: computed(() => this._tooltip?.dataInstant() ?? null),
 			positionerClass: this.positionerClass,
+			initialFocus: null,
 		},
 	);
 

@@ -28,7 +28,7 @@ const point = (y: number) => ({ x: brnPx(0), y: brnPx(y) });
 const opening: readonly Event[] = [
 	{ type: 'opened' },
 	{ type: 'viewport-attached', root: 'root' },
-	{ type: 'session-read', scroll: point(0), layoutHeight: brnPx(800), layoutWidth: brnPx(400), active: null },
+	{ type: 'session-read', layoutHeight: brnPx(800), layoutWidth: brnPx(400), active: null },
 	{ type: 'focus-entered', field: 'input', viewport: keyboard },
 ];
 const scrolled = (y: number): Event => ({ type: 'page-scrolled', scroll: point(y), viewport: keyboard });

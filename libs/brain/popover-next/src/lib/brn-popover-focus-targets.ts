@@ -1,5 +1,5 @@
 import { brnTabbables } from './brn-popover-tabbables';
-import type { BrnFocusRing, BrnPopupFocus } from './model/brn-popover-focus-model';
+import type { BrnFocusable, BrnFocusRing, BrnPopupFocus } from './model/brn-popover-focus-model';
 import type { BrnInputSource, BrnPopoverInput, BrnTriggerGesture } from './model/brn-popover-model';
 import { brnByTouch } from './model/brn-popover-owner';
 
@@ -49,6 +49,11 @@ export function sourceInput(source: BrnInputSource | null): BrnPopoverInput | nu
 			return 'keyboard';
 		}
 	}
+}
+
+export function recoveredElement(content: HTMLElement, lastTabbable: BrnFocusable | null): HTMLElement {
+	const inside = brnTabbables(content).filter((element) => element.checkVisibility({ visibilityProperty: true }));
+	return inside.find((element) => element === lastTabbable) ?? inside.at(-1) ?? content;
 }
 
 export function popupElement(content: HTMLElement, target: BrnPopupFocus, source: BrnInputSource | null): HTMLElement {
