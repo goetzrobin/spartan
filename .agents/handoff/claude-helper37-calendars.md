@@ -33,12 +33,13 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 ## Findings for the lead to assign
 
 - calendar-next does not know `supportedDates` yet. With the Hijri adapter, at 1 August 1924 and 16 November 2077:
-  - The grid shows days that have no Hijri date, with the number and the key of the nearest end: five days "30" in
-    November 2077, six days "1" in August 1924 (weeks from Sunday), twelve days "30" with `fixedWeeks`.
+  - The grid shows days outside the table, with the number and the key of the nearest end. November 2077 has five days
+    "30", four of them outside, and twelve with `fixedWeeks`, eleven outside. August 1924 has six days "1", five of them
+    outside (weeks from Sunday).
   - They are not marked `outside`, so hiding outside days does not hide them, and they can be picked.
   - The arrow keys walk past the end. From 21 November 2077 and 26 July 1924 the focused day is not in the grid, so no
     day has a tab stop.
-  - `numberOfMonths` 3 from October 2077 shows the last month three times.
+  - `numberOfMonths` 3 from 18 October 2077, the last month, shows the last month three times.
   - ISO weeks number the first two rows of August 1924 both 1.
   - rdp-833 to 838 ask for the first part of this: no month before the first or after the last.
 - `BrnZonedDateAdapter` throws for an invalid Date: `new BrnZonedDateAdapter('Asia/Tokyo').startOfDay(new Date(NaN))`
