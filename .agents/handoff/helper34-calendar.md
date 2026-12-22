@@ -10,7 +10,8 @@ they are open and what comes next.
   pages of both, a new page at 0 in `tools/ratchet/a11y-baseline.json`, new entries in the ui docs snapshot
   (own commit), and rows in `calendar-1x.json` and `date-picker-1x.json` with the docs data made from them.
 - Not allowed: every 1.x library, the rest of `tools/`, `.github`, the other `-next` libraries,
-  `libs/brain/date-time`. A change one of them needs goes to the lead as a note.
+  `libs/brain/date-time` (the lead allowed one exception, the required `monthsInYear` of 6be5ce1f). A change one
+  of them needs goes to the lead as a note.
 
 ## State
 
@@ -34,12 +35,21 @@ they are open and what comes next.
   the popup gets a governor and an owner (`BRN_CALENDAR_OWNER`) from `store.calendar`, on its own element.
 - A proposed date is answered before `propose` returns (tested). Its owner is asked once more after the next
   render, because a parent that binds `[value]` writes the new value there.
-- The field never shows a text over another date. A text stays only while there is no date.
+- The field never shows a text over another date. A text stays only while there is no date. A refused text is
+  marked invalid until it is edited, also when the field is visited again.
+- The model answers an event with a request (`open`, `close`, `propose-pick`, `close-after-pick`) and the directive
+  that saw the event sends it to the popover. `BrnDatePickerCalendar` is the owner and governor of the calendar.
+- The form input is a visually hidden one, so a required date blocks a native form too, and a blocked form
+  focuses the text field, or the trigger when there is none (`brn-date-picker-members.ts`).
 
 ## Queue
 
-1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. `store.calendar.mode` is fixed
-   to single, `date-picked` must say whether the pick is complete, and the text needs a format per mode.
+1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
+   `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
+   mode, joined with `displaySeparator` and `editSeparator`.
+   The alternative, so it can be reversed: `displayFormat`, `editFormat` and `parse` take the whole value.
+   It allows a text such as "next week" for a range and keeps the 1.x functions as they are.
+   It needs a function per mode, so one config can not serve all modes.
 2. Day names as upstream (`rdp-194`, `195`, `199`), with labels that can be translated.
 3. Month animation (`rdp-232` to `rdp-286`).
 4. Differences recorded as tests: `rdp-67`, `68` (Spanish caption), `rdp-138`, `139`, `203`, `211` and the

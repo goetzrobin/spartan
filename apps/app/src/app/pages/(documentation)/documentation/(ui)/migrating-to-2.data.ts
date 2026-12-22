@@ -1771,7 +1771,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the control is touched when the popup closes, each time the field loses focus (also to the popup or a button of the picker), on Enter and when the clear button is pressed',
 				to: 'the control is touched, and (touched) emits, only when focus leaves the picker (its field or trigger and its popup)',
 				by: 'notice',
-				note: 'As the 2.x select. Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger.',
+				note: 'As the 2.x select. Inside a field the error also waits for the validationMode of the field (see the field migration). Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger.',
 			},
 			{
 				id: 'change-only-when-changed',
@@ -1787,7 +1787,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'helm',
 				from: 'a text that is not a date stays in the field without a mark; only the validity of the form control sets aria-invalid',
-				to: 'the field has aria-invalid="true", data-rejected and the error styles while it shows a text that is not its date',
+				to: 'the field has aria-invalid="true", data-rejected and the error styles while it shows a text that is not its date, from the blur or Enter that refused it until the text is edited',
 				by: 'notice',
 				note: 'The date is empty then, so the text and the value differ. [aria-invalid]="false" on the field turns the announcement off.',
 			},
@@ -1808,6 +1808,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'the clear button moves focus to the field',
 				by: 'notice',
 				note: 'The button hides once the field is empty, so focus needs another place.',
+			},
+			{
+				id: 'required-day',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'required was only a validator of the form control',
+				to: 'required on the picker also blocks a native form without a date, and a required date is not cleared by a press on its own day',
+				by: 'notice',
+				note: 'The clear button and an emptied field still clear it.',
 			},
 			{
 				id: 'date-to-value',
@@ -1907,7 +1916,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: '<button hlmBtn hlmDatePickerTrigger> with <hlm-date-picker-value placeholder="..." />',
 				by: 'agent',
 				note: 'As shadcn. The id, the variant and the icon are written on and in the button.',
-				step: 'Write the button, move buttonId to id and variant to hlmBtn, give the placeholder to hlm-date-picker-value and add the icon where showTrigger was on.',
+				step: 'Write the button with class="justify-between", move buttonId to id and variant to hlmBtn (write variant="outline" where none was set: it was the default), give the placeholder to hlm-date-picker-value and add the icon where showTrigger was on.',
 			},
 			{
 				id: 'input-component',
@@ -1917,7 +1926,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: '<hlm-date-picker-input-group> with <input hlmDatePickerInput>, <button hlmDatePickerClear> and <button hlmDatePickerTrigger>',
 				by: 'agent',
 				note: 'The field is a plain input of the template: placeholder, id and ARIA attributes are written on it. The popup is placed by the group.',
-				step: 'Write the parts. inputId becomes id, clearAriaLabel and calendarAriaLabel become the aria-label of the two buttons.',
+				step: 'Write the parts. inputId becomes id, clearAriaLabel and calendarAriaLabel become the aria-label of the two buttons. Where they were not set, write their old defaults: aria-label="Clear date" and aria-label="Open calendar". Both are icon buttons without a name of their own.',
 			},
 			{
 				id: 'show-clear',
@@ -1978,6 +1987,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'The brain has the whole picker now: BrnDatePicker with its trigger, field, clear button and calendar parts.',
 				step: 'Build a picker of your own from the parts of @spartan-ng/brain/date-picker-next in place of extending BrnDateInput.',
+			},
+			{
+				id: 'picker-members',
+				kind: 'method',
+				lib: 'helm',
+				from: 'popover, formattedDate, hasDate, disabledState and value on HlmDatePicker',
+				to: 'picker.api for the popover, <hlm-date-picker-value /> for the formatted date, picker.value() for the date, and data-placeholder on the trigger while there is none',
+				by: 'agent',
+				note: 'The popover and the disabled state belong to the brain parts now.',
+				step: 'Read picker.value() of HlmDatePicker (value on BrnDatePicker) in place of hasDate and value. Keep the disabled state in the form control or in the disabled input you bind.',
 			},
 			{
 				id: 'open-close-methods',

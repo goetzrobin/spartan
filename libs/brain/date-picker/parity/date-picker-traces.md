@@ -4221,6 +4221,9 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 1. `old-dp-4` **propagates description/error ids to the date picker** (browser)
 2. `old-dp-5` **does not mark the calendar month/year selects as invalid when the date picker is invalid** (browser)
 3. `old-dp-6` **marks the field host as invalid when the trigger is opened then closed** (browser)
+   Difference (date-picker-next): the control is touched when focus leaves the picker, not when its popup closes, so
+   the port moves focus away after closing (row `touched-on-blur` of `date-picker-1x`). The field shows the error of a
+   touched control with `validationMode="onBlur"`, which the port sets and the field codemod adds for 1.x apps.
 
 <!-- prettier-ignore -->
 ### libs/helm/date-picker/src/lib/__tests__/hlm-date-picker-input-a11y.spec.ts
