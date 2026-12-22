@@ -1,3 +1,4 @@
+import { BrnJalaliDateAdapter, provideDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldImports, BrnForm } from '@spartan-ng/brain/field-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
@@ -63,6 +64,22 @@ describe('a required date picker in a native form', () => {
 		await userEvent.click(dayOf(at(2024, 6, 15)));
 		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(dayOf(at(2024, 6, 15))).toHaveAttribute('data-selected');
+	});
+});
+
+describe('a date picker with a calendar of its own years', () => {
+	it('submits the Gregorian day of a Jalali date', async () => {
+		const day = { year: 1404, month: 9, day: 1, hour: 0, minute: 0, second: 0, millisecond: 0 };
+		await render(
+			`<form><div brnDatePicker name="day" [defaultValue]="date">${trigger}<brn-date-picker-inputs /></div></form>`,
+			{
+				imports: datePickerImports,
+				providers: [provideDateAdapter(BrnJalaliDateAdapter)],
+				componentProperties: { date: new BrnJalaliDateAdapter().create(day) },
+			},
+		);
+		const element = document.querySelector('form');
+		expect(element === null ? [] : new FormData(element).getAll('day')).toEqual(['2025-12-22']);
 	});
 });
 

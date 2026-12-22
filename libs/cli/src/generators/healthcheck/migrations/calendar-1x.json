@@ -116,6 +116,16 @@
 			"by": "agent",
 			"step": "Add monthsInYear(date) to each class or object that implements BrnDateAdapter. Return 12, or 13 for the years of a calendar that has them. add with years must move by whole years.",
 			"note": "The adapters of spartan have it. The calendar lists that many months in its month select and its month view, and a step of a year asks the adapter for a year, not for 12 months."
+		},
+		{
+			"id": "calendar-adapter-iso-day",
+			"kind": "method",
+			"lib": "brain",
+			"from": "a date adapter of your own implements BrnDateAdapter without getIsoDay",
+			"to": "BrnDateAdapter requires getIsoDay(date), the Gregorian day as YYYY-MM-DD, or null for an invalid date",
+			"by": "agent",
+			"step": "Add getIsoDay(date) to each class or object that implements BrnDateAdapter. Return the day in the time zone of the adapter, in the Gregorian calendar whatever calendar the adapter counts in.",
+			"note": "The adapters of spartan have it. A calendar with a name submits this day in a form."
 		}
 	]
 }

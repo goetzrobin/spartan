@@ -23,6 +23,7 @@ export interface BrnCalendarDates<D> {
 	startOfMonth(date: D): D;
 	endOfMonth(date: D): D;
 	startOfDay(date: D): D;
+	getIsoDay(date: D): string | null;
 }
 
 export const BRN_CALENDAR_DAYS_PER_WEEK = 7;
@@ -97,10 +98,6 @@ export function brnCalendarDayKey<D>(dates: BrnCalendarDates<D>, date: D): strin
 	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
 }
 
-function padded(value: number, length: number): string {
-	return String(value).padStart(length, '0');
-}
-
-export function brnCalendarIsoDay<D>(dates: BrnCalendarDates<D>, date: D): string {
-	return `${padded(dates.getYear(date), 4)}-${padded(dates.getMonth(date) + 1, 2)}-${padded(dates.getDate(date), 2)}`;
+export function brnCalendarIsoDay<D>(dates: BrnCalendarDates<D>, date: D | null): string {
+	return date === null ? '' : (dates.getIsoDay(date) ?? '');
 }

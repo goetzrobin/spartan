@@ -620,6 +620,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Add monthsInYear(date) to each class or object that implements BrnDateAdapter. Return 12, or 13 for the years of a calendar that has them. add with years must move by whole years.',
 			},
 			{
+				id: 'calendar-adapter-iso-day',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a date adapter of your own implements BrnDateAdapter without getIsoDay',
+				to: 'BrnDateAdapter requires getIsoDay(date), the Gregorian day as YYYY-MM-DD, or null for an invalid date',
+				by: 'agent',
+				note: 'The adapters of spartan have it. A calendar with a name submits this day in a form.',
+				step: 'Add getIsoDay(date) to each class or object that implements BrnDateAdapter. Return the day in the time zone of the adapter, in the Gregorian calendar whatever calendar the adapter counts in.',
+			},
+			{
 				id: 'calendar-multiple-max',
 				kind: 'behaviour',
 				lib: 'both',

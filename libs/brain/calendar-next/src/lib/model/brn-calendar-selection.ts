@@ -115,14 +115,14 @@ export function brnCalendarSubmission<D>(
 ): readonly string[] {
 	switch (selection.mode) {
 		case 'single': {
-			return [selection.value === null ? '' : brnCalendarIsoDay(dates, selection.value)];
+			return [brnCalendarIsoDay(dates, selection.value)];
 		}
 		case 'multiple': {
 			return selection.value.map((date) => brnCalendarIsoDay(dates, date));
 		}
 		case 'range': {
 			const { start, end } = brnCalendarRangeOf(selection.value);
-			return [start, end].map((date) => (date === null ? '' : brnCalendarIsoDay(dates, date)));
+			return [start, end].map((date) => brnCalendarIsoDay(dates, date));
 		}
 	}
 }

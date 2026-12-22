@@ -133,10 +133,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	);
 	public readonly locked = computed(() => brnDatePickerLocked(this._context()));
 	public readonly rejected = computed(() => brnDatePickerTextRejected(this.state()));
-	public readonly submission = computed(() => {
-		const value = this.control.value();
-		return value === null ? '' : brnCalendarIsoDay(this._dates, value);
-	});
+	public readonly submission = computed(() => brnCalendarIsoDay(this._dates, this.control.value()));
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 
 	constructor() {

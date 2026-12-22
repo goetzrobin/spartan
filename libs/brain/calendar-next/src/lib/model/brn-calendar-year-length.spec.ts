@@ -61,6 +61,7 @@ const DATES: BrnCalendarDates<Date> = {
 	startOfMonth: (date) => at(partsOf(date).year, partsOf(date).month),
 	endOfMonth: (date) => at(partsOf(date).year, partsOf(date).month, MONTH),
 	startOfDay: (date) => new Date(Math.floor(date.getTime() / DAY) * DAY),
+	getIsoDay: (date) => date.toISOString().slice(0, 10),
 };
 
 const context = calendarContext({ dates: DATES, today: at(101, 5, 10) });

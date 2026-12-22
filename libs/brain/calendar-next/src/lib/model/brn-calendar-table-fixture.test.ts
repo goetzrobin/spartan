@@ -29,6 +29,7 @@ export const BRN_CALENDAR_UTC_DATES: BrnCalendarDates<Date> = {
 	startOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), 1),
 	endOfMonth: (date) => utc(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
 	startOfDay: (date) => utc(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+	getIsoDay: (date) => date.toISOString().slice(0, 10),
 };
 
 const HOUR = 60 * 60 * 1000;
@@ -49,6 +50,7 @@ export function offsetDates(hours: number): BrnCalendarDates<Date> {
 		startOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.startOfMonth(wall(date))),
 		endOfMonth: (date) => back(BRN_CALENDAR_UTC_DATES.endOfMonth(wall(date))),
 		startOfDay: (date) => back(BRN_CALENDAR_UTC_DATES.startOfDay(wall(date))),
+		getIsoDay: (date) => BRN_CALENDAR_UTC_DATES.getIsoDay(wall(date)),
 	};
 }
 
