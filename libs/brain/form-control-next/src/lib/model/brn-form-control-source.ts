@@ -3,47 +3,34 @@ import type {
 	BrnFormControlConfiguring,
 	BrnFormControlEvent,
 	BrnFormControlReady,
+	BrnFormControlStep,
 	BrnFormControlValueSource,
 } from './brn-form-control-model';
 
 type Live<Value, Cause, Change, Touch> =
 	BrnFormControlConfiguring<Value, Change, Touch> | BrnFormControlReady<Value, Cause, Change, Touch>;
 
-export function brnValueSourceOf<Value, Cause, Change, Touch>(
-	event: BrnFormControlEvent<Value, Cause, Change, Touch>,
-): BrnFormControlValueSource {
-	switch (event.type) {
-		case 'change-proposed':
-		case 'change-announced':
-		case 'change-governed':
-		case 'change-canceled': {
-			return 'proposed';
-		}
-		case 'value-input-changed':
-		case 'default-value-input-changed':
-		case 'form-value-written':
-		case 'program-value-set':
-		case 'initialised':
-		case 'disabled-input-changed':
-		case 'governor-disabled-changed':
-		case 'field-disabled-changed':
-		case 'readonly-input-changed':
-		case 'id-input-changed':
-		case 'rendered':
-		case 'label-resolved':
-		case 'form-disabled-changed':
-		case 'form-change-registered':
-		case 'form-touch-registered':
-		case 'focused':
-		case 'blurred':
-		case 'focus-lost':
-		case 'popup-opened':
-		case 'popup-closed':
-		case 'field-render-passed':
-		case 'destroyed': {
-			return 'written';
-		}
-	}
+export interface BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	readonly step: BrnFormControlStep<Value, Cause, Change, Touch>;
+	readonly source: 'kept' | BrnFormControlValueSource;
+}
+
+export function brnValueKept<Value, Cause, Change, Touch>(
+	step: BrnFormControlStep<Value, Cause, Change, Touch>,
+): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	return { step, source: 'kept' };
+}
+
+export function brnValueWritten<Value, Cause, Change, Touch>(
+	step: BrnFormControlStep<Value, Cause, Change, Touch>,
+): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	return { step, source: 'written' };
+}
+
+export function brnValueProposed<Value, Cause, Change, Touch>(
+	step: BrnFormControlStep<Value, Cause, Change, Touch>,
+): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	return { step, source: 'proposed' };
 }
 
 export function brnFormWriteSeen<Value, Cause, Change, Touch, State extends Live<Value, Cause, Change, Touch>>(

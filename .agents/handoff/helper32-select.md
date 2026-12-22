@@ -36,6 +36,18 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `4874c0fe`: the initial value keeps its shape (single or multiple) across a mode change.
   - `924fd645`, `4aa73f6a`: `created` is sent from `BrnSelect.ngOnInit`; from the store's constructor it threw when
     `aligned()` was read before a part existed.
+- Select round 7, after round 6 (pull request 174, merged), on main c573d230. Gated at `7daec1be`: every
+  static check and every suite passed. The four review texts, unedited, are in `helper32-reviews/`.
+  - form-control-next: the steps return the source of a value (kept, written, proposed), a settings change names its
+    kind. Output identical to main in 14,144 table cells and 749,632 runs of one and two events.
+  - `BrnSelectGovernor` split out of the store; `forceInvalid` on the root; content in `brn-select-value` and
+    `hlm-select-value`; the highlight stays while the popup closes; an opening is reported with the reason `none`.
+  - Equal-value specs in six libraries; the second-writer case pinned (owner decision: keep).
+  - `select-1x.json` is a full map: every 1.x selector, input, output and export has a row.
+  - A click dispatched on the item of a drag (sel-109) was built and taken out: with a real mouse it closed a popover
+    around the select. `brn-select-drag-in-popover.spec.ts` guards that. It waits for the engine.
+- Next: sel-213, 214, 219 (autofill with field errors), sel-286, 288, 289 (labels), then the filter parts (about 90
+  traces, `filter-next`).
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
@@ -116,6 +128,12 @@ None known.
 - sel-596: an element added to the page while open closes the popup on click.
 - sel-598, sel-600: a modal select does not close on an outside touch drag.
 - sel-558: focus returns at the start of the close.
+- sel-109, 110: the overlay tree takes a click that a component dispatches for the click that ends the press
+  (`model/brn-overlay-press.ts`, `clicked`).
+- sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): a press opens with `release: 'consumed'`
+  (`brn-popover-owner.ts:104`), so `press-released-outside` does not close.
+- sel-352 (and 353), as menu-112: `program-close` on a controlled popover that is closed is dropped
+  (`brn-popover-closed.ts:164`).
 - sel-161: `item-press` gives no instant (`brn-popover-press-instant.ts`), so a keyboard press on an
   item closes without the `click` instant.
 
