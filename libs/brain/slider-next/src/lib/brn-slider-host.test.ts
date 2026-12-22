@@ -5,7 +5,7 @@ import { BrnSliderImports } from '../index';
 import type { BrnSliderChangeDetails, BrnSliderCommitDetails } from './brn-slider-runner';
 import { settle } from './brn-slider-testing.test';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
-import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
+import type { BrnSliderRangeDrag, BrnSliderThumbAlignment } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
 
 type Value = BrnSliderNumericValue | null;
@@ -28,6 +28,8 @@ type Value = BrnSliderNumericValue | null;
 			[orientation]="orientation()"
 			[thumbCollisionBehavior]="collision()"
 			[thumbAlignment]="alignment()"
+			[rangeDrag]="rangeDrag()"
+			[inverted]="inverted()"
 			[disabled]="disabled()"
 			[format]="format()"
 			[locale]="locale()"
@@ -65,6 +67,8 @@ export class BrnTestSlider {
 	public readonly orientation = signal<BrnOrientation | undefined>(undefined);
 	public readonly collision = signal<BrnSliderThumbCollision | undefined>(undefined);
 	public readonly alignment = signal<BrnSliderThumbAlignment | undefined>(undefined);
+	public readonly rangeDrag = signal<BrnSliderRangeDrag | undefined>(undefined);
+	public readonly inverted = signal<boolean | undefined>(undefined);
 	public readonly disabled = signal(false);
 	public readonly format = signal<Intl.NumberFormatOptions | undefined>(undefined);
 	public readonly locale = signal<string | undefined>(undefined);
