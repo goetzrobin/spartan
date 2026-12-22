@@ -24,7 +24,8 @@ Four rules of a drag that no upstream test covers follow Base UI, each with a te
 
 - A horizontal drawer with snap points stays open when the drag turned back, if the first move that took the axis was
   10px or more ahead of the travel since the turn, until the drag moves forward past the threshold again
-  (`useSwipeDismiss.ts:100-124`, `669-702`).
+  (`useSwipeDismiss.ts:100-124`, `669-702`). A left drawer driven by a pointer closes all the same: its first move, without
+  travel, already counts as one to the left (`useSwipeDismiss.ts:682-689`).
 - A down or up drawer whose snap points are all invalid dismisses in both directions (`DrawerViewport.tsx:146-149`).
 - A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
 - Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).

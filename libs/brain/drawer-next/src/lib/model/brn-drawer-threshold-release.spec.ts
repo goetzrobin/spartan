@@ -1,7 +1,13 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { brnDrawerSwipeMovement } from './brn-drawer-derived';
-import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState, BrnDrawerSwipeSource } from './brn-drawer-model';
+import type {
+	BrnDrawerContext,
+	BrnDrawerEvent,
+	BrnDrawerState,
+	BrnDrawerSwipeBaseline,
+	BrnDrawerSwipeSource,
+} from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
 
@@ -16,16 +22,28 @@ const base: BrnDrawerContext = {
 
 type Point = readonly [number, number];
 
-function dragged(context: BrnDrawerContext, path: readonly Point[]): BrnDrawerState {
+interface DragStart {
+	readonly baseline: BrnDrawerSwipeBaseline;
+	readonly firstMoves: readonly Point[];
+	readonly popup: number;
+}
+
+const START: DragStart = { baseline: 'first-move', firstMoves: [[0, 0]], popup: 200 };
+
+function dragged(context: BrnDrawerContext, path: readonly Point[], start: DragStart = START): BrnDrawerState {
 	const at = ([x, y]: Point, time: number) => ({ clientX: brnPx(x), clientY: brnPx(y), time: brnMs(time) });
 	const events: readonly BrnDrawerEvent[] = [
 		{
 			type: 'measured',
-			layout: { popupHeight: brnPx(200), popupWidth: brnPx(200), viewportHeight: brnPx(400), rootFontSize: brnPx(16) },
+			layout: {
+				popupHeight: brnPx(start.popup),
+				popupWidth: brnPx(start.popup),
+				viewportHeight: brnPx(400),
+				rootFontSize: brnPx(16),
+			},
 		},
-		{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: at([0, 0], 10) },
-		{ type: 'swipe-moved', source: mouse, pointer: at([0, 0], 20) },
-		...path.map<BrnDrawerEvent>((point, index) => ({
+		{ type: 'swipe-pressed', baseline: start.baseline, source: mouse, pointer: at([0, 0], 10) },
+		...[...start.firstMoves, ...path].map<BrnDrawerEvent>((point, index) => ({
 			type: 'swipe-moved',
 			source: mouse,
 			pointer: at(point, 1000 * (index + 1)),
@@ -37,9 +55,9 @@ function dragged(context: BrnDrawerContext, path: readonly Point[]): BrnDrawerSt
 	);
 }
 
-function released(context: BrnDrawerContext, path: readonly Point[]): string {
+function released(context: BrnDrawerContext, path: readonly Point[], start: DragStart = START): string {
 	const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, time: brnMs(9000) };
-	return nextBrnDrawerState(dragged(context, path), release, context).state.kind;
+	return nextBrnDrawerState(dragged(context, path, start), release, context).state.kind;
 }
 
 describe('BrnDrawer drags decided by their travel, from Base UI useSwipeDismiss.ts', () => {
@@ -52,6 +70,8 @@ describe('BrnDrawer drags decided by their travel, from Base UI useSwipeDismiss.
 		[[150, 120], 'resting'],
 		[[150, 149], 'resting'],
 		[[12, 60, 150, 149], 'resting'],
+		[[9, 150, 120], 'dismissing'],
+		[[10, 150, 120], 'resting'],
 		[[5, 150, 120], 'dismissing'],
 		[[5, 60, 150, 120], 'dismissing'],
 		[[150, 120, 230], 'dismissing'],
@@ -60,10 +80,32 @@ describe('BrnDrawer drags decided by their travel, from Base UI useSwipeDismiss.
 		expect(released(right, across(travels))).toBe(kind);
 	});
 
+	it('keeps the dismissal of a left drawer on a reversal, since its first move already takes the axis without travel', () => {
+		const left: BrnDrawerContext = { ...base, swipeDirection: 'left' };
+		expect(released(left, across([-150, -120]))).toBe('dismissing');
+	});
+
+	it('cancels on a reversal for a touch that a scroller yielded, which has no move that only sets the baseline', () => {
+		const yielded: DragStart = { ...START, baseline: 'press', firstMoves: [] };
+		expect(released(right, across([150]), yielded)).toBe('dismissing');
+		expect(released(right, across([150, 120]), yielded)).toBe('resting');
+	});
+
+	it('looks for the turn from the press, not from the first move', () => {
+		const state = dragged(right, across([60]), { ...START, firstMoves: [[40, 0]] });
+		expect(state).toMatchObject({ kind: 'swiping', origin: { x: 40 }, turn: { from: { x: 0 }, last: { x: 60 } } });
+	});
+
 	it('dismisses a drawer without a valid snap point in both directions', () => {
 		expect(released(invalid, [[0, -101]])).toBe('dismissing');
 		expect(released(invalid, [[0, -100]])).toBe('resting');
 		expect(released(invalid, [[0, 101]])).toBe('dismissing');
+	});
+
+	it('treats an up drawer without a valid snap point the same, and keeps one without a height open', () => {
+		expect(released({ ...invalid, swipeDirection: 'up' }, [[0, 101]])).toBe('dismissing');
+		expect(released({ ...invalid, swipeDirection: 'up' }, [[0, -101]])).toBe('dismissing');
+		expect(released(invalid, [[0, 150]], { ...START, popup: 0 })).toBe('resting');
 	});
 
 	it('does not cancel the dismissal of that drawer on a reversal, since it takes both directions', () => {

@@ -1,7 +1,7 @@
-import type { BrnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 
-export const BRN_DRAWER_REVERSE_CANCEL_DISTANCE = 10;
+export const BRN_DRAWER_REVERSE_CANCEL_DISTANCE = brnPx(10);
 
 export type BrnDrawerReversal = 'none' | 'reversed';
 
@@ -12,8 +12,8 @@ export interface BrnDrawerTurn {
 
 export interface BrnDrawerReversalMove {
 	readonly before: BrnDrawerReversal;
-	readonly firstTravel: number;
-	readonly travelSinceTurn: number;
+	readonly firstTravel: BrnPx;
+	readonly travelSinceTurn: BrnPx;
 	readonly threshold: number;
 	readonly oneWay: boolean;
 }

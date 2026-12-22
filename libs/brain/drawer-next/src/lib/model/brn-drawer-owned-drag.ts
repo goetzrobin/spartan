@@ -1,3 +1,4 @@
+import { brnPx } from '@spartan-ng/brain/core/pure';
 import { brnDrawerSwipeSize, brnDrawerTakesBothWays } from './brn-drawer-derived';
 import { type BrnDrawerPoint, brnDrawerDisplacement, brnDrawerDragToward } from './brn-drawer-gesture';
 import type { BrnDrawerContext, BrnDrawerOwnedDrag } from './brn-drawer-model';
@@ -16,10 +17,10 @@ export function brnDrawerOwnedAfter(
 		const toward = brnDrawerDragToward(context.swipeDirection, bothWays, moved);
 		return toward === null
 			? null
-			: { toward, firstTravel: brnDrawerDisplacement(toward, moved.x, moved.y), reversal: 'none' };
+			: { toward, firstTravel: brnPx(brnDrawerDisplacement(toward, moved.x, moved.y)), reversal: 'none' };
 	}
 	const { toward, firstTravel, reversal } = state;
-	const travelSinceTurn = brnDrawerDisplacement(toward, turn.last.x - turn.from.x, turn.last.y - turn.from.y);
+	const travelSinceTurn = brnPx(brnDrawerDisplacement(toward, turn.last.x - turn.from.x, turn.last.y - turn.from.y));
 	const threshold = brnDrawerSwipeThreshold(brnDrawerSwipeSize(state.layout, context));
 	return {
 		toward,

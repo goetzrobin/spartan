@@ -47,7 +47,7 @@ export interface BrnDrawerPress {
 
 export interface BrnDrawerOwnedDrag {
 	readonly toward: BrnDrawerSwipeDirection;
-	readonly firstTravel: number;
+	readonly firstTravel: BrnPx;
 	readonly reversal: BrnDrawerReversal;
 }
 
