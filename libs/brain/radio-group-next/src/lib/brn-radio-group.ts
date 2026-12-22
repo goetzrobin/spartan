@@ -10,7 +10,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import { brnFocusStaysInside, brnOptional, type BrnOrientation } from '@spartan-ng/brain/core';
+import { brnControlValidity, brnFocusStaysInside, brnOptional, type BrnOrientation } from '@spartan-ng/brain/core';
 import { BRN_FIELDSET } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -28,12 +28,7 @@ import {
 	brnRadioGroupControlOptions,
 	type BrnRadioGroupRef,
 } from './brn-radio-group-token';
-import {
-	type BrnRadioControlFacts,
-	brnRadioGroupFilled,
-	brnRadioGroupMarks,
-	brnRadioValidity,
-} from './model/brn-radio-views';
+import { type BrnRadioControlFacts, brnRadioGroupFilled, brnRadioGroupMarks } from './model/brn-radio-views';
 
 const MODIFIER_KEYS = ['Shift'] as const;
 
@@ -146,7 +141,7 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 		filled: brnRadioGroupFilled(this._control.value()),
 		focused: this._control.focused(),
 		focusVisible: this._control.focusVisible(),
-		validity: brnRadioValidity(this._control.valid(), this.invalid()),
+		validity: brnControlValidity(this._control.valid(), this.invalid()),
 	}));
 	public readonly marks = computed(() => brnRadioGroupMarks(this.facts()));
 

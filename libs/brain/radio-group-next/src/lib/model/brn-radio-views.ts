@@ -1,8 +1,8 @@
+import type { BrnControlValidity } from '@spartan-ng/brain/core/pure';
 import type { BrnRadioState } from './brn-radio-model';
 
 export type BrnRadioDataState = 'checked' | 'unchecked';
 export type BrnRadioMark = '' | null;
-export type BrnRadioValidity = 'none' | 'valid' | 'invalid';
 
 export interface BrnRadioControlFacts {
 	readonly disabled: boolean;
@@ -13,7 +13,7 @@ export interface BrnRadioControlFacts {
 	readonly filled: boolean;
 	readonly focused: boolean;
 	readonly focusVisible: boolean;
-	readonly validity: BrnRadioValidity;
+	readonly validity: BrnControlValidity;
 }
 
 export interface BrnRadioGroupMarks {
@@ -43,11 +43,6 @@ const UNFOCUSABLE = -1;
 
 function mark(present: boolean): BrnRadioMark {
 	return present ? '' : null;
-}
-
-export function brnRadioValidity(valid: boolean | null, invalid: boolean): BrnRadioValidity {
-	if (invalid) return 'invalid';
-	return valid === true ? 'valid' : 'none';
 }
 
 export function brnRadioGroupMarks(facts: BrnRadioControlFacts): BrnRadioGroupMarks {

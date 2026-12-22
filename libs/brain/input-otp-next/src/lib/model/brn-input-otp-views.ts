@@ -1,8 +1,8 @@
+import type { BrnControlValidity } from '@spartan-ng/brain/core/pure';
 import type { BrnInputOtpState } from './brn-input-otp-model';
 import { brnInputOtpCharAt } from './brn-input-otp-value';
 
 export type BrnInputOtpMark = '' | null;
-export type BrnInputOtpValidity = 'none' | 'valid' | 'invalid';
 
 export interface BrnInputOtpFacts {
 	readonly value: string;
@@ -12,7 +12,7 @@ export interface BrnInputOtpFacts {
 	readonly required: boolean;
 	readonly touched: boolean;
 	readonly dirty: boolean;
-	readonly validity: BrnInputOtpValidity;
+	readonly validity: BrnControlValidity;
 }
 
 export interface BrnInputOtpMarks {
@@ -44,11 +44,6 @@ const NO_SLOT = -1;
 
 function mark(present: boolean): BrnInputOtpMark {
 	return present ? '' : null;
-}
-
-export function brnInputOtpValidity(valid: boolean | null, invalid: boolean): BrnInputOtpValidity {
-	if (invalid) return 'invalid';
-	return valid === true ? 'valid' : 'none';
 }
 
 export function brnInputOtpFocused<Slot>(state: BrnInputOtpState<Slot>): Slot | null {

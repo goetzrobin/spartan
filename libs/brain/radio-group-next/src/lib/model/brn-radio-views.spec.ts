@@ -1,3 +1,4 @@
+import { brnControlValidity } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import type { BrnRadioState } from './brn-radio-model';
 import {
@@ -10,7 +11,6 @@ import {
 	brnRadioStandaloneChecked,
 	brnRadioStartingStyle,
 	brnRadioTabIndex,
-	brnRadioValidity,
 } from './brn-radio-views';
 
 const NONE: BrnRadioControlFacts = {
@@ -78,8 +78,8 @@ describe('radio views', () => {
 	});
 
 	it('is invalid before it is valid, and shows no validity before a validation', () => {
-		expect([null, true, false].map((valid) => brnRadioValidity(valid, false))).toEqual(['none', 'valid', 'none']);
-		expect([null, true, false].map((valid) => brnRadioValidity(valid, true))).toEqual([
+		expect([null, true, false].map((valid) => brnControlValidity(valid, false))).toEqual(['none', 'valid', 'none']);
+		expect([null, true, false].map((valid) => brnControlValidity(valid, true))).toEqual([
 			'invalid',
 			'invalid',
 			'invalid',

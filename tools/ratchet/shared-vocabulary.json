@@ -108,6 +108,12 @@
 		"members": ["ignored", "closes"]
 	},
 	{
+		"name": "BrnControlValidity",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/control-validity\\.ts$",
+		"members": ["none", "valid", "invalid"]
+	},
+	{
 		"name": "BrnFormControlOutcome",
 		"importFrom": "@spartan-ng/brain/form-control-next",
 		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",

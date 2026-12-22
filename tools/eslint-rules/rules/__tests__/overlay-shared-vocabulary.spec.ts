@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { RULE_NAME, rule } from '../overlay-shared-vocabulary';
 import { run } from './tester';
 
@@ -48,6 +50,42 @@ run(RULE_NAME, rule, {
 			code: "type Side = 'top' | 'right' | 'bottom' | 'left';",
 			options,
 			filename: '/repo/lib/other.ts',
+			errors: [{ messageId: 'spelledOut' }],
+		},
+	],
+});
+
+const registry: unknown = JSON.parse(
+	readFileSync(path.join(__dirname, '../../../ratchet/shared-vocabulary.json'), 'utf8'),
+);
+const registered = [{ vocabularies: registry }];
+const radioViews = '/repo/libs/brain/radio-group-next/src/lib/model/brn-radio-views.ts';
+
+run(`${RULE_NAME} (registry)`, rule, {
+	valid: [
+		{
+			code: "export type BrnControlValidity = 'none' | 'valid' | 'invalid';",
+			options: registered,
+			filename: '/repo/libs/brain/core/pure/src/control-validity.ts',
+		},
+		{
+			code: "import type { BrnControlValidity } from '@spartan-ng/brain/core'; type V = BrnControlValidity;",
+			options: registered,
+			filename: radioViews,
+		},
+		{ code: "type Verdict = 'valid' | 'invalid';", options: registered, filename: radioViews },
+	],
+	invalid: [
+		{
+			code: "export type BrnRadioValidity = 'none' | 'valid' | 'invalid';",
+			options: registered,
+			filename: radioViews,
+			errors: [{ messageId: 'spelledOut' }],
+		},
+		{
+			code: "function validityOf(valid: boolean): 'invalid' | 'valid' | 'none' { return valid ? 'valid' : 'none'; }",
+			options: registered,
+			filename: '/repo/libs/brain/input-otp-next/src/lib/model/brn-input-otp-views.ts',
 			errors: [{ messageId: 'spelledOut' }],
 		},
 	],

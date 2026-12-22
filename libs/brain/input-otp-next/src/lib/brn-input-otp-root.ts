@@ -13,7 +13,13 @@ import {
 	type OnChanges,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnFocusStaysInside, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import {
+	brnControlValidity,
+	brnFocusStaysInside,
+	brnOptional,
+	brnOptionalBoolean,
+	type BrnUnset,
+} from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_MEMBERS,
@@ -41,12 +47,7 @@ import {
 	type BrnInputOtpNormalize,
 	type BrnInputOtpValidationType,
 } from './model/brn-input-otp-value';
-import {
-	brnInputOtpHiddenInput,
-	brnInputOtpRootMarks,
-	brnInputOtpValidity,
-	type BrnInputOtpFacts,
-} from './model/brn-input-otp-views';
+import { brnInputOtpHiddenInput, brnInputOtpRootMarks, type BrnInputOtpFacts } from './model/brn-input-otp-views';
 
 const ID_PREFIX = 'brn-input-otp-';
 
@@ -204,7 +205,7 @@ export class BrnInputOtpRoot implements BrnInputOtpRef, OnChanges {
 		required: this._control.required(),
 		touched: this._control.touched(),
 		dirty: this._control.dirty(),
-		validity: brnInputOtpValidity(this._control.valid(), this._control.invalid()),
+		validity: brnControlValidity(this._control.valid(), this._control.invalid()),
 	}));
 	public readonly marks = computed(() => brnInputOtpRootMarks(this.state(), this.facts()));
 	public readonly contextSettings = computed<BrnInputOtpContextSettings>(() => ({
