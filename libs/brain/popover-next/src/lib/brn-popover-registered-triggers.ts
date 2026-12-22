@@ -25,22 +25,14 @@ export function brnWithTrigger<Trigger>(
 	return [...others.slice(0, place), { id, trigger, holdsId: true }, ...others.slice(place)];
 }
 
-/** The holders of `before` keep their places. A trigger that gets a hold again stands behind them, as a new one does. */
-function regainedLast<Trigger>(before: Registered<Trigger>, after: Registered<Trigger>): Registered<Trigger> {
-	const held = new Set(before.filter(({ holdsId }) => holdsId).map(({ trigger }) => trigger));
-	const regained = after.filter(({ holdsId, trigger }) => holdsId && !held.has(trigger));
-	return [...after.filter((each) => !regained.includes(each)), ...regained];
-}
-
+/** A trigger that renames itself leaves its place and registers anew: a list that reuses elements does so too. */
 export function brnWithRenamedTrigger<Trigger>(
 	registered: Registered<Trigger>,
 	id: BrnTriggerId,
 	trigger: Trigger,
 ): Registered<Trigger> {
-	const renamed = released(registered, id).map((each) =>
-		each.trigger === trigger ? { id, trigger, holdsId: true } : each,
-	);
-	return regainedLast(registered, renamed);
+	const others = registered.filter((each) => each.trigger !== trigger);
+	return brnWithTrigger(others, id, trigger);
 }
 
 export function brnTriggerHolders<Trigger>(registered: Registered<Trigger>): ReadonlyMap<BrnTriggerId, Trigger> {
@@ -75,7 +67,8 @@ export interface BrnOwnerRename<Trigger> {
 /**
  * Who holds which id after a rename by the owner. A holder holds its new id. Of several holders with one
  * id, the trigger of the open popup keeps it, else the last in the list. A trigger that had lost its id
- * to another one holds its id again if nobody else does, but does not take the id of a remembered row.
+ * to another one holds its id again if nobody else does, but does not take the id that the
+ * popover remembers. Holders keep their places, and one that holds its id again stands behind them.
  */
 export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): Registered<Trigger> {
 	const { renamed, open, remembered } = rename;
@@ -86,5 +79,6 @@ export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): 
 		if (!holders.has(id) && id !== remembered) holders.set(id, trigger);
 	}
 	const decided = renamed.map((each) => ({ ...each, holdsId: holders.get(each.id) === each.trigger }));
-	return regainedLast(renamed, decided);
+	const regained = decided.filter(({ holdsId }, index) => holdsId && renamed[index]?.holdsId !== true);
+	return [...decided.filter((each) => !regained.includes(each)), ...regained];
 }

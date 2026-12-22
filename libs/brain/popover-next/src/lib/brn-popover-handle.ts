@@ -125,10 +125,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * new name: every trigger reads its new id in this call. With `triggerRenamed="close"` the popup
 	 * closes if the id of its trigger changes.
 	 *
-	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. If it gives
-	 * one id for two, the trigger of the open popup keeps it, else the last trigger. The popover
-	 * needs it for an id that no trigger holds now, of a row that is out of the list for example. If
-	 * `newId` throws, no id has changed, and the next call has to start from the same old ids.
+	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. The popover
+	 * asks it for ids that no trigger holds now, of a row that is out of the list for example. If `newId`
+	 * throws, no id has changed, and the next call has to start from the same old ids. If two triggers
+	 * end with one id, the trigger of the open popup keeps it, else the last one that held an id before.
 	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.

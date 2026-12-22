@@ -20,11 +20,11 @@ describe('the registered triggers of a popover', () => {
 		]);
 	});
 
-	it('keeps the place of a renamed trigger', () => {
+	it('puts a trigger that renames itself behind the others', () => {
 		const c = toBrnTriggerId('c');
 		expect([...brnTriggerHolders(brnWithRenamedTrigger(two, c, 'first'))]).toEqual([
-			[c, 'first'],
 			[b, 'second'],
+			[c, 'first'],
 		]);
 	});
 
@@ -91,5 +91,46 @@ describe('who holds an id after a rename by the owner', () => {
 		const holder = (open: string | undefined) =>
 			brnTriggerHolders(brnHoldersAfterOwner({ renamed, open, remembered: null })).get(a);
 		expect([holder('one'), holder('two'), holder(undefined)]).toEqual(['one', 'two', 'two']);
+	});
+});
+
+describe('without a rename by the owner', () => {
+	const ids = ['a', 'b', 'c'].map((id) => toBrnTriggerId(id));
+	const names = ['one', 'two', 'three'];
+	type Entry = BrnRegisteredTrigger<string>;
+	type Step = { readonly name: string; readonly id: BrnTriggerId | null };
+	const steps: readonly Step[] = names.flatMap((name) => [...ids, null].map((id) => ({ name, id })));
+
+	/** One map by id, as the handle had it before the list: a rename deletes the old id and sets the new one. */
+	function onMap(held: ReadonlyMap<BrnTriggerId, string>, from: BrnTriggerId | undefined, { name, id }: Step) {
+		const next = new Map(held);
+		if (from !== undefined && next.get(from) === name && id !== from) next.delete(from);
+		return id === null || id === from ? next : next.set(id, name);
+	}
+
+	function onList(list: readonly Entry[], from: BrnTriggerId | undefined, { name, id }: Step): readonly Entry[] {
+		if (id === null) return list.filter(({ trigger }) => trigger !== name);
+		if (id === from) return list;
+		return from === undefined ? brnWithTrigger(list, id, name) : brnWithRenamedTrigger(list, id, name);
+	}
+
+	it('finds the same triggers in the same order as one map by id, in every sequence of five changes', () => {
+		const different: string[] = [];
+		const counted = { sequences: 0 };
+		const walk = (list: readonly Entry[], held: ReadonlyMap<BrnTriggerId, string>, path: readonly string[]): void => {
+			if (JSON.stringify([...brnTriggerHolders(list)]) !== JSON.stringify([...held])) different.push(path.join(' '));
+			if (path.length === 5) {
+				counted.sequences += 1;
+				return;
+			}
+			for (const step of steps) {
+				const from = list.find(({ trigger }) => trigger === step.name)?.id;
+				if (from === undefined && step.id === null) continue;
+				walk(onList(list, from, step), onMap(held, from, step), [...path, `${step.name}:${step.id ?? 'gone'}`]);
+			}
+		};
+		walk([], new Map(), []);
+		expect(different).toEqual([]);
+		expect(counted.sequences).toBeGreaterThan(100_000);
 	});
 });

@@ -1,0 +1,212 @@
+import { TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
+import type { BrnHandleTarget } from './brn-popover-handle';
+import { anchor, holder, opened, type Rows, settled } from './brn-popover-rows-testing.test';
+import { toBrnTriggerId } from './model/brn-popover-model';
+
+function popoverOf(list: Rows): BrnHandleTarget {
+	const target = list.handle.target();
+	if (target === null) throw new Error('the handle has no popover');
+	return target;
+}
+
+const stateOf = (list: Rows) => popoverOf(list).api.state();
+
+async function closed(list: Rows): Promise<void> {
+	list.handle.close();
+	await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
+}
+
+/** Each test shows what happens today. A change that solves a limit turns its test around. */
+describe('known limits of a rename: ids the popover keeps under the old name', () => {
+	it('closed: the last trigger, which a later open by the api returns the focus to', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		await closed(list);
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', lastTrigger: 'x-a' });
+	});
+
+	it('suspended: the last trigger', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.host.suspended.set(true);
+		await TestBed.tick();
+		await vi.waitFor(() => expect(stateOf(list).kind).toBe('suspended'));
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'suspended', lastTrigger: 'x-a' });
+	});
+
+	it('open by the api: the trigger the focus falls back to', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		await closed(list);
+		list.handle.open(null);
+		expect(stateOf(list)).toMatchObject({ kind: 'open', owner: { trigger: null, fallback: 'x-a' } });
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'open', owner: { trigger: null, fallback: 'x-a' } });
+	});
+
+	it('a hover that still waits to open', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		await closed(list);
+		popoverOf(list).hover.triggerEntered(toBrnTriggerId('x-b'), 10_000, 'hover', false);
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: { trigger: 'x-b' } });
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: { trigger: 'x-b' } });
+	});
+
+	it('closing: a trigger that renames itself', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.handle.close();
+		list.buttons[0]?.show('c');
+		await Promise.resolve();
+		expect(stateOf(list)).toMatchObject({ kind: 'closing', owner: { trigger: 'x-a' } });
+	});
+
+	it('open without a trigger: the trigger at the place of the row that left renames itself', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[0]?.remove();
+		await settled();
+		list.buttons[1]?.show('a');
+		await settled();
+		expect(anchor(list)).toBe('x-a');
+		expect(holder(list, 'x-a')).toBe(list.buttons[1]?.element);
+		list.buttons[1]?.show('c');
+		await settled();
+		expect(anchor(list)).toBe('x-a');
+		expect(holder(list, 'x-a')).toBeUndefined();
+	});
+});
+
+describe('known limits of two triggers with one id', () => {
+	it('a popup opened from the first sits at the second', async () => {
+		const list = await opened(['a', 'b', 'c'], 'c');
+		await closed(list);
+		list.buttons[1]?.show('a');
+		await settled();
+		list.handle.open('x-a');
+		expect(list.buttons[0]?.element.isEqualNode(list.buttons[1]?.element ?? null)).toBe(true);
+		expect(holder(list, 'x-a')).toBe(list.buttons[1]?.element);
+	});
+
+	it('the first, refused the id of a row that left, is not found after the popup closed', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[1]?.show('a');
+		await settled();
+		list.buttons[1]?.remove();
+		await settled();
+		list.ownerRenamed('y');
+		await closed(list);
+		expect(holder(list, 'y-a')).toBeUndefined();
+		expect(() => list.handle.open('y-a')).toThrow('no trigger uses the id "y-a"');
+		list.ownerRenamed('z');
+		expect(holder(list, 'z-a')).toBe(list.buttons[0]?.element);
+	});
+});
+
+describe('known limits of the call itself', () => {
+	it('an error of a trigger: the triggers before it have their new ids, and the popover does not hear of them', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		const answers = ['y-a'];
+		const next = answers[Symbol.iterator]();
+		expect(() =>
+			list.call(
+				(id) => id.replace('x-', 'y-'),
+				() => {
+					const answer = next.next();
+					if (answer.done === true) throw new Error('no name for this row');
+					return answer.value;
+				},
+			),
+		).toThrow('no name for this row');
+		expect([...list.handle.triggers().keys()]).toEqual(['y-a', 'x-b']);
+		expect(list.handle.triggerId()).toBe('x-a');
+	});
+
+	it('a second call from the `openChangeDetails` handler of the close it causes: the closing popup keeps the first new id', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.host.mode.set('close');
+		await TestBed.tick();
+		list.host.onChange.set(() => list.ownerRenamed('z'));
+		list.ownerRenamed('y');
+		expect([...list.handle.triggers().keys()]).toEqual(['z-a', 'z-b']);
+		expect(anchor(list)).toBe('y-a');
+	});
+
+	it('a multi-line inline trigger: the popup forgets the line it was opened from', async () => {
+		const list = await opened(['a', 'b'], 'a', 'span');
+		const [first] = list.buttons;
+		if (first === undefined) throw new Error('no trigger');
+		const box = document.body.appendChild(document.createElement('div'));
+		box.style.cssText = 'width: 60px; font: 16px monospace;';
+		first.element.textContent = 'aaaa bbbb cccc';
+		box.append(first.element);
+		const { inline } = popoverOf(list).parts;
+		inline.enable();
+		const lines = first.element.getClientRects();
+		expect(lines.length).toBeGreaterThan(1);
+		const line = lines[lines.length - 1];
+		if (line === undefined) throw new Error('no line');
+		inline.pointerOnTrigger(toBrnTriggerId('x-a'), first.element, line.x + 1, line.y + 1, 'closed');
+		const top = (id: string) =>
+			inline.reference()?.(first.element, toBrnTriggerId(id), 'bottom').getBoundingClientRect().top;
+		const plain = top('another-trigger');
+		expect(top('x-a')).not.toBe(plain);
+		list.ownerRenamed('y');
+		expect(top('y-a')).toBe(plain);
+		box.remove();
+	});
+
+	it('`triggerRenamed` close: the popup closes, although the app already asked for another trigger', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.host.mode.set('close');
+		list.host.wanted.set('y-b');
+		await TestBed.tick();
+		list.ownerRenamed('y');
+		await settled();
+		expect(list.handle.isOpen()).toBe(false);
+	});
+
+	it('a row that comes back under a new name plays its enter animation again', async () => {
+		const style = document.head.appendChild(document.createElement('style'));
+		style.textContent =
+			'@keyframes brn-limit-enter { from { opacity: 0.5; } to { opacity: 1; } } ' +
+			'[data-brn-limit] { animation: brn-limit-enter 10s !important; }';
+		onTestFinished(() => style.remove());
+		const run = async (rename: boolean): Promise<number> => {
+			const list = await opened(['a', 'b'], 'a');
+			for (const { element } of list.buttons) onTestFinished(() => element.remove());
+			document.body.append(...list.buttons.map(({ element }) => element));
+			const positioner = await vi.waitFor(() => {
+				const found = [...document.querySelectorAll('[data-brn-popover-positioner]')].at(-1);
+				if (found === undefined) throw new Error('no popup');
+				return found;
+			});
+			const [popup] = positioner.children;
+			if (popup === undefined) throw new Error('no popup');
+			popup.setAttribute('data-brn-limit', '');
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			list.buttons[0]?.show('c');
+			list.buttons[1]?.show('d');
+			await vi.waitFor(() => expect(positioner.hasAttribute('data-anchor-hidden')).toBe(true));
+			if (rename) list.ownerRenamed('y');
+			list.buttons[1]?.show('a');
+			await vi.waitFor(() => expect(positioner.hasAttribute('data-anchor-hidden')).toBe(false));
+			const enter = popup.getAnimations().find((animation) => animation instanceof CSSAnimation);
+			return Number(enter?.currentTime);
+		};
+		expect(await run(false)).toBeGreaterThan(400);
+		expect(await run(true)).toBeLessThan(400);
+	});
+});
+
+describe('known limits of a list that reuses its triggers, as before the rename by the owner', () => {
+	it('a popup without a trigger jumps when the first trigger renames itself', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		await closed(list);
+		list.handle.open(null);
+		const first = () => [...list.handle.triggers().values()][0]?.element;
+		expect(first()).toBe(list.buttons[0]?.element);
+		list.buttons[0]?.show('c');
+		await settled();
+		expect(first()).toBe(list.buttons[1]?.element);
+	});
+});

@@ -1,96 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BrnPopoverImports } from '../index';
-import { createBrnPopoverHandle } from './brn-popover-handle';
-import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
+import { anchor, holder, opened, type Rows, settled } from './brn-popover-rows-testing.test';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import { toBrnTriggerId } from './model/brn-popover-model';
-
-@Component({
-	imports: [BrnPopoverImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnPopover [handle]="handle" [triggerId]="wanted()" [triggerRenamed]="mode()">
-			<div brnPopoverPopup *brnPopoverPortal>Popup</div>
-		</div>
-	`,
-})
-class HandleHost {
-	public readonly handle = createBrnPopoverHandle();
-	public readonly wanted = signal<string | undefined>(undefined);
-	public readonly mode = signal<'follow' | 'close'>('follow');
-}
-
-/** Buttons that a list reuses for its rows, under an owner that puts its own name before the row. */
-class Rows {
-	private readonly _names: { owner: string; idOf: ((row: string) => string) | null } = { owner: 'x', idOf: null };
-	public readonly host = TestBed.createComponent(HandleHost).componentInstance;
-	public readonly handle = this.host.handle;
-	public readonly buttons: readonly { readonly element: HTMLElement; show(row: string): void; remove(): void }[];
-
-	constructor(rows: readonly string[]) {
-		this.buttons = rows.map((first) => this._button(first));
-	}
-
-	/** The owner names its buttons by `idOf`, a button of its own keeps what `own` gave it. */
-	public call(newId: (id: string) => string, idOf: (row: string) => string): void {
-		this._names.idOf = idOf;
-		this.handle.ownerRenamed((id) => toBrnTriggerId(newId(id)));
-	}
-
-	/** Gives the owner another name without telling the handle. */
-	public name(owner: string): void {
-		this._names.owner = owner;
-	}
-
-	public ownerRenamed(owner: string): void {
-		const before = this._names.owner;
-		this._names.owner = owner;
-		this.handle.ownerRenamed((id) => toBrnTriggerId(id.replace(new RegExp(`^${before}-`), `${owner}-`)));
-	}
-
-	private _button(first: string) {
-		const shown = { row: first };
-		const element = document.createElement('button');
-		const id = () => toBrnTriggerId(this._names.idOf?.(shown.row) ?? `${this._names.owner}-${shown.row}`);
-		const cell = new BrnPopoverTriggerCell({
-			element,
-			disabled: () => false,
-			payload: () => `row ${shown.row}`,
-			closeDelay: () => 0,
-			press: () => 'toggles',
-			ownerRenamed: () => cell.rename(id(), 'owner'),
-		});
-		cell.register(this.handle, id());
-		return {
-			element,
-			show: (row: string) => {
-				shown.row = row;
-				cell.rename(id(), 'trigger');
-			},
-			remove: () => cell.unregister(),
-		};
-	}
-}
-
-async function opened(rows: readonly string[], row: string): Promise<Rows> {
-	const list = new Rows(rows);
-	await TestBed.tick();
-	list.handle.open(`x-${row}`);
-	expect(list.handle.triggerId()).toBe(`x-${row}`);
-	return list;
-}
-
-function holder(list: Rows, id: string): HTMLElement | undefined {
-	return list.handle.triggers().get(toBrnTriggerId(id))?.element;
-}
-
-function anchor(list: Rows): string | null {
-	const target = list.handle.target();
-	return target === null ? null : brnPopoverAnchorTrigger(target.api.state());
-}
-
-const settled = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe.each([
 	['without a rename by the owner', 'x'],
@@ -345,7 +256,7 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 
 	it('the one that lost it is found again when the owner gives it an id of its own', async () => {
 		const list = await shared();
-		const names = ['t', 'x-a', 'x-c'];
+		const names = ['x-a', 't', 'x-c'];
 		const next = names[Symbol.iterator]();
 		list.call(
 			(id) => (id === 'x-a' ? 't' : id),
@@ -386,7 +297,7 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 	it('the popover hears of an id that is held again, also when that trigger keeps its id', async () => {
 		const list = await shared();
 		const events = sent(list);
-		const names = ['x-a', 't', 'x-c'];
+		const names = ['t', 'x-a', 'x-c'];
 		const next = names[Symbol.iterator]();
 		list.call(
 			(id) => (id === 'x-a' ? 't' : id),

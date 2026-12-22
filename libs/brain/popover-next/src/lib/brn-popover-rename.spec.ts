@@ -104,6 +104,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 		expect(heard).not.toContainEqual({ type: 'payload-changed', trigger: 'edit-b' });
 	});
 
+	it('known limit: when the list scrolls back up, the open row hears of the payload of another row', async () => {
+		const fixture = TestBed.createComponent(RecycledRows);
+		fixture.componentInstance.offset.set(1);
+		await settle(fixture);
+		await press(fixture, slot(0));
+		expect(popup()?.textContent?.trim()).toBe('Row b');
+		const send = vi.spyOn(fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover), 'send');
+		fixture.componentInstance.offset.set(0);
+		await settle(fixture);
+
+		expect(send.mock.calls.map(([event]) => event)).toContainEqual({ type: 'payload-changed', trigger: 'edit-b' });
+		expect(popup()?.textContent?.trim()).toBe('Row b');
+	});
+
 	it('close: reusing the button for another row closes the popup', async () => {
 		const fixture = await openFirstRow('close');
 		fixture.componentInstance.offset.set(1);
