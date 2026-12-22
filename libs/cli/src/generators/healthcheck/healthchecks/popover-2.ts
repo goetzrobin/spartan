@@ -161,7 +161,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 
 			if (trigger && name === 'type' && kind === 'input')
 				add('trigger-type', attribute.start, raw, [rename(attribute, 'attr.type')]);
-			if (tag.name === 'ng-template' && content && name === 'context' && kind === 'input') {
+			if (tag.name === 'ng-template' && content && name === 'context' && kind === 'input' && !own.has(tag)) {
 				add('content-context', attribute.start, raw);
 			}
 			if ((content || trigger) && name === 'class' && kind === 'plain' && value) {

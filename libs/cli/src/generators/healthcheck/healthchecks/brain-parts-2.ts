@@ -199,18 +199,18 @@ function templateParts(
 			if (part === undefined) return [];
 			const name = `brn${part.to}`;
 			const other = part.library === 'popover' && isPopoverTemplate(tag) ? own.get(tag) : undefined;
-			// `Select 2.0` reports its content, with the row of the select map
-			if (other === 'Select') return [];
 			if (other !== undefined) {
 				const hasClass =
 					/\bclass\s*:/.test(attribute.value ?? '') ||
 					(tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'class' && kind !== 'ref'));
+				const hasContext = tag.name === 'ng-template' && tag.attributes.some(({ name }) => name === 'context');
 				return report(
 					`becomes *brn${other}Portal with brn${other}Popup`,
 					'That content has a portal and a popup of its own in 2.0',
 					`write *brn${other}Portal and brn${other}Popup on the element with brn${other}Content, in place of that and of ` +
 						`brn${part.from}, import Brn${other}Portal and Brn${other}Popup, ` +
 						(hasClass ? 'put the class of the template on that element, because the portal takes none, ' : '') +
+						(hasContext ? `give its context to the portal as brn${other}PortalContext, ` : '') +
 						(tag.name === 'ng-template' ? 'remove the ng-template, ' : '') +
 						`and remove brnPopover beside brn${other}, which brings its own`,
 				);
