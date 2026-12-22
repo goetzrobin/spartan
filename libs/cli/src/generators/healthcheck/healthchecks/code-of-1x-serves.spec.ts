@@ -912,6 +912,17 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			},
 		);
 
+		it('leaves a test with a part it cannot convert whole, while another file changes', async () => {
+			const test = select('<brn-select><hlm-select-trigger><brn-select-value /></hlm-select-trigger></brn-select>');
+			tree.write('app/a.spec.ts', test);
+			tree.write(FILE, select('<brn-select></brn-select>'));
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/a.spec.ts', 'utf-8')).toBe(test);
+			expect(tree.read(FILE, 'utf-8')).toContain('<hlm-select></hlm-select>');
+		});
+
 		it('says nothing about a select in a comment', async () => {
 			tree.write('app/part.html', '<!-- <brn-select></brn-select> --><p></p>');
 

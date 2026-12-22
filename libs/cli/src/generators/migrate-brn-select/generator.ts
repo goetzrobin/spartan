@@ -14,7 +14,7 @@ const HELM_SELECT_FILE = /hlm-select(-.*)?\.ts$/;
 
 /** Whether a file has an element of the 1.x select that the fix cannot convert. */
 export const needsPerson = (file: string, text: string, isOn2: boolean) =>
-	/<brn-select-/.test(text) || convertSelectTemplates(file, text, isOn2) === null;
+	convertSelectTemplates(file, text, isOn2) === null;
 
 /** Whether the fix leaves a file to a person. The brain select as attributes has no helm select in its place. */
 export function usesBrainSelectParts(tree: Tree): (file: string) => boolean {

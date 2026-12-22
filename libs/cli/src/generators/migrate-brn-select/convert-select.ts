@@ -166,6 +166,8 @@ function stringsOf(content: string): { start: number; text: string; source: stri
  * without a part of 1.x stays as it is. `isOn2` says whether the helm select is the one of 2.0.
  */
 export function convertSelectTemplates(file: string, content: string, isOn2: boolean): string | null {
+	// an element of brain below the root has no helm element that does the same
+	if (/<brn-select-/.test(content)) return null;
 	if (!CHANGED_SELECT.test(content)) return content;
 	const strings = file.endsWith('.ts') ? stringsOf(content) : [{ start: 0, text: content, source: content }];
 	if (!strings.some(({ text }) => CHANGED_SELECT.test(withoutComments(text)))) return content;
