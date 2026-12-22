@@ -91,7 +91,10 @@ throwing form keeps from the parent (`brn-calendar-failing-form.spec.ts` pins bo
 Limit of a typed day: one that the BROWSER's zone skipped is lost inside `parse` (`review-25`, finding 2). In a browser in
 Samoa, 30/12/2011 is taken as the 31st with `timeZone="UTC"` and without a time zone.
 
-Open: `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
+Open, from `review-28`, finding 6: `minSelected` above `maxSelected`, or a limit that is no number, refuses every typed
+list without a word. It wants a dev-mode error in the calendar and the date picker together.
+
+helper37 has it (`claude/helper37-field-selection`): `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
 to the old text (`20/06/2024` and then `1` gives `20/06/20241`). Run in the helm field, one date.
 
 `timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day

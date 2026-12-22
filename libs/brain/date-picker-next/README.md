@@ -10,6 +10,18 @@ else at the trigger that opened it. It is never placed at the clear button.
 A picker without a text field gives its own `id` to its first trigger. A trigger that is added later keeps the id it
 got, also when the first one is removed. Set `id` on a trigger that a `<label for>` of yours points at.
 
+## Several dates
+
+With `mode="multiple"` the value is a list of dates. `null` is taken as an empty list, and a clear gives `[]`.
+
+- `displayFormat`, `editFormat` and `parse` are functions of one date. The picker joins and splits the text with
+  `displaySeparator` and `editSeparator`, which are `", "`. The config sets them per mode:
+  `editSeparator: { multiple: '; ' }`.
+- The edit separator must not be in the text of a date. In dev mode that is an error.
+- `minSelected` and `maxSelected` limit presses and typed text. A typed list with too few or too many dates is refused.
+- The value must fit the mode. A list in a picker of one date, or one date in a picker of several, shows as empty, but
+  the form control keeps the value and `Validators.required` still passes. Change `mode` and the value together.
+
 ## Time zone
 
 Set `timeZone` on the date picker, not on its calendar. The dates and functions you pass use two kinds of date:

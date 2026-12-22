@@ -14,12 +14,9 @@ import type { BrnDatePickerParsed } from './model/brn-date-picker-text-model';
 
 export type BrnDatePickerMode = Exclude<BrnCalendarMode, 'range'>;
 
-export type BrnDatePickerSeparators = Readonly<Record<Exclude<BrnCalendarMode, 'single'>, string>>;
+export type BrnDatePickerSeparators = Readonly<Partial<Record<Exclude<BrnCalendarMode, 'single'>, string>>>;
 
-export const BRN_DATE_PICKER_SEPARATOR_IN_DATE =
-	'BrnDatePicker: editFormat writes the edit separator inside a date. ' +
-	'The typed text could not be split into dates again. ' +
-	'Fix: set `editSeparator` to a text that a date never has, or use another `editFormat`.';
+export const BRN_DATE_PICKER_SEPARATORS: Required<BrnDatePickerSeparators> = { multiple: ', ', range: ' - ' };
 
 export type BrnDatePickerDateText<D> = (date: D) => string;
 
@@ -32,7 +29,7 @@ export function brnDatePickerSeparatorOf(mode: BrnCalendarMode, separators: BrnD
 		}
 		case 'multiple':
 		case 'range': {
-			return separators[mode];
+			return separators[mode] ?? BRN_DATE_PICKER_SEPARATORS[mode];
 		}
 	}
 }
@@ -71,7 +68,9 @@ export function brnDatePickerJoined<D>(
 	format: BrnDatePickerDateText<D>,
 	separator: string,
 ): string {
-	return brnDatePickerDates(selection).map(format).join(separator);
+	return brnDatePickerDates(selection)
+		.map((date) => format(date))
+		.join(separator);
 }
 
 function splitAt(separator: string): string {
@@ -88,6 +87,21 @@ export function brnDatePickerSeparatorClashes(mode: BrnCalendarMode, text: strin
 			return separator === '' || text.includes(splitAt(separator));
 		}
 	}
+}
+
+export function brnRequireDatePickerSeparator(mode: BrnCalendarMode, text: string, separator: string): void {
+	if (!brnDatePickerSeparatorClashes(mode, text, separator)) return;
+	if (separator === '') {
+		throw new Error(
+			'BrnDatePicker: editSeparator is empty. The typed text could not be split into dates. ' +
+				'Fix: set `editSeparator` to a text that a date never has.',
+		);
+	}
+	throw new Error(
+		`BrnDatePicker: editFormat writes "${text}", and the edit separator splits at "${splitAt(separator)}" inside it. ` +
+			'The typed text could not be split into dates again. ' +
+			'Fix: set `editSeparator` to a text that a date never has, or use another `editFormat`.',
+	);
 }
 
 function textsOf(mode: BrnCalendarMode, text: string, separator: string): readonly string[] {
