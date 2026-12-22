@@ -29,6 +29,11 @@ class Rows {
 		this.buttons = rows.map((first) => this._button(first));
 	}
 
+	/** Gives the owner another name without telling the handle. */
+	public name(owner: string): void {
+		this._names.owner = owner;
+	}
+
 	public ownerRenamed(owner: string): void {
 		const before = this._names.owner;
 		this._names.owner = owner;
@@ -42,7 +47,7 @@ class Rows {
 		const cell = new BrnPopoverTriggerCell({
 			element,
 			disabled: () => false,
-			payload: () => undefined,
+			payload: () => `row ${shown.row}`,
 			closeDelay: () => 0,
 			press: () => 'toggles',
 			ownerRenamed: () => cell.rename(id(), 'owner'),
@@ -69,6 +74,11 @@ async function opened(rows: readonly string[], row: string): Promise<Rows> {
 
 function holder(list: Rows, id: string): HTMLElement | undefined {
 	return list.handle.triggers().get(toBrnTriggerId(id))?.element;
+}
+
+function anchor(list: Rows): string | null {
+	const target = list.handle.target();
+	return target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 }
 
 const settled = () => new Promise<void>((resolve) => setTimeout(resolve));
@@ -194,4 +204,109 @@ it('tells a closing popover, which still sits at its trigger', async () => {
 	expect(state()?.kind).toBe('closing');
 	list.ownerRenamed('y');
 	expect(state()).toMatchObject({ kind: 'closing', owner: { trigger: 'y-a' } });
+});
+
+describe('what ownerRenamed(newId) does with the answer of newId', () => {
+	it('an id no trigger holds: the popover remembers it for the trigger that takes it', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[0]?.remove();
+		expect(anchor(list)).toBe('x-a');
+		list.ownerRenamed('y');
+		expect(anchor(list)).toBe('y-a');
+		expect(holder(list, 'y-a')).toBeUndefined();
+		list.buttons[1]?.show('a');
+		await settled();
+		expect(anchor(list)).toBe('y-a');
+		expect(holder(list, 'y-a')).toBe(list.buttons[1]?.element);
+	});
+
+	it('the old id: the popover hears nothing', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		const before = list.handle.target()?.api.state();
+		list.handle.ownerRenamed((id) => id);
+		await settled();
+		expect(list.handle.target()?.api.state()).toBe(before);
+		expect([...list.handle.triggers().keys()]).toEqual(['x-a', 'x-b']);
+	});
+
+	it.each(['a', 'b'])('one id for two old ones: the popup stays with its own trigger, open from %s', async (open) => {
+		const list = await opened(['a', 'b', 'c'], open);
+		const own = open === 'a' ? 0 : 1;
+		list.buttons[2]?.remove();
+		list.handle.ownerRenamed((id) => (id === 'x-a' || id === 'x-b' ? toBrnTriggerId('one') : id));
+		list.buttons[own]?.show('d');
+		await settled();
+		expect(list.handle.triggerId()).toBeNull();
+	});
+
+	it('an error: it reaches the owner, and no id has changed', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		const state = list.handle.target()?.api.state();
+		list.name('y');
+		expect(() =>
+			list.handle.ownerRenamed(() => {
+				throw new Error('no name for this id');
+			}),
+		).toThrow('no name for this id');
+		await settled();
+		expect([...list.handle.triggers().keys()]).toEqual(['x-a', 'x-b']);
+		expect(list.handle.target()?.api.state()).toBe(state);
+	});
+
+	it('an error in a pass that already changed other triggers: the pass ends as without the call', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[1]?.remove();
+		list.name('y');
+		expect(() =>
+			list.handle.ownerRenamed((id) => {
+				if (id === 'x-b') throw new Error('no name for this id');
+				return id;
+			}),
+		).toThrow('no name for this id');
+		await settled();
+		expect(list.handle.triggerId()).toBe('x-a');
+		expect([...list.handle.triggers().keys()]).toEqual(['x-a']);
+	});
+
+	it('an id that the open trigger does not take: the id of the trigger wins', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('other') : id));
+		await settled();
+		expect(list.handle.triggerId()).toBe('x-a');
+	});
+
+	it('the same in a pass with other changes: they still count', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[1]?.remove();
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('other') : id));
+		list.buttons[0]?.show('c');
+		await settled();
+		expect(list.handle.triggerId()).toBeNull();
+	});
+});
+
+it('keeps the payload of a removed trigger over a rename by the owner', async () => {
+	const list = await opened(['a', 'b'], 'a');
+	expect(list.handle.payload()).toBe('row a');
+	list.buttons[0]?.remove();
+	await settled();
+	expect(list.handle.payload()).toBe('row a');
+	list.ownerRenamed('y');
+	expect(list.handle.payload()).toBe('row a');
+});
+
+it('a trigger that lost its id does not get it back by a rename of the owner', async () => {
+	const list = await opened(['a', 'b'], 'b');
+	list.buttons[0]?.show('b');
+	list.buttons[1]?.show('b');
+	list.buttons[1]?.show('c');
+	list.buttons[1]?.show('b');
+	await settled();
+	expect(holder(list, 'x-b')).toBe(list.buttons[1]?.element);
+	expect(list.handle.triggerId()).toBe('x-b');
+	list.buttons[1]?.show('d');
+	list.ownerRenamed('y');
+	await settled();
+	expect(list.handle.triggerId()).toBe('y-d');
+	expect(holder(list, 'y-b')).toBeUndefined();
 });

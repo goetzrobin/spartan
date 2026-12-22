@@ -50,3 +50,19 @@ export function brnRenamedKeys<Trigger>(
 ): ReadonlyMap<BrnTriggerId, Trigger> {
 	return new Map([...triggers].map(([id, trigger]) => [newId(id), trigger]));
 }
+
+/** The triggers whose id another one took, each with the new id of that id. */
+export function brnEvictedTriggers<Trigger>(
+	registered: Registered<Trigger>,
+	newId: (id: BrnTriggerId) => BrnTriggerId,
+): ReadonlyMap<Trigger, BrnTriggerId> {
+	return new Map(registered.filter(({ holdsId }) => !holdsId).map(({ id, trigger }) => [trigger, newId(id)]));
+}
+
+/** A new name for an id does not give it back to a trigger that lost it. Another id does. */
+export function brnStillEvicted<Trigger>(
+	registered: Registered<Trigger>,
+	evicted: ReadonlyMap<Trigger, BrnTriggerId>,
+): Registered<Trigger> {
+	return registered.map((each) => (evicted.get(each.trigger) === each.id ? { ...each, holdsId: false } : each));
+}

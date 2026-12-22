@@ -3,8 +3,10 @@ import type { BrnHoverGlue } from './brn-popover-hover';
 import type { BrnPopoverInline } from './brn-popover-inline';
 import {
 	type BrnRegisteredTrigger,
+	brnEvictedTriggers,
 	brnHoldersLast,
 	brnRenamedKeys,
+	brnStillEvicted,
 	brnTriggerHolders,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
@@ -120,19 +122,33 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	/**
-	 * Tells the popover that the owner of the triggers gave them new ids. Every trigger takes its new id
-	 * in this call. `newId` gives the new id of an id the owner gave, and any other id as it is: the
-	 * popover may know an id that no trigger holds now, of a row that is out of the list for example.
+	 * Tells the popover that the owner of the triggers gave them new ids. Call it once the owner has its
+	 * new name: every trigger reads its new id in this call.
+	 *
+	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. The popover
+	 * needs it for an id that no trigger holds now, of a row that is out of the list for example. An id
+	 * that a trigger has now wins over `newId`. An error in `newId` leaves every id as it was.
 	 */
 	public ownerRenamed(newId: (id: BrnTriggerId) => BrnTriggerId): void {
 		const target = this.target();
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
+		const expected = known === null ? null : newId(known);
 		const holder = known === null ? undefined : this._triggers().get(known);
+		const pending = known === null ? undefined : this._beforeRenames?.get(known);
+		const batch = this._beforeRenames === null ? null : brnRenamedKeys(this._beforeRenames, newId);
+		const removed = this._loose().removed;
+		const loose = removed === null ? null : { ...removed, id: newId(removed.id) };
+		const evicted = brnEvictedTriggers(this._registered(), newId);
+
 		for (const each of brnHoldersLast(this._registered())) each.ownerRenamed();
-		if (this._beforeRenames !== null) this._beforeRenames = brnRenamedKeys(this._beforeRenames, newId);
-		if (target === null || known === null) return;
-		const to = holder?.registeredAs() ?? newId(known);
-		if (to !== known) target.send({ type: 'trigger-renamed', from: known, to }, null);
+		this._registered.update((registered) => brnStillEvicted(registered, evicted));
+		this._loose.update((now) => ({ ...now, removed: loose }));
+		const to = holder?.registeredAs() ?? expected;
+		this._beforeRenames =
+			batch === null || to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
+		if (target !== null && known !== null && to !== null && to !== known) {
+			target.send({ type: 'trigger-renamed', from: known, to }, null);
+		}
 	}
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
