@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	checkLegacy,
@@ -19,7 +21,9 @@ import {
 	parseIdSources,
 	parseTraces,
 	readMigrations,
+	readRoadmap,
 	renderMap,
+	runMap,
 	score,
 	scoreAll,
 	summarize,
@@ -222,7 +226,8 @@ describe('parity scoreboard', () => {
 		for (const message of [
 			MESSAGES.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 4),
 			MESSAGES.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 6),
-			MESSAGES.staleMap(),
+			MESSAGES.roadmap('is not a JSON list'),
+			MESSAGES.roadmap('has no `primitive` or no `state` text in row 3'),
 			MESSAGES.unknownComponent('nope', ['popover', 'tooltip']),
 		]) {
 			assert.deepEqual(fenceProblems(message), [], message);
@@ -913,5 +918,87 @@ describe('react-only and not applicable stay visible', () => {
 				'  menu-6 (not applicable): a prop we do not have',
 			].join('\n'),
 		);
+	});
+});
+
+describe('the map is generated, not committed', () => {
+	const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+	const rows = [{ step: 1, primitive: 'Popover', state: 'done' }];
+
+	function withRoadmap(text, run) {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-map-'));
+		try {
+			mkdirSync(path.join(root, 'tools/parity'), { recursive: true });
+			if (text !== undefined) writeFileSync(path.join(root, 'tools/parity/roadmap.json'), text);
+			return run(root);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	}
+
+	it('writes PARITY.md without --check', () => {
+		withRoadmap(JSON.stringify(rows), (root) => {
+			const { map, wrote } = runMap(root, {}, false);
+			assert.equal(wrote, true);
+			assert.equal(readFileSync(path.join(root, 'PARITY.md'), 'utf8'), map);
+			assert.match(map, /\| 1 +\| Popover +\| done +\|/);
+		});
+	});
+
+	it('with --check renders the map and neither writes PARITY.md nor needs one', () => {
+		withRoadmap(JSON.stringify(rows), (root) => {
+			const { map, wrote } = runMap(root, {}, true);
+			assert.equal(wrote, false);
+			assert.equal(existsSync(path.join(root, 'PARITY.md')), false);
+			assert.equal(map, renderMap(rows, {}));
+		});
+	});
+
+	it('with --check passes over a PARITY.md that differs from the map, and leaves it alone', () => {
+		withRoadmap(JSON.stringify(rows), (root) => {
+			writeFileSync(path.join(root, 'PARITY.md'), 'an old map\n');
+			assert.equal(runMap(root, {}, true).map, renderMap(rows, {}));
+			assert.equal(readFileSync(path.join(root, 'PARITY.md'), 'utf8'), 'an old map\n');
+		});
+	});
+
+	it('refuses a roadmap that is missing, not a list, or has a row without primitive or state', () => {
+		const refusals = [
+			[undefined, 'does not exist'],
+			['{ not json', 'is not a JSON list'],
+			['{"primitive":"Popover","state":"done"}', 'is not a JSON list'],
+			[
+				'[{"primitive":"Popover","state":"done"},{"primitive":"Menu"}]',
+				'has no `primitive` or no `state` text in row 2',
+			],
+			['[{"state":"done"}]', 'has no `primitive` or no `state` text in row 1'],
+			['[null]', 'has no `primitive` or no `state` text in row 1'],
+		];
+		for (const [text, problem] of refusals) {
+			withRoadmap(text, (root) => {
+				for (const check of [true, false]) {
+					assert.throws(
+						() => runMap(root, {}, check),
+						(error) => {
+							assert.ok(error instanceof ParityError);
+							assert.deepEqual(error.problems, [MESSAGES.roadmap(problem)]);
+							whats(error.problems);
+							return true;
+						},
+					);
+				}
+				assert.equal(existsSync(path.join(root, 'PARITY.md')), false);
+			});
+		}
+	});
+
+	it('reads the roadmap of this repo', () => {
+		assert.ok(readRoadmap(REPO).length > 0);
+	});
+
+	it('keeps PARITY.md out of git: ignored and not tracked', () => {
+		const git = (...args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8' }).trim();
+		assert.equal(git('ls-files', '--', 'PARITY.md'), '');
+		assert.equal(git('check-ignore', '--no-index', 'PARITY.md'), 'PARITY.md');
 	});
 });
