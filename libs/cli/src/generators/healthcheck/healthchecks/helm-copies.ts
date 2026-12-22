@@ -73,6 +73,9 @@ const SKIP_REASON =
 const INDEX = 'index.ts';
 const FALLBACK_STYLE: Style = 'vega';
 
+/** The tree of an Angular CLI workspace throws for a missing file in some versions of `@nx/devkit`. */
+const readIfThere = (tree: Tree, path: string) => (tree.exists(path) ? tree.read(path, 'utf-8') : null);
+
 /** A list of another digest format cannot be compared with this CLI's digests: nothing is known then. */
 const releasedFiles: Record<string, Record<string, string[]>> = released.format === HELM_DIGEST_FORMAT
 	? (released.files as Record<string, Record<string, string[]>>)
@@ -154,7 +157,7 @@ async function scanLibrary(
 
 	for (const file of names) {
 		const path = joinPathFragments(srcDir, file);
-		const content = tree.read(path, 'utf-8');
+		const content = readIfThere(tree, path);
 		const generated = file in current;
 		if (content === null) {
 			if (generated)
@@ -220,7 +223,7 @@ export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): 
 		for (const [key, digests] of Object.entries(releasedFiles)) {
 			if (!key.startsWith(prefix)) continue;
 			const file = key.slice(prefix.length);
-			const content = tree.read(joinPathFragments(srcDir, file), 'utf-8');
+			const content = readIfThere(tree, joinPathFragments(srcDir, file));
 			if (content === null) continue;
 			const digest = helmDigest(content, importAlias);
 			if (!(digest in digests)) continue;

@@ -5,7 +5,7 @@ import { loadOrInitConfig } from '../../../utils/config';
 import { helmDigest } from '../../../utils/helm-files';
 import { HealthcheckStatus } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
-import { helmCopiesHealthcheck } from './helm-copies';
+import { hasHelmOfEarlierRelease, helmCopiesHealthcheck } from './helm-copies';
 import { paginationPageHealthcheck } from './pagination-page';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
@@ -126,6 +126,21 @@ describe('Helm copies', () => {
 			Object.fromEntries(Object.entries(NEW).map(([file, text]) => [at(file), helmDigest(text, '@spartan-ng/helm')])),
 		);
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
+	});
+
+	it('works on the tree of an Angular CLI workspace, which throws for a file that is not there', async () => {
+		write(OLD);
+		const read = tree.read.bind(tree);
+		vi.spyOn(tree, 'read').mockImplementation((path: string, encoding?: BufferEncoding) => {
+			if (!tree.exists(path)) throw new TypeError("Cannot read properties of null (reading 'toString')");
+			return encoding ? read(path, encoding) : read(path);
+		});
+
+		expect((await run()).fixable).toBe(true);
+		await fix();
+
+		expect(tree.exists(at('lib/hlm-accordion-item.ts'))).toBe(true);
+		expect(await hasHelmOfEarlierRelease(tree, alias())).toBe(false);
 	});
 
 	it('takes a copy that only a formatter changed as unchanged', async () => {

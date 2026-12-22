@@ -278,7 +278,7 @@ async function tabsHelmCopies(tree: Tree, importAlias: string): Promise<{ replac
 	return {
 		replaced: new Set(tabs.flatMap(replaceableFiles).map(({ path }) => path)),
 		lost: Object.keys(recordedHelmFiles(tree)).filter(
-			(path) => /\/hlm-tabs-list\.ts$/.test(path) && !known.has(path) && owned(path),
+			(path) => /\/hlm-tabs-list\.ts$/.test(path) && !known.has(path) && tree.exists(path) && owned(path),
 		),
 	};
 }
