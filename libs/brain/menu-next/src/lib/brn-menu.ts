@@ -134,7 +134,10 @@ export class BrnMenu implements OnChanges, OnInit, BrnMenuHighlightReporter {
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly skipDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	/** Emits when the highlighted item of this menu changes, as Base UI's `onItemHighlighted`. */
+	/**
+	 * Emits when the highlighted item of this menu changes, as Base UI's `onItemHighlighted`. The
+	 * highlight follows the item element, so in an `@for` list it follows the track key.
+	 */
 	public readonly itemHighlighted = output<BrnMenuHighlightDetails>();
 
 	private readonly _popover = inject(BrnPopover);

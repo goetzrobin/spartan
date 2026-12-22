@@ -11,8 +11,6 @@ export * from './lib/brn-checkbox-token';
 export * from './lib/model/brn-checkbox-group-model';
 export * from './lib/model/brn-checkbox-group-steps';
 export * from './lib/model/brn-checkbox-group-views';
-export * from './lib/model/brn-checkbox-indicator-model';
-export * from './lib/model/brn-checkbox-indicator-steps';
 export * from './lib/model/brn-checkbox-model';
 export * from './lib/model/brn-checkbox-steps';
 export * from './lib/model/brn-checkbox-views';
