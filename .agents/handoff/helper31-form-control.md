@@ -358,8 +358,9 @@ request.
   changes that were never tried.
 - `refused` now has two more reasons: a waiting change that the app cannot compare, and a governor that throws before it
   answers.
-- Disabled and read-only are applied at once, but the governor hears them after the outcome: `reporting.told` is what
-  it has heard so far.
+- Disabled and read-only are applied at once, but the governor and the field hear them after the outcome:
+  `reporting.told` is what they have heard so far. When the report ends, `release-told` hands it back as an event of its
+  own, `told-released`, which relays the difference. So a settle that throws cannot swallow it.
 - `await-field-render` stands first in its list, so nothing that throws can silence the field reports.
 - Different from main for what a form listener does during the change, tested in
   `brn-form-control-listener.spec.ts`:
@@ -367,7 +368,8 @@ request.
   - a change that waits is refused when the listener, or a `valueChange` handler, disables the control;
   - a control that the listener destroys answers `destroyed`; on main the asker hears nothing;
   - `disabled()` already reads true in the `valueChange` handler of that change.
-- The one-time code restores the text of the focused slot when a change was not taken, so a form that throws on every
+- The one-time code restores the text of the focused slot when a change was not taken (after a plain refusal that is a
+  second, harmless restore), so a form that throws on every
   change no longer leaves two characters in one slot.
 - A slider drag takes a `failed` value into the gesture, so the release commits the value the slider has. A key press
   that failed is not committed.
@@ -382,8 +384,6 @@ Open:
   move stands behind `propose-change` in one list. Moving it first would change the order of `valueChange` and
   `focusedDateChange` for apps, so it is a question for helper34 and the lead.
 - Slider: a form that clamps the value (30 to 25) in its listener gets `valueCommitted` with 30. The same on main.
-- A `settle` that throws after the listener disabled the control: the governor and the field do not hear `disabled`,
-  because the relays stand behind the settle.
 - A comparison that throws on the change being taken, with `equalProposal: 'announced'`: the control stays in
   `announcing`, as on main. Select and combobox compare with the library's own function, so it takes a custom control.
 - Decided by the lead, reversible: when the form of a GROUP throws, the group keeps the value and the member shows it,
