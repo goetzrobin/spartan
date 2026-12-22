@@ -98,20 +98,18 @@ export function findRemovedNames(text: string): RemovedName[] {
 	return findings;
 }
 
-/** The messages of a file: the rows, and the multiple select, whose map has no row yet. */
-export function describeRemovedNames(file: string, text: string): string[] {
-	const multiple = scanTemplateTags(text).flatMap(({ name, start, attributes }) =>
+/** The multiple select of 1.x, whose map has no row yet, with what to write in its place. */
+export function findMultipleSelects(text: string): { line: number; found: string; step: string }[] {
+	return scanTemplateTags(text).flatMap(({ name, start, attributes }) =>
 		[{ name, start, isElement: true }, ...attributes.map((attribute) => ({ ...attribute, isElement: false }))].flatMap(
 			({ name: found, start: offset, isElement }) => {
 				const prefix = MULTIPLE.exec(found)?.[1];
 				if (prefix === undefined) return [];
 				const step = isElement ? `<${prefix}-select multiple>` : `${prefix}Select multiple`;
-				return `${file}:${lineOf(text, offset)} ${found} was removed in 2.0. The select has a multiple input, as in Base UI. Fix: write \`${step}\` in its place.`;
+				return { line: lineOf(text, offset), found, step };
 			},
 		),
 	);
-	const rows = findRemovedNames(text).map((finding) => describeFinding(REMOVED_NAMES_MAPS[finding.map], file, finding));
-	return [...rows, ...multiple];
 }
 
 export const removedNames2Healthcheck: Healthcheck = {
@@ -121,7 +119,16 @@ export const removedNames2Healthcheck: Healthcheck = {
 		if (reason) return skip(reason);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
-			for (const message of describeRemovedNames(file, contents)) failure(message, HealthcheckSeverity.Error, false);
+			for (const { map, ...finding } of findRemovedNames(contents)) {
+				failure(describeFinding(REMOVED_NAMES_MAPS[map], file, finding), HealthcheckSeverity.Error, false);
+			}
+			for (const { line, found, step } of findMultipleSelects(contents)) {
+				failure(
+					`${file}:${line} ${found} was removed in 2.0. The select has a multiple input, as in Base UI. Fix: write \`${step}\` in its place.`,
+					HealthcheckSeverity.Error,
+					false,
+				);
+			}
 		});
 	},
 };

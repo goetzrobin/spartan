@@ -2,9 +2,10 @@ import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/tooltip-1x.json';
+import { describeFinding, rowsById } from '../utils/overlay-migration';
 import { runHealthcheck } from '../utils/runner';
 import {
-	describeRemovedNames,
+	findMultipleSelects,
 	findRemovedNames,
 	REMOVED_NAMES_MAPS,
 	REMOVED_NAMES_ROWS,
@@ -86,12 +87,12 @@ describe('Names 2.0 does not have', () => {
 		expect(rowsIn(text)).toEqual([row]);
 	});
 
-	it('names what a value becomes on the first line only when 2.0 has a name for it', () => {
-		const [message] = describeRemovedNames('a.html', '<hlm-toggle-group type="multiple"></hlm-toggle-group>');
-		const [first, ...details] = message.split('\n');
+	it('says what 2.0 has in place of a name that has no new one, on the first line', () => {
+		const finding = { row: 'type-input', line: 1, found: 'type' };
 
-		expect(first).toMatch(/^a\.html:1 type changed in 2\.0\. /);
-		expect(details.join()).toContain('In 2.0: multiple = input');
+		expect(describeFinding(REMOVED_NAMES_MAPS['toggle-group'], 'a.html', finding)).toMatch(
+			/^a\.html:1 type changed in 2\.0: multiple = input.* As multiple in Base UI\. Fix: .*\[type-input\]\.$/m,
+		);
 	});
 
 	it('names only rows that their maps have', () => {
@@ -103,8 +104,7 @@ describe('Names 2.0 does not have', () => {
 		['<div brnSelectMultiple></div>', '`brnSelect multiple`'],
 		['<div hlmSelectMultiple></div>', '`hlmSelect multiple`'],
 	])('reports %s, whose map has no row yet, with the step %s', (text, step) => {
-		expect(describeRemovedNames('a.html', text)).toHaveLength(1);
-		expect(describeRemovedNames('a.html', text)[0]).toContain(step);
+		expect(findMultipleSelects(text).map((select) => `\`${select.step}\``)).toEqual([step]);
 	});
 
 	it('leaves the code of 2.0 and other elements alone', () => {
@@ -119,7 +119,31 @@ describe('Names 2.0 does not have', () => {
 			),
 		).toEqual([]);
 		expect(rowsIn('a = injectBrnDialogContext<A>()\nopen = signal<boolean>(false)')).toEqual([]);
-		expect(describeRemovedNames('a.html', templates)).toEqual([]);
+		expect(rowsIn(templates)).toEqual([]);
+		expect(findMultipleSelects(templates)).toEqual([]);
+	});
+});
+
+describe('the messages of both, whole, in the fence grammar', () => {
+	const tooltip = rowsById(map);
+
+	it.each([
+		...TOOLTIP_ROWS_COVERED.map((row) => ['tooltip', row, tooltip] as const),
+		...REMOVED_NAMES_ROWS.map(({ map: name, row }) => [name, row, REMOVED_NAMES_MAPS[name]] as const),
+	])('%s: %s', (_, row, rows) => {
+		const finding = { row, line: 3, found: '[found]' };
+
+		for (const message of [finding, { ...finding, edits: [] }].map((each) => describeFinding(rows, 'a.html', each))) {
+			const [first, ...details] = message.split('\n');
+			const [said, fix, ...more] = first.split(' Fix: ');
+
+			expect(said).toMatch(/^a\.html:3 \[found\] .*\.$/);
+			expect(said.split(/(?<=\.)\s+/)).toHaveLength(2);
+			expect(fix).toMatch(/`[^`]+`.* \[[\w-]+\]\.$/);
+			expect(fix.replace(/\.$/, '')).not.toMatch(/\.\s/);
+			expect(more).toEqual([]);
+			expect(details.filter((detail) => !detail.startsWith('  '))).toEqual([]);
+		}
 	});
 });
 

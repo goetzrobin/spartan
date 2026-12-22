@@ -110,12 +110,20 @@ const NO_REASON = ['Removed.', 'Renamed.'];
 /** Whether the target of a row tells what 2.0 has, instead of naming it. */
 const isDescription = (to: string): boolean => /;| = |=>|: /.test(to) || to.length > 90;
 
+/** What became of a 1.x name, as one sentence without its period. */
+function targetOf({ to }: MigrationRow, found: string): string {
+	if (to === null) return 'removed in 2.0';
+	if (to === found) return 'changed in 2.0';
+	return isDescription(to) ? `changed in 2.0: ${sentencesOf(to).map(withoutPeriod).join('; ')}` : `becomes ${to}`;
+}
+
 /** What a person does, or the command that does it. `hasDetails` says whether lines follow below. */
 function fixOf({ to }: MigrationRow, { found, edits }: MigrationFinding, steps: string[], hasDetails: boolean): string {
 	if (edits) return 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers';
 	if (steps.length === 1) return `change \`${found}\` by hand: ${withoutPeriod(steps[0])}`;
 	if (hasDetails) return `change \`${found}\` by hand as the lines below say`;
-	return to === null ? `remove \`${found}\` by hand` : `change \`${found}\` to \`${to}\` by hand`;
+	if (to === null) return `remove \`${found}\` by hand`;
+	return isDescription(to) ? `change \`${found}\` by hand to match 2.0` : `change \`${found}\` to \`${to}\` by hand`;
 }
 
 /**
@@ -133,16 +141,10 @@ export function describeFinding(
 	if (!row) {
 		return `${file}:${line} ${found} changed in 2.0. The migration map has no row for it. Fix: change \`${found}\` by hand.`;
 	}
-	const isDescribed = row.to !== null && isDescription(row.to);
-	const target =
-		row.to === null ? 'removed in 2.0' : row.to === found || isDescribed ? 'changed in 2.0' : `becomes ${row.to}`;
+	const target = targetOf(row, found);
 	const [why, ...more] = sentencesOf(row.note).filter((sentence) => !NO_REASON.includes(sentence));
 	const steps = sentencesOf(row.step ?? '');
-	const details = [
-		isDescribed ? [`In 2.0: ${withoutPeriod(row.to ?? '')}.`] : [],
-		more,
-		edits || steps.length > 1 ? steps : [],
-	].filter((sentences) => sentences.length > 0);
+	const details = [more, edits || steps.length > 1 ? steps : []].filter((sentences) => sentences.length > 0);
 	const fix = fixOf(row, finding, steps, details.length > 0);
 	return [
 		`${file}:${line} ${found} ${target}. ${why} Fix: ${fix} [${row.id}].`,

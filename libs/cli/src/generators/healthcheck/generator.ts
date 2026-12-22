@@ -153,10 +153,9 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 	}
 
 	if (!startedReleased && isRewriteReleased(tree)) {
-		const message = upgradeMessage(options.angularCli ?? false);
 		const dependencies = reports.find(isVersion);
-		if (dependencies) dependencies.reason = message;
-		logger.warn(message);
+		if (dependencies) dependencies.reason = upgradeMessage(options.angularCli ?? false);
+		logger.warn(upgradeMessage(options.angularCli ?? false));
 	}
 
 	if (options.json) {

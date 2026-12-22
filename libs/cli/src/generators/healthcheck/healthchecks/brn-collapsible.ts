@@ -28,11 +28,18 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 			}
 
 			if (contents.includes("'@spartan-ng/brain/collapsible'") || BRN_COLLAPSIBLE.test(contents)) {
-				const canFix = !keepsBrain(file);
+				if (keepsBrain(file)) {
+					failure(
+						`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: write \`<hlm-collapsible>\` and its parts by hand.`,
+						HealthcheckSeverity.Error,
+						false,
+					);
+					return;
+				}
 				failure(
-					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: ${canFix ? 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'write `<hlm-collapsible>` and its parts by hand'}.`,
+					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
-					canFix,
+					true,
 				);
 			}
 		});
