@@ -19,6 +19,7 @@ import type {
 } from './brn-calendar-model';
 import { brnCalendarMonthPicked, brnCalendarMonthStepped } from './brn-calendar-month-steps';
 import {
+	brnCalendarFocusBeyond,
 	brnCalendarNearestMonth,
 	brnCalendarPlace,
 	type BrnCalendarPlace,
@@ -130,17 +131,23 @@ function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContex
 	}
 }
 
-function keySource<D>(state: BrnCalendarDaysState<D>, from: D): BrnCalendarFocusSource<D> {
+function keyBeyond<D>(
+	state: BrnCalendarDaysState<D>,
+	context: BrnCalendarContext<D>,
+	place: BrnCalendarPlace<D>,
+	from: D,
+	focused: D,
+): boolean {
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
 		case 'active':
 		case 'arriving':
 		case 'moving': {
-			return { kind: 'on', date: from };
+			return brnCalendarSameDay(context.dates, from, focused) && brnCalendarFocusBeyond(context, place, from);
 		}
 		case 'beyond': {
-			return { kind: 'beyond', date: from };
+			return true;
 		}
 	}
 }
@@ -153,7 +160,8 @@ function keyMoved<D, Cause>(
 	focused: D,
 ): BrnCalendarStep<D, Cause> {
 	const month = brnCalendarWindow(context, place.month, focused);
-	return brnCalendarMoved(context, place, focused, month, keySource(state, from));
+	const kind = keyBeyond(state, context, place, from, focused) ? 'beyond' : 'on';
+	return brnCalendarMoved(context, place, focused, month, { kind, date: from });
 }
 
 function keyPressed<D, Cause>(
