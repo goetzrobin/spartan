@@ -536,6 +536,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'combobox-next/input-group': {
+		description: 'The input and its trigger in one box, which draws the border and the focus ring.',
+		notes: {
+			try: 'Press the free area of the box, then pick a fruit.',
+			expect: 'The box shows the focus ring, and the popup opens below the box and is as wide as the box.',
+		},
+		args: [],
+	},
+	'combobox-next/invalid': {
+		description: 'An invalid single and an invalid multiple combobox, each with one error border.',
+		notes: {
+			try: 'Look at both boxes, then move the focus into each.',
+			expect:
+				'Each box has one red border, also with the focus in it. A screen reader announces both inputs as invalid.',
+		},
+		args: [],
+	},
 	'combobox-next/multiple': {
 		description: 'A multiple combobox: picks toggle and keep the list open.',
 		notes: {

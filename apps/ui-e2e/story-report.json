@@ -282,7 +282,12 @@
 		"combobox-next": {
 			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
 			"title": "combobox-next",
-			"pages": ["combobox-next--default", "combobox-next--multiple"],
+			"pages": [
+				"combobox-next--default",
+				"combobox-next--multiple",
+				"combobox-next--input-group",
+				"combobox-next--invalid"
+			],
 			"skipped": []
 		},
 		"command": {
@@ -1134,5 +1139,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 109, "pages": 524, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 109, "pages": 526, "skippedStories": 0, "skippedFiles": 0 }
 }

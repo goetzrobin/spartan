@@ -182,9 +182,10 @@ control that stands for the combobox (the input, or the trigger when the input i
 trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
 `forceInvalid` is an input of the root, as in select-next.
 
-Missing part, queued: helm combobox-next has no input group. autocomplete-next has `hlmAutocompleteInputGroup` on
-`BrnAutocompleteInputGroup`; the combobox needs the same on `BrnComboboxInputGroup`, with the focus ring and the error
-border of 1.x `hlm-combobox-input`. Then the row `helm-input` names it instead of `hlmInputGroup`.
+`hlmComboboxInputGroup` is the box of the 1.x `hlm-combobox-input`. An `hlmComboboxInput` inside it takes the classes and
+the slot `input-group-control` of the 1.x field, which the theme's focus ring looks for; without a box it stays bare.
+autocomplete-next's `hlmAutocompleteInput` has another slot in its group, so its box probably shows no focus ring (read,
+not run; helper31's library).
 
 ## Before reporting a round: compare the story images
 

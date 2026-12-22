@@ -7741,6 +7741,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "input[hlmComboboxInput]",
       },
+      "HlmComboboxInputGroup": {
+        "exportAs": "hlmComboboxInputGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxInputGroup],hlm-combobox-input-group",
+      },
       "HlmComboboxItem": {
         "exportAs": "hlmComboboxItem",
         "inputs": [

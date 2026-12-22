@@ -189,8 +189,8 @@
 			"from": "<hlm-combobox-input>",
 			"to": "<input hlmComboboxInput>",
 			"by": "agent",
-			"note": "The input is a native `input` and no longer brings its own trigger and clear buttons, nor the box around them that drew the border, the focus ring and the error border.",
-			"step": "Replace the element with `<input hlmComboboxInput />` and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto it. Add `<button hlmComboboxTrigger>` and `<button hlmComboboxClear>` beside it where `showTrigger` or `showClear` was on. Put them into a `<div hlmInputGroup brnComboboxInputGroup>`: the first draws the border and the error border, the second, `BrnComboboxInputGroup` of the brain library, places the popup at the box and opens it on a press. For the focus ring add the classes `focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50` to the box and `outline-none` to the input."
+			"note": "The input is a native `input` and no longer brings its own trigger and clear buttons, nor the box around them. `hlmComboboxInputGroup` is that box: it draws the border, the focus ring and the error border, and the popup is as wide as it.",
+			"step": "Replace the element with `<input hlmComboboxInput />` and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto it. Add `<button hlmComboboxTrigger>` and `<button hlmComboboxClear>` beside it where `showTrigger` or `showClear` was on. Put them into a `<div hlmComboboxInputGroup>`, and the buttons in it into `<hlm-input-group-addon align=\"inline-end\">` with `hlmInputGroupButton size=\"icon-xs\"` on each: import `HlmInputGroupImports` for these two."
 		},
 		{
 			"id": "helm-chip-input",
