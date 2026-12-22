@@ -55,7 +55,7 @@ export class HlmSelectTriggerIcon {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { 'data-slot': 'select-value' },
 	template: `
-		<brn-select-value [placeholder]="placeholder()" />
+		<ng-content><brn-select-value [placeholder]="placeholder()" /></ng-content>
 	`,
 })
 export class HlmSelectValue {
