@@ -1,17 +1,29 @@
 import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core';
+import type { BrnPopoverModality } from './brn-popover-model';
 
 export type BrnOutsidePressSetting = 'component' | BrnPressPolicy | BrnPressPolicies;
 
-export type BrnComponentOutsidePress = 'unnamed' | 'by-backdrop' | BrnPressPolicies;
+export interface BrnOverlayPressPolicy {
+	readonly mouse: BrnPressPolicy;
+	readonly touch: BrnPressPolicy | 'drag';
+}
+
+export type BrnOverlayPageCover = 'backdrop' | 'none';
+
+export interface BrnOutsidePressScene {
+	readonly modality: BrnPopoverModality;
+	readonly cover: BrnOverlayPageCover;
+}
+
+export type BrnNamedOutsidePress = 'by-backdrop' | BrnOverlayPressPolicy;
+
+export type BrnComponentOutsidePress = 'unnamed' | BrnNamedOutsidePress;
 
 export function brnAppPressPolicies(setting: Exclude<BrnOutsidePressSetting, 'component'>): BrnPressPolicies {
 	return typeof setting === 'object' ? setting : { mouse: setting, touch: setting };
 }
 
-export function brnComponentPressPolicies(
-	component: Exclude<BrnComponentOutsidePress, 'unnamed'>,
-	backdrop: boolean,
-): BrnPressPolicies {
+export function brnComponentPressPolicies(component: BrnNamedOutsidePress, backdrop: boolean): BrnOverlayPressPolicy {
 	if (component !== 'by-backdrop') return component;
 	return { mouse: 'intentional', touch: backdrop ? 'intentional' : 'sloppy' };
 }

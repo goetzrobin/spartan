@@ -48,12 +48,13 @@ export class BrnPopoverRunner {
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
-		pressPolicy: () =>
-			brnRegisteredPressPolicy(
-				this._host.outsidePress(),
-				this._host.behavior.outsidePress(),
-				this._page.backdrop === null ? 'none' : 'backdrop',
-			),
+		pressPolicy: () => {
+			const state = this._host.state();
+			if (state.kind !== 'open') return null;
+			const cover = this._page.backdrop === null ? 'none' : 'backdrop';
+			const component = this._host.behavior.outsidePress({ modality: state.modality, cover });
+			return brnRegisteredPressPolicy(this._host.outsidePress(), component, cover);
+		},
 		watchesCloseRequests: () => this._closeWatch.armed(),
 		onOutsidePress: (press, cause) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);

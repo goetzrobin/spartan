@@ -19,7 +19,12 @@ import {
 	type BrnFormControlSettle,
 	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
-import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_FINAL_FOCUS_TRIGGER,
+	BrnPopover,
+	type BrnPopoverAnnouncement,
+	brnDragOutsidePress,
+} from '@spartan-ng/brain/popover-next';
 import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
 import { brnComboboxContextOf } from './brn-combobox-context';
 import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
@@ -136,6 +141,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	constructor() {
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () =>

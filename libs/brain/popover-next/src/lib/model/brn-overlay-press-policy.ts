@@ -1,21 +1,19 @@
-import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core/pure';
+import type { BrnPressPolicies } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnComponentOutsidePress,
+	type BrnOutsidePressScene,
 	type BrnOutsidePressSetting,
+	type BrnOverlayPageCover,
+	type BrnOverlayPressPolicy,
 	brnAppPressPolicies,
 	brnComponentPressPolicies,
 } from './brn-popover-outside-press';
 
+export type { BrnOverlayPageCover, BrnOverlayPressPolicy } from './brn-popover-outside-press';
+
 export type BrnOverlayPressInput = keyof BrnPressPolicies;
 
 export type BrnOverlayPressMoment = 'press' | 'click' | 'drag' | 'lift' | 'tap';
-
-export interface BrnOverlayPressPolicy {
-	readonly mouse: BrnPressPolicy;
-	readonly touch: BrnPressPolicy | 'drag';
-}
-
-export type BrnOverlayPageCover = 'backdrop' | 'none';
 
 export function brnDragPressPolicy(cover: BrnOverlayPageCover): BrnOverlayPressPolicy {
 	switch (cover) {
@@ -27,6 +25,12 @@ export function brnDragPressPolicy(cover: BrnOverlayPageCover): BrnOverlayPressP
 		}
 	}
 }
+
+export function brnDragOutsidePress(scene: BrnOutsidePressScene): BrnOverlayPressPolicy {
+	return brnDragPressPolicy(scene.cover);
+}
+
+export const brnPopoverOutsidePress = brnDragOutsidePress;
 
 export function brnRegisteredPressPolicy(
 	setting: BrnOutsidePressSetting,
