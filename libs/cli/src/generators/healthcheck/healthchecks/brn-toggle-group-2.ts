@@ -21,10 +21,9 @@ export const brainToggleGroup2Healthcheck: Healthcheck = {
 					HealthcheckSeverity.Error,
 					true,
 				);
-				return;
 			}
 
-			const contents = onlyOn1x ? (tree.read(file, 'utf-8') ?? '') : '';
+			const contents = onlyOn1x && !changed.has(file) ? (tree.read(file, 'utf-8') ?? '') : '';
 
 			if (unclear.includes(file) || contents.includes("'@spartan-ng/brain/toggle-group'") || part.uses.test(contents)) {
 				failure(

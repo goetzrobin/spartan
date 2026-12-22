@@ -1,4 +1,3 @@
-import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import collapsibleMap from '../migrations/collapsible-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
@@ -6,6 +5,7 @@ import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
 import toggleMap from '../migrations/toggle-1x.json';
 import toggleGroupMap from '../migrations/toggle-group-1x.json';
+import { callsOf } from '../utils/function-calls';
 import {
 	describeFinding,
 	type MigrationFinding,
@@ -72,20 +72,6 @@ export const REMOVED_NAMES_ROWS: { map: MapName; row: string }[] = [
 	{ map: 'dialog', row: 'context-options' },
 ];
 
-/** The offsets of the calls of a function that have an argument. */
-function callsWithArguments(text: string, name: string): number[] {
-	if (!text.includes(name)) return [];
-	const offsets: number[] = [];
-	const walk = (node: ts.Node) => {
-		if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
-			if (node.expression.text === name && node.arguments.length > 0) offsets.push(node.getStart());
-		}
-		ts.forEachChild(node, walk);
-	};
-	walk(ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true));
-	return offsets;
-}
-
 /** Lists what 1.x templates and code have that 2.0 has under another name, and that no other health check reports. */
 export function findRemovedNames(text: string): RemovedName[] {
 	const findings: RemovedName[] = [];
@@ -101,11 +87,13 @@ export function findRemovedNames(text: string): RemovedName[] {
 			if (trigger !== null) add(trigger[1] === 'Sheet' ? 'sheet' : 'dialog', 'trigger-for', start, raw);
 			// the attribute alone is the selector of 2.0
 			if (name === 'brnTabs' && value) add('tabs', 'value-controlled', start, raw);
+			// on another element, change can be the event of a native input inside
+			if (name === 'change' && (kind !== 'output' || !/-toggle-group$/.test(element))) continue;
 			for (const { map, rows } of parts) if (Object.hasOwn(rows, name)) add(map, rows[name], start, raw);
 		}
 	}
-	for (const offset of callsWithArguments(text, 'injectBrnDialogContext')) {
-		add('dialog', 'context-options', offset, 'injectBrnDialogContext(options)');
+	for (const { start } of callsOf(text, ['injectBrnDialogContext'])) {
+		add('dialog', 'context-options', start, 'injectBrnDialogContext(options)');
 	}
 	return findings;
 }

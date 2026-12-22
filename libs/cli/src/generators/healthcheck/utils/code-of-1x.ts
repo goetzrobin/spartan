@@ -2,7 +2,6 @@ import type { Tree } from '@nx/devkit';
 import { basename, dirname, join } from 'node:path/posix';
 import { brainMajorOfNewWorkspace, majorOfBrain, REWRITE_MAJOR } from '../../../utils/applied-migrations';
 import { componentOf } from './rewrite-files';
-import { templateTextsOf } from './template-text';
 import { visitUserFiles } from './user-files';
 
 /**
@@ -43,20 +42,30 @@ export function visitCodeOf1x(tree: Tree, onlyIn1x: RegExp | null, visitor: (fil
 }
 
 /**
- * Whether a template that a file serves uses one of the brain parts `part` finds. A component has its own templates. A
- * module, or an array that components share, can serve any template of the workspace.
+ * Tells whether a template that a file serves uses one of the brain parts `part` finds. The text of a file counts as a
+ * whole: a template can also be a constant, or an argument in a story or a test. A component with `imports` of its own
+ * serves its own templates. Everything else can serve any template of the workspace: a module, an array that components
+ * share, a story, and a component that a module declares, because the two have to change together.
  */
-export function servesBrainParts(tree: Tree, file: string, part: RegExp): boolean {
-	const contents = componentOf(tree, file) ?? tree.read(file, 'utf-8') ?? '';
-	const hasPart = (path: string, text: string) => templateTextsOf(path, text).some((template) => part.test(template));
-	if (contents.includes('@Component')) {
-		const paths = [file, ...templateFilesOf(tree, file.replace(/\.html$/, '.ts'), contents)];
-		return hasPart('component.ts', contents) || paths.some((path) => hasPart(path, tree.read(path, 'utf-8') ?? ''));
-	}
-	let found = false;
-	visitUserFiles(tree, (path) => {
-		if (found || (!path.endsWith('.ts') && !path.endsWith('.html'))) return;
-		found = hasPart(path, tree.read(path, 'utf-8') ?? '');
-	});
-	return found;
+export function brainPartsServed(tree: Tree, part: RegExp): (file: string) => boolean {
+	const read = (path: string) => tree.read(path, 'utf-8') ?? '';
+	let inWorkspace: boolean | undefined;
+	const isAnywhere = () => {
+		if (inWorkspace !== undefined) return inWorkspace;
+		let found = false;
+		visitUserFiles(tree, (path) => {
+			if (!found && /\.(?:ts|html)$/.test(path)) found = part.test(read(path));
+		});
+		inWorkspace = found;
+		return found;
+	};
+	return (file) => {
+		const component = componentOf(tree, file) ?? '';
+		if (part.test(read(file))) return true;
+		const templates = templateFilesOf(tree, file.replace(/\.html$/, '.ts'), component);
+		if (part.test(component) || templates.some((path) => part.test(read(path)))) return true;
+		const servesItself =
+			component.includes('@Component') && !component.includes('@NgModule') && /\bimports\s*:/.test(component);
+		return !servesItself && isAnywhere();
+	};
 }

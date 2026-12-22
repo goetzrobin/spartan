@@ -9,6 +9,8 @@ const TO_TRIGGER: Record<string, string> = { showDelay: 'delay', hideDelay: 'clo
 
 /** Inputs of the 2.0 trigger: bound on the element they would reach the trigger, and a plain element would lose them. */
 const TRIGGER_INPUTS = ['delay', 'closeDelay', 'closeOnClick', 'showOnOverflow', 'useTextContent', 'handle', 'payload'];
+/** Attributes the 2.0 trigger writes itself, so the ones of the element would be lost. */
+const TRIGGER_ATTRIBUTES = ['aria-describedby', 'attr.aria-describedby', 'attr.id'];
 /** Structural directives that work the same on a container. */
 const MOVABLE = ['ngIf', 'ngFor', 'ngSwitchCase', 'ngSwitchDefault'];
 /** Helm parts that look for no popup around them. Any other part could take the tooltip for its popup. */
@@ -52,14 +54,14 @@ export const importsTooltipParts = (owner: DecoratedClass | null | undefined) =>
  * The edits that make a 1.x tooltip with a fixed text a 2.0 one, or null when the template does not show that the
  * element keeps working: a root around it, the trigger on it and the text in a portal behind it. `text` is the
  * template the elements come from. The trigger gets the delay of 0 that 1.x had, and the content its arrow. An app
- * with defaults of its own (`hasOwnDefaults`) gets no delay written, because that would win over its config.
+ * with a delay of its own (`hasOwnDelay`) gets no delay written, because that would win over its config.
  */
 export function tooltipRewrite(
 	text: string,
 	{ tag, ancestors }: TemplateElement,
 	elements: readonly TemplateElement[],
 	content: TemplateAttribute,
-	hasOwnDefaults: boolean,
+	hasOwnDelay: boolean,
 ): Edit[] | null {
 	const { attributes } = tag;
 	const value = content.value ?? '';
@@ -84,7 +86,8 @@ export function tooltipRewrite(
 		(kind === 'star' && !MOVABLE.includes(name)) ||
 		(kind === 'output' && (name === 'show' || name === 'hide')) ||
 		name === 'i18n-hlmTooltip' ||
-		TRIGGER_INPUTS.includes(name);
+		TRIGGER_INPUTS.includes(name) ||
+		TRIGGER_ATTRIBUTES.includes(name);
 	if (
 		others.some((attribute) => blocks(attribute) || (attribute.name === 'disabled' && isBound(attribute) && !isButton))
 	) {
@@ -110,8 +113,9 @@ export function tooltipRewrite(
 		const source = text.slice(attribute.start, attribute.end);
 		return ` ${source.replace(attribute.name, TO_ROOT[attribute.name] ?? attribute.name)}`;
 	});
-	const needsDelay = !hasOwnDefaults && !attributes.some(({ name }) => name === 'showDelay');
-	const quote = text[content.valueStart - 1] === "'" ? "'" : '"';
+	const quote = text[content.valueStart - 1];
+	if (quote !== '"' && quote !== "'") return null;
+	const needsDelay = !hasOwnDelay && !attributes.some(({ name }) => name === 'showDelay');
 	return [
 		{ start: tag.start, end: tag.start, text: `<ng-container hlmTooltip${moved.join('')}>` },
 		{

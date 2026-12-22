@@ -2,6 +2,7 @@ import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/tooltip-1x.json';
 import { decoratedClasses, ownerOf } from '../utils/component-parts';
+import { callsOf } from '../utils/function-calls';
 import {
 	applyEdits,
 	describeFinding,
@@ -38,6 +39,15 @@ const SYMBOL_ROWS: Record<string, string> = {
 	injectBrnTooltipDefaultOptions: 'sym-inject-default-options',
 };
 
+/** The provider of the tooltip defaults in 1.x and in 2.0, each with its name for the delay. */
+const DELAY_OF: Record<string, string> = {
+	provideBrnTooltipDefaultOptions: 'showDelay',
+	provideBrnTooltipConfig: 'delay',
+	provideHlmTooltipConfig: 'delay',
+};
+/** What a rewritten template uses. */
+const HELM_PARTS = ['HlmTooltip', 'HlmTooltipTrigger', 'HlmTooltipPortal', 'HlmTooltipContent', 'HlmTooltipArrow'];
+
 /** The rows of the map this health check looks for. */
 export const TOOLTIP_ROWS_COVERED: string[] = [
 	'text-input',
@@ -54,7 +64,7 @@ export function findTooltipMigrations(
 	text: string,
 	file = 'page.html',
 	component: string | null = null,
-	hasOwnDefaults = false,
+	hasOwnDelay = false,
 ): MigrationFinding[] {
 	const findings: MigrationFinding[] = [];
 	const add = (row: string, offset: number, found: string, edits?: Edit[]) =>
@@ -77,8 +87,7 @@ export function findTooltipMigrations(
 			);
 			if (content === undefined) continue;
 			const edits =
-				(canRewrite(content.start) && tooltipRewrite(template, element, elements, content, hasOwnDefaults)) ||
-				undefined;
+				(canRewrite(content.start) && tooltipRewrite(template, element, elements, content, hasOwnDelay)) || undefined;
 			const found = content.kind === 'plain' ? `${content.raw}="${content.value}"` : content.raw;
 			add('text-input', content.start, found, edits);
 			if (edits !== undefined) continue;
@@ -102,17 +111,26 @@ export function findTooltipMigrations(
 async function helmHasParts(tree: Tree, importAlias: string): Promise<boolean> {
 	const tooltip = ((await scanHelmCopies(tree, importAlias)) ?? []).find(({ name }) => name === 'tooltip');
 	if (tooltip === undefined) return false;
-	const has = tooltip.files.some(
-		({ path }) => tree.exists(path) && tree.read(path, 'utf-8')?.includes('HlmTooltipTrigger'),
-	);
-	return has || tooltip.files.every(({ state }) => ['current', 'unchanged', 'missing', 'obsolete'].includes(state));
+	if (tooltip.files.every(({ state }) => ['current', 'unchanged', 'missing', 'obsolete'].includes(state))) return true;
+	const read = (name: string) => {
+		const path = tooltip.files.find(({ file }) => file === name)?.path;
+		return path !== undefined && tree.exists(path) ? (tree.read(path, 'utf-8') ?? '') : '';
+	};
+	const exported = /\bHlmTooltipImports\b[^=]*=\s*\[([^\]]*)\]/.exec(read('index.ts'))?.[1] ?? '';
+	const names = exported.split(',').map((name) => name.trim());
+	const root = read('lib/hlm-tooltip.ts');
+	const isRootOf1x = /provideBrnTooltipDefaultOptions|:\s*hlmTooltip['"]/.test(root);
+	return HELM_PARTS.every((part) => names.includes(part)) && !isRootOf1x;
 }
 
-/** Whether code of the app sets the delays of its tooltips. */
-function setsDefaults(tree: Tree): boolean {
+/** Whether code of the app sets the delay of its tooltips, on 1.x or on 2.0: a delay on the trigger would win over it. */
+function setsDelay(tree: Tree): boolean {
+	const providers = Object.keys(DELAY_OF);
 	let found = false;
-	visitMigratable(tree, /provideBrnTooltipDefaultOptions/, () => {
-		found = true;
+	visitMigratable(tree, new RegExp(providers.join('|')), (_, contents) => {
+		found ||= providers.some((provider) =>
+			callsOf(contents, [provider]).some(({ properties }) => properties?.includes(DELAY_OF[provider]) ?? true),
+		);
 	});
 	return found;
 }
@@ -123,14 +141,14 @@ export const tooltip2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 		const hasParts = await helmHasParts(tree, importAlias);
-		const hasOwnDefaults = setsDefaults(tree);
+		const hasOwnDelay = setsDelay(tree);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
 			for (const finding of findTooltipMigrations(
 				contents,
 				file,
 				hasParts ? componentOf(tree, file) : null,
-				hasOwnDefaults,
+				hasOwnDelay,
 			)) {
 				failure(describeFinding(rows, file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
 			}
@@ -140,13 +158,10 @@ export const tooltip2Healthcheck: Healthcheck = {
 		if (skipReason(tree)) return false;
 		if (!(await helmHasParts(tree, importAlias))) return false;
 		await updateHelmCopies(tree, importAlias, 'tooltip');
-		const hasOwnDefaults = setsDefaults(tree);
+		const hasOwnDelay = setsDelay(tree);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
-			const fixed = applyEdits(
-				contents,
-				findTooltipMigrations(contents, file, componentOf(tree, file), hasOwnDefaults),
-			);
+			const fixed = applyEdits(contents, findTooltipMigrations(contents, file, componentOf(tree, file), hasOwnDelay));
 			if (fixed !== contents) tree.write(file, fixed);
 		});
 		return true;

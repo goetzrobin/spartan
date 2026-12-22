@@ -86,6 +86,10 @@ const LEFT: [string, string][] = [
 	['a component of the app', '<app-menu hlmTooltip="Save"></app-menu>'],
 	['a parent that can select its children', '<mat-card><b hlmTooltip="Save">x</b></mat-card>'],
 	['such a parent around a block', '<app-card><ng-container><b hlmTooltip="Save">x</b></ng-container></app-card>'],
+	['a description of its own', '<input aria-describedby="hint" hlmTooltip="Save" />'],
+	['a bound description', '<input [attr.aria-describedby]="hint" hlmTooltip="Save" />'],
+	['a bound id attribute', '<input [attr.id]="id" hlmTooltip="Save" />'],
+	['a text without quotes', '<b hlmTooltip=Save>x</b>'],
 	['an element of an svg', '<svg><circle hlmTooltip="Save" /></svg>'],
 	['an element of a translated message', '<p i18n="@@id">a <b hlmTooltip="Save">x</b></p>'],
 	['a template that is shown as text', '<p ngNonBindable><b hlmTooltip="Save">x</b></p>'],
@@ -96,11 +100,14 @@ const LEFT: [string, string][] = [
 ];
 
 /** The tooltip helm of a workspace, as a copy the CLI does not know: only what it holds counts. */
-function withHelm(tree: Tree, code: string): void {
+const PARTS_INDEX =
+	'export const HlmTooltipImports = [HlmTooltipProvider, HlmTooltip, HlmTooltipTrigger, HlmTooltipPortal, HlmTooltipContent, HlmTooltipArrow] as const;';
+
+function withHelm(tree: Tree, code: string, index = PARTS_INDEX): void {
 	writeJson(tree, 'tsconfig.base.json', {
 		compilerOptions: { paths: { '@spartan-ng/helm/tooltip': ['./libs/ui/tooltip/src/index.ts'] } },
 	});
-	tree.write('libs/ui/tooltip/src/index.ts', "export * from './lib/hlm-tooltip';\n");
+	tree.write('libs/ui/tooltip/src/index.ts', `export * from './lib/hlm-tooltip';\n${index}\n`);
 	tree.write('libs/ui/tooltip/src/lib/hlm-tooltip.ts', `${code}\n`);
 }
 
@@ -173,7 +180,24 @@ describe('the rewrite of the 1.x tooltip', () => {
 	it.each([
 		[
 			'a helm copy of the user has no 2.0 parts',
-			(tree: Tree) => withHelm(tree, 'export class HlmTooltip { mine = 1; }'),
+			(tree: Tree) => withHelm(tree, 'export class HlmTooltip { mine = 1; }', ''),
+		],
+		[
+			'the index of the user lists no 2.0 parts, though a file names one',
+			(tree: Tree) =>
+				withHelm(
+					tree,
+					'provideHlmTooltipTriggerConfigLayer();',
+					'export const HlmTooltipImports = [HlmTooltip] as const;',
+				),
+		],
+		[
+			'the root is still the 1.x one of the user',
+			(tree: Tree) =>
+				withHelm(
+					tree,
+					"@Directive({ hostDirectives: [{ directive: BrnTooltip, inputs: ['brnTooltip: hlmTooltip'] }] })",
+				),
 		],
 		['the helm tooltip is not found', () => undefined],
 	])('leaves the templates when %s', async (_, prepare) => {
@@ -197,6 +221,26 @@ describe('the rewrite of the 1.x tooltip', () => {
 		expect(applyEdits(text, findTooltipMigrations(text, 'page.html', CODE, true))).toBe(
 			wrapped('<b hlmTooltipTrigger>x</b>'),
 		);
+	});
+
+	it.each([
+		['provideBrnTooltipDefaultOptions({ showDelay: 300 })', false],
+		['provideBrnTooltipDefaultOptions(options)', false],
+		["provideBrnTooltipDefaultOptions({ position: 'right' })", true],
+		['provideHlmTooltipConfig({ delay: 300 })', false],
+		['provideHlmTooltipConfig({ sideOffset: 8 })', true],
+	])('with %s in the app, writes a delay: %s', async (provider, isWritten) => {
+		const tree: Tree = createTreeWithEmptyWorkspace();
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+		tree.write('app/page.ts', CODE);
+		tree.write('app/page.html', REWRITTEN[0][1]);
+		tree.write('app/config.ts', `export const config = { providers: [${provider}] };`);
+		withHelm(tree, 'export class HlmTooltipTrigger {}');
+
+		await fixable(tooltip2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+		expect(tree.read('app/page.html', 'utf-8')).toContain('hlmTooltipTrigger');
+		expect(tree.read('app/page.html', 'utf-8')?.includes('delay="0"')).toBe(isWritten);
 	});
 
 	it('writes templates that compile with strict templates against the 2.0 helm', async () => {

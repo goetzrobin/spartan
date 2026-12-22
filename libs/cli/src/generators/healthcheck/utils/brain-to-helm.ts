@@ -1,9 +1,9 @@
 import type { Tree } from '@nx/devkit';
+import { basename, dirname, join } from 'node:path/posix';
 import { mayBeOn2, templateFilesOf } from './code-of-1x';
 import { type DecoratedClass, decoratedClasses, hasTemplateFile } from './component-parts';
 import { closeTagStart, type Edit } from './overlay-migration';
 import { scanTemplateTags, type TemplateTag } from './template-tags';
-import { templateTextsOf } from './template-text';
 import { visitUserFiles } from './user-files';
 
 /** A brain part that early 1.x styled with an `hlm` attribute beside it, and that has a helm part of its own since. */
@@ -22,6 +22,11 @@ export interface BrainToHelm {
 	convert(tag: TemplateTag): Edit[] | null;
 	/** Files that hold the helm part itself. */
 	isHelm(file: string): boolean;
+}
+
+interface DecoratedSource {
+	file: string;
+	declared: DecoratedClass;
 }
 
 export interface BrainToHelmResult {
@@ -79,7 +84,7 @@ function withoutClasses(text: string, { library, classes }: BrainToHelm): string
 	if (imported.length === 0) return text;
 	const uses = new RegExp(`${named(imported).source},?\\s?`, 'g');
 	const updated = text.replace(
-		/(\bimports\s*:\s*\[)([^\]]*)/g,
+		/(\b(?:imports|exports)\s*:\s*\[)([^\]]*)/g,
 		(_, start: string, entries: string) => start + entries.replace(uses, ''),
 	);
 	if (named(imported).test(updated.replace(statement, ''))) return updated;
@@ -105,56 +110,71 @@ export function migrateBrainToHelm(tree: Tree, part: BrainToHelm): BrainToHelmRe
 	});
 	const helm = named(part.helm);
 	const anyHelm = named([...part.helm, ...part.helmItems]);
+	const withHlm = new Map(
+		[...sources]
+			.filter(([, text]) => part.uses.test(text))
+			.map(([file, text]) => [file, elementsWithHlm(text, part)] as const)
+			.filter(([, elements]) => elements.length > 0),
+	);
+	/** Only a file that can own a template with such an element is parsed: itself, one that names it, or a module. */
+	const templates = [...withHlm.keys()].filter((file) => file.endsWith('.html')).map((file) => basename(file));
+	const isOwner = (file: string, text: string) =>
+		withHlm.has(file) || text.includes('@NgModule') || templates.some((name) => text.includes(name));
 	const classes = [...sources].flatMap(([file, text]) =>
-		file.endsWith('.ts') && /@(?:Component|NgModule)\b/.test(text)
+		withHlm.size > 0 && file.endsWith('.ts') && /@(?:Component|NgModule)\b/.test(text) && isOwner(file, text)
 			? decoratedClasses(text).map((declared) => ({ file, declared }))
 			: [],
 	);
 	const modules = classes.filter(({ declared }) => declared.decorator === 'NgModule');
-	const hasHelm = ({ name, imports }: DecoratedClass) =>
-		imports === null
-			? modules.some(
-					({ declared }) => named([name || '-']).test(declared.declarations) && helm.test(declared.imports ?? ''),
-				)
-			: helm.test(imports);
+	/** Whether the module declares this class, and not one with the same name in another file. */
+	const declares = (module: DecoratedSource, component: DecoratedSource) => {
+		const { name } = component.declared;
+		if (!named([name || '-']).test(module.declared.declarations)) return false;
+		if (module.file === component.file) return true;
+		const imported = new RegExp(`import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"](\\.[^'"]*)['"]`);
+		const from = imported.exec(sources.get(module.file) ?? '')?.[1];
+		const isOnly = classes.filter(({ declared }) => declared.name === name).length === 1;
+		return from === undefined ? isOnly : `${join(dirname(module.file), from)}.ts` === component.file || isOnly;
+	};
+	const hasHelm = (component: DecoratedSource) =>
+		component.declared.imports === null
+			? modules.some((module) => declares(module, component) && helm.test(module.declared.imports ?? ''))
+			: helm.test(component.declared.imports);
 	/** The components whose template holds the offset of a file. */
 	const ownersOf = (file: string, offset: number) =>
-		classes
-			.filter(({ file: from, declared }) =>
-				file.endsWith('.ts')
-					? from === file &&
-						declared.template !== null &&
-						declared.template.start <= offset &&
-						offset < declared.template.end
-					: hasTemplateFile(from, declared, file),
-			)
-			.map(({ declared }) => declared);
+		classes.filter(({ file: from, declared }) =>
+			file.endsWith('.ts')
+				? from === file &&
+					declared.template !== null &&
+					declared.template.start <= offset &&
+					offset < declared.template.end
+				: hasTemplateFile(from, declared, file),
+		);
 
 	const after = new Map<string, string>();
 	const unclear: string[] = [];
-	for (const [file, text] of sources) {
-		if (!part.uses.test(text)) continue;
+	for (const [file, elements] of withHlm) {
 		const edits: Edit[] = [];
-		for (const element of elementsWithHlm(text, part)) {
+		for (const element of elements) {
 			const owners = ownersOf(file, element.start);
 			if (element.edits !== null && owners.length > 0 && owners.every(hasHelm)) edits.push(...element.edits);
 			else if (!unclear.includes(file)) unclear.push(file);
 		}
-		if (edits.length > 0) after.set(file, edited(text, edits));
+		if (edits.length > 0) after.set(file, edited(sources.get(file) ?? '', edits));
 	}
 	const now = (file: string) => after.get(file) ?? sources.get(file) ?? '';
-	const isUsed = (files: Iterable<string>) =>
-		[...files].some((file) => templateTextsOf(file, now(file)).some((template) => part.uses.test(template)));
+	// as text: a template can also be a constant, or an argument in a story or a test
+	const isUsed = (files: Iterable<string>) => [...files].some((file) => part.uses.test(now(file)));
 
 	for (const [file, text] of sources) {
 		if (!file.endsWith('.ts') || !anyHelm.test(text) || !named(part.classes).test(text)) continue;
 		const own = [file, ...templateFilesOf(tree, file, text)];
 		if (mayBeOn2(tree) && !own.some((path) => after.has(path))) continue;
 		// a module, or an array that components share, has its templates in other files
-		const isComponent = classes.some(({ file: from, declared }) => from === file && declared.decorator === 'Component');
+		const isComponent = text.includes('@Component') && !text.includes('@NgModule');
 		if (isUsed(isComponent ? own : sources.keys())) continue;
 		const updated = withoutClasses(now(file), part);
 		if (updated !== text) after.set(file, updated);
 	}
-	return { changed: after, unclear: unclear.filter((file) => !after.has(file)) };
+	return { changed: after, unclear };
 }

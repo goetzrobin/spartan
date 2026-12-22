@@ -10,6 +10,7 @@ import { visitCodeOf1x } from '../utils/code-of-1x';
 export const brainCollapsibleHealthcheck: Healthcheck = {
 	name: 'Brain Collapsible',
 	async detect(tree, failure) {
+		const keepsBrain = usesBrainCollapsibleParts(tree);
 		visitCodeOf1x(tree, null, (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
@@ -27,7 +28,7 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 			}
 
 			if (contents.includes("'@spartan-ng/brain/collapsible'") || BRN_COLLAPSIBLE.test(contents)) {
-				const canFix = !usesBrainCollapsibleParts(tree, file);
+				const canFix = !keepsBrain(file);
 				failure(
 					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: ${canFix ? 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'write `<hlm-collapsible>` and its parts by hand'}.`,
 					HealthcheckSeverity.Error,

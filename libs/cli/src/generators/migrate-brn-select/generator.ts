@@ -1,13 +1,13 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { servesBrainParts, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
+import { brainPartsServed, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnSelectGeneratorSchema } from './schema';
 
 /** What a template with the 1.x select had and 2.0 never had. */
 export const SELECT_ONLY_IN_1X = /<hlm-option(?![\w-])|<hlm-select-scroll-(?:up|down)(?![\w-])/;
 
 /** Whether a file serves the brain select as attributes, which has no helm select in its place. */
-export const usesBrainSelectParts = (tree: Tree, file: string) =>
-	servesBrainParts(tree, file, /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/);
+export const usesBrainSelectParts = (tree: Tree) =>
+	brainPartsServed(tree, /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/);
 
 export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: MigrateBrnSelectGeneratorSchema) {
 	updateImports(tree);
@@ -22,6 +22,7 @@ export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: Migr
  * Update imports
  */
 function updateImports(tree: Tree) {
+	const keepsBrain = usesBrainSelectParts(tree);
 	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
@@ -37,7 +38,7 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (content.includes('@spartan-ng/brain/select') && !usesBrainSelectParts(tree, path)) {
+		if (content.includes('@spartan-ng/brain/select') && !keepsBrain(path)) {
 			content = content
 				.replace(`import { BrnSelectImports } from '@spartan-ng/brain/select';`, '')
 				.replace(/BrnSelectImports,?\s?/g, '');
@@ -48,6 +49,7 @@ function updateImports(tree: Tree) {
 }
 
 function replaceSelector(tree: Tree) {
+	const keepsBrain = usesBrainSelectParts(tree);
 	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
@@ -63,7 +65,7 @@ function replaceSelector(tree: Tree) {
 			return;
 		}
 
-		if (content.includes('<brn-select')) {
+		if (content.includes('<brn-select') && !keepsBrain(path)) {
 			content = content.replace(/<brn-select([^>]*)>(.*?)<\/brn-select>/gs, (match, attributes, innerContent) => {
 				const placeholderMatch = attributes.match(/placeholder="([^"]*)"/);
 				const placeholder = placeholderMatch?.[1];
