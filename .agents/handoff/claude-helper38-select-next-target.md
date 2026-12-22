@@ -566,3 +566,95 @@ The behaviour, yes. Of 15 mutants, 9 were killed. The strict-compile test was sk
 - **Not looked at:** M3, L4, and commits after eb8bea5be. The main checkout has moved on to 17e438f80.
 - I removed my worktree and its symlink. I edited nothing in the main checkout. The vitest runs may have written to the shared Vite cache in its `node_modules/.vitest`.
 ```
+
+## Fourth review, by a fresh agent, of eb8bea5be to 2eb91597b, unedited
+
+MEDIUM 1 and LOW 1 to 4 are fixed after it. For MEDIUM 2 the finding names the two elements now, and the script still
+converts the rest of such a template. LOW 5 stays.
+
+```text
+# Review of the select follow-up fixes, eb8bea5be to 2eb91597b
+
+**Verdict: request changes, to message text only.** The conversion change is correct and well tested. One sentence of the finding is now false for one of the names it lists, and following it leads back to the same finding. The rest is optional.
+
+Commits in scope: af2539ef4 (leave a placeholder by attribute to a person) and cff00edee (split the fix step).
+
+## Findings
+
+**BLOCKER / HIGH:** none.
+
+**MEDIUM 1: the advice for `hlmSelectValuesContent` is wrong and loops.** `libs/cli/src/generators/healthcheck/healthchecks/brn-select.ts:36`
+- af2539ef4 added this name to the list of attributes "which compile and show nothing now: write the content into `<hlm-select-value …>`".
+- In 1.x this was only a layout class (`hlm-select-values-content.ts.template`: `spartan-select-values-content flex`). In 2.0 the element still shows its content and only loses the row layout.
+- Input: `<hlm-select-value #selected="hlmSelectValue"><div hlmSelectValuesContent>{{ selected.value() }}</div></hlm-select-value>` inside `<hlm-select-trigger>`. That is what a user gets by moving the content as told. I ran it: the converter still returns null, so the same finding comes back, and the message never gives the remedy.
+- The map row `helm-values-content` has the right step: replace it with `class="flex gap-2"` on an element of your own.
+- Fix: give the name its own clause saying that.
+
+**MEDIUM 2 (older than this range, not blocking): the element form of the placeholder is still auto-converted into a template that does not build.** `libs/cli/src/generators/migrate-brn-select/convert-select.ts:47,200`
+- Input: `<hlm-select><hlm-select-trigger><hlm-select-placeholder>Pick</hlm-select-placeholder><hlm-select-value /></hlm-select-trigger></hlm-select>`.
+- The converter changes the trigger and keeps `<hlm-select-placeholder>`. Compiling that element against select-next gives NG8001 "not a known element".
+- By the code, the check then goes quiet, because no 1.x trigger is left, and neither message names the element.
+- This is the form our own docs use (`select--placeholder.preview.ts`), so it is probably more common than the attribute this commit handles. The failure is a loud build error, not a silent one.
+- `<hlm-select-values-content>` is kept in the same way.
+
+**LOW 1: the message only half says that value content also renders while nothing is selected.** `brn-select.ts:36`
+- The af2539ef4 message claims the finding says this. The text only says "show the placeholder there too while nothing is selected".
+- A 1.x value template ran only with a value. A user without a placeholder who moves `{{ v.name }}` across is not warned that it now runs with null.
+- The map row `value-template` says it plainly and suggests `@if (selected.value() !== null)`.
+
+**LOW 2: the placeholder advice does not say to remove the old element or reuse the existing value.** `brn-select.ts:36`
+- For `<span hlmSelectPlaceholder>Pick</span><hlm-select-value />` (the spec's own case), "write `<hlm-select-value placeholder="Pick" />`" can be read as adding a second value.
+- The map row says to remove the element and "add the input there" when a value already exists. "Put its text in `placeholder` on the `<hlm-select-value>`, and remove it" would match.
+
+**LOW 3: `hlmSelectValue` gets heavier advice than it needs.** `brn-select.ts:36`
+- `<span hlmSelectValue placeholder="P"></span>` has no content to move. The map row `helm-value-attribute` just replaces it with `<hlm-select-value … />`. This grouping is older than the range.
+
+**LOW 4: most of the new wording is not tested.** `brn-select-of-2.spec.ts:328`. See the surviving mutations under question 4.
+
+**LOW 5: small limits of the regex.** `convert-select.ts:47`
+- `<span class="a"hlmSelectPlaceholder>` (no space before it) compiles in Angular but is not seen, so the template is converted and the placeholder stays. The older names have the same gap.
+- In the other direction, the word in plain text or in `title="old hlmSelectPlaceholder here"` leaves the template to a person without need. Both are rare.
+
+## Answers
+
+1. **Do the commits do what they say?** Yes, apart from LOW 1.
+   - Both placeholder attributes are now left to a person, only when the helm copy is the 2.0 one. A mention in a comment is ignored.
+   - The reason given is right: 1.x hid the element through `data-hidden`, and nothing in select-next sets that.
+   - cff00edee is right: with the two sentences back on one line, the grammar test fails.
+2. **Is anything broken, or left without need?** I found no regression. The templates newly left to a person are those with a placeholder attribute, which were converted into a silently wrong select before. The only needless cases are in LOW 5.
+3. **Are the sentences true and usable?**
+   - True: the placeholder "stays beside the value"; the listed names compile as plain attributes; the `<hlm-select-value>` replacements compile; a second run does not help where `open` is already right (`[open]` with `(openChange)` still returns null).
+   - Not true: "show nothing" for `hlmSelectValuesContent` (MEDIUM 1).
+   - Less complete than the map rows: LOW 1 to 3.
+   - Side note: the star form, such as `*hlmSelectValueTemplate`, does give a diagnostic (NG8116), so it is not silent.
+4. **Do the tests prove the changes?** The conversion yes, the message only partly. I tried 14 mutations.
+   - Killed by the spec (8): no placeholder in the regex, `hlm` only, `brn` only, no `[` before the name, no `]` after it, no `sContent`, ignoring the helm version, dropping the whole placeholder clause.
+   - Killed by the grammar test only (1): two sentences in the fix step.
+   - Survived (5):
+     - no `/` in the lookahead (`<span hlmSelectPlaceholder/>`)
+     - dropping "That does not help where `open` is right already"
+     - dropping "show the placeholder there too…"
+     - dropping the three newly listed names
+     - replacing the advised `<hlm-select-value placeholder="Pick" />` with a wrong element
+5. **Was any check weakened?** No. Assertions and cases were only added. The 60 s timeout, `tools/fence`, the ratchet baseline and the lint and vitest configs I diffed are unchanged.
+
+## What I ran
+All in my own worktree at 2eb91597b:
+- `npx vitest run brn-select`: 91 of 91 pass, including the strict-template compile test.
+- `tools/fence/__tests__/sources.test.mjs`: 8 of 8 pass.
+- The 14 mutations, run without the slow compile test.
+- A temporary spec with 12 conversions and 14 strict compiles against select-next.
+- `prettier --check` on the three changed files: clean.
+
+## What I only read
+- The 1.x and 2.0 runtime behaviour: what is hidden, what is projected, and when.
+- The map rows, the generator and the message grammar.
+
+## What I did not check
+- Rendering in a browser or DOM.
+- The full CLI suite, lint, typecheck, build and commitlint.
+- The parts of the message that did not change, beyond what is noted above.
+- Anything that came in through merges of main.
+
+The worktree, its `node_modules` symlink and my temporary files are removed. I changed no files in the main checkout.
+```
