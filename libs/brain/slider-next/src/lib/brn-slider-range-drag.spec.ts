@@ -86,6 +86,19 @@ describe('BrnSlider rangeDrag', () => {
 		expect(host.changes).toEqual([expected]);
 	});
 
+	it('known difference from Base UI (useSetFieldFocused.ts:22-40 keeps it): disabling the second thumb releases the focus of the first with one value', async () => {
+		const { host, update } = await renderSlider((h) => {
+			h.value.set([20]);
+			h.thumbCount.set(2);
+		});
+		thumbInput(0).focus();
+		await update();
+		expect(byTestId('root')).toHaveAttribute('data-focused', '');
+		host.disabledThumbs.set([1]);
+		await update();
+		expect(byTestId('root')).not.toHaveAttribute('data-focused');
+	});
+
 	it('knows which thumb was enabled while there were fewer values than thumbs', async () => {
 		const { host, update } = await renderSlider((h) => {
 			h.value.set([20]);

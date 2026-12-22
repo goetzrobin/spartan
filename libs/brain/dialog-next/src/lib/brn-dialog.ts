@@ -116,7 +116,10 @@ export class BrnDialogPortal {}
 	selector: '[brnDialogPopup]',
 	exportAs: 'brnDialogPopup',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverPopup, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
+	hostDirectives: [
+		{ directive: BrnPopoverPopup, inputs: ['id', 'aria-describedby', 'initialFocus'] },
+		BrnDialogNestingHooks,
+	],
 	host: { '(keydown)': '_keyDown($event)' },
 })
 export class BrnDialogPopup {

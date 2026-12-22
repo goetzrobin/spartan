@@ -1,0 +1,84 @@
+explicit-state: changes needed
+
+All line numbers are at `718d4a2a`. `P/` stands for `libs/brain/popover-next/src/lib/`. These findings come from reading and tracing the code. I ran nothing, as instructed.
+
+## Findings
+
+### 1. blocker: items 1 and 2 (stored state in microtask order)
+`P/brn-popover-input-events.ts:54-56`, `P/brn-popover.ts:225-227`, `P/brn-popover-runner.ts:82-86`
+
+**Hidden state:** "the `suspended` input is already true, but the model has not been told yet".
+
+When `suspended` turns true after creation, `suspended-input` only goes into `_runner.defer`, which is a `queueMicrotask`. Until that runs, the model is still `closed` or `open` and accepts every open. The pending suspension exists only as a closure in the microtask queue. When `open` turns true in the same render, the right result depends on two microtasks running in the order they were queued (line 56).
+
+Two sequences go wrong. Both need a second synchronous event before the microtask runs, for example two change-detection passes in one task, or a render hook or effect that sets a signal.
+- **Controlled, closed popover:**
+  - Pass 1 sets `suspended = true`, which is deferred. Pass 2 sets `open = true`.
+  - `changes.suspended` is absent in pass 2, so line 50 sends `open-input: true` at once. The model goes `closed -> open`, mounts the view, remembers focus and enters the tree.
+  - The microtask then closes it and emits `openChange(false)` with reason `disabled`.
+  - The same two inputs in one render give `suspended` with no output. `brn-popover-suspended.spec.ts` tests only the one-render case ("takes the suspension before an open that arrives in the same render").
+- **Uncontrolled popover:** `handle.open(...)` or `api.open()` in the gap is granted, emitting `openChange(true)` and then `openChange(false)`, although `suspended()` is already true. The `fromSuspended` contract says such an open is refused without a request.
+
+The creation path differs: `P/brn-popover.ts:234` sends the suspension at once.
+
+**Explicit form:** send `suspended-input` when it is observed, so the model is `suspended` or `closing` with `end: 'suspended'` from that moment. What has to wait for the render is the output, not the event. Engine change needed: a command or a field on the step's request that says the change is reported after the render. The deferred pair and the ordering rule then disappear. Add a two-pass test for each sequence above.
+
+### 2. should fix: item 2 (re-derived mode)
+`P/brn-popover-input-events.ts:45-56`
+
+**Hidden state:** "which inputs changed together in this render, and which one wins".
+
+The directive side works this out from `brnChangedLater(changes.suspended)`, `popover.suspended()`, `asked.length === 0 || open === false`, and two output lists. The precedence rules are:
+- resume goes before open;
+- a parent close goes before suspend;
+- suspend goes before open.
+
+These are behaviour rules. No model table covers them; only the directive spec tests them.
+
+**Explicit form:** one event that carries the values observed in the render, for example `{ type: 'inputs-changed', open: ..., suspended: ... }` with a closed union for "unchanged", and the precedence decided in `update`. If finding 1 is fixed by sending at once, check whether a fixed send order is enough and the compound condition can go.
+
+### 3. should fix: item 2 (mode faked through the context)
+`P/model/brn-popover-suspended.ts:29-36`
+
+**Hidden state:** "this close does not wait for the parent, and it ends suspended".
+
+The close is obtained in three steps:
+- It passes `{ ...context, controlled: false }`, which is false for a controlled popover. This is the only non-test place in popover-next that overrides `controlled`.
+- It patches `end` onto the result afterwards.
+- It guards with `step.request === null || step.state.kind !== 'closing'`.
+
+With `controlled: false`, `requestCloseFor` always returns a request and a `closing` state, so the guard is unreachable today. If it ever became reachable, it would return a step that drops the suspension silently.
+
+**Explicit form:** make both facts arguments of the close. For example, give `BrnCloseRequest` an `end: BrnCloseEnd` that `closeFrom` copies (it hard-codes `'closed'` at `P/model/brn-popover-steps.ts:251`), plus a direct "close now" function that calls `closeFrom` without reading `controlled`. The guard and the patch then go away.
+
+### 4. note: item 5 (new kind falls through silently)
+`P/model/brn-popover-derived.ts:249-253`, `P/model/brn-popover-rename.ts:119-122`
+
+`brnPopoverReason` and `brnRecycleTrigger` use `if` chains on `state.kind`, so the compiler did not ask for a decision on `suspended`.
+- `brnPopoverReason` returns `null` for `suspended`. `api.reason()` is therefore `'disabled'` during the exit and `null` once it ends, while an ordinary close keeps its reason through `lastClose`.
+- `brnRecycleTrigger` returns the state unchanged, which looks right.
+
+**Explicit form:** exhaustive switches. Then decide whether `suspended` keeps its last close reason, or record that it does not.
+
+### 5. note: item 3 (event value that may not match the input)
+`P/brn-popover-input-events.ts:27` and `:56`
+
+The deferred events re-read the input as `popover.open() === true`. If `open` became `undefined` in the gap, they report `open: false`, although no such input was given. Line 46 skips `undefined` for the direct event. I found no harmful outcome in the current states. The same expression was already in `ngOnInit` before this change; line 56 adds a second use.
+
+**Explicit form:** carry the value observed at the change, or send nothing for `undefined`. Fixing finding 1 removes line 56.
+
+### 6. note: item 1 (information dropped by design)
+`P/model/brn-popover-suspended.ts:127-138`
+
+After a resume the model is `closed` even when the controlled `open` input stayed true. For a popover created suspended with `open` true, the parent gets no `openChange` either. Input and model then disagree until the input changes again. Two specs assert this, so it is a stated decision and not hidden behaviour. The repo owner should confirm it, since the suspension table has a row called "suspended, controlled with open still true" that the state itself cannot express.
+
+## Checklist
+
+1. **Stored state outside the model:** found. The pending suspension lives in the microtask queue, `P/brn-popover-input-events.ts:54-56` with `P/brn-popover.ts:227` (finding 1); note in finding 6. No new mutable field, module container, timer or hand-set signal. `0ccedbdf` removes an `isOpen()` read at frame time and replaces it with the `cancel-focus-frame` command, emitted by `closeFrom` and `brnTeardown`, the two exits from `open`. The drawer change removes a stored value that nothing read.
+2. **Re-derived modes:** found. `P/brn-popover-input-events.ts:50-56` (finding 2) and `P/model/brn-popover-suspended.ts:29-36` (finding 3).
+3. **Untrue events:** one note, `P/brn-popover-input-events.ts:27,56` (finding 5). `suspended-input` and `open-input-initial` are sent only by the popover to itself, and neither is in `BrnPopoverOutsideEvent`.
+4. **Intercepted outputs:** none found. The suspension close is `not-cancelable` in the model; nothing subscribes to, mutes or cancels an output.
+5. **Undecided pairs:** one note, the two `if` chains in finding 4. The main table has a `suspended` row and columns for both new events with variants. `endTable` covers `closing` with `end: 'suspended'`, for both close causes, against every column. No `default:` branch and no optional field on a state type was added.
+6. **Coordination outside a model:** none found across instances. The precedence between inputs of one instance is finding 2.
+7. **Ratchet:** none found by inspection. `git diff 8b62c255..718d4a2a -- tools/` and the `tools/` part of `0ccedbdf` are both empty, so no baseline or allowlist changed. No new `eslint-disable`, `@ts-*`, `as unknown` or skipped test. The changed assertions follow the new command, events and state kind; the explorer's "opens on its own while controlled" invariant now also exempts `open-input-initial`, which is a real open input. I did not run `pnpm ratchet`, as instructed.
+

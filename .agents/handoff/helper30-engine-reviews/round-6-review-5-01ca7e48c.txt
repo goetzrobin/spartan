@@ -1,0 +1,116 @@
+explicit-state: changes needed
+
+I read this at 01ca7e48c, statically. Nothing was run, including the ratchet report. Paths without a prefix are under `libs/brain/popover-next/src/lib/`.
+
+The unseen commit (d94b86d02) adds no new stored state. It removes the `suspension` kind of `BrnCloseBy`, and with it the per-event memory in `brn-popover-suspended-owner.ts`. No reference to either is left. What remains are two ownership problems on the resume path, plus older or smaller items.
+
+## Findings
+
+### 1. A popover resumed during its exit loses its trigger, jumps to the first one, and no longer closes on hover leave
+
+- **Where:** `model/brn-popover-resume.ts:19-20`, through `model/brn-popover-closing.ts:46` and `model/brn-popover-reopen.ts:21-23`.
+- **Checklist item:** 2. The mode is worked out from `context.triggerId` alone, although the state still holds the owner.
+- **Severity:** should fix.
+- **Origin:** introduced by this round for the resume path.
+  - At a9ed8f12 a resume did not reopen the popover.
+  - At 6365efed a hover-opened popover kept its trigger.
+  - The same defect existed at a9ed8f12 for a plain `open` false then true during an exit.
+- **Hidden state:** which trigger the popup that is still on screen belongs to.
+
+**Order of events.** Two triggers, T1 registered first, `open` controlled, no `triggerId`, and a parent that keeps `open` true:
+
+1. `hover-enter` T2, then the hover-open timer, then `open-input true`. The popup is at T2.
+2. `suspended-input {suspended: true, open: true}`. The state is `closing` with owner T2.
+3. Before `exit-finished`, `suspended-input {suspended: false, open: true}`.
+
+**What happens:**
+
+- `soleTrigger()` is undefined with two triggers, so `context.triggerId` is null. The owner becomes `program(trigger: null, fallback: T2)`.
+- `brnReopen` sees a different anchor and issues `start-positioning anchor: null`.
+- `BrnPopoverRegistry.triggerElement(null)` returns the first registered trigger (`brn-popover-registry.ts:117-121`). The visible popup jumps from T2 to T1.
+- T2 is no longer the active trigger.
+- When the pointer leaves T2, `ownerLeft` (`model/brn-popover-hover.ts:160-166`) compares T2 with null. Under the default `owner-leave` the popup then stays open.
+- Entering T2 again does nothing, because `brnHandsOverOnHover` is false for an owner without a trigger.
+
+With one trigger this does not happen, because `soleTrigger()` fills the id.
+
+**Base UI 1.10.0:**
+
+- `createPopupOpenState` keeps `activeTriggerId` on a close that names no other trigger.
+- `resetOnUnmount` clears it only after the unmount. A tooltip re-enabled during its exit therefore stays at T2.
+- `dispatchOpenChange` clears `openEvent` on the close. `onTriggerMouseLeave` returns early only for a click-like open, so leaving T2 still asks to close.
+
+**Tests.** `model/brn-popover-suspended.spec.ts:384-409` asserts `trigger: null` for the mid-exit case too, so it fixes the wrong result in place. No test has two triggers without a `triggerId`.
+
+**Explicit form:** while `closing`, reopen with `programOwner(context.triggerId ?? ownerTrigger(state.owner), ...)`. The owner stays "the program", as this commit intends, and keeps the trigger the popup is at. After `exit-finished`, a null trigger matches Base UI. Add a two-trigger row for resume mid-exit and one for `open-input true` mid-exit.
+
+### 2. Who owns the reopened popover depends on whether `open` turns true in the resuming render or a later one
+
+- **Where:** `model/brn-popover-resume.ts:16-20` against `model/brn-popover-suspended.ts:144-155` and `model/brn-popover-closed.ts:161`.
+- **Checklist item:** 2.
+- **Severity:** should fix.
+- **Origin:** the stale memory existed at a9ed8f12. This commit introduced the difference between the two orders, because it drops the memory in only one of them.
+- **Hidden state:** whether the hover remembered by a close through the `open` input is still true.
+
+**Order of events.** `open` controlled, one trigger T1:
+
+1. `hover-enter` T1, then the hover-open timer, then `open-input true`.
+2. `open-input false`. The close is `by: {kind: 'prop', keeps: hover T1}`.
+3. `suspended-input {suspended: true, open: false}`, then `exit-finished`. `suspended.lastClose` still holds the hover owner.
+4. `hover-leave` T1. The suspended state ignores it.
+5. Then one of these:
+   - **a.** `suspended-input {suspended: false, open: true}`: owner is the program, mode `pinned`.
+   - **b.** `suspended-input {suspended: false, open: false}`, then `open-input true`: owner is T1, mode `hovering/held`.
+
+In (b) the pointer left long ago, so no leave event will come to close the popover. If T1 was removed while suspended (`trigger-removed` is also ignored there), the popover opens on a trigger that no longer exists, and positioning only gets `data-anchor-hidden`.
+
+The new spec covers (a) in the row "a hover, closed by the parent and suspended during its exit". Nothing covers (b).
+
+**Explicit form:** end the memory where the suspension starts or ends, not where one reopen path reads it. For example, `brnSuspendedWhileClosed`, `brnSuspendedWhileClosing` and `endOfClose` for `end: 'suspended'` could store `by: BRN_BY_REQUEST`. `taken` then needs no special patch and both orders agree. If `lastClose.by` has to survive for the instant rule, split "why it closed" from "whose hover to restore" into two fields.
+
+### 3. Whether focus was lost inside the popup is decided by closure variables
+
+- **Where:** `brn-popover-focus-keeper.ts:18, 24, 27, 33, 38, 45, 51`.
+- **Checklist items:** 1 and 3.
+- **Severity:** blocker by the skill's definition, because behaviour depends on state outside a model.
+- **Origin:** existed at a9ed8f12. This round moved `last` into a `brnProgram` in the same function but left `holding`, `waiting` and the `setTimeout`.
+- **Hidden state:** `holding` ("focus was inside when we last saw a focusin") and `waiting` ("a press is in progress").
+
+**Order of events.** A non-modal popover with outside-press closing off:
+
+1. Focus an input in the popup. `holding` becomes true.
+2. Click an empty part of the page. Focus goes to `body`. No `focusin` fires, so `holding` stays true. `pressEnded` does nothing, because the popover is not modal.
+3. Any later `class`, `style` or child change inside the popup runs `recover`. `holding` is true and the focus state is `dropped`, so `popup-focus-lost` is sent and focus is pulled back into the popup.
+
+The event is untrue: the user moved focus away and no focused element disappeared. Base UI restores focus only on the `focusout` of an element that is no longer visible (`FloatingFocusManager.js`, the `restoreFocus` branch).
+
+**Explicit form:** extend `BrnFocusMemory` to a tagged state such as `outside | inside {last, lastTabbable} | left-by-press {last}`. Feed it `focused-inside`, `focus-left` and `press-ended`, and let `recover` ask that state. The timeout becomes a time command.
+
+### 4. `outsidePress` is a public input that does nothing
+
+- **Where:** `brn-popover.ts:101`, `model/brn-popover-outside-press.ts:12`.
+- **Checklist item:** none of the seven.
+- **Severity:** note.
+- **Origin:** introduced by this round.
+
+`brnOutsidePressPolicies` has no caller outside its spec. The setting, the input and `behavior.outsidePress()` are never read by the overlay tree or the model. Setting `[outsidePress]="'sloppy'"` and pressing outside gives exactly the same result as leaving it out. Either connect it before it ships or keep the input out of the public API until then.
+
+### 5. `BrnSide` is now a shared concept but is missing from the shared vocabulary
+
+- **Where:** `libs/brain/core/pure/src/side.ts:1`, `tools/ratchet/shared-vocabulary.json`.
+- **Checklist item:** 7.
+- **Severity:** note.
+- **Origin:** introduced by this round.
+
+`AGENTS.md` asks for a concept that moves to core to be listed in that file in the same change. `BrnPressPolicy` and `BrnCloseReaction` were added; `BrnSide` was not, so a new copy of the union would not be reported.
+
+## Checklist
+
+1. **Stored state outside the model:** none new. The existing `holding`, `waiting` and `setTimeout` in `brn-popover-focus-keeper.ts:18, 24, 38` are finding 3.
+2. **Re-derived modes:** findings 1 and 2. `hoverFocus` is stored at open and read through `brnHoldsFocus`; nothing found there.
+3. **Untrue events:** none new. The existing `popup-focus-lost` after a click on the page (`brn-popover-focus-keeper.ts:33`) is finding 3. The `open-input` that `brn-popover-resume.ts:12` passes to `fromClosed` and `fromClosing` is an internal call, made only when the event itself says `open: true`, so I do not count it.
+4. **Intercepted outputs:** none found. `withdraw-report` is a model command. It drops only reports whose details were not yet emitted, and a change whose details were already told is still emitted (`model/brn-popover-owed-reports.ts`, `change-withdrawn`).
+5. **Undecided pairs:** none found. `suspended-input` with `open: true` has a column in both tables, the switches list every case, and there are no optional state fields. The missing cases in findings 1 and 2 are sequences and contexts, not pairs.
+6. **Coordination outside a model:** none found in the changed code.
+7. **Ratchet:** no baseline number went up. `tools/ratchet` changed only in `shared-vocabulary.json`, with two added entries. No allowlist grew and I found no new `eslint-disable`. The removed spec cases pinned behaviour that this round changed on purpose. `BrnSide` is finding 5.
+
