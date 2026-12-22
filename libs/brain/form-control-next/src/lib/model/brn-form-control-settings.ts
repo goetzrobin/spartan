@@ -4,46 +4,66 @@ import { brnOwnerWithForm, brnOwnerWithInput, brnOwnerWithoutInput, brnOwnerWith
 type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Change, Touch>;
 type Settings<Value, Change, Touch> = BrnFormControlSettings<Value, Change, Touch>;
 
+export type BrnFormControlSettingsChange<Value, Change, Touch> =
+	| { readonly kind: 'unchanged' }
+	| { readonly kind: 'settings'; readonly change: Partial<Omit<Settings<Value, Change, Touch>, 'value'>> }
+	| {
+			readonly kind: 'value-written';
+			readonly change: Pick<Settings<Value, Change, Touch>, 'value'> & Partial<Settings<Value, Change, Touch>>;
+	  };
+
+const UNCHANGED = { kind: 'unchanged' } as const;
+
 export function brnSettingsAfter<Value, Cause, Change, Touch>(
 	settings: Settings<Value, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Partial<Settings<Value, Change, Touch>> | null {
+): BrnFormControlSettingsChange<Value, Change, Touch> {
 	switch (event.type) {
 		case 'value-input-changed': {
 			if (event.value === undefined) {
 				const owner = brnOwnerWithoutInput(settings.owner);
-				return owner === settings.owner ? null : { owner };
+				return owner === settings.owner ? UNCHANGED : { kind: 'settings', change: { owner } };
 			}
 			const owner = brnOwnerWithInput(settings.owner);
-			if (owner === settings.owner && context.equal(settings.value, event.value)) return null;
-			return { owner, value: event.value };
+			if (owner === settings.owner && context.equal(settings.value, event.value)) return UNCHANGED;
+			return { kind: 'value-written', change: { owner, value: event.value } };
 		}
 		case 'form-value-written':
 		case 'program-value-set': {
-			return { value: event.value };
+			return { kind: 'value-written', change: { value: event.value } };
 		}
 		case 'disabled-input-changed': {
-			return settings.disabledByInput === event.disabled ? null : { disabledByInput: event.disabled };
+			return settings.disabledByInput === event.disabled
+				? UNCHANGED
+				: { kind: 'settings', change: { disabledByInput: event.disabled } };
 		}
 		case 'form-disabled-changed': {
-			return settings.disabledByForm === event.disabled ? null : { disabledByForm: event.disabled };
+			return settings.disabledByForm === event.disabled
+				? UNCHANGED
+				: { kind: 'settings', change: { disabledByForm: event.disabled } };
 		}
 		case 'governor-disabled-changed': {
-			return settings.disabledByGovernor === event.disabled ? null : { disabledByGovernor: event.disabled };
+			return settings.disabledByGovernor === event.disabled
+				? UNCHANGED
+				: { kind: 'settings', change: { disabledByGovernor: event.disabled } };
 		}
 		case 'field-disabled-changed': {
-			return settings.disabledByField === event.disabled ? null : { disabledByField: event.disabled };
+			return settings.disabledByField === event.disabled
+				? UNCHANGED
+				: { kind: 'settings', change: { disabledByField: event.disabled } };
 		}
 		case 'readonly-input-changed': {
-			return settings.readonly === event.readonly ? null : { readonly: event.readonly };
+			return settings.readonly === event.readonly
+				? UNCHANGED
+				: { kind: 'settings', change: { readonly: event.readonly } };
 		}
 		case 'form-change-registered': {
-			return { owner: brnOwnerWithForm(settings.owner, event.listener) };
+			return { kind: 'settings', change: { owner: brnOwnerWithForm(settings.owner, event.listener) } };
 		}
 		case 'form-touch-registered': {
 			const owner = brnOwnerWithTouch(settings.owner, event.listener);
-			return owner === settings.owner ? null : { owner };
+			return owner === settings.owner ? UNCHANGED : { kind: 'settings', change: { owner } };
 		}
 		case 'default-value-input-changed':
 		case 'id-input-changed':
@@ -61,7 +81,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'popup-closed':
 		case 'field-render-passed':
 		case 'destroyed': {
-			return null;
+			return UNCHANGED;
 		}
 	}
 }
