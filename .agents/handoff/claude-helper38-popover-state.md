@@ -21,130 +21,22 @@
 
 ## Copies of the row
 
-| Map, row                                                  | State                                                                  |
-| --------------------------------------------------------- | ---------------------------------------------------------------------- |
-| popover, `root-state`                                     | fixed here, the only one a health check applied                        |
-| dialog and sheet, `root-state` (only in pull request 183) | report only. The step says to bind `[open]`, without `defaultOpen`     |
-| command, `dialog-open`                                    | says `script`, no script exists. It binds `[open]`, no word on literal |
-| collapsible, `open-inputs` and `expanded-controlled`      | right: name `defaultOpen` for a start value                            |
-| toggle, `state-input`                                     | right: names `defaultPressed` for a start value                        |
-| hover card, tooltip, menus, drawer                        | no row for `state`                                                     |
-| select                                                    | belongs to helper32                                                    |
+| Map, row                                                  | State                                                                                    |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| popover, `root-state`                                     | fixed here, the only one a health check applied                                          |
+| dialog and sheet, `root-state` (only in pull request 183) | report only. The step says to bind `[open]`, without `defaultOpen`                       |
+| command, `dialog-open`                                    | was marked `script`, and no script exists: now `agent`, and its step names `defaultOpen` |
+| collapsible, `open-inputs` and `expanded-controlled`      | right: name `defaultOpen` for a start value                                              |
+| toggle, `state-input`                                     | right: names `defaultPressed` for a start value                                          |
+| hover card, tooltip, menus, drawer                        | no row for `state`                                                                       |
+| select                                                    | belongs to helper32                                                                      |
 
 ## The proof
 
-Saved outside the branch, because `libs/brain` is not in the files of this task. To repeat it, save it as
-`libs/brain/popover-next/src/lib/state-proof.spec.ts`, run
-`pnpm exec vitest run -c libs/brain/vite.config.mts --project browser state-proof`, and read the lines with `PROOF`.
-The trigger rows come from `element.click()`, which is not a full press, so they are not in the table.
+`libs/brain/popover-next/src/lib/brn-popover-state-1x.spec.ts` renders the 1.x and the 2.0 popover in the browser and
+dismisses each with an outside press and with Escape.
 
-```ts
-import { Component, signal, type Type } from '@angular/core';
-import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { BrnPopover as Popover1x, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
-import { BrnPopoverImports } from '../index';
-
-const V1 = [Popover1x, BrnPopoverContent, BrnPopoverTrigger];
-const body = '<button brnPopoverTrigger>T</button>';
-
-@Component({
-	imports: [V1],
-	template: `
-		<div brnPopover state="open" (stateChanged)="log.push($event)">
-			${body}
-			<div *brnPopoverContent class="c">C</div>
-		</div>
-	`,
-})
-class V1Literal {
-	log: unknown[] = [];
-}
-@Component({
-	imports: [V1],
-	template: `
-		<div brnPopover [state]="s()" (stateChanged)="log.push($event)">
-			${body}
-			<div *brnPopoverContent class="c">C</div>
-		</div>
-	`,
-})
-class V1Bound {
-	log: unknown[] = [];
-	s = signal<'open' | 'closed'>('open');
-}
-@Component({
-	imports: [BrnPopoverImports],
-	template: `
-		<div brnPopover [open]="true" (openChange)="log.push($event)">
-			${body}
-			<div *brnPopoverPortal brnPopoverPopup class="c">C</div>
-		</div>
-	`,
-})
-class V2OpenTrue {
-	log: unknown[] = [];
-}
-@Component({
-	imports: [BrnPopoverImports],
-	template: `
-		<div brnPopover defaultOpen (openChange)="log.push($event)">
-			${body}
-			<div *brnPopoverPortal brnPopoverPopup class="c">C</div>
-		</div>
-	`,
-})
-class V2DefaultOpen {
-	log: unknown[] = [];
-}
-
-async function settle(f: ComponentFixture<unknown>) {
-	for (let i = 0; i < 8; i++) {
-		f.detectChanges();
-		await f.whenStable();
-		await new Promise((r) => setTimeout(r, 40));
-	}
-}
-const dismiss: Record<string, () => void> = {
-	outside: () => {
-		for (const [t, C] of [
-			['pointerdown', PointerEvent],
-			['mousedown', MouseEvent],
-			['pointerup', PointerEvent],
-			['mouseup', MouseEvent],
-			['click', MouseEvent],
-		] as const)
-			document.body.dispatchEvent(new C(t, { bubbles: true, cancelable: true, button: 0, clientX: 900, clientY: 900 }));
-	},
-	escape: () => {
-		(document.activeElement ?? document.body).dispatchEvent(
-			new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true, cancelable: true }),
-		);
-	},
-	trigger: () => {
-		const b = document.querySelector('button') as HTMLButtonElement;
-		b.click();
-	},
-};
-describe.each(Object.keys(dismiss))('dismiss by %s', (how) => {
-	it.each<[string, Type<{ log: unknown[] }>]>([
-		['1.x state="open"', V1Literal],
-		['1.x [state]', V1Bound],
-		['2.0 [open]="true"', V2OpenTrue],
-		['2.0 defaultOpen', V2DefaultOpen],
-	])('%s', async (name, type) => {
-		const f = TestBed.createComponent(type);
-		document.body.appendChild(f.nativeElement);
-		await settle(f);
-		const start = !!document.querySelector('.c');
-		dismiss[how]();
-		await settle(f);
-		console.log(
-			`PROOF ${how} | ${name} | open at start ${start} | open after ${!!document.querySelector('.c')} | events ${JSON.stringify(f.componentInstance.log)}`,
-		);
-		f.destroy();
-	});
-});
-```
+The row `dialog-closed` of the command map is marked `script` without a script as well. It is not changed.
 
 ## Independent review of 62b8ed47, unedited
 
