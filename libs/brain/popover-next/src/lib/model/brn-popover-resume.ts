@@ -1,6 +1,5 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnWithoutKeptOwner } from './brn-popover-kept-owner';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { brnSuspendedWhileClosing, fromSuspended } from './brn-popover-suspended';
 
@@ -45,8 +44,7 @@ export function brnSuspensionWhileClosing(
 			return brnSuspendedWhileClosing(state, event.suspended);
 		}
 		case 'suspended': {
-			const forgotten = { ...state, by: brnWithoutKeptOwner(state.by) };
-			return taken(brnSuspendedWhileClosing(forgotten, event.suspended), event, context);
+			return taken(brnSuspendedWhileClosing(state, event.suspended), event, context);
 		}
 	}
 }

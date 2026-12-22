@@ -428,6 +428,12 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		expect(after(controlled, openInput(true), suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
 	});
 
+	const heldAt = (trigger: typeof T1) => ({
+		kind: 'open',
+		owner: { kind: 'trigger', trigger, gesture: { kind: 'hover' } },
+		mode: { kind: 'hovering', phase: 'held' },
+	});
+
 	const closedThenSuspended = [
 		['in the render after the one that closed it', [openInput(false), suspendClosed]],
 		['in the render that closed it', [suspendClosed]],
@@ -436,19 +442,19 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 
 	describe.each(closedThenSuspended)('after the parent closed it and it was suspended %s', (_when, closed) => {
 		it.each([
-			['with the end of the suspension', [exit, resumeOpen], null],
-			['after the end of the suspension', [exit, resumeClosed, openInput(true)], null],
-		] as const)('is the parent when it opens again %s', (_how, opened, trigger) => {
-			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject(programAt(trigger));
+			['with the end of the suspension', [exit, resumeOpen]],
+			['after the end of the suspension', [exit, resumeClosed, openInput(true)]],
+		] as const)('is the hover that had opened it when it opens again %s', (_how, opened) => {
+			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject(heldAt(T1));
 		});
 	});
 
 	it.each([
 		['with the end of the suspension', [resumeOpen]],
 		['after the end of the suspension', [resumeClosed, openInput(true)]],
-	] as const)('is the parent when it opens again during its exit %s', (_how, opened) => {
-		expect(after(controlled, ...hovered, openInput(false), suspendClosed, ...opened)).toMatchObject(programAt(null));
-		expect(after(controlled, ...hovered, suspendClosed, ...opened)).toMatchObject(programAt(null));
+	] as const)('is the hover that had opened it when it opens again during its exit %s', (_how, opened) => {
+		expect(after(controlled, ...hovered, openInput(false), suspendClosed, ...opened)).toMatchObject(heldAt(T1));
+		expect(after(controlled, ...hovered, suspendClosed, ...opened)).toMatchObject(heldAt(T1));
 	});
 });
 

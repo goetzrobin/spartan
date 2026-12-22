@@ -1,4 +1,3 @@
-import { brnWithoutKeptOwner } from './brn-popover-kept-owner';
 import type {
 	BrnCloseRequest,
 	BrnPopoverCommand,
@@ -81,8 +80,7 @@ function endOfClose(state: ClosingState, kept: boolean): BrnPopoverState {
 			};
 		}
 		case 'suspended': {
-			const pastClose = { reason: state.reason, by: brnWithoutKeptOwner(state.by) };
-			return { kind: 'suspended', lastClose: pastClose, lastTrigger, kept, closes: state.closes };
+			return { kind: 'suspended', lastClose, lastTrigger, kept, closes: state.closes };
 		}
 	}
 }
