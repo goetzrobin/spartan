@@ -2,14 +2,14 @@ import { screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { field, inputGroup, popup, shown, trigger } from './hlm-date-picker-host.test';
 
-const model = (): HTMLElement => screen.getByTestId('trigger');
+const shownDate = (): HTMLElement => screen.getByTestId('trigger');
 const daysInMonth = (): HTMLElement[] =>
 	Array.from(document.querySelectorAll<HTMLElement>('hlm-calendar [data-brn-calendar-day]:not([data-outside])'));
 const isSet = async (): Promise<void> => {
-	await vi.waitFor(() => expect(model()).not.toHaveAttribute('data-placeholder'));
+	await vi.waitFor(() => expect(shownDate()).not.toHaveAttribute('data-placeholder'));
 };
 const isEmpty = async (): Promise<void> => {
-	await vi.waitFor(() => expect(model()).toHaveAttribute('data-placeholder'));
+	await vi.waitFor(() => expect(shownDate()).toHaveAttribute('data-placeholder'));
 };
 
 const type = async (text: string): Promise<void> => {
@@ -29,14 +29,14 @@ describe('date picker: single - trigger', () => {
 	it('opens the calendar and selects a date [old-dp-13]', async () => {
 		await shown(`<hlm-date-picker>${trigger()}${popup()}</hlm-date-picker>`);
 		await isEmpty();
-		expect(model()).toHaveTextContent('Pick a date');
-		await userEvent.click(model());
+		expect(shownDate()).toHaveTextContent('Pick a date');
+		await userEvent.click(shownDate());
 		await screen.findByTestId('calendar');
 		const day = daysInMonth().find((button) => button.textContent?.trim() === '15');
 		if (day === undefined) throw new Error('the 15th is not shown');
 		await userEvent.click(day);
 		await isSet();
-		expect(model()).toHaveTextContent(/ 15 \d{4}$/);
+		expect(shownDate()).toHaveTextContent(/ 15 \d{4}$/);
 	});
 
 	it('keeps the focused month when navigating to a shorter month via the dropdown [old-dp-14]', async () => {
@@ -45,7 +45,7 @@ describe('date picker: single - trigger', () => {
 			{ date: new Date(2024, 7, 31) },
 		);
 		await isSet();
-		await userEvent.click(model());
+		await userEvent.click(shownDate());
 		await screen.findByRole('grid', { name: 'August 2024' });
 		expect(daysInMonth()).toHaveLength(31);
 		await pick('10');
@@ -60,7 +60,7 @@ describe('date picker: single - trigger', () => {
 			`<hlm-date-picker [defaultValue]="date" [min]="min">${trigger()}${popup('captionLayout="dropdown"')}</hlm-date-picker>`,
 			{ date: new Date(2024, 9, 19), min: new Date(2024, 7, 22) },
 		);
-		await userEvent.click(model());
+		await userEvent.click(shownDate());
 		await screen.findByRole('grid', { name: 'October 2024' });
 		await pick('7');
 		await screen.findByRole('grid', { name: 'August 2024' });

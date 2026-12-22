@@ -61,5 +61,6 @@ describe('HlmDatePickerInput accessibility', () => {
 	it('is announced as invalid when forced invalid [old-dp-12]', async () => {
 		await shown(`<hlm-date-picker>${inputGroup('aria-invalid="true"')}</hlm-date-picker>`);
 		expect(field()).toHaveAttribute('aria-invalid', 'true');
+		expect(field()).toHaveAttribute('data-matches-spartan-invalid', 'true');
 	});
 });

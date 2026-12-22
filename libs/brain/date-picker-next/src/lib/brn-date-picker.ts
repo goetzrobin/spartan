@@ -1,16 +1,30 @@
 import { computed, Directive, inject, input } from '@angular/core';
-import { brnCalendarControlOptions, type BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
+import type { BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
 import type { BrnDatePickerOptions } from './brn-date-picker-options';
 import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker-store';
+
+function brnDatePickerControlOptions<D>(): BrnFormControlOptions<D | null> {
+	const dates = injectDateAdapter<D>();
+	return {
+		idPrefix: 'brn-date-picker-',
+		equalProposal: 'refused',
+		empty: null,
+		labelTarget: false,
+		parse: (raw) => (raw ?? null) as D | null,
+		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as D | null)),
+		equal: (a, b) => (a === null || b === null ? a === b : dates.isEqual(a, b)),
+	};
+}
 
 function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 	const picker = inject<BrnDatePicker<D>>(BrnDatePicker);
@@ -34,7 +48,7 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 		provideBrnPopoverInstantRule('press-popup'),
 		{
 			provide: BRN_FORM_CONTROL_OPTIONS,
-			useFactory: () => ({ ...brnCalendarControlOptions(injectDateAdapter()), idPrefix: 'brn-date-picker-' }),
+			useFactory: brnDatePickerControlOptions,
 		},
 		provideBrnDatePickerStore(brnDatePickerOptions),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnDatePickerStore },

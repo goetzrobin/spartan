@@ -8,6 +8,7 @@ import {
 import {
 	BRN_NO_REGISTRATIONS,
 	type BrnDecision,
+	BrnIds,
 	brnProgram,
 	type BrnProgramOutcome,
 	brnRegistered,
@@ -16,6 +17,7 @@ import {
 	nextBrnRegistrations,
 } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -32,7 +34,11 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_DATE_PICKER_OPTIONS, type BrnDatePickerOptions } from './brn-date-picker-options';
 import { brnRunDatePickerCommand } from './brn-date-picker-runner';
-import { brnDatePickerText } from './model/brn-date-picker-text-derived';
+import {
+	brnDatePickerLocked,
+	brnDatePickerText,
+	brnDatePickerTextRejected,
+} from './model/brn-date-picker-text-derived';
 import {
 	BRN_DATE_PICKER_TEXT_INITIAL,
 	type BrnDatePickerParsed,
@@ -44,6 +50,8 @@ import {
 import { nextBrnDatePickerText } from './model/brn-date-picker-text-steps';
 
 export type BrnDatePickerCalendarOwner<D> = BrnCalendarOwner<D> & BrnFormControlGovernor<BrnCalendarValue<D>>;
+
+export type BrnDatePickerTriggerRole = 'the-control' | 'beside-the-field';
 
 function brnDatePickerParts<Part>() {
 	return brnProgram<BrnRegistrations<Part>, BrnRegistrationsEvent<Part>, never, null>({
@@ -60,8 +68,11 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	private readonly _options = inject(BRN_DATE_PICKER_OPTIONS) as BrnDatePickerOptions<D>;
 	private readonly _dates = injectDateAdapter<D>();
 	private readonly _injector = inject(Injector);
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _labelSource = inject(BrnIds).next('brn-date-picker-label-target-');
 	private readonly _inputs = brnDatePickerParts<HTMLInputElement>();
 	private readonly _anchors = brnDatePickerParts<HTMLElement>();
+	private readonly _values = brnDatePickerParts<string>();
 	private readonly _program = brnProgram<
 		BrnDatePickerTextState,
 		BrnDatePickerTextEvent<D, Event>,
@@ -114,8 +125,12 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	public readonly text = computed(() => brnDatePickerText(this.state(), this._context()));
 	public readonly displayText = computed(() => brnDatePickerText(BRN_DATE_PICKER_TEXT_INITIAL, this._context()));
 	public readonly placeholder = computed(() => this.control.value() === null);
-	public readonly hasInput = computed(() => brnRegistered(this._inputs.state()).length > 0);
-	public readonly locked = computed(() => this.control.disabled() || this.control.readonly());
+	public readonly valueIds = computed(() => brnRegistered(this._values.state()));
+	public readonly triggerRole = computed<BrnDatePickerTriggerRole>(() =>
+		brnRegistered(this._inputs.state()).length > 0 ? 'beside-the-field' : 'the-control',
+	);
+	public readonly locked = computed(() => brnDatePickerLocked(this._context()));
+	public readonly rejected = computed(() => brnDatePickerTextRejected(this.state()));
 	public readonly submission = computed(() => {
 		const value = this.control.value();
 		return value === null ? '' : brnCalendarIsoDay(this._dates, value);
@@ -162,6 +177,21 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		return () => {
 			this._anchors.send({ type: 'unregistered', item: anchor });
 		};
+	}
+
+	public registerValue(id: string): () => void {
+		this._values.send({ type: 'registered', item: id });
+		return () => {
+			this._values.send({ type: 'unregistered', item: id });
+		};
+	}
+
+	public labelTargets(id: string): void {
+		this._labelable?.send({ type: 'control-id-registered', source: this._labelSource, id });
+	}
+
+	public labelTargetGone(): void {
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._labelSource });
 	}
 
 	public positioningAnchor(): BrnAnchor | null {

@@ -19,6 +19,14 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 
+interface BrnDatePickerTriggerField {
+	readonly labelledBy: string | null;
+	readonly describedBy: string | null;
+	readonly invalid: boolean;
+}
+
+const NO_FIELD: BrnDatePickerTriggerField = { labelledBy: null, describedBy: null, invalid: false };
+
 @Directive({
 	selector: 'button[brnDatePickerTrigger]',
 	exportAs: 'brnDatePickerTrigger',
@@ -40,7 +48,7 @@ import { BrnDatePickerStore } from './brn-date-picker-store';
 		'[attr.data-touched]': '_store.control.touched() ? "" : null',
 		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
-		'[attr.data-matches-spartan-invalid]': '_store.control.invalid() ? "true" : null',
+		'[attr.data-matches-spartan-invalid]': '_shownInvalid() ? "true" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
@@ -81,36 +89,57 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	protected readonly _active = this._popover.isOpen;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
-		return toBrnTriggerId(this.id() ?? (this._store.hasInput() ? `${controlId}-trigger` : controlId));
+		switch (this._store.triggerRole()) {
+			case 'the-control': {
+				return toBrnTriggerId(this.id() ?? controlId);
+			}
+			case 'beside-the-field': {
+				return toBrnTriggerId(this.id() ?? `${controlId}-trigger`);
+			}
+		}
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
-	public readonly invalid = computed(
-		() => !this._store.hasInput() && (this.ariaInvalid() ?? this._store.control.invalid()),
-	);
+	private readonly _field = computed<BrnDatePickerTriggerField>(() => {
+		switch (this._store.triggerRole()) {
+			case 'the-control': {
+				const label = this._store.control.labelId();
+				return {
+					labelledBy: label === null ? null : [label, ...this._store.valueIds()].join(' '),
+					describedBy: this._store.control.fieldDescribedBy(),
+					invalid: this._store.control.invalid(),
+				};
+			}
+			case 'beside-the-field': {
+				return NO_FIELD;
+			}
+		}
+	});
+	public readonly invalid = computed(() => this.ariaInvalid() ?? this._field().invalid);
+	protected readonly _shownInvalid = computed(() => this._field().invalid || this.ariaInvalid() === true);
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(
-			this.ariaLabel() ?? null,
-			this.ariaLabelledby() ?? null,
-			this._store.hasInput() ? null : this._store.control.labelId(),
-		),
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._field().labelledBy),
 	);
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(
-			this.ariaDescribedby() ?? null,
-			this._store.hasInput() ? null : this._store.control.fieldDescribedBy(),
-		),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._field().describedBy),
 	);
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), this._ownId());
+		this._targeted();
 	}
 
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
+		this._targeted();
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+		if (this._store.triggerRole() === 'the-control') this._store.labelTargetGone();
+	}
+
+	private _targeted(): void {
+		if (this._store.triggerRole() === 'the-control') this._store.labelTargets(this._ownId());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

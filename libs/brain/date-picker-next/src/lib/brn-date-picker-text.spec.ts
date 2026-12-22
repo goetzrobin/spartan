@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { BrnFormControl, type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
@@ -102,6 +103,51 @@ describe('the owner of the date and an invalid text', () => {
 		form.reset();
 		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(field()).toHaveValue('nope');
+	});
+});
+
+describe('a typed text and a typed time', () => {
+	it('is announced as invalid while the field shows a text that is not its date', async () => {
+		await picker('');
+		expect(field()).not.toHaveAttribute('aria-invalid');
+		await typed('nope');
+		expect(field()).not.toHaveAttribute('aria-invalid');
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('aria-invalid', 'true'));
+		expect(field()).toHaveAttribute('data-rejected');
+		expect(field()).toHaveAttribute('data-matches-spartan-invalid', 'true');
+		await typed('15/06/2024');
+		await left();
+		await vi.waitFor(() => expect(field()).not.toHaveAttribute('aria-invalid'));
+		expect(field()).not.toHaveAttribute('data-rejected');
+	});
+
+	it('takes another time on the same day', async () => {
+		const changed = vi.fn();
+		const hours = (date: Date): string => `${date.getHours()}:00`;
+		const parseHours = (text: string): Date => new Date(2024, 5, 15, Number.parseInt(text, 10));
+		await render(
+			`<div brnDatePicker [defaultValue]="ten" [editFormat]="hours" [displayFormat]="hours" [parse]="parseHours" (valueChange)="changed($event)">
+				<input brnDatePickerInput aria-label="Date" />
+			</div>`,
+			{ imports: datePickerImports, componentProperties: { ten: parseHours('10'), hours, parseHours, changed } },
+		);
+		await typed('11:00');
+		await left();
+		expect(changed).toHaveBeenCalledExactlyOnceWith(parseHours('11'));
+		await vi.waitFor(() => expect(field()).toHaveValue('11:00'));
+	});
+
+	it('is the target of the label of a field, by its own id', async () => {
+		await render(
+			`<div brnField><label brnFieldLabel>Day</label><div brnDatePicker>
+				<input brnDatePickerInput id="typed-day" /><button brnDatePickerTrigger id="open-day">open</button>
+			</div></div>`,
+			{ imports: [...datePickerImports, ...BrnFieldImports] },
+		);
+		await vi.waitFor(() => expect(screen.getByText<HTMLLabelElement>('Day').control).toBe(field()));
+		expect(field()).toHaveAccessibleName('Day');
+		expect(screen.getByRole('button')).toHaveAccessibleName('open');
 	});
 });
 

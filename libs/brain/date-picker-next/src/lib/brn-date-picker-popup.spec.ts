@@ -1,6 +1,8 @@
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BrnCalendarImports } from '@spartan-ng/brain/calendar-next';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
+import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { at, datePickerImports, dayOf } from './brn-date-picker-host.test';
@@ -92,6 +94,26 @@ describe('a date picker opened by its trigger', () => {
 	});
 });
 
+describe('a calendar in a date picker', () => {
+	it('picks one date, also when the template gives it another mode', async () => {
+		const changed = vi.fn();
+		await render(
+			`<div brnDatePicker (valueChange)="changed($event)">
+				<button brnDatePickerTrigger data-testid="trigger">open</button>
+				<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+					<div brnCalendarRoot brnDatePickerCalendar mode="range" data-testid="calendar"></div>
+				</div>
+			</div>`,
+			{
+				imports: [...datePickerImports, ...BrnCalendarImports, ...BrnPopoverImports],
+				componentProperties: { changed },
+			},
+		);
+		await userEvent.click(trigger());
+		expect(await screen.findByTestId('calendar')).toHaveAttribute('data-mode', 'single');
+	});
+});
+
 describe('a date picker in a field', () => {
 	const around = (inner: string): string =>
 		`<div brnField data-testid="field"><label brnFieldLabel>Day</label>${inner}</div>`;
@@ -113,15 +135,37 @@ describe('a date picker in a field', () => {
 		expect(form.value).toEqual(at(2024, 6, 15));
 	});
 
-	it('is named by the label of the field, and the calendar is not', async () => {
+	it.each(['', 'id="day"'])('names the trigger by the label of the field and by its date (%s)', async (id) => {
 		const form = new FormControl<Date | null>(null);
-		await picker('[formControl]="form"', { form }, around);
-		expect(screen.getByText('Day').getAttribute('for')).toBe(trigger().id);
+		await picker('[formControl]="form"', { form }, (inner) =>
+			around(inner.replace('data-testid="trigger"', `data-testid="trigger" ${id}`)),
+		);
+		const label = screen.getByText<HTMLLabelElement>('Day');
+		expect(label.control).toBe(trigger());
+		expect(trigger()).toHaveAccessibleName('Day Pick a date');
 		await userEvent.click(trigger());
 		await screen.findByTestId('popup');
-		expect(screen.getByTestId('calendar')).not.toHaveAttribute('aria-labelledby');
 		await userEvent.click(dayOf(at(2024, 6, 15)));
-		expect(screen.getByText('Day').getAttribute('for')).toBe(trigger().id);
-		expect(screen.getByTestId('field')).toHaveAttribute('data-dirty');
+		await vi.waitFor(() => expect(trigger()).toHaveAccessibleName('Day Sat Jun 15 2024'));
+		expect(label.control).toBe(trigger());
+	});
+
+	it('is not changed by a calendar that shows another date in its popup', async () => {
+		const form = new FormControl<Date | null>(at(2024, 6, 15));
+		const cancel = (details: BrnFormControlChangeDetails<Date | null>): void => {
+			details.cancel();
+		};
+		await picker('[formControl]="form" (valueChangeDetails)="cancel($event)"', { form, cancel }, around);
+		const field = screen.getByTestId('field');
+		expect(field).toHaveAttribute('data-filled');
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		await userEvent.click(dayOf(at(2024, 6, 15)));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field).toHaveAttribute('data-filled');
+		expect(field).not.toHaveAttribute('data-dirty');
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+		expect(field).toHaveAttribute('data-filled');
 	});
 });

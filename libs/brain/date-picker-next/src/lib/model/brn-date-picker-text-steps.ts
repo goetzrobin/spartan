@@ -1,4 +1,4 @@
-import { brnDatePickerTyped } from './brn-date-picker-text-derived';
+import { brnDatePickerLocked, brnDatePickerTyped } from './brn-date-picker-text-derived';
 import type {
 	BrnDatePickerParsed,
 	BrnDatePickerTextCommand,
@@ -218,7 +218,7 @@ export function nextBrnDatePickerText<Value, Cause>(
 	event: BrnDatePickerTextEvent<Value, Cause>,
 	context: BrnDatePickerTextContext<Value>,
 ): BrnDatePickerTextStep<Value, Cause> {
-	const locked = context.disabled || context.readOnly;
+	const locked = brnDatePickerLocked(context);
 	switch (event.type) {
 		case 'input-focused': {
 			return focusedInput(state, locked);

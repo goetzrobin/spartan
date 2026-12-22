@@ -39,7 +39,8 @@ import { BrnDatePickerStore } from './brn-date-picker-store';
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
-		'[attr.data-matches-spartan-invalid]': '_store.control.invalid() ? "true" : null',
+		'[attr.data-rejected]': '_store.rejected() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_shownInvalid() ? "true" : null',
 		'[disabled]': '_disabled()',
 		'[readOnly]': '_store.control.readonly()',
 		'[required]': '_store.control.required()',
@@ -85,7 +86,9 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _ownId = computed(() => toBrnTriggerId(this.id() ?? this._store.control.controlId()));
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
-	public readonly invalid = computed(() => this.ariaInvalid() ?? this._store.control.invalid());
+	private readonly _wrong = computed(() => this._store.control.invalid() || this._store.rejected());
+	public readonly invalid = computed(() => this.ariaInvalid() ?? this._wrong());
+	protected readonly _shownInvalid = computed(() => this._wrong() || this.ariaInvalid() === true);
 	public readonly labelledBy = computed(() =>
 		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._store.control.labelId()),
 	);
@@ -95,15 +98,18 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), this._ownId());
+		this._store.labelTargets(this._ownId());
 	}
 
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
+		this._store.labelTargets(this._ownId());
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
 		this._unregister();
+		this._store.labelTargetGone();
 	}
 
 	protected onFocus(): void {

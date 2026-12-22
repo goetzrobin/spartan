@@ -46,3 +46,24 @@ export function brnDatePickerTyped<Value>(
 		}
 	}
 }
+
+export function brnDatePickerLocked(
+	context: Pick<BrnDatePickerTextContext<unknown>, 'disabled' | 'readOnly'>,
+): boolean {
+	return context.disabled || context.readOnly;
+}
+
+export function brnDatePickerTextRejected(state: BrnDatePickerTextState): boolean {
+	switch (state.kind) {
+		case 'showing':
+		case 'focused':
+		case 'editing':
+		case 'proposing':
+		case 'awaiting-owner': {
+			return false;
+		}
+		case 'rejected': {
+			return true;
+		}
+	}
+}
