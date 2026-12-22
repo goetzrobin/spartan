@@ -265,3 +265,68 @@ Apart from finding 3, the changed statements match:
 6. **Coordination outside a model:** none found.
 7. **Ratchet:** no change under `tools/`, no new suppression, no assertion weakened. The two changed expectations only reorder commands, and one spec was added. The ratchet report was not run.
 ```
+
+## The review of the merge with select round 7, unedited
+
+A fresh agent read the merge commit ece40fce2 and commit b68cc95df.
+
+```text
+explicit-state: pass
+
+I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Neither side of the merge lost behaviour or meaning, and no step has a wrong source. There are two notes; neither describes hidden state or a current bug.
+
+## Findings
+
+1. **note** - `/home/user/spartan/libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:44` (b68cc95df)
+ - `run: () => ...` does the same thing as the old switch. `BrnRegionFocusCommand` has one member, `lose-focus` (`model/brn-form-control-region-focus.ts:12-14`), and only `region-removed` sends it. `brn-button.ts:87` and `brn-popover-report.ts:30` use the same form.
+ - If a second command type is added later, it would silently run `focus-lost`. Bring the switch back at that point; nothing is needed now.
+
+2. **note** - `/home/user/spartan/libs/brain/form-control-next/src/lib/model/brn-form-control-owner-answer.ts:41-48`
+ - The merge replaced the branch's four-case switch on `owner.kind` with `brnOwnerTakesChange`. It gives the same result for all four owner kinds. The predicate is still an exhaustive switch, and production code now uses it again (on the branch only a spec did).
+ - The rest of the function writes `kind: 'input'` as a literal. A future second owner kind that does not take changes would therefore be turned into `input`.
+
+## Merge: what I traced in the code
+
+**Sources**
+- **Written:** only `default-value-input-changed` when the owner is `self`, plus the `value-written` settings change (value input, form write, `setValue`).
+- **Proposed:** only an announced change in `own` governance, and a governed change with outcome `emitted`.
+- **Kept:** everything else, including the new `owner-render-passed`, which only touches `owner`. I found no `kept` step that changes `state.value`, so no relay is lost.
+- **Governed, not emitted:** main labelled this `proposed`; the merge labels `repeated`, `equal` and `refused` as `kept`. That is more accurate and has no effect, because those steps never change the value.
+- **Controlled input:** an announced change is labelled `proposed` although the value stays the same. Main does this too, and the equality check in `brn-form-control-relay.ts` stops the relay.
+
+**Branch behaviour kept**
+- All four outcomes are still there.
+- `await-owner-render` still comes before the emit.
+- The owed answer is still cleared by a value input, a form write or `setValue`. The last two now go through `value-written` with `owner: brnOwnerAnswered(...)`.
+- Repeated and equal proposals are still compared with `brnLatestValue`.
+
+**Main behaviour kept**
+- The tagged settings change is intact, and its `settings` kind cannot carry a value.
+- `initialValue` while configuring matches both parents.
+- `settingsMoved` moved to `brn-form-control-settings-changed.ts` with the same logic.
+- `brn-form-control-source.ts` and `-relay.ts` are identical to main.
+
+**Select**
+- `brn-select-store.ts` is identical to main. The branch's only edit there, `settle('refused')`, is now in `brn-select-governor.ts:33`.
+
+**Files git merged without help**
+- Only five files changed on both sides, and all five were resolved by hand.
+- Six files differ from both parents, all in your list.
+- I found no remaining `settle(true)` or `settle(false)`, no use of the removed `brnValueSourceOf`, and no conflict markers.
+- Select is `equalProposal: 'announced'` and passes no settle callback, so the new outcomes do not reach it.
+- Main's new toggle-group test (two presses with a render between, both announced) fits the branch's owed answer: the render hook settles it before the second press.
+
+**Not proven**
+- That main's new specs pass on the merged code; this is from reading only, so the gate has to confirm it.
+- For the one-time-code (`input-otp`) paste test, I checked that `equal` maps to "not taken", as main's `false` did. I did not trace the path that sends the completion.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found. The merge removes one: the source is no longer worked out from the event type.
+3. Untrue events: none found. `owner-render-passed` is sent only from the after-render callback (`brn-form-control-runner.ts`), and `focus-lost` only when the region holding focus is removed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `owner-render-passed` is listed in every event switch, with no `default:` and no optional state fields.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The merge changes nothing under `tools/ratchet` compared with the branch. Compared with main it adds only the branch's `BrnFormControlOutcome` vocabulary entry. I did not run `pnpm ratchet`, as instructed.
+```
