@@ -1,5 +1,5 @@
 import { brnCalendarSameDay } from './brn-calendar-dates';
-import { brnCalendarDaysStep, brnCalendarMonthReplaced } from './brn-calendar-day-steps';
+import { brnCalendarDaysStep, brnCalendarMonthReplaced, brnCalendarWantedBeyond } from './brn-calendar-day-steps';
 import { brnCalendarFocusMissed } from './brn-calendar-missing';
 import type {
 	BrnCalendarAskingState,
@@ -28,6 +28,9 @@ function waiting<D>(state: BrnCalendarAskingState<D>): BrnCalendarPlacedDaysStat
 		case 'arriving-asking': {
 			return { kind: 'arriving', focused: state.focused, month: state.month };
 		}
+		case 'beyond-asking': {
+			return { kind: 'beyond', focused: state.focused, month: state.month, on: state.on };
+		}
 		case 'moving-asking': {
 			return { kind: 'moving', focused: state.focused, month: state.month, from: state.from };
 		}
@@ -41,7 +44,8 @@ function arriving<D, Cause>(
 ): BrnCalendarStep<D, Cause> | null {
 	switch (state.kind) {
 		case 'resting-asking':
-		case 'active-asking': {
+		case 'active-asking':
+		case 'beyond-asking': {
 			return null;
 		}
 		case 'arriving-asking':
@@ -64,6 +68,7 @@ function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D
 		}
 		case 'active-asking':
 		case 'arriving-asking':
+		case 'beyond-asking':
 		case 'moving-asking': {
 			return {
 				state: { kind: 'resting-asking', focused: state.focused, month: state.month, asked: state.asked },
@@ -79,14 +84,39 @@ function focusedBeyond<D, Cause>(
 	date: D,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> | null {
+	const { focused, month } = brnCalendarPlace(state, context);
+	if (!brnCalendarFocusBeyond(context, { focused, month }, date)) return null;
+	const beyond: BrnCalendarStep<D, Cause> = {
+		state: { kind: 'beyond-asking', focused, month, asked: state.asked, on: context.dates.startOfDay(date) },
+		commands: [],
+		result: 'accepted',
+	};
 	switch (state.kind) {
 		case 'resting-asking':
 		case 'active-asking':
 		case 'arriving-asking': {
-			return brnCalendarFocusBeyond(context, brnCalendarPlace(state, context), date) ? blurring(state) : null;
+			return beyond;
+		}
+		case 'beyond-asking': {
+			return brnCalendarSameDay(context.dates, state.on, date) ? brnCalendarIgnored(state) : beyond;
 		}
 		case 'moving-asking': {
-			return null;
+			return brnCalendarIgnored(state);
+		}
+	}
+}
+
+function wanted<D>(state: BrnCalendarAskingState<D>, context: BrnCalendarContext<D>): D {
+	if (answered(state, context)) return state.asked;
+	switch (state.kind) {
+		case 'resting-asking':
+		case 'active-asking':
+		case 'arriving-asking':
+		case 'moving-asking': {
+			return state.focused;
+		}
+		case 'beyond-asking': {
+			return brnCalendarWantedBeyond(state, context);
 		}
 	}
 }
@@ -98,7 +128,8 @@ function missing<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	switch (state.kind) {
 		case 'resting-asking':
-		case 'active-asking': {
+		case 'active-asking':
+		case 'beyond-asking': {
 			return brnCalendarIgnored(state);
 		}
 		case 'arriving-asking':
@@ -124,7 +155,7 @@ function pending<D, Cause>(
 	const step = brnCalendarDaysStep<D, Cause>(waiting(state), event, context);
 	switch (step.result) {
 		case 'ignored': {
-			return brnCalendarIgnored(state);
+			return { state, commands: step.commands, result: 'ignored' };
 		}
 		case 'accepted': {
 			return step;
@@ -142,7 +173,7 @@ export function brnCalendarAskingStep<D, Cause>(
 			return brnCalendarZoneChanged(state, event.previous, context);
 		}
 		case 'month-input': {
-			return brnCalendarMonthReplaced(waiting(state), context, answered(state, context) ? state.asked : state.focused);
+			return brnCalendarMonthReplaced(waiting(state), context, wanted(state, context));
 		}
 		case 'day-focused': {
 			return (

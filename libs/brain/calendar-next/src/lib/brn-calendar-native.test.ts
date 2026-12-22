@@ -13,6 +13,7 @@ export function nativeContext(overrides: Partial<BrnCalendarContext<Date>> = {})
 		max: null,
 		navStart: null,
 		navEnd: null,
+		supported: null,
 		dateDisabled: () => false,
 		dateHidden: () => false,
 		showOutsideDays: true,

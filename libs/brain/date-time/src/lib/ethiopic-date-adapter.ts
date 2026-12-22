@@ -5,7 +5,7 @@ import { brnEthiopicCalendar } from './ethiopic-calendar';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnZonedDateAdapter, provideDateAdapterInZone } from './zoned-date-adapter';
 
-export function brnEthiopicDateAdapter(civil: BrnDateAdapter<Date>): BrnDateAdapter<Date> {
+export function brnEthiopicDateAdapter(civil: BrnDateAdapter<Date>): Required<BrnDateAdapter<Date>> {
 	return new BrnCalendarSystemDateAdapter(civil, brnEthiopicCalendar);
 }
 

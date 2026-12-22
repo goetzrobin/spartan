@@ -28,6 +28,14 @@ class ReversalHost {
 	public reversal: boolean | undefined = undefined;
 }
 
+const REST_MS = 100;
+
+interface OpenAfter {
+	readonly atOnce: boolean;
+	readonly beforeRest: boolean;
+	readonly afterRest: boolean;
+}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -48,10 +56,11 @@ describe('HlmDropdownMenuSubTrigger closeOnPointerReversal', () => {
 	let fixture: ComponentFixture<ReversalHost>;
 
 	afterEach(() => {
+		vi.useRealTimers();
 		fixture.destroy();
 	});
 
-	async function openAfterReversal(reversal: boolean | undefined, providers: Provider[]): Promise<boolean> {
+	async function openAfterReversal(reversal: boolean | undefined, providers: Provider[]): Promise<OpenAfter> {
 		await page.viewport(1000, 700);
 		TestBed.configureTestingModule({ providers });
 		fixture = TestBed.createComponent(ReversalHost);
@@ -67,12 +76,18 @@ describe('HlmDropdownMenuSubTrigger closeOnPointerReversal', () => {
 			fixture.detectChanges();
 			expect(open()).toBe(true);
 		});
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		const openAfter = (ms: number) => {
+			vi.advanceTimersByTime(ms);
+			fixture.detectChanges();
+			return open();
+		};
 		const row = get('item').getBoundingClientRect();
 		await moveTo(trigger.left + 100, row.top + 2);
 		await moveTo(trigger.left + 150, row.top + 10);
+		expect(openAfter(0)).toBe(true);
 		await moveTo(trigger.left + 130, row.top + 10);
-		fixture.detectChanges();
-		return open();
+		return { atOnce: openAfter(0), beforeRest: openAfter(REST_MS - 1), afterRest: openAfter(1) };
 	}
 
 	const brain = (closeOnPointerReversal: boolean) => provideBrnMenuConfig({ closeOnPointerReversal });
@@ -89,6 +104,6 @@ describe('HlmDropdownMenuSubTrigger closeOnPointerReversal', () => {
 		},
 		{ rule: 'puts the input over the helm config', reversal: true, providers: [helm(false)], open: false },
 	])('$rule', async ({ reversal, providers, open }) => {
-		expect(await openAfterReversal(reversal, providers)).toBe(open);
+		expect(await openAfterReversal(reversal, providers)).toEqual({ atOnce: open, beforeRest: open, afterRest: false });
 	});
 });

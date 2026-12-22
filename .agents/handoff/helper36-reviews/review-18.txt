@@ -1,0 +1,82 @@
+explicit-state: pass
+
+Re-review of `claude/helper36-scroll-area` at 5733ded43 against origin/main. The fixes are 54077a147 and 37fe84d02. The merge on top brings in main and changes no scroll-area file. Upstream is Base UI v1.10.0, `packages/react/src/scroll-area`. Paths without a directory are under `libs/brain/scroll-area-next/src/lib/`.
+
+Every checklist item is "none found". Nine of the ten earlier findings are resolved. Finding 4, a wrong sentence in the generated `PARITY.md`, is still open; it is documentation, not explicit state. I found no new defect in the fixes, only three notes.
+
+## Earlier findings
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 1 | A drag whose thumb was removed blocks every new pointer | resolved |
+| 2 | Two `lostpointercapture` tests could not fail on their claim | resolved |
+| 3 | The walker missed kinds of reference its note did not name | resolved |
+| 4 | `PARITY.md` contradicts itself | **open** |
+| 5 | No check that the wait still runs when it is inspected | resolved |
+| 6 | The changed "never confirmed" test | no change was needed |
+| 7 | sa-86 dispatched an event upstream does not | resolved |
+| 8 | The read on non-primary presses was not recorded | resolved |
+| 9 | One rule written twice | resolved |
+| 10 | No test read across axes | resolved |
+
+**1. Resolved.** `withoutThumb` (`model/brn-scroll-area-parts.ts:66`) sets `capture` to `lost` when the dragged thumb is detached or moves to the other axis.
+- It acts only on a drag of that same axis and leaves `not-requested` alone. "The captured thumb is gone" is now an explicit state.
+- This matches upstream, where `getDraggedThumb()?.hasPointerCapture(...)` is `undefined` for a removed thumb (`root/ScrollAreaRoot.tsx:133-138`).
+- The six changed cells are right: `thumb-detached` and `scrollbar-changed`, in the `requested`, awaiting and `held` dragging rows. The `lost` and `not-requested` rows correctly stay as they were.
+- Replacing a thumb in place was already safe: the next press asks the new thumb, which answers "not held".
+- The two browser tests (`brn-scroll-area-thumb.spec.ts`, "lets a new pointer take over when the dragged scrollbar …") test the right thing. The host tracks scrollbars by orientation, so the horizontal thumb they press is still the live one.
+
+**2. Resolved.** Both tests now check `releasePointerCapture` at `pointerup`, where nothing is read, so the read can no longer hide the result.
+- Without the `(lostpointercapture)` listener the state stays `held` and a release is sent, so the first test fails.
+- If the event were accepted for any pointer, the state would become `lost` and no release would be sent, so the second test fails.
+
+**3. Resolved.** I repeated the walk in a small Node script with zone.js and stand-in animations.
+- All six planted places are found: field, map, promise, closure, private field and getter.
+- The leak I had described, a helper whose per-animation callback keeps the whole list, is now found through the new `callbacks` root.
+- The spy on `paused.finished.then` is installed before the wait starts, and the test asserts that it was called, so that root cannot be empty without notice.
+- The finished animation's effect is now among the wanted objects.
+- Leaving module scopes out is acceptable. The note names it, and `overlay-no-module-state` in `tools/ratchet/eslint.explicit-state.config.cjs` covers both `libs/brain/*-next/src` and `libs/brain/core/src/time`.
+
+**5. Resolved.** The same walk must find the viewport from the executor alone. The executor holds it only through the entry of a running wait, so an ended wait fails the test.
+
+**7. Resolved.** sa-86 now has upstream's steps. It can fail: without the read, the capture stays `requested`, pointer 2 takes over, and its release restores the scroll snap too early.
+
+**8. Resolved.** Difference 8 in `parity/scroll-area-traces.md` names the read on other buttons and says that a removed or moved thumb counts as `lost`.
+
+**9. Resolved.** `brnScrollAreaReplaced` uses `brnScrollAreaCapturing` with the same result. The new import from `brn-scroll-area-derived` creates no cycle.
+
+**10. Resolved.** "asks the thumb that is dragged, not the one that is pressed" fails if the pressed thumb is asked, because its mock holds no capture.
+
+## Blocker
+
+None found.
+
+## Should fix
+
+**4. `PARITY.md:61` still contradicts itself.** The row says "99/104, 5 open". Its note says "every Base UI trace is covered except seven open ones", and that the garbage-collection test and sa-87 "need an owner decision". Both are closed by this branch. The text comes from `tools/parity/roadmap.json:260`, which the author says they may not edit and has reported. Proposed fix, by whoever owns that file: say that five traces are open, the WebKit-only content tests, drop the two owner decisions, and regenerate.
+
+## Note
+
+**11. The list of what the walk does not follow could name one more kind.** `parity/scroll-area-traces.md`, sa-95. Callbacks held only by the browser are not reachable from the roots: an event listener on the paused animation, or a pending timer or frame. For example, `paused.addEventListener('finish', () => use(running))` would keep the finished animation without being found. The current executor does nothing like this in its animation wait. One added phrase in the "Not followed" list is enough.
+
+**12. The orientation change during a drag is covered only by the table.** The browser tests cover a removed scrollbar and a removed thumb. The table covers the third path, `scrollbar-changed`, in the model, and the directive only forwards the event, so the risk is small.
+
+**13. Two tests now overlap.** Since sa-86 no longer dispatches `gotpointercapture`, it takes the same steps as "ignores a second pointer while the thumb holds a capture that no event has confirmed yet" and asserts more. The second one can go or stay.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The read is a local value sent straight to the model (`brn-scroll-area-dom.ts`, `brnReadScrollAreaCapture`). The walker's `WeakSet` and temporary global are test code.
+2. **Re-derived modes:** none found. The one from the first review is now the explicit `lost` state (`model/brn-scroll-area-parts.ts:66`).
+3. **Untrue events:** none found. `capture-read` carries the browser's answer, comes from the directive that saw the press, and goes to its own root.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. `capture-read` has four columns in all twelve rows; there is no new `default:` and no optional state field.
+6. **Coordination outside a model:** none found. The model decides on every takeover.
+7. **Ratchet:** none found. The branch changes nothing under `tools/ratchet` compared with main, and adds no disable comment or allowlist entry. `parity/baseline.json` rises from 99 to 101 done, which is an improvement.
+
+## Not checked
+
+- I ran no vitest, Playwright, nx, `pnpm ratchet`, type check, lint or format check, as instructed. Statements about which tests pass or fail come from reading the code.
+- The walk was tried only in Node 22, not in Chromium with real `Animation` and `KeyframeEffect` objects. For the executor variants, the Node walk ran on into Node's own internals and stopped with an error after searching our objects. I therefore confirm what it finds, not that it ends with an empty result for the committed code. In the spec such an error would fail the test, not pass it.
+- Finding 1 was not reproduced on a touch device.
+- I did not verify the claim that nothing is ever garbage collected under the Angular vite plugin.
+- I did not review the code that the merge brings in from main.

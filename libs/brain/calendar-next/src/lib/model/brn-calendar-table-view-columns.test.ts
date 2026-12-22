@@ -9,6 +9,7 @@ export interface CalendarColumnCase {
 function cellKey(name: string) {
 	return {
 		type: 'cell-key-pressed',
+		repeat: false,
 		key: name,
 		modifiers: [],
 		direction: 'ltr',
