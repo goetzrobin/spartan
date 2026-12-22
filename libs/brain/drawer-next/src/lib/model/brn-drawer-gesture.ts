@@ -87,7 +87,9 @@ export function brnDrawerDragToward(
 	offset: BrnDrawerPoint,
 ): BrnActivationDirection | null {
 	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
-	const along = horizontal ? (offset.x > 0 ? 'right' : 'left') : offset.y > 0 ? 'down' : 'up';
+	const sideways = offset.x > 0 ? 'right' : 'left';
+	const upright = offset.y > 0 ? 'down' : 'up';
+	const along = horizontal ? sideways : upright;
 	const bothWays = snaps && !horizontal && (direction === 'down' || direction === 'up');
 	return bothWays || along === direction ? along : null;
 }
