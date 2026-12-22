@@ -181,9 +181,7 @@ export function brnCalendarValueFrom<D>(raw: unknown): BrnCalendarValue<D> {
 	const value = (raw ?? null) as BrnCalendarValue<D>;
 	if (!hasAnEnd(value)) return value;
 	const { start, end } = value;
-	return isRange(value) && start !== undefined && end !== undefined
-		? value
-		: { start: start ?? null, end: end ?? null };
+	return start !== undefined && end !== undefined ? value : { start: start ?? null, end: end ?? null };
 }
 
 function withoutEmptyRange<D>(value: BrnCalendarValue<D>): BrnCalendarValue<D> {
