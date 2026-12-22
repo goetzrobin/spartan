@@ -1,0 +1,99 @@
+explicit-state: changes needed
+
+Reviewed at `a196c630`, read from git objects. Nothing was executed except the ratchet, so both bugs below are derived from the code, not reproduced. Paths under `menu-next` mean `libs/brain/menu-next/src/lib/`.
+
+## Findings
+
+**1. blocker - items 1 and 3 - `menu-next/brn-menu-checks.ts:150,200` with `brn-menu-indicator-owner.ts:60-61`: a radio item with a bound `[value]` and a brain indicator throws NG0950**
+- Hidden state: "whether the sibling items' inputs are set yet".
+- `BrnMenuRadioItem.value` is `input.required` (`:190`) and `checked` reads it (`:194`). `BrnMenuRadioGroup.ngOnChanges` and `BrnMenuRadioItem.ngOnChanges` send `check-source-changed` to the owner shared by the whole group. That runs `readDisplay` on every indicator, and `untracked(checked)` is evaluated before the presence model can ignore the event in `detached`.
+- Sequence for `<div brnMenuRadioGroup [value]="v()"><div brnMenuRadioItem [value]="1"><span brnMenuRadioItemIndicator></span></div></div>`:
+  1. The creation pass constructs the group, the item and the indicator, so the handle is added.
+  2. The update pass sets the group's value and runs the group's `ngOnChanges`.
+  3. That reads `item.checked()`, then `item.value()`, which is still unset, so Angular throws -950 (`@angular/core/fesm2022/core.mjs:42-48`).
+- With `@for` and a static group value, item 1's `ngOnChanges` reads item 2's unset value in the same way. `*brnMenuRadioItemIndicatorPresence` is affected too.
+- Non-string values cannot avoid the binding. Every indicator spec uses static `value="a"` (`brn-menu-item-indicators.spec.ts`), and the specs that bind `[value]` have no indicator (`brn-menu-item-events.spec.ts:34`, `brn-menu-item-render.spec.ts:23`). The helm radio indicators do not use the brain indicator, so helm is not affected.
+- Explicit form: register the handle with the owner when the indicator attaches (its `ngOnInit`), not in the constructor, so `indicator-added` means "attached and readable". Add a spec with bound values and with `@for`.
+
+**2. blocker - item 1, correctness - `libs/brain/popover-next/src/lib/model/brn-popover-trigger-cell.ts:157-166` with `menu-next/brn-submenu-trigger.ts:165,212,226`: a virtual press whose click never arrives swallows the next Enter or Space**
+- Hidden state: "the virtual press ended without a click". `press: 'virtual'` ends only on `pointer-down`, `key-down` or `clicked`. There is no `pointercancel` event.
+- Sequence:
+  1. A virtual `pointerdown` opens the submenu; no click follows.
+  2. ArrowLeft closes the submenu.
+  3. Enter on the trigger. `BrnMenuItem` is a host directive (`brn-submenu-trigger.ts:81`), so its keydown listener runs first and calls `this.element.click()` (`brn-menu-item.ts:193`).
+  4. `BrnSubmenuTrigger.onClick` gets `consumed` and returns. Only then does its own `onKeyDown` call `_cell.keyDown()`.
+  5. The submenu does not open, and the key was default-prevented.
+- A bare `element.click()` or a voice-control click after step 2 is swallowed as well.
+- The spec "ends a held screen reader press on a key..." misses this. It sends Shift and then a separate click, not Enter through the item.
+- Explicit form: add a `pointer-cancelled` event that ends the press, and end it before the item activates (a capture-phase keydown, or a click event that says whether a key caused it). Test with a real Enter.
+
+**3. should fix - items 1 and 2 - `menu-next/brn-menu-runner.ts:49-65`: the `focus-popup` runner decides from `document.activeElement`**
+- Hidden state: "focus is already inside the popup".
+- `when: 'focus-outside'` makes the runner read the DOM and decide whether anything happens, so the transition table cannot show the outcome.
+- Explicit form: a field on the `rendered` event, such as `focus: 'inside' | 'outside'`, with the model issuing the command or not.
+
+**4. should fix - item 2, correctness - `menu-next/brn-menu-runner.ts:60-62`, `model/brn-menu-steps.ts` (`leftItem`), `brn-menu-popup.ts:64-67`: with a `BrnMenuList`, leaving an item focuses the presentational popup**
+- Hidden state: "which element holds the menu role and takes focus". `initialFocus` picks the list; the `focus-popup` command always uses `content()`, the popup.
+- Sequence:
+  1. A click opens the menu and focus goes to the list (menu-427).
+  2. The pointer moves onto item 1, which takes focus.
+  3. The pointer moves to the header. `focus-popup(always)` focuses the popup, which now has `role="presentation"` and no label.
+- Explicit form: one derived focus surface (list, or popup without one) used by both paths.
+
+**5. should fix - correctness - `menu-next/model/brn-menu-path.ts:38,49` with `libs/brain/core/pure/src/pointer-reversal.ts`: `closeOnPointerReversal` misses a slow reversal**
+- `lastOnPath` is replaced on every move, and a reversal needs more than 2 px since the last move.
+- Sequence with `toward: 'right'`: moves at x = 150, 149, 148 ... down to 100, inside the polygon. Each step is 1 px, so none is a reversal, although the pointer went back 50 px.
+- Explicit form: keep the furthest point reached toward the submenu and compare with that. If upstream behaves this way on purpose, record it.
+
+**6. should fix - item 7 - spec titles state the opposite of what they assert, and the traces are marked `covered`**
+- `brn-menu-trigger-hover.spec.ts:316,328`: "reports a close after the parent declined..." asserts that no close is reported (menu-112).
+- `brn-menu-root-b-handle-requests.spec.ts:65,72`: "reports two identical requests ... twice" asserts `[true]`, once (menu-114).
+- `brn-menu-root-b-hover-commit.spec.ts:102,115`: "commits a hover open after the hover event..." asserts `presentDuringEvent` is `[true]`, so it commits during the event (menu-123).
+- `brn-menu-bridge-root.spec.ts:118,132`: "leaves the crossed sibling row itself inert" asserts that the row is hit by `elementFromPoint` (ngmenu-72).
+- `parity/menu-traces.md` records these as differences, the first three as "decided by the owner". I could not verify that. Rename the tests to say what holds here, and count the traces as differences.
+
+**7. should fix, owner to confirm - item 7 - `libs/brain/menu-next/parity/menu-traces.md:380,2300,2302`: three open gaps became `react-only`**
+- menu-122, menu-884 and menu-885 left the scored total (`PARITY.md`: 794 to 791). menu-122 cites an owner decision; 884 and 885 give a technical reason only. AGENTS.md forbids moving a trace out of scope to change a number.
+
+**8. should fix - shared vocabulary**
+- `libs/brain/core/pure/src/side.ts:1` adds `BrnSide`, while `popover-next/src/lib/positioning/brn-placement.ts:1` already defines `BrnSide` and `popover-next/src/lib/model/brn-popover-aim.ts:16` defines the same union as `BrnAimSide`.
+- `core/pure/src/close-reaction.ts:1` has the same members as `BrnTriggerFocused` (`popover-next/src/lib/model/brn-popover-option-model.ts:11`).
+- `core/pure/src/point.ts` duplicates `BrnPoint` in `resizable-next/src/lib/model/brn-resizable-hit-regions.ts:11`.
+- Neither new union was added to `tools/ratchet/shared-vocabulary.json`, so the lint rule cannot catch the copies.
+
+**9. note - item 3 - `menu-next/brn-menu-checks.ts:100,150,200`**
+- `check-source-changed` is sent for any input change, including the radio group's `disabled`, which does not change the check source. Test `changes` first.
+
+**10. note - item 3 - `menu-next/brn-submenu-trigger.ts:253`**
+- With the submenu already open by hover, a virtual `pointerdown` now sends `key-moved` although no key was pressed. The click path did this before; this change extends it to `pointerdown`. An event such as `entered-by-press` would be true.
+
+**11. note - item 5 - `menu-next/model/brn-menu-list-model.ts`**
+- `list-rendered(B)` while A is rendered forgets A. If B is then removed, the state is `none` while A is still in the DOM, and the popup takes `role="menu"` around A's `role="menu"`. The table accepts this. Either hold both or reject a second list.
+
+**12. note - item 5 - `popover-next/src/lib/model/brn-popover-trigger-cell.spec.ts`**
+- The expected click result is optional and defaults to `'free'`, so a row that leaves it out does not state its outcome.
+
+## Changed existing assertions
+- `brn-menu-highlight-origin.spec.ts:93`: `expect(focused()).toBe('recent-menu')` -> `expect(find('recent-menu')).not.toBeNull()`, and the test now focuses `recent` first. This is a behaviour change: a submenu opened by program or by tap no longer takes focus. A new test in the file also asserts that such a submenu stays open when focus moves to a sibling and its trigger was never highlighted.
+- `model/brn-menu-focus-request.spec.ts:108`: `{ type: 'focus-popup' }` -> `{ type: 'focus-popup', when: 'always' }`.
+- `model/brn-menu-steps.spec.ts:54`: `{ type: 'focus-popup' }` -> `when: 'focus-outside'`; lines 65 and 220 -> `when: 'always'`.
+- `indicator-presence-transition-table.spec.ts:309` (moved from checkbox-next to core/pure): a refused frame `frame-passed` -> `frame-unavailable`. Line 315: interrupted animations `animations-finished` -> `animations-interrupted`. The resulting states are the same.
+- `brn-popover-trigger-cell.spec.ts`: `result: null` -> `result` (`'free'` or `'consumed'`); the initial state gains `press: 'none'`.
+- Changed set-up, not assertions:
+  - `brn-menu-position-click.spec.ts:36`: mouse presses now carry `buttons: 1`.
+  - `brn-menu-trigger-hover.spec.ts:107`: `else details.cancel()` -> `else if (this.hover() === 'cancel') details.cancel()`.
+- Deleted assertions: none found. The filter-keys and filter-match specs moved to core/pure with only imports and a local `entry` helper changed.
+
+## Changed existing transition-table cells
+- Menu table, `opening/first` x `rendered/unreachable` (`brn-menu-transition-table.spec.ts:76`) and `opening/last` x `rendered/unreachable` (`:134`): `focus-popup` -> `focus-popup(focus-outside)`.
+- No other existing menu cell changed. The other table edits add rows and columns.
+- `focus-popup` with `when: 'always'` is still printed as plain `focus-popup`, so those cells look unchanged.
+
+## Checklist
+1. Stored state outside the model: findings 1, 2 and 3. No new mutable fields, module containers or raw timers found.
+2. Re-derived modes: findings 3 and 4.
+3. Untrue events: findings 1, 9 and 10. No event sent to another component's popover found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: every new kind and event type has table entries, and no `default:` or optional state field was found; see notes 11 and 12.
+6. Coordination outside a model: none found. The per-group indicator list is in `model/brn-menu-indicators-model.ts`.
+7. Ratchet: `pnpm ratchet --only explicitState --report` gives "ok, no count is above its baseline", with nothing counted for menu-next, context-menu-next, menubar-next, checkbox-next or filter-next. It reads the working tree, which moved to `cc3a5120` plus uncommitted menu-next edits during the review, so rerun it on the final commit. No file under `tools/` changed in the range, so no baseline or allowlist grew. Parity bookkeeping: findings 6 and 7 (`parity/baseline.json` `done` went from 655 to 689).

@@ -80,7 +80,7 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| { readonly type: 'area-moved-other-button'; readonly source: BrnDrawerSwipeSource }
-	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource }
+	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
 	| { readonly type: 'area-disabled'; readonly area: BrnDrawerSwipeAreaKey }
 	| { readonly type: 'area-popup-mounted'; readonly popupTransform: BrnDrawerSwipeAreaTransformReading };
 
@@ -204,7 +204,8 @@ function releaseChange(
 function release(
 	state: Swiping,
 	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
+	offset: BrnDrawerPoint,
+	time: BrnMs,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaStep {
 	if (!brnDrawerSameSource(source, state.source)) {
@@ -213,9 +214,8 @@ function release(
 	if (state.scroll === 'scroller-in-control') {
 		return finished(state);
 	}
-	const offset = offsetOf(state.origin, pointer);
 	const axis = brnDrawerSwipeAreaLocked(state.axis, state.direction, offset);
-	const motion = brnDrawerReleaseMotion(state.startTime, state.track, { offset, time: pointer.time });
+	const motion = brnDrawerReleaseMotion(state.startTime, state.track, { offset, time });
 	const displacement = brnDrawerDisplacement(state.direction, offset.x, offset.y);
 	const velocity = brnDrawerDisplacement(state.direction, motion.releaseVelocity.x, motion.releaseVelocity.y);
 	const opens =
@@ -243,9 +243,11 @@ function whileSwiping(
 		}
 		case 'area-released':
 		case 'area-moved-unpressed': {
-			return release(state, event.source, event.pointer, context);
+			return release(state, event.source, offsetOf(state.origin, event.pointer), event.pointer.time, context);
 		}
-		case 'area-cancelled':
+		case 'area-cancelled': {
+			return release(state, event.source, state.offset, event.time, context);
+		}
 		case 'area-moved-other-button': {
 			return brnDrawerSameSource(event.source, state.source) ? finished(state) : { state, commands: [] };
 		}

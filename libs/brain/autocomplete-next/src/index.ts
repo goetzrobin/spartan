@@ -13,6 +13,7 @@ import { BrnAutocompleteList, BrnAutocompletePopup, BrnAutocompletePortal } from
 import { BrnAutocompleteTrigger } from './lib/brn-autocomplete-trigger';
 
 export * from './lib/brn-autocomplete';
+export * from './lib/brn-autocomplete-config';
 export * from './lib/brn-autocomplete-group';
 export * from './lib/brn-autocomplete-input';
 export * from './lib/brn-autocomplete-item';
@@ -21,7 +22,10 @@ export * from './lib/brn-autocomplete-parts';
 export * from './lib/brn-autocomplete-popup';
 export * from './lib/brn-autocomplete-runner';
 export * from './lib/brn-autocomplete-trigger';
+export * from './lib/model/brn-autocomplete-answer';
 export * from './lib/model/brn-autocomplete-derived';
+export * from './lib/model/brn-autocomplete-focus-state';
+export * from './lib/model/brn-autocomplete-highlight';
 export * from './lib/model/brn-autocomplete-input';
 export * from './lib/model/brn-autocomplete-list';
 export * from './lib/model/brn-autocomplete-model';

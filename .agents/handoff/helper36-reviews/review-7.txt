@@ -1,0 +1,76 @@
+explicit-state: pass
+
+Reviewed commit 1a71c52bf, judged from the diff and the files around it. No later commit on HEAD changes `libs/brain/drawer-next`. I ran no vitest, Playwright or nx. I did run the read-only `pnpm ratchet --only explicitState --report` that the skill prescribes. Everything below comes from reading the code; nothing was confirmed by running a test.
+
+Paths are relative to `/home/user/spartan/libs/brain/drawer-next/src/lib/`. "Upstream" is Base UI's `useSwipeDismiss.ts` and `DrawerSwipeArea.tsx`.
+
+**The production change is correct against upstream. I found no behaviour bug introduced by the commit, only test gaps.**
+
+## What I checked against upstream
+
+- **Offset:** upstream `handleEnd` decides from `dragOffsetRef`, the last move, and never from the event position. `whileSwiping` passes `state.offset`, which is equivalent.
+- **Time:** the cancel event's timestamp is used. A last sample older than 80 ms gives velocity 0; otherwise the last sample's velocity is kept. Same as upstream.
+- **Threshold and velocity:** half the popup size, or 40 px if there is no size; velocity at least 0.1; the direction must be locked to the opening direction. Same as upstream.
+- **Scroller in control:** no open and no close, as upstream, where the swipe never started. After the scroller yields, the normal decision applies.
+- **A drawer the swipe did not open:** `state.opened` is false, so a short cancel sends no close. Same as upstream.
+- **Controlled parent that refused:**
+  - Short cancel: sends nothing, because `context.open` is false.
+  - Cancel past the threshold: asks to open a second time. Upstream does the same.
+- **Other mouse or pen pointers:** ignored by id. Touch-type `pointercancel` is still ignored.
+- **`area-moved-other-button`:** correctly stays "finish without deciding" (upstream `cancelSwipeInteraction`).
+- **Command order:** close, then finish the guard. Same as upstream.
+
+## Findings introduced by this commit
+
+**1. should fix: the browser tests do not check the time sent by `pointercancel`.**
+- Where: `brn-drawer-swipe-area-cancel.spec.ts:22-47`, covering `brn-drawer-swipe-area-part.ts:191`.
+- Why: `draggedOpen` moves 39 px in 900 ms, about 0.043 px/ms, which is below the 0.1 limit whatever time the cancel carries. If `_pointerCancel` sent `brnMs(0)`, both pointer tests would still pass. The touch test does protect its own handler, because its moves are fast and it waits 100 ms.
+- Fix: add two pointer cases with a fast last move (for example 1 px at t=100, then 40 px at t=116).
+  - Cancel at t=2000: expect `[true, false]`.
+  - Cancel at t=120: expect `[true]`. This also adds the missing browser case for a cancelled flick.
+
+**2. should fix: the scroller-in-control cancel cells cannot fail for the right reason.**
+- Where: `model/brn-drawer-swipe-area-transition-table.spec.ts:222-223`, row built at `:84`.
+- Why: a cancel now uses the stored offset, and this row has had no move, so the offset is 0. With the `scroller-in-control` guard at `model/brn-drawer-swipe-area.ts:214` removed, both cells would give the same result. The guard is only protected through `area-released` (offset 150).
+- Fix: add a row `swiping/open-axis/scroller-in-control` built with `after([pressedOnScroller, moved(10, 150, 16, false)])`. Expect `idle | guard-swipe-finished` for both cancel columns.
+
+**3. note: three cancel outcomes have no model-level case.**
+- Where: the same file, `:78-86` and `contextFor` at `:258`. The context is fixed per row, and every open-axis row stops at 20 px.
+- Missing cases:
+  - a cancel after a hold past the threshold (only the browser test covers it);
+  - a swipe whose open was refused (`opened: true`, `context.open: false`), both short and past the threshold;
+  - a drawer something else opened (`opened: false`, `context.open: true`).
+- `drw-82` covers refusal for a release only.
+- Fix: add rows, or a few direct `nextBrnDrawerSwipeArea` cases. Expected commands, each followed by `guard-swipe-finished`: none, none (refused, short), `open-drawer` (refused, past the threshold), none.
+
+**Do the browser tests fail for the right reason?**
+- The short-pointer test fails on the old code. It also fails if the cancel's own (0, 0) position is used, because that reads as a 300 px swipe.
+- The touch test fails on the old code.
+- The "past the threshold" test already passes on the old code. It only guards against closing on every cancel, which is still worth having.
+
+## Older findings, not caused by this commit
+
+**4. should fix: ending or cancelling a second finger does not end the swipe.**
+- Where: `brn-drawer-swipe-area-part.ts:227-245`; table cells `area-cancelled/other-source` and `area-released/other-source`.
+- Why: upstream `handleEnd` ends the swipe on any `touchend` or `touchcancel`. Ours reads only `changedTouches.item(0)` and ignores it if the id differs. If the tracked finger is listed second in one event, the swipe stays active. The viewport model already follows upstream here (`model/brn-drawer-touch.spec.ts:117`).
+- Fix: for touch, end the tracked swipe on any `touchend` or `touchcancel`, for example with a separate event such as `area-other-touch-ended` that carries only the time. Keep the id check for mouse and pen.
+
+**5. should fix: a swipe that starts sideways can never open the drawer.**
+- Where: `model/brn-drawer-swipe-area-geometry.ts:67`, using `brnDrawerAttribute`.
+- Why: once `cross-axis` is locked it is permanent. Upstream ignores a sideways candidate and re-checks on each move, so 10 px sideways and then 150 px up opens there but not here. Ours also needs 6 px to lock, where upstream opens from 1 px, so `BRN_DRAWER_SWIPE_OPEN_START = 1` has no effect. I found no record of this difference in `parity/drawer-traces.md`.
+- Fix: lock only the opening direction, using upstream's dominant-axis rule. Otherwise record and justify the difference.
+
+**6. note: a normal release uses the `pointerup` or `touchend` position; upstream uses the last move there too.**
+- Where: `model/brn-drawer-swipe-area.ts:244-246`.
+- Why: the two differ only when the release position is not the last move's position. After this commit, cancel matches upstream exactly and release does not.
+- Fix: use `state.offset` for `area-released` and keep the event position for `area-moved-unpressed`, or record the difference.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The directive only adds `event.timeStamp` to the event (`brn-drawer-swipe-area-part.ts:188-192, 240-244`).
+2. **Re-derived modes:** none found. `release` reads explicit fields (`axis`, `scroll`, `opened`), and the diff adds no new compound mode.
+3. **Untrue events:** none found. `area-cancelled` is sent only from real `pointercancel` and `touchcancel` handlers, to the area's own drawer, and it does not claim a position.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new state kind or event type, no `default:` and no optional field, and every existing pair has a cell. Findings 2 and 3 concern how strong those cells are.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The commit does not touch `tools/ratchet`, adds no `eslint-disable`, and weakens no rule or test. The two `area-cancelled` cells that changed match upstream. The report ends "ok, no count is above its baseline".

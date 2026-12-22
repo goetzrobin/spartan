@@ -2,12 +2,16 @@ import {
 	Directive,
 	ElementRef,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
+	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
 import {
 	type BrnComboboxInputPlacement,
@@ -26,7 +30,8 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-import type { BrnAutocompleteStepResult } from './model/brn-autocomplete-model';
+import { brnAutocompleteExpanded } from './model/brn-autocomplete-derived';
+import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
 
@@ -39,10 +44,10 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.aria-autocomplete]': '_store.control.readonly() ? "none" : _options.mode()',
 		'[id]': 'inputId()',
 		'[value]': '_store.inputValue()',
-		'[attr.name]': '_store.control.name()',
+		'[attr.name]': '_store.hiddenInputOwnsValue() ? null : _store.control.name()',
 		'[attr.form]': '_store.control.form()',
-		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_popover.isOpen() ? _listId() : null',
+		'[attr.aria-expanded]': '_expanded()',
+		'[attr.aria-controls]': '_expanded() ? _listId() : null',
 		'[attr.aria-activedescendant]': '_activeDescendant()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
@@ -65,9 +70,11 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(click)': 'onClick($event)',
+		'(focus)': 'onFocus()',
+		'(blur)': 'onBlur()',
 	},
 })
-export class BrnAutocompleteInput implements OnInit, OnDestroy {
+export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
@@ -98,11 +105,21 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
+	protected readonly _expanded = computed(() => brnAutocompleteExpanded(this._store.state(), this._popover.isOpen()));
+	protected readonly _focusedEarly = afterNextRender({
+		read: () => {
+			if (!untracked(this._disabled) && this._isActive()) this.onFocus();
+		},
+	});
 	protected readonly _activeDescendant = computed(() => {
-		if (!this._popover.isOpen()) return null;
+		if (!this._expanded()) return null;
 		const highlighted = this._store.highlighted();
 		return highlighted === null || highlighted.element.id === '' ? null : highlighted.element.id;
 	});
+
+	ngOnChanges(changes: SimpleChanges<BrnAutocompleteInput>): void {
+		if (changes.disabled) this._store.send({ type: 'disabled-changed', disabled: untracked(this._disabled) });
+	}
 
 	ngOnInit(): void {
 		this._store.send({ type: 'input-registered', placement: this._placement });
@@ -111,6 +128,7 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+		this._store.send({ type: 'input-removed' });
 	}
 
 	protected onInput(event: Event): void {
@@ -135,11 +153,24 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 		this._requested(result, event);
 	}
 
+	protected onFocus(): void {
+		this._store.send({ type: 'input-focused' });
+	}
+
+	protected onBlur(): void {
+		this._store.send({ type: 'input-blurred', to: this._isActive() ? 'window' : 'page' });
+	}
+
 	protected onClick(event: MouseEvent): void {
 		this._requested(this._store.send({ type: 'input-pressed' }), event);
 	}
 
-	private _requested(result: BrnAutocompleteStepResult<BrnComboboxItemRef>, cause: Event): void {
+	private _isActive(): boolean {
+		const root = this._element.getRootNode();
+		return (root instanceof Document || root instanceof ShadowRoot) && root.activeElement === this._element;
+	}
+
+	private _requested(result: BrnAutocompletePressResult<BrnComboboxItemRef, Event>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -157,6 +188,13 @@ export class BrnAutocompleteInput implements OnInit, OnDestroy {
 			case 'press-highlighted': {
 				brnComboboxPressHighlighted(result);
 				return;
+			}
+			case 'item-press-close': {
+				throw new RangeError(
+					'BrnAutocompleteInput: an input event asked to close for an item press. ' +
+						'Only item events press items, so the popover would hear a press that did not happen. ' +
+						'Fix: return `item-press-close` only from `item-pressed` or `item-link-pressed`.',
+				);
 			}
 		}
 	}
