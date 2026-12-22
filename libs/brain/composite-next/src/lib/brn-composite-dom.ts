@@ -26,6 +26,12 @@ export function brnCompositeKeyOf(key: string): BrnCompositeKey | null {
 	return KEYS.find((candidate) => candidate === key) ?? null;
 }
 
+const BRN_COMPOSITE_ROOT_ATTRIBUTE = 'data-composite-root';
+
+export function brnCompositeRootReads(event: KeyboardEvent, from: Element): boolean {
+	return brnCompositeKeyOf(event.key) !== null && from.closest(`[${BRN_COMPOSITE_ROOT_ATTRIBUTE}]`) !== null;
+}
+
 export function brnCompositeModifiersOf(event: KeyboardEvent): readonly BrnCompositeModifierKey[] {
 	return MODIFIER_KEYS.filter((key) => event.getModifierState(key));
 }
