@@ -1,6 +1,6 @@
 # Handoff: the select conversion for 2.0 (helper38, branch `claude/helper38-select-next-target`)
 
-Built on pull request 183 (`4e89306f`), so it goes in after it. The shapes are confirmed by helper32 for
+Built on pull request 183, which is merged. The shapes are confirmed by helper32 for
 `select-next` at `b8a603ed`.
 
 ## What the health check `Brain Select` does now
@@ -15,7 +15,8 @@ Built on pull request 183 (`4e89306f`), so it goes in after it. The shapes are c
   does, so there it stays with a person. The brain package `0.0.1-alpha.500` calls the function in both orders itself.
 - With the 2.0 select no import changes, so each file changes on its own. The changes without an error are explained in
   the first finding only.
-- Left to a person: `forceInvalid`, `disabled`, a `[class]` that is a list, an object or a name, an `id` beside `buttonId`, a plain `#ref`, an `ng-icon[hlm]` in the trigger (the
+- Left to a person: `forceInvalid`, `disabled`, a `[class]` that is not plainly text (a list, an object, a name, a call, `&&`), a value template or
+  `hlmSelectValue` as an attribute (they compile and the trigger stays empty), an `id` beside `buttonId`, a plain `#ref`, an `ng-icon[hlm]` in the trigger (the
   early trigger dropped its own icon for it, the one of 1.11 does not), a label outside a group, `open`, `closeDelay`.
 
 A test compiles the converted templates with strict templates against `libs/helm/select-next`.
@@ -27,6 +28,10 @@ A test compiles the converted templates with strict templates against `libs/helm
 
 - The other rows of the select map (`itemToString`, `state`, `offsetX`, the value templates) are still reported by no
   health check. A template can compile or fail with them after this fix.
+- For the owner of the select map: the rows `modal-default` and `scroll-strategy` say that `[modal]="false"` is enough for
+  a page that stays usable. It also takes `[alignItemWithTrigger]="false"` (`brn-select-scroll-lock.spec.ts`). And no row
+  says that a plain `id` on `<hlm-select>` is on the root and on the trigger, twice in the page.
+- A `[class]` with `hlm(...)`, `cn(...)` or `.join(' ')` goes to a person, although it is always text.
 - Until stage 5 the CLI ships the select of 1.x, so nothing of the 2.0 part runs in a workspace yet.
 
 ## Design: a health check `Select 2.0`
@@ -292,4 +297,172 @@ The messages are incomplete in the ways described in N1 and N3, not wrong.
 - The whole healthcheck command, and its order with the `Helm copies` fix.
 - A real generated Nx or Angular CLI workspace; I used in-memory trees.
 - Browser behaviour in this round. The runtime facts come from my first review.
+```
+
+## Third review, by a fresh agent, of the changes since ee0b3783c (at 64030806c), unedited
+
+H1, M1, M2, L1, L2, L3 and L6 are fixed after it, and the first survivor of its section 5 has a test. M3 and L4 are for
+the owner of the select map, see "Open". L5 stays.
+
+```text
+# Review of the 2.0 select target since ee0b3783c
+
+Reviewed at 64030806c: commit 4ffc080ac, its fit with the merges, and 9db83f1a8 (own section below).
+
+## Verdict
+
+- **4ffc080ac and the merges: request changes**, for one finding (H1). It can be fixed in the message alone. If you count H1 under the accepted "other rows are reported by no check yet", this is an approve with the MEDIUM items as follow-ups.
+- **9db83f1a8: approve.**
+- I found no regression against ee0b3783c.
+
+## Findings
+
+### BLOCKER
+
+None.
+
+### HIGH
+
+**H1. The fix turns a trigger with a value template into an empty trigger, and neither message says so.** `convert-select.ts` `toButton`; `brn-select.ts:11-18`. Ran. Not a regression.
+
+- Input: `<hlm-select [(value)]="value"><hlm-select-trigger><ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template></hlm-select-trigger></hlm-select>`
+- What happens:
+  - The template is converted, so it counts as fixable. The `<ng-template>` stays inside the button.
+  - With strict templates it compiles with no diagnostic about the template. The star form `*hlmSelectValueTemplate` gives only warning NG8116.
+  - In the browser, 1.x shows `a!` and 2.0 shows an empty trigger.
+- Before the fix, `<hlm-select-trigger>` fails to compile, so the user is warned. After it, nothing warns. No other health check names `hlmSelectValueTemplate` (searched).
+- `<span hlmSelectValue></span>` ends the same way: it compiles clean and the trigger is empty (ran). The map has this as `helm-value-attribute`.
+- `hlmSelectValues` has the same shape (read only).
+- Why the accepted gap does not fully cover it: the comment on `SILENT_CHANGES` says the first finding names what changes without an error, "for all of them".
+- What should happen: leave such a file to a person, or add a sentence that follows the rows `value-template`, `values-template` and `helm-value-attribute`.
+
+### MEDIUM
+
+**M1. `[class]="on && 'w-56'"` is converted and then throws in dev mode.** `convert-select.ts`, `isUnsafeClass`. Ran. Not a regression.
+
+- The 1.x trigger took a `ClassValue`, so `false` was fine there (ran).
+- On the button, Angular throws `ASSERTION ERROR: Unsupported styling type: boolean (false)` while the condition is false. Strict templates do not report it.
+- The assertion is behind `ngDevMode`, so production should not throw (read).
+- What should happen: leave `&&` with a class string to a person, or rewrite it to `on ? 'w-56' : ''`.
+
+**M2. Names that do not say what they hold are still converted when they are not the whole expression.** Same function. Ran. Not a regression; the old pattern missed them too.
+
+- Converted: `cfg().trigger`, `cfg()?.trigger`, `cfg?.trigger`, `on ? a : b`, `on ? wide : ''`, `classes() ?? ''`, `classes() || 'w-56'`, `cls()!`, `(cls())`, `classes | async`.
+- When the value is a list such as `['w-56 px-1', 'x']`, 1.x applies the classes. On the button both `w-56` and `px-1` are missing, with no error. I rendered this for `on ? a : b` and `cfg().list`.
+- `_class().month` is a pattern this repository uses itself, while plain `cls()` and `cfg.trigger` are left to a person. The rule is inconsistent.
+- What should happen: call an expression safe only when each possible result is a string literal, a concatenation with a string, or null/undefined.
+
+**M3. The map contradicts the message about the page behind an open select, and the message is right.** `select-1x.json`, rows `modal-default` and `scroll-strategy`. Ran.
+
+- Both rows say `[modal]="false"` is enough. The message also asks for `[alignItemWithTrigger]="false"`.
+- `brn-select-scroll-lock.spec.ts` passes (10 tests), including "locks page scroll for a non-modal select while its popup is aligned".
+- What should happen: correct the two rows, not the message.
+
+### LOW
+
+- **L1. Other silent rows are missing from the message.** `state="open"` and `closeOnOutsidePointerEvents="false"` as plain attributes compile and do nothing (ran for compilation; `state="open"` also stayed closed in the browser). The rows `focus-model`, `keyboard`, `touched-on-blur` and `removed-item-resets` are not mentioned either (read). A "see the map for the rest" would make the message honest.
+- **L2. "A one-way `[value]`" is too narrow.** Row `value` also covers the literal `value="apple"`. The row also says to clear a multiple select with `[]`, where the message only says null. Read.
+- **L3. "`(openedChange)` and `closeDelay`, which are gone"** gives no replacement for the first. `(openChange)` is the 2.0 output. Read.
+- **L4. A plain `id` on the root ends up twice in the DOM.** `<hlm-select id="fruit">` renders `HLM-SELECT#fruit` and `BUTTON#fruit`; 1.x put it only on the root. Ran. This is select-library behaviour that predates these merges, but no row or message names it.
+- **L5. Some strings are now left to a person needlessly.** `hlm('w-56', a)`, `cn('w-56', on && 'x')`, `['a', 'b'].join(' ')`, `f(a) + g(b)` and `` `w-${n}` ``. Safe, but `hlm(...)` is common and always returns a string. `hlm(...)` was converted at ee0b3783c, so this is a deliberate cost of the wider rule. Ran.
+- **L6. The "needs a decision" text only says to write the trigger by hand.** An early select left to a person also has `<brn-select>` and `<hlm-option>`. Say that the next run converts the rest once the named part is fixed. Read.
+
+## Answers
+
+### 1. Are the sentences true, and do they agree with the map?
+
+**`SILENT_CHANGES`:** every sentence is true for this select-next. The set is not complete (H1, L1).
+
+| Sentence | True | Map |
+|---|---|---|
+| Trigger shows the value; `[items]`, `itemToStringLabel` | yes (read, partly ran) | agrees |
+| One-way `[value]`, `defaultValue`, null | yes (read) | agrees, narrower (L2) |
+| Covers the trigger, blocks the page; 1.x placement | yes (read) | agrees |
+| Page stays usable: `modal` and `alignItemWithTrigger` | yes (ran) | **contradicted by `modal-default` and `scroll-strategy`; the map is wrong** |
+| `<hlm-select>` is no block | yes (read) | agrees |
+| `hlm-select-trigger` finds nothing | yes (read) | consistent with `helm-trigger-element` |
+| Imports; without the portal nothing opens | yes (ran: `aria-expanded="true"`, no popup) | agrees; the row names only `HlmSelectTriggerIcon` |
+
+**"Needs a decision":** I found no false sentence. `forceInvalid`, `buttonId`, `open` and the group rule agree with the rows `trigger-force-invalid`, `helm-trigger-button-id`, `state` and `group-label`.
+
+### 2. Does the converted template compile and mean the same?
+
+- **Compiles with strict templates (ran):**
+  - value part with content, with `#v="hlmSelectValue"`, or with an inner `<brn-select-value>`
+  - `id` and `[id]` on the root
+  - `aria-*`, `title`, `tabindex` and `[attr.*]` on the trigger
+  - `buttonId` renamed to `id`
+  - every input the message recommends
+- **Loud errors (ran):** `[itemToString]`, `<hlm-select-placeholder>` and `<hlm-select-multiple>`.
+- **Different meaning, no error:** value templates and the `hlmSelectValue` attribute (H1), `&&` classes in dev mode (M1), lists behind names (M2), root `id` (L4).
+- **Content in the value part:** 1.x overwrote it with the value; 2.0 shows the content instead. Unlikely in a real 1.x template. The 2.0 side ran; the 1.x side was read.
+- **An empty value part with a line break** still shows the value (ran).
+
+**The merges:** I found no conflict of meaning in the CLI code. The value rows now say to write content straight into `<hlm-select-value>`, and the conversion does not disturb that. `removed-names-2.ts` tells users to write `<hlm-select multiple>`, which matches row `multiple-root`.
+
+### 3. `isUnsafeClass`
+
+- Wrongly converted: M1 and M2.
+- Needlessly left: L5.
+- Handled correctly: plain strings, ternaries of strings, brackets inside a string, lists and objects anywhere, plain names, whole calls, `bind-class`.
+
+### 4. Regressions
+
+None found. I compared the converter with the one of ee0b3783c on 5,544 generated templates across three targets:
+
+| Target | Differences |
+|---|---|
+| brain 1.x with a 1.x copy | 0 |
+| brain 2.x with a 1.x copy | 0 |
+| helm copy of 2.0 | 219 |
+
+All 219 come from the intended class rule. In `brn-select.ts` the commit changes only the branch for the 2.0 copy (read). The existing specs for `brn-select`, `migrate-brn-select` and `tooltip-2` pass (187 tests).
+
+### 5. Do the tests prove it?
+
+Mostly. For 4ffc080ac, 13 of 16 mutants were killed, including the removal of each of the six lines of `SILENT_CHANGES`. The strict-compile test was skipped in the mutant runs. Survivors:
+
+- **The changes are explained again after a file that was left to a person.** I set `isExplained` only for converted files and no test failed. A left file followed by a converted one needs a test.
+- Double-quoted strings are not stripped from the class.
+- A call spread over several lines (the `s` flag).
+
+No test covers M1 or M2.
+
+## Commit 9db83f1a8: the row of a finding in two health checks
+
+**Verdict: approve.** Both claims hold. e3af6dd13 only drops the unused type `MapName`.
+
+**Only a listed row, with its own map, also when pushed directly: true (ran).** I added wrong pushes inside both functions and ran `tsc`:
+
+| Pushed directly | Result |
+|---|---|
+| unknown row, in either file | error |
+| row of another map (`tabs` with `root-state`) | error |
+| unknown map | error |
+| row typed as plain `string`, in either file | error |
+| finding without a map | error |
+| spread of a plain `MigrationFinding` plus a map | error |
+| correct row and map | accepted |
+
+There is no cast in either file, only `as const`. One theoretical gap (LOW, contrived): pushing through an alias typed `MigrationFinding[]` still compiles, because TypeScript arrays allow it. Nothing in the code does this.
+
+**Same findings as the parent: true for everything I tried (ran).**
+
+- 45,940 generated inputs gave 0 differences, order included.
+- They covered every part, input and binding form, names such as `constructor` and `__proto__`, and inline templates with the provider calls.
+- 15,992 inputs had findings of the removed names and 3,741 had tooltip findings. Every listed row occurred at least once.
+- The exported rows are the same set as before.
+
+**The new test is real.** Looking the name up directly on the object again makes its 5 cases fail.
+
+## Not checked
+
+- `nx typecheck`. My direct `tsc` run needed `--ignoreDeprecations 6.0` and reports 63 lines of errors on the unmodified code; the ones I saw are in files outside this review. I used it only to see which of my added lines fail.
+- Lint, format, and the full test and build runs.
+- The select library itself, beyond what the messages claim.
+- Production builds, for M1.
+- `[items]`, `defaultValue` and the 1.x placement in the browser.
+- The changed maps of other components (combobox, command, drawer, popover and others).
+
+**Method note:** the installed Chromium is older than the one the pinned Playwright expects, so the browser probes ran on that older build through a temporary config. My worktree, its symlink and all probe files are removed. The runs wrote to the existing Vite cache under `node_modules/.vitest` of the main checkout; I left that in place.
 ```
