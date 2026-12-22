@@ -41,6 +41,7 @@ import {
 	brnMenuHiddenItems,
 	brnMenuInputOf,
 	brnMenuInputValue,
+	brnMenuItemsPending,
 	brnMenuOpenedBy,
 	brnMenuReportedReason,
 } from './model/brn-menu-derived';
@@ -152,6 +153,7 @@ export class BrnMenuStore {
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
 	public readonly inputValue = computed(() => brnMenuInputValue(this._program.state()));
 	public readonly hiddenItems = computed(() => brnMenuHiddenItems(this._program.state()));
+	public readonly itemsPending = computed(() => brnMenuItemsPending(this._program.state()));
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));

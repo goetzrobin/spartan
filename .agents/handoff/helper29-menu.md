@@ -106,22 +106,26 @@ The virtual focus also holds the items the app hides (`hidden`) and the text of 
 - Finding 6, for slice 2: a plain submenu in a filterable menu half works. The input swallows ArrowRight on a
   submenu trigger, and a highlight that moves by key or pointer does not close a sibling's submenu.
 - `aria-activedescendant` reads the item's DOM id, so an id that changes while the item is highlighted is stale.
-- `[attr.hidden]` on an item or group loses against the host binding; `[hidden]` and `hidden` work.
+- `[attr.hidden]` that is set at the start loses against the host binding. Set later, it hides the item and the
+  keys step over it, but the query and the empty text still count it. `[hidden]` and `hidden` work.
 - Duplicate candidate: Android detection exists in drawer-next, input-otp-next and menu-next. Ours reads the
   user agent only; drawer-next and Base UI also read the platform.
 - `activate-item` of the filter is dropped, and the input reads the highlight again to press the item.
 - "Open" is stored in the menu's popover and in the nested filter.
 
-The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the first). Fixed after it:
+The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the first), the third
+`82c4033ed` (`filterable-menu-82c4033ed.txt`). Fixed after them:
 
 - A key in the input is its own menu event, `input-key-pressed`. It names the `unreachable` items: matched, but
-  not visible or natively disabled. The model steps over them. An item that is still `hidden` although the
-  filter shows it waits for a render, so it counts as reachable.
+  not visible or natively disabled. The model steps over them, and Enter does not run one. Base UI does run a
+  highlighted item that is not visible; ours blocks the key, with a test.
+- While a render is pending, an item that is still `hidden` counts as reachable: the filter may just show it.
 - A key the IME composes (`brnMenuComposing`) does nothing in the popup.
 - The menu's own `disabled` sends `items-changed`.
-- An input event that repeats the current query is not reported. Browsers may send one after a composition.
+- After a composition the draft is `composed` and keeps the reported text until the next key or edit. An input
+  event with that text is not reported again; some browsers may send one (not checked in one that does).
 
-Left from it:
+Left from them:
 
 - A keyboard request to open that a controlling app ignores stays in the popover, so a later opening by the app
   reads as `by: 'keyboard'` (`popover-next/src/lib/model/brn-popover-closed.ts:77`, `:162`). An engine change.

@@ -5,7 +5,6 @@ import { onTestFinished, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { activeItem, field, press, renderFilterMenu, shownItems } from './brn-menu-filter-testing.test';
-import { pressWithScreenReader } from './brn-menu-root-a-testing.test';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
@@ -117,7 +116,7 @@ class PreviewHost {
 				<input brnMenuInput aria-label="Filter fruit" data-testid="input" />
 				<div brnMenuList>
 					@for (fruit of results(); track fruit) {
-						<div brnMenuItem>{{ fruit }}</div>
+						<div brnMenuItem [attr.data-testid]="'fruit-' + fruit">{{ fruit }}</div>
 					}
 				</div>
 			</div>
@@ -172,8 +171,6 @@ const EXIT = `
 	@keyframes brn-menu-filter-external-exit { to { opacity: 0; } }
 	.exits[data-ending-style] { animation: brn-menu-filter-external-exit 10s linear forwards !important; }
 `;
-
-const hiddenFromAssistiveTechnology = (element: Element) => element.closest('[aria-hidden="true"], [inert]') !== null;
 
 describe('a menu with brnMenuFilterProvider', () => {
 	async function render<Host>(type: Type<Host>): Promise<ComponentFixture<Host>> {
@@ -242,29 +239,6 @@ describe('a menu with brnMenuFilterProvider', () => {
 		});
 	}
 
-	describe('that opens without a press', () => {
-		it('does not trap the focus of a popup opened on hover [menu-186]', async () => {
-			const fixture = await renderFilterMenu((host) => {
-				host.defaultOpen.set(false);
-				host.openOnHover.set(true);
-			});
-			await userEvent.hover(get('trigger'));
-			await until(fixture, () => expect(find('popup')).not.toBeNull());
-			await settle(fixture);
-			expect(hiddenFromAssistiveTechnology(get('trigger'))).toBe(false);
-		});
-
-		it('does not trap the focus of a popup a screen reader opened [menu-187]', async () => {
-			const fixture = await renderFilterMenu((host) => {
-				host.defaultOpen.set(false);
-			});
-			pressWithScreenReader(get('trigger'));
-			await until(fixture, () => expect(find('popup')).not.toBeNull());
-			await settle(fixture);
-			expect(hiddenFromAssistiveTechnology(get('trigger'))).toBe(false);
-		});
-	});
-
 	it('highlights its first item always when it is mounted in an opened dialog [menu-204]', async () => {
 		const fixture = await render(PaletteHost);
 		await userEvent.click(get('open-palette'));
@@ -328,6 +302,7 @@ describe('a menu with brnMenuFilterProvider', () => {
 
 	for (const [name, close] of [
 		['Escape', () => userEvent.keyboard('{Escape}')],
+		['an item press', () => userEvent.click(get('fruit-Apple'))],
 		['a press outside', () => userEvent.click(document.body, { position: { x: 5, y: 400 } })],
 	] as const) {
 		it(`keeps the items the app matched while the popup animates out after ${name} [menu-298]`, async () => {

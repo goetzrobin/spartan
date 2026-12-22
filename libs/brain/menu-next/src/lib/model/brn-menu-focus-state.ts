@@ -22,8 +22,15 @@ export type BrnMenuFilterRendering = 'settled' | 'pending';
 
 export type BrnMenuInputFocus = 'settled' | 'returning';
 
-/** What the input shows: the query, or the text of an IME composition in progress. */
-export type BrnMenuInputDraft = { readonly kind: 'committed' } | { readonly kind: 'composing'; readonly text: string };
+/**
+ * What the input shows: the query, or the text of an IME composition in progress. After a composition,
+ * `composed` keeps the reported text until the next key or edit, because some browsers send that text
+ * again in an input event.
+ */
+export type BrnMenuInputDraft =
+	| { readonly kind: 'committed' }
+	| { readonly kind: 'composing'; readonly text: string }
+	| { readonly kind: 'composed'; readonly text: string };
 
 export interface BrnMenuRovingFocus<Item> {
 	readonly kind: 'roving';

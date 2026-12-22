@@ -61,6 +61,7 @@ const opened: TestEvent[] = [
 const closing: TestEvent[] = [
 	{ type: 'opened', by: 'keyboard' },
 	filtered({ type: 'value-changed', value: 'an' }),
+	{ type: 'items-settled' },
 	filtered({ type: 'highlight-requested', key: 'b', reason: 'keyboard' }),
 	{ type: 'closed' },
 ];
@@ -109,6 +110,13 @@ export const starts = {
 		...opened,
 		...browsing,
 		filtered({ type: 'input-edited', value: 'にほ', composing: true }),
+	),
+	'browsing/none/open/composed': virtually(
+		...registered,
+		...opened,
+		...browsing,
+		filtered({ type: 'composition-ended', value: 'pp' }),
+		{ type: 'items-settled' },
 	),
 	'browsing/none/open/hidden-item': virtually(...registered, ...opened, ...browsing, {
 		type: 'item-hidden',

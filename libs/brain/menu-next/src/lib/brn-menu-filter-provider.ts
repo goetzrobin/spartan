@@ -85,7 +85,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	}
 
 	public unreachable(): readonly BrnMenuItemRef[] {
-		return untracked(() => brnMenuFilterUnreachable(this._state()));
+		return untracked(() => brnMenuFilterUnreachable(this._state(), this._menu().itemsPending()));
 	}
 
 	public run(command: BrnMenuFilterCommand<BrnMenuItemRef>): void {

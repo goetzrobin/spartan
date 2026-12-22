@@ -21,7 +21,7 @@ export function brnRevealInList(list: HTMLElement | null, element: HTMLElement):
 }
 
 export function brnVisible(element: HTMLElement): boolean {
-	return typeof element.checkVisibility !== 'function' || element.checkVisibility();
+	return typeof element.checkVisibility !== 'function' || element.checkVisibility({ visibilityProperty: true });
 }
 
 export function brnInDocumentOrder(a: { readonly element: HTMLElement }, b: { readonly element: HTMLElement }): number {

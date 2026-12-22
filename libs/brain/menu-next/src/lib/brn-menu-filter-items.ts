@@ -49,15 +49,13 @@ export function brnMenuFilterRead(
 	};
 }
 
-function visibleOrWaitingToRender(item: BrnMenuItemRef): boolean {
-	return item.element.hidden || brnVisible(item.element);
-}
-
-function stops(item: BrnMenuItemRef): boolean {
-	return item.focusability() !== 'native-disabled' && visibleOrWaitingToRender(item);
-}
-
-export function brnMenuFilterUnreachable(state: BrnFilterState<BrnMenuItemRef>): readonly BrnMenuItemRef[] {
+/** The matched items no arrow key reaches now. While a render is pending, `hidden` may still be the filter's. */
+export function brnMenuFilterUnreachable(
+	state: BrnFilterState<BrnMenuItemRef>,
+	pending: boolean,
+): readonly BrnMenuItemRef[] {
 	if (state.kind === 'destroyed') return [];
+	const stops = (item: BrnMenuItemRef): boolean =>
+		item.focusability() !== 'native-disabled' && ((pending && item.element.hidden) || brnVisible(item.element));
 	return state.entries.flatMap(({ key }) => (brnFilterItemMatched(state, key) && !stops(key) ? [key] : []));
 }

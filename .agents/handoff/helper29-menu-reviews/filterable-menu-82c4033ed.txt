@@ -1,0 +1,108 @@
+explicit-state: changes needed
+
+I judged the diff and the worktree `gate` (HEAD 82c4033ed) by reading only. Nothing was run, so every behaviour below is derived from code, not proven. Paths without a prefix are under `libs/brain/menu-next/src/lib/`. "Upstream" is Base UI under `/home/user/mui/base-ui/packages/react/src`.
+
+I found no Blocker. Finding A is fixed for `display: none`, and B, C, D, E and F are fixed. The verdict comes from findings 1 to 5, all small: two gaps left from A, one from G, and three traces counted as covered on tests that prove too little.
+
+## Findings
+
+**1. An item hidden with `visibility: hidden` is still highlighted by the arrow keys, and Enter runs it. Should fix, before merge.** `brn-menu-dom.ts:23-25`, used at `brn-menu-filter-items.ts:52-58`. Checklist items 1 and 2.
+- `brnVisible` calls `checkVisibility()` without options. That call reports an element with `visibility: hidden` as visible.
+- Input: an item with the Tailwind class `invisible`, then ArrowDown and Enter in the input. Result: `aria-activedescendant` names the invisible item, and Enter clicks it.
+- Upstream skips it: `isElementVisible` checks `visibility` before `checkVisibility()` (`internals/composite/listIndex.ts`). "skips visibility:hidden items in navigation" (`utils/popups/interactions/useListNavigation.test.tsx`) tests it.
+- popover-next already passes `{ visibilityProperty: true }` (`brn-popover-tabbables.ts:41`).
+- `brnVisible` also serves plain menus, so check that no popup is `visibility: hidden` when its entries are read. The new spec covers only `display: none`.
+
+**2. "Waiting for a render" is guessed from the DOM `hidden` attribute, so some hidden items count as reachable. Should fix.** `brn-menu-filter-items.ts:52-54`. Checklist item 1.
+- `visibleOrWaitingToRender` treats every matched item with `element.hidden` as reachable. The attribute can also come from the app.
+- Input: `<div brnMenuItem [attr.hidden]="cond() ? '' : null">` whose `cond` becomes true after the first render, or app code that sets `element.hidden = true`. The `[hidden]` host binding does not change, so it does not write again.
+- Result: the item is invisible, the arrow keys reach it, and Enter runs it.
+- The handoff note says `[attr.hidden]` "loses against the host binding". That holds only for the first pass.
+- Explicit form: use what the model knows. Ignore `element.hidden` only while `rendering` is `pending`. `clear-pressed` and `value-changed` do not set `pending`, so check those two.
+
+**3. `menu-186` and `menu-187` cannot fail. Should fix.** `brn-menu-filter-setups.spec.ts:246-265`. Checklist item 7.
+- Both use `FilterMenuHost`, which has `[modal]="false"` (`brn-menu-filter-testing.test.ts:26`). With that, `focusScope` answers `free` at once (`popover-next/src/lib/model/brn-popover-steps.ts:88`), however the menu was opened.
+- Upstream uses the default modal menu, and that is what the two traces are about.
+- `menu-188` and `menu-192` do it right in `brn-menu-filter-tab.spec.ts`. Move these two there and check the outside element, as upstream does.
+
+**4. `menu-298` leaves out one of three upstream cases. Should fix.** `brn-menu-filter-setups.spec.ts:329-332`. Checklist item 7.
+- Upstream runs Escape, an item press and an outside press. Ours runs Escape and an outside press.
+- The missing case is choosing an item after typing, the most common way to close. `menu-traces.md` does not mention it.
+
+**5. The repeat check compares with the accepted query, not with the last text reported. Should fix.** `model/brn-menu-virtual-focus.ts:64-66`. This is what is left of a note in G.
+- With an uncontrolled query the double report is gone. With a controlled one it can remain, for browsers that send `input` after `compositionend`.
+- Input: the app controls `[value]=""` and rejects the change. `compositionend` with 名 reports it. The following `input` with 名 is compared with `''` and reported again.
+- Without zone.js the same happens when the app accepts, because the new `value` has not been bound yet.
+- The check can also drop an edit, which is new in this diff. Controlled, without zone.js: type `a`, then Backspace before change detection runs. The `''` equals the old query, so it is not reported. The app's `a` is then written back and the deletion is lost. This needs a busy main thread.
+- The new test (`brn-menu-filter-unreachable.spec.ts`, last case) covers only the uncontrolled query.
+- Explicit form: keep the text of the last commit in the model, for example as a field of `draft`, and compare with that. Add a controlled test.
+
+**6. `autoHighlight` and Enter ignore `unreachable`. Should fix, or record it.** `core/pure/src/filter-settle.ts:42-54`, `core/pure/src/filter-steps.ts:120`.
+- Input: `autoHighlight`, with a first match that has `display: none`. Typing highlights it, and Enter clicks it. A natively disabled first match is highlighted too, but Enter does nothing on it.
+- An item highlighted by key and then hidden by a media query is also still run by Enter.
+- Upstream does the same as far as I can read: `setActiveIndex(0)` in `FilterDropdownRoot.tsx`, and `activate` clicks the active item. So this is not a parity gap, but it is the symptom finding A was about, and it is not recorded.
+- The key event already carries the list. If `keyStepped` treated an unreachable highlight as no active item, Enter would be blocked in all three cases.
+
+**7. Notes**
+- `keyStepped` (`model/brn-menu-virtual-focus.ts:68-82`) rewrites `disabled` to mean "not reachable by this key" and forces `skipDisabled`. The result is correct and the entries are restored, but one field now has two meanings. A separate argument to the filter's step would be clearer.
+- `menu-253` is open with "No test of ours for it yet", although the behaviour looks present. A test may close it.
+
+## Question 1: findings A to G
+
+| # | State | Evidence | Would the new test fail without the fix? |
+|---|---|---|---|
+| A | Partly fixed | `input-key-pressed` carries `unreachable` (`brn-menu-input.ts:110-116`), and the model steps over those items. Left: findings 1, 2 and 6. | Yes. Without it the second ArrowDown lands on "Secret". The "before the page has rendered it" test guards the `hidden` clause. |
+| B | Fixed | `brn-menu-popup.ts:152` returns early for a composing key. | Yes. Arrows, Home, End and Tab would be prevented, and Tab would close the menu. |
+| C | Fixed | `brn-menu.ts:152-154` sends `items-changed`. | Yes. The entries would stay disabled and nothing would be highlighted. |
+| D | Fixed for keys | `brn-menu-filter-items.ts:56-58` reads `focusability()` live. For `autoHighlight` see finding 6. | Yes, "Locked" sits between two reachable items. |
+| E | Fixed | `menu-213` now has the accepted round trip with `autoHighlight`. `menu-775` disables the Clear button itself, and the menu as a second case. | `menu-213`: yes. `menu-775`: yes, a Clear that ignored its own `disabled` would fail. |
+| F | Fixed | `roadmap.json:54` names Enter, the arrow keys and the hover case. The open traces have current reasons. `menu-212` is covered. | Not applicable |
+| G | Mixed | See below. | See below. |
+
+G, point by point:
+- **Recorded in the handoff:** the ignored keyboard request, `auto-highlight-changed` going further than upstream, the group label, the duplicate Android detection, and `[attr.hidden]` (inaccurately, see finding 2).
+- **Partly fixed:** the double report after a composition (finding 5).
+- **From the first review, now recorded:** the stale DOM id, the dropped `activate-item`, and "open" stored twice.
+- These records are in `.agents/handoff/helper29-menu.md`, not in the parity files.
+
+## Question 2: new bugs or hidden state
+
+- **New behaviour problems:** finding 2, and the dropped edit in finding 5. I found no new mutable field, timer, module-level container, `effect` or `linkedSignal`.
+- **Keyboard, right-to-left, horizontal:** `enter-list`, `navigate`, Home and End all go through `keyStepped`, and direction handling is unchanged. When nothing is reachable, the highlight clears and the key is still prevented.
+- **Pointer and touch:** `item-hovered` and `items-left` are unchanged. Keys that reach the popup after a touch open use the visible entries.
+- **`keepMounted`:** the new `items-changed` also works while the menu is closed.
+- **Items that appear or disappear:** the list of unreachable items is read at each key and never stored, so it cannot go stale.
+- **The two file moves** (`brn-menu-virtual-input.ts`, `brnMenuMountedDirection`) keep the behaviour. The direction order is still trigger, anchor, parent, host.
+
+## Question 3: rest of the diff
+
+Nothing else I found should block the merge. I saw no weakened assertion, new suppression or grown allowlist.
+
+**Traces compared.** I read 114 newly covered traces that the previous review does not name against their upstream tests.
+- **Not the same proof (3):** `menu-186`, `menu-187` (finding 3), `menu-298` (finding 4).
+- **Slightly weaker, acceptable (4):**
+  - `menu-181`: no check of the number of reports or of the event.
+  - `menu-266`: no check that `aria-expanded` is absent.
+  - `menu-353`: the hidden item is not rendered again between the two queries.
+  - `menu-413`: no check of `aria-hidden` on the list.
+- **Same proof, or a recorded difference (107):**
+  - 148, 152 to 154, 159 to 161, 163, 164, 178 to 180, 182 to 184, 188 to 192, 199, 201 to 210, 216, 217, 224, 234, 236, 238 to 240, 256, 257, 267, 269, 270, 272 to 274, 278 to 281, 288 to 290, 292, 296, 297, 299 to 301, 303 to 305, 308 to 310, 312 to 314
+  - 316 (recorded difference), 317, 328, 329, 332, 350, 352, 355, 356, 410 to 412, 414 to 417, 419 to 422, 680 to 689, 760, 765 to 770, 773
+
+## Checklist
+
+1. **Stored state outside the model:** finding 2 (DOM `hidden` read back).
+2. **Re-derived modes:** findings 1 and 2, and the note on `keyStepped`.
+3. **Untrue events:** none found. `input-key-pressed` is sent only by the input, for a key it received or one the list handed to it.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The new event is in both tables, including rows for unreachable items and an unchanged query. There is no `default:` branch.
+6. **Coordination outside a model:** none new. The submenu gap is recorded for a later slice.
+7. **Ratchet:** no violation count went up; `a11y-baseline.json` gains one entry at 0. `parity/baseline.json` (857) counts the three traces in findings 3 and 4.
+
+## Not checked
+
+- No test, lint, type check, build, ratchet or browser was run. That includes `pnpm ratchet --only explicitState --report`, which the skill lists.
+- Newly covered traces I did not compare: `menu-146`, `150`, `169`, `458`, `695` and `696`.
+- In the virtual table I sampled the changed cells of the idle and opening rows. I did not read every cell.
+- I did not check the event order after a composition in a real Firefox or Safari, a real IME or an Android keyboard.
+- I did not review the look of the helm parts, the stories, the e2e page, screen reader output, server rendering or WebKit.

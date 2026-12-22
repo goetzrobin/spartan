@@ -23,13 +23,18 @@ export function brnMenuInputValue<Item, Input>(state: BrnMenuState<Item, Input>)
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return '';
 	const { draft, filter } = state.focus;
 	switch (draft.kind) {
-		case 'committed': {
+		case 'committed':
+		case 'composed': {
 			return brnFilterInputValue(filter);
 		}
 		case 'composing': {
 			return draft.text;
 		}
 	}
+}
+
+export function brnMenuItemsPending<Item, Input>(state: BrnMenuState<Item, Input>): boolean {
+	return state.kind !== 'destroyed' && state.focus.kind === 'virtual' && state.focus.rendering === 'pending';
 }
 
 export function brnMenuHiddenItems<Item, Input>(state: BrnMenuState<Item, Input>): readonly Item[] {

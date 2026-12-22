@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { press } from './brn-menu-filter-testing.test';
+import { pressWithScreenReader } from './brn-menu-root-a-testing.test';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
@@ -10,7 +11,7 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnMenu brnMenuFilterProvider [defaultOpen]="defaultOpen()" [modal]="modal()" [defaultValue]="defaultValue()">
-			<button brnMenuTrigger data-testid="trigger">Actions</button>
+			<button brnMenuTrigger [openOnHover]="openOnHover()" [delay]="0" data-testid="trigger">Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
 				<button brnMenuClear aria-label="Clear query" data-testid="clear">x</button>
@@ -26,6 +27,7 @@ import { find, focused, get, settle, until } from './brn-menu-testing.test';
 class FocusMenuHost {
 	public readonly defaultOpen = signal(true);
 	public readonly modal = signal(true);
+	public readonly openOnHover = signal(false);
 	public readonly defaultValue = signal('');
 }
 
@@ -50,6 +52,20 @@ describe('leaving a filterable menu with Tab', () => {
 		await until(fixture, () => expect(focused()).toBe('after'));
 		await until(fixture, () => expect(find('popup')).toBeNull());
 	}
+
+	it.each([
+		['the pointer opened on hover [menu-186]', () => userEvent.hover(get('trigger'))],
+		['a screen reader opened [menu-187]', () => pressWithScreenReader(get('trigger'))],
+	])('does not trap the focus of a modal popup %s', async (_, open) => {
+		await render((host) => {
+			host.defaultOpen.set(false);
+			host.openOnHover.set(true);
+		});
+		await open();
+		await until(fixture, () => expect(find('popup')).not.toBeNull());
+		await settle(fixture);
+		expect(hiddenFromAssistiveTechnology(get('after'))).toBe(false);
+	});
 
 	it('leaves a modal popup and closes it [menu-188]', async () => {
 		await renderOpen();

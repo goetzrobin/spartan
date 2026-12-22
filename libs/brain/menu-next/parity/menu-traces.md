@@ -559,9 +559,9 @@ A family (`describe.for`, `it.each`) is one line.
 ### independent menu focus inside a filterable menu › focus navigation
 
 28. `menu-186` **does not trap a hover-opened popup** (browser; covered)
-    brn-menu-filter-setups.spec.ts: "does not trap the focus of a popup opened on hover".
+    brn-menu-filter-tab.spec.ts: "does not trap the focus of a modal popup the pointer opened on hover".
 29. `menu-187` **does not trap a popup opened by an assistive technology click** (browser; covered)
-    brn-menu-filter-setups.spec.ts: "does not trap the focus of a popup a screen reader opened".
+    brn-menu-filter-tab.spec.ts: "does not trap the focus of a modal popup a screen reader opened".
 30. `menu-188` **lets Tab leave a modal filterable popup and closes it** (browser; covered)
     brn-menu-filter-tab.spec.ts: "leaves a modal popup and closes it".
 31. `menu-189` **skips Clear when tabbing out of the popup** (browser; covered)
@@ -715,8 +715,8 @@ A family (`describe.for`, `it.each`) is one line.
     A filterable menu does not support submenus yet, and a submenu has no filter yet.
 59. `menu-252` **focuses the first item when entering a hover-opened submenu from a filterable menu** (browser; missing feature)
     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-60. `menu-253` **filters items and selects the active item while focus remains on the input** (browser; missing feature)
-    No test of ours for it yet.
+60. `menu-253` **filters items and selects the active item while focus remains on the input** (browser; covered)
+    brn-menu-filter-focus.spec.ts: "filters items and runs the highlighted one while focus stays on the input".
 61. `menu-254` **does not activate the highlighted item when Enter commits an IME composition** (browser; covered)
     brn-menu-filter-query.spec.ts: "does not activate the highlighted item when Enter commits an IME composition".
 62. `menu-255` **does not forward submenu navigation keys while composing text** (browser; missing feature)

@@ -7,6 +7,8 @@ import {
 	type BrnFilterStep,
 	brnFilterAutoHighlights,
 	brnFilterFirstHighlight,
+	brnFilterHighlighted,
+	brnFilterInputValue,
 	brnFilterTrimQuery,
 	brnFilterVisibleEntries,
 	nextBrnFilterState,
@@ -61,8 +63,12 @@ function firstSought<Item, Input>(
 	return first.kind === 'item' ? { type: 'highlight-requested', key: first.key, reason: first.reason } : null;
 }
 
-function repeatsTheQuery<Item>(filter: BrnFilterState<Item>, event: BrnMenuFilterEvent<Item>): boolean {
-	return event.type === 'input-edited' && !event.composing && filter.kind === 'open' && filter.value === event.value;
+function repeatsTheComposition<Item, Input>(
+	{ draft, filter }: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuFilterEvent<Item>,
+): boolean {
+	if (draft.kind !== 'composed' || event.type !== 'input-edited' || event.composing) return false;
+	return event.value === draft.text || event.value === brnFilterInputValue(filter);
 }
 
 function keyStepped<Item>(
@@ -78,6 +84,10 @@ function keyStepped<Item>(
 	}));
 	const step = nextBrnFilterState({ ...filter, entries }, event, { ...context, skipDisabled: true });
 	const state = step.state.kind === 'destroyed' ? step.state : { ...step.state, entries: filter.entries };
+	const highlighted = brnFilterHighlighted(filter);
+	if (step.result.action === 'activate' && highlighted !== null && unreachable.includes(highlighted)) {
+		return { state, commands: [], result: { action: 'block', preventDefault: true, stopPropagation: true } };
+	}
 	return { ...step, state };
 }
 
@@ -89,7 +99,7 @@ function filterEventOf<Item, Input>(
 ): BrnFilterEvent<Item> | null {
 	switch (event.type) {
 		case 'filter': {
-			return repeatsTheQuery(focus.filter, event.event) ? null : event.event;
+			return repeatsTheComposition(focus, event.event) ? null : event.event;
 		}
 		case 'input-key-pressed': {
 			return { type: 'key-pressed', press: event.press };

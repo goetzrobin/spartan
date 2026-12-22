@@ -36,6 +36,8 @@ function itemsSettled<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): Brn
 function changesItems<Item>(event: BrnMenuFilterEvent<Item>): boolean {
 	switch (event.type) {
 		case 'item-registered':
+		case 'matching-input-changed':
+		case 'value-changed':
 		case 'composition-ended': {
 			return true;
 		}
@@ -47,8 +49,6 @@ function changesItems<Item>(event: BrnMenuFilterEvent<Item>): boolean {
 		case 'items-input-changed':
 		case 'group-registered':
 		case 'group-removed':
-		case 'matching-input-changed':
-		case 'value-changed':
 		case 'change-accepted':
 		case 'input-blurred':
 		case 'input-pressed':
@@ -80,7 +80,7 @@ function filterEdited<Item, Input>(
 			return { ...focus, draft: event.composing ? { kind: 'composing', text: event.value } : COMMITTED };
 		}
 		case 'composition-ended': {
-			return { ...focus, draft: COMMITTED };
+			return { ...focus, draft: { kind: 'composed', text: event.value } };
 		}
 		case 'item-changed':
 		case 'items-ordered':
@@ -117,6 +117,10 @@ export function brnMenuInputStepped<Item, Input>(
 			const removed = focus.input === event.input;
 			return { focus: removed ? { ...focus, input: null, draft: COMMITTED } : focus, commands: [] };
 		}
+		case 'input-key-pressed': {
+			const ended = focus.draft.kind === 'composed' && !event.press.composing;
+			return { focus: ended ? { ...focus, draft: COMMITTED } : focus, commands: [] };
+		}
 		case 'input-focus-asked': {
 			if (focus.input === null) return { focus, commands: [] };
 			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
@@ -147,7 +151,6 @@ export function brnMenuInputStepped<Item, Input>(
 			return changesItems(event.event) ? itemsAwaited(edited) : { focus: edited, commands: [] };
 		}
 		case 'item-registered':
-		case 'input-key-pressed':
 		case 'input-focused':
 		case 'auto-highlight-changed':
 		case 'opening':

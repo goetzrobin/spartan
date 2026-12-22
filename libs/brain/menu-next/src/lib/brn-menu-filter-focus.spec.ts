@@ -116,6 +116,25 @@ describe('focus in a filterable menu', () => {
 			expect(activeItem()).toBe('Rename');
 		});
 
+		it('filters items and runs the highlighted one while focus stays on the input [menu-253]', async () => {
+			await renderClosed((host) => host.items.set(['Apple', 'Banana']));
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => expect(focused()).toBe('input'));
+			expect(get('trigger').getAttribute('aria-haspopup')).toBe('dialog');
+			expect(get('popup').getAttribute('role')).toBe('dialog');
+			expect(get('popup').contains(get('list'))).toBe(true);
+			expect(activeItem()).toBeNull();
+			expect([get('item-0'), get('item-1')].map((item) => item.getAttribute('tabindex'))).toEqual(['-1', '-1']);
+			await press(fixture, 'ban{ArrowDown}');
+			expect(shownItems()).toEqual(['Banana']);
+			expect(focused()).toBe('input');
+			expect(activeItem()).toBe('Banana');
+			expect(get('item-1').getAttribute('tabindex')).toBe('-1');
+			expect(get('popup').hasAttribute('aria-activedescendant')).toBe(false);
+			await press(fixture, '{Enter}');
+			expect(fixture.componentInstance.chosen).toHaveBeenCalledExactlyOnceWith('Banana');
+		});
+
 		it('shows the focus ring of the input when a pointer opens the menu [menu-197]', async () => {
 			await renderClosed();
 			await userEvent.click(get('trigger'));
