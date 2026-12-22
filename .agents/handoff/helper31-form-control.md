@@ -333,41 +333,55 @@ I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Nei
 
 ## A form that throws while it is told about a change
 
-Branch `claude/helper31-failed`, on helper30's `brnProgram` commit `38f93dd78` (a command that throws does not stop
-the commands after it). The two belong in one pull request, helper30's commit first.
+Branch `claude/helper31-failed`, on helper30's `brnProgram` commits (`claude/helper30-program`, `b6ee4bb26`): a command
+that throws stops the rest of its own list, and the events in the queue are still stepped. The two belong in one pull
+request.
 
-- `report-change` is now a step of its own. The pending kind `reporting` waits for `change-reported { id, write }`,
-  which only the runner sends, and which it sends before it rethrows. The rules are in
+- `report-change` is a step of its own. The pending kind `reporting` waits for `change-reported { id, write }`, which
+  only the runner sends, and which it sends before it rethrows. The rules are in
   `model/brn-form-control-reporting.ts`.
-- The new outcome `failed`: the control keeps the new value, because the form has it too. The asker hears `failed`
-  first, then the governor and the field hear the value. `valueChange` stays silent, and nothing is submitted.
+- The outcome `failed`: the control keeps the new value, because the form has it too. The asker hears `failed` first,
+  then the governor and the field hear the value. `valueChange` stays silent, and nothing is submitted.
+- The outcome `destroyed` (decision of the lead): the form took the value and destroyed the control. What still waited
+  is `refused`. Every library treats `destroyed` as it treats `refused`.
 - Recorded difference: in Base UI the old value stays, because the handler runs before the state is set
-  (`OTPFieldRoot.tsx:277-283`). A `valueChange` handler that throws does not stop us: Angular's `output()` hands
-  the error to the `ErrorHandler`. In Base UI it does (`OTPFieldRoot.tsx:277`).
-- A value written while `reporting` is held: one value, a later one replaces it. `change-reported` ends the
-  reporting without comparing values, and its first command, `release-held-write`, hands the value back as the next
-  event. So a comparison of the app that throws loses that write only, as before, and a value that a `valueChange`
-  handler writes comes later and wins.
+  (`OTPFieldRoot.tsx:277-283`). A `valueChange` handler that throws does not stop us: Angular's `output()` hands the
+  error to the `ErrorHandler`. In Base UI it does.
+- A value written while `reporting` is held, without a comparison; a later one replaces it.
+- Every step that ends a change (canceled, announced, governed, reported) sets pending to `none` and first hands back
+  what waited, as events: the held write (`release-held-write`), then each waiting change (`release-proposal`). So a
+  settle that throws, or a value the app cannot compare, cannot leave the control waiting. Each waiting change is
+  compared in its own event, after the write that came before it.
 - Disabled and read-only are applied at once, but the governor hears them after the outcome: `reporting.told` is what
   it has heard so far.
-- Different from before, only for what a form listener does during the change, each with a test in
+- `await-field-render` now stands before `relay-value`, so a governor that throws does not silence the field reports.
+- Different from main, only for what a form listener does during the change, tested in
   `brn-form-control-listener.spec.ts`:
   - of two values the form writes, the governor hears the last;
   - a change that waits is refused when the listener disables the control;
-  - a control that the listener destroys settles the change as `destroyed`: the form took the value, but a control
-    that is gone neither submits nor completes. What still waited is `refused`.
+  - a control that the listener destroys answers `destroyed`; on main the asker hears nothing;
+  - `disabled()` already reads true in the `valueChange` handler of that change.
 - A slider drag takes a `failed` value into the gesture, so the release commits the value the slider has. A key press
   that failed is not committed.
-- `BrnFormControlOutcome` has one more member, so every `switch` over it needs the case `failed`. The autocomplete
-  branch (`model/brn-autocomplete-answer.ts`) needs it when the two meet: `value-refused`.
+- After a failed pick, the popup of select and combobox stays open: the close comes after the change, as in Base UI
+  (`AriaCombobox.tsx`, `setSelectedValue`).
+
+Open:
+
+- Combobox and autocomplete hear "not taken" for a failed change, although the control has the value. The `taken` /
+  `asked` split changes the same two events.
+- Calendar: after a failed change the focus does not move (`brn-calendar-day-steps.ts:143-147`, `:204`), because the
+  move stands behind `propose-change` in one list. Moving it first would change the order of `valueChange` and
+  `focusedDateChange` for apps, so it is a question for helper34 and the lead.
+- Slider: a form that clamps the value (30 to 25) in its listener gets `valueCommitted` with 30. The same on main.
+- A `settle` that throws after the listener disabled the control: the governor does not hear `disabled`, because the
+  relays stand behind the settle.
 
 Next: split `emitted` into `taken` and `asked`, and tell the governor when a render passed and the owner kept its value.
 
 ### Review of the first version
 
-Fixed after it: findings 1, 2, 4 and 6. Open: finding 3 (combobox and autocomplete hear "not taken" for a value the
-control has) belongs to the `taken` / `asked` split, which changes the same two events. Finding 5 has the outcome `destroyed`
-now (decision of the lead).
+All fixed after it, except finding 3, which is open above.
 
 ```text
 explicit-state: changes needed
@@ -451,4 +465,95 @@ The `reporting` pending kind, `change-reported { id, write }` and the held write
 5. Undecided pairs: none found. The `reporting` rows and the `change-reported` and `change-governed/failed` columns are in the form-control table, and `failed` columns are in the checkbox group and slider tables. No `default:` and no optional state fields. The tables cannot show finding 1, because their comparison never throws.
 6. Coordination outside a model: findings 1 and 2, both from the order of queued events across two programs.
 7. Ratchet: none found. No baseline or allowlist changed and no suppression was added. `shared-vocabulary.json` gains `failed` and `BrnFormControlWrite`. The changed expectations follow the new step, the new `id` and the new order; I saw no deleted test. I did not run the ratchet report, as instructed.
+```
+
+### Review of the second version
+
+Fixed after it: findings 2, 3, 4 and 6. Findings 1 and 7 are open above; finding 5 is recorded as a difference.
+
+```text
+explicit-state: changes needed
+
+I read `git diff origin/main...claude/helper31-failed` (head 6dd0f5d64, base 13e884fcd). I changed nothing and ran no test, lint, typecheck, build or ratchet. "Traced" means I followed it statement by statement through model, runner and `brnProgram` queue. Nothing was reproduced in a browser. I opened the old review only after I had my own findings.
+
+Paths are under `libs/brain/`. `FC` = `form-control-next/src/lib/model`.
+
+One blocker by the skill's definition (an untrue event, not a regression). There are two narrow regressions, findings 2 and 3; finding 2 comes from the fix for the last review.
+
+## Findings
+
+**1. Combobox and autocomplete are told a change was not taken when it was** - `FC/brn-form-control-outcome.ts:9-13`, `combobox-next/src/lib/brn-combobox-store.ts:77-79`, `autocomplete-next/src/lib/brn-autocomplete-store.ts:69-71` - item 3 - **blocker** by definition, small in effect - traced - **not a regression** (on main a throwing form never settled at all)
+- **Hidden state:** "the control has the value, but its form threw". `failed` becomes `value-settled { taken: false }` and `value-refused`.
+- **Sequence:** single combobox with the input beside the trigger. Type "be", pick Beta, the validator throws. The store gets `value-settled(false)`, then `value-changed(Beta)`.
+  - Uncontrolled text: `refused()` (`combobox-next/src/lib/model/brn-combobox-selection.ts:180-189`) emits `inputValueChange` with the old label, then `value-changed` emits it with "Beta". It ends right, with one false emission.
+  - Controlled `[inputValue]`: both paths propose nothing (lines 176 and 187). The value is Beta and the text stays "be".
+- **Explicit form:** carry the outcome on the event: `taken | failed | refused`. `failed` commits the value and skips only submit and complete.
+- The handoff lists this as open. There is no combobox spec with a failing form.
+
+**2. A change proposed after the form's own write is judged against the older value** - `FC/brn-form-control-changes.ts:263-268`, `:64-71`; `FC/brn-form-control-reporting.ts:123-125` - items 1 and 5 - **should fix** - traced - **regression, narrow**
+- **Hidden state:** "did this proposal come before or after the held write?". `held` and `queued` are separate fields and their order is lost. The queue is answered against `state.value` before the held write is released.
+- **Sequence (`refused`):** value `a`, propose `b`. The form listener writes `x`, then calls `control.propose('b')`.
+  - Main: `x` is applied first, `b` differs from it and is announced, and the control ends on `b`.
+  - Branch: `change-reported` compares the queued `b` with `state.value`, still `b`. It settles `equal` and drops it, then releases `x`. The control ends on `x`, and the asker heard `equal` for a value the control does not have.
+- **Reverse:** the listener writes `x`, then proposes `x`. Main answers `equal`. The branch announces, reports and emits `x`.
+- **With `'reported'`:** the dropped `b` is still told to the form, then the control takes `x`. The form has `b` and the control has `x`. No library uses `'reported'` yet.
+- **Reach:** a listener that calls `BrnFormControlRef.propose` directly, mainly custom controls. Clicks inside our primitives wait in their own program until the control has finished, so I found no route from those.
+- **Explicit form:** release the held write before the queue is answered. For example, keep the queued proposals waiting in a `releasing` pending state, which `held-write-released` leaves. The table has no row with both `held` and `queued`, and no spec proposes from a form listener.
+
+**3. A throwing comparison can still leave the control waiting forever** - `core/src/helpers/brn-program.ts:55-64`, `FC/brn-form-control-changes.ts:268` with `:65`, `FC/brn-form-control-settings.ts:38` - items 1 and 6 - **should fix** - traced
+- **Hidden state:** "is the event that ends this pending state still in the queue?". An `update` that throws discards every event behind it. The spec at `brn-program.spec.ts:250` fixes that behaviour.
+- **(a) Regression, very narrow.** The control has a form and a `[value]` input. The form listener runs change detection synchronously, and the new `[value]` cannot be compared. `value-input-changed` throws ahead of `change-reported`, which is dropped. The control stays in `reporting`: later changes queue forever, writes are held, `valueChange` and `settle` never run. On main `pending` was already `none`.
+- **(b) Not a regression.** `b` is reported while an incomparable `c` waits. `change-reported` calls `answerTo(c)`, which throws, so the control stays in `reporting`. Main got stuck in `announcing` instead, before the form was told. Here the form already has `b`, but `valueChange` and the asker never hear it.
+- **(c) Not a regression.** The form writes an incomparable value while a comparable `c` waits. `held-write-released` throws, the queued `change-announced(c)` is dropped, and the control stays in `announcing`.
+- The handoff says reporting ends "without comparing values" and that a throwing comparison "loses that write only". Both hold only when nothing else waits.
+- **Explicit form:** in `stepQueued`, catch per event and carry on with the next one, as already done per command. That fixes (a) and (c). For (b), end the report in one step and answer the queue in the next event. Add a spec for each.
+
+**4. A group can stay blocked when a member's own form throws** - `checkbox-next/src/lib/brn-checkbox-group-program.ts:113-116` - item 6 - **note** - traced - **not a regression**
+- `command.settle(outcome)` runs before `change-settled` is sent, unguarded.
+- **Sequence:** member B has its own `formControl`, and its toggle waited behind member A's. When B is settled, its program is idle, so B reports to its own form inside `settle`. If that form throws, `change-settled` is never sent and the group stays `asked`.
+- **Explicit form:** send `change-settled` in a `finally`, as `announce-change` already does.
+
+**5. `disabled()` changes before `valueChange` fires** - `FC/brn-form-control-settings-changed.ts:73-75` - **note** - traced - **behaviour change against main**
+- The listener disables the control. The `valueChange` handler for that same change now reads `disabled()` as true; on main it read false. Only the relay to the governor is held back.
+- The migration row says the control "finishes that change before it takes what the handler did". That is true for values, not for disabling. Correct the row or hold the setting too.
+
+**6. A control destroyed by its form answers `refused`** - `FC/brn-form-control-settlement.ts:31-36` - item 3 - **note** - traced - **not a regression**
+- The form already holds the value. The handoff leaves this open as a question to the lead.
+
+**7. The slider commits a value it no longer has after the form clamps it** - `slider-next/src/lib/model/brn-slider-steps.ts:57-69`, `brn-slider-pointer.ts:135-150` - **note** - traced - **not a regression**
+- The form listener changes 30 to 25. The outcome is `emitted` with 30, so the key path commits 30 at once and a drag commits 30 on release, while the slider shows 25.
+
+## Earlier findings: what is really gone
+
+| Earlier finding | Now |
+|---|---|
+| 1. Stuck in `reporting` when the comparison throws | The radio `form.reset()` case is **gone**, with a spec. The class is not: see finding 3. |
+| 2. Input-otp marked focused after its form disables it | **Gone.** `told` delays the relay until after the outcome and the value. A spec covers it. |
+| 3. Combobox and autocomplete hear "not taken" | **Still there**, finding 1. |
+| 4. Slider ignores `failed` | **Gone** for track press and drag, including the swapped thumb index. |
+| 5. Destroyed control answers `refused` | **Still there**, finding 6. |
+| 6. `value()` in a `valueChange` handler returned the form's value | **Gone.** It returns the announced value, with a spec. |
+
+## Sequences that came out right (all traced)
+
+- **Listener writes:**
+  - Once or twice: the last one wins, after `b` was emitted and relayed.
+  - The same value: relayed once.
+  - The old value: `b` is relayed, then the old value.
+- **A `valueChange` handler that writes:** its write comes after the held one and wins.
+- **Disable:** a waiting change is refused, then the governor hears `disabled`. Disable then enable relays nothing.
+- **Rebind:** the current change ends with the old listener, the next goes to the new one, and the new form's value is kept.
+- **Throw:** the asker hears `failed`, the value is relayed, a held write is still applied, waiting changes go on, and the caller gets the error.
+- **Group member whose group fails:** the member leaves `governing` with `failed`; on main it stayed stuck. The group remembers the change, which fits because its value did change. The member's own `valueChange` and form stay silent.
+- **Slider:** after a failed drag, the release commits the value the slider has. A failed key press or input change commits nothing. Disabling during the drag ends the gesture without a commit.
+
+## Checklist
+
+1. Stored state outside the model: findings 2 and 3. No new mutable fields, timers or containers; the `errors` array is local to one `send`.
+2. Re-derived modes: none found.
+3. Untrue events: findings 1 and 6. `change-reported` and `held-write-released` are true, sent only by the runner (`form-control-next/src/lib/brn-form-control-runner.ts:118-131`), and not outside events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: every new state and event has its row and column, with no `default:` and no optional state field. The combination of `held` and `queued` has no row (finding 2).
+6. Coordination outside a model: findings 3 and 4.
+7. Ratchet: none found in the diff. No baseline or allowlist changed and no suppression was added. `shared-vocabulary.json` gains `failed` and `BrnFormControlWrite`. I did not run the ratchet report, as instructed.
 ```
