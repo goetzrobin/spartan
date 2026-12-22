@@ -31,6 +31,7 @@ import { provideHlmSliderConfigLayer } from './hlm-slider.token';
 				'orientation',
 				'thumbAlignment',
 				'thumbCollisionBehavior',
+				'rangeDrag',
 				'format',
 				'locale',
 				'dir',
@@ -53,7 +54,7 @@ import { provideHlmSliderConfigLayer } from './hlm-slider.token';
 				<div
 					brnSliderIndicator
 					data-slot="slider-range"
-					class="spartan-slider-range select-none data-horizontal:h-full data-vertical:w-full"
+					class="spartan-slider-range select-none data-horizontal:h-full data-range-drag:cursor-move data-vertical:w-full"
 				></div>
 			</div>
 			@for (value of _root.values(); track $index) {

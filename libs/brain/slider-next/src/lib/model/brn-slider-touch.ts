@@ -1,5 +1,7 @@
 import { brnSliderAsked } from './brn-slider-ask';
+import { brnSliderDragOf, brnSliderStarted } from './brn-slider-finger';
 import type {
+	BrnSliderContact,
 	BrnSliderContext,
 	BrnSliderEvent,
 	BrnSliderGesture,
@@ -7,13 +9,8 @@ import type {
 	BrnSliderState,
 	BrnSliderStep,
 } from './brn-slider-model';
-import {
-	brnSliderDragged,
-	brnSliderDragOf,
-	brnSliderEnded,
-	brnSliderReleased,
-	brnSliderStarted,
-} from './brn-slider-pointer';
+import { brnSliderRangeModeOf } from './brn-slider-model';
+import { brnSliderDragged, brnSliderEnded, brnSliderReleased } from './brn-slider-pointer';
 import { brnSliderFingerOf } from './brn-slider-press-input';
 import { BRN_SLIDER_ACCEPTED, brnSliderIgnored } from './brn-slider-results';
 
@@ -44,20 +41,32 @@ function trackedBy(state: Live, identifier: number): Pressed | null {
 	return gesture.kind === 'pressed' && brnSliderFingerOf(gesture) === identifier ? gesture : null;
 }
 
+function withoutOffset(contact: BrnSliderContact, context: BrnSliderContext): BrnSliderContact {
+	const whole = brnSliderRangeModeOf(context) === 'only';
+	return whole || contact.on.kind !== 'thumb' ? contact : { ...contact, on: { kind: 'track' } };
+}
+
 function touchStarted<Cause>(state: Live, event: Touching<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
 	const { identifier } = event;
-	const contact = { ...event, pressedThumb: null };
-	const started = brnSliderStarted(state, contact, { kind: 'touch-started', identifier, moves: 0 }, context);
+	const started = brnSliderStarted(
+		state,
+		withoutOffset(event, context),
+		{ kind: 'touch-started', identifier, moves: 0 },
+		context,
+	);
 	if (started === null) return brnSliderIgnored(state);
-	const { gesture, result } = started;
+	const { gesture, proposal } = started;
 	const prior = brnSliderEnded(state, event.cause, context);
 	const pressed: Live = { ...prior.state, presses: gesture.press, gesture };
-	const asked = brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context);
+	const asked =
+		proposal === null
+			? { state: pressed, commands: [] }
+			: brnSliderAsked(pressed, { ...proposal, reason: 'track-press' }, event.cause, context);
 	return {
 		state: asked.state,
 		commands: [
 			...prior.commands,
-			{ type: 'focus-thumb', index: result.thumbIndex, visible: false },
+			{ type: 'focus-thumb', index: gesture.thumbIndex, visible: false },
 			...asked.commands,
 			{ type: 'watch-touch', identifier, press: gesture.press },
 		],

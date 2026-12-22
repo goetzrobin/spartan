@@ -43,6 +43,7 @@ import {
 	brnSliderThumbElementsOf,
 } from './brn-slider-dom';
 import { BrnSliderGovernor } from './brn-slider-governor';
+import { brnSliderRootMarks } from './brn-slider-root-marks';
 import {
 	BRN_SLIDER_CONTROL_MARK,
 	BRN_SLIDER_CONTROL_OPTIONS,
@@ -56,16 +57,14 @@ import { brnSliderContextOf, brnSliderProgram, brnSliderRenderer } from './brn-s
 import type { BrnSliderChangeDetails, BrnSliderCommitDetails } from './brn-slider-runner';
 import { BRN_SLIDER, type BrnSliderMarks, type BrnSliderRef } from './brn-slider-token';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
-import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
+import type { BrnSliderRangeDrag, BrnSliderThumbAlignment } from './model/brn-slider-model';
 import { type BrnSliderNumericValue, brnSliderValuesOf } from './model/brn-slider-numbers';
 import {
-	brnSliderDragging,
 	brnSliderFormValue,
 	brnSliderIndicatorStyle,
 	brnSliderInputIds,
 	type BrnSliderLayout,
 	brnSliderLayoutOf,
-	brnSliderMarksOf,
 } from './model/brn-slider-views';
 
 @Directive({
@@ -134,6 +133,9 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		BrnSliderThumbCollision | undefined,
 		BrnUnset<BrnSliderThumbCollision>
 	>(undefined, { transform: brnOptional });
+	public readonly rangeDrag = input<BrnSliderRangeDrag | undefined, BrnUnset<BrnSliderRangeDrag>>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});
@@ -164,6 +166,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		orientation: this.orientationInput,
 		thumbAlignment: this.thumbAlignment,
 		thumbCollisionBehavior: this.thumbCollisionBehavior,
+		rangeDrag: this.rangeDrag,
 	});
 
 	private readonly _alive = new AbortController();
@@ -229,20 +232,9 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 		}),
 	);
 	public readonly indicatorStyle = computed(() => brnSliderIndicatorStyle(this.layout()));
-	public readonly marks = computed<BrnSliderMarks>(() => {
-		const state = this.state();
-		return brnSliderMarksOf({
-			orientation: this.settings.orientation(),
-			disabled: this.disabled(),
-			dragging: state.kind === 'live' && brnSliderDragging(state.gesture),
-			touched: this._control.touched(),
-			dirty: this._control.dirty(),
-			filled: this._control.filled(this.value()),
-			focused: this._control.focused(),
-			valid: this._control.valid() === true,
-			invalid: this.invalid(),
-		});
-	});
+	public readonly marks = computed<BrnSliderMarks>(() =>
+		brnSliderRootMarks(this._control, this.state(), this.settings.orientation()),
+	);
 	private readonly _formatter = computed(() =>
 		brnSliderFormatter(this.locale() ?? null, this.formatOptions(), this._server),
 	);

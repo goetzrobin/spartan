@@ -2,10 +2,12 @@ import { type BrnOrientation, brnPx, type BrnPx, type BrnTextDirection } from '@
 import type { BrnFormControlMemberInput } from '@spartan-ng/brain/form-control-next';
 import type {
 	BrnSliderEdges,
-	BrnSliderPressedThumb,
+	BrnSliderPressTarget,
 	BrnSliderThumbEntry,
 	BrnSliderThumbHit,
 } from './model/brn-slider-model';
+
+const INDICATOR = '[data-brn-slider-indicator]';
 
 export interface BrnSliderAxis {
 	readonly orientation: BrnOrientation;
@@ -69,16 +71,23 @@ export function brnSliderThumbAt(thumbs: readonly BrnSliderThumbElements[], targ
 	return index === -1 ? null : index;
 }
 
-export function brnSliderPressedThumbOf(
+export function brnSliderPressTargetOf(
 	thumbs: readonly BrnSliderThumbElements[],
-	index: number | null,
+	target: EventTarget | null,
 	point: BrnPx,
 	orientation: BrnOrientation,
-): BrnSliderPressedThumb | null {
-	if (index === null) return null;
-	const thumb = thumbs[index]?.thumb ?? null;
-	if (thumb === null) return null;
-	return { index, offset: brnPx(point - brnSliderMidpointOf(thumb, orientation)) };
+): BrnSliderPressTarget {
+	const index = brnSliderThumbAt(thumbs, target);
+	const pressed = index === null ? undefined : thumbs[index];
+	if (index !== null && pressed?.thumb) {
+		if (pressed.input?.disabled === true) return { kind: 'disabled-thumb' };
+		return { kind: 'thumb', index, offset: brnPx(point - brnSliderMidpointOf(pressed.thumb, orientation)) };
+	}
+	return { kind: target instanceof Element && target.closest(INDICATOR) !== null ? 'range' : 'track' };
+}
+
+export function brnSliderSomeDisabled(thumbs: readonly BrnSliderThumbElements[]): boolean {
+	return thumbs.some(({ input }) => input?.disabled === true);
 }
 
 export function brnSliderActiveElement(element: HTMLElement): Element | null {

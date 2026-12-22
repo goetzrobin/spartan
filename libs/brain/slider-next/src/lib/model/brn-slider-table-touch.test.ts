@@ -25,6 +25,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-0 | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-0 | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-0 | ignored | []',
@@ -35,6 +46,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-0 | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-0 | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -47,10 +63,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-0 | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-0 | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-0 | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-0 | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-0 | ignored | []',
@@ -77,6 +100,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-1 | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-1 | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-1 | ignored | []',
@@ -87,6 +121,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-1 | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-1 | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -99,10 +138,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-1 | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-1 | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-1 | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-1 | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-1 | ignored | []',
@@ -129,6 +175,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-2 | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-2 | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-2 | ignored | []',
@@ -139,6 +196,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-2 | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-2 | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -151,10 +213,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-2 | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-2 | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-2 | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-2 | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-2 | ignored | []',
@@ -181,6 +250,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-0/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-0/asking | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-0/asking | ignored | []',
@@ -191,6 +271,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-0/asking | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-0/asking | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -204,10 +289,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-0/asking | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-0/asking | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-0/asking | ignored | []',
@@ -235,6 +327,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-1/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-1/asking | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-1/asking | ignored | []',
@@ -245,6 +348,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-1/asking | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-1/asking | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -258,10 +366,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-1/asking | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-1/asking | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-1/asking | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-1/asking | ignored | []',
@@ -289,6 +404,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-started/moves-2/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-started/moves-2/asking | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-started/moves-2/asking | ignored | []',
@@ -299,6 +425,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-started/moves-2/asking | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-started/moves-2/asking | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -312,10 +443,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-started/moves-2/asking | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-started/moves-2/asking | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-started/moves-2/asking | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-started/moves-2/asking | ignored | []',
@@ -343,6 +481,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-dragged | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-dragged | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-dragged | ignored | []',
@@ -352,6 +501,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-dragged | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-dragged | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":1,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -364,10 +518,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-dragged | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":1,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-dragged | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":1,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-dragged/asking | accepted | [{"type":"ask-change","cause":"input","ask":1,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-dragged | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-dragged | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-dragged | ignored | []',
@@ -394,6 +555,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'direction-measured': 'live/pressed/touch-dragged/asking | accepted | []',
 		'control-pressed':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/range':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-range/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/range':
+			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
+		'control-pressed/on-track/only': 'live/pressed/touch-dragged/asking | ignored | []',
+		'control-pressed/on-thumb/only':
+			'live/pressed/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"capture-pointer","pointerId":2},{"type":"watch-pointer","press":2}]',
 		'control-pressed/same-pointer':
 			'live/pressed/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"down","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"down","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"capture-pointer","pointerId":1},{"type":"watch-pointer","press":2}]',
 		'pointer-moved': 'live/pressed/touch-dragged/asking | ignored | []',
@@ -404,6 +576,11 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'pointer-cancelled': 'live/pressed/touch-dragged/asking | ignored | []',
 		'control-touched':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-range/range':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
+		'control-touched/on-track/only': 'live/pressed/touch-dragged/asking | ignored | []',
+		'control-touched/on-thumb/only':
+			'live/pressed/touch-started/moves-0/range/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":0,"visible":false},{"type":"watch-touch","identifier":3,"press":2}]',
 		'control-touched/other-finger':
 			'live/pressed/touch-started/moves-0/asking | accepted | [{"type":"commit-change","value":[30,60],"cause":"touch","reason":"drag"},{"type":"focus-thumb","index":1,"visible":false},{"type":"ask-change","cause":"touch","ask":2,"value":[20,50],"thumbIndex":1,"swapped":false,"reason":"track-press"},{"type":"watch-touch","identifier":4,"press":2}]',
 		'control-touched/on-thumb':
@@ -417,10 +594,17 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'touch-ended/other-finger': 'live/pressed/touch-dragged/asking | ignored | []',
 		'thumb-key-pressed':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only':
+			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"ask-change","cause":"key","ask":2,"value":[19,59],"reason":"keyboard","thumbIndex":1,"swapped":false},{"type":"prevent-default","cause":"key"}]',
+		'thumb-key-pressed/only/some-disabled':
+			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"prevent-default","cause":"key"}]',
 		'thumb-key-pressed/pointer-focus':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"stop-propagation","cause":"key"},{"type":"refocus-thumb","index":0},{"type":"ask-change","cause":"key","ask":2,"value":[60,60],"reason":"keyboard","thumbIndex":0,"swapped":false},{"type":"prevent-default","cause":"key"}]',
 		'thumb-input-changed':
 			'live/pressed/touch-dragged/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,60],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only':
+			'live/pressed/touch-dragged/asking | accepted | [{"type":"ask-change","cause":"input","ask":2,"value":[25,65],"reason":"input-change","thumbIndex":0,"swapped":false}]',
+		'thumb-input-changed/only/some-disabled': 'live/pressed/touch-dragged/asking | ignored | []',
 		'thumb-disabled-changed': 'live/pressed/touch-dragged/asking | accepted | [{"type":"release-focus"}]',
 		'disabled-changed': 'live | accepted | [{"type":"blur-thumb","index":0}]',
 		'disabled-changed/enabled': 'live/pressed/touch-dragged/asking | ignored | []',

@@ -70,6 +70,7 @@ export function brnSliderContextOf(
 		minStepsBetweenValues: settings.minStepsBetweenValues(),
 		collision: settings.thumbCollisionBehavior(),
 		alignment: settings.thumbAlignment(),
+		rangeDrag: settings.rangeDrag(),
 		orientation: settings.orientation(),
 		direction,
 		disabled,

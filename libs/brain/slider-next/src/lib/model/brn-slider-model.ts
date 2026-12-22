@@ -4,6 +4,7 @@ import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
+export type BrnSliderRangeDrag = 'none' | 'range' | 'only';
 export type BrnSliderChangeReason = Extract<
 	BrnFormControlChangeReason,
 	'input-change' | 'track-press' | 'drag' | 'keyboard'
@@ -39,13 +40,16 @@ export type BrnSliderPressInput =
 	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: BrnSliderTouchMoves }
 	| { readonly kind: 'touch-dragged'; readonly identifier: number };
 
+export type BrnSliderGrab =
+	{ readonly kind: 'thumb'; readonly offset: BrnPx | null } | { readonly kind: 'range'; readonly from: number };
+
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pressed';
 			readonly press: number;
 			readonly thumbIndex: number;
-			readonly grabOffset: BrnPx | null;
+			readonly grab: BrnSliderGrab;
 			readonly insetSize: BrnPx | null;
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
@@ -80,17 +84,17 @@ export interface BrnSliderThumbHit {
 	readonly disabled: boolean;
 }
 
-export interface BrnSliderPressedThumb {
-	readonly index: number;
-	readonly offset: BrnPx;
-}
+export type BrnSliderPressTarget =
+	| { readonly kind: 'track' }
+	| { readonly kind: 'range' }
+	| { readonly kind: 'thumb'; readonly index: number; readonly offset: BrnPx }
+	| { readonly kind: 'disabled-thumb' };
 
 export interface BrnSliderContact {
 	readonly point: BrnPx;
 	readonly edges: BrnSliderEdges;
 	readonly thumbs: readonly BrnSliderThumbHit[];
-	readonly pressedThumb: BrnSliderPressedThumb | null;
-	readonly pressedDisabledThumb: boolean;
+	readonly on: BrnSliderPressTarget;
 }
 
 export type BrnSliderEvent<Cause> =
@@ -140,8 +144,15 @@ export type BrnSliderEvent<Cause> =
 			readonly shift: boolean;
 			readonly prevented: boolean;
 			readonly focusVisible: boolean;
+			readonly someDisabled: boolean;
 	  }
-	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
+	| {
+			readonly type: 'thumb-input-changed';
+			readonly cause: Cause;
+			readonly index: number;
+			readonly value: number;
+			readonly someDisabled: boolean;
+	  }
 	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
@@ -195,6 +206,7 @@ export interface BrnSliderContext {
 	readonly minStepsBetweenValues: number;
 	readonly collision: BrnSliderThumbCollision;
 	readonly alignment: BrnSliderThumbAlignment;
+	readonly rangeDrag: BrnSliderRangeDrag;
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
 	readonly disabled: boolean;
@@ -218,6 +230,10 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	asks: 0,
 	ask: BRN_SLIDER_QUIET,
 };
+
+export function brnSliderRangeModeOf(context: Pick<BrnSliderContext, 'rangeDrag' | 'values'>): BrnSliderRangeDrag {
+	return context.values.length > 1 ? context.rangeDrag : 'none';
+}
 
 export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrientation): BrnPx | null {
 	if (size === null) return null;

@@ -1,7 +1,7 @@
 import { computed, type Provider, type Signal } from '@angular/core';
 import { type BrnConfigLayer, brnLayeredConfig, type BrnOrientation } from '@spartan-ng/brain/core';
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
-import type { BrnSliderThumbAlignment } from './model/brn-slider-model';
+import type { BrnSliderRangeDrag, BrnSliderThumbAlignment } from './model/brn-slider-model';
 
 export interface BrnSliderConfig {
 	readonly min: number;
@@ -12,6 +12,7 @@ export interface BrnSliderConfig {
 	readonly orientation: BrnOrientation;
 	readonly thumbAlignment: BrnSliderThumbAlignment;
 	readonly thumbCollisionBehavior: BrnSliderThumbCollision;
+	readonly rangeDrag: BrnSliderRangeDrag;
 }
 
 export const BRN_SLIDER_DEFAULTS: BrnSliderConfig = {
@@ -23,6 +24,7 @@ export const BRN_SLIDER_DEFAULTS: BrnSliderConfig = {
 	orientation: 'horizontal',
 	thumbAlignment: 'center',
 	thumbCollisionBehavior: 'push',
+	rangeDrag: 'none',
 };
 
 const sliderConfig = brnLayeredConfig<BrnSliderConfig>('BrnSliderConfig', BRN_SLIDER_DEFAULTS);
@@ -54,5 +56,6 @@ export function injectBrnSliderSettings(inputs: BrnSliderConfigInputs): BrnSlide
 		orientation: computed(() => inputs.orientation() ?? config.orientation),
 		thumbAlignment: computed(() => inputs.thumbAlignment() ?? config.thumbAlignment),
 		thumbCollisionBehavior: computed(() => inputs.thumbCollisionBehavior() ?? config.thumbCollisionBehavior),
+		rangeDrag: computed(() => inputs.rangeDrag() ?? config.rangeDrag),
 	};
 }

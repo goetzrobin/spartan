@@ -18,7 +18,7 @@ import {
 	brnSliderEdgesOf,
 	brnSliderHitsOf,
 	brnSliderPointOf,
-	brnSliderPressedThumbOf,
+	brnSliderPressTargetOf,
 	brnSliderThumbAt,
 } from './brn-slider-dom';
 import { brnSliderPrehydrate } from './brn-slider-prehydration';
@@ -71,13 +71,11 @@ export class BrnSliderControl implements AfterContentInit {
 		const axis = this._axis();
 		const thumbs = this._slider.thumbElements();
 		const point = brnSliderPointOf(at, axis);
-		const index = brnSliderThumbAt(thumbs, target);
 		return {
 			point,
 			edges: brnSliderEdgesOf(this._element, axis),
 			thumbs: brnSliderHitsOf(thumbs, axis.orientation),
-			pressedThumb: brnSliderPressedThumbOf(thumbs, index, point, axis.orientation),
-			pressedDisabledThumb: index !== null && thumbs[index]?.input?.disabled === true,
+			on: brnSliderPressTargetOf(thumbs, target, point, axis.orientation),
 		};
 	}
 
