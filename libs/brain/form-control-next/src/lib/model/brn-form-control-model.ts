@@ -20,9 +20,12 @@ export interface BrnFormControlBinding<Change, Touch> {
 	readonly touchListener: Touch | null;
 }
 
-export type BrnFormControlOwner<Change, Touch> =
+export type BrnFormControlOwnerAnswer<Value> =
+	{ readonly kind: 'settled' } | { readonly kind: 'awaited'; readonly id: number; readonly value: Value };
+
+export type BrnFormControlOwner<Value, Change, Touch> =
 	| { readonly kind: 'self' }
-	| { readonly kind: 'input' }
+	| { readonly kind: 'input'; readonly answer: BrnFormControlOwnerAnswer<Value> }
 	| ({ readonly kind: 'form' } & BrnFormControlBinding<Change, Touch>)
 	| ({ readonly kind: 'input-and-form' } & BrnFormControlBinding<Change, Touch>);
 
@@ -31,7 +34,9 @@ export type BrnFormControlFocus =
 
 export type BrnFormControlPopup = 'closed' | 'open';
 
-export type BrnFormControlSettle = (taken: boolean) => void;
+export type BrnFormControlOutcome = 'emitted' | 'repeated' | 'equal' | 'refused';
+
+export type BrnFormControlSettle = (outcome: BrnFormControlOutcome) => void;
 
 export interface BrnFormControlProposal<Value, Cause> {
 	readonly value: Value;
@@ -77,7 +82,7 @@ export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly value: Value;
 	readonly initialValue: Value;
 	readonly formWrite: BrnFormControlFormWrite;
-	readonly owner: BrnFormControlOwner<Change, Touch>;
+	readonly owner: BrnFormControlOwner<Value, Change, Touch>;
 	readonly disabledByInput: boolean;
 	readonly disabledByForm: boolean;
 	readonly disabledByGovernor: boolean;
@@ -113,7 +118,7 @@ export interface BrnFormControlEquality<Value> {
 export type BrnFormControlGovernance<Value> =
 	{ readonly kind: 'own' } | { readonly kind: 'governed'; readonly value: Value; readonly locked: boolean };
 
-export type BrnEqualProposal = 'refused' | 'announced';
+export type BrnEqualProposal = 'refused' | 'announced' | 'reported';
 
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;
@@ -149,7 +154,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	  }
 	| { readonly type: 'change-canceled'; readonly id: number }
 	| { readonly type: 'change-announced'; readonly id: number }
-	| { readonly type: 'change-governed'; readonly id: number; readonly taken: boolean }
+	| { readonly type: 'change-governed'; readonly id: number; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
@@ -157,6 +162,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed'; readonly reason: BrnPopoverChangeReason }
 	| { readonly type: 'field-render-passed' }
+	| { readonly type: 'owner-render-passed'; readonly id: number }
 	| { readonly type: 'destroyed' };
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
@@ -193,12 +199,13 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 			readonly reason: BrnFormControlChangeReason;
 			readonly cause: Cause;
 	  }
-	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
+	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'relay-value'; readonly value: Value; readonly source: BrnFormControlValueSource }
 	| { readonly type: 'relay-form-written'; readonly value: Value }
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
 	| { readonly type: 'relay-readonly'; readonly readonly: boolean }
 	| { readonly type: 'await-field-render' }
+	| { readonly type: 'await-owner-render'; readonly id: number }
 	| { readonly type: 'report-field-value'; readonly value: Value }
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-field-unfocused' }

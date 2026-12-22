@@ -1,0 +1,108 @@
+explicit-state: changes needed
+
+No blockers. The two new events are handled as Base UI handles them, and every state × event pair is decided. "Changes needed" comes from a wrong statement in the parity record, differences recorded without a reason, and a small regression in the overdrag fix.
+
+I read the code and ran the model functions and Base UI's exported helpers in a `node` one-off. I ran no vitest, Playwright, nx or formatter, and nothing in the repository was edited. I did run `pnpm ratchet --only explicitState --report`, but only through a filter for "drawer". It printed nothing, so treat it as unconfirmed.
+
+## Findings
+
+**1. should fix: the first recorded difference states the wrong condition.** `libs/brain/drawer-next/parity/drawer-traces.md:24-25` (record accuracy, outside the seven items)
+
+The text says Base UI cancels the dismissal when "the drag came back by more than 10px". That is not the rule in `useSwipeDismiss.ts`:
+- `maxSwipeDisplacementRef` is written once, at the move that takes the direction (:689), and never grows afterwards.
+- `updateSwipeCancelBaseline` (:100-112) moves the baseline to the pointer on any backward move, so `currentDisplacement` becomes 0.
+- The 10px is therefore compared with the displacement of the first owned move, not with how far the drag came back.
+
+I replayed that logic for a `right` drawer 200px wide (threshold 100):
+
+| Path (x) | Base UI |
+|---|---|
+| 150, 120 (the spec's path) | cancelled |
+| 150, 149 (back by 1px) | cancelled |
+| 12, 60, 150, 149 | cancelled |
+| 5, 150, 120 (back by 30px) | **dismisses, same as ours** |
+| 5, 60, 150, 120 | **dismisses, same as ours** |
+
+The test at `brn-drawer-differences.spec.ts:46` uses a path where the two do differ, so it is valid. The general statement is wrong in both directions.
+
+Fix: write "Base UI cancels it on any backward move when the first move that took the axis was already 10px or more (`useSwipeDismiss.ts:114-124, 687-702`)". Optionally add the `5, 150, 120` path as a case where both agree.
+
+**2. should fix: the four differences have no reason.** `drawer-traces.md:22-31`, `brn-drawer-differences.spec.ts:45`
+
+AGENTS.md asks for "a recorded, justified difference" and says Base UI wins where libraries disagree. The describe block says "on purpose", but neither file says why.
+
+Fix: add one clause of reasoning to each bullet, or follow Base UI where there is no reason. Differences 1, 2 and 4 change what the user sees, so the repo owner should confirm them.
+
+**3. should fix (small visual effect): the overdrag fix also changes the offset after a dismissal.** `libs/brain/drawer-next/src/lib/model/brn-drawer-derived.ts:60-72`
+
+- **Cause:** the function also runs for `dismissing` and `dismissed`. An uncontrolled dismissal has already cleared the snap point, so `?? 0` now measures from 0 instead of from the point the drag started at.
+- **Reproduced** with snap points `['60px','200px']`, `defaultSnapPoint: null` and active `60px`. Moves go to -9 at 300ms and -5 at 304ms, with the release at 305ms. The movement is -5 while swiping and jumps to -2.24 once `dismissing`.
+- **Before the commit** the `active === null` branch returned the raw -5. Base UI also writes the raw delta at release (`syncDragStyles(false)`, `useSwipeDismiss.ts:313-314, 835`), and applies the resistance only `if (swiping …)` (`DrawerViewport.tsx:300`).
+- **Reach:** only a drag under 10px against the swipe direction with a fast reversal gets here. A non-null default whose offset is smaller than the one dragged from has the same jump, and had it before this change.
+
+Fix: resist only while `brnDrawerSwiping(state)`, and return `state.offset` for `dismissing` and `dismissed`. Add a model test that the movement does not change at the release.
+
+**4. should fix, in a follow-up (not in this diff): the swipe area still has the defect that commit 2 fixes in the viewport.** `brn-drawer-swipe-area-part.ts:182-185, 233-237`, `model/brn-drawer-swipe-area.ts` (`area-cancelled` → `finished`)
+
+Base UI sends `pointercancel` and `touchcancel` through the same `handleEnd` → `onRelease` (`useSwipeDismiss.ts:1039, 1047`; `DrawerSwipeArea.tsx:350-372, 446`). That closes a drawer the swipe opened but did not pull past the threshold. Ours only ends the guard, so the drawer stays open.
+
+Fix: decide a cancelled area gesture like a release, or record the difference.
+
+**5. note: `swipe-moved-released` claims more than was observed.** `model/brn-drawer-model.ts:146`, `brn-drawer-viewport.ts:64` (item 3)
+
+The directive sends it for every hover move, when no press existed and nothing was released. What it observed is "a move with no button held". The swipe area already names that `area-moved-unpressed`.
+
+Fix: rename it to `swipe-moved-unpressed`. Behaviour is not affected.
+
+**6. note: a cause is computed for states that release nothing.** `model/brn-drawer-touch.ts:200-207`
+
+`endCause` returns `'other-touch-ended'` for `idle`, `pending-slop` and similar states, even when the tracked finger ended. `ended()` then discards it.
+
+Fix: work out the cause inside the `pressed(state)` branch.
+
+**7. note: two gaps in the tables.**
+- `brn-drawer-swipe-source.spec.ts:64-83` has no `swipe-pointer-cancelled` or `swipe-moved-released` column. "A mouse event during a finger's drag" is therefore untested for the new events. The code is right, because both go through `brnDrawerSameSource`.
+- The main table has no `swipe-moved-released/cross-axis` column.
+
+## Answers to your questions
+
+**`swipe-pointer-cancelled`: correct.**
+- Base UI's `handlePointerEnd` serves both `pointerup` and `pointercancel` (`DrawerViewport.tsx:760-766`), and touch pointers are skipped on both sides.
+- The cells equal the `swipe-released` cells in every row. Another pointer changes nothing.
+
+**`swipe-moved-released`: correct.**
+- It applies the move, then releases at the same time stamp, which is `endAfterMove` (`useSwipeDismiss.ts:869-879, 937-943`).
+- As a first move it only sets the origin, so the offset is 0, as in Base UI. The `pressed` → `resting` cell is right.
+- `dismissing` from `drifting`, `swiping` and press-baseline `pressed` is right.
+- The `pointerup` that follows is ignored.
+
+**Hover moves: harmless.**
+- `resting`, `dismissing`, `awaiting-close`, `dismissed` and `destroyed` all return the same state with no commands.
+- `asking` queues them, as it already did for `swipe-moved`.
+- In a tracked state only the pointer that pressed can end the drag.
+
+**Time-only events: no assertion lost anything that mattered.**
+- The old `release()` read only `pointer.time`; the position already came from `state.offset`.
+- The removed `pointer` expectations in `brn-drawer-touch.spec.ts` checked a value nothing used.
+- Base UI also uses the last move's offset (`dragOffsetRef`, :761-764).
+
+**Overdrag fix: correct during the drag.** It matches `activeSnapPointOffset ?? 0`, also when every snap point is invalid. The test expects -7 for -49, which is right. Finding 3 covers what happens after the release.
+
+**The four differences:**
+
+| # | Statement about Base UI | Cited lines | Test exercises the case |
+|---|---|---|---|
+| 1. Horizontal reversal | Wrong as worded (finding 1) | Right place, incomplete | Yes, for its own path |
+| 2. Invalid snap points, both directions | True | Correct | Yes; the +120 case proves the drag is tracked |
+| 3. 40px for an unowned drag | True: no `primaryDirection`, so the default stays | :34 is only the constant; add :185-188 and :446-452 | Yes; (150, 60) and (150, 101) stay `drifting` |
+| 4. Resistance only for down | True | Correct | Yes; up gives +7, down gives -7 |
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found. `brnDrawerSwipeMovement` treats dragging and dismissed states alike (finding 3), but there is no hidden mode.
+3. Untrue events: `brn-drawer-viewport.ts:64`, a name that claims a release on plain hover moves (finding 5, note). Both new events are sent by the directive that observed them, to its own drawer.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. Both events are listed in every switch and both tables, with no `default:` and no optional state fields. Finding 7 lists optional extra columns.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The five commits touch no baseline, allowlist or `eslint-disable`, and weaken no test.
