@@ -14,6 +14,7 @@ import {
 	type BrnCalendarOwner,
 	type BrnCalendarValue,
 } from '@spartan-ng/brain/calendar-next';
+import { brnComposedContains } from '@spartan-ng/brain/core';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -28,7 +29,6 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
-import { brnDatePickerHolds } from './brn-date-picker-dom';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -71,7 +71,8 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	}
 
 	public takesFocus(): boolean {
-		return this._popover.isOpen() || !brnDatePickerHolds(this._popover.parts.content(), this._element);
+		const popup = this._popover.parts.content();
+		return this._popover.isOpen() || popup === null || !brnComposedContains(popup, this._element);
 	}
 
 	public selectionKept(cause: Event): void {
