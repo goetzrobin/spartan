@@ -1,0 +1,95 @@
+explicit-state: changes needed
+
+Scope: commit 9ef009f303 (tip of helper30-r7b). I traced this by reading the code only. Nothing was run, so every order below still needs a test to confirm it. Paths are relative to /home/user/spartan. `P` is the hover-opened popover, `N` the nested overlay, `B` its backdrop, `T` a trigger. "Hover glue" is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`, and `model/` is `libs/brain/popover-next/src/lib/model/`.
+
+The main path works by reading: N opened by key, pointer on B, N dismissed, pointer moves on the page, P closes. The orders below do not.
+
+## Findings
+
+**1. The model does not record that the pointer is on a nested overlay. Severity: blocker. Introduced: extended by this commit; the popup-to-nested case already had this shape.** (items 1, 2)
+- **Where:** model/brn-popover-crossing.ts:41 (`crossingFrom`) and :57; hover glue:95, :157, :202.
+- **Hidden state:** "which way this crossing goes, and whether the pointer has arrived in a nested overlay".
+- `hover-cross` now carries `to`, but `crossingFrom` drops it. A pointer resting on N or B is stored as `crossing/trough`, the same state as one travelling to the popup.
+- The real difference (corridor or no corridor) lives only in the `_follow` closure, as `trigger === null`. All rows of the new table column show the same states as `hover-cross`, so the table cannot show the difference.
+- **Explicit form:** a state of its own, such as hovering phase `in-nested-overlay` and pinned `exit: 'in-nested-overlay'`, plus true events for entering and leaving the branch. Findings 2, 3, 5 and 6 follow from this gap.
+
+**2. P stays open for good after a pending switch to another trigger. Severity: should fix. Introduced: partly.** (item 2)
+- **Where:** model/brn-popover-crossing.ts:56-57 keeps `pendingOpen`; model/brn-popover-hover.ts:232 then :49.
+- **Order:**
+  1. P is pinned (for example pressed open from T1).
+  2. The pointer enters T2 (`openOnHover`, delay 300), so `pendingOpen` is T2.
+  3. Within the delay, a key opens modal N inside P. B lands over T2, giving `hover-cross` from T2 to `nested-overlay`.
+  4. The pending open is not cancelled. The timer fires and `switchTo(T2)` runs.
+- **Outcome:** P moves to T2 while N is in use and becomes `hovering/impatient`. Tracking stops, with the pointer over neither T2 nor P. No leave event follows, so moving on the page never closes P. Only an outside press, Escape, or passing through P again does.
+- **What is new:** before, moving on B could leave the corridor and cancel the pending open. Now moves on B are ignored. The same order with a still pointer, or with a non-modal N next to T2, already existed.
+- **Explicit form:** a cross to `nested-overlay` clears `pendingOpen` and cancels `hover-open`.
+
+**3. A program-opened P now closes after the pointer visits N. Severity: should fix. Introduced: yes.** (item 2)
+- **Where:** hover glue:62-72; model/brn-popover-hover.ts:160 (`ownerLeft`).
+- **Order:**
+  1. P is opened by program with owner T (`openOnHover`) and is pinned as `program`.
+  2. Non-modal N is open, and the pointer goes from T straight onto N.
+  3. The pointer moves on to the page. The glue sends `hover-leave` from T, `ownerLeft` is true, and the pin is released.
+- **Outcome:** P closes, and N with it. Before this commit nothing was sent and P stayed open. If the pointer visits P's own popup instead, the later leave comes from `popup` and the pin holds, so the two paths disagree.
+- **Explicit form:** once the pointer has arrived in the nested overlay, a later leave comes from the branch, not from the trigger.
+
+**4. Touch closes P while N is in use. Severity: should fix. Introduced: the listener is older; this commit makes it reachable from B and from trigger to N.** (item 3)
+- **Where:** hover glue:227 and :239 (`gone` on `documentElement` `pointerleave`), and :222 (`move`). Neither checks `pointerType`, while the popover's trigger and popup handlers accept only `mouse`.
+- **Order (hybrid device):**
+  1. The mouse opens P by hover and rests on N or B, so P is tracked.
+  2. A finger taps or scrolls inside N.
+  3. Lifting the finger (or `pointercancel`) sends `pointerleave` up to the root element, and `gone` runs.
+- **Outcome:** `hover-leave` is sent although the mouse did not leave. With the default `closeDelay` of 0, P and N close, possibly before the tapped item gets its click.
+- **Explicit form:** ignore pointers that the hover handlers ignore.
+
+**5. P closes when the mouse leaves the window while N is in use. Severity: should fix. Introduced: no (before, P closed as soon as B landed), but the new trace says this does not happen.** (item 2)
+- **Where:** hover glue:239; model/brn-popover-crossing.ts:71-74; libs/brain/popover-next/parity/popover-traces.md:304.
+- **Orders:**
+  - (a) A modal select is opened by key and used by keyboard, then the mouse moves out of the browser window. P and the select close.
+  - (b) With `closeDelay` above 0, the pointer leaves P or N onto the page and enters N before the delay ends. Entering N sends nothing and a cross while `leaving` is ignored, so P closes under a pointer resting on N.
+  - (c) A non-modal select is opened by key, then the pointer leaves P for the page. Both close.
+- **Trace problem:** the trace says P stays open "for as long as the select in it is open, modal or not". That is false for (a) and (c). Either make it true or narrow the text. The trace is counted as covered (381 to 382).
+
+**6. The 40 ms intent timer closes P after the pointer has reached N. Severity: should fix. Introduced: no for N's popup; the backdrop case is new but needs N to open within 40 ms.** (item 2)
+- **Where:** hover glue:224; model/brn-popover-hover.ts:264.
+- **Order:** the pointer leaves T, moves through the triangle (which starts `hover-intent`), then lands on N, which covers part of the gap. `move` returns early and tells the model nothing. The timer fires.
+- **Outcome:** P and N close with the pointer on N.
+- **Explicit form:** reaching the nested overlay is an event that cancels `hover-intent`.
+
+**7. P closes during the backdrop's fade-out. Severity: should fix. Introduced: no, but this case is left open.** (item 1)
+- **Where:** `hideBackdrop` in libs/brain/popover-next/src/lib/brn-popover-page-block.ts; libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts:11.
+- **Order:**
+  1. A helm dialog is opened by key inside P, with the pointer over P.
+  2. Escape closes it. The dialog leaves the tree and `backdrop` becomes null at once, but the element stays in the page while it fades (100 ms in the helm styles I checked, with no `pointer-events: none`).
+  3. The mouse moves slightly while still over P. The target is the fading backdrop, which no longer belongs to the branch.
+- **Outcome:** P closes although the pointer is over it. The brain select has no fading backdrop, so the new spec cannot catch this.
+
+**8. A nested overlay without a trigger inside P is not in the branch. Severity: should fix. Introduced: no, but the commit's claim does not hold here.** (item 6)
+- **Where:** libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-branch.ts:9-10. It checks only `elements()` (popup, triggers, anchor), not the registration's `opener()` or `origin()`.
+- **Orders:**
+  - A button in P opens a modal dialog by program, from the keyboard. B lands under the pointer and P closes, taking down a dialog declared inside it.
+  - N's trigger is destroyed while N stays open. N drops out of the branch, and the next move over N closes P.
+- **Explicit form:** decide membership from the recorded origin.
+
+**9. The wider `within` also changes menus. Severity: note. Introduced: yes, not mentioned and not tested.** (item 6)
+- **Where:** libs/brain/menu-next/src/lib/brn-menu-trigger.ts:137.
+- **Order:** a hover-opened menu (release still pending) has a modal dialog open inside it, and the user presses the dialog's backdrop. The mouse-up used to be `press-released-outside` and closed the menu with `cancel-open`. It is now `press-released-inside` and the menu stays open.
+- This looks like an improvement, but it needs a menu test and a line in the commit message.
+
+**10. Test gaps. Severity: note. Introduced: yes.** (item 5)
+- model/brn-popover-explorer.spec.ts:91 only has `to: 'popup'`, so the explorer never tries `nested-overlay`.
+- There is no test for trigger straight to a non-modal N, touch, two nested levels, a destroyed N, `closeDelay` above 0, or a fading backdrop.
+
+## Orders checked with no new problem
+- **Two levels (P, popover M, modal select S):** S's backdrop is in the branch of both P and M. After S is dismissed, a move on the page closes both.
+- **N destroyed under the pointer:** P is still tracked, so the next move on the page closes it, and entering P or T ends tracking.
+- **Select opened by a mouse press:** the press pins P, so it stays open after the select is dismissed. That is existing pin behaviour, but the last sentence of the trace reads as if it also closes in this case.
+
+## Checklist
+1. Stored state outside the model: found. Corridor or no corridor is held in the `_follow` closure (finding 1); the fading backdrop is in the page but unknown to the tree (finding 7).
+2. Re-derived modes: found. "In a nested overlay" is stored as `crossing/trough` (findings 1, 2, 3, 5, 6).
+3. Untrue events: found. A touch leaving is sent as a hover leave (finding 4, older listener).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The table has the new column in every row, with no `default:` and no optional state field. The explorer gap is in finding 10.
+6. Coordination outside a model: found. Branch membership is decided in tree code from elements, not origin (findings 8, 9). That design is older; this commit widens it.
+7. Ratchet: none found. The commit changes nothing under `tools/` and has no new `eslint-disable`. I did not run the ratchet, as instructed. `parity/baseline.json` goes from 381 to 382 done, resting on the trace questioned in finding 5.

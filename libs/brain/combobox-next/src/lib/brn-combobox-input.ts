@@ -191,7 +191,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'open': {
-				this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+				this._popover.send({ type: 'owner-open', reason: request.reason, trigger: null }, cause);
 				return;
 			}
 			case 'close': {

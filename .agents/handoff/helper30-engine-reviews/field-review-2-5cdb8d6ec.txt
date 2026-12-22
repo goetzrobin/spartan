@@ -1,0 +1,85 @@
+explicit-state: pass
+
+All seven checklist items are "none found", so by the skill's rule this passes. **There is no blocker.** Findings 1 and 3 of the earlier review are closed. Finding 2 is closed for the case it named, but the new note is still inaccurate in two smaller cases (finding A). I read the code only and ran nothing.
+
+## Are the earlier findings closed?
+
+**1. An ErrorHandler that throws: closed.** `libs/brain/field-next/src/lib/brn-field-cell.ts:87-91, 171-175`
+- **Order now:**
+  1. The validator throws, and `validator-failed` is queued.
+  2. The microtask is queued and the command returns.
+  3. The field's program takes the event and goes idle.
+  4. The form runs the next `validate-field`, then `settle-submit`, then `formSubmit`.
+  5. The handler runs in a microtask. Its throw has no path into either program.
+- The handler now sees the field as `idle`, not `validating`.
+- Better than 06436087c and its parent. The submit rule matches Base UI, where the error is a promise rejection.
+
+**2. The migration note: closed for the reported case.** The default mode with a rejected promise is now described correctly. See finding A for what remains.
+
+**3. No test for the stuck `validating` state: closed.** "leaves its field idle, not validating" (spec line 118) fails if the `validator-failed` send is deleted. The on-change test (line 142) fails too.
+
+## Findings
+
+**A. The migration note is false in two cases. Should fix (text only).** `libs/cli/src/generators/healthcheck/migrations/field-1x.json:300`, and the same text in `apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts:3160`
+- **"When validate throws … the form can still submit" has no exception.**
+  - Order: the field shows "Taken", the validator then throws on submit, "Taken" stays, and the submit is blocked.
+  - The spec's own test at line 101 asserts this. 06436087c's wording, "only a known error blocks the submit", covered it.
+- **"When its promise rejects … the field has no result" is false when a native constraint fails.**
+  - Order: the field is `required` and has an async validator. It validates on change (mode `onChange`, a `showErrors` rule, or the default mode after the first submit). The user empties it.
+  - `brnFieldValidatorDeferred` (`model/brn-field-commit.ts:239-259`) publishes the native error, the promise rejects, and the native error stays and blocks the submit.
+  - That native error also replaces an earlier error from `validate`, so the last half of that sentence fails here too.
+- **Clarity:** the rejection sentence never says whether the form can submit. "This includes the errors…" follows a sentence about results, so "This" is unclear.
+- **Comparison:** the behaviour is the same as 06436087c, and as Base UI. The note is better than in 06436087c, which was false for the default mode.
+- **Suggested text:** "When validate throws or its promise rejects, the error goes to Angular's ErrorHandler, also when a newer validation replaced that one (an aborted request, for example) or the field is gone. As in Base UI, such a failure does not block the submit by itself; an error the field already has still does. After a throw the field keeps the result it had. While a promise is pending, and after it rejects, the field has no result until it validates again, except for a failing native constraint and, outside validationMode onSubmit, an earlier error from validate."
+
+**B. No test uses a handler that throws. Note.** Spec line 126
+- "…so the error handler cannot stop it" is proved through order. The handler records `['idle', 1, 1]`: field idle, second field validated, submit emitted. At 06436087c this would be `['validating', 0, 0]`, so the test can fail.
+- This is sound proof, because a throw after that point cannot undo the submit. A handler that really throws would probably surface as an uncaught error in vitest, so I would not require one.
+
+**C. A handler that throws on the server now throws outside the render call. Note.** `brn-field-cell.ts:88`
+- **Order:** app code calls `form.validate()` while rendering on the server, the validator throws, and the app's handler rethrows. With zone.js inside NgZone, the zone catches it. In a zoneless server it becomes a Node `uncaughtException`.
+- `@angular/ssr`'s `attachNodeGlobalErrorHandlers` logs that. A custom server without such a handler could exit.
+- At 06436087c and its parent the throw stayed in the call. This is worse only in this narrow case, and nothing in the library validates during a server render by itself. No change needed.
+
+## Does the microtask bring a new problem?
+
+| Question | Result |
+|---|---|
+| Several errors | Reported in validation order, one microtask each. A handler that throws on the first does not stop the next. Better than 06436087c. |
+| Handler that throws, zone app | NgZone's `onError` passes the rethrown error to the handler a second time. Same as 06436087c. |
+| Handler that throws, zoneless app | An uncaught window error, with the form unaffected. Better. |
+| Change detection | In zone apps the microtask keeps the caller's zone, so the handler still runs inside NgZone. In zoneless apps signal writes schedule as usual. Same. |
+| Real submit | The microtask runs after the form's own submit listener returns, but before other submit listeners and the browser's default action. The submit is already decided. |
+| zone.js draining early, inside a nested listener | zone.js catches errors per task, so a handler's throw still cannot reach the form. |
+| Destroyed injector | `ErrorHandler` is injected up front and nothing is looked up later. A field destroyed before the microtask still gets its error reported. |
+| Reactive context | The handler no longer runs inside a caller's `effect`, which closes note 8 of the earlier review. The validator itself still does, as in the parent. |
+| Async rejection | One extra microtask, no state effect. If the handler throws, it is now a plain uncaught error, not an unhandled rejection. |
+
+## Tests
+
+| Test | Can it fail? | Does it prove its title? |
+|---|---|---|
+| "leaves its field idle, not validating" | Yes, if the `validator-failed` send is removed or lost. It would pass at 06436087c, as expected for a coverage gap. | Yes |
+| "reports the error after the submit is through…" | Yes, it fails at 06436087c | Yes, through order (finding B) |
+| "keeps the throw out of the input listener…" | Yes, it fails on the parent of 06436087c | Yes, indirectly: a throw that escapes clears the queue, so the state stays `validating` |
+| Three async tests, now `settled()` and then one exact check | Yes. "reports the error once" now also catches a second report made before the timer, which `waitFor` could not. | Yes |
+
+- "can validate the field again afterwards" (line 154) is unchanged and still does not detect a stuck state by itself. The new idle test covers that.
+
+## Checklist
+
+1. Stored state outside the model: none found. The microtask holds only the error, and no state depends on its order. `popover-next/src/lib/brn-popover-observer.ts:44` uses the same pattern.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new event or state kind.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No baseline, allowlist or disable comment changed in the diff. Between the two commits, `tools/ratchet` differs only by a `BrnFormControlOutcome` vocabulary entry, which does not come from the two follow-up commits.
+
+The `select-1x.json` hunks are not part of this follow-up. They came in with the merge of main and are identical to commit aa63faaba, so I did not review them.
+
+## Not checked
+
+- I ran no tests, type check, lint, ratchet or build. "Would fail" and "would pass" come from reading only, including whether 5cdb8d6ec fixes the imports type error.
+- I did not try zone, zoneless or server behaviour in a running app. Those rows come from this file and the installed Angular 21.2.26 and zone.js 0.16.3 sources.
+- I did not re-review notes 4 to 7 of the earlier review, which this change does not touch, or the rest of the merge from main.
