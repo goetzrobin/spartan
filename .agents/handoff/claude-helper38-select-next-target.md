@@ -466,3 +466,103 @@ There is no cast in either file, only `as const`. One theoretical gap (LOW, cont
 
 **Method note:** the installed Chromium is older than the one the pinned Playwright expects, so the browser probes ran on that older build through a temporary config. My worktree, its symlink and all probe files are removed. The runs wrote to the existing Vite cache under `node_modules/.vitest` of the main checkout; I left that in place.
 ```
+
+## Second look by the same agent, at eb8bea5be, unedited
+
+F1, F2, F3 and F4 are fixed after it, and the surviving sentences of the messages have a test. F5 and F6 stay open for
+the check `Select 2.0`.
+
+```text
+# Second look at eb8bea5be
+
+## Verdict
+
+**Approve, with two MEDIUM follow-ups.** H1 is closed as reported, and so are M1, M2, L1, L2, L3 and the untested explanation case. L6 is closed except for a bound `open` (F2). One input close to H1 still gives a wrong trigger without a message (F1). With a 1.x helm copy the converter behaves as at 64030806c.
+
+| Item | State | Evidence |
+|---|---|---|
+| H1 value template, `hlmSelectValue` attribute | closed | ran: star, `[bound]`, multi-line and nested forms all go to a person |
+| M1 `on && 'w-56'` | closed | ran |
+| M2 names, members and calls inside an expression | closed | ran: all ten of my inputs go to a person |
+| L1 silent 1.x inputs | closed | ran: the four names compile with no diagnostic |
+| L2 plain `value="a"`, `[]` | closed | read; agrees with row `value` |
+| L3 `(openedChange)` | closed | read; agrees with the existing `hlm-select` check |
+| L6 "run the healthcheck again" | closed, except for `open` (F2) | ran |
+| Explained once after a file left to a person | closed | ran: the mutant that survived before is now killed |
+
+## Findings
+
+### BLOCKER, HIGH
+
+None.
+
+### MEDIUM
+
+**F1. A placeholder as an attribute is still converted, and then never goes away.** `convert-select.ts:44`, `VALUE_ATTRIBUTE`. Conversion and compile ran; the display is read. Not a regression.
+
+- Input: `<hlm-select-trigger><span hlmSelectPlaceholder>Pick</span><hlm-select-value /></hlm-select-trigger>`. The same holds for `brnSelectPlaceholder`.
+- It is converted and compiles with strict templates without a diagnostic.
+- In 1.x the directive sets `data-hidden` once there is a value, and the helm class hides it. In 2.0 nothing has the attribute, so "Pick" stays beside the chosen value.
+- The element `<hlm-select-placeholder>`, which the docs use, is a loud compile error. That is why this is MEDIUM and not HIGH.
+- Fix: add `hlmSelectPlaceholder` and `brnSelectPlaceholder` to `VALUE_ATTRIBUTE`, and name them in the message with `placeholder="..."` on the value.
+
+**F2. For a select with `[open]` and `(openChange)`, "change only what is named below and run the healthcheck again" cannot work.** `brn-select.ts:36`. Ran.
+
+- `[open]="on" (openChange)="on = $event"` and `[(open)]="on"` are always left to a person. The message says this is "right already", so there is nothing to change and the next run gives the same finding.
+- Writing the trigger by hand does end it.
+- Fix: say that for this case the trigger has to be written by hand, or let the converter accept `open` when `openChange` is there and the helm copy is the one of 2.0. The first is enough.
+
+### LOW
+
+- **F3. The advice for value templates loses the placeholder.** Content in `<hlm-select-value>` also shows while nothing is selected and replaces `placeholder` (row `value-template`). Following the message with `{{ selected.value() }}` compiles, but shows an empty trigger until the first pick. Add: "with the placeholder in an `@if` there, also for no value". Read; the compile ran. The docs example for object values uses a template and a placeholder together, so users will meet this.
+- **F4. The message does not name everything the new check matches.** `brnSelectValueTemplate`, `brnSelectValues` and `hlmSelectValuesContent` leave a file to a person, but only the three `hlm` names are listed. Read.
+- **F5. More plain attributes compile and do nothing:** `offsetX="4"`, `scrollStrategy="x"`, `itemToString="y"`. Ran. The text does not claim to be complete, so this is optional.
+- **F6. A value template in a file without any select element gets no message**, for example one projected into a wrapper component of the app. Read. Uncommon.
+
+## Does it break something that worked at 64030806c?
+
+**With a 1.x helm copy: no.** I ran 77 templates through both versions for brain 1.x and for brain 2.x with a 1.x copy: 0 differences.
+
+**Newly left to a person without need, other than L5 (ran, all LOW):**
+
+| Input | Note |
+|---|---|
+| `on && 'a' \|\| 'b'` | always text; the only one I expect in real code |
+| `'a' \| translate` | deliberate, has a test |
+| `[class]=""` | deliberate, has a test |
+| `[class]="&quot;a&quot;"` | entities are not decoded |
+| `'before:content-[\'x\']'` in an HTML file | the backslash is removed as if in TypeScript |
+| `[class]="${cls}"` in a TypeScript template | the content is unknown, so this is reasonable |
+| the word `hlmSelectValue` in visible text or in a `title` | the check reads the whole template, not only attributes; contrived |
+
+**Better than before:** `` `w-${n}` `` is now converted, also with escaped backticks in a TypeScript template. That was part of L5.
+
+## Are the new sentences true?
+
+| Sentence | True |
+|---|---|
+| A plain `value="a"` keeps the select at that value | yes (read) |
+| Clear a multiple select with `[]` | yes (read, row `value`) |
+| `state="open"`, `closeOnOutsidePointerEvents="false"`, `(stateChanged)`, `(closed)` compile and do nothing | yes (compile ran, the rest read) |
+| The page "Migrating to 2.0" of the docs has all changes of the select | yes: the page exists under that name and its data holds the select rows (read; I did not compare every row) |
+| Change only what is named below and run again | not for a bound `open` (F2) |
+| A `[class]` that is or may be a list, an object or false, also from a name, a call or `&&` | yes (ran) |
+| `(openedChange)` is `(openChange)` now | yes (read) |
+| `hlmSelectValueTemplate`, `hlmSelectValues`, `hlmSelectValue` compile and show nothing | yes. The star form also gives warning NG8116 |
+| Write the content into `<hlm-select-value #selected="hlmSelectValue">` and read `selected.value()` | compiles and converts (ran), but incomplete (F3) |
+
+## Do the tests prove it?
+
+The behaviour, yes. Of 15 mutants, 9 were killed. The strict-compile test was skipped in the mutant runs. Survivors:
+
+- **Four removed sentences of the messages:** the rerun hint, the value-template hint, `[]` for a multiple select, and the plain `value="a"`. No test reads them.
+- **`[hlmSelectValueTemplate]` in brackets:** the pattern handles it, but no test covers it.
+- **Accepting `&&` as an operator:** not a gap, because the left side still has to be text.
+
+## What I ran, and what I did not
+
+- **Ran, in my own worktree at eb8bea5be:** `brn-select-of-2.spec.ts` (83 passed, strict compile included), the `migrate-brn-select` spec (5 passed), a comparison with the converter of 64030806c, a strict compile of six converted templates, and 15 mutants.
+- **Not run:** a browser, as you asked, so what a trigger displays here is read from the source or taken from my first review. Lint, format, type check and build were not run either.
+- **Not looked at:** M3, L4, and commits after eb8bea5be. The main checkout has moved on to 17e438f80.
+- I removed my worktree and its symlink. I edited nothing in the main checkout. The vitest runs may have written to the shared Vite cache in its `node_modules/.vitest`.
+```
