@@ -424,15 +424,31 @@ trigger during the animation and goes on, and the open delay still runs out. `br
 `hover-cross` because the closing popup still has a box, and `model/brn-popover-closing.ts:191` ignores it, so the
 waiting open is not dropped. Base UI clears the open timer when the pointer leaves the trigger of a closed popup.
 
+## Item 39: a submenu can be one frame behind its trigger while the menu around it still opens
+
+`apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts:208` ("a submenu is beside its trigger on the right from
+the first frame it shows") fails now and then by one pixel. Measured on 22 Dec with 20 runs each: main 987b72e4d
+2 of 20, the `away` unit f36d1a267 1 of 20. A probe that logs the exact edges caught it once on main: 33 ms after the
+key the submenu stood at 691 and the right edge of its trigger at 690.819, while the opening animation of the menu
+still ran. In every other frame of 40 runs both edges were equal. The test waits until `data-starting-style` is gone,
+which is the start of that animation and not its end, and it rounds both edges, so a fraction can read as one pixel.
+Two answers, not decided: the test waits for the animations of the menu, or the submenu follows a trigger that moves in
+the same frame.
+
 ## Queue of design work, 22 December
 
-1. Round limit in `brnProgram` (the owner decides). Read on main: three runners send an event after an app callback
+1. A queue in `BrnPopover.send` (item 37). An event sent from an `openChangeDetails` handler is lost, and a popover
+   that its own content closes in ngOnInit stays covered: backdrop, scroll lock and its place in the overlay tree
+   remain (red tests of helper35: `claude/helper35-engine-users`, b2f9e1d1e,
+   `.agents/handoff/helper35-close-on-init.spec.ts.txt`). Base UI has the tests: `menu-699`, `sel-169`, `sel-170`,
+   `cbx-272`, `cbx-273` ("closes it on mount"). Readers of the result of `send`: the menu, submenu, menubar and
+   context menu triggers, five places of the combobox, the drawer swipe, Escape and the close watcher. To measure
+   first: which events arrive today while a command runs or an answer is awaited.
+2. Two triggers on one element, each with its own generated `[id]`. Red test:
+   `claude/helper29-trigger-id-red-test`, `.agents/handoff/helper29-trigger-id.spec.ts.txt`.
+3. Round limit in `brnProgram` (the owner decides). Read on main: three runners send an event after an app callback
    throws, `brn-form-control-runner.ts:55`, `brn-slider-runner.ts:75` and `brn-field-control.ts:227`. Each answers one
    numbered change and cannot start it again. helper31 found no retry on `failed` on its branch. To do: measure how
    many rounds normal use needs, propose the number and the error text.
-2. Two triggers on one element, each with its own generated `[id]`. Red test:
-   `claude/helper29-trigger-id-red-test`, `.agents/handoff/helper29-trigger-id.spec.ts.txt`.
-3. Renames, on top of `ownerRenamed(newId)` of helper32: closed and suspended (`lastTrigger`), `fallback`, a waiting
-   hover-open, a trigger that renames itself while the popover closes or is open without a trigger. With it:
-   `BrnPopoverInline` ignores `renamed`, and `_shownFor` in `brn-popover-positioning.ts` keeps the old id.
-4. Item 37: a queue in `BrnPopover.send`, so that an event sent from an `openChangeDetails` handler is not lost.
+4. Renames, on top of `ownerRenamed(newId)` of helper32. Every known limit is a test there, in
+   `brn-popover-owner-rename-limits.spec.ts` and `brn-popover-rename.spec.ts`.
