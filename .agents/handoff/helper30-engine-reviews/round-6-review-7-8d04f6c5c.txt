@@ -1,0 +1,96 @@
+explicit-state: changes needed
+
+Reviewed `b840e084a..8d04f6c5c` in full, and the round `a9ed8f12..8d04f6c5c` where the last commit touches it. This is from reading only; nothing was run. Paths are under `libs/brain/popover-next/src/lib/` at 8d04f6c5c.
+
+What the commit sets out to fix holds up:
+- A plain open input and a resume during the exit now take one path (`fromClosing`).
+- A popup with several mounted triggers stays at its trigger. This matches Base UI, whose `activeTriggerIdSelector` is `triggerIdProp ?? activeTriggerId` and keeps the id until unmount.
+- A close by a key keeps `data-instant` through a suspension. The round had broken that.
+
+## Findings
+
+### 1. A trigger that left during the exit is reopened as the owner, and the popup is invisible
+**should fix**. `model/brn-popover-kept-owner.ts:50-55`, called from `model/brn-popover-closing.ts:46`. Checklist items 1 and 5.
+
+**Hidden state:** "the owning trigger is gone, or has another id, since the close began".
+- `closing.owner` still names it, because `closing.ts:234-237` drops `trigger-removed` for the owner and clears only a request or a pending hover.
+- A rename or recycle during the exit is never reported. `brn-popover-handle.ts:154` returns early because `_active` is null unless the popover is open. So the `closing` branch of `brn-popover-rename.ts:95` cannot be reached from the handle.
+- Until this commit the stale owner did no harm here, because a plain open input used `context.triggerId`. Now it becomes `programOwner(T1, T1)`: a live owner that is not registered, with `removed: null`.
+
+**Order A (removal):**
+1. Three triggers, no trigger id, controlled. A press on T1 opens it.
+2. The parent sets `open=false`.
+3. T1 is destroyed while the exit runs.
+4. The parent sets `open=true` before the exit ends.
+
+- *At a9ed8f12:* the owner has trigger null, `start-positioning` runs, `triggerElement(null)` gives the first mounted trigger, and the popup is visible.
+- *Now:* `triggerElement(T1)` is null and `brn-popover-positioning.ts:132` sets `data-anchor-hidden`, which the helm classes render as `invisible`. The popover is open and pinned, with its modal effects if it is modal, and nobody can see it. Nothing sends `trigger-removed` again, so `triggerRemoved="close"` does not close it either.
+- Two triggers are not enough for this order: the one that is left becomes the sole trigger and is named.
+
+**Order B (rename):** two triggers. T1's element changes its id to X during the exit, then `open=true`. Same result. Base UI finds the same element under its new id and keeps it (`popupRoot.js`, `useImplicitActiveTrigger`).
+
+**Order C (removed before the close):** three triggers. T1 is removed while open under the `keep` rule, so the owner is `{trigger: null, removed: T1}`. The parent closes and reopens during the exit. The popup stays hidden on `removed: T1`; at a9ed8f12 it moved to the first trigger. The new spec "still follows a trigger that was made again under its id" chooses this on purpose, and it matches the rule for an open popup. The owner should confirm it for the case where T1 never comes back.
+
+**Origin:**
+- Plain open input: introduced by the last commit.
+- Resume during the exit: introduced by the round, in b840e084a, for orders A and B. The last commit extends it to order C.
+- Hover-kept path (`brnPropReopen`, `by.keeps`): the same fault existed at a9ed8f12. `keeps` is neither renamed nor cleared.
+
+**Worse than a9ed8f12:** yes, in all three orders. In A, Base UI also keeps the lost trigger, so parity does not ask for a jump to the first trigger. It is still a visible change, and no test or table row covers it.
+
+**Explicit form:**
+- On `trigger-removed` in `closing`, record the loss in the owner (`programOwner(null, null, trigger)`), and in `by.keeps`.
+- Have the handle report renames and recycles for a closing popover too.
+- Decide in `brnOwnerInPlace` what a `removed` owner opens at.
+- Add rows for "closing, owner removed" and "closing, owner renamed" against `open-input/true` and resume.
+
+### 2. Opening and clearing the trigger id in one render now counts as a switch between triggers
+**should fix**. `model/brn-popover-closing.ts:46` together with `model/brn-popover-moves.ts:218`. Checklist item 1 (order of events).
+
+**Hidden state:** "the parent named no trigger in this same render". `brnObservedInputEvents` sends `open-input` before `trigger-id-input`, and `context.triggerId` cannot tell "cleared" from "never set".
+
+**Order:**
+1. Several triggers, `open=true` with `triggerId='t1'`.
+2. `open=false`.
+3. During the exit, one render sets `open=true` and `triggerId=null`.
+
+- *At a9ed8f12:* the open gives an owner without a trigger, and the later `trigger-id-input none` changes nothing.
+- *Now:* the open gives owner T1. Then `moveOwner(null)` sets `switchedFrom: T1`, runs `start-positioning` and reports the owner twice (`moved`, then `unowned-open`). The popup ends at the same place, but with `data-instant="trigger-change"`, and a viewport is told of a move that never happened.
+
+**Origin:** plain open input, the last commit; resume, the round (b840e084a). **Worse than a9ed8f12:** yes, in the instant value and the extra owner change, not in the final position.
+
+**Explicit form:** carry the trigger choice of the render on the `open-input` event ("cleared", "named" or "unchanged"), or take the trigger id before the open while closing.
+
+### 3. The type says a suspended popover has no kept owner, but a closing one that will be suspended still can
+**note**. `model/brn-popover-suspended.ts:65`, `model/brn-popover-resume.ts:48`, `model/brn-popover-close-exit.ts:84`, `model/brn-popover-request-model.ts:7-10`. Checklist item 2.
+
+**Hidden state:** "the suspension has made the kept owner void". `closing` with `end: 'suspended'` may hold `by: {kind: 'prop', keeps: <hover owner>}`, which must not be used. It is dropped later, separately, on resume and at the end of the exit. `keeps: null` therefore means "forgotten", but only once one of those exits has run.
+
+**Order:** hover opens, `open=false`, then suspended during the exit. The state still holds the hover owner until the resume.
+
+I checked every way out of that state (resume, exit finished, forced unmount, sibling, destroyed) and none uses the stale owner, so there is no wrong behaviour today.
+
+**Origin:** the last commit; the round's earlier version cleared it on entry. **Worse than a9ed8f12:** no.
+
+**Explicit form:** clear it once, on entering `end: 'suspended'`. Or make `end` carry it: `{kind: 'closed', keeps}` or `{kind: 'suspended'}`.
+
+### 4. The table has no row for the pairs this commit changes most
+**note**. `model/brn-popover-transition-table.spec.ts`, `heldColumns` and the `closing/*` rows. Checklist item 5.
+
+- The changed cells all start from an owner with T1 mounted.
+- There is no row for `closing` with a program owner, an area owner, a `removed` owner, or a kept hover owner with `end: 'suspended'`.
+- `brnOwnerInPlace` decides by owner kind. Its program branch is covered only in the suspension spec, and only through a resume; I found no test aimed at the area branch.
+- The commit adds only model tests, none with real triggers and positions, which is where finding 1 shows.
+
+**Origin:** the gap in the rows existed at a9ed8f12; the last commit makes it matter. **Worse than a9ed8f12:** no order of events by itself. Finding 1 order A is the order it lets through.
+
+## Checklist
+
+1. **Stored state outside the model:** no new mutable field, container, timer, `let`, signal or effect in the last commit. The stale owner fact (finding 1) and the dependence on event order (finding 2) are missing from the model.
+2. **Re-derived modes:** finding 3 (`end: 'suspended'` plus `by.keeps`).
+3. **Untrue events:** none found. `resume.ts` passes the `open-input` it builds straight to `fromClosed` or `fromClosing`, and the parent's `open` is true in that same `suspended-input`, so it is never sent and it is true.
+4. **Intercepted outputs:** none found. `withdraw-report` only drops the popover's own unsent report, and the merged path issues it once.
+5. **Undecided pairs:** findings 1 and 4. No `default:` and no optional state field; leaving `suspended-input` out of `fromClosing` is safe, because both callers handle it first.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. `baseline.json`, `a11y-baseline.json` and the explicit-state config are unchanged across the round; only `shared-vocabulary.json` gained two entries. No new `eslint-disable`. The changed table cells follow from the behaviour, and no assertion was removed without a replacement.
+

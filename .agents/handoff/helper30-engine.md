@@ -121,10 +121,13 @@ the brain config they are skipped without a word.
     safe polygon only restores `pointer-events` and starts the close (`hoverIntent.mjs:238-239` of the
     published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
     event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
-12. A reopen by the `open` input alone (`open` false, then true), older than this branch: `by: { kind: 'prop',
-keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. And a trigger that
-    is removed during the exit still owns the popover when it opens again (`trigger-removed` in
-    `fromClosing` leaves the owner alone). The jump to the first trigger is fixed (`brnOwnerInPlace`).
+12. Reopening by the `open` input:
+    - Older than this branch: `by: { kind: 'prop', keeps }` remembers a hovered trigger although the
+      pointer left, or the trigger is gone or renamed.
+    - From round 6: when one render sets `open` to true and clears the trigger id during the exit, the owner
+      changes twice and `data-instant` says `trigger-change`. The popup ends at the right place. The open
+      input is sent before the trigger id (`brnObservedInputEvents`).
+    - `brnOwnerInPlace` stays at a trigger only while it is registered.
 
 ## Gotchas
 
