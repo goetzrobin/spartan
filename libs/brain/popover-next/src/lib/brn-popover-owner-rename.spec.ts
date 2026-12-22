@@ -334,6 +334,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		expect(get('popup')?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 	});
 
+	it('keeps a popup without a trigger at the first one when only that one is renamed', async () => {
+		const fixture = TestBed.createComponent(NamedHost);
+		await settle(fixture);
+		fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover).owner().open(null);
+		await settle(fixture);
+		const before = get('popup')?.getBoundingClientRect().toJSON();
+		expect(before).toBeDefined();
+
+		fixture.componentInstance.one.set('uno');
+		await settle(fixture);
+		expect(get('one')?.id).toBe('first-uno');
+		expect(get('popup')?.getBoundingClientRect().toJSON()).toEqual(before);
+	});
+
 	it('stays with a trigger that changed its own name just before', async () => {
 		const fixture = await open('one');
 		fixture.componentInstance.one.set('uno');

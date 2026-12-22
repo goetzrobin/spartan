@@ -6,20 +6,20 @@ export interface BrnComboboxPart {
 	readonly element: HTMLElement;
 }
 
-function partList<Part extends BrnComboboxPart>() {
-	const program = brnProgram<readonly Part[], BrnComboboxPartListEvent<Part>, never, null>({
+function partList() {
+	const program = brnProgram<readonly BrnComboboxPart[], BrnComboboxPartListEvent<BrnComboboxPart>, never, null>({
 		initial: [],
 		update: nextBrnComboboxPartList,
 		run: () => undefined,
 	});
 	return {
-		register: (part: Part): (() => void) => {
+		register: (part: BrnComboboxPart): (() => void) => {
 			program.send({ type: 'part-registered', part });
 			return () => {
 				program.send({ type: 'part-unregistered', part });
 			};
 		},
-		inPageOrder: (): readonly Part[] => [...untracked(program.state)].sort(byPageOrder),
+		inPageOrder: (): readonly BrnComboboxPart[] => [...untracked(program.state)].sort(byPageOrder),
 	};
 }
 
@@ -31,6 +31,6 @@ function byPageOrder(a: BrnComboboxPart, b: BrnComboboxPart): number {
 
 @Injectable()
 export class BrnComboboxPartsRegistry {
-	public readonly triggers = partList<BrnComboboxPart>();
-	public readonly chips = partList<BrnComboboxPart>();
+	public readonly triggers = partList();
+	public readonly chips = partList();
 }

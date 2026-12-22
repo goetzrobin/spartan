@@ -26,6 +26,35 @@ class MovedInputHost {
 	public readonly inside = signal(false);
 }
 
+@Component({
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox id="fruit">
+			<button brnComboboxTrigger data-testid="one">open</button>
+			<button brnComboboxTrigger data-testid="two">open too</button>
+			<input brnComboboxInput data-testid="input" />
+			<div brnComboboxPopup *brnComboboxPortal>
+				<div brnComboboxList><div brnComboboxItem value="a">a</div></div>
+			</div>
+		</div>
+	`,
+})
+class TwoTriggersHost {}
+
+it.each(['one', 'two'])(
+	'trigger %s of two without an id opens the popup and leaves the id to the input',
+	async (id) => {
+		const fixture = TestBed.createComponent(TwoTriggersHost);
+		await settle(fixture);
+		expect(get('input').id).toBe('fruit');
+		expect(get(id).id).toBe('fruit-trigger');
+
+		await userEvent.click(get(id));
+		await until(fixture, () => expect(get(id).getAttribute('aria-expanded')).toBe('true'));
+	},
+);
+
 it('an open combobox stays with its trigger when the input moves into the popup and renames it', async () => {
 	const fixture = TestBed.createComponent(MovedInputHost);
 	await settle(fixture);

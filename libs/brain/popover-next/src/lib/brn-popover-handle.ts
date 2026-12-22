@@ -35,20 +35,29 @@ export interface BrnHandleRegistration {
 	readonly unregister: () => void;
 }
 
+interface BrnRegisteredTrigger<Payload> {
+	readonly id: BrnTriggerId;
+	readonly trigger: BrnHandleTrigger<Payload>;
+}
+
 interface BrnLoosePayloads<Payload> {
 	readonly removed: { readonly id: BrnTriggerId; readonly payload: Payload | undefined } | null;
 	readonly program: { readonly target: BrnHandleTarget; readonly payload: Payload } | null;
 }
 
 export class BrnPopoverHandle<Payload = unknown> {
-	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
+	/** Every registered trigger in the order of registration, also two that use the same id. */
+	private readonly _registered = signal<readonly BrnRegisteredTrigger<Payload>[]>([]);
+	private readonly _triggers = computed<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(
+		() => new Map(this._registered().map(({ id, trigger }) => [id, trigger])),
+	);
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
 	private _removals = 0;
 	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
 
-	public readonly triggers = this._triggers.asReadonly();
+	public readonly triggers = this._triggers;
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
 	public readonly isOpen = computed(() => this.target()?.api.state().kind === 'open');
 	private readonly _active = computed(() => {
@@ -104,7 +113,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
-		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
+		this._registered.update((registered) => [...registered, { id, trigger }]);
 		this.target()?.send({ type: 'trigger-mounted', trigger: id }, null);
 		return this._registration(id, trigger);
 	}
@@ -118,7 +127,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		const target = this.target();
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 		const trigger = known === null ? undefined : this._triggers().get(known);
-		for (const each of [...this._triggers().values()]) each.ownerRenamed();
+		for (const each of this._registered()) each.trigger.ownerRenamed();
 		const to = trigger?.registeredAs() ?? null;
 		if (target === null || known === null || to === null || to === known) return;
 		target.send({ type: 'trigger-renamed', from: known, to }, null);
@@ -141,24 +150,22 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	private _rename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		if (from === to) return this._registration(to, trigger);
-		this._triggers.update((triggers) => {
-			const next = new Map(triggers);
-			if (next.get(from) === trigger) next.delete(from);
-			return next.set(to, trigger);
-		});
+		this._registered.update((registered) =>
+			registered.map((each) => (each.trigger === trigger ? { id: to, trigger } : each)),
+		);
 		this.target()?.send({ type: 'trigger-mounted', trigger: to }, null);
 		return this._registration(to, trigger);
 	}
 
 	private _noteOwnRename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
 		if (from === to) return;
-		this._startBatch();
+		this._startBatch(this._triggers());
 		this._renames.set(trigger, to);
 	}
 
-	private _startBatch(): void {
+	private _startBatch(before: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>): void {
 		if (this._beforeRenames !== null) return;
-		this._beforeRenames = this._triggers();
+		this._beforeRenames = before;
 		queueMicrotask(() => {
 			this._reportRenames();
 		});
@@ -187,15 +194,12 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
-		if (this._triggers().get(id) !== trigger) return;
-		this._startBatch();
+		const before = this._triggers();
+		this._registered.update((registered) => registered.filter((each) => each.trigger !== trigger));
+		if (before.get(id) !== trigger || this._triggers().has(id)) return;
+		this._startBatch(before);
 		this._removals++;
 		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));
-		this._triggers.update((triggers) => {
-			const next = new Map(triggers);
-			next.delete(id);
-			return next;
-		});
 		this.target()?.send({ type: 'trigger-removed', trigger: id }, null);
 	}
 
