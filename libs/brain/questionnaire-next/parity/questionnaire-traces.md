@@ -20,8 +20,7 @@ a **model** trace needs a test under `src/lib/model/`. The `it.each` cases of up
 case value in the title. The hydration cases render on the server and hydrate in the browser, so they are browser
 traces. React's Strict Mode, render callbacks and `act` have no Angular counterpart; the traces that use them keep the
 behaviour they assert (registration, the data attributes, the rendered element) and port that. `old-qst-33` tests
-a helper that reads a DOM element, so it is a browser trace. A `gap` note with a reason marks an upstream case where
-1.x behaves differently; 1.x behaviour is kept until the owner decides.
+a helper that reads a DOM element, so it is a browser trace. `qst-35` is a recorded difference.
 
 ## shadcn questionnaire tests
 
@@ -69,7 +68,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:510 (describe "Questionnaire").
 21. `qst-21` **activates the first enabled item without reporting initialization as navigation** (browser; shadcn's behaviour by default, owner decision 176; 1.x reported itemChange and focused the first item, which `initialNavigation` restores, `ng-qst-1`)
     packages/react/src/questionnaire/questionnaire.test.tsx:543 (describe "Questionnaire").
-22. `qst-22` **reports item names without navigation details** (browser; gap; upstream drops the fieldset name attribute, 1.x keeps it (old-qst-27 asserts it): 1.x wins)
+22. `qst-22` **reports item names without navigation details** (browser; shadcn's fieldset has no `name` attribute; the config option `itemNameAttribute` keeps the one 1.x wrote, `old-qst-27`, migration row `questionnaire-1x.json` `item-name-attribute`)
     packages/react/src/questionnaire/questionnaire.test.tsx:565 (describe "Questionnaire").
 23. `qst-23` **supports controlled active-item navigation** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:580 (describe "Questionnaire").
@@ -95,7 +94,7 @@ a helper that reads a DOM element, so it is a browser trace. A `gap` note with a
     packages/react/src/questionnaire/questionnaire.test.tsx:970 (describe "Questionnaire").
 34. `qst-34` **submits after skipping the final optional item** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1014 (describe "Questionnaire").
-35. `qst-35` **validates unanswered items on native form submission** (browser; gap; an Angular (submit) listener on the form runs even when the questionnaire prevents the submit, so onSubmit-not-called has no direct port)
+35. `qst-35` **validates unanswered items on native form submission** (browser; recorded difference, owner decision of 21 December: upstream asserts at questionnaire.test.tsx:1048-1070 that `onSubmit` is not called. An app's `(submit)` handler does run here, with the event already `defaultPrevented`, and Angular's `ngSubmit` still fires; the port asserts that. Apps check `event.defaultPrevented`)
     packages/react/src/questionnaire/questionnaire.test.tsx:1048 (describe "Questionnaire").
 36. `qst-36` **keeps validation active until an attempted item remains valid** (browser)
     packages/react/src/questionnaire/questionnaire.test.tsx:1072 (describe "Questionnaire").

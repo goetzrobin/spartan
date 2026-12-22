@@ -2117,6 +2117,118 @@ The missing test is the one in LOW 1. The new test also does not assert that the
 - The Angular CLI variant, Windows line endings, and helm copies recorded in `components.json`.
 ```
 
+## Independent review of the branch since 22f1bb33 and of the fence patch, unedited
+
+By a new agent.
+
+- The first HIGH and the MEDIUM of part A, the trigger and `itemToString` on 2.0, are done on the branch
+  `claude/helper38-select-next-target`, which goes in after this one. The CLI does not ship the 2.0 select before stage 5.
+- The second HIGH is the fence list. The owner approved the two entries, and the lead adds them.
+- The MEDIUM of part B, a row that escapes both tests, is closed in `f052943a1`: a finding takes only a listed row.
+- Open: the count of rows in the two new blocks, the header comment, and a second call with the same text.
+
+```text
+# Review of the migration branch since 22f1bb33, and of the fence patch
+
+Reviewed at b9e147c9a in a separate worktree, since removed. The patch file is untouched.
+
+| Part | Verdict |
+|---|---|
+| A. Branch since 22f1bb33 | **Request changes.** The test commit is good. The select map that came from main shows that the select fix writes templates 2.0 cannot use, and the fence tests are red at this commit. |
+| B. Fence patch | **Request changes (small).** It excuses the two intended calls and covers every row they report today. A new row can still escape every test I ran. |
+
+## A. Branch
+
+### Test commit 42fd0b737: no findings
+- `code-of-1x-serves.spec.ts` passes, 151 tests (ran).
+- I removed the early return for `<brn-select-…` in `convert-select.ts`. Both new cases failed, along with three older ones, so the new test does guard the behaviour (ran).
+- The test does not assert directly that the other file changed. It does so indirectly: an unchanged file would still be reported, and the last assertion allows one name only (read).
+
+### HIGH: on 2.0 the select fix leaves elements that 2.0 does not have, and the checks then go quiet
+- **Where:** `libs/cli/src/generators/migrate-brn-select/convert-select.ts:104-138`, against the new rows `helm-trigger-element`, `helm-trigger-button-id` and `item-to-string` in `migrations/select-1x.json`.
+- **Input:** brain `^2.0.0`, and `<hlm-select [itemToString]="f"><hlm-select-trigger buttonId="a"><hlm-select-value /></hlm-select-trigger><hlm-select-content><hlm-option value="a">A</hlm-option></hlm-select-content></hlm-select>`
+- **What happens (ran):**
+  - The issue is reported as fixable.
+  - The fix converts the content and the option, but leaves `<hlm-select-trigger buttonId="a">` and `[itemToString]`.
+  - Afterwards "Brain Select", "Names 2.0 does not have" and the `brain-parts-2` check report nothing. The remaining checks were not run on this output.
+- **Why it is wrong (read):** `select-next` has `[hlmSelectTrigger]` and `hlm-select-trigger-icon`, but no `hlm-select-trigger` element and no `itemToString` input. By those selectors the result should not compile. I did not compile it.
+- **What should happen:** on 2.0, write `<button hlmSelectTrigger>…<hlm-select-trigger-icon /></button>` as the map row says, or leave the file to a person and name it.
+- **Origin:** the converter and the `select-next` trigger selector both predate 22f1bb33. The new map rows only make the contradiction explicit.
+
+### HIGH: the fence tests fail at b9e147c9a
+- **Where:** `tools/fence/__tests__/sources.test.mjs`, test "builds no message at runtime except the listed ones".
+- **What happens (ran):** 537 pass, 1 fails. The calls in `removed-names-2.ts` and `tooltip-2.ts` are not listed. The `ratchet` job in `ci.yml:81` runs these tests first, so it will fail.
+- **Origin:** neither the test nor the two checks changed in this range, so the failure is older than the merge (read).
+- **What should happen:** green before merge. The patch in part B does that.
+
+### MEDIUM: on 2.0 the select message names an input that 2.0 renamed
+- **Where:** `libs/cli/src/generators/healthcheck/healthchecks/brn-select.ts:37`
+- **Input:** the template above, with brain `^2.0.0`.
+- **What happens (ran):** the message says "Set `itemToString` on the select".
+- **What should happen:** on 2.0 it should say `itemToStringLabel`, as the new row `item-to-string` does. `isOn2` is already available in that function.
+
+### LOW: "whose map has no row yet" is no longer true
+- **Where:** `healthchecks/removed-names-2.ts:101`, and the test title at `tooltip-2.spec.ts:106`.
+- **What happens (read):** main added the row `multiple-root`, which covers `hlm-select-multiple`, `brnSelectMultiple` and `hlmSelectMultiple`. The advice agrees with the row, but the message is still handwritten and has no row id.
+- **What should happen:** report it through the row, or correct the comment and the title.
+
+### No conflict found in the rest of what came from main
+- In the paths you named, main changed only seven migration maps and their README. `tools/fence`, `tools/migration` and `apps/cli-smoke` did not change.
+- The reworded `root-state` row of popover passes the fence tests.
+- The migration tests pass, 91 of 91, once the generated `ui-api` data is present. CI generates it first; I copied it from the main checkout.
+- `migration-docs --check` and `helm-baseline --check --base origin/main` pass.
+
+## B. Fence patch
+
+The patch applies cleanly. With it the fence tests pass, 573 of 573, and Prettier is clean (ran).
+
+### Your questions
+- **Does it excuse only the two intended calls?** Yes, today. Each key matches exactly one call. A call with other arguments fails the test, and so does a new badly worded literal message (ran).
+- **Does it check every row the two checks can report?** Yes, today. I compared every `add(...)` with the two lists: 10 tooltip rows and 15 rows of the other check (read).
+- **Is it as strict as for the other maps?** Per row, yes: the same `checkRow`. The second check is tested only "for a person", which is right because it never offers edits. In coverage, no: the older maps test every row of the map, these only the rows in a handwritten list.
+- **Is the reason beside each entry true?** True today, but nothing enforces it (see MEDIUM).
+
+### What I tried (all ran)
+
+| Change | Result |
+|---|---|
+| Listed tooltip row gets the note "Renamed." | Fails, 2 tests |
+| Listed toggle row gets the note "Renamed." | Fails, 1 test |
+| New bad row added through `TRIGGER_ROWS` | Fails, 2 tests |
+| New bad literal message | Fails |
+| New `describeFinding` call with other arguments | Fails |
+| **New bad row used only in an `add('bad-new', …)` in `tooltip-2.ts`** | **All 573 pass** |
+| **The same in `removed-names-2.ts`** | **All 573 pass** |
+| Second call with the identical argument text, but a local `describeFinding` | All 573 pass |
+| Bad tooltip row that no check reports | All 573 pass; harmless until it is used |
+
+### MEDIUM: a new row can escape both tests
+- **Where:** patch lines for `migration-findings.test.mjs`, resting on `tooltip-2.ts:55` (`TOOLTIP_ROWS_COVERED`) and `removed-names-2.ts:80` (`REMOVED_NAMES_ROWS`).
+- **What happens (ran):** nothing ties the lists to what `add()` reports. `text-input`, `trigger-for` and `context-options` are already literals repeated by hand. With the escaping tooltip row in place, the CLI tests for this check pass too, 134 of 134. I did not run them for the second check.
+- **What should happen:**
+  - **Tooltip:** test the whole map. Every row already passes `checkRow`; only the "more than 20 rows" guard of the shared loop fails (ran).
+  - **Names 2.0 does not have:** let `add()` accept only listed rows, through a type taken from the list. Testing its six maps whole does not work yet, because three rows break the rules: `sym-inject-default-options` (dialog), `type-names` (tabs) and `data-state` (toggle) (ran).
+
+### LOW: an identical second call in the same file is excused
+The key is the file plus the argument text, not the place. This is how the existing list works, so the patch does not introduce it (ran).
+
+### LOW: the new blocks pass with an empty list
+The older maps have a "has rows" test; the two new blocks have none. If a list became empty, no test would fail (read). Add a minimum count.
+
+### LOW: the header comment of the test file is out of date
+It says the test "renders every row of the maps that use it". With the patch, that is not so for these seven maps (read).
+
+### For the owner
+`AGENTS.md` says not to grow an allowlist to make a check pass. This list is meant for messages checked elsewhere, so the entries fit its purpose, but adding them is the owner's decision.
+
+## Not checked
+- The full CLI suite. One run of all health check tests hit my time limit. The groups I ran separately pass: 447, 249 and 386 tests, with some overlap.
+- Compiling the converted select template with Angular.
+- `apps/cli-smoke`, lint of the whole repository, type check, `pnpm ratchet` and parity.
+- The brain, helm and docs-app code from main, beyond its exports and the select parts named above.
+- Whether every statement in the new select and combobox rows matches the 2.0 code.
+```
+
 ## Next
 
 1. A decision about the second built app, see State.

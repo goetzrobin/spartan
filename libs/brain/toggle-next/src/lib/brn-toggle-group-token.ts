@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import type { BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
 
 export interface BrnToggleGroupMember {
 	groupDisabledChanged(disabled: boolean): void;
@@ -9,7 +10,7 @@ export interface BrnToggleGroupRef {
 	memberRemoved(member: BrnToggleGroupMember): void;
 	pressed(value: unknown): boolean;
 	releasable(value: unknown): boolean;
-	propose(value: unknown, pressed: boolean, cause: Event, settle: (taken: boolean) => void): void;
+	propose(value: unknown, pressed: boolean, cause: Event, settle: BrnFormControlSettle): void;
 	valuelessItemAdded(): void;
 }
 

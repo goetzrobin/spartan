@@ -249,6 +249,12 @@ export function brnDrawerReleaseClick(event: MouseEvent): boolean {
 	return event.detail !== 0 && !virtual;
 }
 
+export function brnDrawerAndroid(view: Window | null): boolean {
+	if (view === null) return false;
+	const platform = view.navigator.platform.toLowerCase();
+	return platform === 'android' || view.navigator.userAgent.toLowerCase().includes('android');
+}
+
 export function brnDrawerCapturePointer(element: HTMLElement, pointerId: number): void {
 	try {
 		element.setPointerCapture(pointerId);

@@ -61,6 +61,22 @@ async function nested() {
 }
 
 describe('BrnDrawerViewport nested snap point swipes, from Base UI DrawerViewport.test.tsx', () => {
+	it('clears nested swipe state after an unattributed snap point gesture [drw-171]', async () => {
+		const { fixture, parentPopup, childViewport } = await nested();
+
+		await fire(fixture, childViewport, { type: 'down', x: 100, y: 10, time: 1000 });
+		await fire(fixture, childViewport, { type: 'move', x: 120, y: 12, time: 1050 });
+		await fire(fixture, childViewport, { type: 'move', x: 200, y: 30, time: 1150 });
+
+		expect(parentPopup).toHaveAttribute('data-nested-drawer-swiping', '');
+		expect(parentPopup.style.getPropertyValue('--drawer-swipe-progress')).not.toBe('0');
+
+		await fire(fixture, childViewport, { type: 'up', x: 200, y: 30, time: 1200 });
+
+		expect(parentPopup.style.getPropertyValue('--drawer-swipe-progress')).toBe('0');
+		expect(parentPopup).not.toHaveAttribute('data-nested-drawer-swiping');
+	});
+
 	it('clears nested swipe state after an attributed drag settles on a snap point [drw-172]', async () => {
 		const { fixture, parentPopup, childPopup, childViewport } = await nested();
 

@@ -168,8 +168,8 @@ export function describeCommand(command: Command): string {
 		case 'keep-mounted': {
 			return `keep mounted ${command.keep}`;
 		}
-		case 'await-items-render': {
-			return 'await items render';
+		case 'await-list-render': {
+			return 'await list render';
 		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;

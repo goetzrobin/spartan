@@ -66,8 +66,21 @@ describe('BrnDrawer snap point progress, from Base UI DrawerViewport.tsx', () =>
 	});
 
 	it('follows the drag from the active snap point while swiping', () => {
-		const pressed: BrnDrawerEvent = { type: 'swipe-pressed', source: mouse, pointer: at(0, 10) };
-		const upward = after([measured, pressed, { type: 'swipe-moved', source: mouse, pointer: at(-50, 20) }], snapping);
+		const pressed: BrnDrawerEvent = {
+			type: 'swipe-pressed',
+			baseline: 'first-move',
+			source: mouse,
+			pointer: at(0, 10),
+		};
+		const upward = after(
+			[
+				measured,
+				pressed,
+				{ type: 'swipe-moved', source: mouse, pointer: at(0, 10) },
+				{ type: 'swipe-moved', source: mouse, pointer: at(-50, 20) },
+			],
+			snapping,
+		);
 		expect(upward.kind).toBe('swiping');
 		expect(brnDrawerSwipeProgress(upward, snapping)).toBe(0.5);
 		expect(brnDrawerRestingProgress(upward, snapping)).toBe(0);

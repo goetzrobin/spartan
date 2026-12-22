@@ -137,7 +137,7 @@ export function brnSliderPointerSettled<Cause>(
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
 ): BrnSliderStep<Cause> {
 	const gesture = state.gesture;
-	if (gesture.kind === 'idle' || !event.taken) return brnSliderIgnored(state);
+	if (gesture.kind === 'idle') return brnSliderIgnored(state);
 	const applied = { ...gesture, applied: event.value, reason: event.reason };
 	const rendered = state.thumbs[event.thumbIndex] !== undefined;
 	const next: Pressed = event.swapped

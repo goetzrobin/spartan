@@ -8,7 +8,14 @@ import { BrnPopoverPortal, provideBrnPopoverFamily } from '@spartan-ng/brain/pop
 	hostDirectives: [
 		{
 			directive: BrnDrawer,
-			inputs: ['swipeDirection', 'snapPoints', 'snapPoint', 'defaultSnapPoint', 'snapToSequentialPoints'],
+			inputs: [
+				'initialFocus',
+				'swipeDirection',
+				'snapPoints',
+				'snapPoint',
+				'defaultSnapPoint',
+				'snapToSequentialPoints',
+			],
 			outputs: ['snapPointChange', 'snapPointChangeDetails'],
 		},
 	],
