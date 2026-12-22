@@ -1,6 +1,6 @@
 # Review of 6ccebfc74, unedited, from a fresh agent that saw only the diff
 
-Answered in the next commit: findings 1 to 12. The tables and the tests were changed after new runs.
+Answered in the commits after it: findings 1 to 12. The tables and the tests were changed after new runs.
 
 Review of 6ccebfc74. I read the code and ran no tests. I ported two comparisons and the week loop to plain node to check findings 2 and 3.
 
