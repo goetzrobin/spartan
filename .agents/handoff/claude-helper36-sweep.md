@@ -38,7 +38,8 @@ branch; `review-1` (`c4587e3d`), `review-2` (`0549abd9`) and `review-3` (`2923da
 `review-4` reads what came after `2923daef`, `review-5` the second round on the drag (`433d4e69f` to `cee434890`),
 `review-6` its fixes (`09f93f25d`), `review-7` the
 cancelled swipe of the swipe area (`1a71c52bf`) and `review-8` the four drag rules the owner decided
-(`50d30048c`), and `review-9` its fixes and the shared swipe reversal (`d7c0c0661`, `cc43a6941`).
+(`50d30048c`), and `review-9` its fixes and the shared swipe reversal (`d7c0c0661`, `cc43a6941`). `review-10` reads the first
+version of round 4, which was never pushed, and `review-11` its rework (`5ede1171f`).
 
 ## Gotchas
 

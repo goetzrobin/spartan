@@ -1,0 +1,79 @@
+// Replays random mouse and touch gestures through Base UI's own DrawerSwipeArea and through the swipe area model,
+// and prints the mismatches: open state, open and close requests, swiping, the outside-press guard and the movement.
+// OPT: n gestures, two (a second finger), dis (disabled meanwhile), refuse (a parent refuses to open), ext (opened by
+// something else). refuse and ext still show known differences, see parity/drawer-traces.md.
+import * as R from './react.ts.txt'; import {env} from './shims.ts.txt';
+import {DrawerSwipeArea} from '@upstream/DrawerSwipeArea';
+import {brnInitialDrawerSwipeArea,nextBrnDrawerSwipeArea} from '../../../../libs/brain/drawer-next/src/lib/model/brn-drawer-swipe-area';
+import {brnDrawerSwipeAreaVisual} from '../../../../libs/brain/drawer-next/src/lib/model/brn-drawer-swipe-area-derived';
+let seed=11; const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}; const pick=(a:any[])=>a[Math.floor(rnd()*a.length)];
+const opp:any={up:'down',down:'up',left:'right',right:'left'};
+const el=(o:any={})=>{const st:any={transition:''};return{at:{},style:Object.assign(st,{setProperty:(k:string,v:string)=>{st[k]=v},removeProperty:(k:string)=>{delete st[k]}}),setAttribute(k:string,v:string){this.at[k]=v},removeAttribute(k:string){delete this.at[k]},getRootNode:()=>({}),offsetWidth:100,offsetHeight:100,...o} as any};
+const SIZE=200;
+class Up{ inst:any={h:[],i:0,fx:[],dirty:false}; open=false; log:string[]=[]; el=el(); popup:any=null; out:any; disabled=false; refuse=false; store:any; outside={current:true};
+ constructor(public dir:string,public tr:number){ const s=this;
+  this.store={context:{outsidePressEnabledRef:this.outside,popupRef:{get current(){return s.popup}},backdropRef:{current:null}},useState:()=>s.open,select:()=>s.open,setOpen(n:boolean){s.log.push(n?'open':'close');if(!(n&&s.refuse))s.open=n;s.inst.dirty=true}};
+  this.inst.dirty=true;this.flush()}
+ flush(){let g=0;while(this.inst.dirty&&g++<20){this.inst.dirty=false;env.store=this.store; if(this.open&&!this.popup)this.popup=el({offsetWidth:SIZE,offsetHeight:SIZE,cs:{transform:this.tr?`matrix(1, 0, 0, 1, ${this.tr}, ${this.tr})`:'none'}}); if(!this.open)this.popup=null;
+   this.inst.i=0;this.inst.fx=[];R.setCur(this.inst);this.out=(DrawerSwipeArea as any)({swipeDirection:this.dir,disabled:this.disabled},null);this.out.ref[1].current=this.el;for(const f of this.inst.fx)f()}}
+ fire(name:string,e:any){for(const p of this.out.props){p?.[name]?.(e)}this.flush()}
+ mv(){const p=this.popup;return p&&'data-swiping' in p.at?[parseFloat(p.style['--drawer-swipe-movement-x']),parseFloat(p.style['--drawer-swipe-movement-y'])]:null}
+}
+class Us{ s:any=brnInitialDrawerSwipeArea(); open=false; log:string[]=[]; disabled=false; refuse=false; guard=0; guardBad=false; mounted=false; stale=0;
+ constructor(public dir:string,public tr:number){}
+ ctx(){const z:any=this.mounted?SIZE:0;return{open:this.open,popupWidth:z,popupHeight:z} as any}
+ send(e:any){const r=nextBrnDrawerSwipeArea(this.s,e,this.ctx());this.s=r.state;for(const c of r.commands){ if(c.type==='open-drawer'){if(!this.open){this.log.push('open');if(!this.refuse)this.open=true}}else if(c.type==='close-drawer'){if(this.open){this.log.push('close');this.open=false}}
+   else {this.guard+=c.type==='guard-swipe-started'?1:-1;if(this.guard<0||this.guard>1)this.guardBad=true}}
+   if((this.s.kind==='swiping')!==(this.guard===1))this.guardBad=true; this.flush()}
+ flush(){if(this.open&&!this.mounted){this.mounted=true;this.send({type:'area-popup-mounted',popupTransform:{kind:'observed',translation:{x:this.tr,y:this.tr}}})}if(!this.open)this.mounted=false}
+ get enabled(){return !this.disabled&&(!this.open||this.s.kind==='swiping')}
+ mv(){const v:any=brnDrawerSwipeAreaVisual(this.s,this.ctx());return v?[v.movement.x,v.movement.y]:null}
+}
+const OPT=JSON.parse(process.env.OPT||'{}'); const N=OPT.n??100000; const bad:any={}; const cover:any={};let shown:any={};
+for(let i=0;i<N;i++){
+ const dir=pick(['up','down','left','right']),vert=dir==='up'||dir==='down',touch=rnd()<.75; const sc=touch&&rnd()<.45,cr=touch&&rnd()<.45;
+ env.axis=vert?'vertical':'horizontal';env.root=opp[dir];env.doc={documentElement:{},addEventListener(){},removeEventListener(){}};env.noop??=()=>{};
+ const target:any={}; const scroller:any=sc?{scrollHeight:1000,clientHeight:200,scrollWidth:1000,clientWidth:200,scrollTop:400,scrollLeft:400,cs:{flexDirection:'row',display:'block',direction:'ltr'}}:null;
+ const setEdge=(at:boolean)=>{if(scroller){const v=at?(dir==='up'||dir==='left'?800:0):400;scroller.scrollTop=v;scroller.scrollLeft=v}};let edge=rnd()<.6;setEdge(edge);
+ env.scroller=scroller;env.crossScroller=cr;env.cross=false;
+ const tr=pick([0,0,60,300]);const refuse=!!OPT.refuse&&rnd()<.3;
+ const u=new Up(dir,tr),o=new Us(dir,tr);u.refuse=o.refuse=refuse;
+ let t=1+Math.floor(rnd()*50);let f:any[]=[]; const ev:any[]=[];let feat='',mism='',back=false;
+ const tl=(a:any[])=>Object.assign(a.slice(),{item:(k:number)=>a[k]??null});
+ const along=()=>{const q=o.s.offset;return q?(dir==='up'?-q.y:dir==='down'?q.y:dir==='left'?-q.x:q.x):0};const fT=(name:string,type:string,changed:any)=>{back=along()<0;const ne:any={type,touches:tl(f),cancelable:true,preventDefault(){},stopPropagation(){},timeStamp:t,target,defaultPrevented:false};
+  ev.push(type+'#'+changed.identifier+'['+f.map(q=>q.clientX+','+q.clientY).join(' ')+']@'+t+(sc?(edge?'E':'-'):''));
+  u.fire(name,{touches:ne.touches,nativeEvent:ne,timeStamp:t,currentTarget:u.el,defaultPrevented:false});
+  const src=(q:any)=>({kind:'touch',touchId:q.identifier});
+  if(type==='touchstart'){ if(o.enabled)o.send({type:'area-pressed',area:'a',trigger:'a',source:src(f[0]),input:'touch',direction:dir,pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t},scroller:{kind:'observed',overflowing:sc,crossAxisTarget:cr}})}
+  else if(type==='touchmove'){ if(f.length===1)o.send({type:'area-moved',source:src(f[0]),pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t},scrollEdge:{kind:'observed',atScrollEdge:!sc||edge}})}
+  else o.send({type:type==='touchend'?'area-released':'area-cancelled',source:src(changed),time:t}); };
+ let m={x:0,y:0};
+ const fP=(name:string,type:string,buttons:number)=>{const ne:any={type,preventDefault(){},timeStamp:t,target,defaultPrevented:false};ev.push(type+'['+m.x+','+m.y+']b'+buttons+'@'+t);
+  u.fire(name,{pointerType:'mouse',pointerId:1,button:0,buttons,clientX:m.x,clientY:m.y,nativeEvent:ne,timeStamp:t,defaultPrevented:false,cancelable:true,preventDefault(){}});
+  const source={kind:'pointer',pointerId:1},pointer={clientX:m.x,clientY:m.y,time:t};
+  if(buttons===0&&type==='pointermove')back=(dir==='up'?-m.y:dir==='down'?m.y:dir==='left'?-m.x:m.x)<0;
+  if(type==='pointerdown'){if(o.enabled)o.send({type:'area-pressed',area:'a',trigger:'a',source,input:'mouse',direction:dir,pointer,scroller:{kind:'not-observed'}})}
+  else if(type==='pointermove')o.send(buttons===0?{type:'area-moved-unpressed',source,pointer}:buttons%2===0?{type:'area-moved-other-button',source}:{type:'area-moved',source,pointer,scrollEdge:{kind:'not-observed'}});
+  else{back=along()<0;o.send({type:type==='pointerup'?'area-released':'area-cancelled',source,time:t})}};
+ const d=()=>pick([0,0,1,-1,2,-2,3,-4,5,-5,6,-6,7,8,-8,12,-15,20,-20,40,-40,60,-60,100,-100,150]);
+ const bias=()=>{const a=Math.abs(d());return dir==='up'?{x:d()*(rnd()<.4?1:0),y:-a}:dir==='down'?{x:d()*(rnd()<.4?1:0),y:a}:dir==='left'?{x:-a,y:d()*(rnd()<.4?1:0)}:{x:a,y:d()*(rnd()<.4?1:0)}};
+ const dt=()=>{t+=pick([0,1,3,8,16,16,33,81,120,500])};
+ const mvd=()=>rnd()<.6?bias():{x:d(),y:d()};
+ const check=()=>{ if(mism)return; const a=u.mv(),b=o.mv(); const sw=u.out.state.swiping,sw2=o.s.kind==='swiping';
+   if(u.open!==o.open||u.log.join()!==o.log.join())mism='open/log'+(back?'/released behind the press point':''); else if(!OPT.final&&sw!==sw2)mism='swiping'; else if(o.guardBad)mism='guard'; else if(!OPT.final&&u.outside.current===sw2&&sw2)mism='outside'; else if(!OPT.final&&!!a&&!b)mism='visual-presence'; else if(a&&b&&(Math.abs(a[0]-b[0])>1e-6||Math.abs(a[1]-b[1])>1e-6))mism='movement'; if(mism)ev.push('<<'+mism)};
+ let ids=0;const steps=2+Math.floor(rnd()*8);
+ if(touch){f.push({identifier:++ids,clientX:0,clientY:0});fT('onTouchStart','touchstart',f[0]);check();
+  for(let k=0;k<steps&&!mism;k++){dt();const r=rnd();
+   if(OPT.two&&r<.12&&f.length&&f.length<(OPT.three?3:2)){const q={identifier:++ids,clientX:d(),clientY:d()};f.push(q);if(!feat.includes('2nd'))feat+='2nd('+(o.s.kind)+(sc||cr?'/waits':'/plain')+') ';fT('onTouchStart','touchstart',q)}
+   else if(OPT.ext&&r<.18){feat+='ext-'+(u.open?'close':'open')+'('+o.s.kind+') ';const n=!u.open;ev.push('ext '+n);u.open=n;u.inst.dirty=true;u.flush();o.open=n;o.flush()}
+   else if(OPT.dis&&r<.22){u.disabled=o.disabled=!u.disabled;ev.push('dis '+u.disabled);u.inst.dirty=true;u.flush();if(o.disabled)o.send({type:'area-disabled',area:'a'})}
+   else if(f.length){ if(r>.85){edge=!edge;setEdge(edge)} const j=rnd()<.8?0:Math.floor(rnd()*f.length);const b=mvd();f[j].clientX+=b.x;f[j].clientY+=b.y;fT('onTouchMove','touchmove',f[j])}
+   check();if(f.length>1&&rnd()<.3&&!mism){dt();const j=Math.floor(rnd()*f.length);const [q]=f.splice(j,1);fT('onTouchEnd','touchend',q);check()}}
+  while(f.length&&!mism){dt();const q=f.pop();const c=rnd()<.3;fT(c?'onTouchCancel':'onTouchEnd',c?'touchcancel':'touchend',q);check()}
+ }else{fP('onPointerDown','pointerdown',1);check();for(let k=0;k<steps&&!mism;k++){dt();const r=rnd();
+   if(OPT.ext&&r<.12){feat+='mext ';const n=!u.open;ev.push('ext '+n);u.open=n;u.inst.dirty=true;u.flush();o.open=n;o.flush();check();continue}
+   const b=mvd();m={x:m.x+b.x,y:m.y+b.y};fP('onPointerMove','pointermove',r>.95?2:r>.85?0:1);check()} if(!mism){dt();const c=rnd()<.3;fP(c?'onPointerCancel':'onPointerUp',c?'pointercancel':'pointerup',0);check()}}
+ const c=(touch?'touch':'mouse')+(sc?'+scroll':'')+(cr?'+cross':'');cover[c]??={n:0,opened:0,closed:0,bad:0};cover[c].n++;if(u.log.includes('open'))cover[c].opened++;if(u.log.includes('close'))cover[c].closed++;
+ if(mism){cover[c].bad++;const key=mism+' | '+feat;bad[key]=(bad[key]??0)+1;if((shown[key]??0)<(OPT.show??1)){shown[key]=(shown[key]??0)+1;console.log(key,{dir,sc,cr,tr,refuse},ev.join('  '),'UP',u.log.join(),u.open,u.mv(),'US',o.log.join(),o.open,o.mv(),o.s.kind)}}
+}
+console.table(cover);console.log(bad);
