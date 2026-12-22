@@ -3848,7 +3848,7 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ## packages/hijri/src/hijri/lib/format.test.ts
 
-maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so this is a missing feature.
+maps onto the texts of hlm-calendar with `calendar="islamic-umalqura"`: the caption, the day label, the weekday header and the numbers. There is no function that takes a token string.
 
 ### hijri format
 
@@ -3879,13 +3879,13 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 ### hijri format › when Intl.DateTimeFormat does not support "islamic-umalqura"
 
 864. `rdp-864` **formats month and year using fallback names** (unit; covered)
-     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:83). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:83). Ours takes every name from Intl, so the RangeError of Intl reaches the app. The error comes from the first format of the calendar, so the tests of rdp-864 to 867 see the same one.
 865. `rdp-865` **formats weekday tokens using fallback weekday names** (unit; covered)
-     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:89). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:89). Ours takes every name from Intl, so the RangeError of Intl reaches the app. The error comes from the first format of the calendar, so the tests of rdp-864 to 867 see the same one.
 866. `rdp-866` **formats full date style using fallback formatting** (unit; covered)
-     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:93). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:93). Ours takes every name from Intl, so the RangeError of Intl reaches the app. The error comes from the first format of the calendar, so the tests of rdp-864 to 867 see the same one.
 867. `rdp-867` **formats time tokens without throwing** (unit; covered)
-     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream has names of its own for a browser without the calendar (packages/hijri/src/hijri/lib/format.test.ts:99). Ours takes every name from Intl, so the RangeError of Intl reaches the app.
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. Recorded difference: upstream asks Intl again without the calendar and prints the time (packages/hijri/src/hijri/lib/format.test.ts:99). Ours prints no time, and the RangeError of Intl reaches the app, as in rdp-864.
 
 ## packages/hijri/src/hijri/lib/getMonth.test.ts
 
