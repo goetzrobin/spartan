@@ -22,6 +22,8 @@ Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
 - A list of parts in a file of its own, without a template, gets the popover parts, as before.
 - An `hlm-select` or `brnSelect` on the element with `*brnPopoverContent` would have the same problem as a combobox root
   there. No check looks for it.
+- A combobox root on `*brnDialogContent` is still rewritten, with the same problem, as before.
+- The step for a root on the popover template does not say where its `let` and its `class:` go.
 - The maps of the two components have no row for `brnPopover` on the root, as the select has with `brain-popover-attribute`.
 
 ## Independent review of 2615a1d17 and of `claude/helper38-select-placeholder-notes`, unedited
@@ -345,4 +347,53 @@ Lint, format, typecheck, build, commitlint, and any real app migration.
 - **Main checkout cache:** through the `node_modules` symlink, that run wrote to the Vite cache in `/home/user/spartan/node_modules/.vitest/brain`. I deleted the one temp folder it created. It also refreshed `results.json` and two `deps___vitest_vm__` folders, which I left; they are generated cache.
 - **Clean-up:** the worktree, the symlink and my scratch files are removed.
 - **Not mine:** at the end the main checkout showed a modified `libs/cli/src/generators/healthcheck/healthchecks/brn-select-of-2.spec.ts`. I did not touch that file, and it was not listed as modified at 11:51.
+```
+
+## Confirmation by the same agent at 87653b800, unedited
+
+Its points are in "Open". The code did not change after it.
+
+```text
+# Confirmation of the root fix
+
+**Verdict: confirmed, approve.** I reviewed 87653b800 at the branch tip e9724189a, which only adds a handoff note on top. Findings 1 to 3 are closed. Two low points remain; neither blocks.
+
+**One full run was red.** 1309 of 1310 health check tests passed. The failure was `brn-select-of-2.spec.ts` > "writes templates that compile with strict templates…", a file this commit does not touch. It passed alone right after (87 of 87, that test in 20 s). It compiles with a 60 s limit and the machine was loaded (about 9), so a timeout is likely. But my output filter dropped the error message, so I can't say that for certain. Check it in your own full run.
+
+## Findings
+1. **Closed.** A root on the `*brnPopoverContent` element now goes to a person and its template is left alone. I tried:
+   - `<hlm-combobox *brnPopoverContent>`, without brain content
+   - `<div brnCombobox *brnPopoverContent>` with content
+   - the reversed attribute order
+   - `<hlm-autocomplete-search *brnPopoverContent>`
+
+   `popover-2` stays silent there, so there is one template finding, not two.
+2. **Closed.** Both mutations that survived before now fail: any suffix (6 tests), and references counted as roots (2 tests).
+3. **Closed.** The real forms `hlm-autocomplete-search` and `hlmComboboxMultiple` now have cases. The invented names are still there beside them, which is harmless.
+
+I also removed the new step, removed the `popover-2` guard, and put `<` back. Each makes tests fail (4, 4 and 2).
+
+## Is the step true?
+Yes, from reading the 2.0 code; I have not run it in a browser. With `<div brnPopoverPopup *brnPopoverPortal><hlm-combobox>…` the popup's own element has no popover, so it finds the outer one. The health check reports nothing on that result. Any `brnComboboxContent` inside the root still needs its own migration, and this step does not mention it.
+
+## The import
+`BrnPopoverContent` still becomes `BrnPopoverPopup, BrnPopoverPortal` automatically. Those are the classes the step needs. Until the person edits the template, `*brnPopoverContent` has no directive behind it. The finding stays until then, and the handoff note already describes this state for own content.
+
+## Anything else changed?
+- **Real popover around a whole combobox:** same fix as before.
+- **Helm content on the template element:** still becomes `*hlmPopoverPortal`.
+- **Own content, `ng-template`, dialog templates:** the new code does not reach them.
+- **Repo files:** the fix changes four CLI files. A search of `apps` and `libs` outside the health check found no single-line tag with a root and a `*brnPopoverContent` or `*brnDialogContent` on it.
+- **Checks:** none weakened. The test that expected the wrong rewrite was replaced by one that expects the step.
+
+## Remaining, low
+- **The step drops the template's value** (`brain-parts-2.ts`, new `report`). For `<hlm-combobox *brnPopoverContent="let x; class: 'a'">` it says to remove the directive, but not to carry over `let x` or the class. The ordinary popover step does mention the class. One added clause would fix it.
+- **Dialogs have the same problem, from before this commit.** `<div brnCombobox *brnDialogContent>` is still rewritten automatically to `<div brnCombobox brnDialogPopup *brnDialogPortal>`. The 2.0 dialog popup also uses a plain `inject(BrnPopover)` (`libs/brain/dialog-next/src/lib/brn-dialog.ts:172`), so it should pick the combobox's popover. The handoff note records the select gap but not this one; I would add it there or fix it separately.
+- **Nit, contrived:** with `hlmPopoverContent` and a root on one element, the import becomes `HlmPopoverImports` while the step names the brain parts.
+
+## Not checked
+Lint, format, typecheck, build, commitlint, and browser behaviour.
+
+## Clean-up
+My worktree, its symlink and my files are removed. Vitest ran only in `libs/cli`, one process at a time, with its cache inside my worktree. I did not touch `wt-c3`, and the main checkout showed no changes at the end.
 ```
