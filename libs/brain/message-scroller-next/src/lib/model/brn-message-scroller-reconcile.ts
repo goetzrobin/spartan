@@ -20,6 +20,7 @@ import {
 	brnMessageScrollerToAnchor,
 	brnMessageScrollerToEnd,
 } from './brn-message-scroller-jumps';
+import { brnMessageScrollerDrainReleasedRoom } from './brn-message-scroller-released-room';
 
 type Draft<Part, Watch> = BrnMessageScrollerDraft<Part, Watch>;
 
@@ -97,11 +98,13 @@ export function brnMessageScrollerResized<Part, Watch>(draft: Draft<Part, Watch>
 			return jump.draft;
 		}
 	}
-	return brnMessageScrollerScheduleVisibility(brnMessageScrollerScheduleFrame(draft, 'commit'));
+	return brnMessageScrollerDrainReleasedRoom(draft, (drained) =>
+		brnMessageScrollerScheduleVisibility(brnMessageScrollerScheduleFrame(drained, 'commit')),
+	);
 }
 
 export function brnMessageScrollerScrolled<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	return brnMessageScrollerCapturePrepend(recommit(draft));
+	return brnMessageScrollerCapturePrepend(recommit(brnMessageScrollerDrainReleasedRoom(draft, (drained) => drained)));
 }
 
 export function brnMessageScrollerIntent<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {

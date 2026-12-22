@@ -26,9 +26,16 @@ traces of the measurement, and so is the shadcn case `msc-8`, which is the same 
 position of an `end` or `last-anchor` transcript is pending, also in the server HTML, and lose it once the position
 applies, on `scrollToMessage`, or when the transcript mounts empty (`msc-20` to `msc-26`, `msc-60`, `msc-61`).
 
-Statuses: `missing feature` is a shadcn behaviour the 1.x scroller never had: draining a stranded tail spacer when the reader scrolls inside it (`msc-34`, `msc-35`, `msc-74`; 1.x re-arms following
-there instead, an owner question);
-`gap` is a test with no port yet (the performance benchmarks); `react-only` is about React's StrictMode or memo.
+The room below an anchored turn drains once the reader has scrolled away from it, as in shadcn's
+`drainReleasedSpacer` (`use-message-scroller-controller.ts`): `msc-34`, `msc-35`, `msc-74`. 1.x kept the room and
+followed again at its bottom; `releasedRoom="keep"` restores that (migration row
+`message-scroller-1x.json` `released-room-drains`).
+
+The performance tests (`msc-88` to `msc-93`) keep shadcn's sizes and limits. Its `getMessageScrollerScrollable` is our
+measurement plus the edges computed from it. Its React commit is a change detection pass; the scroller answers a growing
+reply in an animation frame, so `msc-91` adds the time of the frame callbacks to the commit.
+
+Status: `react-only` is about React's StrictMode or memo.
 
 ## shadcn message scroller tests
 
@@ -103,9 +110,9 @@ there instead, an owner question);
     packages/react/src/message-scroller/message-scroller.test.tsx:535 (describe "MessageScroller").
 16. `msc-33` **hands off from the anchor hold to following once the streamed reply fills the viewport** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:570 (describe "MessageScroller").
-17. `msc-34` **drains a released tail spacer after a manual scroll during an anchored stream** (browser; missing feature)
+17. `msc-34` **drains a released tail spacer after a manual scroll during an anchored stream** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:631 (describe "MessageScroller").
-18. `msc-35` **drains a stranded tail spacer on scroll when the stream ends mid-drain** (browser; missing feature)
+18. `msc-35` **drains a stranded tail spacer on scroll when the stream ends mid-drain** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:715 (describe "MessageScroller").
 19. `msc-36` **applies the default end target after async messages mount** (browser)
     packages/react/src/message-scroller/message-scroller.test.tsx:776 (describe "MessageScroller").
@@ -186,7 +193,7 @@ there instead, an owner question);
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:286.
 5. `msc-73` **does not yank an anchored turn to the bottom on placement with autoScroll** (browser)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:314.
-6. `msc-74` **drains a released spacer after a manual scroll during an anchored stream** (browser; missing feature)
+6. `msc-74` **drains a released spacer after a manual scroll during an anchored stream** (browser)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:352.
 7. `msc-75` **does not keep the end pinned when appending after the default bottom open** (browser)
    packages/react/src/message-scroller/message-scroller.browser.test.tsx:411.
@@ -217,17 +224,17 @@ there instead, an owner question);
 
 ### message-scroller.perf.browser.test.tsx
 
-1. `msc-88` **Layer 1 — getContentBottom scan stays sub-frame as message count grows** (browser; gap)
+1. `msc-88` **Layer 1 — getContentBottom scan stays sub-frame as message count grows** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:149.
-2. `msc-89` **Layer 2 — real top-to-bottom scroll on 1000 messages holds frame budget** (browser; gap)
+2. `msc-89` **Layer 2 — real top-to-bottom scroll on 1000 messages holds frame budget** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:227.
-3. `msc-90` **Regression guard — one scroll commit does O(items) layout reads, not O(items^2)** (browser; gap)
+3. `msc-90` **Regression guard — one scroll commit does O(items) layout reads, not O(items^2)** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:299.
-4. `msc-91` **Layer 3 — streaming a heavy reply: scroller overhead vs plain baseline** (browser; gap)
+4. `msc-91` **Layer 3 — streaming a heavy reply: scroller overhead vs plain baseline** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:519.
-5. `msc-92` **Layer 1 (heavy markdown) — commit cost over full markdown subtrees** (browser; gap)
+5. `msc-92` **Layer 1 (heavy markdown) — commit cost over full markdown subtrees** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:710.
-6. `msc-93` **Layer 2 (heavy markdown) — real scroll over 300 markdown turns** (browser; gap)
+6. `msc-93` **Layer 2 (heavy markdown) — real scroll over 300 markdown turns** (browser)
    packages/react/src/message-scroller/message-scroller.perf.browser.test.tsx:786.
 
 ## 1.x

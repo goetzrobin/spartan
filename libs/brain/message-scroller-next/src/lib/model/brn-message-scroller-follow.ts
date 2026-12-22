@@ -1,7 +1,7 @@
 import type { BrnMessageScrollerMode, BrnMessageScrollerScrollable } from './brn-message-scroller-model';
 
 export type BrnMessageScrollerFollowObservation =
-	'reached-end-with-auto-scroll' | 'reached-end' | 'scrolled-away' | 'none';
+	'reached-end-with-auto-scroll' | 'reached-released-room' | 'reached-end' | 'scrolled-away' | 'none';
 
 export type BrnMessageScrollerFollowOutcome = 'follow' | 'release' | 'stay';
 
@@ -9,13 +9,17 @@ export interface BrnMessageScrollerFollowFacts {
 	readonly edges: BrnMessageScrollerScrollable;
 	readonly scrolledUp: boolean;
 	readonly autoScroll: boolean;
+	readonly drainsRoom: boolean;
 	readonly autoscrolling: boolean;
 }
 
 export function brnMessageScrollerObserveFollow(
 	facts: BrnMessageScrollerFollowFacts,
 ): BrnMessageScrollerFollowObservation {
-	if (!facts.edges.end) return facts.autoScroll ? 'reached-end-with-auto-scroll' : 'reached-end';
+	if (!facts.edges.end) {
+		if (!facts.autoScroll) return 'reached-end';
+		return facts.drainsRoom ? 'reached-released-room' : 'reached-end-with-auto-scroll';
+	}
 	return facts.scrolledUp && !facts.autoscrolling ? 'scrolled-away' : 'none';
 }
 
@@ -24,6 +28,7 @@ function freeScrolling(observation: BrnMessageScrollerFollowObservation): BrnMes
 		case 'reached-end-with-auto-scroll': {
 			return 'follow';
 		}
+		case 'reached-released-room':
 		case 'reached-end':
 		case 'scrolled-away':
 		case 'none': {
@@ -38,6 +43,7 @@ function atBottom(observation: BrnMessageScrollerFollowObservation): BrnMessageS
 			return 'release';
 		}
 		case 'reached-end-with-auto-scroll':
+		case 'reached-released-room':
 		case 'reached-end':
 		case 'none': {
 			return 'stay';

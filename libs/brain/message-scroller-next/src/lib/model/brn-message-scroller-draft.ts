@@ -128,6 +128,7 @@ function followMode<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScro
 		edges: next,
 		scrolledUp: view.scrollTop < state.lastScrollTop - BRN_MESSAGE_SCROLLER_POSITION_EPSILON,
 		autoScroll: state.settings.autoScroll,
+		drainsRoom: state.spacerHeight > 0 && state.settings.releasedRoom === 'drain',
 		autoscrolling: state.autoscrolling.kind === 'on',
 	});
 	const tracked = brnMessageScrollerPatch(draft, { lastScrollTop: view.scrollTop });

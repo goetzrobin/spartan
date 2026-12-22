@@ -23,10 +23,22 @@ scroller, questionnaire, composite, command.
 | Composite        | `cmp-148`            | `cmp-149`                                  |                        |                                                                                                 |
 | Command          |                      |                                            |                        | `cmd-6`                                                                                         |
 
+## Done on this branch
+
+- Composite `cmp-148`, `149`; drawer `drw-13`, `39` to `43`, `51`, `55`, `125`; message scroller `msc-34`, `35`,
+  `74`, `88` to `93`. Every port was proven to fail (mutations in the commit bodies).
+- The full `drawer-next` suite passed. The other gates have not run on these commits.
+
+## Waiting for the lead
+
+- `drw-171`, `drw-188`: measure a drag from its first move (question 153); changes existing assertions.
+- `qst-22`: no `name` on the fieldset by default, a config option keeps it; `old-qst-27` would run with the option.
+- `ngtoast-113`, `114`: `effect()` in the specs of `-next` libraries.
+- `drw-288`: belongs to `dialog-next`. The owner questions of column (d).
+
 ## Queue
 
-1. Composite, toast, drawer small items, message scroller, questionnaire.
-2. `drw-171` and `drw-188` wait for the lead: they change existing assertions.
+1. The answers above. 2. Merge main, full check list, explicit-state review, INTERIM report.
 
 ## Gotchas
 
@@ -35,3 +47,5 @@ scroller, questionnaire, composite, command.
   `chromium-1255` and `chromium_headless_shell-1255` to the installed builds.
 - Garbage collection of plain objects is observable in the browser project over CDP
   (`HeapProfiler.collectGarbage`), with the Angular plugin on. `drw-51` uses it.
+- shadcn's drain formula shrinks the room again on the resize it causes, so a scroll partway into the room ends at
+  the live edge. Ported as it is.

@@ -88,6 +88,28 @@ describe('BrnMessageScroller against the shadcn browser tests', () => {
 		expect(spacerOf(view)?.hidden).toBe(false);
 	});
 
+	it('drains a released spacer after a manual scroll during an anchored stream [msc-74]', async () => {
+		const initial = rows(6);
+		const user = { id: 'new-user', height: 80, anchor: true };
+		const view = await browser({ autoScroll: true, messages: initial });
+		view.host.messages.set([...initial, user, { id: 'new-assistant', height: 20 }]);
+		await settle(view);
+		expect(offsetOf(view, 'new-user')).toBeLessThanOrEqual(65);
+
+		fireEvent.wheel(view.viewport, { deltaY: 20 });
+		view.viewport.scrollTop += 20;
+		await settle(view);
+		const scrollTopAfterRelease = view.viewport.scrollTop;
+
+		view.host.messages.set([...initial, user, { id: 'new-assistant', height: 200 }]);
+		await settle(view);
+		expect(view.viewport.scrollTop).toBe(scrollTopAfterRelease);
+
+		view.viewport.scrollTop = view.viewport.scrollHeight;
+		await settle(view);
+		expect(distanceToBottom(view)).toBeLessThanOrEqual(1);
+	});
+
 	it('does not keep the end pinned when appending after the default bottom open [msc-75]', async () => {
 		const initial = rows(6);
 		const view = await browser({ messages: initial });

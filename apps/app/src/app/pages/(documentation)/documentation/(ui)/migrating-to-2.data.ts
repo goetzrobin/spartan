@@ -4076,6 +4076,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'notice',
 				note: 'As in the shadcn message scroller, whose visibility store starts observing on its first subscriber and stops on its last. Code that called observeVisibility() more than once and relied on one unobserveVisibility() to stop calls it once per observeVisibility().',
 			},
+			{
+				id: 'released-room-drains',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'After the reader scrolls away from an anchored turn, the empty room below the reply stays until the scroller follows the end again',
+				to: 'The room shrinks as the reader scrolls into it or the reply grows into it, and is gone at the bottom, where following starts again',
+				by: 'notice',
+				note: 'As the shadcn message scroller. Set releasedRoom="keep" on the provider, or releasedRoom: \'keep\' in provideBrnMessageScrollerConfig, to keep the room as before. It only matters with autoScroll.',
+			},
 		],
 	},
 	{
