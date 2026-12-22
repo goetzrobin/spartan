@@ -37,10 +37,13 @@ describe('BrnScrollAreaViewport animation references', () => {
 		const target = byTestId('target');
 		const finished = pausedAnimation(target);
 		const paused = pausedAnimation(byTestId('paused'));
+		const waitsForPaused = vi.spyOn(paused.finished, 'then');
 		await settle(fixture);
 		await vi.waitFor(() => expect(all.mock.calls.some(([waits]) => [...waits].length === 2)).toBe(true));
 		const wait = all.mock.calls.findIndex(([waits]) => [...waits].length === 2);
 
+		const { effect } = finished;
+		if (effect === null) throw new Error('The animation of the target has no effect.');
 		finished.finish();
 		await finished.finished;
 		await settle(fixture);
@@ -49,27 +52,42 @@ describe('BrnScrollAreaViewport animation references', () => {
 		const root = fixture.componentInstance.root();
 		const executor: unknown = Reflect.get(root, '_time');
 		expect(executor).toBeInstanceOf(Object);
-		expect(
-			await pathsTo([target, finished], {
-				executor,
-				machine: root.machine(),
-				waits: all.mock.calls[wait]?.[0],
-				outcome: all.mock.results[wait]?.value,
-			}),
-		).toEqual([]);
+		expect(waitsForPaused).toHaveBeenCalled();
+		const kept = {
+			executor,
+			machine: root.machine(),
+			waits: all.mock.calls[wait]?.[0],
+			outcome: all.mock.results[wait]?.value,
+			callbacks: waitsForPaused.mock.calls,
+		};
+		expect(await pathsTo([byTestId('viewport')], { executor })).not.toEqual([]);
+		expect(await pathsTo([target, finished, effect], kept)).toEqual([]);
 		expect(paused.playState).toBe('paused');
 	});
 
-	it('finds a reference in a field, a map, a promise and a closure, so the check above can fail', async () => {
+	it('finds a reference in every place it follows, so the check above can fail', async () => {
 		const target = document.createElement('div');
+		class Hidden {
+			readonly #target = target;
+
+			public same(other: Element): boolean {
+				return other === this.#target;
+			}
+		}
 		expect(
 			await pathsTo([target], {
 				field: { kept: [target] },
 				map: new Map([['key', { target }]]),
 				promise: Promise.resolve(target),
 				closure: () => target,
+				hidden: new Hidden(),
+				getter: {
+					get target() {
+						return target;
+					},
+				},
 				nothing: { other: document.createElement('div') },
 			}),
-		).toHaveLength(4);
+		).toHaveLength(6);
 	});
 });

@@ -22,6 +22,7 @@ interface Place {
 interface Remote {
 	readonly name: string;
 	readonly value?: { readonly objectId?: string; readonly description?: string } | undefined;
+	readonly get?: { readonly objectId?: string } | undefined;
 }
 
 function inZone(value: object): boolean {
@@ -46,16 +47,22 @@ function shelve(roots: readonly unknown[], wanted: readonly object[]): Shelf {
 }
 
 async function partsOf(place: Place): Promise<readonly Place[]> {
-	const { result, internalProperties = [] } = await cdp().send('Runtime.getProperties', {
+	const {
+		result,
+		internalProperties = [],
+		privateProperties = [],
+	} = await cdp().send('Runtime.getProperties', {
 		objectId: place.objectId,
 		ownProperties: true,
 	});
-	const all: readonly Remote[] = [...result, ...internalProperties];
+	const all: readonly Remote[] = [...result, ...internalProperties, ...privateProperties];
 	if (/\[\[Scopes\]\] > \d+$/.test(place.path) && all.some(({ name }) => ZONE_JS_SCOPE.test(name))) return [];
-	return all.flatMap(({ name, value }) => {
-		if (value?.objectId === undefined || NOT_OURS.has(name)) return [];
-		if (place.path.endsWith('[[Scopes]]') && !OPEN_SCOPE.test(value.description ?? '')) return [];
-		return [{ objectId: value.objectId, path: `${place.path} > ${name}` }];
+	return all.flatMap(({ name, value, get }) => {
+		if (NOT_OURS.has(name)) return [];
+		if (place.path.endsWith('[[Scopes]]') && !OPEN_SCOPE.test(value?.description ?? '')) return [];
+		return [value, get].flatMap((held) =>
+			held?.objectId === undefined ? [] : [{ objectId: held.objectId, path: `${place.path} > ${name}` }],
+		);
 	});
 }
 

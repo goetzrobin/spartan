@@ -50,17 +50,18 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 7. **`aria-hidden` and `tabindex` overrides.** Base UI merges props. Here a consumer binding
    `[attr.aria-hidden]="null"` on the scrollbar or the corner removes the attribute (`sa-39`, `sa-13`), and the
    viewport has a `tabindex` input that replaces the computed one (`sa-92`).
-8. **Pointer capture is model state** (`sa-79`, `sa-86`, `sa-87`). Base UI asks the thumb's
-   `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
-   (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
-   events of the thumb. A press on the thumb or the track also asks the dragged thumb's `hasPointerCapture`
-   first, as Base UI does (`root/ScrollAreaRoot.tsx:129-138`), and sends the answer as `capture-read`, so a
-   capture that was dropped without an event is seen too (owner's decision, 22 Dec: no information may be
-   lost). A second pointer is ignored only while the capture is `held`. A release does not ask: it sends
+8. **Pointer capture is model state** (`sa-79`, `sa-87`). Base UI asks the thumb's `hasPointerCapture` at every
+   press and release. Here the `dragging` state carries `capture` (`not-requested`, `requested`, `held`,
+   `lost`), set by the `gotpointercapture` and `lostpointercapture` events of the thumb. A press on the thumb
+   or the track also asks the dragged thumb's `hasPointerCapture` first, as Base UI does
+   (`root/ScrollAreaRoot.tsx:129-138`), and sends the answer as `capture-read`, so a capture that was dropped
+   without an event is seen too (owner's decision, 22 Dec: no information may be lost). Base UI does not ask
+   at a press of another button than the primary one; here the answer is sent for every button, which changes
+   nothing one can see. When the dragged thumb is removed or moves to the other axis, the capture counts as
+   `lost`. A second pointer is ignored only while the capture is `held`. A release does not ask: it sends
    `release-pointer` only while the capture is `held`; a press that replaces a drag whose capture is
-   `requested` or `lost` sends it for the old pointer first. `sa-79` and `sa-86` mock `setPointerCapture`, so
-   no browser confirms the capture; their ports dispatch the `gotpointercapture` a browser sends after a
-   granted capture.
+   `requested` or `lost` sends it for the old pointer first. `sa-79` mocks `setPointerCapture`, so no browser
+   confirms the capture; its port dispatches the `gotpointercapture` a browser sends after a granted capture.
 9. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
    axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
    thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`). The
@@ -238,7 +239,7 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 ### subtree animations
 
 1. `sa-95` **releases a completed animation target while another animation is paused** (browser)
-   A different assertion than upstream's (owner's decision, 22 Dec). Upstream (`viewport/ScrollAreaViewport.test.tsx:150-201`) forces a garbage collection over CDP (`:198`) and asserts that the removed target is collected (`:200`). That cannot be observed here: under the Angular vite plugin that compiles our specs even a plain detached `<div>` without any reference is never collected (control case, no scroll area). The port runs the same steps and then asserts that nothing our wait keeps alive leads to the finished `Animation` or its target. It starts at the time executor, the state of the model, and the promises passed to and returned by `Promise.all`, and follows fields, map entries, promise values and closure variables over CDP (`brn-scroll-area-references.test.ts`). It does not follow DOM nodes, the host of the executor or zone.js. A second test plants a reference in a field, a map, a promise and a closure and expects all four to be found. The port asserts like upstream that the other animation is still paused (`:201`).
+   A different assertion than upstream's (owner's decision, 22 Dec). Upstream (`viewport/ScrollAreaViewport.test.tsx:150-201`) forces a garbage collection over CDP (`:198`) and asserts that the removed target is collected (`:200`). That cannot be observed here: under the Angular vite plugin that compiles our specs even a plain detached `<div>` without any reference is never collected (control case, no scroll area). The port runs the same steps and then walks over CDP from what the wait keeps alive: the time executor, the state of the model, the promises passed to and returned by `Promise.all`, and the callbacks waiting for the paused animation. It asserts that no field, private field, getter, map entry, promise value or closure variable on the way leads to the finished `Animation`, its effect or its target (`brn-scroll-area-references.test.ts`), and that the same walk does find the viewport, which the wait has to hold. Not followed: DOM nodes, the host of the executor, zone.js, variables of a module (the ratchet allows no module state here), the `this` of an arrow function, callbacks on other native promises, and the locals of a suspended async function. A second test plants a reference in each place that is followed and expects all of them to be found. The port asserts like upstream that the other animation is still paused (`:201`).
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
