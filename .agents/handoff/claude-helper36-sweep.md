@@ -56,6 +56,18 @@ which `review-16` confirms (`03c2076c1`).
 - Three fingers. A test needs a `TouchEvent` with three touches, one of them outside the area. The replay has the option
   `three`, and its mismatches have to be sorted first.
 
+## Slider focus region (`sld-177`): known limits
+
+The first user of `focusScope: 'registered'`. Reviews: `review-19` (a fresh agent) and `review-20` (its second read).
+
+- An element that is registered before it is in the page, or moved later, and ends up outside the control is never heard,
+  and nothing is logged.
+- Elements in the shadow root of a child count through that child. Several of them cannot be told apart, so removing one
+  can end the focus of another.
+- A focus from before hydration reaches the field only with `withEventReplay()`. Base UI also looks at the active element
+  after it mounts (`useSetFieldFocused.ts:32-43`). A thumb in a `@defer` block that hydrates later is not heard before.
+- With `focusRegion: 'root'` a removed thumb lets go of the focus only through the `focusout` of the browser, as on main.
+
 ## Gotchas
 
 - A drag of the drawer is measured from its first move, not from the press (`baseline: 'first-move'`). A model spec that
