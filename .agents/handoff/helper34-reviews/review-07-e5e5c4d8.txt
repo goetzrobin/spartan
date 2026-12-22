@@ -1,0 +1,89 @@
+explicit-state: changes needed
+
+I reviewed round4b.diff against head e5e5c4d8. I found no blocker, no crash and no focus loss. Finding 1 breaks a written rule of the repo and should be fixed before the merge. Everything else can be a follow-up. "Confirmed" means I read the full code path; I ran nothing.
+
+## Fix before the merge
+
+**1. The held-key decision sits in the directive, not in the model** (should fix; checklist 2 and 5; confirmed)
+`libs/brain/calendar-next/src/lib/brn-calendar-day.ts:56`
+- **What happens:** a repeated Enter or Space is filtered out by `event.repeat && (Enter | ' ')`, and the directive calls `preventDefault()` itself. The model never sees it. `key-pressed` has no `repeat` field, so the transition table has no column for "Enter held".
+- **Why it matters:** AGENTS.md wants thin directives that only turn DOM events into events. In this library `prevent-default` is a model command.
+- **Precedent is mixed:** `questionnaire-next` carries `repeat` in its events and decides in the model. `pagination-next/src/lib/brn-pagination-control.ts:96` filters in the directive, as here.
+- **Fix:** add `repeat: boolean` to `key-pressed`. In `keyPressed` (`brn-calendar-day-steps.ts`), answer a repeated Enter or Space with a `prevent-default` command and no selection. Add table columns for held Enter, held Space and a held arrow, which must still move.
+- **Tests:** the only test is in the date picker (`brn-date-picker-popup.spec.ts:82`) and covers Enter alone. It can fail, but Space and "a held arrow still moves" are not covered, and calendar-next has no test of its own.
+
+If the lead accepts the pagination precedent, this becomes a follow-up. The missing Space and arrow tests are still worth adding now.
+
+## Follow-ups
+
+**2. PageUp and PageDown on days behave differently at an adapter's end than at `startMonth`, `endMonth`, `min` or `max`** (medium; confirmed; older code that the diff's "keep keys inside" goal does not reach)
+`model/brn-calendar-dates.ts:83,87`, used by `model/brn-calendar-keys.ts`
+- **Hijri, day 15 of the first month, PageUp:** the adapter clamps the month start to the first date, then `brnCalendarDayInMonth` puts day 15 back. The target is the same day, so nothing moves. With `startMonth` on an adapter without limits, the same key goes to the first day.
+- **Hijri, 1343 month index 5, day 15, Shift+PageUp:** lands on day 15 of month index 0, not on the first date. The last year mirrors this.
+- **Why the test misses it:** the "stops the keyboard at the first/last date" test reaches the end with arrows before it presses PageUp or PageDown.
+- **Fix:** choose one rule. To match `min`, go to `supported.first` or `supported.last` when the shift did not cover the asked distance. Test from mid-month.
+
+**3. End in the year view, and paging, lose the cursor's month at the end** (low to medium; confirmed)
+`model/brn-calendar-view-keys.ts:44-54` (`edgeOf`) and `model/brn-calendar-view-steps.ts:62` (`brnCalendarViewStepTarget`)
+- **End:** in the Hijri year view with the cursor on 1500, month index 2, End asks for year 1511. The adapter clamps to the last date, which is still year 1500, so it is accepted and the cursor becomes month index 11. Enter then opens the month view with its tab stop on the last month instead of month 2.
+- **Next button:** from 1490, +12 years clamps to 1500 month 11 in the same way. The previous button mirrors this at 1343.
+- **Cause:** the diff guards arrows and PageUp/PageDown with `shiftedYears`, but not `edgeOf` or the step buttons.
+- **Fix:** clamp the wanted year to the years of `navStart` and `navEnd`, then call `brnCalendarInYear`.
+
+**4. `supported` and `navStart`/`navEnd` can contradict each other** (note; checklist 2; confirmed as possible, no wrong production path found)
+`model/brn-calendar-availability.ts:13-22,34,114`
+- `BrnCalendarLimits` is exported. It allows `supported` to be set while `navStart` and `navEnd` are null.
+- In that case `brnCalendarUnavailable` calls an unsupported day available, while `brnCalendarDayMarks` calls it outside.
+- Both production callers (`brn-calendar-context.ts:49-50`, `brn-date-picker-store.ts:100-101`) keep them in step by hand.
+- Both callers also read `supportedDates()` twice, although the commit message says once per context.
+- **Fix:** let one function return `supported`, `navStart` and `navEnd` together, or let `brnCalendarEarliest` and `brnCalendarLatest` take `supported` into account.
+
+**5. An adapter that begins inside a month shows empty weeks first** (low; confirmed; custom adapters only)
+`model/brn-calendar-views.ts:62-77`
+- With `first` = 15 September, the grid still starts at the week of 1 September. It renders fully hidden rows, each with a week number when these are shown.
+- Weeks after `navEnd` are cut off, so the two ends differ. The new mid-month test checks only which days are enabled.
+- **Fix:** start at the later of the month's first week and the week of `navStart`, and assert the number of rows.
+
+**6. `outOfRange: 'accept'` still takes a typed date the adapter does not have** (low; confirmed by reading; may be intended)
+`date-picker-next/src/lib/model/brn-date-picker-text-derived.ts:39`
+- With the Hijri adapter and `accept`, a typed 1900-01-01 is proposed as the value. Formatting through the adapter would then show the first supported day, not the typed one.
+- The setting is documented for `min`, `max` and `dateDisabled`, not for dates that do not exist in the calendar. The new test covers only `refuse`.
+- **Fix:** refuse unsupported dates in both modes, or document and test the current behaviour.
+
+**7. A `today` outside the supported dates marks a wrong cell in the month and year views** (low; confirmed)
+`model/brn-calendar-view-cells.ts:75,97`
+- With Hijri and `today` = 2200, `getYear` clamps to 1500, so year 1500 and its last month get `data-today`. The day view is right, because it compares real days.
+- **Fix:** also require `brnCalendarSupports(context, context.today)`.
+
+**8. Held Enter still runs through the month and year views** (low; suspected, depends on native click repeat)
+`brn-calendar-view.ts`, `BrnCalendarMonthCell` and `BrnCalendarYearCell`
+- Enter held on a year cell opens the month view and focuses a month. The next repeat clicks that month and opens the days, where it now stops. The user never gets to choose a month.
+- **Fix:** give `cell-key-pressed` the same `repeat` rule as in finding 1.
+
+**9. The adapter contract does not say what happens outside `supportedDates()`** (low; confirmed)
+`date-time/src/lib/date-adapter.ts` and row `calendar-adapter-supported-dates` in `calendar-1x.json`
+- The calendar still calls `set`, `add` and `startOfMonth` past the ends, for example in `nextYearDate`, `shiftedYears` and the year cells. An adapter that throws there would break the calendar.
+- The row says the calendar stays within the *months* of first and last. It now also closes the unsupported days inside those months, and the date picker refuses such typed dates.
+- **Fix:** state that these methods must not throw outside the range, and add both behaviours to the note. The copy in `migrating-to-2.data.ts` has the same text today, so change both.
+
+**10. The README sentence about trigger ids is not exact** (low; confirmed)
+`date-picker-next/README.md:10`
+- "A picker with several triggers gives its own `id` to the first one" is true only without a text field. With one, the first trigger gets `<id>-trigger` (`brn-date-picker-trigger.ts`, `_ownId`).
+
+## Checklist answers
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: findings 1 and 4.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 1. No new state kind or event type; `pick-kept/disabled` is filled in for every row.
+6. Coordination outside a model: none found.
+7. Ratchet: `tools/ratchet` is unchanged between the two commits. I saw no new disable comment and no weakened or removed assertion in the diff.
+
+## Not checked
+
+- I ran no tests, type check, lint, ratchet or browser, so I did not see any new test pass or fail without its fix.
+- I checked the week number cases by logic only and did not recompute the expected 50, 51 and 1.
+- I did not review the popover, command and handoff changes that came in through the merges, because they are not in round4b.diff.
+- In helm I read only the calendar grid template. I did not read the helm date picker.
+- I did not check time zones combined with the Hijri adapter beyond how it is provided.

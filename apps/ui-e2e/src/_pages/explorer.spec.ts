@@ -51,9 +51,10 @@ test.describe('the test explorer at /test', () => {
 		expect(next).toContain('popover-next');
 		expect(next.every((id) => id?.endsWith('-next'))).toBe(true);
 		expect(upstream).toContain('sonner');
-		expect(upstream).toContain('date-picker');
+		expect(upstream).toContain('badge');
 		expect(upstream.some((id) => id?.endsWith('-next'))).toBe(false);
 		expect(legacy).toContain('popover');
+		expect(legacy).toContain('date-picker');
 		expect(legacy.every((id) => next.includes(`${id}-next`))).toBe(true);
 		await expect(
 			page.locator('[data-explorer=upstream]').getByText('1.x from spartan, not rebuilt yet', { exact: true }),

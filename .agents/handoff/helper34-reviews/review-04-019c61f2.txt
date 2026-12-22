@@ -1,0 +1,64 @@
+explicit-state: changes needed
+
+Reviewed 32fc3d2a..019c61f2 (round3c.diff, all 520 lines) plus every non-test file of libs/brain/date-picker-next/src/lib at head. No findings above "should fix". Paths are under libs/brain/date-picker-next/src/lib unless given in full.
+
+**1. MEDIUM / should fix: with two triggers, the popup opens at the last trigger, not the one pressed. Confirmed by reading.**
+- `brn-date-picker-store.ts:158-161`
+- `positioningAnchor()` now returns `[...triggers, ...inputs, ...anchors].at(-1)`, so it is non-null whenever any part exists. `popover-next/src/lib/brn-popover-positioning.ts:127-128` uses the custom anchor before the active trigger, so the trigger that opened the popup is never used.
+- Sequence: a picker without a field or group has trigger A at the top and trigger B at the bottom. Press A, and the popup opens at B. If B is `display: none` (a mobile/desktop pair), it is placed against an empty box.
+- At 32fc3d2a only groups were returned, so A was used. The README limits a picker to one field and one group, but not to one trigger. No test has two triggers.
+- Fix: the group, else the field, else the active trigger if it is one of the registered triggers, else the last registered trigger. Add a two-trigger test. Otherwise state "one trigger" in the README and enforce it.
+
+**2. MEDIUM / should fix: the migration row now gives the wrong place. Confirmed.**
+- `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`, row `picker-anchor`, and its generated copy in `migrating-to-2.data.ts:1976`.
+- It says "without a group it is placed at the trigger". Since this change a picker with a field and no group is placed at the field, as the new README says.
+- Fix: "without a group it is placed at the text field, or at the trigger when there is no field". Then run `pnpm migration-docs`.
+- The same file's row `rejected-text-is-invalid` says "from the blur or Enter that refused it". The down arrow refuses a text now too.
+
+**3. MEDIUM / should fix: a field disabled by its own `disabled` input still keeps a half-typed text. The missing event is confirmed; the visible result depends on the browser sending no blur.**
+- `brn-date-picker-input.ts:64,95` and `brn-date-picker-store.ts:180-182`
+- `control-disabled` is sent only from the form control's `disabledChanged`. `[disabled]` on `brnDatePickerInput` changes only `_disabled` and sends nothing to the model.
+- Sequence: the date is May 20, the user types "15/0", and the app sets `[disabled]` on the input. Without a blur the state stays `editing "15/0"`, so a disabled field shows a text over another date. After it is enabled again, focus is ignored in `editing`, and the next blur proposes a change from that old text.
+- If the browser does send a blur, `blurred()` commits the text, because `brnDatePickerLocked` knows only the control's state. The control-level case drops it.
+- Fix: put "the field is disabled" in the model's context, and have the input send its own true event (for example `input-disabled`) when its input changes. Add a table column and a test.
+
+**4. LOW-MEDIUM / should fix: the down arrow asks the owner twice about one refused text. Confirmed by reading.**
+- `model/brn-date-picker-text-steps.ts:250-254` (with `entered`, 161-182, and `blurred`, 218-224), `model/brn-date-picker-text-answers.ts:350-362`
+- Sequence: the date is May 20 and `(valueChangeDetails)` cancels. Type "15/06/2024" and press the down arrow. The first proposal is refused; `proposal-settled` is ignored in `editing`, so the text stays there. The popup opens and takes focus, the field blurs, and `blurred(editing)` proposes the same date again. The handler runs twice.
+- An invalid text over a date does the same: `proposing/focused`, refused, back to `editing`, blur, second proposal.
+- A controlled parent that writes `[value]` later (for example after a save) gets `valueChange` twice for a valid date.
+- Before this change the down arrow proposed nothing, so only the blur asked. Enter followed by blur already had this, but after the down arrow the blur always follows.
+- Fix: keep "this text was already answered" as an explicit state (or a field of `editing`) that only `input-edited` leaves, and do not propose from it on blur. Add a sequence test: down, refused, blur.
+
+**5. LOW-MEDIUM / should fix: a blocked submit can now focus a trigger that says nothing about the error. Confirmed by reading.**
+- `brn-date-picker-store.ts:115-117,151-156` and `brn-date-picker-trigger.ts:106-120`
+- With a disabled text field, `focusTarget()` now picks the trigger. `triggerRole` still counts the disabled input, so the trigger is `beside-the-field` and gets `NO_FIELD`: no field label, no error description, no `aria-invalid`. The label still points at the disabled input.
+- In a `brnField` with a required date, Save moves focus to a button read only as "Open calendar".
+- The new test (`brn-date-picker-form.spec.ts:69-75`) checks focus only.
+- Fix: take the role and the focus target from one derived "enabled field" fact, and assert the trigger's name, description and `aria-invalid`.
+
+**6. NOTE (checklist 1): `focusTarget()` reads disabled state back from the DOM.**
+- `brn-date-picker-store.ts:154`, `part.matches(':disabled')`.
+- The hidden state is "which parts are disabled", which the directives already know as signals. The DOM is behind until the next render, so a focus request in the same turn as a disable can pick the wrong part (suspected, not reproduced).
+- It does also cover a native `<fieldset disabled>`, which the signals may not. If it stays for that reason, record it as a decision.
+- Explicit form: register parts with their disabled state, or derive it with item 5.
+
+**7. NOTE: gaps in the new tests.**
+- `model/brn-date-picker-text-table.test.ts:74-83`: the down arrow now commits, but has no columns for `invalid-over-a-value`, `empty`, `empty-over-a-value`, `out-of-range` or `disabled`, which Enter has. The code is shared today, so this only guards against later drift.
+- `brn-date-picker-popup.spec.ts`: the placement tests cover the API and `defaultOpen`, but not a trigger press beside an ungrouped field, whose place changed here.
+- `brn-date-picker-popup.spec.ts`: the typed-day test covers only an uncontrolled picker, not `[value]` written back by the parent.
+
+**Checklist**
+1. Stored state outside the model: `brn-date-picker-store.ts:154` (item 6).
+2. Re-derived modes: "the field is usable" is worked out separately in the input, `focusTarget` and `triggerRole` (items 3 and 5).
+3. Untrue events: none found. `control-disabled` is sent by the governor when the control reports it.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none missing. `control-disabled` has an outcome in all nine rows, with no `default:` and no optional state fields. Item 7 lists context variants only.
+6. Coordination outside a model: none across instances. The choice of anchor within one picker is item 1.
+7. Ratchet: none found. This change touches no baseline; the branch adds only new story pages at 0 in `a11y-baseline.json`. I found no removed or weakened assertion. The changed table outcomes follow from the down arrow now committing.
+
+**Not checked**
+- I ran nothing: no tests, lint, ratchet, type check or browser, so whether the new tests pass, or fail without the fix, is by reading only.
+- Whether current browsers send a blur when a focused input becomes disabled.
+- Where focus lands in a `keepMounted` popup after the down arrow.
+- The rest of the branch beyond what these findings needed, including the calendar-next internals, the parity numbers in the handoff and roadmap, and the other libraries that came in with the merge from main.

@@ -119,6 +119,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
+	host: { '[attr.id]': 'null' },
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });

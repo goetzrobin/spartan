@@ -55,10 +55,27 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `BrnSelectValueBase` is the value part; `BrnSelectValue` and `HlmSelectValue` both host it, so text written straight
     into the helm element is measured.
   - Open for the owner: a label click on an open non-modal select closes it and opens it again, as Base UI does.
-  - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`); name the
-    event after the next press and cancel its listener once the click came; two value parts share one slot; the titles
-    in `brn-select-label-press.spec.ts`; a controlled case for sel-353; a trace for the label of a non-modal select.
-- Next: the notes above, then the filter parts (about 90 traces, `filter-next`), then ng-primitives.
+  - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`; the
+    combobox has the same gap, so an engine request); cancel the next-press listener once the click came; two value
+    parts share one slot.
+- Round 8 is on main (pull request 198). After it, not yet reviewed: `11917fc3` (selng-22, a controlled sel-353, the
+  event `next-press-began`) and the form value in the one-way test. They go with the next unit.
+- `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
+- Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
+  (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
+  new one (`root-id`). Reviews 8 to 10 are in `helper32-reviews/`. Open from
+  review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
+  keys to the typeahead, as in Base UI (ngsel-28).
+- Next, each waits for something on main:
+  1. Trigger rename (engine part included), after helper30's root-102 + B + A. `BrnHandleTrigger.ownerRenamed`,
+     `parts.ownerRenamed()`; two or more renames in one go must not count as a reused list. The diff goes to helper30
+     before the gate. Two triggers without an id share the root id today (broken); an error is proposed to the lead.
+  2. Filterable select (sel-1 to 75, 552, 553), after helper29 moves filter-next's model to core/pure (32e6e725).
+     Agreed with helper29: one `focus` union, `roving` or `virtual` (nests `BrnFilterLive`), fixed by the root
+     directive `brnSelectFilter` (name open with the owner); filter events arrive as one wrapped event; the select
+     keeps its own entries and derives the filter's item and lifecycle events. I add `item-pressed` to the filter
+     model. Inputs are `query`, items are hidden and not removed (both accepted by the owner, record as differences).
+  3. Then ng-primitives.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
@@ -141,8 +158,9 @@ None known.
 - sel-558: focus returns at the start of the close.
 - sel-109, 110: the overlay tree takes a click that a component dispatches for the click that ends the press
   (`model/brn-overlay-press.ts`, `clicked`).
-- sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): a press opens with `release: 'consumed'`
-  (`brn-popover-owner.ts:104`), so `press-released-outside` does not close.
+- sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): the engine is ready since pull request 205. The trigger must send
+  `press-released-inside` / `-outside` from a document `mouseup`; take `release` from whether the pointer is still down,
+  not from its type (a pen may send `mousedown` after the lift), and give `release` its own spec.
 - sel-352 (and 353), as menu-112: `program-close` on a controlled popover that is closed is dropped
   (`brn-popover-closed.ts:164`).
 - sel-161: `item-press` gives no instant (`brn-popover-press-instant.ts`), so a keyboard press on an

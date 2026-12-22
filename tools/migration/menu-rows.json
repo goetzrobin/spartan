@@ -279,7 +279,18 @@
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-label"],
 			"toAliases": ["hlm-%menu%-label"],
-			"sameName": "nothing"
+			"sameName": "notice",
+			"sameNote": "Same name, but the label is the name of the group around it in 2.0, and the menu throws without one."
+		},
+		{
+			"id": "label-group",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlmDropdownMenuLabel without a group around it",
+			"to": "hlm%Name%Label inside a group",
+			"by": "agent",
+			"note": "A label is the name of a group, as in Base UI. Without a group around it the menu throws when it opens: BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup.",
+			"step": "Wrap the label and its items in an element with hlm%Name%Group."
 		},
 		{
 			"id": "part-separator",

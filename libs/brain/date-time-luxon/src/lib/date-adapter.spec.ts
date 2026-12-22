@@ -88,6 +88,10 @@ describe('BrnLuxonDateAdapter', () => {
 		expect(adapter.getYear(date)).toBe(2023);
 	});
 
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(adapter.now())).toBe(12);
+	});
+
 	test('getMonth() should return the month of a date', () => {
 		const date = DateTime.utc(2023, 10, 10);
 		expect(adapter.getMonth(date)).toBe(10);
@@ -194,5 +198,16 @@ describe('BrnLuxonDateAdapter', () => {
 		};
 		const date = adapter.create(values);
 		expect(date).toEqual(DateTime.fromObject(values));
+	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
+
+	test('getIsoDay() should return the Gregorian day in the zone of the date, or null for an invalid date', () => {
+		const date = DateTime.fromISO('2024-12-21T20:00:00.000Z', { zone: 'Asia/Tokyo' });
+		expect(adapter.getIsoDay(date)).toBe('2024-12-22');
+		expect(adapter.getIsoDay(date.reconfigure({ outputCalendar: 'hebrew' }))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(DateTime.invalid('test'))).toBeNull();
 	});
 });

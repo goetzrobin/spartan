@@ -159,6 +159,7 @@
 			"@spartan-ng/helm/context-menu": ["libs/helm/context-menu/src/index.ts"],
 			"@spartan-ng/helm/context-menu-next": ["libs/helm/context-menu-next/src/index.ts"],
 			"@spartan-ng/helm/date-picker": ["libs/helm/date-picker/src/index.ts"],
+			"@spartan-ng/helm/date-picker-next": ["libs/helm/date-picker-next/src/index.ts"],
 			"@spartan-ng/helm/dialog": ["libs/helm/dialog/src/index.ts"],
 			"@spartan-ng/helm/dialog-next": ["libs/helm/dialog-next/src/index.ts"],
 			"@spartan-ng/helm/drawer": ["libs/helm/drawer/src/index.ts"],

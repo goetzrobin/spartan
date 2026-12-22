@@ -1,0 +1,87 @@
+explicit-state: changes needed
+
+The seven explicit-state items are clean. The verdict comes from finding 1 (a wrong day can still be submitted) and finding 2 (the migration row is not fully true). I found no blocker. I read the committed code only. I ran the check's arithmetic in a standalone node script outside the repo and ran nothing from the repo.
+
+## Findings
+
+**1. An app adapter that extends a spartan adapter inherits `getIsoDay`, so the check never runs and a wrong day can be submitted.** (should fix)
+- **Where:** `libs/brain/core/pure/src/date-adapter-defaults.ts:27`; `libs/brain/date-time/src/lib/native-date-adapter.ts:164-166`; row `calendar-adapter-iso-day` in `libs/cli/src/generators/healthcheck/migrations/calendar-1x.json:121-128`.
+- **Status:** confirmed by reading, not run.
+- **Sequence:**
+  - An app wrote `class AppUtcAdapter extends BrnNativeDateAdapter` for 1.x. It overrides `getYear`, `getMonth`, `getDate`, `startOfDay` and so on with the UTC getters.
+  - It compiles, and it inherits a `getIsoDay` that reads `getFullYear/getMonth/getDate`, which are local.
+  - In New York the user picks 18 June (UTC midnight). The calendar shows 18 and the form gets `2025-06-17`. Nothing throws.
+- **Why the row does not help:** its `from` names only adapters that are not Gregorian, and its step says a Gregorian adapter can leave the method out. The hole is older than this commit, but the row now tells such an app it has nothing to do.
+- **Not affected:** a subclass that only changes the calendar and keeps local `Date` values. The inherited Gregorian day is right there.
+- **Fix:** add to the row and to the comment on `getIsoDay` that an adapter which extends one of ours and reads the day in another time zone must override `getIsoDay`. Regenerate the docs copy.
+
+**2. The `calendar-adapter-iso-day` row is not fully true.** (should fix; confirmed by reading)
+- **A Gregorian adapter can also throw.** If its `getTime` does not return milliseconds (seconds, for example), it throws at the first date. The spec asserts this at `date-adapter-defaults.spec.ts:69-72`. The 1.x comment said only "Get the time.", so such an adapter was valid. The row's `from` excludes it, so an agent matching on `from` skips the row. Only the last sentence of `step` mentions it.
+- **It can also throw without a date.** Take an own table-based Hijri adapter that has `supportedDates` but no `getIsoDay`:
+  - In the first or last supported month, `brnCalendarDayKey` builds `beyond-<iso day>` for the days outside the range (`brn-calendar-availability.ts:70`).
+  - `BrnCalendarDay._key` and the helm grid's `track _root.key(day)` call it, so rendering throws with no value and no form.
+- **It does not always throw with a date.** A brain calendar without `<brn-calendar-inputs>`, or a brain date picker without `<brn-date-picker-inputs>`, never reads `submission`. The helm calendar always renders the inputs (`hlm-calendar.ts:79`), and so does the helm date picker (`hlm-date-picker.ts:22`). Both therefore throw even without a `name` or a form.
+- **Fix:** set `from` to "a date adapter of your own is not Gregorian, or its getTime is not milliseconds since 1970". Set the note to "throws as soon as it needs this day: for the hidden form input, and for days outside supportedDates".
+
+**3. With no initial date, the error appears only after the user picks one, and the form can then submit an empty day.** (should fix, low)
+- **Where:** `brn-calendar-inputs.ts:13`, `brn-date-picker-inputs.ts:17`, `brn-calendar-root.ts:238`, `brn-date-picker-store.ts:141`.
+- **Status:** the read path is confirmed. The behaviour after the throw is inferred from Angular, not run.
+- **Sequence:**
+  - An own Buddhist adapter, no default value: the page renders without an error.
+  - In production the user picks a day. The control takes the value, then change detection throws in the inputs' template.
+  - The hidden input keeps `''`. A native submit sends an empty day, and that part of the page stops updating correctly.
+- **Assessment:** no wrong day is sent, so the stated rule holds. With an initial date the error comes at the first render, which is good. A developer who never picks a date ships the fault.
+- **Fix:** have the two inputs components also ask for the ISO day of today when they are created, so the first render fails.
+
+**4. The tests leave out the main user paths.** (should fix, low)
+- `brn-calendar-own-adapter.spec.ts:185-194` covers only an initial date. Nothing covers picking a day with the non-Gregorian adapter, or what the form holds afterwards.
+- No test runs a date picker with an own adapter, although the row and the interface comment both promise the error there.
+- No test combines `supportedDates` with a missing `getIsoDay` (finding 2).
+- No test pins how far off a day may be before the check throws (finding 5).
+
+**5. The check lets a calendar one day off through at most times of the day.** (note; confirmed by running the formula)
+- **Where:** `date-adapter-defaults.ts:32-33`. The window is -16 h to +40 h.
+- **Result in UTC:** one day ahead passes from 08:00; one day behind passes before 16:00.
+- **Who is affected:** in practice almost nobody. I tested the Umm al-Qura, civil Hijri, Persian, Coptic, Ethiopic, Hebrew, Buddhist, Indian and ROC calendars for every day from 1900 to 2150 at midnight UTC. None passes. The Julian calendar is 13 days off today and comes within a day only in some early centuries.
+- **Fix, if wanted:** use the adapter's `getHours`, `getMinutes` and `getSeconds` to compute the exact offset, and require it to be within 16 h. Otherwise record the limit.
+
+**6. The check throws wrongly for extreme years.** (note; confirmed by running the formula)
+- **Where:** `date-adapter-defaults.ts:32`.
+- **Years -8000 to -7901:** they become 0 to 99 after `+8000`, and `Date.UTC` reads those as 1900 to 1999.
+- **Years from about 267,760:** they overflow `Date.UTC` to `NaN`, although `Date` goes on to 275,760.
+- **Fix:** move by whole 400-year cycles chosen from the year, or accept it.
+
+**7. The commit message has no body, and these public changes are not mentioned.** (note; confirmed)
+- `@spartan-ng/brain/core/pure`, and `@spartan-ng/brain/core` through its re-export, now export `brnIsoDay`, `BrnDateParts`, `brnMonthsInYear`, `brnSupportedDates` and `brnGregorianIsoDay`. `brnIsoDay` was internal before.
+- `BrnCalendarDates`, exported by calendar-next and already on main, gains a required `getTime` (`brn-calendar-dates.ts:25`). Code that builds one by hand stops compiling.
+- The `getTime` contract of `BrnDateAdapter` is now stricter than in 1.x.
+- `brnBuddhistDateAdapter`, `brnEthiopicDateAdapter`, `brnHebrewDateAdapter` and `brnHijriDateAdapter` now return `Required<BrnDateAdapter<Date>>`. This is compatible.
+- **Fix:** name them in the commit body or the pull request body.
+
+## What holds
+
+- **Every call goes through the functions.** I found no direct call to the three members outside the adapters and specs. `BrnCalendarSystemDateAdapter` also uses `brnGregorianIsoDay` for the adapter it wraps.
+- **1.x compatibility:** compared with `origin/main`, the interface gains only optional members, so an adapter written for 1.x still satisfies it.
+- **Production:** the throw is not behind a dev-mode check.
+- **Time zones and times of day:** offsets from -12 to +14 are right at both ends of the day. Historic local times (Manila, Juneau, Metlakatla) and Kiritimati pass too.
+- **Early years and invalid dates:** years 50 and -44 are right (spec). An invalid date gives an empty string, not an error.
+- **`monthsInYear` and `supportedDates`:** their rows and comments are true. A 13-month adapter without `monthsInYear` silently loses its last month, and the row says such an adapter needs the method.
+- **Dependencies:** `core` does not import `date-time` or `calendar`, so moving `iso-day.ts` creates no cycle there.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; no event is added or sent.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state kind or event type is new. The new optional members are on the adapter interfaces, not on a state type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit does not touch `tools/ratchet`, adds no `eslint-disable` and weakens no test. `Date.UTC` in `core/pure` is allowed: the pure rule bans only `Date.now`.
+
+## Not checked
+
+- I ran no tests, type check, lint, ratchet, build or browser. That the specs pass and that a 1.x adapter compiles is from reading only.
+- What Angular does in the browser after the throw (finding 3).
+- That the docs copy `migrating-to-2.data.ts` matches the generator's output. The three changed rows read the same in the diff.
+- Server rendering, and the date maths inside the Hijri, Hebrew, Ethiopic and Jalali adapters.
+- The rest of the branch below this commit.

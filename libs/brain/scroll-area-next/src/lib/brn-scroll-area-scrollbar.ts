@@ -10,7 +10,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { brnOptionalBoolean, type BrnOrientation, brnPx } from '@spartan-ng/brain/core';
-import { brnScrollAreaPointerOf } from './brn-scroll-area-dom';
+import { brnReadScrollAreaCapture, brnScrollAreaPointerOf } from './brn-scroll-area-dom';
 import {
 	brnScrollAreaOrientation,
 	injectBrnScrollArea,
@@ -108,6 +108,8 @@ export class BrnScrollAreaScrollbar implements OnInit, OnChanges {
 		const thumb = this._thumb();
 		const origin = event.composedPath()[0] ?? event.target;
 		const onThumb = thumb !== null && origin instanceof Node && thumb.contains(origin);
+		const capture = onThumb ? null : brnReadScrollAreaCapture(untracked(() => this._root.machine()));
+		if (capture !== null) this._root.send(capture);
 		this._root.send({
 			type: 'track-pressed',
 			orientation: untracked(() => this.settings.orientation()),
