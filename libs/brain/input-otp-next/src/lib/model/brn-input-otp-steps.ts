@@ -4,7 +4,6 @@ import {
 	brnInputOtpAutofilled,
 	brnInputOtpEntered,
 	brnInputOtpFocusAt,
-	brnInputOtpFocusedSlot,
 	type BrnInputOtpLiveState,
 	brnInputOtpStay,
 } from './brn-input-otp-entry';
@@ -18,6 +17,7 @@ import type {
 	BrnInputOtpStep,
 } from './brn-input-otp-model';
 import {
+	brnInputOtpAnswered,
 	brnInputOtpChecks,
 	brnInputOtpEntryLocked,
 	brnInputOtpHiddenChanged,
@@ -227,13 +227,7 @@ function live<Slot, Cause>(
 			return hiddenTyped(state, event.text, event.prevented, event.cause, context);
 		}
 		case 'proposal-settled': {
-			if (!event.taken) {
-				const slot = brnInputOtpFocusedSlot(state);
-				if (slot === null) return brnInputOtpStay(state);
-				return { state, commands: [{ type: 'restore-slot', slot }], result: BRN_INPUT_OTP_ACCEPTED };
-			}
-			const { value, focus, complete } = event;
-			return moved({ ...state, pending: { kind: 'awaiting', value, focus, complete } });
+			return brnInputOtpAnswered(state, event);
 		}
 		case 'value-changed': {
 			return brnInputOtpSettled(state, context);
