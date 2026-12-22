@@ -20,8 +20,8 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Six traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` is open. `ng-sa-1` and
+layout effect that never runs on the server. Five traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner. `ng-sa-1` and
 `ng-sa-2` are intended changes, recorded as tests and in `scroll-area-1x.json`.
 
 ## Differences
@@ -237,8 +237,8 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ### subtree animations
 
-1. `sa-95` **releases a completed animation target while another animation is paused** (browser; gap)
-   Open, a question for the owner. Upstream (`viewport/ScrollAreaViewport.test.tsx:150-201`) animates two children, finishes one, removes it, forces garbage collection over CDP (`:198`) and asserts the removed target is collected (`:200`) and the other animation is still paused (`:201`). It cannot be observed here: under the Angular vite plugin that compiles our specs, even a plain detached `<div>` with no reference is never collected (control case, no scroll area); with the plugin off the target is collected. Faithful substitute to decide on: a spec compiled without the Angular plugin that runs only the animation wait (the `after-animations` command of the core time executor: `brnFiniteAnimations` with `subtree` and the `Promise.all` continuation in `libs/brain/core/src/time/brn-time-executor.ts`) against real animations and checks collection, or an assertion that the executor keeps no `Animation` reference.
+1. `sa-95` **releases a completed animation target while another animation is paused** (browser)
+   A different assertion than upstream's (owner's decision, 22 Dec). Upstream (`viewport/ScrollAreaViewport.test.tsx:150-201`) forces a garbage collection over CDP (`:198`) and asserts that the removed target is collected (`:200`). That cannot be observed here: under the Angular vite plugin that compiles our specs even a plain detached `<div>` without any reference is never collected (control case, no scroll area). The port runs the same steps and then asserts that nothing our wait keeps alive leads to the finished `Animation` or its target. It starts at the time executor, the state of the model, and the promises passed to and returned by `Promise.all`, and follows fields, map entries, promise values and closure variables over CDP (`brn-scroll-area-references.test.ts`). It does not follow DOM nodes, the host of the executor or zone.js. A second test plants a reference in a field, a map, a promise and a closure and expects all four to be found. The port asserts like upstream that the other animation is still paused (`:201`).
 2. `sa-96` **recomputes overflow after a subtree animation finishes with %s** (browser)
 3. `sa-97` **ignores an animation finishing after its viewport unmounts** (browser)
 
