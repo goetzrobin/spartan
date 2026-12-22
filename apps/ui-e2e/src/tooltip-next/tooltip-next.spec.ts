@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
 
 const a11yRules = {
@@ -107,6 +108,37 @@ test.describe('tooltip-next logical sides', () => {
 	}
 });
 
+// The time between two Playwright steps depends on the machine, so the page takes both times itself:
+// when the pointer enters the trigger and when its tooltip is added. Call it before the hover.
+async function measureOpening(page: Page, name: string): Promise<() => Promise<number>> {
+	const measurement = await page.evaluateHandle((name) => {
+		const trigger = document.querySelector(`#${name}-trigger`);
+		if (trigger === null) throw new Error(`no trigger for ${name}`);
+		const isOpen = () => document.querySelector(`#${name}-tooltip`) !== null;
+		const elapsed = new Promise<number>((resolve, reject) => {
+			trigger.addEventListener(
+				'pointerenter',
+				() => {
+					const enteredAt = performance.now();
+					if (isOpen()) {
+						reject(new Error(`the ${name} tooltip was open before the pointer entered its trigger`));
+						return;
+					}
+					const observer = new MutationObserver(() => {
+						if (!isOpen()) return;
+						observer.disconnect();
+						resolve(performance.now() - enteredAt);
+					});
+					observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
+				},
+				{ capture: true, once: true },
+			);
+		});
+		return { elapsed };
+	}, name);
+	return () => measurement.evaluate(({ elapsed }) => elapsed);
+}
+
 test.describe('tooltip-next provider', () => {
 	test.beforeEach(async ({ page }) => {
 		await gotoStory(page, 'tooltip-next--provider');
@@ -115,13 +147,21 @@ test.describe('tooltip-next provider', () => {
 	test('waits for the delay of the provider first, then opens the next tooltip at once [tt-92, tt-97]', async ({
 		page,
 	}) => {
-		await page.locator('#bold-trigger').hover();
-		await page.waitForTimeout(300);
+		const provider = page.locator('[hlmTooltipProvider]');
+		const delay = Number(await provider.getAttribute('delay'));
+		expect(delay, 'the story sets a delay to wait for').toBeGreaterThan(0);
+
 		await expect(page.locator('#bold-tooltip')).toHaveCount(0);
+		const boldOpened = await measureOpening(page, 'bold');
+		await page.locator('#bold-trigger').hover();
+		expect(await boldOpened()).toBeGreaterThanOrEqual(delay);
 		await expect(page.locator('#bold-tooltip')).toBeVisible();
 
+		await expect(page.locator('#italic-tooltip')).toHaveCount(0);
+		const italicOpened = await measureOpening(page, 'italic');
 		await page.locator('#italic-trigger').hover();
-		await expect(page.locator('#italic-tooltip')).toBeVisible({ timeout: 300 });
+		expect(await italicOpened()).toBeLessThan(delay / 2);
+		await expect(page.locator('#italic-tooltip')).toBeVisible();
 		await expect(page.locator('#italic-tooltip')).toHaveAttribute('data-instant', 'delay');
 		await expect(page.locator('#bold-tooltip')).toHaveCount(0);
 	});
