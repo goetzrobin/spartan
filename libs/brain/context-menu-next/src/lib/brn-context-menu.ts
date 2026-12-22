@@ -108,7 +108,7 @@ export class BrnContextMenu {
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			closeOnOutsidePress: () => brnClosesOnOutsidePress(this._guard.state()),
 			announces: () => true,
 			announced: (announcement) => {

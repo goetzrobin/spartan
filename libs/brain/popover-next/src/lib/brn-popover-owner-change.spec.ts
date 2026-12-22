@@ -39,7 +39,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover owner change (%s)', (_mode, p
 		const fixture = TestBed.createComponent(Host);
 		await fixture.whenStable();
 		const seen: { change: BrnPopoverOwnerChange; mounted: boolean }[] = [];
-		fixture.componentInstance.popover().behavior.use({
+		fixture.componentInstance.popover().behavior.add({
 			ownerChanged: (change) => {
 				seen.push({ change, mounted: document.querySelector('[data-testid="text"]') !== null });
 			},

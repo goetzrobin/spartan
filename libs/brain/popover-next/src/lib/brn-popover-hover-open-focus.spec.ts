@@ -25,7 +25,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus of a hover open (%s)', 
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(HoverFocusHost);
 		await settle(fixture);
-		fixture.componentInstance.popover().behavior.use({ hoverOpenFocus: () => hoverOpenFocus });
+		fixture.componentInstance.popover().behavior.add({ hoverOpenFocus: () => hoverOpenFocus });
 		await userEvent.hover(get('trigger'));
 		await until(fixture, () => find('popup') !== null);
 		await settle(fixture);
