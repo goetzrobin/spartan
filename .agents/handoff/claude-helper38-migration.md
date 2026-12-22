@@ -342,6 +342,12 @@ it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot 
    old copy ignores. A changed tabs copy is kept and reported, and its lists are left.
 5. An obsolete helm file goes in the same run as the obsolete file that imports it.
 
+## Open: two messages the fence does not list
+
+`tooltip-2.ts` and `removed-names-2.ts` render map rows with `describeFinding`, as `hover-card-2.ts` and `menus-2.ts` do.
+`tools/fence/__tests__/sources.test.mjs` allows that only for the files in its list `DYNAMIC`, so the CI job `ratchet` is
+red until the lead or the owner decides about two entries. `tooltip-2.spec.ts` checks the grammar of every row they use.
+
 ## Independent review of a47cd5e3, unedited
 
 All nine findings are handled in the next `fix(cli)` commit, with tests that failed first.
