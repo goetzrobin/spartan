@@ -109,6 +109,6 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 		expect(left.commands).toContainEqual({ type: 'focus-popup' });
 		expect(focusingOf(left.state)).toEqual({ item: null, reason: 'pointer' });
 		const blurred = send(left.state, { type: 'item-blurred', item: 'c' }).state;
-		expect(blurred).toMatchObject({ highlighted: null, highlightReason: 'pointer', focusing: null });
+		expect(blurred).toMatchObject({ focus: { highlighted: null, highlightReason: 'pointer', focusing: null } });
 	});
 });

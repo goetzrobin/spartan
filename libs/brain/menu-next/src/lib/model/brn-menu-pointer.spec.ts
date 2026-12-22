@@ -1,3 +1,4 @@
+import { BRN_FILTER_NO_KEY_RESULT } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import { after, context, ENTRIES, INSIDE, type TestEvent } from './brn-menu-table-fixture.test';
 import { nextBrnMenuState } from './brn-menu-update';
@@ -19,7 +20,7 @@ describe('the point a menu holds for the pointer', () => {
 			{ type: 'item-focused', item: 'c' },
 		);
 		const step = nextBrnMenuState(rested, moveTo('b'), context);
-		expect(step).toEqual({ state: rested, commands: [], result: { pointer: 'free' } });
+		expect(step).toEqual({ state: rested, commands: [], result: { pointer: 'free', key: BRN_FILTER_NO_KEY_RESULT } });
 	});
 
 	it('takes the first move with no point held, wherever it is [old-menu-9]', () => {
