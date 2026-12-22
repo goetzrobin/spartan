@@ -1,0 +1,53 @@
+# Handoff: helper36, sweep of the near-done primitives
+
+Branch `claude/helper36-sweep`, from main `fe0627fc`. Primitives: toast, drawer, scroll area, message
+scroller, questionnaire, composite, command.
+
+## State
+
+- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `fd41ae62`.
+- No red or parked tests.
+
+## Sort of the 53 open traces
+
+| Primitive        | (a) plain port       | (b) behaviour change                       | (c) blocked            | (d) owner                                                                                       |
+| ---------------- | -------------------- | ------------------------------------------ | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| Toast            | `ngtoast-113`, `114` |                                            |                        | `toast-34`, `43` to `46`, `112`, `158` to `161`, `168`, `171`, `174`, `ngtoast-74`, `75`, `111` |
+| Drawer           | `drw-51`, `125`      | `drw-13`, `39` to `43`, `55`, `171`, `188` | `drw-288`              |                                                                                                 |
+| Scroll area      |                      |                                            | `sa-4` to `8` (PR 148) | `sa-87`, `sa-95`, `ng-sa-1`, `ng-sa-2`                                                          |
+| Message scroller | `msc-88` to `93`     | `msc-34`, `35`, `74`                       |                        |                                                                                                 |
+| Questionnaire    |                      | `qst-22`                                   |                        | `qst-35`                                                                                        |
+| Composite        | `cmp-148`            | `cmp-149`                                  |                        |                                                                                                 |
+| Command          |                      |                                            |                        | `cmd-6`                                                                                         |
+
+## Done on this branch
+
+- Every trace of toast, drawer, message scroller, questionnaire, composite and command.
+- Scroll area: `ng-sa-1`, `ng-sa-2`. Open: `sa-4` to `sa-8` (PR 148), `sa-87`, `sa-95` (owner).
+- Shared: `BrnDialogPopup` stops composite keys inside a toolbar (`00ea6483`); `composite-next` has the marker
+  `data-composite-root`.
+
+## Queue
+
+Nothing of this branch is left. The scroll area traces above wait for PR 148 and the owner.
+
+## Reviews
+
+Full texts in `helper36-reviews/`: `branch-review-1` (at `e07e62ea`) and `branch-review-2` (at `1f921efb`) read the whole
+branch; `review-1` (`c4587e3d`), `review-2` (`0549abd9`) and `review-3` (`2923daef`, a fresh agent) read the drawer drag;
+`review-4` reads what came after `2923daef`.
+
+## Gotchas
+
+- A drag of the drawer is measured from its first move, not from the press (`baseline: 'first-move'`). A model spec that
+  starts a swipe needs one move to set the baseline and a second one to move the popup.
+- The container has Chromium build 1243, Playwright 1.65.1 expects 1255. Run vitest with
+  `PLAYWRIGHT_BROWSERS_PATH` set to a directory outside the repo that links
+  `chromium-1255` and `chromium_headless_shell-1255` to the installed builds.
+- Garbage collection of plain objects is observable in the browser project over CDP
+  (`HeapProfiler.collectGarbage`), with the Angular plugin on. `drw-51` uses it.
+- shadcn's drain formula shrinks the room again on the resize it causes, so a scroll partway into the room ends at
+  the live edge. Ported as it is.
+- `msc-74` depends on the 180 ms automatic-scroll timer, as in shadcn; its port stops `setTimeout`.
+- `sa-95`: plain objects are collected in the browser project (`drw-51`), so its note about a detached `<div>` never
+  being collected is worth a second look.

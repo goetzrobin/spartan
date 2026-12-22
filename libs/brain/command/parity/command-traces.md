@@ -202,8 +202,8 @@ The Playwright tests of cmdk 1.1.1 (`test/*.test.ts`), file by file. Each runs a
    command--default.spec.ts: "first option should be selected by default. Typing bil, should show and select only billing (… Click on billing should select billing)".
 5. `cmd-5` **ArrowDown and ArrowUp move the active item and skip disabled items** (browser; covered)
    Covered by `apps/ui-e2e/src/command-next/command-next.spec.ts`: "filters by typing, and the arrows move the highlight past the disabled item". `libs/brain/command-next/src/lib/brn-command-cmdk-keybinds.spec.ts`: "moves the highlight with ArrowUp and ArrowDown".
-6. `cmd-6` **Home and End go to the first and last item, and the arrows wrap** (browser; gap)
-   1.x: `withHomeAndEnd()` and `withWrap()` on the key manager. command-next wraps the arrows (`brn-command-cmdk-keybinds.spec.ts`: "wraps the arrows by default and leaves Home and End to the text of the input"), and by the owner's decision Home and End edit the text instead (migration row `command-1x:home-end`), so this trace stays open.
+6. `cmd-6` **Home and End go to the first and last item, and the arrows wrap** (browser)
+   1.x: `withHomeAndEnd()` and `withWrap()` on the key manager. command-next wraps the arrows (`brn-command-cmdk-keybinds.spec.ts`: "wraps the arrows by default and leaves Home and End to the text of the input"), and by the owner's decision Home and End edit the text instead (migration row `command-1x:home-end`): a recorded difference, as that test (owner decision of 21 December).
 7. `cmd-7` **Enter emits `selected` on the active item** (browser; covered)
    `libs/brain/command-next/src/lib/brn-command-own.spec.ts`: "selects the highlighted item on Enter, with the reason".
 8. `cmd-8` **a group hides when none of its items match, and separators hide while searching** (browser; covered)

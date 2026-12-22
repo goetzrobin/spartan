@@ -1,0 +1,70 @@
+# Whole change: `git diff origin/main...e07e62ea`
+
+```
+explicit-state: changes needed
+```
+
+## Findings
+
+**1. `libs/brain/message-scroller-next/src/lib/model/brn-message-scroller-released-room.ts:17-26` and `brn-message-scroller-draft.ts:131` (with `brn-message-scroller-follow.ts:19-22`). Checklist item 2. Severity: should fix.**
+- **Hidden state:** "the reader is free-scrolling with a released turn's room still below the reply".
+- It is worked out twice from several fields, and the two versions differ:
+  - `brnMessageScrollerRoomUse` uses `free-scrolling && spacerHeight > 0 && autoScroll && releasedRoom !== 'keep' && autoscrolling is off`.
+  - `followMode` uses `spacerHeight > 0 && releasedRoom === 'drain'`, then `autoScroll` in `observeFollow`. It ignores `autoscrolling`.
+- **Effect:** a commit can answer `reached-released-room` ("stay, draining will handle it") on a path where nothing drains. The reader then sits at the bottom of the empty room without following until another scroll or resize. I ran the pure `update` in a scratch script (no vitest), with a 100px room and the reader at its end:
+
+| Case | Result |
+|---|---|
+| Control: `scrolled` | `following-bottom`, room 0 |
+| `scrolled` while `autoscrolling` is on, then its `wait-ended` (`brn-message-scroller-update.ts:154`) | stays `free-scrolling`, room 100, no commands |
+| `settings-changed` turns `autoScroll` on (`brn-message-scroller-update.ts:107`), `releasedRoom: 'drain'` | stays `free-scrolling`, room 100, no commands |
+| The same `settings-changed` with `releasedRoom: 'keep'` (the previous behaviour) | `following-bottom` |
+
+- **Explicit form:** give the mode the fact, as `anchored-to-message` already does with `room`. For example `{ kind: 'free-scrolling'; room: 'none' | 'released' }`, or a separate kind `free-scrolling-over-room`. Set it when an anchored turn is released and clear it when the spacer reaches 0. The follow step and the drain step should both read that field, or one shared derivation, and commits from `wait-ended` and `settings-changed` should go through the drain.
+
+**2. `libs/brain/message-scroller-next/src/lib/model/brn-message-scroller-table-fixture.test.ts:95` and `brn-message-scroller-transition-table.spec.ts`. Checklist item 5. Severity: should fix.**
+- **Hidden state:** the same one, "free-scrolling over a released room".
+- The table's only `free-scrolling` start has `spacerHeight: 0`, so the new behaviour has no decided outcome per event. The coverage check cannot notice, because the mode has no kind of its own. The new `brn-message-scroller-released-room.spec.ts` tests the `RoomUse` helper, not state and event pairs. The two stuck cases in finding 1 are such undecided pairs.
+- **Explicit form:** add a row for the new kind or field against every column, including `scrolled` inside the room and at its end, `wait-ended/frame` with a resize due, `wait-ended/autoscrolling`, and `settings-changed/auto-scroll-on`.
+
+**3. `libs/brain/drawer-next/src/lib/brn-drawer.ts:229` and `libs/brain/dialog-next/src/lib/brn-dialog.ts:82`. Checklist item 1. Severity: note.**
+- **Hidden state:** "which of two `initialFocus` sources wins" is decided by constructor order.
+- The drawer now has its own `initialFocus` input, while the hosted `BrnDialog` still registers `initialFocus: () => this.initialFocus()`, always `true`. The drawer wins only because its `behavior.use` call runs later. The dialog's input is still public but has no effect in a drawer.
+- **Explicit form:** one source. For example, let the dialog read a provided default (a dialog config or token field `initialFocus: 'first-tabbable' | 'popup'`) and have the drawer provide `'popup'`.
+
+**4. `libs/brain/questionnaire-next/src/lib/brn-questionnaire-1x-forms.spec.ts:178`. Checklist item 7. Severity: note.**
+- **Hidden state:** none; this is about test coverage.
+- `old-qst-27` now runs only with `itemNameAttribute: true`. The behaviour change has a migration row (`item-name-attribute`), so this is a recorded break. However, the test's visibility assertions for `[formField]` no longer run under the default configuration.
+- **Explicit form:** run the two `hidden` assertions with the default config, and keep only the `name` assertion under the option.
+
+## Checklist
+
+1. **Stored state outside the model:** no new mutable field, module container, timer, writable signal or effect. One order dependence: `brn-drawer.ts:229` over `brn-dialog.ts:82` (finding 3). `data-composite-root` (`brn-composite-root.ts:76`, read at `brn-composite-dom.ts:32`) is a constant marker, never written later, so I do not count it as state.
+2. **Re-derived modes:** `brn-message-scroller-released-room.ts:17-26` and `brn-message-scroller-draft.ts:131` (finding 1).
+3. **Untrue events:** none found. The drawer only sets `closeWatcher` (`brn-drawer.ts:228`), and the engine observes and sends `close-requested` itself.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** free-scrolling over a released room has no table row (finding 2). The new `reached-released-room` observation is decided for every mode in `brn-message-scroller-follow.spec.ts:12-48`. No `default:` branch and no optional state field was added.
+6. **Coordination outside a model:** none found. `brn-dialog.ts:125-127` decides per key event from DOM ancestry and keeps nothing.
+7. **Ratchet:** none found in the numbers. Nothing under `tools/ratchet` changed, `pnpm ratchet --only explicitState --report` says "ok, no count is above its baseline", and there is no new `eslint-disable` and no allowlist growth. The seven `parity/baseline.json` "done" counts went up, which is their intended direction; the diff cannot show whether they were edited by hand. One test was narrowed to an option (finding 4).
+
+---
+
+# Single commit: `00ea6483`
+
+```
+explicit-state: pass
+```
+
+## Findings
+
+None.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `BrnDialogPopup` gains only a `readonly` element reference (`brn-dialog.ts:123`). `data-composite-root` (`brn-composite-root.ts:76`) is read back through `closest` (`brn-composite-dom.ts:32`), but it is a static host attribute that never changes. It answers "is there a composite root above this popup in the DOM", which is the path the key event bubbles along.
+2. **Re-derived modes:** none found. `brn-composite-dom.ts:32` combines a key check with an ancestry check, not state fields.
+3. **Untrue events:** none found. `brn-dialog.ts:125-127` sends no model event; it only stops propagation of the DOM event.
+4. **Intercepted outputs:** none found. Only a DOM `keydown` is stopped, and only for arrow, Home and End. The engine's document `keydown` listener acts on Escape alone (`brn-overlay-tree.ts:104-107`), so it loses nothing.
+5. **Undecided pairs:** none found. No state kind, event type, switch or state field was added.
+6. **Coordination outside a model:** none found. The popup makes a stateless decision per event and tracks no other instance.
+7. **Ratchet:** none found. No baseline, allowlist, lint or rule change. The commit only adds tests; no existing test was changed.

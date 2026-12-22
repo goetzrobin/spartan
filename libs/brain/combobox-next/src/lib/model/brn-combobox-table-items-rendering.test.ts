@@ -16,6 +16,8 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'matching-changed': 'same | - | -',
 		'labels-changed':
 			'closed "Blueberry" value=Banana [b] forced list-rendering autofill="elderberry" | - | input "Blueberry" none',
+		'collection-changed':
+			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendering | - | propose Elderberry none by none',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] forced list-rendering | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] forced list-rendering | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] forced list-rendering | - | -',
@@ -126,8 +128,9 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
 		'list-removed': 'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" | - | -',
-		'added-items-rendered': 'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered':
+			'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
+		'list-changes-rendered/label-match':
 			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendered | - | propose Date none by none',
 		'popup-opened':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | report b@1 none, scroll b',
@@ -152,6 +155,8 @@ export const ITEMS_RENDERING_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
 		'labels-changed':
 			'open "Blueberry" value=Banana [b*@0/none] forced list-rendering autofill="elderberry" pointer | - | input "Blueberry" none',
+		'collection-changed':
+			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced list-rendering pointer | - | propose Elderberry none by none',
 		'value-changed':
 			'open "Cherry" value=Cherry [a b c d] forced list-rendering pointer | - | input "Cherry" none, report none@-1 none',
 		'value-changed/echo': 'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering pointer | - | -',
@@ -275,9 +280,9 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'list-rendered':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | -',
 		'list-removed': 'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | -',
-		'added-items-rendered':
+		'list-changes-rendered':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered/label-match':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced list-rendered pointer | - | propose Date none by none',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',

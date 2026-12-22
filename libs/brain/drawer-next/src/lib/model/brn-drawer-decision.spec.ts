@@ -46,7 +46,8 @@ function selected(state: BrnDrawerState): unknown {
 }
 
 const pressedAndDragged = after([
-	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(100, 400) },
 ]);
 const released: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(200, 2000) };
@@ -94,7 +95,8 @@ describe('BrnDrawer snap point change, answered by the parent', () => {
 	it('rejects the dismissal when the change to no snap point is cancelled', () => {
 		const flicked: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(380, 420) };
 		const dragged = after([
-			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 			{ type: 'swipe-moved', source: mouse, pointer: pointer(300, 400) },
 		]);
 		const step = nextBrnDrawerState(dragged, flicked, context);
