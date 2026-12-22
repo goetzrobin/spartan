@@ -3,6 +3,7 @@ import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverBehaviors } from './brn-popover-behavior';
 import type { BrnPopoverNesting } from './brn-popover-nesting';
 import type { BrnPopoverViewportRef } from './brn-popover-registry';
+import type { BrnPopoverReports } from './brn-popover-report';
 import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnHoverExitCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
@@ -23,7 +24,6 @@ export interface BrnPopoverRunnerHost {
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
 	holdsFocus(): boolean;
-	isOpen(): boolean;
 	kind(): BrnOverlayKind;
 	mountView(): void;
 	unmountView(): void;
@@ -31,7 +31,7 @@ export interface BrnPopoverRunnerHost {
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
 	emit(event: BrnPopoverEvent, cause: Event | null): BrnPopoverDecision;
-	completeChange(open: boolean): void;
+	readonly reports: Pick<BrnPopoverReports, 'complete' | 'owe' | 'withdraw' | 'destroy'>;
 	readonly behavior: Pick<
 		BrnPopoverBehaviors,
 		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'closeWatcher'

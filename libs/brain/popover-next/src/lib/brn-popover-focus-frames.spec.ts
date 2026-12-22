@@ -175,6 +175,53 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus frames (%s)', (_mode, p
 		expect(document.activeElement).toBe(focused());
 	});
 
+	it('drops the focus re-check of a popover that closed before its frame, also when it reopens', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => find('popup') !== null && document.activeElement === find('remove'));
+		const runFrames = holdFrames();
+		fire(get('remove'), 'click', { detail: 1 });
+		fixture.detectChanges();
+		await pause(50);
+		expect(document.activeElement).toBe(get('popup'));
+
+		get('popup').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		fixture.detectChanges();
+		await pause(50);
+		expect(find('popup')).toBeNull();
+		pressTrigger(get('trigger'));
+		fixture.detectChanges();
+		await pause(50);
+		expect(find('popup')).not.toBeNull();
+		blurActive();
+		runFrames();
+
+		expect(document.activeElement).toBe(document.body);
+	});
+
+	it('drops the focus re-check of a popover that closes before the render after the focus loss', async () => {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => find('popup') !== null && document.activeElement === find('remove'));
+		const runFrames = holdFrames();
+		fire(get('remove'), 'click', { detail: 1 });
+		fixture.detectChanges();
+		expect(find('remove')).toBeNull();
+		await pause(0);
+		expect(document.activeElement).toBe(get('popup'));
+
+		get('popup').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+		fixture.detectChanges();
+		await pause(50);
+		expect(find('popup')).toBeNull();
+		pressTrigger(get('trigger'));
+		fixture.detectChanges();
+		await pause(50);
+		expect(find('popup')).not.toBeNull();
+		blurActive();
+		runFrames();
+
+		expect(document.activeElement).toBe(document.body);
+	});
+
 	it('moves focus to the popup when the focused element inside it is removed [focus-conformance-34]', async () => {
 		await userEvent.click(get('trigger'));
 		await until(fixture, () => find('popup') !== null && document.activeElement === find('remove'));

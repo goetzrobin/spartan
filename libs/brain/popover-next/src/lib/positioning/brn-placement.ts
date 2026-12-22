@@ -1,4 +1,6 @@
-export type BrnSide = 'top' | 'right' | 'bottom' | 'left';
+import type { BrnSide } from '@spartan-ng/brain/core';
+
+export type { BrnSide };
 export type BrnLogicalSide = 'inline-start' | 'inline-end';
 export type BrnSideSetting = BrnSide | BrnLogicalSide;
 export type BrnAlign = 'start' | 'center' | 'end';
