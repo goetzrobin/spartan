@@ -109,6 +109,17 @@ describe('a text typed for a date picker', () => {
 		expect(value).toEqual(parsed(range(june(15), june(20))));
 	});
 
+	it('splits at a separator that is a word only where the word stands alone', () => {
+		const april = (day: number): Date => at(2025, 4, day);
+		const spanish = (text: string): Date | null => {
+			const match = /^(\d+) de abril$/.exec(text);
+			return match === null ? null : april(Number(match[1]));
+		};
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 de abril a 7 de abril', spanish, ' a ');
+		expect(value).toEqual(parsed(range(april(5), april(7))));
+		expect(brnDatePickerSeparatorClashes('range', '5 de abril', ' a ')).toBe(false);
+	});
+
 	it('cannot be split again when a date has the separator', () => {
 		expect(brnDatePickerSeparatorClashes('single', 'Jun 15, 2024', ', ')).toBe(false);
 		expect(brnDatePickerSeparatorClashes('multiple', 'Jun 15, 2024', ', ')).toBe(true);

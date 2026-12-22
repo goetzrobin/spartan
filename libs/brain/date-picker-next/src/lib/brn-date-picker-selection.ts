@@ -12,7 +12,7 @@ import {
 } from '@spartan-ng/brain/calendar-next';
 import type { BrnDatePickerParsed } from './model/brn-date-picker-text-model';
 
-export type BrnDatePickerMode = Exclude<BrnCalendarMode, 'range'>;
+export type BrnDatePickerMode = BrnCalendarMode;
 
 export type BrnDatePickerSeparators = Readonly<Record<Exclude<BrnCalendarMode, 'single'>, string>>;
 
@@ -74,8 +74,11 @@ export function brnDatePickerJoined<D>(
 	return brnDatePickerDates(selection).map(format).join(separator);
 }
 
+const WORD_END = /[\p{L}\p{N}]$/u;
+
 function splitAt(separator: string): string {
-	return separator.trimEnd() === '' ? separator : separator.trimEnd();
+	const trimmed = separator.trimEnd();
+	return trimmed === '' || WORD_END.test(trimmed) ? separator : trimmed;
 }
 
 export function brnDatePickerSeparatorClashes(mode: BrnCalendarMode, text: string, separator: string): boolean {
