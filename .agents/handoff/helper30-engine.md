@@ -188,6 +188,24 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - the menu trigger sends no release while its open is only requested (`_active()` in
       `brn-menu-trigger.ts`), so a controlled hover menu keeps the old fault. That is for the menu's helper;
     - a spec in select-next for the `release` it sends (mouse, pen, touch), with the release events of sel-374.
+20. brnProgram (commit 38f93dd78 on `claude/helper30-program`): a throwing command no longer stops the later
+    ones. It lands only together with helper31's form-control `failed` change (one pull request, this commit
+    first) and after the field-next fix. Still to do there: flatten a nested `AggregateError`, a message that
+    also fits an error of `update`, and the rule in AGENTS.md: a model lists a command only if it is true
+    without the one before it. Review: finding 1 (field-next), finding 2 (form-control-next).
+21. field-next (local branch `helper30-field`): a validator that throws is `validator-failed`, as Base UI.
+22. nav-127: state the timing in the test (wait until the list has no `pointer-events: none`, then move one
+    pixel). No behaviour change, decided by the owner: "keep as base ui". Check nav-128 and
+    `brn-navigation-menu-size-transitions.spec.ts` for the same shape.
+23. The command loop of `brn-popover-runner.ts` stops at the first throw too. Design note first: there a later
+    command can depend on an earlier one (mount, then focus).
+24. helper32 builds the rename of triggers whose root id changed, after this branch is on main. In the same
+    unit: two or more renames in one go are taken for a reused list, and an open popover loses its trigger.
+25. From helper33, the lead decides on priority:
+    - `announce-opened` carries only `by`. Combobox needs the reason of the request that was granted, also when
+      a controlled parent answers it, and none when the parent opened without a request;
+    - a close that a controlled parent refuses is not announced. Base UI clears the combobox input on the close
+      request (cbx-452).
 
 ## Gotchas
 
