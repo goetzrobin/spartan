@@ -29,7 +29,12 @@ export function injectBrnCalendarZones<D>(
 		dates: computed(() => datesIn(zoneOf(own(), owner))),
 		datesIn,
 		watchOwner: (changed) => {
-			if (owner !== null) destroyRef.onDestroy(owner.watchTimeZone((previous) => changed(datesIn(previous))));
+			if (owner !== null)
+				destroyRef.onDestroy(
+					owner.watchTimeZone((previous) => {
+						changed(datesIn(previous));
+					}),
+				);
 		},
 	};
 }
