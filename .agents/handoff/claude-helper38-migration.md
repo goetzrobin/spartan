@@ -336,7 +336,8 @@ it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot 
 2. A run that raises brain to 2.0 ends with a message that the 2.0 migration did not run, and the command to run
    again. In the JSON report it is the `reason` of the dependency check.
 3. The `Floating UI` check adds `@floating-ui/dom` where a 2.x library that needs it is imported, and the `ui`
-   generator adds it with those libraries. A test keeps the list equal to what the brain sources import.
+   generator adds it with those libraries. It goes by the brain of the workspace: the peer range of a
+   library still names 1.11.3, and the smoke matrix of CI showed that the generator added nothing because of it. A test keeps the list equal to what the brain sources import.
 4. Tabs migrate in one run. The tabs fix replaces the unchanged 1.x tabs copies itself, before it writes the lists,
    and its question says so. Declining `Helm copies` can no longer leave lists with an `activateOnFocus` that the
    old copy ignores. A changed tabs copy is kept and reported, and its lists are left.
@@ -344,9 +345,46 @@ it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot 
 
 ## Open: two messages the fence does not list
 
-`tooltip-2.ts` and `removed-names-2.ts` render map rows with `describeFinding`, as `hover-card-2.ts` and `menus-2.ts` do.
-`tools/fence/__tests__/sources.test.mjs` allows that only for the files in its list `DYNAMIC`, so the CI job `ratchet` is
-red until the lead or the owner decides about two entries. `tooltip-2.spec.ts` checks the grammar of every row they use.
+The CI job `ratchet` is red on one test, "builds no message at runtime except the listed ones" in
+`tools/fence/__tests__/sources.test.mjs`. Its list `DYNAMIC` is an allowlist, so only the owner extends it.
+
+- `healthchecks/tooltip-2.ts`, `describeFinding(rows, file, finding)`: 10 rows of `tooltip-1x.json`.
+- `healthchecks/removed-names-2.ts`, `describeFinding(REMOVED_NAMES_MAPS[map], file, finding)`: 15 rows of the maps of
+  dialog, sheet, tabs, collapsible, toggle and toggle group.
+- Both use the builder that `hover-card-2.ts` and `menus-2.ts` use, and those are in the list.
+- The reason in the list says that `migration-findings.test.mjs` checks every row. That is not true yet for these seven
+  maps, so the change should add the covered rows there too. Until then `tooltip-2.spec.ts` checks the main rules.
+
+The command below prints the 25 rows and runs `fenceProblems` of the fence on each, with and without a fix. Its result
+was `25 rows, 0 messages with a problem`. Run it in the root of the repository.
+
+```bash
+node --input-type=module -e "
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const root = process.cwd();
+const { fenceProblems } = await import(pathToFileURL(root + '/tools/fence/fence-message.mjs').href);
+const load = createRequire(root + '/package.json')('jiti')(root);
+const dir = root + '/libs/cli/src/generators/healthcheck/';
+const { describeFinding, rowsById } = load(dir + 'utils/overlay-migration.ts');
+const { TOOLTIP_ROWS_COVERED } = load(dir + 'healthchecks/tooltip-2.ts');
+const { REMOVED_NAMES_MAPS, REMOVED_NAMES_ROWS } = load(dir + 'healthchecks/removed-names-2.ts');
+const tooltip = rowsById(load(dir + 'migrations/tooltip-1x.json'));
+const all = [
+  ...TOOLTIP_ROWS_COVERED.map((row) => ['tooltip', row, tooltip]),
+  ...REMOVED_NAMES_ROWS.map(({ map, row }) => [map, row, REMOVED_NAMES_MAPS[map]]),
+];
+let bad = 0;
+const seen = new Set();
+for (const [map, row, rows] of all) for (const edits of [undefined, []]) {
+  const problems = fenceProblems(describeFinding(rows, 'a.html', { row, line: 3, found: '[found]', edits }));
+  seen.add(map + ':' + row);
+  if (problems.length) { bad++; console.log(map, row, problems); }
+}
+console.log([...seen].join(' '));
+console.log(seen.size + ' rows, ' + bad + ' messages with a problem');
+"
+```
 
 ## Independent review of a47cd5e3, unedited
 
@@ -806,8 +844,8 @@ The code comment says the edits apply "where the template and its component show
 
 ## Independent review of 11f5ea0f, unedited
 
-By an agent that had seen no earlier review. All eight findings are handled in `3209d597`, with tests. Nobody has
-reviewed `7e1b72f6` or `3209d597`. Open, all from the answers and rare:
+By an agent that had seen no earlier review. All eight findings are handled in `3209d597`, with tests. The next
+review covers `7e1b72f6` and `3209d597`. Open, all from the answers and rare:
 
 - The tooltip rewrite reads only the `.ts` file beside a template. A second component on the same template may lack the
   helm parts.
@@ -986,6 +1024,180 @@ On its own the parser mostly misses. The wrong rewrites come from callers treati
 
 The probe worktree is removed and no tracked file in the repo changed. The test runs did write Vitest cache files under the shared `node_modules/.vitest`.
 ````
+
+## Independent review of 7e1b72f6, 3209d597 and cc0b610c, unedited
+
+By a new agent. No blocker and no high finding. Of the rest, only the lost test of the multiple select is fixed. All
+others are open: M1 to M3, L1 to L5, the partly closed 4, 8a and 8e, and the untested mutations. M1 (a half-migrated
+select keeps `<brn-select>` and loses its import) is a regression of `3209d597`. M1, M2 and M3 leave broken code that a
+second run does not report, so they come first.
+
+```text
+# Review of 7e1b72f6, 3209d597 and cc0b610c
+
+## Verdict
+
+**Request changes.** There is no BLOCKER and no HIGH.
+
+- The regressions the previous review rated HIGH are closed: stories, tests and constant templates, the cost, and the tooltip helm check.
+- Finding 4 and two bullets of finding 8 are only partly closed.
+- 3209d597 adds one MEDIUM regression: a select template is left unconverted while its import is removed.
+- cc0b610c changes only message text. It is fine, apart from one small loss of test coverage.
+
+"Base" means 11f5ea0f. I ran the same probe specs on base and on 3209d597 and compared the output. cc0b610c changes none of the results for the eight findings.
+
+## The eight findings
+
+| # | Status | How checked (all ran) |
+|---|---|---|
+| 1. Import removed while a non-literal template uses it | **Closed** for the reported forms | Story, `const` template, config constant, Testing Library, TestBed and a toggle-group story: the file is unchanged and reported "by hand". Two rare forms still fail, see L1. |
+| 2. Cost | **Closed** | See the timings below. |
+| 3. `helmHasParts` accepts a helper name | **Closed** | Simulated the 2.0 helm with the `tooltip-next` sources over three runs, with "Helm copies" applied between runs. With an extra line in the index, or a customised root, the templates stay unchanged in every run. Base rewrote them in run 2. |
+| 4. Template converted while its module keeps the brain import | **Partly closed** | The NgModule case is closed. The same break remains through a shared array or a shared module, see M2. |
+| 5. File with a component and a module | **Closed** | Toggle: unchanged and "by hand"; the committed test covers select. |
+| 6. Tooltip delay | **Closed** | `provideHlmTooltipConfig({ delay })` suppresses `delay="0"`; `position` alone does not. A spread or a variable counts as setting a delay, which is the safe choice. |
+| 7. `aria-describedby` and `attr.id` | **Closed** | Static, `[attr.…]`, interpolated, `bind-attr.id` and `[aria-describedby]` are all left alone. `[id]` is still rewritten, which is right: the trigger has an `id` input (read). |
+| 8a. Same class name in two features | **Partly closed** | Correct in run 1 when both components have the element. Wrong in run 2, and wrong in run 1 when only one has it, see L2. |
+| 8b. Module `exports` | **Closed** | `BrnToggle` leaves `imports`, `exports` and the import statement. |
+| 8c. Collapsible without semicolons | **Closed** | The import is converted and run 2 is clean. Double quotes still fail, see M3. |
+| 8d. Select says "by hand" but writes | **Closed** | Inline and `.html` templates stay unchanged while another file is fixed. |
+| 8e. Mixed file | **Partly closed** | Two messages when the second element has `hlm`. For `<b brnToggle hlm>` beside a plain `<b brnToggle>`, only "accept the fix" is shown; the plain one appears in run 2. |
+| 8f. Unquoted `hlmTooltip=Save` | **Closed** | Covered by the committed test, which fails when the check is removed. |
+
+### Timings
+
+`detect` only, components of about 150 lines, one run each:
+
+| Workspace | Check | Base | 3209d597 |
+|---|---|---|---|
+| 1000 files / 5 modules | toggle | 5826 ms | 71 ms |
+| 1000 files / 5 modules | collapsible | 6127 ms | 21 ms |
+| 1000 files / 5 modules | select | 5456 ms | 25 ms |
+| 2000 files, no spartan code | toggle | 1472 ms | 69 ms |
+| 2000 files, no spartan code | toggle group | 1334 ms | 56 ms |
+| 2000 files / 10 modules | slowest of the four checks (toggle) | not run | 90 ms |
+| 1000 files / 300 modules | slowest of the four checks (toggle) | not run | 596 ms |
+
+## New findings on 7e1b72f6 and 3209d597
+
+### MEDIUM
+
+**M1. The helm select's own template counts as the user's brain select** · ran · partly a regression
+`utils/code-of-1x.ts:50-70`, `migrate-brn-select/generator.ts:41, 68`
+
+`isAnywhere()` searches every user file, including the 1.x helm copies in the workspace. `hlm-select-trigger.ts` contains `brnSelectTrigger` in every CLI release I unpacked (0.0.1-alpha.500, 1.0.0, 1.3.4 and 1.11.3). So the answer is always "yes" once the helm select is installed.
+
+- **Regression, half-migrated component.** `page.component.ts` has `imports: [BrnSelectImports, HlmSelectImports], templateUrl: './page.html'`, and `page.html` has `<brn-select>`.
+  - Now: the import is removed, `page.html` keeps `<brn-select>`, and run 2 reports nothing. The app should then fail to compile on an unknown element (read, not compiled).
+  - Base: converted both files.
+  - It needs a template whose name differs from its component file.
+- **Not new in `detect`, NgModule apps.** With the real 1.0.0, 1.3.4 and 1.11.3 helm files, a module that imports `BrnSelectImports` is never fixable. It is told to "move the brain parts of its templates by hand", although no template of the user has any. Without the helm files the same app is fixable. Base also reported it as not fixable.
+
+**Fix:** skip the helm select files in the search, as `isHelm` does for toggle. Find the component of an `.html` file by `templateUrl`, not only by the file name.
+
+**M2. Finding 4 remains for shared arrays and shared modules** · ran · not a regression
+`utils/code-of-1x.ts:67-69`
+
+`shared.ts` has `export const SHARED = [BrnCollapsibleImports]`. Standalone A (`<brn-collapsible>`) and B (`<div brnCollapsible>`) both have `imports: [SHARED]`.
+
+- `shared.ts` is kept because of B, but A becomes `<hlm-collapsible>` without a helm import.
+- The same happens with `imports: [SharedModule]`, and for select with a shared array.
+- The cause is that any `imports:` in a component counts as "serves itself", even when the brain class comes from elsewhere.
+
+**Fix:** a component serves itself only when its own file names the brain import.
+
+**M3. Collapsible with a double-quoted import is half converted** · ran · not a regression
+`migrate-collapsible/generator.ts:39`
+
+`import { BrnCollapsibleImports } from "@spartan-ng/brain/collapsible";` with `<brn-collapsible>` is announced as fixable. The template becomes `<hlm-collapsible>`, the import stays brain, and run 2 reports nothing. Double quotes are Prettier's default. The guard looks for the single-quoted text, although the replacement regex after it accepts both.
+
+### LOW
+
+**L1. Two template forms still lose their import** · ran
+- `template: V`, where `V` is imported from another file: `BrnToggle` is removed and the toggle dies silently. Collapsible does the same. Not a regression.
+- `template: '<button ' + 'brnToggle>x</button>'`: now `BrnToggle` is removed, while base left the file alone. The lookbehind rejects the quote before `brnToggle`. This is a regression, but contrived.
+
+**L2. Same class name: wrong in run 2** · ran · not a regression, base was wrong in run 1
+`utils/brain-to-helm.ts:136-137`
+
+`|| isOnly` accepts a component even when the module's relative import points to another file. `isOnly` counts only the classes that were parsed, not every class in the workspace.
+
+- **Both `List` components have `brnToggle hlm`:** run 1 is right. After it, `b/list.ts` no longer matches, so `a/list.ts` is the "only" `List`. Run 2 offers a fix for it and writes `hlmToggle`, although `a/module.ts` has only `BrnToggle`. The toggle dies silently.
+- **Only `a/list.ts` has the element:** wrong in run 1 already.
+
+I rate it LOW because it also needs an `hlm` attribute in a module without `HlmToggle`.
+
+**L3. Select without a semicolon never settles** · ran · not a regression
+`migrate-brn-select/generator.ts:42-44` leaves `import { } from '@spartan-ng/brain/select'`, and every later run reports the file as fixable again.
+
+**L4. Any mention of the name now keeps the import** · ran · regression, harmless direction
+- A comment such as `// was <button brnToggle hlm>`, or a class field named `brnToggle`, keeps an unused `BrnToggle` import. The file stays "by hand" after the fix.
+- With the 0.0.1-alpha.500 helm copies, `hlm-toggle-group.ts` and `hlm-toggle-item.ts` contain such text. The import of a module is then never cleaned up; base did clean it.
+
+**L5. Tooltip details** · ran
+- `provideBrnTooltipDefaultOptions({ 'showDelay': 300 })`, with a quoted key, is not seen as a delay. Regression, contrived.
+- A comment inside the `HlmTooltipImports` array makes a valid 2.0 index count as incomplete, so the fix is not offered. Regression, safe direction.
+- Inside `<hlm-tooltip-provider [delay]="300">` the fix still writes `delay="0"`. Not a regression.
+
+## Do the new tests prove what they say?
+
+Mostly yes. I made 32 mutations, one at a time, and ran a selection of the related specs for each: 25 were caught and 7 survived.
+
+**Caught, among others:** searching only decorator templates, ignoring `@NgModule`, `exports`, the memo of the workspace search, the semicolon, `keepsBrain` in both selector steps, the index check and the root check of the tooltip, each attribute of finding 7, and the unstyled helm copy.
+
+**Survived:**
+
+| Mutation | Meaning |
+|---|---|
+| Remove `\|\| isOnly` for a relative import | No test needs the clause that causes L2. |
+| Drop the mixed report in `brn-toggle-group-2.ts` | Only the toggle version is tested. |
+| Do not search a component's template files in `brainPartsServed` | Not covered by the specs I ran for it (`code-of-1x`, `brn-collapsible`, `migrate-toggle`, `migrate-brn`). My own probe shows the code works. |
+| Treat a spread argument as a plain object (`function-calls.ts`) | Not tested. |
+| Remove `provideBrnTooltipConfig` from the delay providers | Not tested. |
+| Remove `provideBrnTooltipDefaultOptions` from the 1.x root check | The other half of the regex covers the test. |
+| Parse every class file; skip the file's own text | Both look redundant with other code: the first affects cost only, below the limit of the cost test. |
+
+The last row holds two mutations, but one of them, "skip the file's own text", is equivalent to the original code as far as I can tell, so I do not count it as a gap.
+
+The test "tell two components with one name apart" runs the fix once, so it passes while run 2 undoes what it proves.
+
+## cc0b610c
+
+**Findings, lines and flags: unchanged.** I ran all the health checks except the version check, on 1.x and on 2.0, over one page with 1.x code of tooltip, dialog, sheet, tabs, collapsible, toggle, toggle group, menus, popover, hover card, accordion and select. Both commits gave 76 results, with the same order, file, line, name, severity, fixable flag and row. Six texts differ, all from rows whose target is a description.
+
+**Messages: correct and readable.** I rendered every map row that has a target, and read a sample from the maps you named.
+- The description moved from an "In 2.0:" line into the first sentence: `type changed in 2.0: multiple = input<boolean | undefined>(undefined); not set means … As multiple in Base UI. Fix: …`. Nothing is lost.
+- "change `x` by hand to match 2.0" is better than quoting a whole description as a new name.
+- The cost is length: some first lines now run to several hundred characters.
+- The collapsible, upgrade and multiple-select texts are the same as before.
+
+**LOW, already there in 3209d597:** the row `type-names` renders the word `undefined` as its reason, because its note holds only "Removed." or "Renamed.". I found no check that names this row, so users should not see it.
+
+**LOW, descriptions still shown as names:** some targets are not recognised as descriptions, for example `(stateChange) becomes pressedChange emits true or false`. Also not new.
+
+**Do the changed tests assert less?** In one place, yes.
+- The multiple-select test now checks only the `step` value from `findMultipleSelects`. Before, it checked the built message. I made the health check stop reporting multiple selects altogether, and `tooltip-2.spec.ts` and the generator specs still passed. **Fix:** run `removedNames2Healthcheck` once on `<hlm-select-multiple>` and check its issue.
+- Elsewhere they assert more: a new test checks the shape of the message for every covered row, with and without a fix.
+
+**Fence tests (ran).** On 3209d597 many map-row tests fail. On cc0b610c, 537 of 538 pass, and the one failure is the known one.
+
+**The known failing test, "builds no message at runtime except the listed ones".** I would add the two entries, `tooltip-2.ts` and `removed-names-2.ts`.
+- The test exists to make someone decide on each runtime message. These two use the same `describeFinding` that is already listed for `hover-card-2.ts` and `menus-2.ts`.
+- I ran the real `fenceProblems` on all 29 rows the two checks can report, with and without a fix, and found no problem.
+- One condition: the listed reason says that `migration-findings.test.mjs` checks every map row, and that is not true here. Its `MAPS` has popover, hover card and the three menus, but not tooltip, dialog, sheet, tabs, collapsible, toggle or toggle group. The new vitest test uses its own regexes, not `fenceProblems`. Add the covered rows of those seven maps to the fence test in the same change.
+- It grows an allowlist, so leaving the decision to the repository owner is right under `AGENTS.md`.
+
+## Not checked
+
+- I did not compile migrated output with Angular or open it in a browser. "Does not compile" and "dies silently" come from reading the result.
+- The full CLI suite, lint, the build and the formatting check. I ran the related specs only; they pass on 3209d597 and cc0b610c.
+- The merge of main, beyond the CLI code. I saw that `calendar-1x.json` changed, but did not review it.
+- Whether the docs data file matches the changed tooltip map.
+- Real applications. All workspaces were synthetic, apart from the helm files taken from published CLI packages.
+- Behaviour with the final 2.0 CLI templates. The tooltip templates in this repository are still 1.x, so I simulated 2.0 with the `tooltip-next` sources.
+
+My worktrees are removed and the main checkout is unchanged.
+```
 
 ## Next
 
