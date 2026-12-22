@@ -81,7 +81,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 	],
 })
 export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverAnchorSource {
-	public readonly brnTooltip = input('', {
+	public readonly brnTooltip = input<'', ''>('', {
 		transform: brnRejectTooltipText({ root: 'brnTooltip', content: 'brnTooltipPopup' }),
 	});
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });

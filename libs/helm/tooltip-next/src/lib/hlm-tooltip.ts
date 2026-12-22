@@ -16,7 +16,7 @@ import { provideHlmTooltipConfigLayer } from './hlm-tooltip.token';
 })
 export class HlmTooltip {
 	/** Exists only to reject the 1.x text. It takes no value. */
-	public readonly hlmTooltip = input('', {
+	public readonly hlmTooltip = input<'', ''>('', {
 		transform: brnRejectTooltipText({ root: 'hlmTooltip', content: 'hlmTooltipContent' }),
 	});
 	public readonly tooltip = injectBrnPopover();
