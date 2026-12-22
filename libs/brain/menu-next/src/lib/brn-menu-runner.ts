@@ -1,7 +1,7 @@
 import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
 import type { BrnMs, BrnTimeEnded, BrnTimeExecutor, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
-import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent } from './model/brn-menu-model';
+import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent, BrnMenuRenderedFocus } from './model/brn-menu-model';
 
 export interface BrnMenuRunItem {
 	readonly element: HTMLElement;
@@ -46,6 +46,10 @@ function focusItem<Item extends BrnMenuRunItem>(
 	}
 }
 
+function renderedFocus(popup: HTMLElement | null): BrnMenuRenderedFocus {
+	return popup?.contains(popup.ownerDocument.activeElement) === true ? 'inside' : 'outside';
+}
+
 export function brnMenuTimerEnded<Item extends BrnMenuRunItem>(
 	ended: BrnTimeEnded<BrnMenuTimeCommand<Item>>,
 	target: BrnMenuRunTarget<Item>,
@@ -85,7 +89,12 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			afterNextRender(
 				{
 					read: () => {
-						target.send({ type: 'rendered', open: target.isOpen(), entries: target.entries() });
+						target.send({
+							type: 'rendered',
+							open: target.isOpen(),
+							focus: renderedFocus(target.content()),
+							entries: target.entries(),
+						});
 					},
 				},
 				{ injector: target.injector },

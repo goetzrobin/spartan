@@ -9,6 +9,8 @@ import type { BrnSelectEntry, BrnSelectedValue } from './brn-select-model';
 import type { BrnSelectInitial, BrnSelectOpenPhase, BrnSelectReconcile } from './brn-select-phase';
 import type { BrnSelectArrows, BrnSelectAutoScroll } from './brn-select-scroll-model';
 
+export type BrnSelectTriggerPress = 'none' | 'awaiting-click';
+
 export interface BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly entries: readonly BrnSelectEntry<Key, Value>[];
 	readonly list: BrnSelectListPart<List>;
@@ -17,6 +19,7 @@ export interface BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly value: BrnSelectedValue<Value>;
 	readonly initial: BrnSelectInitial<Value>;
 	readonly typeahead: BrnTypeaheadState;
+	readonly triggerPress: BrnSelectTriggerPress;
 	readonly opening: BrnOpenHighlight;
 	readonly reconcile: BrnSelectReconcile;
 	readonly openings: number;

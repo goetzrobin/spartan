@@ -47,7 +47,7 @@ export class HlmContextMenuPortal {}
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'initialFocus', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-content' },
 })
 export class HlmContextMenuContent {
@@ -67,7 +67,7 @@ export class HlmContextMenuContent {
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
-	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'positionerClass'] }],
+	hostDirectives: [{ directive: BrnMenuPopup, inputs: ['id', 'initialFocus', 'positionerClass'] }],
 	host: { 'data-slot': 'context-menu-sub-content' },
 })
 export class HlmContextMenuSubContent {

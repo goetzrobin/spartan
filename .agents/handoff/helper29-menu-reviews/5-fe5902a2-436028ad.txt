@@ -1,0 +1,81 @@
+explicit-state: changes needed
+
+Reviewed `git diff fe5902a2 436028ad -- libs`. All paths are relative to `libs/brain/menu-next/src/lib/` at 436028ad. This is static reading only: no tests were run, and `pnpm ratchet --report` was not run because the working tree may differ from the commit.
+
+## Findings
+
+**1. BLOCKER: replacing one list with another can now throw, depending on template order** (checklist items 1 and 2; also a regression)
+
+Where: `model/brn-menu-list-model.ts:35-37`, `brn-menu-list.ts:36`
+
+- **Hidden state:** whether the list already held is staying or is about to be removed in the same change-detection pass. `list-rendered` for another list while in `rendered` is always answered `refused`. The model cannot tell "two lists" from "new list created before the old one is destroyed", so the result depends on Angular's create/destroy order.
+
+- **Sequence A, complementary blocks:**
+  ```html
+  @if (b()) { <div brnMenuList>B</div> }
+  @if (!b()) { <div brnMenuList>A</div> }
+  ```
+  1. With `b=false`, `list-rendered(A)` gives `rendered(A)`.
+  2. `b` becomes true. The first block is updated first and constructs B while A is still registered.
+  3. `list-rendered(B)` is `refused` and the constructor throws. The second block, which would have sent `list-removed(A)`, is not reached in that pass.
+
+- **Sequence B, keyed re-render:** `@for (k of [key()]; track k) { <div brnMenuList>…</div> }`. When the key changes, Angular's `reconcile` creates and attaches the new item, and destroys the old one only after the loop (`node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs`, 21.2.26). The order is again `list-rendered(new)`, then `list-removed(old)`, so it throws.
+
+- **Before this change both worked:** `list-rendered(B)` gave `rendered(B)`, and the late `list-removed(A)` was ignored by the identity check at line 25. The old table cell pinned this (see "Changed assertions").
+
+- **Why the new tests miss it:**
+  - `brn-menu-list-part.spec.ts:223` uses `@if/@else`, where Angular removes the old view before it creates the new one.
+  - The viewport test (`:235`) is safe only through timing. `BrnPopoverViewportFrames` has the same `@for … track` shape, but its content sits behind `ngTemplateOutlet`, which creates the list in a later update pass, after the old frame is destroyed.
+
+- **Explicit form:** do not decide in the constructor.
+  - Let the model hold the overlap, for example a state kind `contested` with `list` and `other`. `list-removed` of either list resolves it to `rendered`.
+  - Entering `contested` returns an `await-render` command. Its runner sends a `render-settled` event, and only `contested` x `render-settled` reports the second-list error.
+  - Add a test for sequence A and one for sequence B.
+
+**2. NOTE: an undecided send is reported as `accepted`** (item 3, nearest fit)
+
+Where: `brn-menu-store.ts:196`
+
+- `queued` and `disposed` outcomes are turned into `'accepted'`, although the model gave no answer. A queued event could later be refused and the refusal would be lost.
+- I found no way to reach this today: `_listProgram` runs no commands and the store never disposes it.
+- **Hidden state:** "the model has not answered".
+- **Explicit form:** return the outcome kind to the caller, or add an explicit answer for it.
+
+**3. NOTE: the refusal is not a table entry** (item 5)
+
+Where: `model/brn-menu-list-model.spec.ts:34`
+
+- The new `result` is checked with an inline condition (`row === 'rendered' && column === 'list-rendered/other' ? 'refused' : 'accepted'`), not with a value per cell. A new row or column would silently expect `accepted`, and the test title does not mention the result.
+- **Explicit form:** make each cell `{ list, result }`.
+
+**4. NOTE: `list-removed` answers `accepted`** (item 3, nearest fit)
+
+Where: `model/brn-menu-list-model.ts:50`
+
+- Nothing was offered, the value is the same whether or not the list was held, and `listRemoved` discards it.
+- **Explicit form:** a separate result such as `none`, or a result type per event.
+
+**5. NOTE: new cells pin existing behaviour that moves focus already inside the popup** (not caused by this change; no checklist item)
+
+Where: `model/brn-menu-transition-table.spec.ts`, column `rendered/focus-inside`; code in `model/brn-menu-lifecycle.ts:77-88`
+
+- `opening/first` and `opening/last` still send `focus-item`, and `opening/none/highlighted` still sends `focus-popup`, when `focus` is `inside`. `entered()` reads `focus` only when no entry is reachable.
+- If `initialFocus` is meant to win in these cases, the table now records the wrong outcome. The owner should confirm the intent.
+
+## Changed or deleted assertions
+
+- `model/brn-menu-list-model.spec.ts:24`, **existing transition cell changed**: `rendered` x `list-rendered/other`, `'b'` -> `'a'`. The newest list used to win; now the first list stays. This is the cell behind finding 1.
+- `model/brn-menu-list-model.spec.ts:34`: assertion added on `step.result`. None removed.
+- `model/brn-menu-transition-table.spec.ts`: 46 lines added, which is 2 new columns (`rendered/focus-inside`, `rendered/closed-focus-inside`) x 23 rows. No existing cell changed.
+- `brn-menu-list-part.spec.ts`: additions only (2 hosts, 3 tests).
+- No test was deleted or skipped.
+
+## Checklist
+
+1. **Stored state outside the model:** no new fields, containers, timers or flags. Behaviour does depend on view create/destroy order: `brn-menu-list.ts:36`, `model/brn-menu-list-model.ts:36` (finding 1).
+2. **Re-derived modes:** no compound mode condition. `state.list === list ? 'accepted' : 'refused'` at `model/brn-menu-list-model.ts:36` treats "being replaced" and "two lists" as one case (finding 1).
+3. **Untrue events:** none found. `list-rendered` and `list-removed` are sent by the list itself to its own store (`brn-menu-list.ts:36,40`). Two answers are inaccurate: `brn-menu-store.ts:196` and `model/brn-menu-list-model.ts:50` (findings 2 and 4).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no missing pair, no `default:`, no optional state field. The new result is not a per-cell table value: `model/brn-menu-list-model.spec.ts:34` (finding 3).
+6. **Coordination outside a model:** none found. One list per popup is decided in the list model (`model/brn-menu-list-model.ts:30-39`); the directive only throws on the answer.
+7. **Ratchet:** none found in the diff. `git diff fe5902a2 436028ad -- tools/ratchet` is empty, there is no new `eslint-disable`, and no allowlist grew. The one existing expectation that changed is `model/brn-menu-list-model.spec.ts:24`, listed above.

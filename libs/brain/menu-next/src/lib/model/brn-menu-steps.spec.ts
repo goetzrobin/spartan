@@ -18,7 +18,7 @@ function opened(highlight: 'first' | 'last' | 'none', ...then: TestEvent[]): Tes
 }
 
 function rendered(entries: readonly BrnMenuEntry<Item>[] = ENTRIES, open = true): TestEvent {
-	return { type: 'rendered', open, entries };
+	return { type: 'rendered', open, focus: 'outside', entries };
 }
 
 function send(state: TestState, event: TestEvent, override: Partial<BrnMenuContext> = {}) {

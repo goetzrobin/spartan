@@ -1,0 +1,72 @@
+Range reviewed: origin/main 6f5cd4e8..b8a603ed (round 8), without .agents/handoff. The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+I found no blocker and no runtime regression. There are two "should fix" findings and five notes. The verdict is not "pass" because the skill allows that only when every checklist item is "none found", and items 1, 3 and 6 have entries.
+
+This was a read-only review of commit b8a603ed: no tests, lint, ratchet, typecheck or build were run. "Confirmed" means I read the code path end to end, not that I ran it. In `git diff --stat` I saw that the commit also touches files under `.agents/handoff`. I did not open them, and your diff leaves them out.
+
+## Findings
+
+**1. `libs/brain/select-next/src/lib/brn-select.ts:142` and `:150`. Checklist item 6. Should fix. Confirmed by reading; there is no test for it.**
+- **Hidden state:** which triggers belong to this select and must follow its id.
+- **What happens:** on an `id` change, `BrnSelect.ngOnChanges` loops over `contentChildren(BrnSelectTrigger, { descendants: true })` and calls `trigger.renamed()`. A content query does not look inside the view of another component. The popover registry already knows every trigger, wherever it is rendered.
+- **Failure scenario:**
+  1. An app puts `<button hlmSelectTrigger>` inside its own `<app-fruit-trigger>` and uses it in `<hlm-select [id]="id()">`.
+  2. `id` changes from `first` to `second`.
+  3. `brnSelectLabel` becomes `second-label`, and the trigger's `aria-labelledby` follows because both are computed.
+  4. The trigger's DOM id stays `first`, because `triggerId()` reads the id held in the trigger cell and nobody renames it. A plain `<label for="second">` then points at nothing.
+- **Not a regression:** on main no trigger was renamed at all. A `brnFieldLabel` still works, because the trigger registers the id it really has.
+- **Proposed form:** reach the triggers through what they register with the select or the popover (for example a `rename-triggers` command run over the registered triggers), not a content query. `combobox-next` already has a `rename-triggers` command, but it also runs over the directive's own trigger list (`brn-combobox.ts:143-145`), so check it for the same gap.
+
+**2. `libs/brain/select/parity/select-traces.md:946` (`sel-352`), with `baseline.json` and `PARITY.md`. Parity rule in `AGENTS.md`, outside the seven items. Should fix. Confirmed.**
+- **What happens:** the upstream test says a close **is** reported after a declined open. The new test asserts that it is **not** reported, and the trace moves from "missing feature" to "covered".
+- **Why it is a problem:** the trace justifies this with "The same rule as menu-112". But `libs/brain/menu-next/parity/menu-traces.md:360-361` still lists `menu-112` as a **gap** marked "Owner decision". `AGENTS.md` also says Base UI wins where the libraries disagree. The same engine difference is therefore open in menu and closed in select, and one of the eight newly closed traces rests on a decision the records show as still open.
+- **Proposed form:** get the owner's decision and apply it to both traces, or leave `sel-352` open and lower the count by one. The test itself is sound: it fails if the engine reports a close from closed.
+
+**3. `libs/brain/select-next/src/lib/brn-select-runner.ts:193-198` and `model/brn-select-trigger-press.ts:47`. Checklist item 3. Note. Confirmed.**
+- **Hidden state:** "the next press began" is reported as "the trigger press ended".
+- **What happens:** the runner sends `trigger-press-ended` when it sees the next `pointerdown` anywhere on the page. After a normal click, `trigger-clicked` has already ended the press. The user's next press, perhaps minutes later, still sends `trigger-press-ended`, and the model ignores it.
+- **Effect:** no wrong behaviour today, but the event does not say what was observed.
+- **Proposed form:** name the event after the observation, for example `next-press-began`, and let the model conclude that a waiting press is over.
+
+**4. `libs/brain/select-next/src/lib/brn-select-run-dom.ts:28-43`. Checklist item 1. Note. Confirmed.**
+- **Hidden state:** whether a "next press" listener is still armed, and how many are.
+- **What happens:** `await-next-press` adds a document listener held only by an `AbortController` in a closure. No command cancels it. It stays armed after `trigger-clicked`, and a second `trigger-pressed` with no `pointerdown` in between adds a second listener. The timers of this runner have `cancel-timer`; this has no counterpart.
+- **Effect:** harmless today. Listeners remove themselves on the next `pointerdown` or on destroy, and an extra event is ignored when `triggerPress` is `none`.
+- **Proposed form:** a `cancel-next-press` command from `clicked()`, with the runner holding at most one listener.
+
+**5. `libs/helm/select-next/src/lib/hlm-select-trigger.ts:55` with `libs/brain/select-next/src/lib/model/brn-select-parts.ts:40-47`. Outside the seven items. Note. Confirmed by reading.**
+- **What happens:** `hlm-select-value` now registers itself as the value part. The older pattern, `<brn-select-value>` inside `<hlm-select-value>`, was the migration advice until this diff and is still used in `hlm-select-value.spec.ts`. It now registers two parts into a single slot, and the last one wins.
+- **Failure scenario:** the inner `<brn-select-value>` sits in an `@if` that turns false. `value-part-removed` sets the slot to `null` although the outer part is still on the page, so the next aligned open has no value text to line up with.
+- **Not a regression:** main also ended with no value part in this case.
+- **Proposed form:** keep a list of value parts, as `item-text-added` does, or document that the two must not be nested.
+
+**6. `libs/brain/select-next/src/lib/brn-select-label-press.spec.ts`, two test titles. Outside the seven items. Note. Confirmed.**
+- "opens anchored to the trigger for a finger, as a tap on the trigger does" never taps the trigger. It checks only that the side is `top` or `bottom` after a tap on the label, so a difference between the two taps would not fail it.
+- "closes and opens a non-modal select again, as Base UI does" asserts our own sequence only. No Base UI test or source line is cited for the claim.
+- **Proposed form:** add the trigger tap to the first test. Cite the source or shorten the title for the second.
+
+**7. `libs/brain/select-next/src/lib/brn-select-canceled-open.spec.ts:35` (`sel-353`). Outside the seven items. Note. Confirmed.**
+- The title is "does not report a close after the parent canceled an open". The trace itself says this report "cannot fail on its own", because the engine never reports a close from closed. What the test can catch is an ignored cancel, since the popup would then open.
+- It uses an uncontrolled select where upstream controls `open`. The trace says so openly, but the controlled case is not tested.
+- **Proposed form:** add the controlled case, and let the title say that a canceled open stays closed.
+
+## Runtime paths checked, no bug found (by reading)
+
+- **Click after a press on the trigger:** the click is consumed and does not toggle a second time, on either of two triggers.
+- **Press on the trigger released elsewhere:** the next `pointerdown` reaches the document capture listener before the trigger's or label's own handlers, so the following label click opens the select.
+- **Label click:** a forwarded click with `detail` 0 takes the keyboard path; any other forwarded click toggles.
+- **Phase changes:** `triggerPress` survives open, closing and closed, and all three events are ignored once destroyed.
+- **Label target:** with `labelTarget: false` the root no longer claims the field label. The trigger registers its own id, updates it on rename and removes it on destroy.
+- **Autofill tests (`sel-213`, `sel-214`, `sel-219`):** they match the upstream assertions and can fail.
+
+## Checklist
+
+1. Stored state outside the model: one entry, the uncancelled listener in `brn-select-run-dom.ts:28-43` (finding 4). The press itself is in the model (`model/brn-select-fields.ts`, `triggerPress`). No new mutable fields, module-level containers, timers or effects.
+2. Re-derived modes: none found.
+3. Untrue events: one entry, `trigger-press-ended` at `brn-select-runner.ts:193-198` (finding 3). No event is sent to another component's popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The three new events have a column, the `closed`, `open` and `closing` pressed states have rows, the new switches have no `default:`, and `triggerPress` is not optional.
+6. Coordination outside a model: one entry, the rename loop at `brn-select.ts:150` (finding 1).
+7. Ratchet: none found. Nothing under `tools/ratchet` changed, and I found no new `eslint-disable`, `@ts-ignore` or `@ts-expect-error` in the changed select files. The parity `done` count went from 577 to 585, which matches the eight traces marked covered; finding 2 disputes one of them.

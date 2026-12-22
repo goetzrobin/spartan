@@ -1,1 +1,6 @@
-["libs/helm/dropdown-menu-next/src", "apps/ui-e2e/src/dropdown-menu-next", "libs/brain/filter-next/src"]
+[
+	"libs/helm/dropdown-menu-next/src",
+	"apps/ui-e2e/src/dropdown-menu-next",
+	"libs/brain/filter-next/src",
+	"libs/brain/core/pure/src"
+]
