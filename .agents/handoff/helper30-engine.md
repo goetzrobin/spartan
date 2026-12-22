@@ -265,7 +265,7 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
       still closes both, and an inner delay longer than the outer one closes with the outer. One unit could
       close both: start the close delay only when the child has closed.
     - A popover opened by code whose pin the pointer released does not wait (F1 of review 3).
-    - An inline navigation menu does not see an overlay opened inside it as nested (F6).
+    - An inline navigation menu does not see an overlay opened inside it as nested (F6): item 34.
     - A controlled popover asked to move while it leaves keeps its close timer (F7, suspected).
     - The return in menu and navigation menu has no component test; those libraries are not ours to edit.
 
@@ -293,6 +293,15 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 | command with filter    | `[propose-value, release-item, report-highlight]`                                                                                         | the form throws: the report of the highlight (note)                                                            |
 
     The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
+
+34. Open bugs of an INLINE navigation menu (`brn-navigation-menu-viewport` without a popup), not fixed here, the
+lead assigns them. The red test is `.agents/handoff/helper30-inline-navigation-menu.spec.txt`: copy it to
+`libs/brain/navigation-menu-next/src/lib/<name>.spec.ts`. Its three inline cases fail, the same three with a
+popup pass. - A click on anything inside the open content, a plain button too, closes the menu with `outside-press`.
+Base UI 1.10.0 does not dismiss an open inline menu on a press (`navigation-menu/list/
+      NavigationMenuList.mjs:41,47-48`: `useDismiss` is enabled only with a positioner or while closed). - The pointer on a popover opened inside the content closes the menu with `trigger-hover`. Reading:
+`brnWithinBranch` looks for an overlay whose popup is the hover area, and an inline menu registers only
+the hover area (`brn-navigation-menu-popup.ts:120`, `overlay-tree/brn-overlay-branch.ts:5`).
 
 ## Gotchas
 
