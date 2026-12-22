@@ -133,3 +133,83 @@ No needless code worth a change. Dropping the line-break cosmetics (`withLineBre
 
 The worktree is clean at 7b2d01ea8. My temporary spec and scratch folder are deleted.
 ```
+
+## Confirmation of 86fb37030 by the same agent, unedited
+
+The new fault is handled in `a08847611`.
+
+```text
+Confirmation: changes needed
+
+All eight findings are closed. The fix for finding 7 brought in one new fault. I reran every input against 86fb37030.
+
+**Findings**
+
+1. **Closed.** A label without a group is unchanged and its finding stays. So is a label whose group is outside the menu. A label inside a group in the list, also within `@if`, converts.
+2. **Closed.** `<hlm-dropdown-menu-item (triggered)="go()">` becomes `(activateDetails)="go()"`. With `$event` it is unchanged and `item-triggered` is reported.
+3. **Closed.**
+   - Multi-line comment before the template: `<!-- the menu\n of the row --> <hlm-dropdown-menu-content …`, so the comment stays whole.
+   - Multi-line comment before `</ng-template>`: whole.
+   - `<!-- keep me -->`: kept.
+   - Both joined-string templates: unchanged, findings stay.
+4. **Closed.** Output is `template: "<ng-container hlmDropdownMenu sideOffset='8'>…"`.
+5. **Closed.** `[formGroup]` on a div and `ngForm` on a div are both unchanged, findings stay.
+6. **Closed.** The template with `${ITEMS}` is unchanged, findings stay.
+7. **Closed for the three inputs** (object in `@if`, spread, ICU): all unchanged. See the new fault below.
+8. **Closed.** `cdkMenuItem` is unchanged. An item with `cdkCopyToClipboard` converts.
+
+**New fault (medium, reproduced): `usesOf` in `utils/menu-rewrite.ts`**
+
+The new ICU branch `\{([^{},]*),` matches any `{` up to the next comma, including the brace of a block without parentheses. It swallows the start of a nested expression, so a use of the template after that comma is not counted.
+
+With PLAIN = the button and its template, these are rewritten and the `ng-template` is removed while `menu` is still read, with no finding left:
+- `PLAIN@if (a) { x } @else { @if (f(1, menu)) { y } }`
+- `PLAIN@if (a) { x } @else { @let q = f(1, menu); }`
+- `PLAIN@for (a of b; track a) { x } @empty { @switch (f(1, menu)) { … } }`
+
+They should stay findings. `PLAIN@if (f(1, menu)) { y }` without the `@else` does. By reading, the pattern of 7b2d01ea8 counted all three, so this is a regression. The leftover `menu` should then fail to compile or read a component member of that name (reasoned, not run).
+
+The same branch also refuses too much. A menu inside `@else { … }` stays a finding when a comma follows, for example an item text `Save, close` or `(click)="f(1, 2)"` on the button. That is safe, but it loses valid rewrites.
+
+Suggested fix for both (not run): match only real ICU messages, `\{([^{},]*),\s*(?:plural|select)\b`. Add one of the `@else` inputs and the `Save, close` menu as tests.
+
+**Checked for other new faults, none found**
+
+- CRLF, two adjacent menus, template-first twice, and a backtick template with `side` and `sideOffset` all give valid text. A white-space-only line now stays where the `ng-template` tag was. That is cosmetic, and `formatFiles` runs by default.
+- Every case is idempotent, and running the tooltip rewrite before or after gives the same text.
+- The changed form-field test is stricter than before, not weaker. I saw no check loosened.
+- `menus-2-rewrite` (73) and `menus-2` (139) specs pass.
+
+The worktree is clean at 86fb37030, my temporary spec and scratch folder are deleted, and nothing was pushed.
+```
+
+## Confirmation of a08847611 by the same agent, unedited
+
+```text
+Confirmation: approve
+
+I reran the inputs against a08847611. The new fault is closed.
+
+**Template still in use: all unchanged, `trigger-template` and `part-content` stay findings**
+- `@else { @if (f(1, menu)) … }`
+- `@else { @let q = f(1, menu); }`
+- `@empty { @switch (f(1, menu)) … }`
+
+**Refused too much before: both now convert, no finding left**
+- The item text `Save, close` inside `@else`
+- `(click)="f(1, 2)"` on the button inside `@else`
+
+**Finding 7: still closed, all unchanged**
+- `@if (f({a: menu}))`
+- `[b]="[...menu]"`
+- `{menu, plural, …}`
+
+**Extra inputs that held**
+- Unchanged, as they should be: `{ menu, select, …}`, a nested message, `{{ f(1, menu) }}` in `@else`, `@else if (menu)`, `@for (a of menu; …)`, `@defer (when f(1, menu))`.
+- `{{ this.menu }}{{ a.menu }}` does not block the rewrite, which is correct.
+
+**One leftover, not blocking (reproduced)**
+`{f({a: menu}), select, other {c}}` is still rewritten although it reads `menu`, because the message pattern excludes braces. Passing a menu template inside an object literal as the value of a message is too contrived to hold this up.
+
+The `menus-2-rewrite` spec passes (76). The new tests cover two of the three missed inputs and the `Save, close` case, and no test was loosened. The worktree is clean at a08847611, my temporary files are deleted, and nothing was pushed.
+```
