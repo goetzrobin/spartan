@@ -231,9 +231,7 @@ describe('the items of a filterable menu', () => {
 		});
 
 		it('labels the list with the trigger when no label is given [menu-313]', async () => {
-			fixture = await renderFilterMenu((host) => host.defaultOpen.set(false));
-			await userEvent.click(get('trigger'));
-			await until(fixture, () => expect(focused()).toBe('input'));
+			fixture = await renderFilterMenu();
 			expect(get('list').getAttribute('aria-labelledby')).toBe(get('trigger').id);
 			expect(get('popup').getAttribute('aria-labelledby')).toBe(get('trigger').id);
 		});
