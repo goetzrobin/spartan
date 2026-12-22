@@ -882,3 +882,89 @@ I bundled the pure model from before and after `9ae26829b` with esbuild and ran 
 
 The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review4` (`run.ts` is the sequence file).
 ```
+
+## Review of `dedb6338f`
+
+```text
+explicit-state: changes needed
+
+0 blockers, 4 "should fix", 3 notes.
+
+**Which commit I reviewed.** No commit in any ref or in the reflog has the subject "fix(combobox): take the left text back when the open that typing asked for is canceled". The described change is in HEAD, `dedb6338f` on `claude/helper33-combobox`, whose subject is "docs: update the combobox handoff notes after round 7". I reviewed that commit (42 files, +929/-699). See finding 3.
+
+I bundled the pure model of HEAD and HEAD~1 with esbuild and ran the same event sequences through both. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+
+The main case works. "an" typed, popup closing, "ch" typed, open canceled: the list goes back to `[b]`, and a later reopen clears an unchanged left text. That matches the Base UI source.
+
+## Findings
+
+**1. `model/brn-combobox-closing-text.ts:48-50` and `:38-46`, with `brn-combobox-input.ts:191-192`: any refused open undoes a release that an earlier, uncanceled typing request made. Item 2. Should fix.**
+- **Hidden state:** which request released the text, and whether that request was already answered. `released` keeps `held` for the whole close, and `open-refused` does not say which request it answers.
+- **Scenario A (run in the model; popup input, "an" left, list `[b]`):**
+  1. The user types "ch". The listener does not cancel, but the controlled parent does not follow. The list shows `[c]`.
+  2. The user clicks the input, and a listener cancels that `input-press` open.
+  3. Ours goes back to `left="an"`, list `[b]`, while the input says "ch". HEAD~1 stayed at `[c]`.
+- **Scenario B (run, parent keeps the text "an"):** same steps, then the popup really opens. Ours sends `input "" input-clear` and wipes the text. HEAD~1 kept it.
+- **Scenario C (run):** "ch" ignored by the parent, then "cho" typed and canceled. Ours restores `[b]`.
+- **Base UI, by its source:** the first uncanceled request already ran `setCloseQuery(null)` (AriaCombobox.tsx:832-835, 791). A later canceled one returns at line 826 and restores nothing.
+- **Reachable:** yes, by reading the directives. It needs a controlled `[open]` that ignores or delays the open, plus a listener that cancels a later one (for example, one that cancels every `input-press` open). Click, arrow key and typing all go through `_requested`.
+- **Explicit form:** separate "asked, not answered" from "released". For example, `asking { held, query }` becomes `released { query }` on a new `open-granted` event, and returns to `held` on `open-refused`. `released` then holds no `held`, so a later refusal has nothing to restore.
+
+**2. `model/brn-combobox-closing-text.ts:48-50`: a canceled typed open after an `untouched` close now freezes the list. This is a regression. Item 2. Should fix.**
+- **Hidden state:** that the user edited the text during this close. Base UI keeps it in `queryChangedAfterOpen`, which `setInputValue` sets before the open is asked for, so canceling the open does not undo it. Restoring `untouched` throws that fact away.
+- **Scenario A (run):** open, close without typing, type "ch" during the exit, listener cancels.
+  - Ours: `closing "ch" [a b c d] untouched=""`. HEAD~1: `[c]`.
+  - Base UI, by its source: `closeQuery` is only set when the query changed (lines 838-850). It is `null` here, so line 453 filters by the live text: `[c]`.
+  - The result is the same with the input beside the trigger and Banana selected.
+- **Scenario B (run):** continue with open, close, reopen during the exit. Ours keeps "ch"; HEAD~1 cleared it. By its source, Base UI clears it too.
+- **Reachable:** yes, by reading, and with no controlled inputs. One listener that cancels `input-change` opens is enough (such as a minimum query length), plus typing during the exit animation.
+- **Explicit form:** on refusal, take back only a `left` text. An `untouched` one that was typed into stays released with `query: 'changed'`.
+- **Untested:** no spec covers "typed after an untouched close, then refused". The `open-refused` cell in `brn-combobox-table-closing-in-popup-untouched.test.ts:134` starts from `untouched` without an edit.
+
+**3. Commit `dedb6338f`: a behaviour change is committed as `docs:`. Repo rule (commit messages), not a checklist item. Should fix.**
+- It adds an event, changes the closing state type and changes the input directive, but the subject says only that handoff notes were updated.
+- **Failing scenario:** a reader, or any tool that filters by commit type, skips the fix.
+- **Reachable by users:** no.
+- **Form:** split it into the `fix(combobox)` commit and a docs commit.
+
+**4. `/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md:843` (removed line): the cbx-297 difference was deleted, but differences remain. Should fix together with 1 and 2.**
+- The deletion holds only for a `left` text whose first typing request is the one canceled. Findings 1 and 2 are still differences from Base UI, and are now unrecorded.
+- **Form:** fix 1 and 2, or record them.
+
+**5. `brn-combobox-trigger.ts:116`, `brn-combobox-chips.ts:27,73`, `brn-combobox-input-area.ts:37`: only the input reports a refusal. Item 2. Note; the behaviour is older, the inconsistency is new.**
+- **Hidden state:** that an arrow key's open was canceled.
+- **Scenario (run):** ArrowDown on the trigger, listener cancels. The state stays `closed opening=first`. If the app then opens the popup itself, Apple is highlighted and scrolled to, as if the key had opened it.
+- The same key in the input now resets `opening`, because `open-refused` arrives there. Base UI sets `openedByKey` only after the cancel check (line 830).
+- **Reachable:** yes for the trigger, by reading. Chips and the input group send the same kind of request, but I did not find a visible failure there.
+- **Explicit form:** one shared helper that sends `owner-open` and reports the refusal, used by all four directives.
+
+**6. `model/brn-combobox-input.ts:71-77` with `model/brn-combobox-popup.ts:131-136`: a canceled typed open still loses the highlight. Item 2. Note; older than this commit.**
+- The text is released before the answer is known, so the list is briefly filtered by the new text inside the model.
+- **Scenario (run):** "an" typed, Banana highlighted by keyboard, closing, "ch" typed, canceled. The list returns to `[b]`, but the highlight is gone and `report none@-1` was already sent.
+- **Reachable:** yes, as an extra `itemHighlighted` output. No wrong frame should show, because it all happens in one synchronous handler.
+- An answer-first state (finding 1) could avoid it if `asking` keeps filtering by `held`.
+
+**7. Browser coverage of the new event is narrow. Note.**
+- `brn-combobox-reopen-parent-input.spec.ts:161` always sets `keepsText`, so the live text stays "an". The restored filter is not visible in that test.
+- **Missing tests:** cancel with an uncontrolled text and check the items; the sequences of findings 1 and 2.
+
+## Checklist
+
+1. **Stored state outside the model:** none found.
+2. **Re-derived modes:** findings 1, 2, 5 and 6. Moving `closeQuery` into the text variants is a good change and removes a field that meant nothing once released.
+3. **Untrue events:** none found. `open-refused` is sent by the directive that asked, only when `popover.send` returned `refused`, and `BrnComboboxOutsideEvent` stays `never`. It is true but too vague (finding 1).
+4. **Intercepted outputs:** none found. The directive reads the return value of `send`. The only `cancel()` is in a test host playing the app.
+5. **Undecided pairs:** none found. I saw `open-refused` cells across the table files, no `default:` and no optional field. The missing cases are sequences, which a pair table cannot show.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The commit touches nothing under `tools/`, and I saw no new `eslint-disable`. The move of `open/multiple-picking` rows to a new file lost no row; the differences are the new text format and the new event.
+
+## Could not verify
+
+- Every "Base UI" result comes from reading the v1.10.0 source, not from running it. For finding 6 I did not establish what Base UI does with the highlight.
+- Reachability comes from reading the directives and the popover's decision code. Nothing was run in a browser.
+- I ran no vitest, Playwright, typecheck, lint, commitlint, ratchet or parity tool, so I cannot say whether the new specs pass or the counts hold.
+- I read the large table diffs only in part, so I did not check every changed cell.
+- `open-refused` while the combobox is `open` drops an `awaiting-items` wait (run in the model). I found no way for the directives to cause it, but did not rule out a listener that opens the popup and cancels in the same callback.
+
+I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-refused` (`/tmp/claude-0/s/227023184015/scratchpad/review-refused/run.ts` is the sequence file).
+```

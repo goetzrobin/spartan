@@ -33,10 +33,11 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Batch 3, on top of 184: 507/1127 (Base UI 428/843). Trigger attributes, controlled open, comparator, and
   reopening during the close animation. The facts it added to the model, all in `brn-combobox-model.ts`:
   - open `query: untouched | changed`: whether the text changed since this open. Set where the text changes.
-  - closing `text: untouched { query } | left { query, text } | released { held, query }`: what the close left
-    behind and the query that filters meanwhile. Typing that asks for the open releases it for the rest of that close,
-    as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832). `open-refused`, sent when `popover.send` answers
-    `refused` (a listener canceled), takes `held` back.
+  - closing `text: untouched { query } | left { query, text } | asking { left } | released { query }`: what the close
+    left behind and the query that filters meanwhile. Typing asks for the open (`asking`); `open-granted` releases the
+    text for the rest of that close, as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832), and
+    `open-refused` takes it back. Both come from `brnComboboxAskToOpen`, which every part that asks for an open uses.
+    `dedb6338f` holds the first version of this although its subject says `docs`: its `fix` commit was rejected.
   - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
   - event `input-value-seeded`: the initial text, which is not a change.
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
