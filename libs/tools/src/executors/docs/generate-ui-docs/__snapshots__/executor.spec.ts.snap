@@ -11302,6 +11302,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnDrawer",
         "inputs": [
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "swipeDirection",
             "required": false,
             "type": "BrnDrawerSwipeDirection",
@@ -11335,11 +11340,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnEscape",
             "required": false,
             "type": "boolean | undefined",
-          },
-          {
-            "name": "initialFocus",
-            "required": false,
-            "type": "BrnInitialFocus",
           },
           {
             "name": "dialogRole",
@@ -11614,6 +11614,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "swipeDirection",
             "required": false,
             "type": "BrnDrawerSwipeDirection",
@@ -11647,11 +11652,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnEscape",
             "required": false,
             "type": "boolean | undefined",
-          },
-          {
-            "name": "initialFocus",
-            "required": false,
-            "type": "BrnInitialFocus",
           },
           {
             "name": "dialogRole",
@@ -17017,6 +17017,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "number | undefined",
           },
+          {
+            "name": "releasedRoom",
+            "required": false,
+            "type": "BrnMessageScrollerReleasedRoom | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -17162,6 +17167,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "scrollMargin",
             "required": false,
             "type": "number | undefined",
+          },
+          {
+            "name": "releasedRoom",
+            "required": false,
+            "type": "BrnMessageScrollerReleasedRoom | undefined",
           },
         ],
         "models": [],
