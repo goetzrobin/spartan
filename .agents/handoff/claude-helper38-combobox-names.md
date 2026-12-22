@@ -15,9 +15,117 @@ Branch `claude/helper38-combobox-names`. Report only, no fix.
 - `multiple-value`: stands on the element that `helm-multiple` reports.
 - `config-auto-highlight`, `config-item-equality`, and the two notices.
 
+- `provideBrnComboboxConfig(options)` with a constant or a cast, `hostDirectives`, and the import of a class that is gone.
+
 ## For the owner of the map (helper33)
 
-These 1.x names have no row, so nothing says what becomes of them. From the brain package: `BrnComboboxMultiple`,
-`brnComboboxAnchor`, `brnComboboxChipInput`, `brnComboboxContent`, `brnComboboxLabel`, `brnComboboxPlaceholder`,
-`brnComboboxPopoverTrigger`, `brnComboboxSeparator`, `brnComboboxStatus`, `brnComboboxValue`, `brnComboboxValues`,
-`brnComboboxValueTemplate`, the tokens and their functions, and the value accessors.
+These 1.x names have no row, so nothing says what becomes of them:
+
+- Brain parts: `BrnComboboxMultiple`, `brnComboboxAnchor`, `brnComboboxChipInput`, `brnComboboxContent`, `brnComboboxLabel`,
+  `brnComboboxPlaceholder`, `brnComboboxPopoverTrigger`, `brnComboboxSeparator`, `brnComboboxStatus`, `brnComboboxValue`,
+  `brnComboboxValues`, `brnComboboxValueTemplate`, and `*brnComboboxClear`, which is a button in 2.0.
+- Code: the tokens and their functions, the value accessors, `comboboxContainsFilter`, `comboboxStartsWithFilter`,
+  `comboboxEndsWithFilter`, `ComboboxFilter`, `ComboboxFilterOptions`, `ComboboxItemToString`, `ComboboxItemEqualToValue`,
+  `ComboboxInputMode`.
+- `[showRemove]` on `hlm-combobox-chip`.
+
+The step of `chip-value` is about the helm chip: a brain chip never brought a remove button, and its part is
+`brnComboboxChipRemove`. The check prints it for both.
+
+## Independent review of 1a77c953c, unedited
+
+Findings 1, 2 (spread and quotes), 4, 5 and 6 are fixed after it; 3 is for the owner of the map.
+
+```text
+# Review of the combobox names
+
+**Verdict: approve.** Nothing blocks. The low findings are worth fixing here or in a follow-up. Reviewed: `1a77c953c` against its parent `1ee1a3c54`.
+
+Paths are under `/home/user/spartan`. `removed-names-2.ts` is `libs/cli/src/generators/healthcheck/healthchecks/removed-names-2.ts`.
+
+## Findings
+
+**Low**
+
+1. **False positive on valid 2.0 code** (`removed-names-2.ts:55`).
+   - Input: `<div hlmCombobox (search)="native($event)"><input hlmComboboxInput type="search" /></div>` gives `input-search`.
+   - `(search)` is also the non-standard browser event of a search input, and it bubbles. The 1.x output was `searchChange`, so `(search)` was never a 1.x form.
+   - The finding would return on every run. The loop already guards `change` for this same reason. Fix: skip `search` when its kind is `output`.
+
+2. **Config keys missed in common call shapes** (`removed-names-2.ts:171-176`). All of these give nothing:
+   - `provideBrnComboboxConfig({ ...base, closeOnSelect: false })`: `callsOf` returns `null` when there is a spread.
+   - `provideBrnComboboxConfig({ 'closeOnSelect': false })`: the key keeps its quotes.
+   - `provideBrnComboboxConfig({ closeOnSelect: false } as X)`.
+   - `const c = { closeOnSelect: false }; provideBrnComboboxConfig(c)`.
+   - The spread and quoted forms are the ones worth covering. The handoff lists none of these limits.
+
+3. **`chip-value` advice is wrong for brain.**
+   - `<span brnComboboxChip [value]="v">` is told to add `<button hlmComboboxChipRemove>` because "it no longer comes with it".
+   - A brain chip never brought a remove button, and the brain part is `brnComboboxChipRemove`. The text comes from the map, but this commit is what first shows it on brain code.
+
+4. **Tests do not protect the `multiple` patterns** (`removed-names-2.ts:36-37`). These mutations keep all 41 tests green:
+   - `COMBOBOX` without the multiple forms.
+   - `HELM_COMBOBOX` without the multiple forms.
+   - `HELM_COMBOBOX` also matching `brn`.
+   - Missing cases: `<div brnComboboxMultiple [(search)]="s">`, `<hlm-combobox-multiple state="open">` (expects two rows), and a negative `<div brnPopover brnCombobox state="open">`. The last one is what keeps this check from repeating Popover 2.0.
+
+5. **The README is now false.** `libs/cli/src/generators/healthcheck/migrations/README.md` still says of `combobox-1x.json` that "no health check reads it". The toggle, toggle group and collapsible entries were already stale in the same way.
+
+6. **Handoff errors.**
+   - It says 28 rows; there are **29**: 13 for inputs and outputs, 9 for helm parts, 4 config keys, 3 type arguments. That is 36 map rows minus the 7 not reported.
+   - The list of 1.x names without a row leaves out the exported filters `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter`, and the types `ComboboxFilter`, `ComboboxFilterOptions`, `ComboboxItemToString`, `ComboboxItemEqualToValue` and `ComboboxInputMode`.
+   - It also leaves out `[showRemove]` on `hlm-combobox-chip`.
+   - It also leaves out `*brnComboboxClear`. 1.x used it as a structural directive; 2.0 has only `button[brnComboboxClear]`. From the selectors, I expect the old form to stop rendering.
+
+**Nits**
+
+- `state="open"` is told to become `[open]` plus `(openChange)`. Popover 2.0 turns the same literal into `defaultOpen`, which the 2.0 combobox also has. The advice works but is heavier than needed.
+- `<div hlmComboboxMultiple>` is told to "rename the element", although it is an attribute.
+
+## Answers
+
+1. **False positives:** finding 1 is the realistic one.
+   - An app component or directive on the same element with its own `value`, `state` or `search` also matches, for example `<app-tag hlmComboboxChip [value]="v">`. So do names in comments. The other maps of this check work the same way.
+   - In a sweep of the repo's `.ts` and `.html` files that mention combobox (`hlm-*` files left out, as the check does), no combobox-next file had a finding. The hits were 1.x code, specs that hold 1.x snippets, and the generated migration data.
+
+2. **False negatives:**
+   - Found: `[x]`, `(x)`, `[(x)]`, `bind-`, `on-`, `*`, plain attribute, element, method shorthand, and multi-line type arguments.
+   - Missed: finding 2, `bindon-search`, `ns.provideBrnComboboxConfig(...)`, `BrnComboboxConfig <T>` with a space, `hostDirectives: [{ directive: HlmCombobox, inputs: ['search'] }]`, imports of removed classes, and any tag with `/` in an attribute name (`[class.w-1/2]`). The last one is an existing limit of the scanner.
+   - The "Not reported" list is right. `filter` keeps its name, so a finding would never clear. `multiple-value` always stands on an element that `helm-multiple` reports.
+
+3. **Are the rows true?** Yes against combobox-next, except finding 3. I checked the root inputs and outputs, `alignOffset`, the `item-press` reason, `scrollBehavior` in the helm config, and the helm selectors. The messages give a usable step.
+
+4. **Other checks on the same place:**
+   - Real 1.x previews, stories and test cases: no line was reported by two checks.
+   - `<div brnPopover brnCombobox ...>`: only Popover 2.0 reports `state`, `closed` and `closeOnOutsidePointerEvents`. That split is correct.
+   - Double advice appeared only for `hlmPopover hlmCombobox` on one element. That is contrived, since the helm combobox already brings a popover.
+   - Select: no conflict.
+
+5. **`DYNAMIC`:** it is right to add no entry, and nothing slips past.
+   - The list is keyed by file and call expression, and that call did not change.
+   - `REMOVED_NAMES_ROWS` is built from the same constants that produce findings, and the finding type allows no other row. `migration-findings.test.mjs` renders all 29 combobox rows, and they pass.
+
+6. **Tests and side effects:**
+   - 5 of 8 meaningful mutations were caught; the 3 that survived are in finding 4.
+   - No check was weakened.
+   - Old and new code give identical results for the other maps over 6,349 tracked files (186 findings, 0 different).
+
+## Ran
+
+- `vitest`: `removed-names-2` (41 pass). `tooltip-2`, `popover-content-of-others`, `tabs-2` and `brn-select` (380 pass).
+- `node --test` on `sources`, `migration-findings` and `migration-docs`: 582 pass.
+- `node --test` on all fence and migration tests: 651 pass, 4 fail. The output I saw traces the failures to `popover-1x.test.mjs`, which needs the git-ignored `apps/app/src/public/data/ui-api/popover.json`. My worktree does not have that file. I did not run the parent commit to compare.
+- My own scripts: 26 probe inputs, the repo sweep, all health checks except the version check over 1.x samples, and the old/new comparison.
+
+## Only read
+
+The 1.x and 2.0 combobox sources, the map, Popover 2.0, `brain-parts.ts`, and the migration docs generator.
+
+## Not checked
+
+- Typecheck, lint, format, build, commitlint, and `migration-docs --check`.
+- The Lessify/localess count of 28 findings in 8 files.
+- Any browser behaviour, including the `search` event and `*brnComboboxClear`.
+
+My worktree and its symlink are removed. I did not touch the main checkout's files or `wt-cbx`.
+```
