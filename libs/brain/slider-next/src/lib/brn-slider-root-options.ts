@@ -6,6 +6,7 @@ import { brnSliderParseValue, brnSliderValuesEqual, type BrnSliderNumericValue }
 export const BRN_SLIDER_CONTROL_OPTIONS: BrnFormControlOptions<BrnSliderNumericValue | null> = {
 	idPrefix: 'brn-slider-',
 	equalProposal: 'refused',
+	focusScope: 'registered',
 	empty: null,
 	filled: () => true,
 	parse: brnSliderParseValue,
