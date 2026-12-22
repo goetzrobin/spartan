@@ -13,7 +13,7 @@ import {
 	brnResizeAlignedSelect,
 	brnSizeAlignedSelect,
 } from './brn-select-align-dom';
-import { brnSelectAwaitRelease, brnSelectScroller } from './brn-select-run-dom';
+import { brnSelectAwaitPressEnd, brnSelectScroller } from './brn-select-run-dom';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
@@ -190,9 +190,9 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.highlighted(command.key, command.index, command.reason);
 			return;
 		}
-		case 'await-trigger-release': {
-			brnSelectAwaitRelease(target.trigger(), target.destroyRef, () => {
-				target.send({ type: 'trigger-press-left' });
+		case 'await-press-end': {
+			brnSelectAwaitPressEnd(command.cause.currentTarget, target.destroyRef, () => {
+				target.send({ type: 'trigger-press-ended' });
 			});
 			return;
 		}

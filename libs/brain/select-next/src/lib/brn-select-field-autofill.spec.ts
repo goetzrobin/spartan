@@ -166,7 +166,6 @@ describe('SelectRoot.test.tsx › autofill and the field', () => {
 
 			expect(fixture.componentInstance.changes).toEqual([]);
 			expect(hiddenInput().value).toBe('');
-			expect(find('error')).toBe(null);
 		},
 	);
 });

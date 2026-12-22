@@ -177,7 +177,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectTriggerFocused(state, context);
 		}
 		case 'trigger-pressed':
-		case 'trigger-press-left':
+		case 'trigger-press-ended':
 		case 'trigger-clicked': {
 			return brnSelectTriggerPressed(state, event);
 		}

@@ -46,7 +46,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `select-1x.json` is a full map: every 1.x selector, input, output and export has a row.
   - A click dispatched on the item of a drag (sel-109) was built and taken out: with a real mouse it closed a popover
     around the select. `brn-select-drag-in-popover.spec.ts` guards that. It waits for the engine.
-- Round 8, on claude/select-round-7 (pull request 188). The full suites have not run on its head yet.
+- Round 8, after round 7 (pull request 188, merged). The full suites have not run on its head yet.
   - Tests: a one-way `[value]` stays bound; sel-352 as a recorded difference (its own commit, the owner may reverse
     it); sel-353, 213, 214, 219.
   - Labels (sel-286, 288, 289): the trigger registers its own id with the field (`labelTarget: false` on the root); a

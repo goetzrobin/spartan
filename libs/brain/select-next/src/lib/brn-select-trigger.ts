@@ -143,7 +143,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._select.send({ type: 'trigger-pressed' });
+		this._select.send({ type: 'trigger-pressed', cause: event });
 		this._press(this._cell.lastInput(), 'activate', event);
 	}
 

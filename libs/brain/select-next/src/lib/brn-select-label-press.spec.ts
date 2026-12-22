@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { cdp } from 'vitest/browser';
-import { BrnSelectImports } from '../index';
+import { BrnSelect, BrnSelectImports } from '../index';
 import { accessible, get, settle, until, wait } from './brn-select-testing.test';
 
 @Component({
@@ -26,6 +26,7 @@ import { accessible, get, settle, until, wait } from './brn-select-testing.test'
 	`,
 })
 class PressHost {
+	public readonly select = viewChild.required(BrnSelect);
 	public readonly modal = signal(true);
 	public readonly reports: (readonly [boolean, string])[] = [];
 
@@ -34,7 +35,25 @@ class PressHost {
 	}
 }
 
-type Fixture = ComponentFixture<PressHost>;
+@Component({
+	imports: [BrnSelectImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField style="padding-top: 60px">
+			<label brnFieldLabel data-testid="label" style="display: block; width: 80px">Font</label>
+			<div brnSelect [modal]="false" [alignItemWithTrigger]="false">
+				<button brnSelectTrigger id="first" data-testid="trigger">First</button>
+				<button brnSelectTrigger id="second" data-testid="second" style="margin-left: 200px">Second</button>
+				<div brnSelectPopup *brnSelectPortal data-testid="popup">
+					<div brnSelectItem value="sans">Sans-serif</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class TwoTriggersHost {}
+
+type Fixture = ComponentFixture<unknown>;
 
 function pointOf(element: Element): { x: number; y: number } {
 	const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0, width: window.innerWidth };
@@ -70,7 +89,7 @@ async function tap(fixture: Fixture, element: Element): Promise<void> {
 	await settle(fixture, 50);
 }
 
-async function render(modal = true): Promise<Fixture> {
+async function render(modal = true): Promise<ComponentFixture<PressHost>> {
 	const fixture = TestBed.createComponent(PressHost);
 	fixture.componentInstance.modal.set(modal);
 	await settle(fixture);
@@ -138,6 +157,28 @@ describe('a real press on the label of a select', () => {
 		await cdp().send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape' });
 		await cdp().send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape' });
 		await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('false'));
+		await until(fixture, () => expect(accessible('listbox')).toBeNull());
+
+		await click(fixture, get('label'));
+		await opened(fixture);
+	});
+
+	it('keeps the select open after a click on its second trigger', async () => {
+		const fixture = TestBed.createComponent(TwoTriggersHost);
+		await settle(fixture);
+
+		await click(fixture, get('second'));
+		await until(fixture, () => expect(accessible('listbox')).not.toBeNull());
+		await settle(fixture, 100);
+		expect(get('second').getAttribute('aria-expanded')).toBe('true');
+	});
+
+	it('opens after a press on the trigger that never got its click', async () => {
+		const fixture = await render();
+		get('trigger').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+		get('trigger').dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+		await settle(fixture, 50);
+		fixture.componentInstance.select().api.close();
 		await until(fixture, () => expect(accessible('listbox')).toBeNull());
 
 		await click(fixture, get('label'));

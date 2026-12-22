@@ -124,8 +124,8 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'selection-guard-elapsed' }
 	| { readonly type: 'trigger-focused' }
-	| { readonly type: 'trigger-pressed' }
-	| { readonly type: 'trigger-press-left' }
+	| { readonly type: 'trigger-pressed'; readonly cause: Cause }
+	| { readonly type: 'trigger-press-ended' }
 	| { readonly type: 'trigger-clicked' }
 	| { readonly type: 'window-resized' }
 	| { readonly type: 'focus-left' }
