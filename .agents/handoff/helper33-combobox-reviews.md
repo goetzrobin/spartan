@@ -1445,3 +1445,85 @@ explicit-state: pass
 6: a trigger beside the input no longer has the theme mark, so it draws no second border. A single input
 without an input group has no error border in the theme; the 1.x helm input always brought its own group.
 The note on disabled parts is in the handoff.
+
+# Review of the net diff at 37d1e99b3 (fresh agent, unedited)
+
+explicit-state: pass
+
+**Overall: changes needed, in the migration rows only.** I found no code defect. I read the code and ran nothing.
+
+## Findings
+
+Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`.
+
+**1. MEDIUM: the `helm-input` step (`:186`) loses the field box and the error border.**
+
+- 1.x `hlm-combobox-input` hosts `HlmInputGroup`, which draws the border and the error border. The step replaces it with a bare `<input hlmComboboxInput>` plus sibling buttons. No combobox row mentions a group.
+- The input's only class is `w-auto`, and `.spartan-combobox-trigger` has no invalid rule.
+- Scenario: a required single combobox is migrated by this row alone. After touch, the input has `data-matches-spartan-invalid`, but nothing draws an error.
+- The answer to the last review states this fact; the row does not. This row predates the branch.
+- Fix: tell the reader to wrap the parts in `hlmInputGroup`.
+
+**2. MEDIUM: `data-invalid-shown` (`:621`) is incomplete about `data-matches-spartan-invalid`.**
+
+- It says the attribute "stays on" the input, or on the trigger when the input is in the popup.
+- 1.x `BrnComboboxTrigger` always set it. A trigger beside the input now lacks it (`brn-combobox-trigger.ts:49`), and no row says so. A brain user's `[data-matches-spartan-invalid]` style on that trigger silently stops matching.
+- The chips box also carries it (`brn-combobox-chips.ts:17`), but the row omits that. `force-invalid` does say the chips are marked.
+
+**3. LOW: in a field, "once the error shows" hides a timing change.**
+
+- In a 2.0 field, errors show only after submit by default. 1.x showed them on touch.
+- The `[old-cbx-45]` port sets `validationMode="onBlur"` (`hlm-combobox-invalid.spec.ts:32`). The 1.x test used a default `hlmField`, so the port proves the 1.x timing only with that option.
+- `field-1x:error-timing` documents this, and other helm ports set the mode too. The trace can stay done.
+- Fix: link that row from `data-invalid-shown`, as `input-1x` links its field row.
+
+**4. LOW: no row for disabled controls.**
+
+- 1.x announced `aria-invalid="true"` with `forceInvalid` on a disabled combobox. 2.0 omits it (`brn-combobox-input.ts:139`, `brn-combobox-trigger.ts:81-83`) but keeps `data-invalid`.
+- So "together with aria-invalid" in `data-invalid-shown` is not always true. Only the handoff records the difference.
+
+**5. LOW: `data-attribute-presence` (`:630`) omits `data-disabled`.**
+
+- The 1.x trigger rendered `data-disabled="true"`; 2.0 renders it empty. `[data-disabled="true"]` stops matching, and no row says so.
+
+## Previous findings
+
+1. Input group states: closed. They match `BrnAutocompleteInputGroup` and are tested.
+2. `data-invalid` rows: added; gaps are findings 2 to 5.
+3. `[old-cbx-45]`: closed. It has a field and checks `data-touched`; see finding 3.
+4. `attr-data-hidden`: closed.
+5. Incomplete steps: closed.
+6. Double border: closed by reading the CSS. The unbordered single input remains as finding 1.
+
+## Checked and right
+
+- **Placements:**
+  - Input beside the trigger: all three attributes.
+  - Trigger beside it: `aria-invalid` and `data-invalid`.
+  - Input in the popup: none by default; its trigger has all three, also before the first open.
+- **Theme:** five themes match the chips box's own mark. Luma matches the marked input inside it. The input-group rule matches the input through its `data-slot`.
+- **Breaking traces** `old-cbx-1`, `-20`, `-46`: justified. All three 1.x tests expect raw `data-invalid` on an unshown error. The new brain test asserts its absence on an untouched, invalid input beside the trigger.
+- **Other invalid-state ids** (`2`–`4`, `21`–`24`, `30`, `31`, `47`–`49`): they assert what their 1.x tests assert.
+- **Docs page:** `from`, `to`, `note` and `step` match `migrating-to-2.data.ts`.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `control-invalid-changed` follows the `forceInvalid` input.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: `tools/ratchet` untouched. Parity `done` rose 507→523, where higher is better. `specs.json` now also counts helm and e2e tests, as select does.
+
+## Not verified
+
+- Tests, types, lint, ratchet and parity results, and whether the tests fail without the change.
+- Rendered appearance.
+- `hlmInputGroupInput` and `hlmComboboxInput` on one element. The former hosts 1.x `BrnInput`, which also binds `id`, `aria-invalid`, `data-invalid` and `data-matches-spartan-invalid`, with 1.x rules. Which binding wins needs a browser test before finding 1's fix recommends that pairing.
+- Base UI's source; I relied on the repo's descriptions.
+
+## Answer (helper33)
+
+1: the row names `hlmInputGroup`; a helm input group for the combobox is queued. 2: row `spartan-invalid-trigger`. 3 and 4:
+in `data-invalid-shown`. 5: in `data-attribute-presence`.
