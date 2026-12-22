@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnAutocompleteImports } from '../index';
@@ -26,7 +27,7 @@ class BesideHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAutocomplete [formControl]="control">
-			<button brnAutocompleteTrigger data-testid="trigger">open</button>
+			<button brnAutocompleteTrigger data-testid="trigger" [aria-invalid]="override()">open</button>
 			<div brnAutocompletePopup *brnAutocompletePortal>
 				<input brnAutocompleteInput data-testid="input" />
 				<div brnAutocompleteList><div brnAutocompleteItem value="a">a</div></div>
@@ -36,7 +37,41 @@ class BesideHost {
 })
 class InPopupHost {
 	public readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+	public readonly override = signal<boolean | undefined>(undefined);
 }
+
+@Component({
+	imports: [BrnAutocompleteImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete>
+			<button brnAutocompleteTrigger data-testid="outer">open</button>
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocomplete [formControl]="control"><input brnAutocompleteInput data-testid="input" /></div>
+			</div>
+		</div>
+	`,
+})
+class NestedHost {
+	public readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+}
+
+@Component({
+	imports: [BrnAutocompleteImports, BrnFieldImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<div brnAutocomplete>
+				<button brnAutocompleteTrigger data-testid="trigger">open</button>
+				<div brnAutocompletePopup *brnAutocompletePortal>
+					<input brnAutocompleteInput data-testid="input" />
+				</div>
+			</div>
+			<p brnFieldDescription id="hint">Pick one.</p>
+		</div>
+	`,
+})
+class DescribedHost {}
 
 const NONE = [null, null, null];
 const INVALID = ['true', '', 'true'];
@@ -71,6 +106,8 @@ describe('an invalid autocomplete', () => {
 	it('has no mark again when the control becomes valid', async () => {
 		const host = await beside();
 		host.control.markAsTouched();
+		await settle(fixture);
+		expect(marks('input')).toEqual(INVALID);
 		host.control.setValue('a');
 		await settle(fixture);
 		expect(marks('input')).toEqual(NONE);
@@ -92,9 +129,42 @@ describe('an invalid autocomplete', () => {
 		fixture = created;
 		created.componentInstance.control.markAsTouched();
 		await settle(fixture);
+		expect(marks('trigger')).toEqual(INVALID);
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
 		expect(marks('trigger')).toEqual(INVALID);
 		expect(marks('input')).toEqual(NONE);
+	});
+
+	it('lets aria-invalid on the trigger win over the form', async () => {
+		const created = TestBed.createComponent(InPopupHost);
+		fixture = created;
+		created.componentInstance.override.set(true);
+		await settle(fixture);
+		expect(marks('trigger')).toEqual(['true', null, null]);
+		created.componentInstance.control.markAsTouched();
+		created.componentInstance.override.set(false);
+		await settle(fixture);
+		expect(marks('trigger')).toEqual([null, '', 'true']);
+	});
+
+	it('marks an input beside no popup of its own, also inside the popup of another autocomplete', async () => {
+		const created = TestBed.createComponent(NestedHost);
+		fixture = created;
+		created.componentInstance.control.markAsTouched();
+		await settle(fixture);
+		await userEvent.click(get('outer'));
+		await settle(fixture);
+		expect(marks('input')).toEqual(INVALID);
+	});
+
+	it('describes the trigger and not the input inside the popup, so that the error is read with it', async () => {
+		fixture = TestBed.createComponent(DescribedHost);
+		await settle(fixture);
+		expect(get('trigger').getAttribute('aria-describedby')).toBe('hint');
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('trigger').getAttribute('aria-describedby')).toBe('hint');
+		expect(get('input').hasAttribute('aria-describedby')).toBe(false);
 	});
 });

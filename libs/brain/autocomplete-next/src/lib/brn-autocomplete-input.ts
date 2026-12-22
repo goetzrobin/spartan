@@ -33,7 +33,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 import { brnAutocompleteExpanded } from './model/brn-autocomplete-derived';
 import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
-export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
+export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true | null>('BrnAutocompleteInPopup');
 
 @Directive({
 	selector: 'input[brnAutocompleteInput]',
@@ -51,7 +51,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.aria-activedescendant]': '_activeDescendant()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
-		'[attr.aria-describedby]': '_store.control.fieldDescribedBy()',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
@@ -98,6 +98,9 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _describedBy = computed(() =>
+		this._placement === 'beside-trigger' ? this._store.control.fieldDescribedBy() : null,
+	);
 	protected readonly _marked = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());

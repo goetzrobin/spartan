@@ -206,8 +206,8 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 ## The look of the text input inside its group
 
 - Inside `hlmAutocompleteInputGroup` the input has the slot `input-group-control` and the classes of `hlmInputGroupInput`,
-  as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring and the disabled
-  look of the box from that slot. Before, the box showed no focus and the input had the outline of the browser.
+  as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring of the box from
+  that slot, and in the nova style its disabled look. Before, the box showed no focus and the input had the outline of the browser.
 - `hlmInputGroupInput` itself cannot be a host directive here: it brings the 1.x `BrnInput`, a second form control.
 - The nearest box decides (`hlm-autocomplete-box.ts`): the group and the popup each name themselves. So an input in a
   popup that is written inside the group of its trigger keeps its own outline.
@@ -218,7 +218,15 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
   trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
   second red border. Same as combobox (pull request 231).
-- Changed with it, as in Base UI: an input inside the popup gets no `aria-invalid` and no `data-invalid` by itself; the
-  trigger, which is the combobox there, has them. `aria-invalid` set by the app wins on both.
+- Changed with it, as in Base UI: with the input inside the popup, the trigger is the combobox. It has `aria-invalid`,
+  `data-invalid` and the `aria-describedby` of the field, and the input has none of them by itself. `aria-invalid` set by
+  the app wins on both, but does not turn the box red, as in select.
+- An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
+- Known limits, found by reading:
+  - a trigger with button classes inside an input group, with the input in the popup: the group and the button are both
+    red, because both theme rules match the one mark;
+  - an input group inside the popup: the popup clips its ring, and the border colour is what shows the focus. Inside the
+    popup of a combobox the theme removes that ring, and the input has no outline;
+  - an input inside the popup keeps `data-valid`, `data-touched` and `data-dirty`, which Base UI resets.
 - Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
   `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.

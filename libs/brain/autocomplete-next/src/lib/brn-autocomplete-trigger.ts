@@ -29,6 +29,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
+		'[attr.aria-describedby]': '_store.inputInsidePopup() ? _store.control.fieldDescribedBy() : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',

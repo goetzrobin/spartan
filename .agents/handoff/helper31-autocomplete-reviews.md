@@ -712,3 +712,67 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
 6. **Coordination outside a model:** none found.
 7. **Ratchet:** none found. `tools/ratchet` is unchanged in this range, and I saw no new `eslint-disable`. I did not run the ratchet.
 ```
+
+## The focus ring and the red box, at `d06901458`
+
+Fixed after it: findings 1, 3 (except the three `data-` attributes) and 5, and of 4 all but the group inside the popup.
+2, 6 and 7 are in the handoff. The fixes have had no fresh review.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from code; nothing was run. Reviewed through d06901458, which landed during the review and contains part 2.
+
+**1. should fix: a nested autocomplete loses its invalid state (items 2, 6).**
+- `libs/brain/autocomplete-next/src/lib/brn-autocomplete-input.ts:91,101`; missing provider at `brn-autocomplete.ts:118`.
+- Steps: put autocomplete B, with its input outside any popup of its own, inside the popup of A. B is required and touched.
+- B's input finds A's `BRN_AUTOCOMPLETE_IN_POPUP`, so it gets no `aria-invalid`, `data-invalid` or mark. They go to B's trigger; without a trigger, nothing is announced.
+- Main has the wrong placement, but still announced the error.
+- Hidden state: "which root the popup belongs to". Fix as combobox does (`provide: BRN_COMBOBOX_IN_POPUP, useValue: null` on its root), and add a test.
+
+**2. should fix: double red border.**
+- `brn-autocomplete-trigger.ts:37,66`.
+- Steps: `hlmAutocompleteInputGroup` > `button[hlmAutocompleteTrigger][hlmInputGroupButton]`, input in the popup, control invalid.
+- The mark matches both `.spartan-input-group:has(...)` and `.spartan-button`, so box and button both turn red, in all six styles. A trigger without button classes gives one border.
+- New: main draws no red.
+
+**3. should fix: the accessibility move is half done.**
+- `brn-autocomplete-input.ts:54,66`; the trigger has no `aria-describedby`.
+- With the input in the popup, the trigger announces "invalid" without the error text. The popup input has the description but no invalid state.
+- Base UI's `getValidationProps` puts both on the trigger and neither on the popup input.
+- The popup input also keeps `data-valid`, `data-touched` and `data-dirty`, which Base UI resets.
+- Main has the misplaced description; the split is new.
+
+**4. should fix: test gaps** in `brn-autocomplete-invalid.spec.ts`.
+- `:71` "has no mark again" also passes on main: it never asserts the mark was there first.
+- `:90` checks the trigger only after opening. Assert before the first open too (it should pass: the initial placement is `in-popup`).
+- `aria-invalid` set by the app on the trigger is untested, in brain and helm.
+- No test covers a group inside the popup.
+
+The other new "invalid" tests and the Playwright test would fail without their change. Both `hlm-autocomplete-input.spec.ts` tests pass on main; they guard against regressions.
+
+**5. should fix: handoff sentences** in `.agents/handoff/helper31-autocomplete.md`.
+- `:209` "disabled look of the box from that slot" is true only in nova. Lyra uses `has-disabled`; luma, maia, mira and vega have no disabled box look.
+- `:218` "one element per box" is true, but does not prevent finding 2.
+- `:220` "Same as combobox (pull request 231)": not verifiable; no local combobox ref has the mark.
+
+**6. note: focus.**
+- A group in an autocomplete popup has its ring clipped (`overflow-hidden`, `p-0`); the border colour still shows.
+- Inside a `combobox-content` popup, the theme removes the group's ring and the input now has no outline, so focus may be invisible. Main showed the browser outline.
+
+**7. note: app-set `aria-invalid`** does not turn the box red, as in 1.x and select-next; date-picker-next's input does.
+
+**Checked, no problem found**
+- Grouped classes and slot equal 1.x.
+- No test or consumer found that breaks on the slot change; `hlm-autocomplete-field.spec.ts:58` uses an ungrouped input.
+- Late-mounting input, and trigger before input: placement is a signal, so marks follow. Server render: no issue seen, hydration not run.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 1 (input reads DI, trigger reads the model).
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: finding 1.
+7. Ratchet: no `tools/` change in the diff; report not run.
+```
