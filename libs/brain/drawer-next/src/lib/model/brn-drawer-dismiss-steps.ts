@@ -1,12 +1,5 @@
 import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
-import type {
-	BrnDrawerContext,
-	BrnDrawerEvent,
-	BrnDrawerPointerSample,
-	BrnDrawerStep,
-	BrnDrawerSwipeCloseAnswer,
-	BrnDrawerSwipeSource,
-} from './brn-drawer-model';
+import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerStep, BrnDrawerSwipeCloseAnswer } from './brn-drawer-model';
 import {
 	dismissedFrom,
 	nestedAbsent,
@@ -56,15 +49,14 @@ function frameEnded(
 
 function pressedAfterRestore(
 	state: Awaiting,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
+	event: Extract<BrnDrawerEvent, { readonly type: 'swipe-pressed' }>,
 	context: BrnDrawerContext,
 ): BrnDrawerStep {
 	const back = restored(state, context);
 	if (back.state.kind === 'destroyed') {
 		return back;
 	}
-	const pressed = press(back.state, source, pointer, context);
+	const pressed = press(back.state, event, context);
 	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
 }
 
@@ -96,7 +88,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return frameAbandoned(requested(rest(state), event.value));
 		}
 		case 'swipe-pressed': {
-			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context));
+			return frameAbandoned(pressedAfterRestore(state, event, context));
 		}
 		case 'closed': {
 			return touchUnlistened(frameAbandoned(dismissedFrom(state, context, event.reason)));

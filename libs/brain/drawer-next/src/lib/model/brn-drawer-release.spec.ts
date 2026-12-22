@@ -48,7 +48,7 @@ function eventOf(step: Step): BrnDrawerEvent {
 	const pointer = { clientX: brnPx(step.x), clientY: brnPx(step.y), time: brnMs(step.time) };
 	switch (step.type) {
 		case 'down':
-			return { type: 'swipe-pressed', source: mouse, pointer };
+			return { type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer };
 		case 'move':
 			return { type: 'swipe-moved', source: mouse, pointer };
 		case 'up':
@@ -162,7 +162,7 @@ describe('BrnDrawer swipe release', () => {
 		expect(run.state.kind).toBe('dismissing');
 	});
 
-	it('does not move the popup until the drag passes the axis lock slop', () => {
+	it('moves the popup from the first pixel after the move that sets the baseline, as Base UI', () => {
 		const at = context({});
 		const run = swipe(at, tall, [
 			{ type: 'down', x: 100, y: 100, time: 1000 },
@@ -171,7 +171,7 @@ describe('BrnDrawer swipe release', () => {
 
 		expect(brnDrawerSwipeMovement(run.state, at)).toEqual({ x: 0, y: 0 });
 		const moved = nextBrnDrawerState(run.state, eventOf({ type: 'move', x: 100, y: 106, time: 1020 }), at);
-		expect(brnDrawerSwipeMovement(moved.state, at)).toEqual({ x: 0, y: 6 });
+		expect(brnDrawerSwipeMovement(moved.state, at)).toEqual({ x: 0, y: 1 });
 	});
 
 	it('scales the release animation between 0.1 and 1 by the remaining distance over the velocity', () => {

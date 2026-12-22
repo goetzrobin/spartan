@@ -53,11 +53,16 @@ export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDraw
 }
 
 export function brnDrawerSwiping(state: BrnDrawerState): boolean {
-	return state.kind === 'swiping';
+	return state.kind === 'swiping' || state.kind === 'drifting';
 }
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
-	if (state.kind !== 'swiping' && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
+	if (
+		state.kind !== 'drifting' &&
+		state.kind !== 'swiping' &&
+		state.kind !== 'dismissing' &&
+		state.kind !== 'dismissed'
+	) {
 		return STILL;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
@@ -103,7 +108,7 @@ export function brnDrawerRestingProgress(state: BrnDrawerState, context: BrnDraw
 
 function snapPointSwipeProgress(live: BrnDrawerLive, context: BrnDrawerContext): number | null {
 	const range = brnDrawerSnapPointRange(live, context);
-	if (range === null || live.layout.popupHeight <= 0 || live.kind !== 'swiping') {
+	if (range === null || live.layout.popupHeight <= 0 || (live.kind !== 'swiping' && live.kind !== 'drifting')) {
 		return null;
 	}
 	const base = brnDrawerActiveResolved(live, context)?.offset ?? range.minOffset;
@@ -185,5 +190,6 @@ export function brnDrawerMeasuredHeight(state: BrnDrawerState, ending: boolean):
 }
 
 export function brnDrawerSwipingWithProgress(state: BrnDrawerState, context: BrnDrawerContext): boolean {
-	return brnDrawerSwiping(state) && brnDrawerSwipeProgress(state, context) > 0;
+	if (state.kind !== 'swiping' && state.kind !== 'drifting') return false;
+	return state.parentReport === 'reported' && brnDrawerSwipeProgress(state, context) > 0;
 }

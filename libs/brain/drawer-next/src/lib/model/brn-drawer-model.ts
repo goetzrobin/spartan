@@ -32,12 +32,17 @@ export interface BrnDrawerShared {
 	readonly snap: BrnDrawerSnapSelection;
 }
 
+export type BrnDrawerSwipeBaseline = 'first-move' | 'press';
+
+export type BrnDrawerParentReport = 'quiet' | 'reported';
+
 export interface BrnDrawerSwipe {
 	readonly source: BrnDrawerSwipeSource;
 	readonly origin: BrnDrawerPoint;
 	readonly startTime: BrnMs;
 	readonly offset: BrnDrawerPoint;
 	readonly track: BrnDrawerTrack;
+	readonly parentReport: BrnDrawerParentReport;
 }
 
 export interface BrnDrawerDismissal {
@@ -53,7 +58,8 @@ export interface BrnDrawerDismissed {
 
 export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
-	| ({ readonly kind: 'pressed' } & BrnDrawerSwipe)
+	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerSwipe)
+	| ({ readonly kind: 'drifting' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
@@ -121,6 +127,7 @@ export type BrnDrawerEvent =
 	| { readonly type: 'snap-point-requested'; readonly value: BrnDrawerSnapPoint | null }
 	| {
 			readonly type: 'swipe-pressed';
+			readonly baseline: BrnDrawerSwipeBaseline;
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 	  }

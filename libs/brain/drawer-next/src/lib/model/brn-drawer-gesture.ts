@@ -1,4 +1,4 @@
-import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 
 export interface BrnDrawerPoint {
 	readonly x: BrnPx;
@@ -77,6 +77,41 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 		return 'cross-axis';
 	}
 	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
+}
+
+export function brnDrawerTakesDrag(
+	direction: BrnActivationDirection,
+	snaps: boolean,
+	offset: BrnDrawerVelocity,
+): boolean {
+	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
+	const vertical = direction === 'down' || direction === 'up';
+	if (vertical && snaps) return !horizontal;
+	if (vertical) return !horizontal && direction === (offset.y > 0 ? 'down' : 'up');
+	return horizontal && direction === (offset.x > 0 ? 'right' : 'left');
+}
+
+export function brnDrawerDragOffset(
+	direction: BrnActivationDirection,
+	snaps: boolean,
+	offset: BrnDrawerPoint,
+): BrnDrawerPoint {
+	const damped = (delta: BrnPx, allowed: boolean): BrnPx =>
+		allowed ? delta : brnPx(Math.sign(delta) * Math.sqrt(Math.abs(delta)));
+	switch (direction) {
+		case 'down': {
+			return { x: brnPx(0), y: damped(offset.y, snaps || offset.y > 0) };
+		}
+		case 'up': {
+			return { x: brnPx(0), y: damped(offset.y, snaps || offset.y < 0) };
+		}
+		case 'right': {
+			return { x: damped(offset.x, offset.x > 0), y: brnPx(0) };
+		}
+		case 'left': {
+			return { x: damped(offset.x, offset.x < 0), y: brnPx(0) };
+		}
+	}
 }
 
 function trackKind(from: BrnDrawerPoint, to: BrnDrawerPoint): BrnDrawerTrackKind {

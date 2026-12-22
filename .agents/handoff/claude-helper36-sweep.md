@@ -22,18 +22,19 @@ scroller, questionnaire, composite, command.
 
 ## Done on this branch
 
-- Every trace of toast, message scroller, questionnaire, composite and command. Drawer: all but `drw-171`, `drw-188`.
+- Every trace of toast, drawer, message scroller, questionnaire, composite and command.
 - Scroll area: `ng-sa-1`, `ng-sa-2`. Open: `sa-4` to `sa-8` (PR 148), `sa-87`, `sa-95` (owner).
 - Shared: `BrnDialogPopup` stops composite keys inside a toolbar (`00ea6483`); `composite-next` has the marker
   `data-composite-root`.
 
 ## Queue
 
-1. `drw-171`, `drw-188`: measure a drag from its first move and move the popup before its axis is known, as Base UI's
-   `useSwipeDismiss.ts` does. Last unit; list every changed table row and ported assertion.
+Nothing of this branch is left. The scroll area traces above wait for PR 148 and the owner.
 
 ## Gotchas
 
+- A drag of the drawer is measured from its first move, not from the press (`baseline: 'first-move'`). A model spec that
+  starts a swipe needs one move to set the baseline and a second one to move the popup.
 - The container has Chromium build 1243, Playwright 1.65.1 expects 1255. Run vitest with
   `PLAYWRIGHT_BROWSERS_PATH` set to a directory outside the repo that links
   `chromium-1255` and `chromium_headless_shell-1255` to the installed builds.

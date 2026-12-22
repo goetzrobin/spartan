@@ -1,5 +1,10 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
+import {
+	type BrnDrawerPoint,
+	type BrnDrawerSample,
+	brnDrawerDisplacement,
+	brnDrawerStartTrack,
+} from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
 	BrnDrawerCommand,
@@ -7,6 +12,7 @@ import type {
 	BrnDrawerEvent,
 	BrnDrawerHeightMode,
 	BrnDrawerLive,
+	BrnDrawerParentReport,
 	BrnDrawerPointerSample,
 	BrnDrawerShared,
 	BrnDrawerSnapChange,
@@ -14,6 +20,7 @@ import type {
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
 	BrnDrawerStep,
+	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
@@ -23,7 +30,8 @@ export type Swiping = Extract<BrnDrawerLive, { readonly kind: 'swiping' }>;
 export type Dismissing = Extract<BrnDrawerLive, { readonly kind: 'dismissing' }>;
 export type Awaiting = Extract<BrnDrawerLive, { readonly kind: 'awaiting-close' }>;
 export type Dismissed = Extract<BrnDrawerLive, { readonly kind: 'dismissed' }>;
-export type Tracking = Pressed | Swiping;
+export type Drifting = Extract<BrnDrawerLive, { readonly kind: 'drifting' }>;
+export type Tracking = Pressed | Drifting | Swiping;
 
 export function unchanged(state: BrnDrawerState): BrnDrawerStep {
 	return { state, commands: [] };
@@ -68,6 +76,18 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 			return b.kind === 'touch' && a.touchId === b.touchId;
 		}
 	}
+}
+
+const PARENT_REPORT_DISTANCE = 10;
+
+export function brnDrawerReportsToParent(
+	direction: BrnDrawerSwipeDirection,
+	offset: BrnDrawerPoint,
+	before: BrnDrawerParentReport,
+): BrnDrawerParentReport {
+	const along = brnDrawerDisplacement(direction, offset.x, offset.y);
+	if (Math.abs(along) >= PARENT_REPORT_DISTANCE) return 'reported';
+	return along <= 0 ? 'quiet' : before;
 }
 
 export function freed(state: Tracking): readonly BrnDrawerCommand[] {
@@ -215,8 +235,7 @@ export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext
 
 export function press(
 	live: BrnDrawerLive,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
+	{ source, pointer, baseline }: Extract<BrnDrawerEvent, { readonly type: 'swipe-pressed' }>,
 	context: BrnDrawerContext,
 ): BrnDrawerStep {
 	if (!context.swipeEnabled) {
@@ -228,11 +247,13 @@ export function press(
 		state: {
 			...shared(live),
 			kind: 'pressed',
+			baseline,
 			source,
 			origin,
 			startTime: pointer.time,
 			offset: start.offset,
 			track: brnDrawerStartTrack(start),
+			parentReport: 'quiet',
 		},
 		commands: captured(source),
 	};
