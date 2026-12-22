@@ -122,9 +122,9 @@ the brain config they are skipped without a word.
     published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
     event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
 12. A reopen by the `open` input alone (`open` false, then true), older than this branch: `by: { kind: 'prop',
-keeps }` remembers a hovered trigger although the pointer left or the trigger is gone, and during the
-    exit a popup with two triggers and no trigger id jumps to the first one (`openedByInput`). The resume
-    path has neither problem any more; use the same answer.
+keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. And a trigger that
+    is removed during the exit still owns the popover when it opens again (`trigger-removed` in
+    `fromClosing` leaves the owner alone). The jump to the first trigger is fixed (`brnOwnerInPlace`).
 
 ## Gotchas
 
