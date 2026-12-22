@@ -33,6 +33,24 @@ export function templateTextsOf(file: string, text: string): string[] {
 	return componentTemplates(file, text).map((literals) => onlyLiterals(text, literals));
 }
 
+/**
+ * As `templateTextsOf`, and also one text for each other string of a TypeScript file that `mentions` matches: a
+ * template can stand in a constant, a story or the `render` of a test. Comments are no strings.
+ */
+export function stringTextsOf(file: string, text: string, mentions: RegExp): string[] {
+	if (!file.endsWith('.ts')) return templateTextsOf(file, text);
+	const strings: ts.Expression[][] = [];
+	const walk = (node: ts.Node) => {
+		if (isComponentTemplate(node)) strings.push(literalsOf(node.initializer));
+		else if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) strings.push([node]);
+		else ts.forEachChild(node, walk);
+	};
+	walk(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+	return strings
+		.filter((literals) => literals.some((literal) => mentions.test(literal.getText())))
+		.map((literals) => onlyLiterals(text, literals));
+}
+
 /** The literals of each component template in a TypeScript file. */
 function componentTemplates(file: string, text: string): ts.Expression[][] {
 	const templates: ts.Expression[][] = [];
