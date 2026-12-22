@@ -81,8 +81,10 @@ describe('HlmAutocomplete (next)', () => {
 		expect(get('group').className).toBe(
 			'group/input-group spartan-input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto',
 		);
-		expect(input().getAttribute('data-slot')).toBe('autocomplete-input');
-		expect(input().className).toBe('w-auto');
+		expect(input().getAttribute('data-slot')).toBe('input-group-control');
+		expect(input().className).toBe(
+			'spartan-input spartan-input-group-input placeholder:text-muted-foreground w-full min-w-0 flex-1 outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+		);
 		expect(get('trigger').getAttribute('data-slot')).toBe('autocomplete-trigger');
 		expect(get('clear').getAttribute('data-slot')).toBe('autocomplete-clear');
 

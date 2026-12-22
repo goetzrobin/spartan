@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { STORY_ROOT, checkA11y, expect, gotoStory, settle, test } from '../support';
 
 const a11yRules = {
@@ -199,5 +199,28 @@ test.describe('autocomplete-next async', () => {
 		await expect(page.getByRole('status')).toHaveText('Loading…');
 		await expectOptions(page, ['test-1', 'test-2', 'test-3', 'test-4', 'test-5']);
 		await expect(page.getByRole('status')).toHaveCount(0);
+	});
+});
+
+test.describe('autocomplete-next focus ring', () => {
+	const look = (locator: Locator) =>
+		locator.evaluate((element) => {
+			const { borderTopColor, boxShadow, outlineStyle } = getComputedStyle(element);
+			return { borderTopColor, boxShadow, outlineStyle };
+		});
+
+	test('the box around the input shows the focus, and the input adds no outline of its own', async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--default');
+		const box = page.locator(`${STORY_ROOT} [data-slot="input-group"]`);
+		const input = box.getByRole('combobox');
+		const resting = await look(box);
+		await page.keyboard.press('Tab');
+		await expect(input).toBeFocused();
+		await expect.poll(async () => (await look(box)).boxShadow).not.toBe(resting.boxShadow);
+		await expect.poll(async () => (await look(box)).borderTopColor).not.toBe(resting.borderTopColor);
+		expect((await look(input)).outlineStyle).toBe('none');
+		await page.keyboard.press('Tab');
+		await expect(input).not.toBeFocused();
+		await expect.poll(async () => await look(box)).toEqual(resting);
 	});
 });

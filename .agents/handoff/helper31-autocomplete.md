@@ -202,3 +202,15 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - **Parity after a merge:** run `pnpm parity --all --update` and `pnpm parity --map`, then commit `PARITY.md`. Taking either side of a `PARITY.md` conflict can bring back a stale autocomplete row, and `pnpm parity --map --check` then fails.
 - **CLI templates from the commit hook:** when helm files change, the commit hook regenerates the CLI templates. Keep that regeneration out of autocomplete commits.
 - **Table cell format:** cells are `state | result | commands`. The fixture prints the reindex as `reordering@N` or `requeried@N`, and an automatic highlight origin as `~auto`.
+
+## The look of the text input inside its group
+
+- Inside `hlmAutocompleteInputGroup` the input has the slot `input-group-control` and the classes of `hlmInputGroupInput`,
+  as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring and the disabled
+  look of the box from that slot. Before, the box showed no focus and the input had the outline of the browser.
+- `hlmInputGroupInput` itself cannot be a host directive here: it brings the 1.x `BrnInput`, a second form control.
+- An input without a group keeps the slot `autocomplete-input` and the outline of the browser, because no box shows the
+  focus. shadcn has no such layout.
+- Open: the red look of an invalid box. The theme looks for `data-matches-spartan-invalid`, which 1.x and select set and
+  autocomplete does not. Combobox has the same two gaps, found by reading.
+- Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`, `hlm-autocomplete-input.spec.ts`.
