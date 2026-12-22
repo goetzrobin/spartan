@@ -35,6 +35,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		programPinReleasedBy: 'owner-leave',
 		popupPress: 'pins',
 		hasChildren: false,
+		nestedOpen: [],
 		bubbles: BRN_NO_BUBBLES,
 	};
 }
