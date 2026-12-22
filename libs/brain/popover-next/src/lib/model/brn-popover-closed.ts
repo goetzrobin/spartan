@@ -16,6 +16,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnRequestReleased } from './brn-popover-release-gesture';
 import {
 	brnAreaOwner,
 	brnAsked,
@@ -203,6 +204,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(forgotten) : unchanged(forgotten);
 		}
+		case 'press-released-outside':
+		case 'press-released-inside': {
+			return unchanged(brnRequestReleased(state));
+		}
 		case 'anchor-pressed': {
 			return unchanged(state.openRequested === null ? state : { ...state, pressed: event.pressed });
 		}
@@ -276,8 +281,6 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-opener-press':
 		case 'item-press':
 		case 'popup-tab':
-		case 'press-released-outside':
-		case 'press-released-inside':
 		case 'program-unmount': {
 			return unchanged(state);
 		}
