@@ -113,10 +113,19 @@ export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnC
 	};
 }
 
+function wholeYears(name: BrnCalendarYearKey, years: number): number {
+	if (Number.isInteger(years)) return years;
+	throw new Error(
+		`BrnCalendar: ${name} must be a whole number, got ${years}. ` +
+			'The year select lists that many years beside this year. ' +
+			`Fix: set \`${name}\` to a whole number such as 10.`,
+	);
+}
+
 export function injectBrnCalendarYearSettings(inputs: BrnCalendarYearConfigInputs): BrnCalendarYearSettings {
 	const config = injectBrnCalendarConfig();
 	return {
-		yearsBefore: computed(() => inputs.yearsBefore() ?? config.yearsBefore),
-		yearsAfter: computed(() => inputs.yearsAfter() ?? config.yearsAfter),
+		yearsBefore: computed(() => wholeYears('yearsBefore', inputs.yearsBefore() ?? config.yearsBefore)),
+		yearsAfter: computed(() => wholeYears('yearsAfter', inputs.yearsAfter() ?? config.yearsAfter)),
 	};
 }
