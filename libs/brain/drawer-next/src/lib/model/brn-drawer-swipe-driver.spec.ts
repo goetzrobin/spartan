@@ -39,7 +39,8 @@ const popupEvents: readonly BrnDrawerEvent[] = [
 		type: 'measured',
 		layout: { popupHeight: brnPx(200), popupWidth: brnPx(300), viewportHeight: brnPx(400), rootFontSize: brnPx(16) },
 	},
-	{ type: 'swipe-pressed', source: mouse, pointer: at(0, 10) },
+	{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: at(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: at(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: at(50, 100) },
 ];
 

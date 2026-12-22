@@ -20,8 +20,16 @@ const AXES = {
 	vertical: { start: 'Top', end: 'Bottom', size: 'Height' },
 } as const;
 
+type BrnCompositeSide = (typeof AXES)[keyof typeof AXES]['start'];
+
 export function brnCompositeKeyOf(key: string): BrnCompositeKey | null {
 	return KEYS.find((candidate) => candidate === key) ?? null;
+}
+
+const BRN_COMPOSITE_ROOT_ATTRIBUTE = 'data-composite-root';
+
+export function brnCompositeRootReads(event: KeyboardEvent, from: Element): boolean {
+	return brnCompositeKeyOf(event.key) !== null && from.closest(`[${BRN_COMPOSITE_ROOT_ATTRIBUTE}]`) !== null;
 }
 
 export function brnCompositeModifiersOf(event: KeyboardEvent): readonly BrnCompositeModifierKey[] {
@@ -99,15 +107,26 @@ function cssPixels(value: string): BrnPx {
 	return brnPx(Number.parseFloat(value) || 0);
 }
 
-function offsetWithin(container: HTMLElement, element: HTMLElement, side: 'offsetLeft' | 'offsetTop'): BrnPx {
-	let total = 0;
-	let current = element;
-	while (current.offsetParent instanceof HTMLElement) {
-		total += current[side];
-		if (current.offsetParent === container) break;
-		current = current.offsetParent;
-	}
-	return brnPx(total);
+function offsetInPage(element: HTMLElement, side: BrnCompositeSide): number {
+	const parent = element.offsetParent;
+	if (!(parent instanceof HTMLElement)) return element[`offset${side}`];
+	return element[`offset${side}`] + parent[`client${side}`] + offsetInPage(parent, side);
+}
+
+function composedParentOf(element: HTMLElement): Node | null {
+	const parent = element.assignedSlot ?? element.parentNode;
+	return parent instanceof ShadowRoot ? parent.host : parent;
+}
+
+function scrolledBetween(container: HTMLElement, element: HTMLElement, side: BrnCompositeSide): number {
+	const parent = composedParentOf(element);
+	if (!(parent instanceof HTMLElement) || parent === container || parent === element.ownerDocument.body) return 0;
+	return parent[`scroll${side}`] + scrolledBetween(container, parent, side);
+}
+
+function offsetWithin(container: HTMLElement, element: HTMLElement, side: BrnCompositeSide): BrnPx {
+	const start = offsetInPage(element, side) - offsetInPage(container, side) - container[`client${side}`];
+	return brnPx(start - scrolledBetween(container, element, side));
 }
 
 function axisMeasure(
@@ -122,7 +141,7 @@ function axisMeasure(
 		scroll: brnPx(container[`scroll${start}`]),
 		clientSize: brnPx(container[`client${size}`]),
 		scrollSize: brnPx(container[`scroll${size}`]),
-		itemStart: offsetWithin(container, element, `offset${start}`),
+		itemStart: offsetWithin(container, element, start),
 		itemSize: brnPx(element[`offset${size}`]),
 		paddingStart: cssPixels(containerStyles[`scrollPadding${start}`]),
 		paddingEnd: cssPixels(containerStyles[`scrollPadding${end}`]),

@@ -20,8 +20,9 @@ export function brnMessageScrollerResolve<Part>(
 	measurement: BrnMessageScrollerMeasurement<Part>,
 	messages: readonly BrnMessageScrollerRegistration<Part>[],
 ): BrnMessageScrollerLayout<Part> {
+	const registered = new Map([...messages].reverse().map((message) => [message.part, message]));
 	const probe = (box: BrnMessageScrollerItemBox<Part>): Probe<Part> => {
-		const registration = messages.find((message) => message.part === box.part);
+		const registration = registered.get(box.part);
 		return {
 			part: box.part,
 			top: box.top,

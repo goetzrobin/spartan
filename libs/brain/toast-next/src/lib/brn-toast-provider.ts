@@ -8,6 +8,7 @@ import {
 	inject,
 	input,
 	numberAttribute,
+	untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrnIds, brnMs, brnProgram } from '@spartan-ng/brain/core';
@@ -88,7 +89,14 @@ export class BrnToastProvider<Data = unknown> implements OnInit {
 
 	private readonly _program = brnProgram<BrnToastState<Data>, BrnToastEvent<Data>, BrnToastCommand<Data>, null>({
 		initial: brnInitialToastState<Data>(true),
-		update: (state, event) => ({ ...brnToastUpdate(state, event, this.context()), result: null }),
+		update: (state, event) => ({
+			...brnToastUpdate(
+				state,
+				event,
+				untracked(() => this.context()),
+			),
+			result: null,
+		}),
 		run: (command) => {
 			this._runner.run(command);
 		},

@@ -11,9 +11,10 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { type BrnInitialFocus, BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnDrawerAndroid } from './brn-drawer-dom';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
 import {
 	BRN_DRAWER_UNSET_CONTEXT,
@@ -87,13 +88,14 @@ import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch-model';
 	hostDirectives: [
 		{
 			directive: BrnDialog,
-			inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus', 'dialogRole', 'triggerRemoved'],
+			inputs: ['disablePointerDismissal', 'closeOnEscape', 'dialogRole', 'triggerRemoved'],
 		},
 	],
 })
 export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef, BrnDrawerVisualSource {
 	private readonly _dialog = inject(BrnDialog);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _view = inject(DOCUMENT).defaultView;
 	private readonly _parent = inject(BRN_DRAWER_ROOT, { skipSelf: true, optional: true });
 	private readonly _provider = inject(BRN_DRAWER_PROVIDER, { optional: true });
 	private readonly _nesting = brnProgram<
@@ -111,6 +113,9 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	private readonly _parentReport = this._parent?.attachNestedDrawer(this) ?? null;
 	private readonly _providerReport = this._provider?.attachDrawer(this) ?? null;
 
+	public readonly initialFocus = input<BrnInitialFocus | undefined, BrnUnset<BrnInitialFocus>>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly swipeDirection = input<BrnDrawerSwipeDirection>('down');
 	public readonly snapPoints = input<readonly BrnDrawerSnapPoint[] | undefined>(undefined);
 	public readonly snapPoint = input<BrnDrawerSnapPoint | null | undefined>(undefined);
@@ -153,7 +158,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	});
 
 	private readonly _touch = new BrnDrawerTouchArbiter({
-		view: inject(DOCUMENT).defaultView,
+		view: this._view,
 		context: () => ({ swipeDirection: this.swipeDirection(), swipeEnabled: this.context().swipeEnabled }),
 		popup: () => this._popover.parts.content(),
 		send: (event) => {
@@ -211,7 +216,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly frontmostHeight = computed(() =>
 		brnDrawerFrontmostHeight(this._nesting.state(), this.popupHeight(), (child) => child.frontmostHeight()),
 	);
-	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
+	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state()));
 	public readonly visual = computed(() =>
 		brnDrawerOwnVisual(this.state(), this.context(), !this._active(), this.frontmostHeight(), this.swipeDriver()),
 	);
@@ -220,6 +225,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	constructor() {
 		brnDrawerGuardReleaseClicks(this._popover);
 		this._popover.behavior.use({
+			closeWatcher: () => brnDrawerAndroid(this._view),
+			initialFocus: () => this.initialFocus() ?? (() => this._popover.parts.content()),
 			announces: () => true,
 			announced: (announcement) => {
 				switch (announcement.type) {

@@ -44,13 +44,15 @@ async function atRest(drawer: Locator): Promise<void> {
 		.toBe(true);
 }
 
+const STEPS_PER_HALF = 5;
+
 async function drag(page: Page, drawer: Locator, grab: { x: number; y: number }, by: { x: number; y: number }) {
 	const rect = await box(drawer);
 	const from = { x: rect.x + grab.x, y: rect.y + grab.y };
 	await page.mouse.move(from.x, from.y);
 	await page.mouse.down();
-	await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: 5 });
-	await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 5 });
+	await page.mouse.move(from.x + by.x / 2, from.y + by.y / 2, { steps: STEPS_PER_HALF });
+	await page.mouse.move(from.x + by.x, from.y + by.y, { steps: STEPS_PER_HALF });
 }
 
 const HOLD_MS = 150;
@@ -84,6 +86,7 @@ async function flick(page: Page, drawer: Locator, grab: { x: number; y: number }
 					}),
 				);
 			fire('pointerdown', start, 1);
+			fire('pointermove', start, 1);
 			fire('pointermove', end, 1);
 			fire('pointerup', end, 0);
 		},
@@ -124,7 +127,8 @@ test.describe('drawer-next default', () => {
 
 		await drag(page, drawer, await handleOf(drawer), { x: 0, y: 40 });
 		await expect(drawer).toHaveAttribute('data-swiping', '');
-		expect(Math.round((await box(drawer)).y - rest.y)).toBe(40);
+		const firstMove = 40 / 2 / STEPS_PER_HALF;
+		expect(Math.round((await box(drawer)).y - rest.y)).toBe(40 - firstMove);
 
 		await page.mouse.up();
 		await atRest(drawer);

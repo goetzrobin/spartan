@@ -99,6 +99,19 @@ describe('BrnDrawerPopup, from Base UI DrawerPopup.test.tsx', () => {
 		}
 	});
 
+	it('defaults initial focus to the popup element [drw-55]', async () => {
+		const fixture = await render();
+		await openFromTrigger(fixture);
+		expect(need('popup')).toHaveFocus();
+		expect(need('popup-input')).not.toHaveFocus();
+	});
+
+	it('focuses the first field again when initialFocus is true, as 1.x did', async () => {
+		const fixture = await render((host) => host.initialFocus.set(true));
+		await openFromTrigger(fixture);
+		expect(need('popup-input')).toHaveFocus();
+	});
+
 	it('leaves focus on the trigger when initial focus is disabled [drw-56]', async () => {
 		const fixture = await render((host) => host.initialFocus.set(false));
 		const trigger = await openFromTrigger(fixture);
