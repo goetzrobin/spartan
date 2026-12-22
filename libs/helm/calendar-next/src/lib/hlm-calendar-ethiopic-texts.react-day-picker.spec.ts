@@ -146,6 +146,12 @@ describe('format', () => {
 		await show({ locale: 'en-US', numerals: 'geez' });
 		expect(caption()).toHaveAccessibleName('Megabit ፳፻፲፮');
 	});
+
+	it('should format date: as a key with the month from 0 [rdp-707]', async () => {
+		await show({});
+		expect(today().getAttribute('data-brn-calendar-day')).toBe('2016-6-6');
+		expect(today().textContent?.trim()).toBe('6');
+	});
 });
 
 describe('am-ET locale', () => {

@@ -72,4 +72,21 @@ describe('Hebrew DayPicker', () => {
 		await show('en-US');
 		expect(screen.getByRole('button', { name: 'Thursday, 1 Tishri 5785' })).toBeInTheDocument();
 	});
+
+	it('formats ISO-like string: as a key with the month from 0 [rdp-798]', async () => {
+		await show('en-US');
+		const today = document.querySelector('button[data-today]');
+		expect(today?.getAttribute('data-brn-calendar-day')).toBe('5785-0-1');
+	});
+
+	it('hebrewMonthNumber converts to 1-based: the month keeps its index from 0 [rdp-827]', async () => {
+		await render(`<hlm-calendar calendar="hebrew" captionLayout="dropdown" [month]="month" [today]="month" />`, {
+			imports: [...HlmCalendarImports],
+			providers: [provideHebrewDateAdapter()],
+			componentProperties: { month: tishrei5785 },
+		});
+		const months = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
+		expect(months.selectedOptions[0]?.text).toBe('Tishri');
+		expect(months.value).toBe('0');
+	});
 });

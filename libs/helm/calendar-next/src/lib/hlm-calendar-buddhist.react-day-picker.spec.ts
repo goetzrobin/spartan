@@ -60,4 +60,10 @@ describe('Buddhist DayPicker', () => {
 		await show({ formatters: { formatCaption: () => 'custom caption' } });
 		expect(caption()).toHaveAccessibleName('custom caption');
 	});
+
+	it('getDateLib formats Buddhist Era years: as a key with the month from 0 [rdp-682]', async () => {
+		await show({});
+		const first = document.querySelector('button[data-today]');
+		expect(first?.getAttribute('data-brn-calendar-day')).toBe('2567-11-1');
+	});
 });

@@ -3049,8 +3049,8 @@ components: renders the calendar preset, which maps onto brn/hlm calendar-next d
      hlm-calendar-buddhist.react-day-picker.spec.ts: the same title.
 681. `rdp-681` **applies dateLib overrides after Buddhist defaults** (browser; covered)
      hlm-calendar-buddhist.react-day-picker.spec.ts: the same title.
-682. `rdp-682` **getDateLib formats Buddhist Era years** (unit; missing feature)
-     Upstream prints the calendar's own year-month-day in `data-day` (packages/react-day-picker/src/DayPicker.tsx:753). How ours covers it is being decided with the text a form submits.
+682. `rdp-682` **getDateLib formats Buddhist Era years** (unit; covered)
+     hlm-calendar-buddhist.react-day-picker.spec.ts: the same title. Recorded difference: upstream prints it padded and with the month from 1 (`data-day`, packages/react-day-picker/src/DayPicker.tsx:753); ours is a key, `data-brn-calendar-day`, "2567-11-1" where upstream has "2567-12-01" (packages/buddhist/src/buddhist/index.test.tsx:33).
 
 # react-day-picker Ethiopic calendar
 
@@ -3171,8 +3171,8 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 
 ### format
 
-707. `rdp-707` **should format date** (unit; missing feature)
-     Upstream prints the calendar's own year-month-day in `data-day` (packages/react-day-picker/src/DayPicker.tsx:753). How ours covers it is being decided with the text a form submits.
+707. `rdp-707` **should format date** (unit; covered)
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream prints it padded and with the month from 1 (`data-day`, packages/react-day-picker/src/DayPicker.tsx:753); ours is a key, `data-brn-calendar-day`, "2016-6-6" where upstream has "2016-07-06" (packages/ethiopic/src/ethiopic/lib/format.test.ts:6). The day number "6" is on the button.
 708. `rdp-708` **should format Ethiopian month names correctly** (unit; covered)
      hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: the month and year are the same; for the token PPP upstream prints " መጋቢት 6, 2016" (packages/ethiopic/src/ethiopic/lib/format.test.ts:19), with a space before and a comma. Our day label has the weekday and the punctuation of Intl.
 709. `rdp-709` **should format time components correctly** (unit; covered)
@@ -3553,8 +3553,8 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
      hlm-calendar-hebrew.react-day-picker.spec.ts: the same title.
 797. `rdp-797` **formats PPPP with weekday** (unit; covered)
      hlm-calendar-hebrew.react-day-picker.spec.ts: the same title.
-798. `rdp-798` **formats ISO-like string** (unit; missing feature)
-     Upstream prints the calendar's own year-month-day in `data-day` (packages/react-day-picker/src/DayPicker.tsx:753). How ours covers it is being decided with the text a form submits.
+798. `rdp-798` **formats ISO-like string** (unit; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title. Recorded difference: upstream prints it padded and with the month from 1 (`data-day`, packages/react-day-picker/src/DayPicker.tsx:753); ours is a key, `data-brn-calendar-day`, "5785-0-1" where upstream has "5785-01-01" (packages/hebrew/src/hebrew/lib/format.test.ts:25).
 
 ## packages/hebrew/src/hebrew/lib/getMonth.test.ts
 
@@ -3695,8 +3695,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
      hebrew-calendar.react-day-picker.spec.ts: "clampHebrewDay returns original day when valid".
 826. `rdp-826` **clampHebrewDay returns month maximum** (unit; covered)
      hebrew-calendar.react-day-picker.spec.ts: "clampHebrewDay returns month maximum". Upstream asserts Cheshvan 5785, which has 30 days, so its own case never clamps; the test adds Cheshvan 5784 with 29.
-827. `rdp-827` **hebrewMonthNumber converts to 1-based** (unit; missing feature)
-     Upstream prints the calendar's own year-month-day in `data-day` (packages/react-day-picker/src/DayPicker.tsx:753). How ours covers it is being decided with the text a form submits.
+827. `rdp-827` **hebrewMonthNumber converts to 1-based** (unit; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title. Recorded difference: upstream turns the index 0 into the number 1 for its date text (packages/hebrew/src/hebrew/utils/serial.test.ts:53); ours prints a month number nowhere, and the month select keeps the index.
 
 # react-day-picker Hijri calendar
 
