@@ -88,6 +88,8 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'change-announced':
 		case 'change-governed':
 		case 'change-reported':
+		case 'queue-resumed':
+		case 'waiting-change-released':
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost':

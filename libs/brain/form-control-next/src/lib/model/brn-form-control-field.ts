@@ -43,7 +43,7 @@ export function brnValueRelayed<Value, Cause, Change, Touch, State extends Repor
 				case 'none': {
 					return {
 						state: { ...state, fieldReport: AWAITING },
-						commands: [...commands, { type: 'await-field-render' }, relay],
+						commands: [{ type: 'await-field-render' }, ...commands, relay],
 					};
 				}
 			}

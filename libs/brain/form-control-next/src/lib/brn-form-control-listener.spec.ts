@@ -13,16 +13,18 @@ import {
 } from './brn-form-control-token';
 import {
 	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlGovernance,
 	type BrnFormControlSettle,
 	type BrnFormControlValueSource,
 } from './model/brn-form-control-model';
 
 class TestLog implements BrnFormControlGovernor<string> {
-	public readonly governance = signal(BRN_FORM_CONTROL_OWN);
+	public readonly governance = signal<BrnFormControlGovernance<string>>(BRN_FORM_CONTROL_OWN);
 	public readonly entries: string[] = [];
 
-	public propose(_value: string, _reason: unknown, _cause: Event, settle: BrnFormControlSettle): void {
-		settle('refused');
+	public propose(value: string, _reason: unknown, _cause: Event, settle: BrnFormControlSettle): void {
+		if (value === 'undecidable') throw new Error('governor failed');
+		settle('emitted');
 	}
 
 	public valueChanged(value: string, source: BrnFormControlValueSource): void {
@@ -76,6 +78,16 @@ class TestTold {
 class TestForm {
 	public readonly form = new FormControl('a', { nonNullable: true });
 }
+
+@Component({
+	selector: 'brn-test-in-field',
+	imports: [TestTold, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField data-testid="field"><brn-test-told /></div>
+	`,
+})
+class TestInField {}
 
 @Component({ selector: 'brn-test-container', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class TestContainer {
@@ -245,6 +257,25 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(control.value()).toBe('c');
 	});
 
+	it('keeps the order of changes that a listener proposes before and after it cancels', () => {
+		const { accessor, control, entries, propose } = renderTold();
+		accessor.valueChangeDetails.subscribe(({ value, cancel }) => {
+			if (value !== 'b') return;
+			propose('c');
+			cancel();
+			propose('d');
+		});
+		propose('b');
+		expect(entries.filter((entry) => !entry.startsWith('heard'))).toEqual([
+			'b refused',
+			'emitted c at c',
+			'c emitted',
+			'emitted d at d',
+			'd emitted',
+		]);
+		expect(control.value()).toBe('d');
+	});
+
 	it('hears that the form disabled it after it has heard the outcome', () => {
 		const { accessor, control, entries, propose } = renderTold();
 		accessor.registerOnChange(() => {
@@ -293,6 +324,43 @@ describe('BrnFormControl when its governor cannot show a value', () => {
 		form.setValue('');
 		await rendered();
 		expect(field).not.toHaveAttribute('data-filled');
+	});
+});
+
+describe('BrnFormControl when the asker throws on the outcome', () => {
+	it('still reports this value and the next one to its field', async () => {
+		const fixture = TestBed.createComponent(TestInField);
+		await fixture.whenStable();
+		const { control } = driven(fixture.debugElement.query(By.directive(TestTold)).componentInstance as TestTold);
+		const field = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="field"]');
+		expect(field).not.toHaveAttribute('data-filled');
+		expect(() => {
+			control.propose('b', 'none', null, () => {
+				throw new Error('asker failed');
+			});
+		}).toThrow('asker failed');
+		await fixture.whenStable();
+		expect(field).toHaveAttribute('data-filled');
+		control.propose('', 'none', null);
+		await fixture.whenStable();
+		expect(field).not.toHaveAttribute('data-filled');
+	});
+});
+
+describe('BrnFormControl when its governor throws before it answers', () => {
+	it('refuses the change and takes the next one', () => {
+		const fixture = TestBed.createComponent(TestContainer);
+		const told = fixture.componentInstance.container.createComponent(TestTold);
+		fixture.detectChanges();
+		const governor = told.injector.get(TestLog);
+		governor.governance.set({ kind: 'governed', value: 'a', locked: false });
+		const { entries, propose } = driven(told.instance);
+		expect(() => {
+			propose('undecidable');
+		}).toThrow('governor failed');
+		expect(entries).toEqual(['undecidable refused']);
+		propose('b');
+		expect(entries.slice(1)).toEqual(['emitted b at a', 'b emitted']);
 	});
 });
 

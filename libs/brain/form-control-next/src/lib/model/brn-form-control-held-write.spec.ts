@@ -24,11 +24,11 @@ describe('form control: a value that arrives while the form is told about a chan
 			{ type: 'change-reported', id: 1, write: 'written' },
 			neverComparable,
 		);
-		expect(step.state).toMatchObject({ value: true, pending: { kind: 'none' } });
+		expect(step.state).toMatchObject({ value: true, pending: { kind: 'resuming', queued: [{ value: false }] } });
 		expect(step.commands.map(({ type }) => type).slice(0, 3)).toEqual([
+			'await-field-render',
 			'release-held-write',
-			'release-proposal',
-			'emit-change',
+			'resume-queue',
 		]);
 	});
 });

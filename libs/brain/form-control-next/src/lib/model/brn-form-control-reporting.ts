@@ -108,8 +108,12 @@ export function brnChangeEnded<Value, Cause, Change, Touch>(
 	queued: readonly BrnFormControlProposal<Value, Cause>[],
 	commands: readonly Command<Value, Cause, Change, Touch>[],
 ): BrnFormControlReadyStep<Value, Cause, Change, Touch> {
-	const waiting = queued.map((proposal) => ({ type: 'release-proposal' as const, proposal }));
-	return { state: { ...state, pending: { kind: 'none' } }, commands: [...waiting, ...commands], result: ACCEPTED };
+	if (queued.length === 0) return { state: { ...state, pending: { kind: 'none' } }, commands, result: ACCEPTED };
+	return {
+		state: { ...state, pending: { kind: 'resuming', queued } },
+		commands: [{ type: 'resume-queue' }, ...commands],
+		result: ACCEPTED,
+	};
 }
 
 export interface BrnFormControlEnding<Value, Cause, Change, Touch> {

@@ -38,6 +38,9 @@ export function brnPendingDestroyed<Value, Cause, Change, Touch>(
 		case 'governing': {
 			return waitingRefused([state.pending, ...state.pending.queued]);
 		}
+		case 'resuming': {
+			return waitingRefused(state.pending.queued);
+		}
 		case 'reporting': {
 			const { settle, queued } = state.pending;
 			return [

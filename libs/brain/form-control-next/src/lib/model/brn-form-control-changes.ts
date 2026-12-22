@@ -73,9 +73,10 @@ function answerTo<Value, Cause, Change, Touch>(
 	}
 }
 
-function proposedNow<Value, Cause, Change, Touch>(
+export function brnProposedNow<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	proposal: BrnFormControlProposal<Value, Cause>,
+	queued: readonly BrnFormControlProposal<Value, Cause>[],
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	const answer = answerTo(state, proposal, context);
@@ -87,13 +88,13 @@ function proposedNow<Value, Cause, Change, Touch>(
 		}
 		case 'report': {
 			const { listener } = answer;
-			const report = { id, listener, value, settle, reported: { kind: 'equal' }, queued: [] } as const;
+			const report = { id, listener, value, settle, reported: { kind: 'equal' }, queued } as const;
 			const reporting = brnReporting({ ...state, proposals: id }, report);
 			return { state: reporting.state, commands: [reporting.command], result: ACCEPTED };
 		}
 		case 'announce': {
 			return {
-				state: { ...state, proposals: id, pending: { kind: 'announcing', id, ...proposal, queued: [] } },
+				state: { ...state, proposals: id, pending: { kind: 'announcing', id, ...proposal, queued } },
 				commands: [{ type: 'announce-change', id, value, reason, cause }],
 				result: ACCEPTED,
 			};
@@ -109,11 +110,12 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 	if (locked(state, context)) return { state, commands: brnSettlement(proposal.settle, 'refused'), result: IGNORED };
 	switch (state.pending.kind) {
 		case 'none': {
-			return proposedNow(state, proposal, context);
+			return brnProposedNow(state, proposal, [], context);
 		}
 		case 'announcing':
 		case 'governing':
-		case 'reporting': {
+		case 'reporting':
+		case 'resuming': {
 			const pending = { ...state.pending, queued: [...state.pending.queued, proposal] };
 			return { state: { ...state, pending }, commands: [], result: ACCEPTED };
 		}
@@ -127,7 +129,8 @@ export function brnChangeCanceled<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'governing':
-		case 'reporting': {
+		case 'reporting':
+		case 'resuming': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'announcing': {
@@ -172,7 +175,8 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'governing':
-		case 'reporting': {
+		case 'reporting':
+		case 'resuming': {
 			return brnValueKept({ state, commands: [], result: IGNORED });
 		}
 		case 'announcing': {
@@ -204,7 +208,8 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'announcing':
-		case 'reporting': {
+		case 'reporting':
+		case 'resuming': {
 			return brnValueKept({ state, commands: [], result: IGNORED });
 		}
 		case 'governing': {
@@ -235,7 +240,8 @@ export function brnChangeReported<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'announcing':
-		case 'governing': {
+		case 'governing':
+		case 'resuming': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'reporting': {

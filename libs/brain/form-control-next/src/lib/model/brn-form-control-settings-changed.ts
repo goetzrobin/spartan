@@ -50,7 +50,8 @@ function valueWritten<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'announcing':
-		case 'governing': {
+		case 'governing':
+		case 'resuming': {
 			return brnValueWritten(settingsMoved(state, { ...state, ...change }));
 		}
 		case 'reporting': {

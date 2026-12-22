@@ -86,7 +86,8 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly told: BrnFormControlTold;
 			readonly held: BrnFormControlHeldWrite<Value>;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
-	  };
+	  }
+	| { readonly kind: 'resuming'; readonly queued: readonly BrnFormControlProposal<Value, Cause>[] };
 
 export interface BrnFormControlLabelRef {
 	readonly elementId: string;
@@ -181,6 +182,8 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'change-governed'; readonly id: number; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'change-reported'; readonly id: number; readonly write: BrnFormControlWrite }
 	| { readonly type: 'held-write-released'; readonly value: Value }
+	| { readonly type: 'queue-resumed' }
+	| { readonly type: 'waiting-change-released'; readonly proposal: BrnFormControlProposal<Value, Cause> }
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
@@ -238,7 +241,8 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-blurred' }
 	| { readonly type: 'report-change'; readonly id: number; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'release-held-write'; readonly value: Value }
-	| { readonly type: 'release-proposal'; readonly proposal: BrnFormControlProposal<Value, Cause> }
+	| { readonly type: 'resume-queue' }
+	| { readonly type: 'release-waiting-change'; readonly proposal: BrnFormControlProposal<Value, Cause> }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
 	| { readonly type: 'resolve-label' }

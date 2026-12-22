@@ -80,9 +80,9 @@ describe('an equal proposal', () => {
 		expect(step.state).toMatchObject({ value: true, pending: { kind: 'none' } });
 		expect(step.commands.map(({ type }) => type)).toEqual([
 			'report-change',
+			'await-field-render',
 			'emit-change',
 			'settle-proposal',
-			'await-field-render',
 			'relay-value',
 			'report-change',
 			'settle-proposal',
