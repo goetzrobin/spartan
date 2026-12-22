@@ -1527,3 +1527,61 @@ Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`.
 
 1: the row names `hlmInputGroup`; a helm input group for the combobox is queued. 2: row `spartan-invalid-trigger`. 3 and 4:
 in `data-invalid-shown`. 5: in `data-attribute-presence`.
+
+# Review of 242d0e3f2 and b177220a0 (fresh agent, unedited)
+
+explicit-state: pass (no library code in either commit)
+
+- **242d0e3f2: changes needed**, in three row texts.
+- **b177220a0: pass.**
+
+Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`. I only read files at b177220a0; nothing was run or rendered.
+
+## Findings
+
+**1. MEDIUM: the `helm-input` step (`:193`) loses the popup's anchor and width.**
+
+- 1.x `hlm-combobox-input` hosted `BrnComboboxAnchor` together with `HlmInputGroup`, so the popup took the box's width.
+- `hlmInputGroup` registers no anchor, so `positioningAnchor()` falls back to the input (`brn-combobox.ts:283`).
+- Scenario: following the row alone, the popup (`w-(--anchor-width)`) aligns to the input, not the bordered box around input and buttons.
+- Fix: `<div hlmInputGroup brnComboboxInputGroup>`. The latter is exported by brain, registers the anchor and opens on a press in its free area.
+
+**2. MEDIUM: the `focus-within:ring-3` example in the same step does not restore the 1.x ring.**
+
+- It sets a width but no colour. Tailwind 4.3.5 defaults to `currentcolor`, so a valid focused field gets a solid text-coloured ring. 1.x used `border-ring` and `ring-ring/50` (`/30` in mira and luma); lyra's ring is 1px, mira's 2px.
+- `hlmComboboxInput` only adds `w-auto`. It lacks the `outline-none` that 1.x got from `HlmInput`, so the browser outline can show inside the ring.
+- Fix: `focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50`, plus `outline-none` on the input.
+
+**3. LOW: `data-invalid-shown` (`:627`) is too narrow about timing.**
+
+- It says a field shows errors after submit "unless the field has another `validationMode`". The form's mode, `showErrors` and `provideBrnFieldConfig` also change this (`brn-field-trigger.ts:10`, `brn-field-config.ts`).
+- Scenario: the `field-1x:error-timing` migration provides `validationMode: 'onBlur'` app-wide. The sentence is then wrong for that app.
+- Fix: name the config and link that row.
+
+**4. LOW: the `spartan-invalid-trigger` note (`:645`) overstates the theme.**
+
+- "The theme draws an error border on each element with it" is false for a bare `hlmComboboxInput` and for a trigger without button styles. The rules sit on classes such as `.spartan-button`, `.spartan-input-group` and `.spartan-combobox-chips`.
+- Scenario: a reader expects an error border on an input without a group.
+- Fix: "Button styles draw an error border on it, so…". The step itself works.
+
+## Checked and right
+
+- **`helm-input`:** the group draws the border, and its error rule matches the input in all six themes.
+- **`data-attribute-presence`:** matches both versions, including the trigger's 1.x `data-disabled="true"`.
+- **`aria-invalid` when disabled:** as the row says.
+- **`spartan-invalid-trigger`:** `from` and `to` are true.
+- **Docs data:** the four rows' texts equal the JSON.
+- **Snapshot:** 30 added lines, none removed: six entries, each matching a real input.
+  - `forceInvalid`: `BrnCombobox`, `HlmCombobox`.
+  - `aria-invalid`: `BrnComboboxInput`, `BrnComboboxTrigger`, `HlmComboboxInput`, `HlmComboboxTrigger`.
+
+## Not verified
+
+- Rendered appearance, including findings 1 and 2.
+- That the generators reproduce the docs data and snapshot, including entry order.
+- "Without a field it shows on touch, as before" beyond the reactive-forms spec.
+- The handoff's quoted review against its original.
+
+## Answer (helper33)
+
+All four texts corrected as proposed.

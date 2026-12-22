@@ -1294,7 +1294,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'data-invalid on the input and the trigger is the raw state of the form control, set while an untouched required combobox is empty',
 				to: 'data-invalid is the state the user sees, set once the error shows. data-valid is its counterpart',
 				by: 'notice',
-				note: 'As Base UI, where both follow the validated state. In a 2.0 field the error shows after a submit, unless the field has another `validationMode`; without a field it shows on touch, as before. `aria-invalid` comes at the same time, but not on a disabled combobox, where 1.x announced a forced error.',
+				note: 'As Base UI, where both follow the validated state. In a 2.0 field the error shows after a submit, unless `validationMode` says otherwise on the field, on its form or in `provideBrnFieldConfig`; without a field it shows on touch, as before. `aria-invalid` comes at the same time, but not on a disabled combobox, where 1.x announced a forced error.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',
@@ -1405,7 +1405,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: '<input hlmComboboxInput>',
 				by: 'agent',
 				note: 'The input is a native `input` and no longer brings its own trigger and clear buttons, nor the box around them that drew the border, the focus ring and the error border.',
-				step: 'Replace the element with `<input hlmComboboxInput />` and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto it. Add `<button hlmComboboxTrigger>` and `<button hlmComboboxClear>` beside it where `showTrigger` or `showClear` was on. Put them into a `<div hlmInputGroup>`: it draws the border, and the error border of an invalid combobox. The focus ring is yours to add, for example with the class `focus-within:ring-3`.',
+				step: 'Replace the element with `<input hlmComboboxInput />` and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto it. Add `<button hlmComboboxTrigger>` and `<button hlmComboboxClear>` beside it where `showTrigger` or `showClear` was on. Put them into a `<div hlmInputGroup brnComboboxInputGroup>`: the first draws the border and the error border, the second, `BrnComboboxInputGroup` of the brain library, places the popup at the box and opens it on a press. For the focus ring add the classes `focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50` to the box and `outline-none` to the input.',
 			},
 			{
 				id: 'helm-chip-input',
@@ -1839,7 +1839,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'data-matches-spartan-invalid on every trigger',
 				to: 'data-matches-spartan-invalid on the control that stands for the combobox, and on the chips box',
 				by: 'agent',
-				note: 'The theme draws an error border on each element with it, so a trigger beside the input would get a second one. The input has it there, and the trigger only when the input is inside the popup.',
+				note: 'The theme draws an error border on a button with it, so a trigger beside the input would get a second one next to that of the box. The input has it there, and the trigger only when the input is inside the popup.',
 				step: 'Where a style of a trigger beside the input uses `[data-matches-spartan-invalid]`, use `[data-invalid]`.',
 			},
 			{
