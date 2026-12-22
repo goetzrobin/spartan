@@ -17,8 +17,8 @@ describe('combobox input value ownership', () => {
 	});
 
 	it('only proposes the typed text when inputValue is given', () => {
-		const start = opened(single(null), { inputValueGiven: true });
-		const result = step(start, typed, { inputValueGiven: true });
+		const start = opened(single(null), { inputValue: { kind: 'given', value: '' } });
+		const result = step(start, typed, { inputValue: { kind: 'given', value: '' } });
 		expect(result.commands).toContainEqual({
 			type: 'propose-input-value',
 			value: 'an',

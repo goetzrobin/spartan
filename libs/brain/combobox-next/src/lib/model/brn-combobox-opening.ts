@@ -1,5 +1,6 @@
 import {
 	BRN_COMBOBOX_HANDLED,
+	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxStep,
@@ -14,6 +15,7 @@ type Reopenable<Key, Value, Cause> = Extract<
 function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
 	switch (event.type) {
 		case 'popup-opened':
+		case 'open-granted':
 		case 'input-registered':
 		case 'list-rendered':
 		case 'list-removed':
@@ -30,6 +32,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':
+		case 'input-value-seeded':
 		case 'input-value-input-changed':
 		case 'input-edited':
 		case 'composition-ended':
@@ -49,7 +52,57 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'clear-pressed':
 		case 'chip-remove-pressed':
 		case 'chip-key-pressed':
+		case 'open-refused':
 		case 'popup-closed':
+		case 'popup-hidden':
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
+function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
+	switch (event.type) {
+		case 'input-value-changed':
+		case 'input-edited':
+		case 'composition-ended':
+		case 'key-pressed':
+		case 'chip-key-pressed':
+		case 'input-pressed':
+		case 'trigger-pressed':
+		case 'input-area-pressed':
+		case 'trigger-key-pressed':
+		case 'item-pressed':
+		case 'item-link-pressed':
+		case 'list-enter-pressed':
+		case 'hidden-input-autofilled':
+		case 'clear-pressed':
+		case 'chip-remove-pressed':
+		case 'value-changed':
+		case 'mode-changed':
+		case 'popup-closed': {
+			return true;
+		}
+		case 'popup-opened':
+		case 'input-registered':
+		case 'list-rendered':
+		case 'list-removed':
+		case 'list-changes-rendered':
+		case 'item-added':
+		case 'item-changed':
+		case 'item-removed':
+		case 'matching-changed':
+		case 'collection-changed':
+		case 'labels-changed':
+		case 'value-settled':
+		case 'input-value-seeded':
+		case 'input-value-input-changed':
+		case 'trigger-approached':
+		case 'item-hovered':
+		case 'items-left':
+		case 'open-granted':
+		case 'open-refused':
+		case 'hidden-input-focused':
 		case 'popup-hidden':
 		case 'destroyed': {
 			return false;
@@ -61,8 +114,17 @@ export function brnComboboxOpeningAnswered<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value, Cause> {
-	if (state.kind === 'open' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
-	return { ...state, opening: 'none' };
+	switch (state.kind) {
+		case 'open': {
+			return state.opening.kind === 'awaiting-clear' && endsClearWait(event)
+				? { ...state, opening: BRN_COMBOBOX_OPENING_SETTLED }
+				: state;
+		}
+		case 'closed':
+		case 'closing': {
+			return state.opening === 'none' || brnComboboxKeepsOpening(event) ? state : { ...state, opening: 'none' };
+		}
+	}
 }
 
 export function brnComboboxArrowOpened<Key, Value, Cause>(

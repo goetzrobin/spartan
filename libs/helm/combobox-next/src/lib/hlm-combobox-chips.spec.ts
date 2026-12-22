@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { HlmComboboxImports } from '../index';
 
@@ -70,5 +70,37 @@ describe('HlmComboboxChip (next)', () => {
 		expect(document.activeElement).toBe(get('chip-Apple'));
 		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
 		expect(document.activeElement).toBe(get('input'));
+	});
+});
+
+@Component({
+	imports: [HlmComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmCombobox multiple style="margin-left: 60px; width: 320px">
+			<div hlmComboboxChips data-testid="box" style="display: flex; width: 320px; padding: 12px">
+				<input hlmComboboxInput data-testid="input" aria-label="Fruits" style="width: 100px" />
+			</div>
+			<div hlmComboboxContent *hlmComboboxPortal data-testid="popup">
+				<div hlmComboboxList><div hlmComboboxItem value="Apple">Apple</div></div>
+			</div>
+		</div>
+	`,
+})
+class ChipsPopupHost {}
+
+describe('HlmComboboxChips (next) as the anchor of the popup', () => {
+	it('opens the popup under the chips box, as wide as the box', async () => {
+		const fixture = TestBed.createComponent(ChipsPopupHost);
+		await stable(fixture);
+		await userEvent.click(get('input'));
+		await vi.waitFor(async () => {
+			await stable(fixture);
+			const box = get('box').getBoundingClientRect();
+			expect(get('popup').getBoundingClientRect().left).toBeCloseTo(box.left, 0);
+			const width = get('popup').parentElement?.style.getPropertyValue('--anchor-width') ?? '';
+			expect(Number.parseFloat(width)).toBeCloseTo(box.width, 0);
+		});
+		fixture.destroy();
 	});
 });
