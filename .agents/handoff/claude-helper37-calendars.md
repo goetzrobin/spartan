@@ -29,7 +29,6 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 1. helper34 makes `brnCalendarSubmission` submit `getIsoDay`, so that a form sends the Gregorian day in every calendar.
 2. rdp-833 to 838 once calendar-next limits its months with `supportedDates`.
-3. The Hijri examples, rdp-499 and 500, are outside the range.
 
 ## Findings for the lead to assign
 
