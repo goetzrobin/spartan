@@ -45,11 +45,13 @@ import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
 import { paginationPageHealthcheck } from './healthchecks/pagination-page';
 import { popover2Healthcheck } from './healthchecks/popover-2';
+import { removedNames2Healthcheck } from './healthchecks/removed-names-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
 import { sheet2Healthcheck } from './healthchecks/sheet-2';
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { tabs2Healthcheck } from './healthchecks/tabs-2';
+import { tooltip2Healthcheck } from './healthchecks/tooltip-2';
 import { versionHealthcheck } from './healthchecks/version';
 import type { HealthcheckGeneratorSchema } from './schema';
 import { jsonReport, printReport } from './utils/reporter';
@@ -97,6 +99,8 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		cnHealthcheck,
 		popover2Healthcheck,
 		hoverCard2Healthcheck,
+		tooltip2Healthcheck,
+		removedNames2Healthcheck,
 		menus2Healthcheck,
 		resizable2Healthcheck,
 		tabs2Healthcheck,

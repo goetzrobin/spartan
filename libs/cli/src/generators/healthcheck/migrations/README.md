@@ -53,6 +53,10 @@ overwritten, and `pnpm migration-docs --check` fails. A row that one menu has fo
 
 ## The other overlay primitives
 
+The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json` and only reports. A 1.x tooltip is an
+attribute with a text or a template; `hlmTooltip` alone is the root of 2.0. `../healthchecks/removed-names-2.ts`
+reports names of dialog, sheet, tabs and select that 2.0 does not have and no other check reports.
+
 `tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
 inventory, see `tools/parity/README.md`) and the changes of their config providers. They are not full maps of the 1.x API yet, and no health
@@ -434,7 +438,7 @@ Where the originals come from:
 - From now on the `ui` generator records the digest of every helm file it writes under `helmFiles` in
   `components.json`, and the fix records what it writes.
 - For copies made before that, `helm/released-helm-files.json` holds the digests of every helm file of
-  every released 1.x CLI (1.0.0 to 1.11.3, from the npm packages, in every style) and of the templates
+  every released 1.x CLI (1.0.0 to 1.11.3, from the npm packages, in every style, and as the template itself: `unstyled`) and of the templates
   in this repository. `pnpm helm-baseline` adds the current templates (`prepare-manual-release` runs
   it), `pnpm helm-baseline --from <unpacked @spartan-ng/cli package>` adds a published release, and
   `released-helm-files.spec.ts` fails when a current template is missing. Entries are never removed:
