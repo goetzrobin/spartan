@@ -1942,7 +1942,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'both',
 				from: 'A drag is measured from the press, so a flick that arrives as a single pointer move closes the drawer',
-				to: 'A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer',
+				to: 'A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer. A touch drag that takes over from a scroller at its edge is still measured from the press',
 				by: 'notice',
 				note: "As Base UI's Drawer.Popup, so the popup does not jump when the first move arrives far from the press. A test that swipes with one synthetic pointermove needs a second one: the first sets the start of the drag.",
 			},
