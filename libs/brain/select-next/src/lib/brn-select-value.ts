@@ -20,7 +20,7 @@ import { BrnSelectStore } from './brn-select-store';
 	host: {
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
 	},
-	template: '{{ text() }}',
+	template: '<ng-content>{{ text() }}</ng-content>',
 })
 export class BrnSelectValue implements OnInit, OnDestroy {
 	public readonly placeholder = input<string | undefined>(undefined);
@@ -29,6 +29,9 @@ export class BrnSelectValue implements OnInit, OnDestroy {
 	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
 
+	public readonly value = computed<unknown>(() =>
+		this._select.multiple() ? this._select.selectedValues() : this._select.control.value(),
+	);
 	public readonly text = computed(() => {
 		const placeholder = this.placeholder();
 		const value = this._select.control.value();

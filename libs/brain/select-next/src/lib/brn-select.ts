@@ -20,6 +20,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { injectBrnSelectConfig } from './brn-select-config';
+import { BrnSelectGovernor } from './brn-select-governor';
 import { BrnSelectInputs } from './brn-select-inputs';
 import {
 	type BrnSelectItemEquality,
@@ -80,7 +81,8 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		provideBrnSelectStore(brnSelectOptions),
 		{ provide: BRN_FORM_CONTROL_OPTIONS, useFactory: brnSelectControlOptions },
 		provideBrnSelectMembers(),
-		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectStore },
+		BrnSelectGovernor,
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectGovernor },
 		{ provide: BRN_POPOVER_MODAL, useValue: true },
 	],
 	hostDirectives: [
@@ -111,6 +113,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
 	});
@@ -133,7 +136,10 @@ export class BrnSelect implements OnChanges, OnInit {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
-		if (changes.multiple !== undefined) this._injector.get(BrnSelectStore).modeChanged();
+		if (changes.forceInvalid !== undefined) {
+			this._injector.get(BrnSelectStore).control.forceInvalidChanged(this.forceInvalid());
+		}
+		if (changes.multiple !== undefined) this._injector.get(BrnSelectGovernor).modeChanged();
 		if (changes.isItemEqualToValue?.firstChange === false) this._injector.get(BrnSelectStore).itemEqualityChanged();
 		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).itemsMountedChanged();
 	}

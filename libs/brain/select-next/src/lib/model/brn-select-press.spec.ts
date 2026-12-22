@@ -32,7 +32,7 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
 		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
 		expect(describeCommands(result.commands)).toBe(
-			'start selection-guard 400, settle opening 2, lit b@1 none, focus b',
+			'lit none@-1 none, start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		);
 	});
 

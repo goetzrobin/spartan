@@ -1,0 +1,50 @@
+Range reviewed: 0a2aa0b6..108513ff. The text below is the reviewer's, unedited.
+
+explicit-state: pass
+
+No findings under the seven checklist items.
+
+1. Stored state outside the model: none found. `closing` now holds its highlight as a required model field (`libs/brain/select-next/src/lib/model/brn-select-fields.ts:61`). `data-highlighted` and `tabindex` are derived from the model by `brnSelectHighlightedKey` (`model/brn-select-derived.ts:38`) and `brnSelectTabbableKey` (`model/brn-select-highlight.ts`). `BrnSelectGovernor` has only readonly fields and forwards to the store. Grepping the added lines found no `effect`, `linkedSignal`, timer or mutable field.
+2. Re-derived modes: none found. Whether a step wrote or proposed the value used to be worked out again from the event type (`brnValueSourceOf`, removed). Each step now states it (`BrnFormControlSourcedStep.source`, `libs/brain/form-control-next/src/lib/model/brn-form-control-source.ts:14`). Settings changes are a tagged union.
+3. Untrue events: none found. `item-released` is sent on the item's own `mouseup`. `item-press` goes only to the select's own popover, and only when the model asks for a close (`brn-select-item.ts`, `onMouseUp`). `control-invalid-changed` is sent for the select's own binding when its own input changes.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There are no new state kinds or event types. The `closing` rows of the transition table state the held highlight (`lit=b`), its clearing on `popup-hidden` and `item-removed/selected`, and the reopen. The added `open/pen-over` row is complete. There is no `default:` branch and no optional state field.
+6. Coordination outside a model: none found. For a drag inside an outer popover, the final code commits on release and dispatches no click. So the overlay press model still holds `released.within` when the browser's click arrives, and the outer popover stays open. `brn-select-drag-in-popover.spec.ts` covers single and multiple, modal and non-modal.
+7. Ratchet: none found. The range changes nothing under `tools/`, and the added lines contain no `eslint-disable`, `@ts-ignore`, `any` or skipped test. The changed table assertions follow the intended change to `closing`. `libs/brain/select/parity/baseline.json` goes from 559 to 576, which is the improving direction. I did not run `pnpm ratchet`, as instructed.
+
+## Outside the checklist
+
+I found no correctness bug in the changed runtime code. The form-control refactor preserves behaviour by reading: every step marked `kept` leaves the value as it was. No tests were run.
+
+The working tree is in the middle of a merge. `libs/helm/select-next/src/lib/hlm-select.ts` held conflict markers when I read it, so I judged an export of 108513ff.
+
+Migration map (`libs/cli/src/generators/healthcheck/migrations/select-1x.json`), by row id, most serious first:
+
+- **`value` — should fix, confirmed.** The step says to keep `[(value)]` as it is.
+  - In 1.x, `undefined` was an empty value, so an app could clear the select by setting its bound signal to `undefined`.
+  - In 2.0, `undefined` only drops the input as owner and leaves the value alone (`brn-form-control-settings.ts`, case `value-input-changed`). The old selection stays on screen, with no error.
+  - The note says that `undefined` means uncontrolled, but the step contradicts it. Add: "write `null`, or `[]` for a multiple select, where you wrote `undefined` to clear it".
+- **`base-token` — should fix, confirmed.** It says to compare `selected.value()` with `null` in place of `hasValue()`.
+  - For a multiple select, `selected.value()` is always a list (`brn-select-value.ts`, `value`), so `!== null` is always true. 1.x tested `value.length > 0`.
+  - 1.x single select also treated `''` as no value.
+  - Give the length test for multiple, and mention `''` for single.
+- **`multiple-root` (`script`) — should fix, confirmed.** The template part is mechanical. The class part is not, as written.
+  - `BrnSelectMultiple<T>` has a type parameter and the new `BrnSelect` has none, so replacing the name gives `BrnSelect<string>`, which does not compile.
+  - A file that imports both classes ends up with a duplicate import.
+  - A query for the multiple root then also matches single selects.
+  - The step should drop type arguments and merge imports, and queries should be `agent`.
+- **`content-element` (`script`) — minor, confirmed.** The step covers only the star form.
+  - `<ng-template brnPopoverContent>` is also valid 1.x, and the `portal-context` row relies on it, but no step renames that attribute.
+  - The step also does not say to remove the `BrnPopoverContent` class from the imports.
+- **`portal-context` (`script`) — minor, confirmed by reading.** "In the star form it stays `context: x`" describes code that 1.x did not support. Angular would bind `brnPopoverContentContext`, but the 1.x input is named `context` (`libs/brain/overlay/src/lib/brn-overlay-content.ts`). The star form is new in 2.0.
+- **`item-members` — minor, confirmed.** 1.x `item.disabled` was also true when the whole select was disabled. The new `disabled()` returns only the item's own input (`brn-select-item.ts`, `disabled()`). The step should say so.
+- **`touched-on-blur` — minor.** It says touched is set "only when focus leaves the select". Confirmed: an outside press that closes the popup marks the control touched at once (`brn-form-control-popup.ts`, `brnPopupCloseLeavesControl`). Suspected: this also happens when focus then returns to the trigger.
+- **`values-template` — minor, confirmed.** 1.x `brnSelectValues` also worked in a single select, where it wrapped the value in a one-item list. The note promises a list only for a multiple select, and the step does not cover the single case.
+
+The other `script` rows are mechanical as written: `brain-popover-attribute`, `helm-trigger-element`, `helm-trigger-button-id`, `helm-show-scroll`, `scroll-up`, `scroll-down`, `helm-scroll-up`, `helm-scroll-down`, `helm-value-attribute`, `attr-data-state` and `var-select-width`. `migrating-to-2.data.ts` contains every row id, note and step of the JSON.
+
+Code and parity notes:
+
+- **`libs/helm/select-next/src/lib/hlm-select-trigger.ts:58` — note, confirmed by reading.** Content placed directly in `<hlm-select-value>`, without a `brn-select-value` inside, means no value part is registered. The popup then opens over the trigger's edge instead of lining the selected text up with the trigger text. The migration rows do tell users to nest `brn-select-value`, but nothing in the component says so.
+- **`libs/brain/form-control-next/src/lib/model/brn-form-control-changes.ts`, `brnChangeGoverned` — note, confirmed.** It returns `brnValueProposed`, although this step never changes `state.value`. It is harmless, because the relay compares the values first. `brnValueKept` would be the accurate label.
+- **`libs/brain/select/parity/select-traces.md`, sel-393, sel-398, sel-407 — note, confirmed.** These traces are about markup labels in `items`. They are closed by tests that project hand-written `@switch` content and never pass `items`. The difference is recorded, so this is allowed, but the tests prove projected content, not labels from `items`. The repo owner may want to confirm that they count as done.

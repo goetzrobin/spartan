@@ -58,6 +58,7 @@ export interface BrnSelectClosingFields<Key, Value, List, Mark, Part> extends Br
 	Mark,
 	Part
 > {
+	readonly highlight: BrnListHighlight<Key>;
 	readonly alignment: BrnSelectAlignment;
 	readonly arrows: BrnSelectArrows;
 	readonly openedBy: BrnPressInput | null;

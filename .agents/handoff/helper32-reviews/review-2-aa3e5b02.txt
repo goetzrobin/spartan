@@ -1,0 +1,86 @@
+Range reviewed: 0a2aa0b6..aa3e5b02. The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+No blocker. The verdict comes from finding 1 and note 2. The migration-map errors under "Outside the checklist" matter more to users.
+
+Judged by reading the code at aa3e5b02. I ran no tests, lint or typecheck. The ratchet result comes from the supplied log.
+
+## Findings
+
+**1. `libs/brain/form-control-next/src/lib/model/brn-form-control-steps.ts:108` and `:120`: checklist item 2, re-derived modes. Severity: should fix.**
+- Hidden state: "whether this settings change wrote the value". Both steps work it out from the presence of a key, `'value' in change`, on the `Partial<Settings>` that `brnSettingsAfter` returns.
+- `brnSettingsAfter` (`brn-form-control-settings.ts:12-31`) already knows the answer per event, but drops it. Two callers then guess it from the object's shape. A later case that returns `{ owner, value: settings.value }` would silently count as "written".
+- There is no wrong behaviour today: `valueRelayed` (`brn-form-control-relay.ts`) also checks `context.equal`.
+- Explicit form: `brnSettingsAfter` returns a tagged result, for example `{ kind: 'unchanged' } | { kind: 'settings', change } | { kind: 'value-written', change }`, and both callers switch over it.
+
+**2. `libs/brain/select-next/src/lib/model/brn-select-highlight.ts:99-107`: checklist item 2. Severity: note.**
+- Hidden state: "this highlight was set by the opening, not by a key". The new override to `reason: 'none'` applies only when the highlighted key changes.
+- When the anchored key stays the same, the function returns the object from `brnListAnchored`. For `first` and `last` that object has the reason `'keyboard'` (`libs/brain/core/pure/src/list-highlight.ts`, `brnListAnchored`).
+- So after a keyboard open with nothing selected, the first `item-changed` flips `state.highlight.reason` from `'none'` to `'keyboard'`, although `'none'` was reported.
+- I found no visible effect, because commands are emitted only when the key changes.
+- Explicit form: when the key is the same, keep `current.reason` and take only the new index. Or give the anchor the reason to use.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `BrnSelectGovernor` (`brn-select-governor.ts:19-48`) holds no state. The wait between a release and its click is the state kind `awaiting-click` (`brn-select-gesture.ts:14-19`), and the closing highlight is a field of the closing state (`brn-select-fields.ts:61`).
+2. **Re-derived modes:** `brn-form-control-steps.ts:108` and `:120` (finding 1); `brn-select-highlight.ts:99-107` (finding 2).
+3. **Untrue events:** none found. `item-released` no longer commits. The item dispatches a real `click` DOM event on itself (`brn-select-item.ts:134-138`), and `item-clicked` reports that event. `item-press` goes only to the select's own popover (`brn-select-item.ts:146`).
+4. **Intercepted outputs:** none found. No new subscription to, or cancel of, `openChange`, `openChangeDetails` or `openChangeComplete`.
+5. **Undecided pairs:** none found. The table has the new rows `open/awaiting-click` and `open/pen-over`, and the closing rows now show the highlight, including removal of the highlighted item. New switches list every case, have no `default:`, and no state type gained an optional field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The diff does not touch `tools/ratchet/`, and the supplied log ends "ok, no count is above its baseline". `libs/brain/select/parity/baseline.json` goes from 559 to 578 `done`, the improving direction. No new `eslint-disable`. The changed assertions in `brn-select-press.spec.ts` follow the move of the commit to the click and still check the commit.
+
+## Outside the checklist
+
+I found no ordinary correctness bug in the changed TypeScript. All the problems below are in `libs/cli/src/generators/healthcheck/migrations/select-1x.json`. `migrating-to-2.data.ts` carries the same text and needs the same fixes.
+
+### Wrong advice
+
+**A. Row `state` (line 412): the literal rewrite breaks the select. Confirmed by reading.**
+- The step says `state="open"` becomes `[open]="true"`.
+- In 1.x, `state` only triggers `open()` or `close()` when the input changes (`libs/brain/overlay/src/lib/brn-overlay.ts`, the constructor effect). The user can still close a select that has `state="open"`.
+- In 2.0, `[open]` is controlled: the popover asks and waits for the parent (`brn-popover-closed.ts:72`, `brn-popover-close-request.ts:56`). A literal `[open]="true"` can never be closed, and `state="closed"` turned into `[open]="false"` can never be opened.
+- Correct: `state="open"` becomes `defaultOpen`; `state="closed"` is removed.
+- The bound case is not mechanical either. The step asks the developer to change what the expression returns and to add an `(openChange)` handler. That part should be `agent`.
+- `popover-1x.json` row `root-state` has the same text, and `healthchecks/popover-2.ts:137-139` applies it automatically. That predates this branch, but it is the same bug.
+
+**B. Row `value` (line 355): marked `nothing`, but a one-way `[value]` changes behaviour. Confirmed by reading.**
+- In 1.x, `value` is a `model()`, so a pick changes the select even when the parent only binds `[value]="x"` or writes `value="apple"`.
+- In 2.0, an input owner does not take the change (`brn-form-control-owner.ts`, `brnOwnerTakesChange`, case `input` returns false). The pick emits `valueChange`, and the select keeps showing the old value.
+- The note mentions only `undefined` and `null`.
+- The checkbox, switch, slider and tabs maps all have an `agent` row for this same change. Select needs one too: `defaultValue` for a start value, and `[value]` only with `(valueChange)`, `[(value)]` or a forms directive.
+
+### Wrong classification
+
+**C. Row `unchanged-names` (line 598): `nothing` contradicts its own note. Confirmed.** The note says `BrnSelect<Fruit>` becomes `BrnSelect`, which is an edit. Code that queries `BrnSelect` and calls `open()`, `close()`, `select()`, `isExpanded()`, `value()` or `hasValue()` also breaks, because the 2.0 class has none of them (`brn-select.ts:113-148`). The row `base-token` covers some of these, but only for users of the token.
+
+**D. Row `value-change` (line 364): `nothing`, although the note describes a behaviour change. Confirmed.** Picking the selected item again now emits. A second change is missing: in 1.x, `writeValue` calls `value.set()` on the model, so a form write also emits `valueChange`; in 2.0, `form-value-written` emits nothing. This should be `notice`.
+
+**E. Rows `item` (line 232) and `item-to-string` (line 326): typeahead changes silently. Confirmed.** In 1.x, typeahead matches `itemToString(value)` (`getLabel()` of the item). In 2.0 it matches the `label` input or the text content (`brn-select-item.ts`, `label()`) and never `itemToStringLabel`. After the scripted rename, an item whose content starts with other text is no longer found by its label. `item` is marked `nothing`. The advice should be to set `label` on such items.
+
+### `script` rows that are not fully mechanical
+
+`state` is covered in A. The README allows a health check to report ambiguous cases, so these are weaker points.
+
+**F. Rows `scroll-up` and `scroll-down` (lines 168, 180): the row contradicts itself in helm. Confirmed.** `aliases` and `toAliases` describe a rename to `hlm-select-scroll-up-button`, while the step says to remove the element from `hlm-select-content`. A codemod that follows the aliases leaves two buttons, because `hlm-select-content` always renders its own. The helm case should be a removal.
+
+**G. Row `placeholder` (line 261): needs decisions. Confirmed.** Whether to merge with an existing value, and what to do with markup or a value template beside it, depends on the template. Only the plain-text case is a script; the rest is `agent`.
+
+**H. Row `state-changed` (line 422): only partly a script. Confirmed.** The rename and an inline `$event === 'open'` are mechanical. A handler method that takes `'open' | 'closed'` has to be edited in TypeScript.
+
+**I. Row `trigger-force-invalid` (line 109): suspected.** Moving a binding from the trigger to an ancestor fails when the root is in another template, or when the expression uses a variable declared between the two. The README describes this exception for the hover card; this row does not mention it.
+
+The other `script` rows look mechanical: `multiple-root`, `brain-popover-attribute`, `helm-trigger-element`, `helm-trigger-button-id`, `content-element`, `helm-portal-context`, `helm-show-scroll`, `helm-value-attribute`, `item-to-string` (the rename itself), `attr-data-state` and `var-select-width`.
+
+### Missing or imprecise text
+
+**J. Row `item-members` (line 251): `disabled` is missing. Confirmed.** In 1.x, `item.disabled` is a boolean getter; in 2.0 it is a method. A leftover `item.disabled` in a condition is always truthy. Add `disabled` becomes `disabled()`.
+
+**K. Rows `align` and `side-offset` (lines 382, 392): "has an effect only with `[alignItemWithTrigger]="false"`" is not true. Confirmed.** A select opened by touch is placed by the popover engine (`brnSelectPlacementClaim` returns `'unless-opened-by-touch'`), and the row `align-item-with-trigger` says so itself. The engine also takes over when alignment is refused (`release-placement`, `brn-select-alignment-steps.ts:110` and `:202`). `offset-x` has the same sentence. The helm default changes therefore also reach touch users, whom the steps skip.
+
+**L. Row `offset-x`: the step is incomplete for right-to-left. Suspected.** The note says the direction also changes in right-to-left text, but the step negates the number only for `align="end"`.
+
+### Test gap
+
+**M. `brn-select-force-invalid.spec.ts` never starts with `forceInvalid` set to true. Confirmed gap, no bug found.** The form control registers with `invalid: false` in its `ngOnInit`. An initial `true` survives only because `BrnSelect.ngOnChanges` runs after the hooks of its host directives. From reading, that order holds, and checkbox and switch make the same call from their own `ngOnChanges`, but no test here pins it for select.

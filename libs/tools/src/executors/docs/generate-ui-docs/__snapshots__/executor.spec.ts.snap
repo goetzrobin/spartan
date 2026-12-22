@@ -23494,6 +23494,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "hiddenInputFocusable",
             "required": false,
             "type": "boolean | undefined",
@@ -23919,6 +23924,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autoComplete",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "hiddenInputFocusable",
