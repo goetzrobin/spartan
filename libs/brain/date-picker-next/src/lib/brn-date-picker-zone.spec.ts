@@ -150,7 +150,7 @@ describe('a date picker in another time zone', () => {
 			['05/06/2025', '2025-06-05'],
 			['26/06/2025', ''],
 			['25/06/2025', '2025-06-25'],
-		]) {
+		] as const) {
 			await userEvent.click(field());
 			await userEvent.fill(field(), text);
 			field().blur();
