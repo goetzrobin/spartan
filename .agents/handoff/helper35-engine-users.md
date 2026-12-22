@@ -31,7 +31,7 @@ and the root.
   until the work of pull request 148 lands.
 - Recorded difference, a decision of the lead: ours counts only the strip that the scrollbar occupies. Base UI
   (`useDismiss.ts:440-474`) also takes these ordinary clicks for a scrollbar press: the border of a scrolling
-  element, `html` in a page scrolled on both axes or locked with a stable gutter, the first pixel column in RTL, one side of a two-sided
+  element, `html` in a page scrolled on both axes, the first pixel column in RTL, one side of a two-sided
   `scrollbar-gutter` and the resize handle. `brn-overlay-scrollbar.dom.spec.ts` has a test for each.
 - A click is judged by where its press began: Chromium sends a click for a press on content that is released over
   a scrollbar. Not covered: a page scrollbar on the left, and a mirrored or rotated scroller in a shadow root.
