@@ -1,7 +1,8 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { describe, expect, it } from 'vitest';
-import type { BrnDrawerSwipeSource } from './brn-drawer-model';
+import { type BrnDrawerContext, type BrnDrawerSwipeSource, brnInitialDrawerState } from './brn-drawer-model';
+import { nextBrnDrawerState } from './brn-drawer-steps';
 import {
 	type BrnDrawerSwipeAreaContext,
 	type BrnDrawerSwipeAreaEvent,
@@ -12,6 +13,7 @@ import {
 import {
 	brnDrawerOppositeDirection,
 	brnDrawerPointerInput,
+	brnDrawerSwipeAreaContextOf,
 	brnDrawerSwipeAreaEnabled,
 	brnDrawerSwipeAreaSwiping,
 	brnDrawerSwipeAreaVisual,
@@ -124,5 +126,29 @@ describe('BrnDrawer swipe area derived values', () => {
 		).toEqual(unresolved);
 		const resolved = { kind: 'resolved', offset: brnPx(30) } as const;
 		expect(brnDrawerSwipeAreaResolveClosed(resolved, seen(60, 0), 'right', size)).toBe(resolved);
+	});
+
+	it('counts a popup that is no longer mounted as one without a size', () => {
+		const context: BrnDrawerContext = {
+			swipeDirection: 'down',
+			snapPoints: [],
+			defaultSnapPoint: null,
+			snapToSequentialPoints: false,
+			swipeEnabled: true,
+		};
+		const layout = {
+			popupHeight: brnPx(200),
+			popupWidth: brnPx(300),
+			viewportHeight: brnPx(400),
+			rootFontSize: brnPx(16),
+		};
+		const mounted = nextBrnDrawerState(
+			brnInitialDrawerState({ kind: 'unset' }, context),
+			{ type: 'measured', layout },
+			context,
+		).state;
+		const unmounted = nextBrnDrawerState(mounted, { type: 'popup-unmounted' }, context).state;
+		expect(brnDrawerSwipeAreaContextOf(mounted, false)).toMatchObject({ popupWidth: 300, popupHeight: 200 });
+		expect(brnDrawerSwipeAreaContextOf(unmounted, false)).toMatchObject({ popupWidth: 0, popupHeight: 0 });
 	});
 });

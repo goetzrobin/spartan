@@ -83,8 +83,8 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 	}
 }
 
-export function brnDrawerEndsSwipe(tracked: BrnDrawerSwipeSource, ended: BrnDrawerSwipeSource): boolean {
-	return tracked.kind === 'touch' ? ended.kind === 'touch' : brnDrawerSameSource(tracked, ended);
+export function brnDrawerTracksSource(tracked: BrnDrawerSwipeSource, source: BrnDrawerSwipeSource): boolean {
+	return tracked.kind === 'touch' ? source.kind === 'touch' : brnDrawerSameSource(tracked, source);
 }
 
 export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {

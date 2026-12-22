@@ -26,10 +26,13 @@ import {
 	brnDrawerPointerSource,
 	brnDrawerReleaseClick,
 	brnDrawerTouchSample,
-	brnDrawerTouchScroller,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
-import { brnDrawerSwipeAreaCrossTarget } from './brn-drawer-swipe-area-dom';
+import {
+	brnDrawerSwipeAreaCrossTarget,
+	brnDrawerSwipeAreaScroller,
+	brnDrawerSwipeAreaStarts,
+} from './brn-drawer-swipe-area-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
 import type { BrnDrawerSwipeAreaCommand } from './model/brn-drawer-swipe-area';
@@ -153,7 +156,9 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _pointerDown(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || event.button !== 0 || !this._enabled()) return;
+		const starts = brnDrawerSwipeAreaStarts(event, event, this._element);
 		if (event.cancelable) event.preventDefault();
+		if (!starts) return;
 		this._press(brnDrawerPointerSource(event), brnDrawerPointerInput(event.pointerType), event);
 		brnDrawerCapturePointer(this._element, event.pointerId);
 	}
@@ -195,7 +200,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _touchStart(event: TouchEvent): void {
 		const touch = event.touches.item(0);
-		if (touch === null || !this._enabled()) return;
+		if (touch === null || !this._enabled() || !brnDrawerSwipeAreaStarts(event, touch, this._element)) return;
 		const trigger = this._cell.id();
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
@@ -208,7 +213,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			pointer: brnDrawerTouchSample(touch, event),
 			scroller: {
 				kind: 'observed',
-				overflowing: brnDrawerTouchScroller(event.target, this._direction()).kind === 'overflowing',
+				overflowing: brnDrawerSwipeAreaScroller(event, this._direction()).overflowing,
 				crossAxisTarget: brnDrawerSwipeAreaCrossTarget(event, touch, this._element, this._direction()),
 			},
 		});
@@ -217,12 +222,12 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	protected _touchMove(event: TouchEvent): void {
 		const touch = event.touches.item(0);
 		if (touch === null || event.touches.length > 1) return;
-		const scroller = brnDrawerTouchScroller(event.target, this._direction());
+		const { atScrollEdge } = brnDrawerSwipeAreaScroller(event, this._direction());
 		this._drawer.sendSwipeArea({
 			type: 'area-moved',
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
-			scrollEdge: { kind: 'observed', atScrollEdge: scroller.kind !== 'overflowing' || scroller.atSwipeEdge },
+			scrollEdge: { kind: 'observed', atScrollEdge },
 		});
 	}
 

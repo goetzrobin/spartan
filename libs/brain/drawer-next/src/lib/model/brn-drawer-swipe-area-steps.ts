@@ -11,7 +11,7 @@ import {
 	brnDrawerStartTrack,
 } from './brn-drawer-gesture';
 import type { BrnDrawerPointerSample, BrnDrawerSwipeSource } from './brn-drawer-model';
-import { brnDrawerEndsSwipe, brnDrawerSameSource } from './brn-drawer-step-helpers';
+import { brnDrawerSameSource, brnDrawerTracksSource } from './brn-drawer-step-helpers';
 import type {
 	BrnDrawerSwipeAreaCommand,
 	BrnDrawerSwipeAreaContext,
@@ -19,6 +19,7 @@ import type {
 	BrnDrawerSwipeAreaHeld,
 	BrnDrawerSwipeAreaKey,
 	BrnDrawerSwipeAreaPress,
+	BrnDrawerSwipeAreaShown,
 	BrnDrawerSwipeAreaState,
 	BrnDrawerSwipeAreaStep,
 } from './brn-drawer-swipe-area';
@@ -58,9 +59,9 @@ function swiping(press: BrnDrawerSwipeAreaPress): Swiping {
 		...press,
 		kind: 'swiping',
 		track: brnDrawerStartTrack({ offset: BRN_DRAWER_NO_OFFSET, time: press.startTime }),
-		axis: 'unlocked',
+		phase: 'unlocked',
+		shown: { kind: 'none' },
 		closed: { kind: 'unresolved' },
-		opened: false,
 	};
 }
 
@@ -97,13 +98,17 @@ function guardChange(
 	return [{ type: is ? 'guard-swipe-started' : 'guard-swipe-finished', area: after.area }];
 }
 
+function shownBy(state: Swiping): BrnDrawerSwipeAreaShown {
+	return state.phase === 'unlocked' ? state.shown : { kind: 'kept', offset: state.offset };
+}
+
 export function brnDrawerSwipeAreaPressed(state: BrnDrawerSwipeAreaState, event: Pressed): BrnDrawerSwipeAreaStep {
 	const next = held(event);
 	if (state.kind === 'idle') return { state: next, commands: guardChange(state, next) };
 	const anotherFinger = state.source.kind === 'touch' && event.source.kind === 'touch' && state.area === event.area;
 	if (!anotherFinger) return unchanged(state);
-	const kept = state.kind === 'swiping' && next.kind === 'swiping' ? { ...next, closed: state.closed } : next;
-	return { state: kept, commands: guardChange(state, kept) };
+	if (state.kind !== 'swiping') return { state: next, commands: guardChange(state, next) };
+	return unchanged(next.kind === 'swiping' ? { ...next, closed: state.closed, shown: shownBy(state) } : state);
 }
 
 function dragged(
@@ -113,22 +118,22 @@ function dragged(
 ): BrnDrawerSwipeAreaStep {
 	const { direction } = state;
 	const offset = offsetOf(state.origin, pointer);
-	const takes = state.axis === 'open-axis' || brnDrawerDragToward(direction, false, offset) === direction;
+	const takes = state.phase !== 'unlocked' || brnDrawerDragToward(direction, false, offset) === direction;
 	const sample = { offset: brnDrawerDragOffset(direction, false, offset), time: pointer.time };
 	const next: Swiping = {
 		...state,
 		offset,
-		axis: takes ? 'open-axis' : 'unlocked',
+		phase: state.phase === 'unlocked' && takes ? 'open-axis' : state.phase,
 		track: brnDrawerRecordSample(state.track, sample),
 	};
 	const opening =
 		takes &&
-		!state.opened &&
+		state.phase !== 'opened' &&
 		!context.open &&
 		brnDrawerDisplacement(direction, offset.x, offset.y) >= BRN_DRAWER_SWIPE_OPEN_START;
 	return opening
 		? {
-				state: { ...next, opened: true },
+				state: { ...next, phase: 'opened' },
 				commands: [{ type: 'open-drawer', trigger: state.trigger, input: state.input }],
 			}
 		: unchanged(next);
@@ -153,7 +158,7 @@ export function brnDrawerSwipeAreaMoved(
 	event: Moved,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaStep {
-	if (!brnDrawerSameSource(event.source, state.source)) return unchanged(state);
+	if (!brnDrawerTracksSource(state.source, event.source)) return unchanged(state);
 	switch (state.kind) {
 		case 'left-to-browser': {
 			return unchanged(state);
@@ -171,7 +176,7 @@ export function brnDrawerSwipeAreaMoved(
 					return unchanged({ ...state, offset });
 				}
 				case 'cross-axis': {
-					return unchanged({ ...pressOf(state), kind: 'left-to-browser', offset });
+					return unchanged({ kind: 'left-to-browser', area: state.area, source: state.source });
 				}
 				case 'drawer-axis': {
 					return state.overScroller ? atScrollEdge(state, event, context) : begun(state, event, context);
@@ -196,7 +201,7 @@ function releaseChange(
 	if (opens) {
 		return context.open ? [] : [{ type: 'open-drawer', trigger: state.trigger, input: state.input }];
 	}
-	return state.opened && context.open ? [{ type: 'close-drawer' }] : [];
+	return state.phase === 'opened' && context.open ? [{ type: 'close-drawer' }] : [];
 }
 
 function released(
@@ -212,8 +217,7 @@ function released(
 	const displacement = brnDrawerDisplacement(direction, offset.x, offset.y);
 	const velocity = brnDrawerDisplacement(direction, releaseVelocity.x, releaseVelocity.y);
 	const opens =
-		state.axis === 'open-axis' &&
-		displacement > 0 &&
+		state.phase !== 'unlocked' &&
 		(displacement >= brnDrawerSwipeOpenThreshold(brnDrawerSwipeAreaPopupSize(direction, context)) ||
 			velocity >= BRN_DRAWER_SWIPE_OPEN_VELOCITY);
 	return { state: end.state, commands: [...releaseChange(opens, state, context), ...end.commands] };
@@ -225,7 +229,7 @@ export function brnDrawerSwipeAreaEnded(
 	time: BrnMs,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaStep {
-	return brnDrawerEndsSwipe(state.source, source) ? released(state, time, context) : unchanged(state);
+	return brnDrawerTracksSource(state.source, source) ? released(state, time, context) : unchanged(state);
 }
 
 export function brnDrawerSwipeAreaMovedUnpressed(

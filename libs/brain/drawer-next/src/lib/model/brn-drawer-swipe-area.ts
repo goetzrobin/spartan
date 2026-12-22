@@ -20,14 +20,17 @@ import {
 	brnDrawerSwipeAreaPressed,
 } from './brn-drawer-swipe-area-steps';
 
-export type BrnDrawerSwipeAreaAxis = 'unlocked' | 'open-axis';
+export type BrnDrawerSwipeAreaPhase = 'unlocked' | 'open-axis' | 'opened';
 
 export type BrnDrawerSwipeAreaKey = BrnPopoverSwipeGuardSource;
 
-export interface BrnDrawerSwipeAreaPress {
+export interface BrnDrawerSwipeAreaTouch {
 	readonly area: BrnDrawerSwipeAreaKey;
-	readonly trigger: BrnTriggerId;
 	readonly source: BrnDrawerSwipeSource;
+}
+
+export interface BrnDrawerSwipeAreaPress extends BrnDrawerSwipeAreaTouch {
+	readonly trigger: BrnTriggerId;
 	readonly input: BrnPressInput;
 	readonly direction: BrnDrawerSwipeDirection;
 	readonly origin: BrnDrawerPoint;
@@ -35,18 +38,21 @@ export interface BrnDrawerSwipeAreaPress {
 	readonly offset: BrnDrawerPoint;
 }
 
+export type BrnDrawerSwipeAreaShown =
+	{ readonly kind: 'none' } | { readonly kind: 'kept'; readonly offset: BrnDrawerPoint };
+
 export interface BrnDrawerSwipeAreaDrag {
 	readonly track: BrnDrawerTrack;
-	readonly axis: BrnDrawerSwipeAreaAxis;
+	readonly phase: BrnDrawerSwipeAreaPhase;
+	readonly shown: BrnDrawerSwipeAreaShown;
 	readonly closed: BrnDrawerSwipeAreaClosedOffset;
-	readonly opened: boolean;
 }
 
 export type BrnDrawerSwipeAreaState =
 	| { readonly kind: 'idle' }
 	| ({ readonly kind: 'awaiting-axis'; readonly overScroller: boolean } & BrnDrawerSwipeAreaPress)
 	| ({ readonly kind: 'awaiting-scroll-edge' } & BrnDrawerSwipeAreaPress)
-	| ({ readonly kind: 'left-to-browser' } & BrnDrawerSwipeAreaPress)
+	| ({ readonly kind: 'left-to-browser' } & BrnDrawerSwipeAreaTouch)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipeAreaPress & BrnDrawerSwipeAreaDrag);
 
 export type BrnDrawerSwipeAreaEvent =
@@ -165,7 +171,9 @@ export function nextBrnDrawerSwipeArea(
 		}
 		case 'awaiting-axis':
 		case 'awaiting-scroll-edge':
-		case 'left-to-browser':
+		case 'left-to-browser': {
+			return context.open ? whileIdle(event, context) : whileHeld(state, event, context);
+		}
 		case 'swiping': {
 			return whileHeld(state, event, context);
 		}

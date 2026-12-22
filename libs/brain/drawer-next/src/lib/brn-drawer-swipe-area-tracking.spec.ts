@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, type ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnDrawerImports } from '../index';
 import { pointer, step, SwipeAreaHost, touch, until } from './brn-drawer-swipe-area-testing.test';
@@ -46,7 +46,7 @@ class MarkedHost implements ChangesHost {
 	imports: [BrnDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div #scroller>
+		<div data-testid="shadow">
 			<div brnDrawer (openChange)="changes.push($event)">
 				<div brnDrawerSwipeArea data-testid="swipe-area" style="height: 200px"></div>
 			</div>
@@ -54,23 +54,41 @@ class MarkedHost implements ChangesHost {
 	`,
 })
 class SlottedHost implements ChangesHost {
-	public readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 	public readonly changes: boolean[] = [];
-
-	constructor() {
-		afterNextRender(() => {
-			const root = this.scroller().nativeElement.attachShadow({ mode: 'open' });
-			root.innerHTML =
-				'<div style="width: 200px; overflow-x: auto"><div style="width: 1000px"><slot></slot></div></div>';
-		});
-	}
 }
 
-function secondFinger(area: HTMLElement, type: 'touchstart' | 'touchend' | 'touchcancel'): void {
-	const first = new Touch({ identifier: 1, target: area, clientX: 10, clientY: 260 });
+const IN_SIDEWAYS_SCROLLER =
+	'<div style="width: 200px; overflow-x: auto"><div style="width: 1000px"><slot></slot></div></div>';
+const IN_VERTICAL_SCROLLER =
+	'<div style="height: 100px; overflow-y: auto"><div style="height: 1000px"><slot></slot></div></div>';
+const IN_MARKER = '<div data-brn-swipe-ignore="x"><slot></slot></div>';
+
+function slotInto(shadow: string): void {
+	need('shadow').attachShadow({ mode: 'open' }).innerHTML = shadow;
+}
+
+@Component({
+	imports: [BrnDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDrawer (openChange)="changes.push($event)">
+			<div brnDrawerSwipeArea data-testid="swipe-area" style="height: 200px">
+				<button type="button" data-testid="button" style="display: block; width: 100px; height: 100px">Action</button>
+			</div>
+		</div>
+	`,
+})
+class ButtonHost implements ChangesHost {
+	public readonly changes: boolean[] = [];
+}
+
+function secondFinger(area: HTMLElement, type: 'touchstart' | 'touchend' | 'touchcancel', firstY = 260): void {
+	const first = new Touch({ identifier: 1, target: area, clientX: 10, clientY: firstY });
 	const second = new Touch({ identifier: 2, target: area, clientX: 200, clientY: 300 });
 	const touches = type === 'touchstart' ? [first, second] : [first];
-	area.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, changedTouches: [second] }));
+	area.dispatchEvent(
+		new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches, changedTouches: [second] }),
+	);
 }
 
 describe('BrnDrawerSwipeArea tracking, from Base UI useSwipeDismiss.ts', () => {
@@ -127,6 +145,15 @@ describe('BrnDrawerSwipeArea tracking, from Base UI useSwipeDismiss.ts', () => {
 		},
 	);
 
+	it('opens and closes at one short move without a held button', async () => {
+		const area = need('swipe-area');
+		pointer(area, 'pointerdown', { x: 10, y: 300 }, 1, { buttons: 1 });
+		await settle(fixture);
+		pointer(area, 'pointermove', { x: 10, y: 290 }, 1000, { buttons: 0 });
+		await until(fixture, () => find('popup') === null);
+		expect(host.changes).toEqual([true, false]);
+	});
+
 	it('decides a release from the last move, not from where the pointer was let go', async () => {
 		pointer(need('swipe-area'), 'pointerdown', { x: 10, y: 300 }, 1, { buttons: 1 });
 		await move({ x: 10, y: 299 }, 100);
@@ -136,6 +163,13 @@ describe('BrnDrawerSwipeArea tracking, from Base UI useSwipeDismiss.ts', () => {
 		expect(host.changes).toEqual([true, false]);
 	});
 });
+
+async function up(area: HTMLElement, fixture: ComponentFixture<unknown>): Promise<void> {
+	touch(area, 'touchstart', { x: 50, y: 90 });
+	await step(fixture);
+	touch(area, 'touchmove', { x: 50, y: 20 });
+	await step(fixture);
+}
 
 async function sidewaysThenUp(area: HTMLElement, fixture: ComponentFixture<unknown>): Promise<void> {
 	touch(area, 'touchstart', { x: 100, y: 180 });
@@ -150,16 +184,31 @@ async function sidewaysThenUp(area: HTMLElement, fixture: ComponentFixture<unkno
 }
 
 describe('BrnDrawerSwipeArea touches that the browser may take, from Base UI useSwipeDismiss.ts', () => {
+	async function expectSidewaysLost(fixture: ComponentFixture<ChangesHost>): Promise<void> {
+		const area = need('swipe-area');
+		await sidewaysThenUp(area, fixture);
+		expect(fixture.componentInstance.changes).toEqual([]);
+		await up(area, fixture);
+		expect(fixture.componentInstance.changes).toEqual([true]);
+	}
+
 	it.each([
 		{ name: 'in a sideways scroller', host: SidewaysScrollerHost },
-		{ name: 'slotted into a sideways scroller of a shadow root', host: SlottedHost },
 		{ name: 'over a cross-axis ignore marker', host: MarkedHost },
 	])('leaves a touch $name to the browser once it has gone sideways', async ({ host }) => {
 		const fixture = TestBed.createComponent<ChangesHost>(host);
 		await settle(fixture);
-		const area = need('swipe-area');
-		await sidewaysThenUp(area, fixture);
-		expect(fixture.componentInstance.changes).toEqual([]);
+		await expectSidewaysLost(fixture);
+	});
+
+	it.each([
+		{ name: 'a sideways scroller', shadow: IN_SIDEWAYS_SCROLLER },
+		{ name: 'an ignore marker', shadow: IN_MARKER },
+	])('does the same when the area is slotted into $name of a shadow root', async ({ shadow }) => {
+		const fixture = TestBed.createComponent(SlottedHost);
+		await settle(fixture);
+		slotInto(shadow);
+		await expectSidewaysLost(fixture);
 	});
 
 	it('marks such a touch as swiping only once it goes in the opening direction', async () => {
@@ -175,5 +224,48 @@ describe('BrnDrawerSwipeArea touches that the browser may take, from Base UI use
 		await step(fixture);
 		expect(area).toHaveAttribute('data-swiping', '');
 		expect(fixture.componentInstance.changes).toEqual([true]);
+	});
+
+	it('goes on with the running swipe when a second finger would have to wait', async () => {
+		const fixture = TestBed.createComponent(SidewaysScrollerHost);
+		await settle(fixture);
+		const area = need('swipe-area');
+		touch(area, 'touchstart', { x: 10, y: 180 });
+		await step(fixture);
+		touch(area, 'touchmove', { x: 10, y: 160 });
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([true]);
+
+		await new Promise((resolve) => setTimeout(resolve, STILL_MS));
+		secondFinger(area, 'touchstart', 160);
+		await step(fixture);
+		secondFinger(area, 'touchend', 160);
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([true, false]);
+	});
+
+	it('waits for the edge of a scroller that a shadow root puts around the area', async () => {
+		const fixture = TestBed.createComponent(SlottedHost);
+		await settle(fixture);
+		slotInto(IN_VERTICAL_SCROLLER);
+		const area = need('swipe-area');
+		await up(area, fixture);
+		expect(area).not.toHaveAttribute('data-swiping');
+		expect(fixture.componentInstance.changes).toEqual([]);
+	});
+
+	it.each(['mouse', 'touch'] as const)('does not start a %s swipe on a button inside the area', async (input) => {
+		const fixture = TestBed.createComponent(ButtonHost);
+		await settle(fixture);
+		const button = need('button');
+		if (input === 'touch') {
+			await up(button, fixture);
+		} else {
+			pointer(button, 'pointerdown', { x: 50, y: 90 }, 1, { buttons: 1 });
+			await step(fixture);
+			pointer(button, 'pointermove', { x: 50, y: 20 }, 17, { buttons: 1 });
+			await step(fixture);
+		}
+		expect(fixture.componentInstance.changes).toEqual([]);
 	});
 });

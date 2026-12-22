@@ -18,7 +18,7 @@ export const BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT =
 
 const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
-const INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
+export const BRN_DRAWER_INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
 
 export function brnDrawerPointerSource(event: PointerEvent): BrnDrawerSwipeSource {
 	return { kind: 'pointer', pointerId: event.pointerId };
@@ -96,7 +96,7 @@ function originOnRight(scroller: HTMLElement): boolean {
 	return (style.direction === 'rtl') !== reversed;
 }
 
-function atSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
+export function brnDrawerAtSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
 	switch (direction) {
 		case 'down': {
 			return scroller.scrollTop <= 0;
@@ -127,7 +127,7 @@ export function brnDrawerPointerStartsSwipe(
 	if (event.pointerType === 'mouse' && event.button !== 0) return false;
 	const target = brnDrawerElementAt(popup, event.clientX, event.clientY);
 	if (target === null || !popup.contains(target)) return false;
-	if (target.closest(POINTER_IGNORE) !== null || target.closest(INTERACTIVE) !== null) return false;
+	if (target.closest(POINTER_IGNORE) !== null || target.closest(BRN_DRAWER_INTERACTIVE) !== null) return false;
 	return scrollableAncestor(target, popup, brnDrawerAxisOf(direction)) === null;
 }
 
@@ -202,7 +202,7 @@ export function brnDrawerTouchScroller(
 	const element = target instanceof Element ? target : null;
 	const axis = brnDrawerAxisOf(direction);
 	const overflowing = nearestScroller(element, (candidate) => brnDrawerScrolls(candidate, axis));
-	if (overflowing !== null) return { kind: 'overflowing', atSwipeEdge: atSwipeEdge(overflowing, direction) };
+	if (overflowing !== null) return { kind: 'overflowing', atSwipeEdge: brnDrawerAtSwipeEdge(overflowing, direction) };
 	return nearestScroller(element, (candidate) => scrollStyled(candidate, axis)) === null
 		? { kind: 'none' }
 		: { kind: 'not-overflowing' };

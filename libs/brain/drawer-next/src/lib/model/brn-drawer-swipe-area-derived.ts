@@ -14,7 +14,7 @@ import {
 } from './brn-drawer-swipe-area-geometry';
 
 export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean): BrnDrawerSwipeAreaContext {
-	return state.kind === 'destroyed'
+	return state.kind === 'destroyed' || state.popup === 'unmounted'
 		? { open, popupWidth: brnPx(0), popupHeight: brnPx(0) }
 		: { open, popupWidth: state.layout.popupWidth, popupHeight: state.layout.popupHeight };
 }
@@ -59,11 +59,18 @@ function towardDismissal(direction: BrnDrawerSwipeDirection): number {
 	return direction === 'down' || direction === 'right' ? -1 : 1;
 }
 
+function shownOffset(state: BrnDrawerSwipeAreaState): BrnDrawerPoint | null {
+	if (state.kind !== 'swiping') return null;
+	if (state.phase !== 'unlocked') return state.offset;
+	return state.shown.kind === 'kept' ? state.shown.offset : null;
+}
+
 export function brnDrawerSwipeAreaVisual(
 	state: BrnDrawerSwipeAreaState,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaVisual | null {
-	if (state.kind !== 'swiping' || !context.open || state.axis !== 'open-axis') {
+	const offset = shownOffset(state);
+	if (state.kind !== 'swiping' || !context.open || offset === null) {
 		return null;
 	}
 	const closedOffset = brnDrawerSwipeAreaClosedDistance(
@@ -73,7 +80,7 @@ export function brnDrawerSwipeAreaVisual(
 	if (closedOffset <= 0) {
 		return null;
 	}
-	const displacement = Math.max(0, brnDrawerDisplacement(state.direction, state.offset.x, state.offset.y));
+	const displacement = Math.max(0, brnDrawerDisplacement(state.direction, offset.x, offset.y));
 	const damped = displacement > closedOffset ? closedOffset + Math.sqrt(displacement - closedOffset) : displacement;
 	const along = (closedOffset - damped) * towardDismissal(state.direction);
 	return {
