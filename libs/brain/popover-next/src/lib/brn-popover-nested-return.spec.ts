@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -57,7 +58,11 @@ function moveOver(target: Element): void {
 	);
 }
 
-describe('BrnPopover opened by hover inside another one', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover opened by hover inside another one (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('keeps both open when the pointer slips from the inner one to the page and comes back in time, and closes both when it stays away', async () => {
 		const fixture = TestBed.createComponent(NestedReturnHost);
 		await settle(fixture);
