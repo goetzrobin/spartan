@@ -107,7 +107,7 @@ describe('the parts of a filterable menu', () => {
 			expect(get('list').getAttribute('aria-labelledby')).toBe('custom-trigger');
 		});
 
-		it('rejects a trigger with an empty id, where Base UI leaves the popup and the list without a label', async () => {
+		it('rejects a trigger with an empty id, where Base UI leaves the popup and the list without a label [menu-316]', async () => {
 			await expect(render('')).rejects.toThrow('BrnPopover: trigger id "" must be non-empty');
 		});
 

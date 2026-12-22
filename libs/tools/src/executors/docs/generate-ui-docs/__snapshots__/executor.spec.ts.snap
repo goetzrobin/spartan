@@ -9158,6 +9158,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
@@ -9379,6 +9384,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnPointerReversal",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "disabled",
@@ -12342,6 +12352,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "hlm-dropdown-menu-checkbox-item-indicator",
       },
+      "HlmDropdownMenuClear": {
+        "exportAs": "hlmDropdownMenuClear",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmDropdownMenuClear]",
+      },
       "HlmDropdownMenuContent": {
         "exportAs": "hlmDropdownMenuContent",
         "inputs": [
@@ -12365,12 +12388,85 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[hlmDropdownMenuContent],hlm-dropdown-menu-content",
       },
-      "HlmDropdownMenuGroup": {
-        "exportAs": "hlmDropdownMenuGroup",
+      "HlmDropdownMenuEmpty": {
+        "exportAs": "hlmDropdownMenuEmpty",
         "inputs": [],
         "models": [],
         "outputs": [],
+        "selector": "hlm-dropdown-menu-empty",
+      },
+      "HlmDropdownMenuFilter": {
+        "exportAs": "hlmDropdownMenuFilter",
+        "inputs": [
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnMenuFilterFn | null | undefined",
+          },
+          {
+            "name": "autoHighlight",
+            "required": false,
+            "type": "BrnMenuAutoHighlight",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "Intl.LocalesArgument",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnMenuFilterChangeDetails",
+          },
+        ],
+        "selector": "[hlmDropdownMenuFilter]",
+      },
+      "HlmDropdownMenuGroup": {
+        "exportAs": "hlmDropdownMenuGroup",
+        "inputs": [
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
         "selector": "[hlmDropdownMenuGroup],hlm-dropdown-menu-group",
+      },
+      "HlmDropdownMenuInput": {
+        "exportAs": "hlmDropdownMenuInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[hlmDropdownMenuInput]",
       },
       "HlmDropdownMenuItem": {
         "exportAs": "hlmDropdownMenuItem",
@@ -12382,6 +12478,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "hidden",
             "required": false,
             "type": "boolean",
           },
@@ -12448,6 +12549,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[hlmDropdownMenuLabel],hlm-dropdown-menu-label",
       },
+      "HlmDropdownMenuList": {
+        "exportAs": "hlmDropdownMenuList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuList],hlm-dropdown-menu-list",
+      },
       "HlmDropdownMenuPortal": {
         "exportAs": "hlmDropdownMenuPortal",
         "inputs": [
@@ -12481,6 +12595,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "hidden",
             "required": false,
             "type": "boolean",
           },
@@ -12705,6 +12824,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnPointerReversal",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "disabled",
@@ -15586,9 +15710,77 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "ng-template[brnMenuCheckboxItemIndicatorPresence]",
       },
+      "BrnMenuClear": {
+        "exportAs": "brnMenuClear",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[brnMenuClear]",
+      },
+      "BrnMenuEmpty": {
+        "exportAs": "brnMenuEmpty",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuEmpty],brn-menu-empty",
+      },
+      "BrnMenuFilter": {
+        "exportAs": "brnMenuFilter",
+        "inputs": [
+          {
+            "name": "filter",
+            "required": false,
+            "type": "BrnMenuFilterFn | null | undefined",
+          },
+          {
+            "name": "autoHighlight",
+            "required": false,
+            "type": "BrnMenuAutoHighlight",
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "type": "Intl.LocalesArgument",
+          },
+          {
+            "name": "value",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "string",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "string",
+          },
+          {
+            "name": "valueChangeDetails",
+            "type": "BrnMenuFilterChangeDetails",
+          },
+        ],
+        "selector": "[brnMenuFilter]",
+      },
       "BrnMenuGroup": {
         "exportAs": "brnMenuGroup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnMenuGroup]",
@@ -15611,9 +15803,32 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuGroupLabel]",
       },
+      "BrnMenuInput": {
+        "exportAs": "brnMenuInput",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "input[brnMenuInput]",
+      },
       "BrnMenuItem": {
         "exportAs": "brnMenuItem",
         "inputs": [
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
           {
             "name": "disabled",
             "required": false,
@@ -15741,6 +15956,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "hidden",
             "required": false,
             "type": "boolean",
           },
@@ -15988,6 +16208,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnPointerReversal",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "disabled",
@@ -16476,6 +16701,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
@@ -16697,6 +16927,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnPointerReversal",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "disabled",

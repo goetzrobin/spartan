@@ -51,7 +51,7 @@
 		"primitive": "Menu base",
 		"state": "on the engine",
 		"inventory": "menu",
-		"notes": "No filterable menu, detached triggers or hover-opened root yet."
+		"notes": "The filterable menu has no filterable submenus and no pointer and touch focus handoff yet."
 	},
 	{
 		"step": 5,

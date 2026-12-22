@@ -489,7 +489,7 @@ A family (`describe.for`, `it.each`) is one line.
 1. `menu-159` **makes the menu filterable** (browser; covered)
    brn-menu-filter-setups.spec.ts: "is a dialog with an input and a menu, announced by its trigger".
 2. `menu-160` **filters items by text and shows the empty state** (browser; covered)
-   brn-menu-filter.spec.ts: "filters items by text and shows the empty state".
+   brn-menu-filter.spec.ts: "filters items by text and shows the empty state". A recorded difference: an item the query filters out stays in the DOM with `hidden` (brn-menu-filter-setups.spec.ts: "keeps an item the query filters out in the DOM, hidden, where Base UI removes it"); Base UI removes it.
 3. `menu-161` **navigates the list from the input with aria-activedescendant** (browser; covered)
    brn-menu-filter.spec.ts: "navigates the list from the input with aria-activedescendant".
 4. `menu-162` **supports a controlled query** (browser; covered)
@@ -880,8 +880,8 @@ A family (`describe.for`, `it.each`) is one line.
      brn-menu-filter-items.spec.ts: "omits aria-controls when the list has an explicitly empty id".
 122. `menu-315` **points aria-controls at the id of a server-created render element** (browser; missing feature)
      No filterable menu (`Menu.Input`, `Menu.List`, `Menu.Empty`, `Menu.Clear`).
-123. `menu-316` **omits the list label when the trigger renders with an explicitly empty id** (browser; missing feature)
-     No filterable menu (`Menu.Input`, `Menu.List`, `Menu.Empty`, `Menu.Clear`).
+123. `menu-316` **omits the list label when the trigger renders with an explicitly empty id** (browser; covered)
+     brn-menu-filter-parts.spec.ts: "rejects a trigger with an empty id, where Base UI leaves the popup and the list without a label". A recorded difference from Base UI, decided by the lead: Base UI omits the label (packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx:5208); ours throws. An empty id is a programming error, and an unlabelled popup that nobody notices would be the implicit outcome.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › handle
 
