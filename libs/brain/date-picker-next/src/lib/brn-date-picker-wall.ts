@@ -23,3 +23,11 @@ export function brnSameWallDay<D>(from: BrnDateAdapter<D>, to: BrnDateAdapter<D>
 	const wall = brnSameWallTime(from, to, date);
 	return from.compare(date, from.startOfDay(date)) === 0 ? to.startOfDay(wall) : wall;
 }
+
+export function brnSameWallDate<D>(from: BrnDateAdapter<D>, date: D, to: BrnDateAdapter<D>, wall: D): boolean {
+	return (
+		from.getDate(date) === to.getDate(wall) &&
+		from.getMonth(date) === to.getMonth(wall) &&
+		from.getYear(date) === to.getYear(wall)
+	);
+}

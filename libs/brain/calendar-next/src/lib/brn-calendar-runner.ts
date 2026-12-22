@@ -52,16 +52,14 @@ export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFo
 	const day = context.key(date);
 	const shown = context.monthKey(month);
 	context.afterRender(() => {
-		if (!context.takesFocus()) {
-			context.focusMissed(date, { kind: 'elsewhere' });
-			return;
-		}
-		const target = Array.from(context.element.querySelectorAll<HTMLElement>(DAYS)).find(
-			(button) =>
-				button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
-				button.getAttribute(BRN_CALENDAR_MONTH_MARK) === shown &&
-				button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
-		);
+		const target = context.takesFocus()
+			? Array.from(context.element.querySelectorAll<HTMLElement>(DAYS)).find(
+					(button) =>
+						button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&
+						button.getAttribute(BRN_CALENDAR_MONTH_MARK) === shown &&
+						button.getAttribute(BRN_CALENDAR_ROOT_MARK) === context.daysMark,
+				)
+			: undefined;
 		target?.focus();
 		const root = context.element.getRootNode();
 		const active = holdsFocus(root) ? root.activeElement : null;

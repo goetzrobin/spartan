@@ -80,8 +80,8 @@ export class BrnCalendarYearSelect<D> {
 	);
 	public readonly options = computed(() =>
 		brnCalendarYearOptions(this._calendar.context(), this.month(), {
-			before: this.settings.yearsBefore(),
-			after: this.settings.yearsAfter(),
+			before: this._calendar.startMonth() === undefined ? this.settings.yearsBefore() : null,
+			after: this._calendar.endMonth() === undefined ? this.settings.yearsAfter() : null,
 		}),
 	);
 	public readonly value = computed(() => this._calendar.context().dates.getYear(this.month()));

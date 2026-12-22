@@ -8,13 +8,16 @@ const fill = (value, names) => {
 	return Array.isArray(value) ? value.map((item) => fill(item, names)) : value;
 };
 
-/** A shared row with the names of one menu. `sameName` is its `by` in the menu that keeps the 1.x name. */
-function rowFor({ sameName, ...shared }, names) {
+/**
+ * A shared row with the names of one menu. `sameName` is its `by` in the menu that keeps the 1.x name, and `sameNote`
+ * what that menu says in place of "Same name.".
+ */
+function rowFor({ sameName, sameNote = 'Same name.', ...shared }, names) {
 	const row = Object.fromEntries(Object.entries(shared).map(([key, value]) => [key, fill(value, names)]));
 	if (sameName === undefined || row.from !== row.to) return row;
 	const kept = { ...row };
 	delete kept.step;
-	return { ...kept, by: sameName, note: 'Same name.' };
+	return { ...kept, by: sameName, note: sameNote };
 }
 
 /**

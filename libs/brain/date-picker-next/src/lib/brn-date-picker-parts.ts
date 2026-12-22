@@ -23,6 +23,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnDatePickerHolds } from './brn-date-picker-dom';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -40,6 +41,7 @@ import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormControlGovernor<BrnCalendarValue<D>> {
 	private readonly _store = inject<BrnDatePickerStore<D>>(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly mode = this._store.options.mode;
 	public readonly minSelected = this._store.options.minSelected;
@@ -63,7 +65,7 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	}
 
 	public takesFocus(): boolean {
-		return this._popover.isOpen();
+		return this._popover.isOpen() || !brnDatePickerHolds(this._popover.parts.content(), this._element);
 	}
 
 	public selectionKept(cause: Event): void {

@@ -139,6 +139,52 @@ describe('a date picker in another time zone', () => {
 		]);
 	});
 
+	it.each([
+		['into a zone', undefined, WEST],
+		['from one zone to another', EAST, WEST],
+		['out of a zone', WEST, undefined],
+	])('reads the same instant again when the time zone changes: %s', async (_name, from, to) => {
+		const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		const value = new Date(Date.UTC(2025, 5, 18, 10, 30));
+		const { timeZone, fixture } = await picker(from, '', '[value]="value"', { value });
+		expect(submitted()).toBe(dayIn(from ?? here, value));
+		timeZone.set(to);
+		await fixture.whenStable();
+		const [year, month, day] = dayIn(to ?? here, value).split('-');
+		await vi.waitFor(() => expect(submitted()).toBe(`${year}-${month}-${day}`));
+		expect(field()).toHaveValue(`${day}/${month}/${year}`);
+	});
+
+	it.each([EAST, WEST])('refuses a typed day outside min and max in its zone (%s)', async (zone) => {
+		const adapter = new BrnZonedDateAdapter(zone);
+		await picker(zone, '', '[min]="min" [max]="max"', {
+			min: adapter.create({ year: 2025, month: 5, day: 5 }),
+			max: adapter.create({ year: 2025, month: 5, day: 25 }),
+		});
+		for (const [text, day] of [
+			['04/06/2025', ''],
+			['05/06/2025', '2025-06-05'],
+			['26/06/2025', ''],
+			['25/06/2025', '2025-06-25'],
+		] as const) {
+			await userEvent.click(field());
+			await userEvent.fill(field(), text);
+			field().blur();
+			await vi.waitFor(() => expect(field().hasAttribute('data-rejected')).toBe(day === ''));
+			await vi.waitFor(() => expect(submitted()).toBe(day));
+		}
+	});
+
+	it('refuses a typed day that its zone left out', async () => {
+		await picker('Pacific/Apia');
+		await userEvent.click(field());
+		await userEvent.fill(field(), '30/12/2011');
+		field().blur();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
+		expect(field()).toHaveValue('30/12/2011');
+		expect(submitted()).toBe('');
+	});
+
 	it('shows an invalid date of the parent as the format does, and submits nothing', async () => {
 		await picker(EAST, '', '[value]="value"', { value: new Date(Number.NaN) });
 		expect(field()).toHaveValue('NaN/NaN/NaN');
@@ -160,7 +206,9 @@ describe('a date picker in another time zone', () => {
 					screen.getByTestId('trigger').click();
 					fixture.detectChanges();
 				})(),
-			).rejects.toThrow(/another day than the calendar\. Fix: set `timeZone` on the date picker, not on its calendar/);
+			).rejects.toThrow(
+				/could show and submit another day than the calendar\. Fix: set `timeZone` on the date picker, not on its calendar/,
+			);
 		} finally {
 			window.removeEventListener('error', caught, { capture: true });
 		}
