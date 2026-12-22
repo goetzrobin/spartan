@@ -9025,6 +9025,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "positionerClass",
             "required": false,
             "type": "string",
@@ -9328,6 +9333,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "positionerClass",
             "required": false,
             "type": "string",
@@ -9364,6 +9374,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "closeOnPointerReversal",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "disabled",
@@ -12336,6 +12351,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "positionerClass",
             "required": false,
             "type": "string",
@@ -12639,6 +12659,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "positionerClass",
             "required": false,
             "type": "string",
@@ -12675,6 +12700,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "closeOnPointerReversal",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "disabled",
@@ -15543,6 +15573,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuCheckboxItemIndicator]",
       },
+      "BrnMenuCheckboxItemIndicatorPresence": {
+        "exportAs": "brnMenuCheckboxItemIndicatorPresence",
+        "inputs": [
+          {
+            "name": "brnMenuCheckboxItemIndicatorPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnMenuCheckboxItemIndicatorPresence]",
+      },
       "BrnMenuGroup": {
         "exportAs": "brnMenuGroup",
         "inputs": [],
@@ -15629,6 +15672,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnMenuItemShortcut]",
       },
+      "BrnMenuList": {
+        "exportAs": "brnMenuList",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuList]",
+      },
       "BrnMenuPopup": {
         "exportAs": "brnMenuPopup",
         "inputs": [
@@ -15636,6 +15692,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
           {
             "name": "positionerClass",
@@ -15716,6 +15777,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnMenuRadioItemIndicator]",
+      },
+      "BrnMenuRadioItemIndicatorPresence": {
+        "exportAs": "brnMenuRadioItemIndicatorPresence",
+        "inputs": [
+          {
+            "name": "brnMenuRadioItemIndicatorPresenceKeepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnMenuRadioItemIndicatorPresence]",
       },
       "BrnMenuSeparator": {
         "exportAs": "brnMenuSeparator",
@@ -15909,6 +15983,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "closeOnPointerReversal",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "disabled",
@@ -16176,6 +16255,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
           {
             "name": "positionerClass",
@@ -16567,6 +16651,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "positionerClass",
             "required": false,
             "type": "string",
@@ -16603,6 +16692,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "BrnMs",
+          },
+          {
+            "name": "closeOnPointerReversal",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "disabled",

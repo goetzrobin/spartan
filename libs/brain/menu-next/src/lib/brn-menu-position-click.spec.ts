@@ -33,7 +33,8 @@ class SubmenuHost {
 }
 
 function press(target: HTMLElement, pointerType: 'mouse' | 'touch'): void {
-	target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
+	const buttons = pointerType === 'mouse' ? 1 : 0;
+	target.dispatchEvent(new PointerEvent('pointerdown', { pointerType, buttons, bubbles: true }));
 	target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 }
 

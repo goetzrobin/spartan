@@ -1,0 +1,125 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnFinalFocus } from '@spartan-ng/brain/popover-next';
+import { userEvent } from 'vitest/browser';
+import { BrnMenuImports } from '../index';
+import { find, get, settle, until } from './brn-menu-testing.test';
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnMenu
+			[open]="open()"
+			(openChange)="open.set($event)"
+			[keepMounted]="keepMounted()"
+			[finalFocus]="finalFocus()"
+		>
+			<button brnMenuTrigger data-testid="trigger">Open</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<input data-testid="inside-1" />
+				<div brnMenuItem data-testid="close">Close</div>
+			</div>
+		</div>
+		<input data-testid="outside-target" />
+		<div data-testid="wrapper"><button data-testid="wrapper-target">Wrapper target</button></div>
+	`,
+})
+class CloseTypeHost {
+	public readonly open = signal(false);
+	public readonly keepMounted = signal(false);
+	public readonly finalFocus = signal<BrnFinalFocus>(true);
+}
+
+describe('BrnMenu popup focus conformance, close types', () => {
+	let fixture: ComponentFixture<CloseTypeHost>;
+	let host: CloseTypeHost;
+	const closed = () => !(find('popup')?.hasAttribute('data-open') ?? false);
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(CloseTypeHost);
+		host = fixture.componentInstance;
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	async function open(): Promise<void> {
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => expect(closed()).toBe(false));
+		await settle(fixture);
+	}
+
+	function recordTypes(returns: (type: string) => ReturnType<Extract<BrnFinalFocus, (...args: never[]) => unknown>>) {
+		const types: string[] = [];
+		host.finalFocus.set((_reason, type) => {
+			types.push(type);
+			return returns(type);
+		});
+		return types;
+	}
+
+	it('clears the keyboard close type before a programmatic close in the next keepMounted session [menu-855]', async () => {
+		host.keepMounted.set(true);
+		const types = recordTypes(() => true);
+		await settle(fixture);
+		await open();
+		const popup = get('popup');
+		get('inside-1').focus();
+
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => expect(document.activeElement).toBe(get('trigger')));
+		expect(types).toEqual(['keyboard']);
+		expect(get('popup')).toBe(popup);
+		expect(closed()).toBe(true);
+
+		host.open.set(true);
+		await until(fixture, () => expect(closed()).toBe(false));
+		await settle(fixture);
+		get('inside-1').focus();
+		host.open.set(false);
+
+		await until(fixture, () => expect(document.activeElement).toBe(get('trigger')));
+		expect(types).toEqual(['keyboard', '']);
+		expect(get('popup')).toBe(popup);
+		expect(closed()).toBe(true);
+	});
+
+	it.each([
+		{ name: 'no click count after a mouse press', pointerType: 'mouse', detail: 0, closeType: 'keyboard' },
+		{ name: 'a click count after a touch press', pointerType: 'touch', detail: 1, closeType: 'touch' },
+		{ name: 'a click count after a pen press', pointerType: 'pen', detail: 1, closeType: 'pen' },
+	])(
+		'passes the close type of a click without a pointer type and $name [menu-865]',
+		async ({ pointerType, detail, closeType }) => {
+			const types = recordTypes(() => undefined);
+			await open();
+			const close = get('close');
+			const init = { bubbles: true, cancelable: true };
+
+			close.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType }));
+			close.dispatchEvent(new PointerEvent('click', { ...init, detail, pointerType: '' }));
+
+			await until(fixture, () => expect(types).toEqual([closeType]));
+		},
+	);
+
+	it('passes the close type to a function [menu-866]', async () => {
+		const types = recordTypes((type) => (type === 'keyboard' ? get('outside-target') : true));
+		await open();
+		const init = { bubbles: true, cancelable: true };
+		get('close').dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse' }));
+		get('close').dispatchEvent(new MouseEvent('click', { ...init, detail: 1 }));
+		await until(fixture, () => expect(closed()).toBe(true));
+		await until(fixture, () => expect(document.activeElement).toBe(get('trigger')));
+		expect(types).toEqual(['mouse']);
+
+		await open();
+		await userEvent.keyboard('{Escape}');
+		await until(fixture, () => expect(document.activeElement).toBe(get('outside-target')));
+		expect(types).toEqual(['mouse', 'keyboard']);
+	});
+});
