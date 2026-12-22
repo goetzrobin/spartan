@@ -10,4 +10,10 @@ export type BrnSelectGesture<Key> =
 			readonly key: Key;
 			readonly pointerType: BrnPointerType;
 			readonly guard: BrnSelectReleaseGuard;
+	  }
+	| {
+			readonly kind: 'awaiting-click';
+			readonly key: Key;
+			readonly pointerType: BrnPointerType;
+			readonly guard: BrnSelectReleaseGuard;
 	  };

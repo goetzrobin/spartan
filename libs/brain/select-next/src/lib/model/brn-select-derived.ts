@@ -50,13 +50,6 @@ export function brnSelectHighlightedKey<Key, Value, List, Mark, Part>(
 	}
 }
 
-export function brnSelectHighlightedIndex<Key, Value, List, Mark, Part>(
-	state: BrnSelectState<Key, Value, List, Mark, Part>,
-): number {
-	if (state.kind !== 'open') return -1;
-	return state.highlight.kind === 'item' ? state.highlight.index : -1;
-}
-
 export function brnSelectAnchor<Key, Value, List, Mark, Part>(
 	state: BrnSelectLive<Key, Value, List, Mark, Part>,
 	context: BrnSelectContext<Value>,

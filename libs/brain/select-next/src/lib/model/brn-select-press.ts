@@ -40,9 +40,22 @@ export function brnSelectGuardAllows(guard: BrnSelectReleaseGuard, selected: boo
 	}
 }
 
-export function brnSelectPressedKey<Key>(gesture: BrnSelectGesture<Key>): Key | null {
+export function brnSelectClickableKey<Key>(gesture: BrnSelectGesture<Key>): Key | null {
 	switch (gesture.kind) {
 		case 'idle': {
+			return null;
+		}
+		case 'pressing':
+		case 'awaiting-click': {
+			return gesture.key;
+		}
+	}
+}
+
+export function brnSelectPressedKey<Key>(gesture: BrnSelectGesture<Key>): Key | null {
+	switch (gesture.kind) {
+		case 'idle':
+		case 'awaiting-click': {
 			return null;
 		}
 		case 'pressing': {
@@ -100,7 +113,7 @@ export function brnSelectClickCommits<Key, Value, List, Mark, Part>(
 			return context.filterable || click.pointerData || brnSelectHighlightedKey(state) === key;
 		}
 		case 'pointer': {
-			return click.pointerType === 'touch' || context.filterable || brnSelectPressedKey(state.gesture) === key;
+			return click.pointerType === 'touch' || context.filterable || brnSelectClickableKey(state.gesture) === key;
 		}
 	}
 }
@@ -177,5 +190,11 @@ export function brnSelectItemReleased<Key, Value, List, Mark, Part, Cause>(
 		? []
 		: [{ type: 'focus-item', key, preventScroll: true }];
 	const { pointerType, guard } = still.gesture;
-	return brnSelectStepped({ ...still, gesture: { kind: 'pressing', key, pointerType, guard } }, focus, true, 'click');
+	const click = pointerType === 'pen' ? 'pen-click' : 'mouse-click';
+	return brnSelectStepped(
+		{ ...still, gesture: { kind: 'awaiting-click', key, pointerType, guard } },
+		focus,
+		true,
+		click,
+	);
 }

@@ -132,8 +132,9 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	protected onMouseUp(event: MouseEvent): void {
-		const result = this._select.send({ type: 'item-released', key: this, cause: event });
-		if (result.request === 'click') this.element.dispatchEvent(brnSelectReleaseClick(event));
+		const result = this._select.send({ type: 'item-released', key: this });
+		if (result.request === 'mouse-click') this.element.dispatchEvent(brnSelectReleaseClick(event, 'mouse'));
+		if (result.request === 'pen-click') this.element.dispatchEvent(brnSelectReleaseClick(event, 'pen'));
 	}
 
 	protected onClick(event: MouseEvent): void {

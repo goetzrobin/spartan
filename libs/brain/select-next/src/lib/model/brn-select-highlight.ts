@@ -118,6 +118,21 @@ export function brnSelectRelistedHighlight<Key, Value, List, Mark, Part>(
 	return state.anchored ? brnSelectAnchoredHighlight({ ...state, entries }, held, context) : held;
 }
 
+export function brnSelectOpenHighlightIndex<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): number {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return -1;
+		}
+		case 'open': {
+			return brnListHighlightIndex(state.highlight);
+		}
+	}
+}
+
 export function brnSelectTabbableKey<Key, Value, List, Mark, Part>(
 	state: BrnSelectState<Key, Value, List, Mark, Part>,
 ): Key | null {

@@ -27,7 +27,7 @@ export type BrnSelectedValue<Value> =
 export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward' | 'click';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward' | 'mouse-click' | 'pen-click';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
@@ -140,7 +140,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'item-entered'; readonly key: Key; readonly pointerType: BrnPointerType }
 	| { readonly type: 'item-pointer-down'; readonly key: Key; readonly pointerType: BrnPointerType }
 	| { readonly type: 'item-dragged'; readonly dy: BrnPx }
-	| { readonly type: 'item-released'; readonly key: Key; readonly cause: Cause }
+	| { readonly type: 'item-released'; readonly key: Key }
 	| { readonly type: 'item-clicked'; readonly key: Key; readonly click: BrnSelectClick; readonly cause: Cause }
 	| { readonly type: 'list-added'; readonly ref: List; readonly id: string }
 	| { readonly type: 'list-renamed'; readonly ref: List; readonly id: string }

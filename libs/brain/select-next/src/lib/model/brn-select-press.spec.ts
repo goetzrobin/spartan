@@ -16,7 +16,7 @@ import {
 } from './brn-select-table-fixture.test';
 
 const open = opened(single('banana'));
-const release = (key: string): Event => ({ type: 'item-released', key, cause: 'mouseup' });
+const release = (key: string): Event => ({ type: 'item-released', key });
 const mouseClick = (key: string): Event => ({
 	type: 'item-clicked',
 	key,
@@ -49,8 +49,8 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 
 	it('lets a release select both a selected and an unselected item after the guard', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(releasedOn(ready, 'a')).toBe('focus a still | click | propose apple item-press by=click');
-		expect(releasedOn(ready, 'b')).toBe('focus b still | click | propose banana item-press by=click');
+		expect(releasedOn(ready, 'a')).toBe('focus a still | mouse-click | propose apple item-press by=click');
+		expect(releasedOn(ready, 'b')).toBe('focus b still | mouse-click | propose banana item-press by=click');
 	});
 
 	it('guards again after the popup closes and reopens', () => {
@@ -68,7 +68,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		const short = after(open, [{ type: 'item-dragged', dy: px(7) }]);
 		const long = after(short, [{ type: 'item-dragged', dy: px(1) }]);
 		expect(commandsOf(short, release('a'))).toBe('-');
-		expect(releasedOn(long, 'a')).toBe('focus a still | click | propose apple item-press by=click');
+		expect(releasedOn(long, 'a')).toBe('focus a still | mouse-click | propose apple item-press by=click');
 	});
 
 	it('onPointerMove: drag upwards counts the same as drag downwards', () => {
@@ -95,6 +95,19 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		expect(commandsOf(after(ready, [release('a')]), mouseClick('a'))).toBe('propose apple item-press by=click');
 	});
 
+	it('onMouseUp: takes a second release on the item when its click never came', () => {
+		const ready = after(open, [{ type: 'selection-guard-elapsed' }, release('a')]);
+		expect(step(ready, release('a')).result.request).toBe('mouse-click');
+	});
+
+	it('onMouseUp: asks for the click of the pointer that is over the item', () => {
+		const pen = after(open, [
+			{ type: 'selection-guard-elapsed' },
+			{ type: 'item-entered', key: 'a', pointerType: 'pen' },
+		]);
+		expect(step(pen, release('a')).result.request).toBe('pen-click');
+	});
+
 	it('onMouseUp: ignores touch and disabled items', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
 		const touched = after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]);
@@ -102,13 +115,13 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		const pressed = after(ready, [{ type: 'item-pointer-down', key: 'b', pointerType: 'touch' }, release('b')]);
 		expect(commandsOf(pressed, release('a'))).toBe('-');
 		const entered = after(touched, [{ type: 'item-entered', key: 'a', pointerType: 'mouse' }]);
-		expect(releasedOn(entered, 'a')).toBe('focus a still | click | propose apple item-press by=click');
+		expect(releasedOn(entered, 'a')).toBe('focus a still | mouse-click | propose apple item-press by=click');
 		expect(commandsOf(ready, release('d'))).toBe('-');
 	});
 
 	it('onMouseUp: a filterable select commits without moving focus to the item', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(releasedOn(ready, 'a', { filterable: true })).toBe('- | click | propose apple item-press by=click');
+		expect(releasedOn(ready, 'a', { filterable: true })).toBe('- | mouse-click | propose apple item-press by=click');
 	});
 });
 
