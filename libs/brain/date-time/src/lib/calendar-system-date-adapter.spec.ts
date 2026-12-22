@@ -5,6 +5,8 @@ import { brnEthiopicDateAdapter, provideEthiopicDateAdapter } from './ethiopic-d
 import { brnEthiopicNumerals } from './ethiopic-numerals';
 import { brnHebrewDaysInYear } from './hebrew-calendar';
 import { brnHebrewDateAdapter, provideHebrewDateAdapter } from './hebrew-date-adapter';
+import { brnHijriCalendar } from './hijri-calendar';
+import { brnHijriDateAdapter, provideHijriDateAdapter } from './hijri-date-adapter';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnZonedDateAdapter, injectDateAdapterInZone } from './zoned-date-adapter';
 
@@ -12,6 +14,7 @@ const native = new BrnNativeDateAdapter();
 const buddhist = brnBuddhistDateAdapter(native);
 const ethiopic = brnEthiopicDateAdapter(native);
 const hebrew = brnHebrewDateAdapter(native);
+const hijri = brnHijriDateAdapter(native);
 
 const fieldsOf = (adapter: BrnDateAdapter<Date>, date: Date): readonly number[] => [
 	adapter.getYear(date),
@@ -64,6 +67,7 @@ describe('calendar system date adapters', () => {
 		['Buddhist', buddhist],
 		['Ethiopic', ethiopic],
 		['Hebrew', hebrew],
+		['Hijri', hijri],
 	])('passes an invalid date through the %s adapter, as the native adapter does', (_, adapter) => {
 		const invalid = new Date(Number.NaN);
 		expect(fieldsOf(adapter, invalid)).toEqual([Number.NaN, Number.NaN, Number.NaN]);
@@ -140,6 +144,7 @@ describe('calendar system date adapters', () => {
 		['provideBuddhistDateAdapter', provideBuddhistDateAdapter(), 2567],
 		['provideEthiopicDateAdapter', provideEthiopicDateAdapter(), 2017],
 		['provideHebrewDateAdapter', provideHebrewDateAdapter(), 5785],
+		['provideHijriDateAdapter', provideHijriDateAdapter(), 1446],
 	])('provides the adapter with %s', (_, provider, year) => {
 		TestBed.configureTestingModule({ providers: provider });
 		const adapter = TestBed.runInInjectionContext(() => injectDateAdapter<Date>());
@@ -148,5 +153,82 @@ describe('calendar system date adapters', () => {
 		const evening = new Date('2024-12-01T20:00:00.000Z');
 		expect(inZone('Asia/Tokyo').getYear(evening)).toBe(year);
 		expect(inZone('Asia/Tokyo').getHours(evening)).toBe(5);
+	});
+
+	it('has no first and last supported date in the Buddhist, Ethiopic and Hebrew calendars', () => {
+		expect([buddhist, ethiopic, hebrew].map((adapter) => adapter.supportedDates())).toEqual([null, null, null]);
+	});
+
+	it.each([
+		['Buddhist', buddhist],
+		['Ethiopic', ethiopic],
+		['Hebrew', hebrew],
+		['Hijri', hijri],
+	])('gives the Gregorian day of a %s date, and null for an invalid one', (_, adapter) => {
+		expect(adapter.getIsoDay(new Date(2024, 11, 22))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new Date(Number.NaN))).toBeNull();
+	});
+
+	it('gives the Gregorian day in the zone of the civil adapter', () => {
+		const evening = new Date('2024-12-21T20:00:00.000Z');
+		expect(brnHebrewDateAdapter(new BrnZonedDateAdapter('Asia/Tokyo')).getIsoDay(evening)).toBe('2024-12-22');
+	});
+
+	it('gives the first and the last day of the Hijri table at the start of the day, in its zone', () => {
+		expect(hijri.supportedDates()).toEqual({ first: new Date(1924, 7, 1), last: new Date(2077, 10, 16) });
+		const inTokyo = brnHijriDateAdapter(new BrnZonedDateAdapter('Asia/Tokyo')).supportedDates();
+		expect(inTokyo?.first.toISOString()).toBe('1924-07-31T15:00:00.000Z');
+		expect(inTokyo?.last.toISOString()).toBe('2077-11-15T15:00:00.000Z');
+	});
+
+	it('counts every supported Hijri day once, one after the other', () => {
+		const days = brnHijriCalendar.supportedDays;
+		if (days === null) throw new Error('the Hijri calendar has a range');
+		const wrong: number[] = [];
+		for (let dayNumber = days.first; dayNumber < days.last; dayNumber += 1) {
+			const today = brnHijriCalendar.fromDayNumber(dayNumber);
+			const next = brnHijriCalendar.fromDayNumber(dayNumber + 1);
+			const lastOfMonth = today.day === brnHijriCalendar.daysInMonth(today.year, today.month);
+			const follows = lastOfMonth
+				? next.day === 1 && next.month === (today.month + 1) % 12
+				: next.day === today.day + 1 && next.month === today.month;
+			if (!follows || brnHijriCalendar.toDayNumber(today) !== dayNumber) wrong.push(dayNumber);
+		}
+		expect(days.last - days.first + 1).toBe(55_991);
+		expect(wrong).toEqual([]);
+	});
+
+	it('keeps a date after the Hijri range a real date and moves it back into the range by a month step', () => {
+		const later = new Date(2100, 0, 1, 9);
+		expect(hijri.add(later, { days: 0, months: -1 })).toEqual(new Date(2077, 9, 17, 9));
+	});
+
+	it('steps days and hours outside the Hijri range as real days, across both ends', () => {
+		expect(hijri.add(new Date(2100, 0, 1, 9), { hours: 1 })).toEqual(new Date(2100, 0, 1, 10));
+		expect(hijri.add(new Date(2100, 0, 1, 9), { days: 0 })).toEqual(new Date(2100, 0, 1, 9));
+		expect(hijri.add(new Date(2077, 10, 16), { days: 2 })).toEqual(new Date(2077, 10, 18));
+		expect(hijri.subtract(new Date(2077, 10, 18), { days: 1 })).toEqual(new Date(2077, 10, 17));
+		expect(hijri.subtract(new Date(1924, 7, 1), { days: 5 })).toEqual(new Date(1924, 6, 27));
+		expect(hijri.add(new Date(1924, 6, 27), { days: 1 })).toEqual(new Date(1924, 6, 28));
+	});
+
+	it('sets a time outside the Hijri range and keeps the day', () => {
+		expect(hijri.set(new Date(2100, 0, 1, 9), { hour: 10 })).toEqual(new Date(2100, 0, 1, 10));
+		expect(hijri.set(new Date(1900, 0, 1, 9), {})).toEqual(new Date(1900, 0, 1, 9));
+	});
+
+	it.each([
+		['Buddhist', buddhist],
+		['Ethiopic', ethiopic],
+		['Hebrew', hebrew],
+		['Hijri', hijri],
+	])('refuses a %s year, month or day that is not a whole number and names it', (_, adapter) => {
+		const date = new Date(2025, 2, 8);
+		const reason = 'A calendar counts in whole years, months and days. Fix: pass a whole number as';
+		expect(() => adapter.set(date, { year: Number.NaN })).toThrow(`\`year\` is NaN. ${reason} \`year\`.`);
+		expect(() => adapter.set(date, { month: 1.5 })).toThrow(`\`month\` is 1.5. ${reason} \`month\`.`);
+		expect(() => adapter.create({ day: 1.5 })).toThrow(`\`day\` is 1.5. ${reason} \`day\`.`);
+		expect(() => adapter.add(date, { months: 1.5 })).toThrow(`\`months\` is 1.5. ${reason} \`months\`.`);
+		expect(() => adapter.subtract(date, { years: 1.5 })).toThrow(`\`years\` is 1.5. ${reason} \`years\`.`);
 	});
 });

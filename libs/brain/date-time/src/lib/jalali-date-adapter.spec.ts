@@ -302,4 +302,14 @@ describe('BrnJalaliDateAdapter', () => {
 		const expected = new Date(2021, 2, 21).getTime();
 		expect(nowruz1400.valueOf()).toBe(expected);
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
+
+	test('getIsoDay() should return the Gregorian day, or null for an invalid date', () => {
+		expect(adapter.getIsoDay(new JalaliDate(1403, 10, 2))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new JalaliDate(978, 1, 1))).toBe('1599-03-21');
+		expect(adapter.getIsoDay(new JalaliDate(Number.NaN, 1, 1))).toBeNull();
+	});
 });

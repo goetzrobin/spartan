@@ -138,6 +138,30 @@ export interface BrnDateAdapter<T> {
 	 * Get the end of the day.
 	 */
 	endOfDay(date: T): T;
+
+	/**
+	 * Get the Gregorian day of the date as YYYY-MM-DD, whatever calendar the adapter counts in.
+	 * Null for an invalid date.
+	 */
+	getIsoDay(date: T): string | null;
+
+	/**
+	 * Get the first and the last day the calendar supports, both included and at the start of the day.
+	 * Null when the calendar has no limit.
+	 */
+	supportedDates(): BrnSupportedDates<T> | null;
+}
+
+export interface BrnSupportedDates<T> {
+	/**
+	 * The first supported day.
+	 */
+	readonly first: T;
+
+	/**
+	 * The last supported day.
+	 */
+	readonly last: T;
 }
 
 export interface BrnDateUnits {

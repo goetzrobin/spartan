@@ -1,9 +1,26 @@
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
+import { brnIsoDay } from './iso-day';
+
+const YEARS_PER_GREGORIAN_CYCLE = 400;
+
+function utcTimeOf(
+	year: number,
+	month: number,
+	day: number,
+	hour: number,
+	minute: number,
+	second: number,
+	millisecond: number,
+): number {
+	if (!(year >= 0 && year <= 99)) return Date.UTC(year, month, day, hour, minute, second, millisecond);
+	const later = new Date(Date.UTC(year + YEARS_PER_GREGORIAN_CYCLE, month, day, hour, minute, second, millisecond));
+	return later.setUTCFullYear(later.getUTCFullYear() - YEARS_PER_GREGORIAN_CYCLE);
+}
 
 export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 	create({ day, hour, minute, month, second, year, millisecond }: BrnDateUnits): Date {
 		const now = new Date();
-		const utcTime = Date.UTC(
+		const utcTime = utcTimeOf(
 			year ?? now.getUTCFullYear(),
 			month ?? now.getUTCMonth(),
 			day ?? now.getUTCDate(),
@@ -20,7 +37,7 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	set(date: Date, values: BrnDateUnits): Date {
-		const utcTime = Date.UTC(
+		const utcTime = utcTimeOf(
 			values.year ?? date.getUTCFullYear(),
 			values.month ?? date.getUTCMonth(),
 			values.day ?? date.getUTCDate(),
@@ -34,7 +51,7 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 
 	add(date: Date, duration: BrnDuration): Date {
 		return new Date(
-			Date.UTC(
+			utcTimeOf(
 				date.getUTCFullYear() + (duration.years ?? 0),
 				date.getUTCMonth() + (duration.months ?? 0),
 				date.getUTCDate() + (duration.days ?? 0),
@@ -48,7 +65,7 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 
 	subtract(date: Date, duration: BrnDuration): Date {
 		return new Date(
-			Date.UTC(
+			utcTimeOf(
 				date.getUTCFullYear() - (duration.years ?? 0),
 				date.getUTCMonth() - (duration.months ?? 0),
 				date.getUTCDate() - (duration.days ?? 0),
@@ -101,6 +118,15 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 		return 12;
 	}
 
+	getIsoDay(date: Date): string | null {
+		if (Number.isNaN(date.getTime())) return null;
+		return brnIsoDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+	}
+
+	supportedDates(): null {
+		return null;
+	}
+
 	getDay(date: Date): number {
 		return date.getUTCDay();
 	}
@@ -130,18 +156,18 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	startOfMonth(date: Date): Date {
-		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+		return new Date(utcTimeOf(date.getUTCFullYear(), date.getUTCMonth(), 1, 0, 0, 0, 0));
 	}
 
 	endOfMonth(date: Date): Date {
-		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0, 23, 59, 59, 999));
+		return new Date(utcTimeOf(date.getUTCFullYear(), date.getUTCMonth() + 1, 0, 23, 59, 59, 999));
 	}
 
 	startOfDay(date: Date): Date {
-		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+		return new Date(utcTimeOf(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0, 0));
 	}
 
 	endOfDay(date: Date): Date {
-		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 23, 59, 59, 999));
+		return new Date(utcTimeOf(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 23, 59, 59, 999));
 	}
 }

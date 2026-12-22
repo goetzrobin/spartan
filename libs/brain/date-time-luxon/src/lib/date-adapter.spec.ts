@@ -199,4 +199,15 @@ describe('BrnLuxonDateAdapter', () => {
 		const date = adapter.create(values);
 		expect(date).toEqual(DateTime.fromObject(values));
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
+
+	test('getIsoDay() should return the Gregorian day in the zone of the date, or null for an invalid date', () => {
+		const date = DateTime.fromISO('2024-12-21T20:00:00.000Z', { zone: 'Asia/Tokyo' });
+		expect(adapter.getIsoDay(date)).toBe('2024-12-22');
+		expect(adapter.getIsoDay(date.reconfigure({ outputCalendar: 'hebrew' }))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(DateTime.invalid('test'))).toBeNull();
+	});
 });
