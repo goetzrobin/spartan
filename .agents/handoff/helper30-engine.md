@@ -264,6 +264,7 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     (`leaving` with `returnsTo: 'nested'`, commands `track-nested-return` and `stop-nested-return`, derived in
     `brnReturnSettled`). Focus, a release by the parent and an abandoned trigger do not wait. Three reviews:
     `hover-nested-review-1..3`. The first two versions (5a0a7a8e2, 732e4bc9d) were wrong or too narrow.
+    Gated at 6d8070363, report in `helper30-engine-reviews/hover-nested-report-6d8070363.md`.
     Left open, all older than the unit:
     - The rule of Base UI is stronger (`useHoverPopupInteraction.mjs:61-80`): no close starts while a child is
       open. So with a close delay of 0, the default of popover, menu and tooltip, a gap to the nested overlay
