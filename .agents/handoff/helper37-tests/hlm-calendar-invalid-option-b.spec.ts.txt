@@ -12,79 +12,119 @@ const zones: readonly (readonly [string, Provider[]])[] = [
 	['with a time zone', [provideZonedDateAdapter('Asia/Tokyo')]],
 ];
 
-async function shown(attributes: string, given: unknown, providers: Provider[], today = '[today]="ok"') {
-	const view = await render(`<hlm-calendar ${today} ${attributes} />`, {
+const layouts = [
+	['alone', ''],
+	['with a month', '[month]="ok"'],
+	['with a month and a year select', '[month]="ok" captionLayout="dropdown"'],
+] as const;
+
+/** Everything a person can see or reach in a calendar, without its generated ids. */
+function look(testId: string): readonly string[] {
+	const calendar = screen.getByTestId(testId);
+	const marks = (element: Element): string =>
+		[...element.attributes]
+			.filter(({ name }) => (name.startsWith('data-') && name !== 'data-brn-calendar-root') || name === 'tabindex')
+			.map(({ name, value }) => `${name}=${value}`)
+			.sort()
+			.join(' ');
+	const controls = [...calendar.querySelectorAll<HTMLButtonElement | HTMLOptionElement>('button, option')];
+	return [
+		...[...calendar.querySelectorAll('[role="grid"], table')].map(
+			(grid) => `grid ${grid.querySelectorAll('tr').length}`,
+		),
+		...controls.map((element) => `${element.textContent?.trim()} ${element.disabled} ${marks(element)}`),
+	];
+}
+
+async function both(attributes: string, given: unknown, unset: unknown, providers: Provider[], today = '[today]="ok"') {
+	const one = (testId: string, value: string): string =>
+		`<div data-testid="${testId}"><hlm-calendar ${`${today} ${attributes}`.replaceAll('GIVEN', value)} /></div>`;
+	const view = await render(one('given', 'given') + one('unset', 'unset'), {
 		imports: [...HlmCalendarImports],
 		providers,
-		componentProperties: { ok, given },
+		componentProperties: { ok, given, unset },
 	});
 	await view.fixture.whenStable();
-	const days = (state: string): number =>
-		view.container.querySelectorAll(`[data-brn-calendar-day]:not([data-outside])${state}`).length;
-	expect(screen.getByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
-	const seen = {
-		days: days(''),
-		open: days(':not(:disabled)'),
-		selected: view.container.querySelectorAll('button[data-selected]').length,
-	};
-	return seen;
+	expect(screen.getAllByRole('grid', { name: 'June 2025' })).toHaveLength(2);
+}
+
+async function ignored(attributes: string, given: unknown, unset: unknown, providers: Provider[]): Promise<void> {
+	await both(attributes, given, unset, providers);
+	expect(look('unset').length).toBeGreaterThan(10);
+	expect(look('given')).toEqual(look('unset'));
 }
 
 const named = (input: string): RegExp => new RegExp(`\`${input}\` .*invalid date.*Fix: `, 's');
 
+const matchers = [
+	['a date', bad, undefined],
+	['a list', [bad, later], [later]],
+	['before', { before: bad }, undefined],
+	['after', { after: bad }, undefined],
+	['from', { from: bad, to: later }, undefined],
+	['to', { from: ok, to: bad }, undefined],
+	['before, with an after', { before: bad, after: ok }, { after: ok }],
+	['after, with a before', { before: later, after: bad }, { before: later }],
+] as const;
+
 describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, providers) => {
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
 	it.each([
-		['month', '[month]="given"'],
-		['defaultFocusedDate', '[defaultFocusedDate]="given"'],
-	])('throws an error that names the input: %s', async (input, attributes) => {
-		await expect(shown(attributes, bad, providers)).rejects.toThrow(named(input));
+		['month', '[month]="GIVEN"'],
+		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN"'],
+		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN" [month]="ok"'],
+		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN" [value]="ok"'],
+	])('throws an error that names the input: %s in %s', async (input, attributes) => {
+		await expect(both(attributes, bad, undefined, providers)).rejects.toThrow(named(input));
 	});
 
-	it.each([
-		['month, null', '[month]="given"', null],
-		['month, undefined', '[month]="given"', undefined],
-		['defaultFocusedDate, null', '[defaultFocusedDate]="given"', null],
-		['defaultFocusedDate, undefined', '[defaultFocusedDate]="given"', undefined],
-	])('takes it as not set: %s', async (_name, attributes, given) => {
-		expect(await shown(attributes, given, providers)).toEqual({ days: 30, open: 30, selected: 0 });
+	it.each(['[month]="GIVEN"', '[defaultFocusedDate]="GIVEN"'])('takes null as not set: %s', async (attributes) => {
+		await ignored(attributes, null, undefined, providers);
 	});
 
-	it.each([
-		['value', '[value]="given"', bad, 30, 0],
-		['a list with one', 'mode="multiple" [value]="given"', [ok, bad], 30, 1],
-		['the end of a range', 'mode="range" [value]="given"', { start: ok, end: bad }, 30, 1],
-		['min', '[min]="given"', bad, 30, 0],
-		['max', '[max]="given"', bad, 30, 0],
-		['startMonth', '[startMonth]="given"', bad, 30, 0],
-		['endMonth', '[endMonth]="given"', bad, 30, 0],
-		['dateDisabled', '[dateDisabled]="given"', bad, 30, 0],
-		['dateDisabled, a list', '[dateDisabled]="given"', [bad, later], 29, 0],
-		['dateDisabled, before', '[dateDisabled]="given"', { before: bad }, 30, 0],
-		['dateDisabled, after', '[dateDisabled]="given"', { after: bad }, 30, 0],
-		['dateHidden', '[dateHidden]="given"', bad, 30, 0],
-		['modifiers', '[modifiers]="given"', { marked: bad }, 30, 0],
-	] as const)('ignores it: %s', async (_name, attributes, given, open, selected) => {
-		expect(await shown(attributes, given, providers)).toEqual({ days: 30, open, selected });
+	describe.each(layouts)('%s', (_layout, layout) => {
+		it.each([
+			['value', '[value]="GIVEN"', bad, null],
+			['a list that ends with one', 'mode="multiple" [value]="GIVEN"', [ok, bad], [ok]],
+			['a list that starts with one', 'mode="multiple" [value]="GIVEN"', [bad, ok], [ok]],
+			['the start of a range', 'mode="range" [value]="GIVEN"', { start: bad, end: later }, { start: null, end: later }],
+			['the end of a range', 'mode="range" [value]="GIVEN"', { start: ok, end: bad }, { start: ok, end: null }],
+			['defaultValue', '[defaultValue]="GIVEN"', bad, null],
+			['min', '[min]="GIVEN"', bad, undefined],
+			['max', '[max]="GIVEN"', bad, undefined],
+			['startMonth', '[startMonth]="GIVEN"', bad, undefined],
+			['endMonth', '[endMonth]="GIVEN"', bad, undefined],
+		] as const)('ignores it: %s', async (_name, attributes, given, unset) => {
+			await ignored(`${attributes} ${layout}`, given, unset, providers);
+		});
 	});
 
-	it.each([
-		['no start', null],
-		['an invalid start', bad],
-	])('selects only the end of a range with %s', async (_name, start) => {
-		const range = { start, end: later };
-		expect(await shown('mode="range" [value]="given"', range, providers)).toEqual({ days: 30, open: 30, selected: 1 });
+	describe.each(['dateDisabled', 'dateHidden'])('%s', (input) => {
+		it.each(matchers)('ignores it: %s', async (_name, given, unset) => {
+			await ignored(`[${input}]="GIVEN"`, given, unset, providers);
+		});
 	});
 
-	it('ignores it: today, with a month', async () => {
-		expect(await shown('[month]="ok"', bad, providers, '[today]="given"')).toEqual({ days: 30, open: 30, selected: 0 });
+	it.each(matchers)('ignores it: modifiers, %s', async (_name, given, unset) => {
+		await ignored(
+			'[modifiers]="GIVEN"',
+			{ marked: given },
+			unset === undefined ? undefined : { marked: unset },
+			providers,
+		);
 	});
 
-	it('ignores it: today, without a month', async () => {
-		vi.useFakeTimers({ toFake: ['Date'], now: ok });
-		expect(await shown('', bad, providers, '[today]="given"')).toEqual({ days: 30, open: 30, selected: 0 });
+	describe('today', () => {
+		beforeEach(() => {
+			vi.useFakeTimers({ toFake: ['Date'], now: ok });
+		});
+
+		afterEach(() => {
+			vi.useRealTimers();
+		});
+
+		it.each(layouts)('takes the clock instead: %s', async (_layout, layout) => {
+			await both(layout, bad, undefined, providers, '[today]="GIVEN"');
+			expect(look('given')).toEqual(look('unset'));
+		});
 	});
 });

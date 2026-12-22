@@ -58,5 +58,20 @@ describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone,
 		await userEvent.click(screen.getByTestId('trigger'));
 		expect(await screen.findByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
 		expect(document.querySelectorAll('[data-brn-calendar-day]:not([data-outside]):not(:disabled)')).toHaveLength(30);
+		expect(screen.getByRole('button', { name: /next month/i })).toBeEnabled();
+	});
+
+	it.each([
+		['min', '[min]="given.limit"', bad],
+		['max', '[max]="given.limit"', bad],
+		['dateDisabled', '[dateDisabled]="given.limit"', bad],
+		['dateDisabled, before', '[dateDisabled]="given.limit"', { before: bad }],
+	] as const)('takes a typed date: %s', async (_name, attributes, limit) => {
+		const control = new FormControl<Date | null>(null);
+		await shown(`[formControl]="given.control" ${attributes}`, { control, limit }, inputGroup(), providers);
+		await userEvent.fill(field(), '10/06/2025');
+		await userEvent.tab();
+		expect(control.value).not.toBeNull();
+		expect(field()).not.toHaveValue('');
 	});
 });
