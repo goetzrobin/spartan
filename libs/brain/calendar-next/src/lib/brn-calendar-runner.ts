@@ -52,7 +52,10 @@ export function brnFocusCalendarDay<D>(date: D, month: D, context: BrnCalendarFo
 	const day = context.key(date);
 	const shown = context.monthKey(month);
 	context.afterRender(() => {
-		if (!context.takesFocus()) return;
+		if (!context.takesFocus()) {
+			context.focusMissed(date, { kind: 'elsewhere' });
+			return;
+		}
 		const target = Array.from(context.element.querySelectorAll<HTMLElement>(DAYS)).find(
 			(button) =>
 				button.getAttribute(BRN_CALENDAR_DAY_MARK) === day &&

@@ -58,10 +58,10 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(document.activeElement).toBe(button);
 	});
 
-	it('leaves the focus where it is when the owner of the calendar has closed it', () => {
+	it('leaves the focus where it is and reports a miss when the owner of the calendar has closed it', () => {
 		element.append(dayButton(date, 'days-1'));
 		const before = document.activeElement;
-		expect(run(element, date, false)).toEqual([]);
+		expect(run(element, date, false)).toEqual([{ date, focus: elsewhere }]);
 		expect(document.activeElement).toBe(before);
 	});
 
