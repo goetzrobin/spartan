@@ -1,0 +1,54 @@
+explicit-state: pass
+
+All fixes from my last report are confirmed, and I have no blocker or "should fix" finding left. The notes below are optional. Reviewed at 391e496c3. I edited nothing in the repository and ran no vitest, Playwright, nx, ratchet, tsc or formatter. I read the browser tests but did not run them.
+
+**Check your gate for a memory kill.** While my first batch of replays ran, the kernel killed two node processes for lack of memory (pids 10688 and 29316, about 3.7 GB each). By their size they were nx or test workers, not my replays, whose commands all printed full results. My extra load may still have contributed. If a gate step failed or restarted around then, treat it as a memory kill, not a test result.
+
+## The removed offset in the `unattributed` branch
+You are right, and I checked it independently.
+- **Why it cannot be observed:** an unattributed point has travelled less than 6px along the axis. The move that takes the axis has travelled at least 6px, in one direction or the other. So the step from the last point always has the same sign as the step from the press. `atScrollEdge` uses only that sign, and `begun` recomputes the offset.
+- **Checks:** 542,826 pairs on a half-pixel grid gave no difference. Putting the stored offset back also leaves all 408 table cases green.
+- Removing it is better than the test I proposed.
+
+## The `ctl` option
+The shims model upstream correctly for what they cover.
+- `getElementAtPoint` returns a control only inside the band. Outside it, the lookup falls back to an event target that is not a control, as upstream does.
+- `closest` tells the control selector from the ignore marker, so a control never counts as a cross-axis target.
+- `defaultPrevented` is set on both the React event and the native one, which upstream reads.
+- **Not covered:** a prevented press or touchstart, pointer capture, and the real DOM lookup. I checked the first two by reading.
+
+| Replay | Gestures | Mismatches |
+|---|---|---|
+| `ctl` | 150,000 | 0 |
+| `ctl`, two fingers | 150,000 | 0 |
+| `ctl`, two fingers, disabling | 80,000 | 0 |
+| two fingers, no `ctl` | 80,000 | 0 |
+| popup drag, after the refactors | 300,000 | 0 |
+
+## Commit by commit
+- **01ffb0841:** correct.
+- A touch keeps its origin and time from the press; a mouse takes both from the move that leaves the control.
+- The other two waits also check the control when the swipe would start.
+- A prevented move ends only a mouse or pen wait.
+- A new press replaces a stale mouse wait. That matters because an uncaptured pointer can be released outside the area.
+- I broke five of these rules one at a time in a copy, and the table failed each time. The reset of `shown` is not caught by the table, but the new case in `brn-drawer-swipe-area-derived.spec.ts` asserts it.
+- The new line references in `drawer-traces.md` are right.
+- **c2521ac8b:** behaviour-neutral. The switch is the same in all four directions for drawer and toast, and no use of the old names is left in `libs`, `apps` or `tools`.
+- **6cff5703a, 5319e37bb:** types and one shared helper only. No change in behaviour.
+
+## Notes, all optional
+1. **`brn-drawer-swipe-area-part.ts`, `_pointerMove` and `_touchMove`:** `overControl` calls `elementFromPoint` on every move, also while swiping, where the model ignores it. That can force a layout per move just after the popup moved. Upstream looks only when a swipe tries to start. Fix: skip the lookup while this area is swiping.
+2. **`brn-drawer-swipe-area-part.ts`, `_capture`:** it runs on every move of a running swipe, where upstream captures once at the start. This is harmless unless an app releases the capture itself, in which case we take it back. Fix: a `capture-pointer` command sent when the swipe starts, as the popup drag does.
+3. **`libs/brain/popover-next/src/lib/model/brn-popover-viewport.ts:4-7`:** `BrnPopoverViewportPoint` has the same shape as the new `BrnPxPoint`. It is older than these commits. Fix: use the shared type in a later change.
+4. **`brn-drawer-swipe-area-part.ts`, `_touchMove`, older:** with a second finger *outside* the area, upstream still updates the last point of a waiting touch, and we skip the move. The first move after that finger lifts can then judge the scroll edge differently. This is from reading only; the replay always puts the second finger on the area. Fix: name it in `drawer-traces.md` next to the three-finger case.
+
+## Checklist
+1. Stored state outside the model: none found. `_capture` reads the model and stores nothing.
+2. Re-derived modes: none found. The wait on a control is a state of its own.
+3. Untrue events: none found. `overControl` and `defaultPrevented` are observations of the event that carries them.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `awaiting-clear-point` has rows for touch, pointer and an open drawer, and every new column is filled.
+6. Coordination outside a model: none found. The decision about a control is in the model now.
+7. Ratchet: none found by reading; no new disable, allowlist entry or raised number in these commits. I did not run `pnpm ratchet`, as instructed.
+
+explicit-state: pass
