@@ -8,7 +8,13 @@ Two options, both off for every library today.
 - The option also takes a signal. It is read with every event, and a queued proposal gets the answer at its turn.
 - First user: autocomplete, for 1.x's silent equal value.
 
-**Proposed later unit.** A controlled value (`owner: input`) that the parent has not applied yet is still the old one. Example: the value is `a`, `b` was just emitted, and `a` is proposed before the parent applied `b`. The proposal counts as equal to the old value: it settles `true` and no `valueChange(a)` is emitted, so the parent ends on `b`. A cancel or a veto in the queue leads to the same comparison. With `b`, `a` (canceled) and `b` in one turn, `valueChange(b)` is emitted twice. A governed control whose governor lags would also report `a` to its form. `'refused'` has the same gap on main: it drops the proposal and settles `false`. Two tests show today's answer: "a proposal made before the owner applied the last change is compared with the value it still gives" and "a cancel in the queue compares the next proposal with the value the owner still gives". The explicit form is a ready state that waits for the owner and holds the announced value until the owner answers; it would fix both options.
+## A change the owner has not answered
+
+`ownerAnswer` on the ready state is `settled`, or `awaited` with the emitted `value` and the value the owner had `given` until then. It starts when a controlled value (`owner: input`) or a governor still gives the old value after a change. It ends when the owner gives a value, or with `owner-render-passed` after one render, because a parent that refuses a change sends nothing. Only the runner that executed `await-owner-render` sends that event.
+
+`'reported'` and `'refused'` compare a proposal with the awaited value. A way back is emitted, and the same change is not emitted twice.
+
+**Limit for controlled inputs.** Apply a change before the next render. A parent that applies it later, for example after a request, still gives the old value: a proposal back to that value in the meantime counts as equal and is not emitted. The test "compares with the old value when the parent applies a change after the render" shows it.
 
 ## `focusScope: 'registered'`
 
