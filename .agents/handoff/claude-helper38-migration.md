@@ -90,8 +90,8 @@ Built for a fixed text on the helm tooltip. Before and after:
 
 - `position`, `sideOffset` and `tooltipDisabled` go to the root, `showDelay` and `hideDelay` to the trigger. `show` and
   `hide` have no output of their own in 2.0, so an element with one of them stays a finding.
-- A trigger without a `showDelay` gets `delay="0"`, the 1.x default since 1.5, where 2.0 waits 600ms. An app that calls
-  `provideBrnTooltipDefaultOptions` gets none, because it would win over the config. The distance of 4px instead of 8px
+- A trigger without a `showDelay` gets `delay="0"`, the 1.x default since 1.5, where 2.0 waits 600ms. An app that sets
+  the delay in `provideBrnTooltipDefaultOptions` or a 2.0 tooltip config gets none, because it would win over that. The distance of 4px instead of 8px
   is not kept: the map already has it as an accepted change (`default-gap`).
 - localess: 80 of 146 fixed texts are rewritten in one run, 66 fixed and 72 bound ones stay findings. The second run
   changes nothing. The build has the same 116 errors as before the rewrite, so it added none that the compiler sees.
@@ -509,7 +509,7 @@ The review worktree is removed, and nothing in `/home/user/spartan` was changed.
 ## Independent review of 65b09f24, unedited
 
 H1 to H4, M1 to M5 and the low findings on toggle, toggle group, the trigger step, the dialog context and the empty
-tooltip are handled in `f5687d6c`. Open: an unstyled copy of the current template counts as an earlier release.
+tooltip are handled in `f5687d6c`, and the unstyled copy of the current template in `7e1b72f6`.
 
 ```text
 # Review: `git diff a47cd5e3..65b09f24 -- libs tools apps`
@@ -642,9 +642,8 @@ Both APIs are valid in 1.0.0 and 1.11.3; I checked the published packages. The s
 
 ## Independent review of 2e08cee7 and f5687d6c, unedited
 
-H1 to H4, M1 to M4 and most low findings are handled in `11f5ea0f`, which nobody has reviewed. Open: an unstyled copy of
-the current template counts as an earlier release, and the first line of some findings is hard to read, because the `to`
-of the map row is a description.
+H1 to H4, M1 to M4 and most low findings are handled in `11f5ea0f`. The unstyled copy of the current template and the
+findings with a hard to read first line are handled in `7e1b72f6`.
 
 ````text
 # Second review: `2e08cee7` (tooltip rewrite) and `f5687d6c` (answer to the first review)
@@ -797,6 +796,189 @@ The code comment says the edits apply "where the template and its component show
 - I did not probe a project whose 1.x helm tooltip copy is customised and kept. By reading, templates are rewritten there too, although that copy has no 2.0 parts.
 - I did not run lint, format, the ratchet or the docs check. The CLI generator and tooltip specs I ran pass (381 tests), and `tsc` on the CLI library printed no errors.
 - The branch has moved to e53a5ba2 since; I did not review that commit.
+````
+
+## Independent review of 11f5ea0f, unedited
+
+By an agent that had seen no earlier review. All eight findings are handled in `3209d597`, with tests. Nobody has
+reviewed `7e1b72f6` or `3209d597`. Open, all from the answers and rare:
+
+- The tooltip rewrite reads only the `.ts` file beside a template. A second component on the same template may lack the
+  helm parts.
+- A native parent that is an app component and selects its children (`<ng-content select="h2">`) no longer gets the
+  wrapped child.
+- `ns.injectBrnDialogContext(...)` and an aliased import of it are not reported.
+
+localess was migrated again with `3209d597`: the same findings, the same 116 errors and the same 80 rewritten tooltips as
+before. The app's own code imports no brain toggle, select or collapsible, so it does not test the fixes for those three.
+
+````text
+# Review of 11f5ea0f: `fix(cli): read which component owns a template before changing it`
+
+**Verdict: request changes.**
+
+Looking up the owner of a template is right, and it fixes real wrong conversions. But the commit also treats "no use found in an `@Component` template literal" as "not used". On brain 1.x the fixes now remove imports that stories, specs and constant templates need, where the parent commit left those files alone. The tooltip gate can also be opened by a helper function's name, and the new parsing is expensive.
+
+"Ran" means a probe spec on 11f5ea0f. Where it says "regression", I ran the same probe on the parent commit too. "Read" means from the code only. Paths are under `libs/cli/src/generators/healthcheck/` unless they start with `migrate-`.
+
+## Findings
+
+### 1. HIGH · A brain import still in use is removed when its template is not a literal in `@Component` · ran, regression
+`utils/brain-to-helm.ts:146-157`, `utils/code-of-1x.ts:49-62`
+
+`templateTextsOf` only sees string literals of `template` directly inside `@Component({...})`. Every other template counts as "no use".
+
+Storybook story on brain 1.x:
+```ts
+moduleMetadata({ imports: [BrnToggle, HlmToggle] })
+render: () => ({ template: `<button brnToggle>x</button><button hlmToggle>y</button>` })
+```
+- **Now:** reported as fixable. The fix deletes `BrnToggle` from `imports` and its import statement, and the template keeps `brnToggle`. An unknown attribute on a native button is no error, so the toggle dies silently.
+- **Parent commit:** not fixable, file untouched.
+
+The same regression, all ran:
+
+| Case | Toggle | Select | Collapsible |
+|---|---|---|---|
+| Story with `template` in `render` | broken | `imports: []` left | see below |
+| `const VIEW = '...'; @Component({ template: VIEW })` | broken | `imports: []` left | see below |
+| Testing Library ``render(`<button brnToggle>`, { imports: [...] })`` | broken | not run | not run |
+
+- **Collapsible:** the import becomes `HlmCollapsibleImports` and the trigger becomes `hlmCollapsibleTrigger`, but `<div brnCollapsible>` stays.
+- **`<button brnToggle hlm>`** in a story, in `@Component(config)` or in `@Component({...} as X)`: the parent converted it correctly. Now the element is not converted but its import is still removed. The file is announced as fixable, because line 159 drops it from `unclear`.
+
+Stories and specs with string templates are common, so real 1.x workspaces will hit this. Brain 2.x is mostly protected by the `mayBeOn2` guard on line 152.
+
+**Fix:** remove a class only when the rest of the file, with import declarations blanked by the parser, has no use either. That keeps the "no semicolons" fix and restores the old safety.
+
+### 2. HIGH · Cost: whole-workspace parsing per file, and on every run · ran, regression
+`utils/code-of-1x.ts:51-60`, `utils/brain-to-helm.ts:108-112, 146-155`
+
+Synthetic workspace, components of about 150 lines, `detect` only:
+
+| Files / modules with the import | Check | Parent | Now |
+|---|---|---|---|
+| 1000 / 1 | collapsible | 79 ms | 1.9 s |
+| 1000 / 5 | collapsible | 78 ms | 10.3 s |
+| 2000 / 10 | collapsible | not run | 41 s, and 42 s more for the fix |
+| 1000 / 1 | toggle | 179 ms | 4.1 s |
+| 1000 / 5 | toggle | 186 ms | 12.8 s |
+| 2000 files, no spartan code at all | toggle | not run | 3.4 to 3.9 s |
+| 2000 files, no spartan code at all | toggle group | not run | 3.1 to 3.6 s |
+
+- `servesBrainParts` parses every `.ts` file again for each module, shared array, barrel or spec that has the import.
+- `migrateBrainToHelm` parses every component, for toggle and again for toggle group. It does so on 2.x too, and again in each fix.
+
+**Fix:** test the regex on the raw text before parsing. With `part.test(text) &&` in `hasPart`, 10.3 s fell to 0.4 s (ran). In `migrateBrainToHelm`, return early when no file matches `part.uses`, and cache parses per file.
+
+### 3. HIGH · `helmHasParts` accepts a helper whose name contains `HlmTooltipTrigger` · ran with simulated 2.0 templates
+`healthchecks/tooltip-2.ts:106`
+
+The check is `includes('HlmTooltipTrigger')`. The 2.0 `hlm-tooltip.token.ts` exports `provideHlmTooltipTriggerConfigLayer`, which contains that text.
+
+1. The user has added a line to the tooltip `index.ts`; `hlm-tooltip.ts` is unchanged.
+2. Run 1: the tooltip fix is correctly not offered. The user accepts "Helm copies", which replaces `hlm-tooltip.ts` and adds only `hlm-tooltip.token.ts`. The index is kept and the parts file is not added.
+3. Run 2: the tooltip fix is now offered, and writes `hlmTooltipTrigger`, `*hlmTooltipPortal` and `<hlm-tooltip-content>`. `HlmTooltipImports` is still `[HlmTooltip]`, so the templates use parts that do not exist.
+
+**Related case (ran):** a customised `hlm-tooltip.ts` with an untouched index. Run 1 adds the parts files, so run 2 rewrites templates while `HlmTooltip` itself is still the user's 1.x directive.
+
+It needs a customised helm copy and a second run, which is exactly the case the function is meant to protect.
+
+**Fix:** require that the index's `HlmTooltipImports` contains the trigger, portal, content and arrow, and that `hlm-tooltip.ts` is not still 1.x.
+
+### 4. MEDIUM · Collapsible: templates are converted while their module keeps the brain import · ran, regression
+`migrate-collapsible/generator.ts:38, 74-77`
+
+Module M imports `BrnCollapsibleImports` and declares A (`<brn-collapsible>`) and B (`<div brnCollapsible>`).
+- **Now:** M is kept because of B, but A still becomes `<hlm-collapsible>`. A no longer compiles.
+- **Parent commit:** M was switched to helm, so A worked and B silently died.
+
+One attribute use anywhere in the workspace blocks every module. This hits NgModule apps on 1.x that mix both forms.
+
+**Fix:** do not convert a template whose declaring module was kept.
+
+### 5. MEDIUM · A file with both a component and a module is judged by its own templates only · ran, regression for toggle
+`utils/brain-to-helm.ts:154`, `utils/code-of-1x.ts:52`
+
+`Shell` and `AppModule` share a file, and the module also declares `B` from another file, which uses `brnToggle`. `BrnToggle` is removed from the module and B's toggle dies silently. The parent left it alone. Select does the same (`imports: []`), but already did before.
+
+**Fix:** treat a file with any `NgModule` or shared array as serving the workspace.
+
+### 6. MEDIUM · Tooltip delay: `setsDefaults` looks for the wrong things · ran
+`healthchecks/tooltip-2.ts:112-118`
+
+- **Later run:** the user followed the map and now has `provideHlmTooltipConfig({ delay: 300 })`. The function only knows the 1.x name, so newly rewritten tooltips get `delay="0"`, which wins over the config.
+- **Any run:** `provideBrnTooltipDefaultOptions({ position: 'right' })` sets no delay, but still suppresses `delay="0"`. Those tooltips go from 0 to 600 ms and nothing says so.
+
+**Fix:** also look for `provideHlmTooltipConfig`, and count either provider only when it sets a delay.
+
+### 7. MEDIUM · The rewrite drops `aria-describedby` and `[attr.id]` from the trigger · ran in Chromium, already there before this commit
+`utils/tooltip-rewrite.ts:11`
+
+The 2.0 trigger binds both attributes on its host. After the rewrite, `<input aria-describedby="hint">` and `[attr.aria-describedby]="h"` render without the attribute, so the hint is lost to screen readers. `[attr.id]="h"` is replaced by a generated id, which breaks `<label for>`. A plain `id="own"` is kept.
+
+**Fix:** leave elements with `aria-describedby`, `attr.aria-describedby` or `attr.id` as manual findings.
+
+### 8. LOW
+- **Same class name in two features** (`brain-to-helm.ts:114-119`, ran): two `List` components, where only the other one's module imports `HlmToggle`. The wrong one is converted and its toggle dies. Modules are matched by name, not by import. The parent had this too, more broadly.
+- **Module `exports`** (`brain-to-helm.ts:81-84`, ran, not new): `BrnToggle` leaves `imports` but stays in `exports`. Angular rejects exporting something the module does not import (read).
+- **Collapsible without semicolons** (`migrate-collapsible/generator.ts:38`, ran, not new): reported as fixable. The template is converted, but the import is not, because the fix looks for `collapsible';`.
+- **Select says "by hand" but still writes** (`migrate-brn-select/generator.ts:50`, ran, behaviour not new): if another file makes the check fixable, `<brn-select>` is converted in the file reported as manual too. The new message makes this a visible contradiction.
+- **Mixed file** (`brain-to-helm.ts:159`, ran): with one convertible and one unconvertible element, only "accept the fix" is shown. The other element appears on the next run.
+- **Contrived** (ran): an unquoted `hlmTooltip=Save` inside a double-quoted TypeScript template gets `delay="0"`, which ends the string early.
+
+## Answers
+
+**1. `component-parts.ts`** (ran unless marked)
+
+| Form | Result |
+|---|---|
+| Inline literals, CRLF, `templateUrl` with or without `./` or in another folder | read correctly |
+| Spread beside literal `imports` and `template` | read correctly |
+| Several components on one template (toggle) | correct: all owners must have the helm part |
+| Several components on one template (tooltip) | wrong: only the sibling `.ts` file is read, so the template is rewritten although another component using it lacks the parts. Rare |
+| `imports` from a constant, a shared module that re-exports helm, class expressions | missed, reported as manual. The parent converted these |
+| Constant template, `@Component(config)`, `{...} as X` | element missed **and** its import removed (finding 1) |
+| Same class name twice | wrong rewrite (finding 8) |
+| Inheritance | base classes are not looked at. Angular does not inherit `imports`, so I expect no wrong rewrite (read) |
+
+On its own the parser mostly misses. The wrong rewrites come from callers treating a miss as "unused".
+
+**2. `brain-to-helm.ts`**
+- Wrong or silent rewrites on 1.x: findings 1, 5 and 8.
+- On 2.x I found no import removed wrongly.
+- Detect and fix use the same function, so they agree on which files change. The message is wrong in the finding 1 cases and in mixed files.
+- I found no 1.x toggle or toggle group use that lost its report. On 2.x more is reported than before.
+- The new handling of `multiple` and `(change)` is right.
+
+**3. `servesBrainParts`**
+- Correct for a component with a literal template or a `templateUrl`.
+- Wrong for stories, specs, constant templates and mixed files.
+- "Any template of the workspace" is safe for the module itself, but causes finding 4.
+- The cost is not acceptable without the raw-text check.
+
+**4. Tooltip rewrite**
+- Yes, it can still break a template: finding 3 on a later run, and the shared template case in answer 1.
+- Yes, it can still change behaviour silently: findings 6 and 7.
+- `helmHasParts` is right for an untouched copy and for a customised copy on the first run. It is wrong after "Helm copies" was accepted on a partly customised library.
+- Declining "Helm copies" is fine, because the tooltip fix updates its own helm files.
+- `setsDefaults` is not right (finding 6).
+- A second run does not rewrite converted tooltips again.
+- **Low risk (read):** a native parent that is an app component with `<ng-content select="h2">` passes `keepsChildren`, so the wrapped child would no longer be projected.
+
+**5. `removed-names-2.ts`** (ran)
+- **Better:** no more false hits on a later call, a comment, or a call holding only a comment. Generics containing `;` are now found.
+- **New miss:** `ns.injectBrnDialogContext({...})`, which the parent found. An aliased import is still missed. Both are contrived.
+- **False positives:** the `change` row also matches a native `(change)` on an element with `brnToggleGroup` or `hlmToggleGroup`, for example a form with inputs. It also matches a plain `change="x"`. Rare, and only a report.
+
+## Not checked
+- Lint, typecheck, build, the ratchet and the full test suite. I ran only the tooltip, code-of-1x and collapsible specs of the commit; they pass.
+- A real 1.x or 2.x project, the full generator with prompts, Angular CLI workspaces and Windows.
+- Finding 3 ran with 2.0 templates I made from `libs/helm/tooltip-next`, because the CLI still ships the 1.x tooltip. I did not compile the broken result.
+- The timings come from an in-memory tree on one machine. Trust the ratios more than the seconds.
+- The other rows and wording of the migration maps, and the docs page.
+
+The probe worktree is removed and no tracked file in the repo changed. The test runs did write Vitest cache files under the shared `node_modules/.vitest`.
 ````
 
 ## Next
