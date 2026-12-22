@@ -54,13 +54,13 @@ export function brnProgram<State, Event, Command, Result>(
 		return next.result;
 	};
 	const stepQueued = (errors: unknown[]): void => {
-		try {
-			for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+			try {
 				step(queued, errors);
-				queue.shift();
+			} catch (error) {
+				errors.push(error);
 			}
-		} catch (error) {
-			errors.push(error);
+			queue.shift();
 		}
 	};
 	return {
