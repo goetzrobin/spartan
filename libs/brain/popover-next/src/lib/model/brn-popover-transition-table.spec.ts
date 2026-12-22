@@ -39771,6 +39771,28 @@ describe('a popover that tracks the pointer on its way out', () => {
 		);
 	});
 
+	const awaitsNested = (state: BrnPopoverState): boolean =>
+		state.kind === 'open' &&
+		state.mode.kind === 'hovering' &&
+		state.mode.phase === 'leaving' &&
+		state.mode.returnsTo === 'nested';
+
+	it.each(Object.keys(starts) as Row[])(
+		'from %s, waits for the pointer on a nested overlay exactly while the state says so, in every column',
+		(row) => {
+			const before = awaitsNested(starts[row].state);
+			const wrong = (Object.keys(columns) as Column[]).filter((column) => {
+				const step = stepFrom(starts[row], column);
+				const after = awaitsNested(step.state);
+				const count = (type: BrnPopoverCommand['type']) => step.commands.filter((sent) => sent.type === type).length;
+				const starting = !before && after ? 1 : 0;
+				const stopping = before && !after && !tracksExit(step.state) ? 1 : 0;
+				return count('track-nested-return') !== starting || count('stop-nested-return') !== stopping;
+			});
+			expect(wrong).toEqual([]);
+		},
+	);
+
 	const trackedLeaving = {
 		'leaving/pinned-by-trigger-press/tracked': after(free, press, cross, siblingDelayed),
 		'leaving/pinned-by-early-click/tracked': after(free, enter, hoverOpen, press, cross, siblingDelayed),

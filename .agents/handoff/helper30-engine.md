@@ -254,13 +254,20 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 30. From helper32: the note of popover trace ngp-24 gives a wrong reason. An output can still emit from
     `ngOnDestroy` (ng-primitives does), so staying silent there is our choice, not NG0953. Check it with a
     small test, then correct the note.
-31. The hover card's follow-up of root-102. Every leave by the POINTER now waits for the pointer on a nested
-    overlay until the close delay ends (`leaving` with `returnsTo: 'nested'`, commands `track-nested-return`
-    and `stop-nested-return`, derived in `brnReturnSettled`). A leave by focus, a release by the parent and a
-    leave of a pin do not wait. Its first two versions (5a0a7a8e2, 732e4bc9d) were wrong or too narrow, see
-    the reviews. Still to come: browser tests, review, gate. Left open: the outer popup starts its own close
-    delay with the pointer's leave, Base UI waits for its child to close, so an inner delay that is longer
-    than the outer one still closes both when the outer delay ends.
+31. The hover card's follow-up of root-102, a unit of its own on top of pull request 205. Every leave by the
+    POINTER of a hover-opened popover waits for the pointer on a nested overlay until the close delay ends
+    (`leaving` with `returnsTo: 'nested'`, commands `track-nested-return` and `stop-nested-return`, derived in
+    `brnReturnSettled`). Focus, a release by the parent and an abandoned trigger do not wait. Three reviews:
+    `hover-nested-review-1..3`. The first two versions (5a0a7a8e2, 732e4bc9d) were wrong or too narrow.
+    Left open, all older than the unit:
+    - The rule of Base UI is stronger (`useHoverPopupInteraction.mjs:61-80`): no close starts while a child is
+      open. So with a close delay of 0, the default of popover, menu and tooltip, a gap to the nested overlay
+      still closes both, and an inner delay longer than the outer one closes with the outer. One unit could
+      close both: start the close delay only when the child has closed.
+    - A popover opened by code whose pin the pointer released does not wait (F1 of review 3).
+    - An inline navigation menu does not see an overlay opened inside it as nested (F6).
+    - A controlled popover asked to move while it leaves keeps its close timer (F7, suspected).
+    - The return in menu and navigation menu has no component test; those libraries are not ours to edit.
 
 32. From the lead, once pull request 213 is on main: replace `BrnPopoverViewportPoint`
     (`model/brn-popover-viewport.ts`) with `BrnPxPoint` of `core/pure`, a small commit of a later unit, unless

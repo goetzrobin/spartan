@@ -1,0 +1,124 @@
+explicit-state: changes needed
+
+There is no blocker. One finding falls in the scope of the change (F1). The rest are notes or older than the change. I read everything at commit 421934e45, which is the checked-out HEAD, and ran no tests, ratchet, lint, tsc or build. My only script parsed two rows of the table spec and compared them.
+
+Paths are under `/home/user/spartan/libs/brain/popover-next/src/lib/` unless a library is named. "BUI" is `/tmp/claude-0/s/898061016637/scratchpad/baseui/package/utils/popups/interactions/`.
+
+## Findings
+
+**F1. The leave of a program-opened popover does not wait for the pointer to come back to the nested overlay. Should fix. Checklist items 5 and 6.**
+- **Where:** `model/brn-popover-hover.ts:193-195` sends a pinned mode to `leavePinned` and never reads `end.awaits`. `leaveProgramPin` (`:173-191`) then goes to `leaving/pinned-by-program`. `awaitsReturn` (`model/brn-popover-tracking.ts:138-141`) is true only for `returnsTo: 'nested'`, so `track-nested-return` never runs. `reachNestedLeaving` (`model/brn-popover-crossing.ts:103-109`) also ignores `hover-nested` in that state.
+- **Sequence, tooltip** (`tooltip-next/src/lib/brn-tooltip.ts:141`, `any-leave`), close delay 300 on the active trigger:
+  1. Code opens the tooltip on that trigger.
+  2. The pointer goes from the popup into an overlay opened inside it. Mode is `pinned/program`, tracked.
+  3. The pointer slips to the page. Mode is `leaving/pinned-by-program`.
+  4. The pointer returns to the overlay within 300 ms. No event is sent, and the tooltip closes under the pointer.
+- **Sequence, other popovers** (`owner-leave`): the same happens when the pointer reached the overlay straight from the owner trigger, crossed on and left. `model/brn-popover-crossing.spec.ts` ("goes on crossing from the trigger…") shows that this state is reached.
+- **Inconsistency:** returning to the popup itself does restore the pin (`model/brn-popover-hover.ts:99-104`).
+- **Upstream:** Base UI does not close here. Its popup leave closes only hover-opened popups (`hoverIntent.mjs:362`), and the safe polygon does nothing while a child is open (`safePolygon.mjs:100-113`).
+- **Hidden state:** "whether a pointer leave that released a program pin can still be taken back over the nested overlay".
+- **Explicit form:** a field on the `pinned-by-program` leaving mode that says it awaits the nested overlay. It should be set only for a pointer leave, so that focus still releases the pin for good. `hover-nested` would then go back to the pin.
+- **Age:** the behaviour is older than this change. The change states the rule "after every leave by the pointer" and leaves this case out.
+- **Checked:** verified by reading the code path.
+
+**F2. With the default close delay of 0, crossing a gap to the nested overlay still closes the popover. Should record. Older.**
+- **Where:** the popover trigger default is `brn-popover-trigger.ts:113`. Submenu trigger, menu and tooltip also default to 0.
+- **Sequence:** the pointer goes from the outer popup over the inner popover's offset gap (the page), then into the inner popover. `popupLeft` sends `hover-leave` with 0 ms (`brn-popover-hover.ts:92-104`), so the outer closes before the pointer arrives and takes the inner with it.
+- **Upstream:** Base UI starts no close while a child is open (`useHoverPopupInteraction.mjs:61-65`).
+- **Gap in the record:** the difference is written down only for the hover card (`hover-card-next/parity/hover-card-traces.md:97`), not for popover, menu, tooltip or navigation menu.
+- **Checked:** verified by reading.
+
+**F3. `hover-leave` from `{ kind: 'popup' }` is sent when the pointer left a nested overlay that it had reached from the page. Note. New. Checklist item 3.**
+- **Where:** `brn-popover-hover.ts:267-270`.
+- **Effect:** none today. The origin `page` arises only from a hovering mode, and `from` is read only for pinned and pending modes (`model/brn-popover-hover.ts:151-171`, `model/brn-popover-leave.ts:39-48`). The older code used the same convention for origin `popup`.
+- **Explicit form:** let `hover-leave.from` carry the page or nested origin, or define `popup` as "the popup and its branch".
+- **Checked:** verified by reading.
+
+**F4. No test checks that the new listener is started and stopped in balance. Note. New.**
+- **What is missing:** `stop-hover-exit-tracking` has the test "stops the tracking exactly when…" for every tracked row (`model/brn-popover-transition-table.spec.ts`, about `:39763-39800`). `track-nested-return` and `stop-nested-return` have only listed cells.
+- **Explorer:** `model/brn-popover-explorer.spec.ts:89` sends `hover-nested` only from a trigger, never from `page`, and its world does not model listeners.
+- **Hover-close:** the table has no `timer-elapsed/hover-close` column for any row (older gap). The new state's most important exit is covered only by `model/brn-popover-crossing.spec.ts` ("closes and stops waiting…").
+
+**F5. A nested popover's triggers count as part of it wherever they are on the page. Note. The rule is older; this reach is new.**
+- **Where:** `brn-popover.ts` passes all trigger elements as `insideElements`, and `overlay-tree/brn-overlay-branch.ts:8-16` reads them.
+- **Sequence:** an open inner popover has a second trigger on the page through a handle. The outer is leaving and the pointer passes over that page trigger. `hover-nested` is sent and the outer's close is cancelled while the pointer is there. It closes one delay after the pointer moves on, so it does not stay open for good.
+- **Checked:** verified by reading.
+
+**F6. An overlay opened inside an inline navigation viewport is not seen as nested by the inline menu. Older.**
+- **Where:** `brnWithinBranch` looks for an overlay whose `popup()` is the hover area (`brn-overlay-branch.ts:5`). An inline menu registers only a hover area (`navigation-menu-next/src/lib/brn-navigation-menu-popup.ts:120`), so the lookup fails.
+- **Sequence:** the pointer goes from the inline viewport into a popover opened there. The inline menu leaves and closes, and it never sees the return.
+- **Checked:** verified by reading, not run.
+
+**F7. A controlled popover that is asked to move to another trigger while leaving keeps its close timer. Older, suspected.**
+- **Where:** `model/brn-popover-hover.ts:55` returns the state with no commands. The timer can then ask for a close while the pointer is on the new trigger.
+
+## The seven checklist answers
+
+1. Stored state outside the model: none found. `_stopBridge` is older. The new listener follows a model state.
+2. Re-derived modes: none found. `awaitsReturn` reads one explicit field.
+3. Untrue events: F3 (note).
+4. Intercepted outputs: none found.
+5. Undecided pairs: every pair has a cell. F1 is a cell decided against the rule. F4 is about coverage.
+6. Coordination outside a model: none found.
+7. Ratchet: no file under `tools/` changed, no new disable comment, no allowlist grew. I did not run the ratchet.
+
+## The six questions
+
+**1. With no nested overlay, does anything observable change?** No.
+- **Close time:** same timer and delay (`model/brn-popover-leaving.ts:16-22`). A second leave does not restart it (`:52`).
+- **Reason:** still `trigger-hover`, fixed by the type (`model/brn-popover-leaving-model.ts:10`). A leave by focus keeps its own path and reason.
+- **Focus:** the focus rules read only `mode.kind` and `hoverFocus` (`model/brn-popover-steps.ts`, `brnHoldsFocus`).
+- **Press while it leaves:** `nested` and `following` share the same branch (`model/brn-popover-press.ts:53-56`).
+- **Pointer lock:** it reacts only to `stop-hover-exit-tracking` (`navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.ts:69-71`), which is still sent at the same moments.
+- **Not visible to the user:** one `pointermove` and one `pointerleave` listener run outside the zone during the close delay. They send nothing unless the pointer is on a nested overlay.
+
+**2. Can each of the six have a nested overlay, and is the new state reached?**
+
+| Component | Nested overlay possible | `leaving/nested` reached | Existing test |
+|---|---|---|---|
+| Tooltip | Yes. Not when inert or kept by focus (`brn-tooltip.ts:221-225`) | Yes, on every pointer leave | Only the plain leave (`brn-tooltip-plain-leave.spec.ts`). `brn-tooltip-nested.spec.ts` is about nested triggers. No test of a return. |
+| Hover card | Yes | Yes | Return from the page and across a gap: `brn-hover-card-nested.spec.ts:109-148` |
+| Popover | Yes | Yes | `root-110` in `brn-popover-nested-kept.spec.ts` covers entering only. No component test of a return. |
+| Menu (root) | Yes, submenus | Yes (`brn-menu-popup.ts:99-103`) | `menu-66` and `menu-72` in `brn-menu-trigger-hover.spec.ts` cover entering only |
+| Submenu | Yes, a further submenu | **No.** Its popup returns before `popupLeft` (`brn-menu-popup.ts:101`), its trigger sends `hover-leave` only while closed (`brn-submenu-trigger.ts:192-206`), and `trigger-abandoned` awaits nothing | None needed for the new state |
+| Navigation menu | Yes, a nested menu with its own popup | Yes. For an inline menu the return is never seen (F6) | `nav-79` and `nav-82` in `brn-navigation-menu-nested.spec.ts` cover entering and leaving. No test of a return. |
+
+**3. Wrong states, closes under the pointer, leaks.**
+- **Closes under the pointer:** F1, F2, F6. The two other cases are consistent with Base UI. After focus leaves the trigger the return is given up, and Base UI closes at once on blur (`useFocus.mjs:133-160`). An inner overlay that is already closing no longer counts as nested, until hovering it reopens it.
+- **Open for good:** none found that is new. After a refused close the popover stays in `leaving/nested` with no timer, as on main, and the listener stays with it. A return and a new leave now ask again.
+- **Listeners and timers:** each exit from `leaving/nested` stops the listener, or replaces it (`_listen` stops the old one first, `brn-popover-hover.ts:279`). Destroy stops it twice (the `destroyed` step and `hover.stop()`, `brn-popover.ts` `ngOnDestroy`). A switch to another trigger stops it through `brnReturnSettled`. When a refused close leaves the state unchanged, no stop is sent, which is right.
+- **Patient click timer:** a return restarts it, and the earlier one is cancelled first (`brn-popover-timers.ts:35`).
+
+**4. Untrue events and other consumers.**
+- **Events:** `hover-nested` from `page` is sent only on a real `pointermove` over the overlay. F3 is the only imprecise event.
+- **Consumers:** the commands go to `BrnHoverGlue` and to `behavior.hoverExit`. The navigation menu's pointer lock is the only user of the second in `libs/brain`, and there is none in `libs/helm`. The exported type `BrnHoverExitCommand` grew by two members, so an app that switches over it exhaustively would get a type error.
+
+**5. Moved code.**
+- **To `brn-popover-hover-host.ts`:** identical.
+- **To `model/brn-popover-tracking.ts`:** two conditions on `returnsTo` became exhaustive switches. `following` and the pins behave as before, and `nested` is treated like `following`.
+- **`leaveHovering`:** besides moving, it now gives up a `nested` return when already leaving, and its delay type is `BrnMs` instead of `number`.
+- **`hover-leave`:** goes straight to `brnHoverEnded` with the same arguments.
+- **Leaving and pin-return types:** equivalent, apart from the new member.
+
+**6. Table and tests.**
+- **New row:** I compared `leaving/nested` with `leaving/following` over all 126 columns.
+  - All but `hover-nested` give the same outcome, plus `stop-nested-return` whenever the state is left.
+  - `hover-nested` gives `nested/impatient`.
+  - Eight columns fall back to `following`, all from focus, parent release, lost highlight, a sibling or `trigger-abandoned`. That is one rule.
+- **Other changed cells:** pointer leave, reversed, too slow and intent elapsed now end in `leaving/nested` plus `track-nested-return`. The exception to "every leave by the pointer" is the program pin (F1).
+- **Tests that pass without the change:**
+  - both plain-leave specs;
+  - "closes both when the pointer comes back only after the close delay has ended";
+  - "known difference from Base UI…";
+  - both focus tests in the hover card spec;
+  - in the crossing spec, "does not take back a leave by focus…".
+
+  Their titles describe kept behaviour, so none claims otherwise. The two "keeps both open" tests would fail on main.
+- **Weakened assertions:** none found. The edits in `brn-popover-open-mode.spec.ts` follow the new state name and command. The `leaving/following` row now starts from `trigger-abandoned`, and nothing was dropped.
+
+## Checked and in order
+
+- **Recorded difference for `pc-23`:** correct. Base UI adds its close listener while a child is open (`useHoverPopupInteraction.mjs:61-65`) and closes the parent after the child has closed (`:71-81`). The cited lines 61-80 are right.
+- **Command order:** the old tracking is stopped before the new one starts, so the new listener is not removed by mistake.
+- **Listener added during a `pointermove`:** it does not receive that same event.
+- **Purity:** the new model files import only model types and `@spartan-ng/brain/core/pure`. The new switches have no `default:`, and no state field is optional.
