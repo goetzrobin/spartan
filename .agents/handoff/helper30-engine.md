@@ -273,6 +273,27 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     (`model/brn-popover-viewport.ts`) with `BrnPxPoint` of `core/pure`, a small commit of a later unit, unless
     the two mean different coordinate spaces; then say so.
 
+33. Command lists in which a throwing command skips something needed (rule of `brnProgram`). Read, not
+    reproduced; all older than the rule and the same on main. From `joint-program-failed-review-1d18d8978.txt`
+    (O1 to O10). The lead hands each to its library's helper, red test first, toast first. Nothing is fixed in
+    the joint pull request.
+
+| Library                | Where (`libs/brain`)                                                                                                                      | What is lost when what throws                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| toast                  | `toast-next/src/lib/model/brn-toast-list.ts:155-180`                                                                                      | `onClose` throws: `await-exit` and the focus, so the toast stays in its ending phase                           |
+| toast                  | `toast-next/src/lib/model/brn-toast-steps.ts:84-90`                                                                                       | `onRemove` throws while paused timers resume: `start-timer` of the other toasts                                |
+| questionnaire          | `questionnaire-next/src/lib/model/brn-questionnaire-draft.ts:89-111`, `-item-steps.ts:30,42`, `-settle.ts:54-61`, `-navigation.ts:35,135` | an item's form throws: `emit-status`, `report-item`, `submit-form`, and on reset the values of the later items |
+| form control           | `form-control-next/src/lib/model/brn-form-control-popup.ts:16-26`                                                                         | a validator throws with `updateOn: 'blur'`: the `touched` output and the field's blur                          |
+| form control           | `form-control-next/src/lib/model/brn-form-control-settlement.ts`, `brn-form-control-steps.ts` (`destroyed`)                               | a `settle` throws: the later refusals (note)                                                                   |
+| calendar               | `calendar-next/src/lib/model/brn-calendar-day-steps.ts` (`day-pressed`)                                                                   | the form throws on a day of the next month: the focus, `focusedDateChange`, `monthChange`                      |
+| combobox, autocomplete | `brn-combobox-selection.ts`, `brn-combobox-removal.ts`, `brn-autocomplete-steps.ts:144-152`                                               | the form throws on clear or on removing a chip: `focus-input`                                                  |
+| resizable              | `resizable-next/src/lib/model/brn-resizable-moves.ts:142-143`, `-steps.ts:240`                                                            | `localStorage` is blocked or full: every `panel-resized` report of the step                                    |
+| dialog                 | `dialog-next/src/lib/model/brn-dialog-stack-model.ts`, `brn-dialog.service.ts:222-227`                                                    | the last dialog's content throws in `ngOnDestroy`: `afterAllClosed`, `element.remove()` (note)                 |
+| collapsible, accordion | `collapsible-next/src/lib/model/brn-collapsible-moves.ts:25-35`                                                                           | lazy content throws in its constructor: `openChange`, the measuring (note)                                     |
+| command with filter    | `[propose-value, release-item, report-highlight]`                                                                                         | the form throws: the report of the highlight (note)                                                            |
+
+    The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
+
 ## Gotchas
 
 - The repository's Playwright wants a newer Chromium than some containers have. Point
