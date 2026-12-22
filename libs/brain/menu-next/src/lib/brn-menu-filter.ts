@@ -102,7 +102,7 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 		const menu = this._menu();
 		const { changed, order } = untracked(() => brnMenuFilterRead(this._state()));
 		for (const entry of changed) menu.send({ type: 'filter', event: { type: 'item-changed', entry } });
-		menu.send({ type: 'filter', event: { type: 'items-ordered', keys: order } });
+		if (order !== null) menu.send({ type: 'filter', event: { type: 'items-ordered', keys: order } });
 	}
 
 	private _menu(): BrnMenuStore {

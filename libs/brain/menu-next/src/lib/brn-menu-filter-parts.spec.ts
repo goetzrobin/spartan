@@ -107,6 +107,16 @@ describe('the parts of a filterable menu', () => {
 			expect(get('list').getAttribute('aria-labelledby')).toBe('custom-trigger');
 		});
 
+		it('names neither the popup nor the list after a trigger with an empty id [menu-316]', async () => {
+			await render('');
+			await press(fixture, '{Escape}');
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => expect(focused()).toBe('input'));
+			expect(get('trigger').id).toBe('');
+			expect(get('popup').hasAttribute('aria-labelledby')).toBe(false);
+			expect(get('list').hasAttribute('aria-labelledby')).toBe(false);
+		});
+
 		it('keeps the relationships when the ids change [menu-765]', async () => {
 			await render();
 			expect(get('trigger').getAttribute('aria-controls')).toBe('first-popup');

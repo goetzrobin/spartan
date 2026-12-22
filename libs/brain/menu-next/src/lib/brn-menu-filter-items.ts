@@ -4,7 +4,8 @@ import type { BrnMenuItemRef } from './brn-menu-store';
 
 export interface BrnMenuFilterReading {
 	readonly changed: readonly BrnFilterEntry<BrnMenuItemRef>[];
-	readonly order: readonly BrnMenuItemRef[];
+	/** The items in document order, or null when the filter has them in that order. */
+	readonly order: readonly BrnMenuItemRef[] | null;
 }
 
 export function brnMenuFilterEntryOf(item: BrnMenuItemRef): BrnFilterEntry<BrnMenuItemRef> {
@@ -25,12 +26,14 @@ function sameEntry(a: BrnFilterEntry<BrnMenuItemRef>, b: BrnFilterEntry<BrnMenuI
 }
 
 export function brnMenuFilterRead(state: BrnFilterState<BrnMenuItemRef>): BrnMenuFilterReading {
-	if (state.kind === 'destroyed') return { changed: [], order: [] };
+	if (state.kind === 'destroyed') return { changed: [], order: null };
+	const items = state.entries.map((entry) => entry.key);
+	const order = [...items].sort(brnInDocumentOrder);
 	return {
 		changed: state.entries.flatMap((entry) => {
 			const read = brnMenuFilterEntryOf(entry.key);
 			return sameEntry(read, entry) ? [] : [read];
 		}),
-		order: state.entries.map((entry) => entry.key).sort(brnInDocumentOrder),
+		order: order.every((item, index) => item === items[index]) ? null : order,
 	};
 }
