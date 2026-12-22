@@ -135,6 +135,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" keyboard | - | report b@1 none, scroll b',
+		'popup-opened/given':
+			'open "Cherry" value=Banana [c] forced list-rendered autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -262,6 +264,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':
 			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" keyboard | - | report b@1 none, scroll b',
+		'popup-opened/given':
+			'open "Cherry" value=Banana [c] forced autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

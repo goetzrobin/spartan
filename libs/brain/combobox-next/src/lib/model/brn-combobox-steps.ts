@@ -37,6 +37,7 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxAutofillSettled, brnComboboxForced, brnComboboxListPresent } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
+import { brnComboboxParentInputChanged } from './brn-combobox-parent-input';
 import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
@@ -161,8 +162,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputValueChanged(state, event.value, event.reason, event.typed, context);
 		}
 		case 'input-value-input-changed': {
-			if (event.value === state.inputValue) return brnComboboxUnchanged(state);
-			return brnComboboxInputValueChanged(state, event.value, 'none', false, context);
+			return brnComboboxParentInputChanged(state, event.value, context);
 		}
 		case 'input-edited': {
 			if (event.composing) return brnComboboxComposing<Key, Value, Cause>(state, event.value, context);
@@ -242,7 +242,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxListPresent(state, state.list === 'rendering' ? 'rendered' : state.list);
 		}
 		case 'popup-opened': {
-			return brnComboboxPopupOpened(state, event.modality, context);
+			return brnComboboxPopupOpened(state, event, context);
 		}
 		case 'popup-closed': {
 			return brnComboboxPopupClosed(state, context);

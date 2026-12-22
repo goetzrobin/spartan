@@ -6,6 +6,7 @@ import {
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
 import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
+import { brnComboboxTyping } from './brn-combobox-closing-text';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
 import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -29,7 +30,6 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxArrowOpened } from './brn-combobox-opening';
 import { brnComboboxPicking } from './brn-combobox-pick';
-import { brnComboboxTyping } from './brn-combobox-popup';
 import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxProposed } from './brn-combobox-selection';
@@ -64,7 +64,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
-	const edited = typed ? brnComboboxTyping(state) : state;
+	const edited = typed ? brnComboboxTyping(state, value, context) : state;
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
@@ -95,7 +95,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state)), {
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state, value, context)), {
 				kind: 'open',
 				reason: 'input-change',
 			});

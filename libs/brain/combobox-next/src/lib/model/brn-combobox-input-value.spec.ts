@@ -26,7 +26,8 @@ describe('combobox input value ownership', () => {
 			typed: true,
 			cause: 'input',
 		});
-		expect(describeState(result.state)).toBe(describeState(start));
+		expect(describeState(start)).toBe('open "" value=null [a b c d] pointer awaiting-items=none');
+		expect(describeState(result.state)).toBe('open "" value=null [a b c d] pointer query-changed awaiting-items=none');
 	});
 
 	it('applies the selected label in the step that commits a value when inputValue is not given', () => {

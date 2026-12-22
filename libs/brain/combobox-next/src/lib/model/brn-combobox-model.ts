@@ -38,7 +38,10 @@ export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
-export type BrnComboboxClosingText = 'leftover' | 'typed';
+export type BrnComboboxQueryEdit = 'untouched' | 'changed';
+export type BrnComboboxClosingText =
+	{ readonly kind: 'untouched' } | { readonly kind: 'left'; readonly text: string } | { readonly kind: 'typed' };
+export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
 export type BrnComboboxKey =
@@ -132,6 +135,7 @@ export const BRN_COMBOBOX_NOT_PICKING: { readonly kind: 'none' } = { kind: 'none
 export interface BrnComboboxOpenFields<Key, Value, Cause> extends BrnComboboxBase<Key, Value> {
 	readonly highlight: BrnListHighlight<Key>;
 	readonly modality: BrnFilterModality;
+	readonly query: BrnComboboxQueryEdit;
 	readonly opening: BrnComboboxOpening;
 	readonly pick: BrnComboboxPick<Key, Cause>;
 }
@@ -242,7 +246,11 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'list-rendered' }
 	| { readonly type: 'list-removed' }
 	| { readonly type: 'list-changes-rendered' }
-	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
+	| {
+			readonly type: 'popup-opened';
+			readonly modality: BrnFilterModality;
+			readonly inputValue: BrnComboboxGivenInput;
+	  }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'destroyed' };

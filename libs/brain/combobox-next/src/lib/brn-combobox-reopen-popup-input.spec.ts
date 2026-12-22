@@ -19,6 +19,7 @@ const CLOSE_STYLE = `
 			[items]="items()"
 			[multiple]="multiple()"
 			[defaultValue]="initial()"
+			[defaultInputValue]="text()"
 			(inputValueChangeDetails)="inputChanges.push($event)"
 		>
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
@@ -38,6 +39,7 @@ class OwnStateHost {
 	public readonly items = signal<readonly string[]>(['apple', 'apricot', 'banana']);
 	public readonly multiple = signal(false);
 	public readonly initial = signal<unknown>(null);
+	public readonly text = signal<string | undefined>(undefined);
 	public readonly inputChanges: BrnComboboxInputValueChangeDetails[] = [];
 }
 
@@ -53,6 +55,7 @@ class OwnStateHost {
 			[multiple]="multiple()"
 			[open]="open()"
 			[inputValue]="inputValue()"
+			[defaultValue]="initial()"
 			(openChange)="openChanged($event)"
 			(valueChange)="valueChanged($event)"
 			(inputValueChangeDetails)="inputChanged($event)"
@@ -74,6 +77,7 @@ class ParentStateHost {
 	public readonly multiple = signal(false);
 	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly inputValue = signal('');
+	public readonly initial = signal<unknown>(null);
 	public readonly refusesClears = signal(false);
 	public readonly emptiesOnClose = signal(false);
 	public readonly mirrorsValue = signal(false);
@@ -301,5 +305,41 @@ describe('ComboboxRoot.test.tsx reopening a closing popup that holds the input',
 		await reopened(fixture, 'preset');
 		expect(input().value).toBe('banana');
 		expect(changes.map((change) => change.reason)).not.toContain('input-clear');
+	});
+
+	it('clears a parent-owned query that spells the selected label in another case', async () => {
+		const fixture = await parent((host) => {
+			host.initial.set('banana');
+		});
+		await opened(fixture);
+		await userEvent.type(input(), 'BANANA');
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		await reopened(fixture);
+		expect(input().value).toBe('');
+	});
+
+	it('keeps an initial text the user never changed', async () => {
+		const fixture = await own((host) => {
+			host.multiple.set(true);
+			host.initial.set([]);
+			host.text.set('ap');
+		});
+		await opened(fixture);
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		const before = fixture.componentInstance.inputChanges.length;
+		await reopened(fixture);
+		expect(input().value).toBe('ap');
+		expect(fixture.componentInstance.inputChanges).toHaveLength(before);
+	});
+
+	it('highlights the first item when an arrow key opens it and the parent owns the input value', async () => {
+		const fixture = await parent(() => undefined);
+		get('trigger').focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(get('apple').hasAttribute('data-highlighted')).toBe(true);
+		});
 	});
 });

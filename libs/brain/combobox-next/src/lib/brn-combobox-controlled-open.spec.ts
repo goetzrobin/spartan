@@ -78,9 +78,12 @@ function optionTexts(): readonly string[] {
 }
 
 describe('ComboboxRoot.test.tsx open state on the rewrite', () => {
+	const style = document.createElement('style');
+	style.textContent = CLOSE_STYLE;
 	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {
+		style.remove();
 		fixture.destroy();
 	});
 
@@ -156,8 +159,6 @@ describe('ComboboxRoot.test.tsx open state on the rewrite', () => {
 	});
 
 	it('keeps filtered content stable when a controlled close is deferred [cbx-552]', async () => {
-		const style = document.createElement('style');
-		style.textContent = CLOSE_STYLE;
 		document.head.append(style);
 		await outside((host) => {
 			host.open.set(true);
@@ -174,6 +175,5 @@ describe('ComboboxRoot.test.tsx open state on the rewrite', () => {
 		expect(input().value).toBe('Apple');
 		expect(optionTexts()).toContain('Apple');
 		expect(optionTexts()).toContain('Apricot');
-		style.remove();
 	});
 });

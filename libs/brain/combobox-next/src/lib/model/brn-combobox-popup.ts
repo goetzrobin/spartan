@@ -1,5 +1,11 @@
 import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
+import {
+	brnComboboxInputHeld,
+	brnComboboxLeftover,
+	brnComboboxOpenedQuery,
+	brnComboboxReopenedQuery,
+	brnComboboxTextLeft,
+} from './brn-combobox-closing-text';
 import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
@@ -7,6 +13,7 @@ import {
 	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxCommand,
 	type BrnComboboxContext,
+	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxStep,
 	brnComboboxStepped,
@@ -18,26 +25,9 @@ function clearedInput<Key, Value, Cause>(): BrnComboboxCommand<Key, Value, Cause
 	return { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null };
 }
 
-function leftover<Key, Value, Cause>(
-	state: Extract<BrnComboboxLive<Key, Value, Cause>, { readonly kind: 'closing' }>,
-	context: BrnComboboxContext<Key, Value>,
-): boolean {
-	if (state.text === 'typed' || state.inputPlacement !== 'in-popup' || state.inputValue === '') return false;
-	return (
-		context.normalizeQuery(state.inputValue) === state.closeQuery ||
-		state.inputValue === brnComboboxLabelOf(state.value, context)
-	);
-}
-
-export function brnComboboxTyping<Key, Value, Cause>(
-	state: BrnComboboxLive<Key, Value, Cause>,
-): BrnComboboxLive<Key, Value, Cause> {
-	return state.kind === 'closing' ? { ...state, text: 'typed' } : state;
-}
-
 export function brnComboboxPopupOpened<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
-	modality: BrnFilterModality,
+	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'popup-opened' }>,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
 	switch (state.kind) {
@@ -45,21 +35,23 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 		case 'closed': {
+			const held = brnComboboxInputHeld(state, event.inputValue, context);
 			return brnComboboxSettled(
 				state,
 				{
 					kind: 'open',
 					entries: state.entries,
 					value: state.value,
-					inputValue: state.inputValue,
-					inputMode: state.inputMode,
+					inputValue: held.inputValue,
+					inputMode: held.inputMode,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
 					list: state.list,
 					autofill: state.autofill,
 					highlight: BRN_LIST_NO_HIGHLIGHT,
-					modality,
+					modality: event.modality,
+					query: brnComboboxOpenedQuery(state, held.inputValue, context),
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
 					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
@@ -68,21 +60,23 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 			);
 		}
 		case 'closing': {
+			const held = { ...state, ...brnComboboxInputHeld(state, event.inputValue, context) };
 			return brnComboboxSettled(
 				state,
 				{
 					kind: 'open',
 					entries: state.entries,
 					value: state.value,
-					inputValue: state.inputValue,
-					inputMode: state.inputMode,
+					inputValue: held.inputValue,
+					inputMode: held.inputMode,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
 					list: state.list,
 					autofill: state.autofill,
 					highlight: state.opening === 'none' ? state.highlight : BRN_LIST_NO_HIGHLIGHT,
-					modality,
+					modality: event.modality,
+					query: brnComboboxReopenedQuery(held, state.inputValue, context),
 					opening: BRN_COMBOBOX_OPENING_SETTLED,
 					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
@@ -90,7 +84,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 				state.opening === 'none'
 					? BRN_COMBOBOX_LIST_SETTLE
 					: { cause: 'opened', opening: state.opening, clearedBy: 'none' },
-				leftover(state, context) ? [clearedInput()] : [],
+				brnComboboxLeftover(held, context) ? [clearedInput()] : [],
 			);
 		}
 	}
@@ -123,7 +117,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					autofill: state.autofill,
 					highlight: state.highlight,
 					closeQuery: brnComboboxFilterQuery(state, context),
-					text: 'leftover',
+					text: brnComboboxTextLeft(state, context),
 					opening: 'none',
 				},
 				cleared,

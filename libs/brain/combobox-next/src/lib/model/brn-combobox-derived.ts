@@ -33,7 +33,9 @@ export function brnComboboxListEmpty<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
-	return state.kind !== 'destroyed' && brnComboboxVisibleEntries(state, context).length === 0;
+	if (state.kind === 'destroyed') return false;
+	if (state.list === 'absent' && state.entries.length === 0) return context.collection.length === 0;
+	return brnComboboxVisibleEntries(state, context).length === 0;
 }
 
 export function brnComboboxGroupHidden<Key, Value, Cause>(

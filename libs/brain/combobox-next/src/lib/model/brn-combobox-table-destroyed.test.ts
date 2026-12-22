@@ -104,6 +104,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
+		'popup-opened/given': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'same | - | -',

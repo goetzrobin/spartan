@@ -27,9 +27,10 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-value-changed': 'open "ch" value=Banana [c] user-query pointer | - | report none@-1 none',
 		'input-value-changed/auto': 'open "ch" value=Banana [c*@0/none] user-query pointer | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
-		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer | - | report none@-1 none',
+		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'same | - | -',
-		'input-edited': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change, report none@-1 none',
+		'input-edited':
+			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/autofill': 'open "ch" value=Banana [c] pointer | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input',
@@ -38,7 +39,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'key-pressed':
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
@@ -123,6 +124,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
+		'popup-opened/given': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -152,9 +154,9 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-value-changed': 'open "ch" value=Banana [c] user-query pointer | - | -',
 		'input-value-changed/auto': 'open "ch" value=Banana [c*@0/none] user-query pointer | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
-		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer | - | -',
+		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | -',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b c d] pointer | - | -',
-		'input-edited': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
+		'input-edited': 'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change',
 		'input-edited/autofill': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear by input, report b@1 none, scroll b',
@@ -162,7 +164,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer | - | input "" input-change, propose null input-clear by input, report b@1 none, scroll b, close input-clear',
 		'input-edited/composing': 'open "an" value=Banana [b] user-query pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'open "ch" value=Banana [c] user-query pointer | - | input "ch" input-change',
+		'composition-ended': 'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change',
 		'key-pressed':
 			'open "an" value=Banana [b*@0/keyboard] user-query keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/up':
@@ -242,6 +244,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
+		'popup-opened/given': 'same | - | -',
 		'popup-closed': 'closing "an" value=Banana [b] user-query close-query="an" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

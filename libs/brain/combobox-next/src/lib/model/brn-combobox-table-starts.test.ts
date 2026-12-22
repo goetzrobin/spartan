@@ -5,6 +5,7 @@ import {
 	type Cause,
 	ENTRIES,
 	type Event,
+	IN_POPUP,
 	type Key,
 	type State,
 	type Value,
@@ -37,6 +38,9 @@ export type Row =
 	| 'closed/items-rendering'
 	| 'open/items-rendering'
 	| 'closing/items-rendering'
+	| 'open/in-popup-changed'
+	| 'closing/in-popup'
+	| 'closing/in-popup-typed'
 	| 'closed/autofill-unlisted';
 
 const ARROW_DOWN: Event = {
@@ -55,13 +59,17 @@ const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter'
 const open = opened(single('Banana'));
 const openMultiple = opened(multiple('Banana', 'Cherry'));
 
+const TYPED: Event = { type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' };
+const openInPopup = after(open, [IN_POPUP, TYPED]);
+const closingInPopup = after(openInPopup, [{ type: 'popup-closed' }]);
+
 export const starts: Record<Row, State> = {
 	closed: listed(single('Banana')),
 	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
 	open,
 	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
 		BESIDE,
-		{ type: 'popup-opened', modality: 'pointer' },
+		{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
 	]),
 	'open/picking': after(open, [ENTER]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
@@ -87,10 +95,18 @@ export const starts: Record<Row, State> = {
 	'closed/items-rendering': after(listed(single('Banana')), [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'open/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'closing/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED, { type: 'popup-closed' }]),
+	'open/in-popup-changed': openInPopup,
+	'closing/in-popup': closingInPopup,
+	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'open' && state.inputPlacement === 'in-popup' && state.query === 'changed')
+		return 'open/in-popup-changed';
+	if (state.kind === 'closing' && state.inputPlacement === 'in-popup') {
+		return state.text.kind === 'typed' ? 'closing/in-popup-typed' : 'closing/in-popup';
+	}
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';
 	if (state.kind === 'closing' && state.list === 'rendering') return 'closing/items-rendering';
 	if (state.kind === 'closed' && state.list === 'rendering') return 'closed/items-rendering';

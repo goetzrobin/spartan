@@ -273,8 +273,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 			case 'announce-opened': {
 				const modality = announcement.by === 'hover' ? 'pointer' : modalityOf(untracked(this._openInput));
 				const given = untracked(this._options.inputValue);
-				if (given !== undefined) this.inputValueInputChanged(given);
-				this.send({ type: 'popup-opened', modality });
+				const inputValue =
+					given === undefined ? ({ kind: 'own' } as const) : ({ kind: 'given', value: given } as const);
+				this.send({ type: 'popup-opened', modality, inputValue });
 				return;
 			}
 			case 'announce-closed': {

@@ -89,7 +89,11 @@ export function listed(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
-	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
+	return after(
+		listed(value, context),
+		[{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } }],
+		context,
+	);
 }
 
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
@@ -126,13 +130,15 @@ export function describeState(state: State): string {
 		}
 		case 'open': {
 			parts.push(state.modality);
+			if (state.query === 'changed') parts.push('query-changed');
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}/${state.pick.cause}`);
 			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
 			break;
 		}
 		case 'closing': {
 			parts.push(`close-query="${state.closeQuery}"`);
-			if (state.text === 'typed') parts.push('typed-while-closing');
+			if (state.text.kind === 'typed') parts.push('typed-while-closing');
+			if (state.text.kind === 'left') parts.push(`left="${state.text.text}"`);
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
 			break;
 		}

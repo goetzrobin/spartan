@@ -136,6 +136,8 @@ export const LISTED_CLOSING_ROWS: Record<
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered keyboard | - | -',
+		'popup-opened/given':
+			'open "Cherry" value=Banana [c] list-rendered pointer query-changed | - | report none@-1 none',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] list-rendered | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',
@@ -285,6 +287,8 @@ export const LISTED_CLOSING_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
 		'popup-opened/keyboard':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" keyboard | - | -',
+		'popup-opened/given':
+			'open "Cherry" value=Banana [c] forced list-rendering autofill="elderberry" pointer query-changed | - | report none@-1 none',
 		'popup-closed': 'same | - | -',
 		'popup-hidden':
 			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | report none@-1 none',
