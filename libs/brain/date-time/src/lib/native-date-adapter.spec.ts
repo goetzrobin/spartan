@@ -157,4 +157,8 @@ describe('BrnNativeDateAdapter', () => {
 		const date = adapter.create(values);
 		expect(date).toEqual(new Date(2023, 9, 10, 12, 30));
 	});
+
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(new Date(2024, 9, 5))).toBe(12);
+	});
 });

@@ -100,6 +100,9 @@ export class BrnJalaliDateAdapter implements BrnDateAdapter<JalaliDate> {
 	getMonth(date: JalaliDate): number {
 		return date.month - 1;
 	}
+	monthsInYear(_date: JalaliDate): number {
+		return 12;
+	}
 
 	getDate(date: JalaliDate): number {
 		return date.day;

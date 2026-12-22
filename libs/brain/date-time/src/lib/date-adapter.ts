@@ -78,6 +78,11 @@ export interface BrnDateAdapter<T> {
 	getMonth(date: T): number;
 
 	/**
+	 * Get the number of months in the year of the date.
+	 */
+	monthsInYear(date: T): number;
+
+	/**
 	 * Get the date.
 	 */
 	getDate(date: T): number;

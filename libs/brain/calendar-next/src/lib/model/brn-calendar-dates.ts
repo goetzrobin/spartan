@@ -17,6 +17,7 @@ export interface BrnCalendarDates<D> {
 	compare(a: D, b: D): number;
 	getYear(date: D): number;
 	getMonth(date: D): number;
+	monthsInYear(date: D): number;
 	getDate(date: D): number;
 	getDay(date: D): number;
 	startOfMonth(date: D): D;
@@ -25,7 +26,6 @@ export interface BrnCalendarDates<D> {
 }
 
 export const BRN_CALENDAR_DAYS_PER_WEEK = 7;
-export const BRN_CALENDAR_MONTHS_PER_YEAR = 12;
 
 export function brnCalendarCompareDays<D>(dates: BrnCalendarDates<D>, a: D, b: D): number {
 	return dates.compare(dates.startOfDay(a), dates.startOfDay(b));
@@ -61,6 +61,11 @@ export function brnCalendarShiftMonthStart<D>(dates: BrnCalendarDates<D>, date: 
 	return dates.startOfDay(months < 0 ? dates.subtract(start, { months: -months }) : dates.add(start, { months }));
 }
 
+export function brnCalendarShiftYearStart<D>(dates: BrnCalendarDates<D>, date: D, years: number): D {
+	const start = brnCalendarMonthStart(dates, date);
+	return dates.startOfDay(years < 0 ? dates.subtract(start, { years: -years }) : dates.add(start, { years }));
+}
+
 export function brnCalendarDayInMonth<D>(dates: BrnCalendarDates<D>, month: D, day: number): D {
 	const start = brnCalendarMonthStart(dates, month);
 	const last = dates.getDate(dates.endOfMonth(start));
@@ -69,6 +74,10 @@ export function brnCalendarDayInMonth<D>(dates: BrnCalendarDates<D>, month: D, d
 
 export function brnCalendarShiftMonths<D>(dates: BrnCalendarDates<D>, date: D, months: number): D {
 	return brnCalendarDayInMonth(dates, brnCalendarShiftMonthStart(dates, date, months), dates.getDate(date));
+}
+
+export function brnCalendarShiftYears<D>(dates: BrnCalendarDates<D>, date: D, years: number): D {
+	return brnCalendarDayInMonth(dates, brnCalendarShiftYearStart(dates, date, years), dates.getDate(date));
 }
 
 export function brnCalendarWeekStart<D>(dates: BrnCalendarDates<D>, date: D, weekStartsOn: number): D {

@@ -101,6 +101,9 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	getMonth(date: Date): number {
 		return this._wall(date.getTime()).month;
 	}
+	monthsInYear(_date: Date): number {
+		return 12;
+	}
 
 	getDate(date: Date): number {
 		return this._wall(date.getTime()).day;

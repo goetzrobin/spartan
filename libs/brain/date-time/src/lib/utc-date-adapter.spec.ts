@@ -79,4 +79,8 @@ describe('BrnUtcDateAdapter (UTC)', () => {
 		expect(end.getUTCSeconds()).toBe(59);
 		expect(end.getUTCMilliseconds()).toBe(999);
 	});
+
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(new Date(Date.UTC(2024, 9, 5)))).toBe(12);
+	});
 });

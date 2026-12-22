@@ -21,6 +21,10 @@ describe('BrnJalaliDateAdapter', () => {
 		expect(now.year).toBeGreaterThan(1300);
 	});
 
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(nowruz1400)).toBe(12);
+	});
+
 	test('create() should create a JalaliDate from values', () => {
 		const date = adapter.create({ year: 1400, month: 0, day: 1 });
 		expect(date.year).toBe(1400);

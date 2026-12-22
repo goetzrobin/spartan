@@ -610,6 +610,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'Set yearsAfter: 10 in provideHlmCalendarConfig or provideBrnCalendarConfig (or yearsAfter on the year select) to keep the 1.x list. Years outside min and max stay in the list, disabled.',
 			},
 			{
+				id: 'calendar-adapter-months-in-year',
+				kind: 'method',
+				lib: 'brain',
+				from: 'a date adapter of your own implements BrnDateAdapter without monthsInYear',
+				to: 'BrnDateAdapter requires monthsInYear(date), the number of months in the year of the date',
+				by: 'agent',
+				note: 'The adapters of spartan have it. The calendar lists that many months in its month select and its month view, and a step of a year asks the adapter for a year, not for 12 months.',
+				step: 'Add monthsInYear(date) to each class or object that implements BrnDateAdapter. Return 12, or 13 for the years of a calendar that has them. add with years must move by whole years.',
+			},
+			{
 				id: 'calendar-multiple-max',
 				kind: 'behaviour',
 				lib: 'both',

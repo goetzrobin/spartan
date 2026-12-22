@@ -134,6 +134,12 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	getMonth(date: Date): number {
 		return date.getMonth();
 	}
+	/**
+	 * Get the number of months in the year of the date.
+	 */
+	monthsInYear(_date: Date): number {
+		return 12;
+	}
 
 	/**
 	 * Get the day.

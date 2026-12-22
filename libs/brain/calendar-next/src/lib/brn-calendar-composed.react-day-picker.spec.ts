@@ -172,6 +172,7 @@ describe('a calendar with a provided date adapter (react-day-picker DateLib over
 		isSameYear: (a, b) => native.isSameYear(a, b),
 		getYear: (date) => native.getYear(date),
 		getMonth: (date) => native.getMonth(date),
+		monthsInYear: (date) => native.monthsInYear(date),
 		getDate: (date) => native.getDate(date),
 		getDay: (date) => native.getDay(date),
 		getHours: (date) => native.getHours(date),

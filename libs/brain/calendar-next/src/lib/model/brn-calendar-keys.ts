@@ -2,11 +2,11 @@ import type { BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
 import { type BrnCalendarLimits, type BrnCalendarSearchStep, brnCalendarWithin } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
-	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonths,
+	brnCalendarShiftYears,
 	brnCalendarWeekEnd,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
@@ -46,25 +46,30 @@ function shiftedKeyMove<D>(
 	date: D,
 	forward: BrnCalendarSearchStep,
 ): BrnCalendarKeyMove<D> | null {
-	const by = (months: number, step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
-		target: brnCalendarShiftMonths(context.dates, date, months * step),
+	const month = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
+		target: brnCalendarShiftMonths(context.dates, date, step),
+		step,
+		limits: context,
+	});
+	const year = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
+		target: brnCalendarShiftYears(context.dates, date, step),
 		step,
 		limits: context,
 	});
 	switch (key) {
 		case 'ArrowRight': {
-			return by(1, forward);
+			return month(forward);
 		}
 		case 'ArrowLeft': {
-			return by(1, forward === 1 ? -1 : 1);
+			return month(forward === 1 ? -1 : 1);
 		}
 		case 'ArrowDown':
 		case 'PageDown': {
-			return by(BRN_CALENDAR_MONTHS_PER_YEAR, 1);
+			return year(1);
 		}
 		case 'ArrowUp':
 		case 'PageUp': {
-			return by(BRN_CALENDAR_MONTHS_PER_YEAR, -1);
+			return year(-1);
 		}
 	}
 	return null;

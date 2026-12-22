@@ -88,6 +88,10 @@ describe('BrnLuxonDateAdapter', () => {
 		expect(adapter.getYear(date)).toBe(2023);
 	});
 
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(adapter.now())).toBe(12);
+	});
+
 	test('getMonth() should return the month of a date', () => {
 		const date = DateTime.utc(2023, 10, 10);
 		expect(adapter.getMonth(date)).toBe(10);
