@@ -1,0 +1,603 @@
+# Reviews of combobox batch 3, unedited
+
+Each is the final report of a fresh agent that saw only the diff. The heading names the commit it read. What was
+done about each finding is in the commits that follow it on the branch.
+
+## Review of `8f5e01a1`
+
+```text
+explicit-state: changes needed
+
+Range: `git diff origin/claude/combobox-config...8f5e01a1`. All paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I reproduced findings 1-3 and the model half of 5 by bundling the pure model with esbuild in the scratchpad and running event sequences through it. No vitest, Playwright, nx or ratchet was started, and the repo is untouched.
+
+## Findings
+
+**1. blocker: `brn-combobox-store.ts:275-276` (item 3, untrue event; also items 1 and 6)**
+- **What:** on every `announce-opened` with `[inputValue]` bound, the store sends `input-value-input-changed`, whether or not the input changed. The true sender is `brn-combobox.ts` `ngOnChanges`.
+- **Why it breaks:** `brnComboboxOpeningAnswered` (`model/brn-combobox-opening.ts:33`, reached from `nextBrnComboboxState`) treats that event as something that cancels a pending arrow opening. It resets `opening` to `'none'` even when the value is unchanged. The table already shows this: `model/brn-combobox-table-closing-arrow.test.ts:31`, column `/same`, loses `opening=first`.
+- **Failing scenario (regression):** `<div brnCombobox [inputValue]="text()">` with no selection. Focus the input and press ArrowDown (or ArrowUp, or an arrow on the trigger).
+  - `key-pressed` stores `opening: 'first'`, then `owner-open` leads to `announce-opened`. The extra event wipes `opening`, then `popup-opened` arrives.
+  - The popup opens with nothing highlighted.
+  - Model run without the extra event: `{kind:'item', key:'Apple', reason:'keyboard'}`. With it: `{kind:'none'}`.
+- **Hidden state:** "the input value the parent supplied together with this open".
+- **Explicit form:** carry it on the true event, e.g. `popup-opened { modality, inputValue: { kind: 'own' } | { kind: 'given', value } }`, and let `brnComboboxPopupOpened` apply it before deciding on the leftover. Remove the store send. Do not fix this by moving `input-value-input-changed` into the "keeps opening" list; the event would still be untrue.
+- **Test gap:** I found no spec that presses ArrowDown on a closed combobox with a bound `[inputValue]` and expects the first item highlighted.
+
+**2. should fix: `model/brn-combobox-popup.ts:21-30`, with `closeQuery` set at `:125` (item 2)**
+- **What:** `leftover` works out "this is the text the close left" by comparing `inputValue` with `closeQuery`. `closeQuery` is the effective filter query, which is `''` when the text equals the selected label ignoring case and surrounding spaces. Base UI freezes the raw trimmed text (`AriaCombobox.tsx:453`, `setCloseQuery(query)`).
+- **Failing scenario:** input in the popup, `[(inputValue)]`, selected value `Banana`. Type `banana` (or `Banana ` with a trailing space), press Escape, and click the trigger during the close animation.
+  - The controlled echo puts `inputMode` back to `seeded`, so `closeQuery` is `''`. Neither comparison matches.
+  - The text stays and no `input-clear` is emitted. Base UI clears it.
+  - Model run: `banana` and `Banana ` are kept, `ban` is cleared, and uncontrolled `banana` is cleared.
+- **Test gap:** the cbx-296 test covers only the uncontrolled case, so it does not see this.
+- **Hidden state:** "the text the input held when the close began".
+- **Explicit form:** store it on `closing`, separately from the filter query, for example `text: { kind: 'leftover', closedWith: string } | { kind: 'typed' }`, and compare with that.
+
+**3. should fix: `model/brn-combobox-popup.ts:21-30` and `:125-126` (item 2)**
+- **What:** every close is marked `text: 'leftover'`. Base UI sets `closeQuery` only when the query changed during that opening (`queryChangedAfterOpen`, `AriaCombobox.tsx:838-851`), and otherwise never runs the interrupted-reopen clear.
+- **Failing scenario:** `multiple`, input in the popup, `defaultInputValue="ap"` (or a constant `[inputValue]`). Open, type nothing, press Escape, click the trigger during the animation. Here the text is cleared and `input-clear` is emitted (confirmed in the model run). Base UI keeps `ap`. The commit message says the clear happens "as Base UI does".
+- **Hidden state:** "whether the query changed while this popup was open".
+- **Explicit form:** a third case of the same union, e.g. `{ kind: 'untouched' }`, decided from a field on `open`. If the difference is intended, record it.
+
+**4. should fix: `model/brn-combobox-table-starts.test.ts` (unchanged) and `brn-combobox-transition-table.spec.ts` `EXTRA_ROWS` (item 5)**
+- **What:** `BrnComboboxClosingText` adds a sub-state that changes the outcome of `popup-opened`, but there is no start row for it. The new clear is not in the table either, because no closing row has its input in the popup: no `popup-opened` cell in the diff changed.
+- **Failing scenario:** if a later edit makes `input-value-input-changed` or `value-changed` reset `text` to `'leftover'`, or makes `leftover` always return false, every table cell still passes. Only the specs in `brn-combobox-opening.spec.ts` and the browser tests could notice.
+- **Explicit form:** add rows such as `closing/in-popup` and `closing/in-popup-typed`, with every column.
+
+**5. should fix: `brn-combobox-trigger.ts:35` (behaviour, outside the seven items)**
+- **What:** `data-list-empty` uses `_store.empty()`, which counts registered item directives, not `[items]`. While the popup is unmounted there are none, so the model returns `true` (confirmed).
+- **Failing scenario:** `<div brnCombobox [items]="['apple','banana']">` before the first open. The closed trigger has `data-list-empty`, so a style such as `data-list-empty:opacity-50` applies to a combobox that has items. The cbx-711 test checks only after opening.
+- **Note:** the input and the input area already behaved this way; this change copies it to the trigger.
+- **Explicit form:** derive it from the collection when `[items]` is given, or from the open state.
+
+**6. note: `brn-combobox-controlled-open.spec.ts`, end of the cbx-552 test**
+- `style.remove()` runs only when every assertion passes. A failure leaves the 10 s close-animation style in the document for later tests in that file. Move it to `afterEach`.
+
+## Checklist
+
+1. **Stored state outside the model:** no new mutable fields, timers, effects or writable signals. `popupSide` (`brn-combobox-store.ts:129`) is a pure `computed`. The store's re-send at `:275-276` is a hand-made sync of an input into the model (finding 1).
+2. **Re-derived modes:** `model/brn-combobox-popup.ts:21-30` (findings 2 and 3).
+3. **Untrue events:** `brn-combobox-store.ts:276` (finding 1).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no `default:` branch and no optional state field. Table rows are missing for `text: 'typed'` and for closing with the input in the popup (finding 4).
+6. **Coordination outside a model:** nothing across instances. The order "input value first, then opened" is decided in store code at `brn-combobox-store.ts:275-277` (finding 1).
+7. **Ratchet:** no file under `tools/` changed, and there is no new `eslint-disable` or allowlist entry. The parity count goes from 474 to 506, which matches the 32 traces moved to covered and the `PARITY.md` totals. Existing table cells changed only to show the new `typed-while-closing` marker; no assertion was removed.
+
+## Not verified
+
+- That any spec passes, or that lint, typecheck and `pnpm ratchet --only explicitState --report` (a step in the skill) are clean. None were run.
+- The "Proof: failed before / fails when ..." lines in `combobox-traces.md`.
+- Finding 1 in a real browser. The model result is reproduced; the event order through the store and popover comes from reading the code.
+- Base UI's own `useListEmpty` and `usePopupSide`. Their source (`utils/parts`) is not in the upstream folder, so finding 5 rests on this repo's behaviour, not a confirmed upstream difference.
+- Line-by-line equality of every ported test. I compared cbx-446, 450, 453, 551, 552, 555, 859, 623, 624 and 625, and the start of 451 and 454. For cbx-296, 297, 480, 481, 486, 487, 499, 500, 699-704 and 710-715, I read only the ported version.
+```
+
+## Review of `a662271e`
+
+```text
+explicit-state: changes needed
+
+Range: `origin/claude/combobox-config...a662271e`; HEAD is a662271e and the tree is clean. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I found no blocker: 4 should fix, 3 notes.
+
+I did not run vitest, Playwright, nx or ratchet. I bundled the pure model with esbuild into the scratchpad and ran `nextBrnComboboxState` on event sequences. "Reproduced" means that model run, not a browser.
+
+## Findings
+
+**1. `model/brn-combobox-popup.ts:63-88` (`popup-opened` in `closing`), with `model/brn-combobox-steps.ts` `inputApplied` - items 2 and 5 - should fix**
+- **Problem:** an arrow key that reopens a closing popup loses its highlight when leftover text is cleared.
+- **Hidden state:** "this open is still waiting for its leftover text to be cleared". The arrow's `opening: 'first' | 'last'` is used up against the old filtered list. The clear then settles as `'cleared'`, which no longer knows about the arrow.
+- **Scenario (reproduced):**
+  - Input in the popup, no value, `autoHighlight` off. Type `an`, press Escape, then press ArrowDown on the trigger during the close animation.
+  - The commands are: propose `""`, report-highlight `b` index 0 `keyboard`, scroll to `b`, report-highlight none.
+  - The popup ends open and unfiltered with nothing highlighted.
+  - `itemHighlighted` also fires for an item of a filtered list that is being discarded.
+- **Parent-owned input value:** same final result. The highlight on `b` is lost when the parent echoes `""`.
+- **Multiple with a selection, or `autoHighlight: 'always'` (reproduced):** the same item is reported twice, at index 0 and then at index 1.
+- **Coverage:** a662271e promises "an arrow key open keeps its highlight when the parent owns the input value". That is tested only from `closed`. No row or test covers `closing/in-popup` with `opening` set.
+- **Explicit form:**
+  - When the combobox owns the text, settle the open state once, with the text already `''` and the pending `opening`.
+  - When the parent owns it, keep the opening in the state, for example `opening: { kind: 'awaiting-clear', at }`, and answer it when `''` arrives.
+- **Upstream:** I could not confirm which item Base UI highlights here. Its `queueMicrotask` branch also sets `activeIndex` to null after a cleanup clear with no selection. If you decide to match that, record it and still remove the false reports.
+
+**2. `model/brn-combobox-input.ts:67` with `model/brn-combobox-parent-input.ts:12-19` - item 2 - should fix**
+- **Problem:** whether the text changed while open is recorded per event source, not where the text changes. Untyped edits are missed when the combobox owns the text.
+- **Scenario (reproduced):**
+  - Popup input, uncontrolled. While open, an edit arrives with `typed: false` (autofill, or `insertReplacementText` from a spelling correction) and sets `an`. Close, then reopen during the animation.
+  - `query` stayed `untouched`, so `an` stays and still filters the list.
+  - With `[inputValue]` bound, the same steps do clear it, because the parent's echo goes through `written()`.
+- **Base UI:** `handleQueryChanged` (`AriaCombobox.tsx:1279-1288`) marks any query change while open, whatever its source. It would clear in both cases.
+- **Coverage:** the table has no row for an untouched open popup input. `open/in-popup-changed` cannot show this.
+- **Explicit form:** set `query` in one place, `brnComboboxInputValueChanged` for `open`, and drop the per-source marking. Add an `open/in-popup` row.
+
+**3. `model/brn-combobox-closing-text.ts:15-22`, used at `:101` and in `model/brn-combobox-parent-input.ts:17` - item 2 - should fix**
+- **Problem:** `brnComboboxShowsLabel` ignores where the input is. Base UI's exemption is `single && !inputInsidePopup && inputValue === selectedLabelString`. Ours also applies to a popup input, and it compares loosely.
+- **Scenario (reproduced):**
+  - Popup input, value `Banana`, `[inputValue]` owned by the parent. While open, the parent writes `Banana`, for example from a button that mirrors the selection. Close, then reopen during the animation.
+  - No clear is proposed, so the input reopens showing `Banana`.
+  - A completed close clears it, so the result depends on whether the animation finished.
+- **Explicit form:** apply the label exemption only for `beside-trigger`, or record the difference from Base UI.
+
+**4. `model/brn-combobox-derived.ts:36-38` - item 2 - should fix**
+- **Problem:** `state.list === 'absent' && state.entries.length === 0` works out "the items are not known yet" from two fields, then answers from `context.collection`. That collection is empty whenever `[items]` is not bound.
+- **Scenario A (unbound result reproduced):**
+  - A combobox with projected `brnComboboxItem`s and no `[items]` is marked `data-list-empty` from first render, and now on the trigger too. The mark goes away once the items register.
+  - This contradicts the commit text "A closed list that has items is no longer marked with data-list-empty".
+  - `InputInsideHost` in `brn-combobox-trigger-attributes.spec.ts` is exactly this case, but the attribute is not asserted there. The only never-opened test binds `[items]`.
+- **Scenario B (from reading):** a closed list with `[items]` and text that matches nothing, or `limit` 0, is not marked. It becomes marked once the items register.
+- **Explicit form:** a named derived state such as `items: 'unknown' | 'known'`, where unknown is never reported as empty.
+- **Upstream:** the source of `useListEmpty` is not in the scratch copy, so I cannot say what Base UI does without `items`.
+
+**5. `model/brn-combobox-model.ts:252` and `:77`, `brn-combobox-store.ts:275` - item 2 - note**
+- Who owns the input value is now stated twice: `event.inputValue.kind` and `context.inputValueGiven`. The model accepts the contradictory pair `own` with `inputValueGiven: true`. The last test in `model/brn-combobox-opening.spec.ts` sends that pair, which the store can never produce.
+- Explicit form: one source, for example `context.inputValue: BrnComboboxGivenInput` replacing the boolean.
+
+**6. `model/brn-combobox-closing-text.ts:36-38` - item 2 - note**
+- `text: { kind: 'typed' }` means "an edit happened", not "the text differs from what the close left".
+- Scenario (model step reproduced): the parent refuses the open that typing asked for. The user types `ana`, goes back to `an`, then reopens. Ours keeps `an`. Base UI compares the text with `closeQuery` and clears it.
+- Keep it if intended, but record it. A comparable difference, text typed back to the selected label, is asserted in the tests but not recorded as a difference from Base UI.
+
+**7. `model/brn-combobox-closing-text.ts:20-21` - item 2 - note**
+- The label comparison duplicates the one in `brnComboboxTypedQuery` (`model/brn-combobox-query.ts`). One helper should serve both.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `query` and `text` live in the model; `popupSide` is a `computed`.
+2. **Re-derived modes:** findings 1-7.
+3. **Untrue events:** none found. `popup-opened` is sent from the popover's announcement and carries the bound input value.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no `default:` and no optional state fields. The new `popup-opened/given` column and three new rows are filled in. Missing rows: `open/in-popup` untouched, and `closing/in-popup` with an arrow opening (findings 1 and 2).
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The diff touches nothing under `tools/`, and adds no lint disable or allowlist entry. The parity baseline rises from 474 to 506, matching the 32 newly covered traces in `PARITY.md` (395 to 427). The edited existing assertion in `model/brn-combobox-input-value.spec.ts` got stricter.
+
+## Checked and fine
+
+- `defaultOpen` with an initial text is not wrongly marked as changed: the popover defers that open until after the combobox initialises.
+- Commitlint passes on the range.
+
+## Not verified
+
+- That any spec, typecheck, lint, format or ratchet run passes.
+- The "Proof: fails when ..." and "failed before ..." lines in `combobox-traces.md`. They need mutation runs or runs of older code.
+- Browser behaviour of findings 1-4, including the parent echo timing.
+- Full equivalence of all 32 traces. I compared only cbx-446, 450, 451, 552, 555, 623 and 711 with the upstream tests, and their main assertions match. The 451 and 623 entries were adapted; 623 records why.
+```
+
+## Review of `d2703c7cb`
+
+```text
+explicit-state: changes needed
+
+Scope: `git diff 20d0ec71...d2703c7cb`. HEAD is d2703c7cb and the tree was clean when I started; I changed nothing in the repo. I bundled the pure model with esbuild and ran event sequences through it (`/tmp/claude-0/s/227023184015/scratchpad/xreview/a.ts`). "Model run" below means I saw the result there. "By reading" means I only read the code. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+
+## Findings
+
+**1. `model/brn-combobox-list.ts:58-60` and `:80-82`, `model/brn-combobox-popup.ts:55-57`. Items 2 and 5. Should fix.**
+- **Hidden state:** whether the parent has answered the requested clear. `awaiting-clear` ends only when something gets highlighted, on a `cleared` or `typed` settle, or on close. When the parent owns the text, typing arrives as `input-value-input-changed` (reason `none`), which settles as `list`. No directive sends `input-value-changed`. So neither a refused clear nor later typing ends the wait.
+- **Failing scenario (model run):**
+  1. The parent owns `inputValue`, the input is in the popup, nothing is selected and autoHighlight is off.
+  2. Type "ap", press Escape, then ArrowDown on the trigger during the close animation. The parent ignores the `input-clear`.
+  3. The popup is open with "ap" and nothing is highlighted, although an arrow key opened it.
+  4. The user types "apr". The state is still `awaiting-clear=first`.
+  5. The user deletes all the text. Apple is highlighted and `report-highlight {index: 0, reason: 'keyboard'}` is sent, for an arrow key pressed long before.
+- The same thing happens if the parent answers with other text. The table row `open/awaiting-clear` × `input-value-input-changed` records it: "Ch" keeps `awaiting-clear=first`.
+- **Explicit form:** decide the outcome for an answer that is not empty. In `awaiting-clear`, any `input-value-input-changed` with non-empty text, and any `input-edited`, should settle the wait, probably by applying `at` to the list as filtered. A parent that refuses without writing anything sends no event, so the wait must also end on the next user event. Add a refusal test beside `brn-combobox-opening.spec.ts` "keeps the arrow key highlight waiting…", which covers only acceptance.
+
+**2. `model/brn-combobox-closing-text.ts:27-33` and `:80-86`, called from `model/brn-combobox-input.ts:124`. Items 1 and 2. Should fix.**
+- **Hidden state:** whether the text is the initial text or a change made while open. The model infers it from whether `popup-opened` arrives before or after the first `input-value-input-changed`.
+- **Why the order matters (by reading):** `BrnPopover` is a host directive, so its `ngOnInit` sends `created-open` synchronously (`popover-next/src/lib/brn-popover.ts:237`). `BrnCombobox.ngOnInit` sends the initial text only afterwards (`brn-combobox.ts:272-276`). With `[open]="true"` the open is deferred to a microtask, so the order is reversed.
+- **Failing scenario (model run of that order):**
+  1. `defaultOpen` with `defaultInputValue="ap"` and the input in the popup. The user types nothing.
+  2. Press Escape, then reopen during the close animation. "ap" is cleared and `input-clear` is emitted.
+- With `defaultOpen` and `[inputValue]="'ap'"`, the parent is also asked to clear.
+- Base UI does not mark the query changed at mount, and excludes `initialDefaultInputValue` (`AriaCombobox.tsx`, `handleQueryChanged`), so it keeps the text. The spec "keeps an initial text the user never changed" covers only a combobox that starts closed.
+- **Explicit form:** make the seed a fact of its own, for example an `input-value-seeded` event that leaves `query` untouched, or pass the initial text to `brnInitialComboboxState`. Add a `defaultOpen` test.
+
+**3. `model/brn-combobox-popup.ts:88` with `model/brn-combobox-closing-text.ts:104-106`. Item 2. Should fix.**
+- **Hidden state:** whether the current text has already been offered for clearing. A cleared reopen resets `query` to `untouched` when the combobox owns the text. When the parent owns it, `query` stays `changed`, even after the parent accepts the clear, because `brnComboboxQueryAfter` never goes back. Base UI calls `setQueryChangedAfterOpen(false)` in both cases (`handleInterruptedReopen`).
+- **Scenario A (model run):**
+  1. The parent refuses the clear, then the user closes and reopens again without typing.
+  2. A second `input-clear` is emitted. By reading, Base UI asks only once, because the query did not change.
+- **Scenario B (model run):**
+  1. Banana is selected. Type "ap", press Escape, reopen, and the parent accepts the clear.
+  2. Press Escape without typing. The parent writes "Banana" during the animation, then the popup reopens.
+  3. `input-clear` is emitted for text the parent wrote. The closing state was `left ""` although nothing was changed since the reopen.
+- **Explicit form:** set `query: 'untouched'` for `asked-to-clear` as well as `cleared`, so only a later text change marks it `changed`.
+
+**4. `model/brn-combobox-derived.ts:37-38`. Item 2. Note.**
+- **Hidden state:** "are the items known?", worked out from `kind === 'open' || list === 'rendered' || entries.length > 0`.
+- **Model runs:**
+  - Just opened, with a non-empty collection and no item registered yet, the list counts as empty. `kind === 'open'` skips the collection that could answer. I did not check whether this is ever painted.
+  - Closed, never rendered, with text "zzz" that matches nothing, the list counts as not empty. Base UI filters `items` while closed too, so it probably reports empty.
+- **Explicit form:** a named derived union such as `unknown | from-collection | registered`, with one answer for each.
+
+**5. `model/brn-combobox-steps.ts:266`. Item 2. Note.**
+- **Hidden state:** "this step already applied its own clear", recognised by `reason === 'input-clear'` and equal text. The reopen writes `inputValue: ''` itself and also emits the proposal, and this guard stops it being applied twice.
+- I found no failing case: every other `input-clear` source fires only on non-empty text. A future `input-clear` with equal text would silently skip its settle.
+- **Explicit form:** apply the text in one place only, or mark the command as already applied.
+
+**6. `model/brn-combobox-opening.spec.ts`, "keeps retyped text after a refused open, where Base UI compares it…". Parity rule, outside the checklist. Note.**
+- This is a deliberate difference from Base UI, but only the spec title says so. The diff adds no entry in `combobox-traces.md`, and AGENTS.md asks for differences to be recorded.
+
+**7. `model/brn-combobox-table-columns.test.ts:229`. Item 5. Note.**
+- `popup-opened/given` always gives "Cherry", so no table cell shows the `asked-to-clear` result (parent text equal to the text left). Only separate specs cover it. A `popup-opened/given-same` column would have shown finding 3.
+
+## Checklist
+
+1. Stored state outside the model: no new fields, containers, timers or flags. Finding 2 depends on lifecycle hook order.
+2. Re-derived modes: findings 1 to 5.
+3. Untrue events: none found. The diff adds no event types and no new sends.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no `default:` and no optional state fields. The new state kinds have table rows, but findings 1 and 7 apply.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed, there is no new `eslint-disable`, and no assertion was removed. The parity `baseline.json` "done" count went from 475 to 507, which is upward progress and not a ratchet allowance.
+
+## Not verified
+
+- I ran no vitest, Playwright, nx, typecheck, lint or ratchet, as instructed. I did not confirm that the specs pass, that the transition table matches the model, or that the parity counts (507, 428/843) are right.
+- I did not reproduce any finding in a browser. The hook order in finding 2 is from reading.
+- Base UI behaviour is from reading its source, not running it. `useListEmpty` is not in the supplied files, so the comparison in finding 4 is an inference. What Base UI highlights after a refused clear is also unchecked.
+- I did not re-check the "Proof: fails when…" lines in the traces. I compared only some of the newly covered traces with their upstream tests (cbx-551, 552, 555, 623, 624, 625, 711 and 859; 446 and 454 in part) and found no weakened assertion there.
+```
+
+## Review of `96edb37d7`
+
+```text
+explicit-state: changes needed
+
+Reviewed `git diff 20d0ec71...96edb37d7`. I bundled the pure model of both commits with esbuild and ran event sequences through each. No tests, nx or ratchet were run and nothing in the repository was changed. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I found no blocker.
+
+## Findings
+
+**1. should fix. `model/brn-combobox-popup.ts:55-58`, `model/brn-combobox-list.ts:58-60` and `:74`. Items 2 and 5.**
+- **Hidden state:** whether an arrow-key opening is still waiting for the parent's clear when auto highlight also picks an item.
+- **Problem:** `awaiting-clear` is settled with cause `listed`. With `autoHighlight` on, that settle highlights the first match of the old text. `openingAfter` then sees a highlight and drops the wait at once.
+- **Scenario (run in the model):**
+  - Setup: input in the popup, `autoHighlight` `when-filtered` or `always`, items Apple/Banana/Cherry, no selection.
+  - Steps: type "an", close, press ArrowDown or ArrowUp during the close animation, popup reopens, text is cleared.
+  - Combobox owns the text: ArrowDown highlights Apple, ArrowUp highlights Cherry.
+  - Parent owns the text and accepts the clear: both arrows leave Banana highlighted in the full list. The state is already `settled` when the parent's `''` arrives.
+  - `trigger-key-pressed` ArrowDown gives the same result.
+- **Test gap:** the reopen specs for this case only use `autoHighlight: 'off'`.
+- **Explicit form:** while `opening.kind === 'awaiting-clear'`, place no automatic highlight. Only the parent's answer or a user event should leave that state. Add specs with auto highlight for both arrows.
+
+**2. should fix. `model/brn-combobox-table-starts.test.ts:110` and `:120-122`. Item 5.**
+- **Hidden state:** a popup-input close whose text nobody changed (`text.kind === 'untouched'`).
+- **Problem:** the new union `BrnComboboxClosingText` has three kinds, but the table has in-popup closing rows only for `left` and `typed`. `rowOf` maps an untouched in-popup close to `closing/in-popup`, which is the `left` row, although the outcomes differ.
+- **Scenario (run in the model):** seed "an", open, close, `popup-opened`. The state keeps "an" and sends no command. The row that `rowOf` names expects `open ""` plus `input "" input-clear`. The table's coverage checks cannot notice the missing row. Only `brn-combobox-opening.spec.ts` covers a few of these pairs.
+- **Explicit form:** add `closing/in-popup-untouched`, and let `rowOf` switch over `text.kind`.
+
+**3. should fix. `model/brn-combobox-input.ts:67` and `:98`, with `model/brn-combobox-closing-text.ts:23-25`. Items 2 and 5.**
+- **Hidden state:** whether text typed during the close was actually taken.
+- **Problem:** `typed` is recorded when the edit is requested, while the open state's `query` is recorded when the text changes. `typed` is also never replaced when the parent later writes a different value.
+- **Scenario A (run in the model):** the parent owns the text and `open`. Type "an", close, type "a" while closing; the parent refuses both the text and the open. Press the trigger. The input still holds the leftover "an", but no clear is asked for. Base UI's `handleInterruptedReopen` would clear it, because `inputValue.trim() === closeQuery`.
+- **Scenario B (run in the model):** Banana is selected. Type "an", close, type "ana" while closing (open refused), then the parent writes "Banana". The reopen keeps "Banana". Base UI clears it through `inputValue === selectedLabelString`.
+- The difference recorded under `cbx-297` covers retyped text that was accepted. It does not cover refused text or a later parent write.
+- **Explicit form:** set `typed` when the typed value arrives, and move to another kind on a parent write. Otherwise record both differences in the traces and add specs.
+
+**4. note. `model/brn-combobox-seed.ts:9`, with `model/brn-combobox-list.ts:74-88`. Item 5.**
+- **Hidden state:** whether the items that the opening waits for have registered.
+- **Problem:** seeding `''` into an open popup now settles with cause `cleared`, which drops `awaiting-items`. The base commit returned `unchanged` here, because the value was equal.
+- **Scenario (model only):** Cherry selected, `popup-opened`, `input-value-seeded ''`, then the items register. Base highlights Cherry; head highlights nothing.
+- **Reachability:** I found no component path to this order. `defaultOpen` and `[open]="true"` both reach the open state through `queueMicrotask` (`popover-next/src/lib/brn-popover.ts:236-238`, `brn-popover-runner.ts:83`), so the seed in `ngOnInit` comes first. The model spec "keeps an initial text that arrives after the popup opened" does declare the pair valid.
+- **Explicit form:** a seed keeps `opening`, or returns unchanged when the text is equal.
+
+**5. note. `model/brn-combobox-opening.ts:69`. Items 2 and 5.**
+- **Hidden state:** which events count as the user moving on.
+- **Problem:** every event outside the keep list ends `awaiting-clear`, except `input-value-input-changed`. That includes events that are not user actions: `item-hovered` with `moved: false`, `items-left` for touch, and `value-settled`. The commit message says the wait ends with "the parent's answer or the next user event".
+- **Scenario (run in the model):** ArrowDown reopens the popup, a pointer event without movement arrives over an item, then the parent clears its text asynchronously. Nothing is highlighted. If the parent clears in the same tick, this does not happen.
+- **Explicit form:** an exhaustive switch that lists the events ending the wait.
+
+**6. note. `model/brn-combobox-derived.ts:36-39`. Item 2.**
+- **Hidden state:** whether the list's items are known.
+- **Problem:** the mode is worked out from `list`, `entries.length`, `context.collection` and `state.kind`. I have no failing scenario for it.
+- **Explicit form:** one derived union, for example `unknown | from-collection | registered`, with a switch over it.
+
+**7. note. `brn-combobox-input-area.ts:26`. One concept, one definition; no checklist item.**
+- `popupSide` moved into the store (`brn-combobox-store.ts:129`) and the input and trigger use it. `BrnComboboxInputGroup` keeps its own identical `_popupSide`. Nothing fails today; the two copies can drift. Use `_store.popupSide()`.
+
+**8. note. `model/brn-combobox-closing-text.ts:27-33`. Unrecorded Base UI difference.**
+- **Scenario (run in the model):** the parent holds `inputValue="ap"` and refuses every edit. Open, type "x", close, reopen. Head asks for no clear. From the Base UI source, `setInputValue` sets `queryChangedAfterOpen` even when the controlled value stays the same, so the reopen asks for `input-clear`.
+- Record the difference, or match it.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The new state is in the model's `query`, `text` and `opening` fields; the directives add only `computed` values.
+2. **Re-derived modes:** findings 1, 3, 5 and 6.
+3. **Untrue events:** none found. `input-value-seeded` is sent only from `brn-combobox.ts:277`, for the initial text.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** findings 1 to 5. No new `default:` branch and no new optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. `tools/` is not in the diff, and no suppression, skipped test or `effect` was added. The items-rendering rows were split across files without losing any. The parity `done` count rose from 475 to 507, which matches the 32 traces newly marked covered in `PARITY.md`.
+
+## Could not verify
+
+- That any test passes, or the "Proof: fails when ..." claims in the traces. I did not run them.
+- `pnpm ratchet --only explicitState --report`, lint, typecheck and format. The skill asks for the ratchet report, but you told me not to start it.
+- Findings 1, 3, 5 and 8 in a browser. They come from the pure model plus reading the directives.
+- Base UI results in findings 3 and 8. I read them from `AriaCombobox.tsx` and did not execute it.
+- `data-list-empty` against Base UI, especially a closed list with unknown items. `useListEmpty` is not in the supplied sources.
+- Whether `data-list-empty` appears briefly on the first open when `[items]` is not given. The model reports empty between `popup-opened` and the first `item-added`.
+
+The bundles and scripts are in `/tmp/claude-0/s/227023184015/scratchpad/esr-96edb`; run `run.mjs` and `run2.mjs` there with node.
+```
+
+## Review of `a6a0ada64`
+
+```text
+explicit-state: changes needed
+
+Reviewed `git diff 96edb37d7..HEAD -- libs/brain/combobox-next` (HEAD a6a0ada64). I bundled the pure model at both commits with esbuild and ran the same event sequences through each. I ran no browser, vitest, nx, lint, typecheck or ratchet. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+
+## Findings
+
+### 1. BLOCKER (regression): typing during the close animation is wiped when the parent owns `inputValue`
+- **Where:** `model/brn-combobox-closing-text.ts:88-93`, used by `reopening` in `model/brn-combobox-popup.ts`. Checklist item 2.
+- **Scenario:** input inside the popup, `[inputValue]` bound, `[open]` not bound. Type "an", press Escape, then type "a" while the popup is closing.
+- **Cause:**
+  - `onInput` (`brn-combobox-input.ts`) sends `input-edited("ana")`, and the parent writes its signal.
+  - In the same task, `_requested` sends `owner-open`. The popover reopens and announces synchronously, so `popup-opened` arrives before change detection.
+  - `context.inputValue` is therefore still "an". That equals `left` and differs from the typed "ana", so the text counts as leftover.
+- **Model output:**
+  - Old: `popup-opened => open ... query-changed`, no command.
+  - New: `popup-opened => open ... | input "" input-clear`. Multiple mode does the same.
+- **Effect:** the parent's last write is "", so both the new keystroke and the query are lost.
+- **Reachable:** yes, with ordinary typing, including `[(inputValue)]`. I established the synchronous path by reading `BrnPopover.send`, `brnReopen` and `brnAnnounced`, not in a browser.
+- **When `[open]` is also controlled:** if both inputs arrive in one render, the text is kept ("ana" stays). It still fails if the parent normalises the text: typing "an " that the parent trims to "an" is cleared.
+- **Upstream:** `AriaCombobox.tsx` `handleInterruptedReopen(isInputChange)` never clears on an `input-change` reopen. Its comment says `inputValue` "is still the pre-keystroke value and the typed filter always survives".
+- **Hidden state:** "whether typing caused this reopen". It is guessed by comparing strings, which cannot tell "the parent refused" from "the parent has not rendered yet".
+- **Explicit form:** carry the cause. Either put the open reason on `popup-opened`, or keep a field on `closing` such as `reopenAskedBy: 'typing' | 'other'`. Never clear when it is typing.
+- **The tests lock the bug in:**
+  - `model/brn-combobox-opening.spec.ts:268` ("asks to clear the left text when the parent refused what was typed while closing") is exactly this event sequence.
+  - So is the row at `model/brn-combobox-table-closing-in-popup.test.ts:278`.
+  - The only directive tests that type while closing use a combobox that owns its text (`brn-combobox-reopen-popup-input.spec.ts`, cbx-297 and the next one). A parent-owned version is missing.
+
+### 2. BLOCKER for the commit: a committed test does not match the committed model
+- **Where:** `model/brn-combobox-opening.spec.ts:249` at HEAD expects ArrowUp to highlight `'d'`.
+- **Cause:** `d` ("Date") is disabled in the fixture and the opening highlight skips disabled items, so the model gives `'c'`. I confirmed that in the bundle with `autoHighlight: 'always'`. `when-filtered` uses the same code path.
+- **State of the tree:** there is an uncommitted edit changing `'d'` to `'c'`. It was there before I started and is not mine. It needs committing.
+- **Reachable:** not a user bug, but the test job should fail at HEAD.
+
+### 3. SHOULD FIX (regression): if the parent refuses the clear, the automatic highlight never comes back
+- **Where:** `model/brn-combobox-list.ts:100-101` and `endsClearWait` in `model/brn-combobox-opening.ts`. Checklist item 2.
+- **Scenario:** parent-owned text, `autoHighlight` on. Type "an", press Escape, press ArrowDown on the trigger while closing, and the parent ignores `input-clear`.
+- **Model output:**
+  - Old: `b` stays highlighted and Enter picks it.
+  - New: the highlight is removed (`report none`). List changes and pointer leave do not restore it, and Enter closes the popup without picking.
+- **Late effect:** if the parent writes a new text such as "ch" much later, the old arrow opening is applied then, as a keyboard highlight.
+- **Reachable:** yes. The specs already have such a parent (`refusesClears`), but not combined with `autoHighlight`.
+- **Hidden state:** "whether the parent has already answered the clear". The model has no refused outcome.
+- **Explicit form:** a command that awaits the render after the clear, plus a true event such as `input-clear-settled { taken }`. On refusal, apply the opening highlight to the list as it stands.
+
+### 4. SHOULD FIX: `value-settled` no longer ends the wait, and applies the opening highlight before the clear
+- **Where:** `model/brn-combobox-opening.ts:95`. `committed` settles with cause `'list'`, which `awaitedOpening` accepts.
+- **Scenario (model run):** multiple, value `[Banana]`, query "an". Press Banana, close, ArrowDown, reopen, then `value-settled { taken: true }`, then the parent clears.
+- **Model output:** `b` gets a keyboard highlight in the still filtered list, and the clear then removes it. The end state has no highlight.
+- **Reachable:** probably not by hand. As far as I read it, the proposal settles within about one render, so close, arrow and reopen would all have to happen before that.
+- **Table gap:** the `value-settled` cells in `model/brn-combobox-table-awaiting-clear.test.ts` say `same` only because that start state has no pending proposal.
+- **Explicit form:** let only `input-value-input-changed` (or the event from finding 3) satisfy `awaiting-clear`, not every cause other than `'listed'`.
+
+### 5. SHOULD FIX: the transition table cannot see the new fields
+- **Where:** `model/brn-combobox-table-fixture.test.ts:140`. Checklist item 5.
+- **Problem:** `typed` now has `text` and `left`, but `describeState` still prints only `typed-while-closing`. States that reopen differently look the same, and `left: null` versus a string has no separate row.
+- **Failing scenario:** a change that drops `left` when typing would alter no closing cell, only the later reopen cell.
+- **Fix:** print both fields and add a start for typed with `left: null`.
+
+### 6. NOTE: a real pointer move no longer ends the wait
+- **Where:** `model/brn-combobox-opening.ts:99`.
+- **Scenario:** with `highlightItemOnHover` false, reopen by arrow, move the pointer over an item, then the parent clears.
+- **Model output:** `modality: pointer` together with a keyboard highlight on `a`. The old model left no highlight.
+- **Reachable:** only if the parent answers late, because the window is normally one render. With the default hover setting, a move over a rendered item highlights it and ends the wait.
+
+### 7. NOTE: composing stores a text the user did not type
+- **Where:** `model/brn-combobox-input.ts:98` passes `state.inputValue` as `typed.text`.
+- **Effect:** the field really means "text to protect" there. I found no user-visible failure in the sequence I ran.
+
+### 8. NOTE: the recorded difference has no reason
+- **Where:** `/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md:1214` (cbx-446).
+- **Problem:** it says Base UI asks to clear and we do not, but not why. AGENTS.md says Base UI wins and differences must be justified. From the source, the description of Base UI looks correct.
+
+## Checklist
+1. Stored state outside the model: none found. The input group now reads the store's identical `popupSide` computed.
+2. Re-derived modes: findings 1 and 3 (`brn-combobox-closing-text.ts:88-93`, `brn-combobox-list.ts:100-101`).
+3. Untrue events: none found. Finding 7 is a misnamed value, not an event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no `default:` and no optional state field. The table gaps are findings 4 and 5.
+6. Coordination outside a model: none found.
+7. Ratchet: no file under `tools/` changed in this range, and I saw no new `eslint-disable`. The counts were not run. Finding 1's test and table row assert the regression.
+
+## Checked and found fine
+- `brnComboboxSeeded` returning early on equal text. It skips the `seeded` input mode, but input registration sets that anyway, and I found no visible difference.
+- A combobox that owns its text and is typed into while closing keeps the text.
+
+## Not verified
+- Findings 1 and 3 in a real browser. They come from model runs plus reading the directive and popover code.
+- The actual test, lint, typecheck and ratchet results, including the failure in finding 2.
+- What Base UI highlights after a refused clear (finding 3).
+- The exact settle timing behind "probably not reachable" in finding 4.
+
+I changed nothing in the repository. My scripts are in `/tmp/claude-0/s/227023184015/scratchpad/reviewer-a6a0` (`s.mjs` and `s2.mjs`, run against `old.mjs` and `new.mjs`).
+```
+
+## Review of `c912e1b64`
+
+```text
+explicit-state: changes needed
+
+No blockers: no state outside a model, no untrue event, no intercepted output, no raised baseline. There are five should-fix findings and three notes.
+
+I bundled the model at a6a0ada64 ("old") and at HEAD ("new") with esbuild and ran the same event sequences through both. Findings 1, 2 and 3 are those runs. The bundles and `run.ts` are in /tmp/claude-0/s/227023184015/scratchpad/small-review. The repository is unchanged. I did not run vitest, Playwright, nx or ratchet.
+
+Paths below are relative to /home/user/spartan/libs/brain/combobox-next/src/lib unless they start with `libs/`.
+
+## Findings
+
+**1. should fix (item 2, plus the "no weakened test" part of item 7): `model/brn-combobox-closing-text.ts:71-74`**
+- **Hidden state:** "this reopen was asked for by typing". `typed` only says that something was typed at some point during the close. Every later reopen is now treated as the typing reopen.
+- **Scenario A (simulated):** the parent owns `inputValue`, the input is in the popup, and the query is "an".
+  1. Press Escape. During the exit animation, delete all the text.
+  2. The parent refuses the empty text, so "an" stays. Empty text sends no open request.
+  3. Click the trigger.
+  - Old: `propose-input-value ""` with reason `input-clear`.
+  - New: no command. The popup opens filtered to "an" with `query-changed`.
+- **Scenario B (simulated):** the user types "ana", and the parent refuses both the text and the open. A trigger click then keeps "an", where the old code asked for a clear.
+- **Reachable by a user:** yes.
+  - A needs only a parent that refuses empty text; uncontrolled `open` is enough.
+  - B also needs a parent that refuses the open.
+  - Both must happen inside the exit animation.
+- **Base UI differs:** `handleInterruptedReopen(isInputChange)` (AriaCombobox.tsx, about line 776) skips the clear only when this reopen's reason is `input-change`. In A and B it clears.
+- **The recorded reason is not convincing:** `libs/brain/combobox/parity/combobox-traces.md:842` says the two reopens "cannot be told apart".
+  - `popup-opened` really does carry no reason; `announce-opened` only has `by`.
+  - The model already solves the same problem for arrow keys. `opening: 'first' | 'last'` is set when the open is requested, and `brnComboboxOpeningAnswered` drops it on any unrelated event.
+- **Tests:** two model tests that asserted the clear were replaced by one asserting the opposite: "asks to clear the left text when the parent refused…" and "clears a selected label the parent wrote over the text…". The `popup-opened/given-left` table row was flipped too. AGENTS.md says Base UI wins, so this needs a fix or the owner's explicit decision.
+- **Explicit form:** a one-shot closing field such as `reopen: 'none' | 'asked-by-typing'`, set with the `open input-change` request and dropped by the next unrelated event. Keep the left text in `typed`. The alternative is an engine change that puts the open reason on `announce-opened`.
+- The main bug is fixed. Typing "ana" and reopening before the parent answers no longer proposes a clear (old: it did; new: it does not).
+
+**2. should fix (item 2): `model/brn-combobox-closing-text.ts:23-25` with `model/brn-combobox-popup.ts:43`**
+- **Hidden state:** "a text proposal is still unanswered by the parent".
+- **Scenario (simulated):** the parent answers asynchronously, for example with a debounce.
+  1. The query is "an". Press Escape and delete all the text while closing.
+  2. Press ArrowDown before the parent has written "".
+  3. The popup reopens, then "" arrives.
+  - Old: waits, then highlights Apple.
+  - New: highlights Banana from the stale list, then ends with no highlight at all.
+- **Reachable by a user:** only with a parent that answers late. A parent that sets a signal synchronously should have rendered before the next key.
+- **Explicit form:** the change in finding 1 also fixes this, because an arrow reopen would no longer count as a typing reopen.
+
+**3. should fix (item 2): `model/brn-combobox-opening.ts:84-86`**
+- **Hidden state:** "the pointer took over the highlight". `event.moved` stands in for it, but a move takes the highlight only when `highlightItemOnHover` is on and the item is rendered.
+- **Scenario (simulated):** `[highlightItemOnHover]="false"`, a parent-owned value, and a late parent answer. ArrowDown reopens a closing popup, the mouse moves over an item, then the parent writes "".
+  - Old: Apple is highlighted.
+  - New: nothing is highlighted, although hovering is configured to do nothing.
+- The table row `item-hovered/off` in `model/brn-combobox-table-awaiting-clear.test.ts` was changed to accept this.
+- **Reachable by a user:** only with a late-answering parent.
+- **Explicit form:** end the wait in `hovered()` (`model/brn-combobox-steps.ts`), where the pointer highlight is actually set.
+
+**4. should fix (item 5, a lost case in the new model): `model/brn-combobox-group-element.ts:1-2` and `:28-36`**
+- **Hidden state:** "which other input groups are still registered". The state holds only one element.
+- **Scenario (from reading the code, not run in a browser):** one combobox has two input groups, A and B, for example two responsive layouts.
+  - Both present: the anchor is now the last one registered, B. The old `contentChild` gave the first, A. `store.input()` still returns the first registered input, so anchor and input can belong to different groups.
+  - B removed by `@if`: the state becomes `none` although A is still there, and the popup anchors to the bare input. The old code kept A.
+- An ordinary swap of one group for another is safe, because unregistering compares the element.
+- **Reachable by a user:** yes, but only in an app with two groups in one combobox.
+- **Explicit form:** hold `elements: readonly Element[]`, add and remove by element, and derive the anchor with a stated rule. `BrnPopoverInsides.register`, used on the line above in `brn-combobox-input-area.ts:30`, already registers these elements, so check whether it can be reused.
+- The spec covers every kind and event pair, but not "second group removed while the first remains".
+
+**5. should fix (tests): the 86ffb39f6 changes lack coverage for the cases above**
+- The new browser test covers only uncontrolled open with a parent that accepts at once. Nothing at directive level covers a refusing parent, a late parent, or hover during the wait.
+
+**6. note: `model/brn-combobox-popup.ts:52`**
+- With `autoHighlight` and a parent-owned value, an arrow reopen now reports two highlights. First Banana from the stale list (reason `none`, plus a scroll), then Apple (reason `keyboard`) once the parent clears. The old code reported only Apple.
+- An app listening to `itemHighlighted` sees the extra one, even with a synchronous parent. This is probably the price of keeping the automatic highlight when the parent refuses. I did not verify what Base UI emits.
+
+**7. note: `model/brn-combobox-list.ts:73-75`**
+- If the parent refuses the clear, `awaiting-clear` now sits beside a visible automatic highlight. It lasts until a user action or any later parent write.
+- Simulated: ArrowUp reopen, refusal, then an unrelated parent write "e". The highlight jumps from Banana to the last match. The old code jumped too, but from no highlight. No event says "the parent refused".
+
+**8. note, not caused by these commits: `brn-combobox.ts:252`**
+- `triggers` and `_chips` are still `contentChildren`. By the same reasoning as this fix, they should miss a trigger or chip inside a wrapping component and pick up those of a nested combobox. The new `WrappedField` test has such a trigger but checks only the anchor.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The registry state lives in `brnProgram` (`brn-combobox-group-registry.ts:12`).
+2. **Re-derived modes:** findings 1, 2 and 3.
+3. **Untrue events:** none found. The group sends its own registration and removal, and dependency injection resolves the nearest combobox.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no missing pair, no `default:`, no optional field. Finding 4 is a case the state cannot represent.
+6. **Coordination outside a model:** none found. `positioningAnchor()` (`brn-combobox.ts:279-284`) only orders given anchor, group, input.
+7. **Ratchet:** neither commit touches `tools/ratchet`; no new disable or allowlist entry. Two assertions were reversed (finding 1).
+
+## Not verified
+
+- That the specs, type check, lint and ratchet pass. I ran none of them.
+- Any browser behaviour, including the two-group case and the timing of synchronous parents. Reachability is judged from the directive code.
+- Base UI's behaviour with several input groups. `ComboboxInputGroup.tsx` is not in the `up` folder.
+- The "Proof: fails when…" line for `cbx-269`. The tag is now on two tests, in `brn-combobox-anchor.spec.ts:31` and `brn-combobox-default-anchor.spec.ts:112`. I did not check whether the parity tooling accepts that.
+- That registering a group in its constructor never triggers an Angular signal-write error. `registerInside` on the line above registers at the same moment, so I expect it to be fine.
+```
+
+## Review of `092b6fdf9`
+
+```text
+explicit-state: changes needed
+
+Reviewed `092b6fdf9`. No repo files changed; no vitest, Playwright, nx or ratchet run. I ran event sequences through the esbuild-bundled model at this commit and at its parent. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/rev092`. Model paths below are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/model/`.
+
+## Findings
+
+### 1. `brn-combobox-opening.ts:122-127` (with the list at `:16-58`): the typing request is forgotten when anything unrelated happens before the popup opens. Regression. Item 2. Should fix, and I would fix it before merging.
+**Hidden state:** whether the open now arriving is the one typing asked for.
+
+`asked` is reset by every event that is not in `brnComboboxKeepsOpening`, except `input-value-input-changed`. So `value-changed`, `mode-changed`, `value-settled`, `item-hovered`, `items-left`, `trigger-approached/focus` and `hidden-input-focused` all erase it, although none of them asks for an open. `popup-opened` then sees leftover text and clears what the user just typed. The old `text: 'typed'` survived all of these.
+
+**Scenario, run through the model** (input in popup, value null):
+1. Type "Appl" and close. While the popup is closing, type "e".
+2. The parent answers "Apple" by selecting the matching item, which sends `value-changed` Apple.
+3. `popup-opened` arrives.
+
+| | Result |
+|---|---|
+| This commit | `open ""` plus `input "" input-clear`: the typed text is wiped |
+| Parent commit | `open "Apple"`, `query-changed` |
+
+- The same loss happens when the user types a space after "an" and the parent writes the same value back. "an " normalizes to the left text "an".
+- With value Banana and left text "Banan", typing "a" and then `item-hovered`, `items-left` or `trigger-approached` (focus) before the open also clears it.
+- The text is lost only when it normalizes to the left text or equals the selected label. Other text ("ana" after "an") survives.
+
+**Can a user reach it?** By reading the directives, yes:
+- **Parent-owned `[open]` and `[value]`:** the parent sets both in its handlers. Host directive order is `BrnFormControl` then `BrnPopover` (`../brn-combobox.ts:195-221`), and both send from `ngOnChanges`. So `value-changed` arrives before `open-input`.
+- **Popover owns `open`, reactive form:** the app calls `formControl.setValue(match)` inside `(inputValueChange)`. `writeValue` relays to the store synchronously, and the event is queued and drained inside the same `send`. That is before `BrnComboboxInput._requested` sends `owner-open` (`../brn-combobox-input.ts`, `onInput`).
+- **Hover, leave and focus:** these need a parent that answers `openChange` asynchronously.
+
+Base UI keeps the text, because it decides from the reason of the open request itself (`AriaCombobox.tsx:832-836`, `isInputChange`).
+
+**Explicit form:** best is to put the request's reason on `popup-opened`, so nothing has to be remembered. Engine change needed: `announce-opened` carries only `by: program | press | hover`, and a controlled `openRequested` keeps the owner but not the reason. Without that, reset `asked` only on events that are themselves another open request or a close.
+
+The new table rows (`brn-combobox-table-closing-in-popup-typed.test.ts:22-36` for the value and mode events, plus the hover, leave and focus rows) record the loss as the expected outcome. They need to change too.
+
+### 2. `brn-combobox-closing-text.ts:70, :98`: a refused typing request still counts for a later programmatic open. Item 2. Should fix.
+**Hidden state:** whether the typing request was refused.
+
+**Scenario, run through the model:**
+1. Left text is "an". The parent owns the text and `open`. The user types "ana" and the parent refuses both.
+2. Nothing else is sent to the combobox.
+3. During the close animation, an app button or timer sets `[open]="true"`.
+4. The result is `open "an"`, `query-changed`, with no clear.
+
+Base UI clears here, because the reason is not `input-change` and the text equals `closeQuery`.
+
+- **Reachable:** yes, with a controlled `[open]` and a button outside the combobox. Its press sends no combobox event.
+- **By reading only:** a click without mousedown or focus (`element.click()`, some assistive technology) has the same problem. `BrnComboboxTrigger.onClick` sends `trigger-press` to the popover before `trigger-pressed` to the store.
+- The behaviour itself predates this commit. However, the commit message says "any other one clears what the close left", and the commit deletes the recorded difference under `cbx-297` (`/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md`, old line 843). Both are wrong for this path. The reason on `popup-opened` fixes it; otherwise restore a narrowed difference.
+- The replacement tests always insert a `trigger-approached` event before the reopen (`brn-combobox-reopening.spec.ts:127-132, 206-222`), so they miss this case.
+
+### 3. `brn-combobox-model.ts:149-150`: `asked` and `opening` are two fields for one fact. Item 2. Note.
+**Hidden state:** what last asked for the reopen.
+
+Each request resets the other field, so `asked: 'by-typing'` with `opening: 'first'` never occurs, but the type allows it. The two also have different reset rules (`input-value-input-changed` clears one and keeps the other). Proposed form: one union on `closing`, such as `none | typing | arrow-first | arrow-last`. No failing scenario today.
+
+### 4. `brn-combobox-group-elements.ts:26, 34-36`: the anchor now depends on creation order, and the winner flipped. Item 6. Note.
+**Hidden state:** which of several input groups is the anchor.
+
+With two groups mounted, the last registered used to win; now the first does. The commit message only mentions removal.
+
+**Scenario:** groups A and B are both rendered, and A is toggled off and on with `@if`. The list becomes `[B, A]`, so the anchor moves to B for good, although A is first in the DOM. The model run confirms the order.
+
+Reachable only with two input groups in one combobox and the input outside the popup. If two groups are supported, choose by an explicit rule such as DOM order. If not, say so.
+
+### 5. `brn-combobox-pointer.ts:24-30` and `brn-combobox-opening.ts:99`: undisclosed behaviour change. Note.
+A moved hover that takes no highlight no longer ends `awaiting-clear`. It looks right, and the table and a new test cover it for `highlightItemOnHover: false`. But the commit message describes only typing and groups, and the change sits inside a function move, so it is easy to miss. No failing scenario found.
+
+## Checklist
+1. **Stored state outside the model:** none found. The group registry keeps its state in `brnProgram`.
+2. **Re-derived modes:** findings 1, 2 and 3.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none missing. `closing/in-popup-typed` has the same columns as before, and there is no `default:` or optional field. The outcomes recorded for the finding 1 events are the wrong decision.
+6. **Coordination outside a model:** none found. The group choice is made in the model; its rule is finding 4.
+7. **Ratchet:** no file under `tools/` changed, no new disables, no allowlist growth. Two old tests that asserted "never clears typed text" were replaced by tests of the new rule, not just moved.
+
+## Not verified
+- Nothing was run in a browser or through Angular. Reachability in findings 1 and 2 comes from reading the directives, the form control and the popover engine; only the model results were executed.
+- I did not run the existing specs, typecheck, lint or the ratchet report, so I cannot confirm they pass.
+- Base UI behaviour was read from source, not run. `ComboboxInputGroup.tsx` is not in the `up` folder, so I could not check which group upstream anchors to.
+```
