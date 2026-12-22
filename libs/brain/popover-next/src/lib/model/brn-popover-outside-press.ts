@@ -1,5 +1,5 @@
 import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core';
-import type { BrnPopoverModality } from './brn-popover-model';
+import type { BrnPopoverContext, BrnPopoverModality } from './brn-popover-model';
 
 export type BrnOutsidePressSetting = 'component' | BrnPressPolicy | BrnPressPolicies;
 
@@ -11,11 +11,16 @@ export interface BrnOverlayPressPolicy {
 export type BrnOverlayPageCover = 'backdrop' | 'none';
 
 export interface BrnOutsidePressScene {
-	readonly modality: Readonly<BrnPopoverModality>;
+	readonly modal: BrnPopoverContext['modal'];
 	readonly cover: BrnOverlayPageCover;
 }
 
 export type BrnNamedOutsidePress = 'by-backdrop' | BrnOverlayPressPolicy;
+
+export function brnConfiguredModal(modality: BrnPopoverModality): BrnOutsidePressScene['modal'] {
+	if (modality.blocksPage) return true;
+	return modality.focus === 'trapped' ? 'trap-focus' : false;
+}
 
 export function brnAppPressPolicies(setting: Exclude<BrnOutsidePressSetting, 'component'>): BrnPressPolicies {
 	return typeof setting === 'object' ? setting : { mouse: setting, touch: setting };

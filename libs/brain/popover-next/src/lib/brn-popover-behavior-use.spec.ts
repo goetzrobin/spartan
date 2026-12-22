@@ -2,10 +2,7 @@ import { BrnPopoverBehaviors } from './brn-popover-behavior';
 import { brnDragOutsidePress } from './model/brn-overlay-press-policy';
 import type { BrnOutsidePressScene } from './model/brn-popover-outside-press';
 
-const scene: BrnOutsidePressScene = {
-	modality: { focus: 'trapped', blocksPage: false, scrollLock: 'none' },
-	cover: 'none',
-};
+const scene: BrnOutsidePressScene = { modal: 'trap-focus', cover: 'none' };
 const sloppy = { mouse: 'sloppy', touch: 'sloppy' } as const;
 const announcement = { type: 'announce-hidden' } as const;
 
@@ -20,7 +17,7 @@ describe('the behavior of a popover, and who sets it', () => {
 		});
 	});
 
-	it('asks the policy that was named with the modality and the cover of the press', () => {
+	it('asks the policy that was named with the modal setting and the cover of the press', () => {
 		const behavior = new BrnPopoverBehaviors();
 		const asked: BrnOutsidePressScene[] = [];
 		behavior.use({

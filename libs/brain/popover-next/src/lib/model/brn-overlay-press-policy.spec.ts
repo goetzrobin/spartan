@@ -30,13 +30,12 @@ describe('when an outside press closes an overlay', () => {
 
 	it('uses the setting of the app first, then the policy of the component, and names drag for the popover itself', () => {
 		const component = { mouse: 'sloppy', touch: 'intentional' } as const;
-		const modality = { focus: 'free', blocksPage: false, scrollLock: 'none' } as const;
 		const app = { mouse: 'intentional', touch: 'sloppy' } as const;
 		for (const cover of ['none', 'backdrop'] as const) {
 			expect(brnRegisteredPressPolicy(app, component, cover)).toEqual(app);
 			expect(brnRegisteredPressPolicy('sloppy', component, cover)).toEqual({ mouse: 'sloppy', touch: 'sloppy' });
 			expect(brnRegisteredPressPolicy('component', component, cover)).toEqual(component);
-			const own = brnPopoverOutsidePress({ modality, cover });
+			const own = brnPopoverOutsidePress({ modal: false, cover });
 			expect(brnRegisteredPressPolicy('component', own, cover)).toEqual(brnDragPressPolicy(cover));
 		}
 	});

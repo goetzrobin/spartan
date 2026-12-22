@@ -83,7 +83,7 @@ then "drag".
 1. Done: a component that names no policy has the value `'unnamed'`, and `'by-backdrop'` always follows the
    backdrop (`brnRegisteredPressPolicy`). No behaviour change.
 2. Step A, done: `behavior.use` requires `outsidePress` and may be called once per overlay, a second call throws.
-   `behavior.add` is for directives that only add. The policy gets `{ modality, cover }`. Every library names
+   `behavior.add` is for directives that only add. The policy gets `{ modal, cover }`: the setting as configured, and whether a backdrop is there now. Every library names
    `brnDragOutsidePress`, as before. `brn-popover-library-policies.server.spec.ts` reads the libraries from disk.
    Step B, next: one commit per group with the policy from the table above, ported tests and a migration row that
    names `outsidePress: 'intentional'`. Tell the owner of each library first. helper30 asks for three orders: a
