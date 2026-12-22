@@ -174,7 +174,10 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     trigger, a press on the second does nothing. The engine asks its parent for `open: true` at the second
     trigger, and the parent already has `open` true. After a click on the first trigger this was always so;
     after ArrowDown it is new since `owner-open` names the trigger (before, that press closed the popup). The
-    fix belongs to combobox-next, which gives its parent no trigger id to bind. Test, not run in a gate:
+    fix belongs to the engine (`pressWhileOpen` in `model/brn-popover-press.ts`), not to combobox: in Base UI
+    1.10.0 a popup whose `open` is controlled and already true moves at once, as its trigger id is not
+    controlled (`utils/popups/store.mjs:137-150,235-274`). Same for a hover on another trigger; read, not run.
+    A unit after the hover follow-up. Test, not run in a gate:
     `helper30-engine-tests/brn-combobox-two-triggers.spec.ts` (copy it to
     `libs/brain/combobox-next/src/lib/`). It accepts either answer: the popup moves, or it closes.
 19. Follow-ups of the last review (`last-fixes-review-3-e22eaafad.txt`), before item 17:
@@ -222,6 +225,8 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     command can depend on an earlier one (mount, then focus).
 24. helper32 builds the rename of triggers whose root id changed, after this branch is on main. In the same
     unit: two or more renames in one go are taken for a reused list, and an open popover loses its trigger.
+    helper33 needs the same and has three red tests: a combobox renames its input and its trigger in one pass
+    (`.agents/handoff/helper33-combobox-tests/brn-combobox-changed-id.spec.ts` on `claude/helper33-combobox`).
 25. From helper33:
     - an open request that a listener canceled: nothing to build. `popover.send(...)` returns the decision,
       `kind: 'refused'` for a canceled request (`model/brn-popover-decision.ts`). Combobox reads it (cbx-297);
