@@ -1,5 +1,6 @@
 import {
 	type BrnRegisteredTrigger,
+	brnHoldersLast,
 	brnTriggerHolders,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
@@ -36,6 +37,11 @@ describe('the registered triggers of a popover', () => {
 
 	it('keeps a trigger whose id another one took, for a rename of all', () => {
 		expect(brnWithRenamedTrigger(two, b, 'first').map(({ trigger }) => trigger)).toEqual(['first', 'second']);
+	});
+
+	it('renames the holders last', () => {
+		expect(brnHoldersLast(brnWithRenamedTrigger(two, a, 'second'))).toEqual(['first', 'second']);
+		expect(brnHoldersLast(brnWithRenamedTrigger(two, b, 'first'))).toEqual(['second', 'first']);
 	});
 
 	it('puts a new trigger in the place of the one whose id it takes', () => {

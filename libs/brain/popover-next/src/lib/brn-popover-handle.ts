@@ -3,6 +3,7 @@ import type { BrnHoverGlue } from './brn-popover-hover';
 import type { BrnPopoverInline } from './brn-popover-inline';
 import {
 	type BrnRegisteredTrigger,
+	brnHoldersLast,
 	brnTriggerHolders,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
@@ -47,7 +48,7 @@ interface BrnLoosePayloads<Payload> {
 }
 
 export class BrnPopoverHandle<Payload = unknown> {
-	/** Every registered trigger in the order of registration, also two that use the same id. */
+	/** Every registered trigger, also one whose id another trigger took. */
 	private readonly _registered = signal<readonly BrnRegisteredTrigger<BrnHandleTrigger<Payload>>[]>([]);
 	private readonly _triggers = computed(() => brnTriggerHolders(this._registered()));
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
@@ -57,7 +58,6 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
 
 	public readonly triggers = this._triggers;
-	public readonly elements = computed(() => this._registered().map(({ trigger }) => trigger.element));
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
 	public readonly isOpen = computed(() => this.target()?.api.state().kind === 'open');
 	private readonly _active = computed(() => {
@@ -120,16 +120,17 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	/**
 	 * The owner of the triggers renamed them, so no element is reused. The popover hears it at once:
-	 * whatever else happens in the same pass then finds it with the new id.
+	 * whatever else happens in the same pass then finds it with the new id. A trigger that changed its
+	 * own id in this pass is judged at its end, with the other changes of the pass.
 	 */
 	public ownerRenamed(): void {
-		this._reportRenames();
 		const target = this.target();
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 		const trigger = known === null ? undefined : this._triggers().get(known);
-		for (const each of this._registered()) each.trigger.ownerRenamed();
+		for (const each of brnHoldersLast(this._registered())) each.ownerRenamed();
 		const to = trigger?.registeredAs() ?? null;
-		if (target === null || known === null || to === null || to === known) return;
+		if (target === null || trigger === undefined || known === null || to === null || to === known) return;
+		if (this._beforeRenames !== null) this._beforeRenames = new Map(this._beforeRenames).set(to, trigger);
 		target.send({ type: 'trigger-renamed', from: known, to }, null);
 	}
 
@@ -137,6 +138,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		return {
 			rename: (to, by) => {
 				if (by === 'trigger') this._noteOwnRename(id, to, trigger);
+				else if (this._renames.has(trigger)) this._renames.set(trigger, to);
 				return this._rename(id, to, trigger);
 			},
 			payloadChanged: () => {

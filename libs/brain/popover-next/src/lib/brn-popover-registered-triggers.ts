@@ -36,3 +36,10 @@ export function brnWithRenamedTrigger<Trigger>(
 export function brnTriggerHolders<Trigger>(registered: Registered<Trigger>): ReadonlyMap<BrnTriggerId, Trigger> {
 	return new Map(registered.filter(({ holdsId }) => holdsId).map(({ id, trigger }) => [id, trigger]));
 }
+
+/** For a rename of all: a trigger that shares its id with others and holds it takes the new one last. */
+export function brnHoldersLast<Trigger>(registered: Registered<Trigger>): readonly Trigger[] {
+	const evicted = registered.filter(({ holdsId }) => !holdsId);
+	const holders = registered.filter(({ holdsId }) => holdsId);
+	return [...evicted, ...holders].map(({ trigger }) => trigger);
+}

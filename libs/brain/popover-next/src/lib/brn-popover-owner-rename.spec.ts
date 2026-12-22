@@ -155,8 +155,12 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
+function popover(fixture: ComponentFixture<unknown>): BrnPopover {
+	return fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover);
+}
+
 function owner(fixture: ComponentFixture<unknown>): string | null {
-	return fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover).owner().triggerId();
+	return popover(fixture).owner().triggerId();
 }
 
 describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its triggers (%s)', (_mode, providers) => {
@@ -364,6 +368,44 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		expect(get('two')?.getAttribute('aria-expanded')).toBe('false');
 	});
 
+	describe('two triggers of one id: the one that took it last evicts the other, as in Base UI (popupTriggerMap.ts:59)', () => {
+		async function openWithEvicted(): Promise<ComponentFixture<NamedHost>> {
+			const fixture = TestBed.createComponent(NamedHost);
+			await settle(fixture);
+			fixture.componentInstance.one.set('two');
+			await settle(fixture);
+			get('one')?.click();
+			await settle(fixture);
+			expect(get('popup')).not.toBeNull();
+			return fixture;
+		}
+
+		it('a press on the evicted trigger is an outside press and closes (useDismiss.ts:410)', async () => {
+			const fixture = await openWithEvicted();
+			const send = vi.spyOn(popover(fixture), 'send');
+			get('two')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+			get('two')?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+
+			expect(send.mock.calls.map(([event]) => event.type)).toContain('outside-press');
+		});
+
+		it('only the holder is among the trigger elements', async () => {
+			const fixture = TestBed.createComponent(NamedHost);
+			await settle(fixture);
+			fixture.componentInstance.second.set(false);
+			await settle(fixture);
+			fixture.componentInstance.second.set(true);
+			fixture.componentInstance.one.set('two');
+			await settle(fixture);
+			fixture.componentInstance.one.set('three');
+			await settle(fixture);
+
+			const elements = popover(fixture).parts.triggerElements();
+			expect(elements).toContain(get('one'));
+			expect(elements.filter((element) => element.id === 'first-three')).toEqual([get('one')]);
+		});
+	});
+
 	it('keeps a popup without a trigger at the place of the first one when another takes that place', async () => {
 		const fixture = TestBed.createComponent(NamedHost);
 		fixture.componentInstance.first.set(false);
@@ -385,6 +427,22 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 			.triggers()
 			.keys();
 		expect(first).toBe('first-inner');
+	});
+
+	it('stays with the trigger that holds the name when an evicted one is renamed too, and then removed', async () => {
+		const fixture = TestBed.createComponent(NamedHost);
+		await settle(fixture);
+		fixture.componentInstance.replaced.set(true);
+		await settle(fixture);
+		get('replacement')?.click();
+		await settle(fixture);
+		fixture.componentInstance.names.set('second');
+		await settle(fixture);
+		fixture.componentInstance.first.set(false);
+		await settle(fixture);
+
+		expect(owner(fixture)).toBe('second-one');
+		expect(popover(fixture).parts.triggerElement(toBrnTriggerId('second-one'))).toBe(get('replacement'));
 	});
 
 	it('lets go of a trigger that takes the name of another one and is removed', async () => {
