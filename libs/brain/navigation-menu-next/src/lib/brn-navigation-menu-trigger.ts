@@ -79,6 +79,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			payload: () => undefined,
 			closeDelay: () => this._menu.settings.closeDelay(),
 			press: (): BrnTriggerPress => 'toggles',
+			ownerRenamed: () => undefined,
 		}).unregister;
 		this._item.trigger.set(trigger);
 	}

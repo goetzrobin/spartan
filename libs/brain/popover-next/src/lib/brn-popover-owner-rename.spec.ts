@@ -1,0 +1,171 @@
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	ElementRef,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	type SimpleChanges,
+	inject,
+	input,
+	signal,
+	untracked,
+} from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopover, BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
+import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
+import { toBrnTriggerId } from './model/brn-popover-model';
+
+@Directive({ selector: '[brnTestNames]' })
+class TestNames implements OnChanges {
+	public readonly brnTestNames = input.required<string>();
+	private readonly _popover = inject(BrnPopover);
+
+	ngOnChanges(changes: SimpleChanges<TestNames>): void {
+		if (changes.brnTestNames?.firstChange === false) this._popover.owner().ownerRenamed();
+	}
+}
+
+@Directive({
+	selector: '[brnTestTrigger]',
+	host: { '[id]': '_cell.id()', '[attr.aria-expanded]': 'expanded()', '(click)': 'press($event)' },
+})
+class TestTrigger implements OnChanges, OnInit, OnDestroy {
+	public readonly brnTestTrigger = input.required<string>();
+	private readonly _names = inject(TestNames);
+	private readonly _popover = inject(BrnPopover);
+	protected readonly _cell = new BrnPopoverTriggerCell({
+		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		disabled: () => false,
+		payload: () => undefined,
+		closeDelay: () => 0,
+		press: () => 'toggles',
+		ownerRenamed: () => this._cell.rename(this._name(), 'owner'),
+	});
+
+	ngOnChanges(changes: SimpleChanges<TestTrigger>): void {
+		if (changes.brnTestTrigger?.firstChange === false) this._cell.rename(this._name(), 'trigger');
+	}
+
+	ngOnInit(): void {
+		this._cell.register(this._popover.owner(), this._name());
+	}
+
+	ngOnDestroy(): void {
+		this._cell.unregister();
+	}
+
+	protected expanded(): boolean {
+		return this._popover.isOpen() && this._popover.owner().triggerId() === this._cell.id();
+	}
+
+	protected press(event: MouseEvent): void {
+		const trigger = this._cell.id();
+		if (trigger === null) return;
+		this._popover.send(
+			{ type: 'trigger-press', trigger, input: 'mouse', action: 'activate', release: 'consumed' },
+			event,
+		);
+	}
+
+	private _name() {
+		return toBrnTriggerId(`${untracked(this._names.brnTestNames)}-${untracked(this.brnTestTrigger)}`);
+	}
+}
+
+@Component({
+	imports: [BrnPopoverImports, TestNames, TestTrigger],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [brnTestNames]="names()" [triggerRenamed]="mode()">
+			<button [brnTestTrigger]="one()" data-testid="one">One</button>
+			<button brnTestTrigger="two" data-testid="two">Two</button>
+			@if (extra()) {
+				<button brnTestTrigger="three">Three</button>
+			}
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">Popup</div>
+		</div>
+	`,
+})
+class NamedHost {
+	public readonly names = signal('first');
+	public readonly one = signal('one');
+	public readonly mode = signal<'follow' | 'close'>('follow');
+	public readonly extra = signal(true);
+}
+
+const get = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+	for (let pass = 0; pass < 3; pass++) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+}
+
+describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its triggers (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
+	async function open(trigger: string, mode: 'follow' | 'close' = 'follow'): Promise<ComponentFixture<NamedHost>> {
+		const fixture = TestBed.createComponent(NamedHost);
+		fixture.componentInstance.mode.set(mode);
+		await settle(fixture);
+		get(trigger)?.click();
+		await settle(fixture);
+		expect(get('popup')).not.toBeNull();
+		expect(get(trigger)?.getAttribute('aria-expanded')).toBe('true');
+		return fixture;
+	}
+
+	it.each(['one', 'two'])('stays with trigger %s when all of them get a new id in one pass', async (trigger) => {
+		const fixture = await open(trigger);
+		fixture.componentInstance.names.set('second');
+		await settle(fixture);
+
+		expect([get('one')?.id, get('two')?.id]).toEqual(['second-one', 'second-two']);
+		expect(get(trigger)?.getAttribute('aria-expanded')).toBe('true');
+		expect(get('popup')?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
+
+		get(trigger)?.click();
+		await settle(fixture);
+		expect(get('popup')).toBeNull();
+	});
+
+	it('stays with its trigger when another one is removed in the same pass', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.extra.set(false);
+		await settle(fixture);
+
+		expect(get('one')?.getAttribute('aria-expanded')).toBe('true');
+		get('one')?.click();
+		await settle(fixture);
+		expect(get('popup')).toBeNull();
+	});
+
+	it('stays with a trigger that changes its own name in the same pass', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.one.set('uno');
+		await settle(fixture);
+
+		expect([get('one')?.id, get('two')?.id]).toEqual(['second-uno', 'second-two']);
+		expect(get('one')?.getAttribute('aria-expanded')).toBe('true');
+		get('one')?.click();
+		await settle(fixture);
+		expect(get('popup')).toBeNull();
+	});
+
+	it('closes when triggerRenamed is close', async () => {
+		const fixture = await open('one', 'close');
+		fixture.componentInstance.names.set('second');
+		await settle(fixture);
+
+		expect(get('popup')).toBeNull();
+	});
+});

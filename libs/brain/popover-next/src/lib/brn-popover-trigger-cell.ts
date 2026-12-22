@@ -8,6 +8,7 @@ import {
 	type BrnTriggerCellCommand,
 	type BrnTriggerCellEvent,
 	type BrnTriggerCellState,
+	type BrnTriggerRenamedBy,
 	brnInitialTriggerCell,
 	brnTriggerCellId,
 	brnTriggerCellOwner,
@@ -43,8 +44,8 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 		this._program.send({ type: 'register', owner, id });
 	}
 
-	public rename(id: BrnTriggerId): void {
-		this._program.send({ type: 'rename', id });
+	public rename(id: BrnTriggerId, by: BrnTriggerRenamedBy): void {
+		this._program.send({ type: 'rename', id, by });
 	}
 
 	public payloadChanged(): void {
@@ -87,7 +88,7 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 				return;
 			}
 			case 'relink': {
-				this._program.send({ type: 'linked', id: command.id, link: command.link.rename(command.id) });
+				this._program.send({ type: 'linked', id: command.id, link: command.link.rename(command.id, command.by) });
 				return;
 			}
 			case 'notify-payload': {
