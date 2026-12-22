@@ -190,6 +190,11 @@ describe('Brain Select, for the select of 2.0', () => {
 		['a label by attribute outside a group', '<hlm-select-trigger /><b hlmSelectLabel>L</b>'],
 		['an icon the scanner cannot read', '<hlm-select-trigger><ng-icon name="x"hlm /></hlm-select-trigger>'],
 		['a brain value of 1.x', '<brn-select><hlm-select-trigger><brn-select-value /></hlm-select-trigger></brn-select>'],
+		[
+			'a placeholder on the select and on its value',
+			'<hlm-select placeholder="A"><hlm-select-trigger><hlm-select-value placeholder="B" /></hlm-select-trigger></hlm-select>',
+		],
+		['a placeholder without a value', '<hlm-select placeholder="A"><hlm-select-trigger /></hlm-select>'],
 		['a bound open', '<hlm-select [open]="on"><hlm-select-trigger /></hlm-select>'],
 	])('leaves %s to a person', (_, template) => {
 		expect(convertSelectTemplates('a.html', template, OF_2)).toBeNull();
@@ -224,6 +229,10 @@ describe('Brain Select, for the select of 2.0', () => {
 		try {
 			expect(compile(CONVERTED.map(([, before]) => convertSelectTemplates('a.html', before, OF_2) ?? ''))).toEqual([]);
 			expect(compile([CONVERTED[1][1]])).not.toEqual([]);
+			// what the finding says about a placeholder with markup, and the select that remains then converts
+			const markup =
+				'<hlm-select><hlm-select-trigger><hlm-select-value #selected="hlmSelectValue">@if (selected.value() !== null) { {{ selected.value() }} } @else { <ng-icon name="x" /> Pick }</hlm-select-value></hlm-select-trigger></hlm-select>';
+			expect(compile([convertSelectTemplates('a.html', markup, OF_2) ?? ''])).toEqual([]);
 			// what the finding says about 1.x names that give no error
 			expect(
 				compile([
@@ -334,10 +343,13 @@ describe('Brain Select, for the select of 2.0', () => {
 				'`hlmSelectValuesContent` as an attribute',
 				'`class="flex gap-2"`',
 				'`hlmSelectPlaceholder` or `brnSelectPlaceholder`',
-				'put its text in `placeholder` on the `<hlm-select-value>`',
+				'put its text in `placeholder` on the `<hlm-select-value>`, or one with markup',
+				'in the `@else` of `@if (selected.value() !== null)`; ',
+				'a `placeholder` on the select without a `<hlm-select-value>` in it, or with one that has a `placeholder` already: keep one, on the value',
 				'`value="a"`',
 				'multiple select with []',
 				'`<hlm-select-placeholder>`',
+				'One with markup goes',
 				'`<hlm-select-values-content>`',
 			];
 			const offsets = parts.map((part) => issues?.[0].details?.indexOf(part));
