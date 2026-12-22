@@ -1624,6 +1624,165 @@ No test parses the converted template, and none has a split closing tag, a `>` i
 Both worktrees and their symlinks are removed. Nothing was changed in the main checkout.
 ````
 
+## Independent review of 8639437f, unedited
+
+By a new agent. All HIGH and MEDIUM findings are handled in `69971db9`. HIGH 4 is a line in the finding, not a conversion. Open
+of the low ones: a placeholder without a value stays work by hand, `hlmSelectValue` on an `ng-template` keeps its old name,
+and selectors such as `By.css('hlm-option')` are not reported.
+
+```text
+# Review of 8639437f
+
+**Verdict: request changes.**
+
+For a template that sits in one string or one `.html` file, the new conversion is sound and much better than the parent. The claim still breaks in three ways:
+- A `<hlm-select>` left for a person is often not reported at all.
+- A TypeScript template with `${}` is converted in part, silently.
+- Some 1.x inputs and behaviour are carried over into code that compiles but does something else.
+
+The first two are regressions.
+
+Paths are relative to `libs/cli/src/generators/`. In the inputs:
+- `T` = `<hlm-select-trigger><hlm-select-value /></hlm-select-trigger>`
+- `O` = `<hlm-option value="1">One</hlm-option>`
+
+## Findings
+
+### HIGH 1. A `<hlm-select>` template left by hand is not reported (regression, ran)
+
+`healthcheck/healthchecks/brn-select.ts:16`
+
+`convertSelect` now returns the unchanged text when a template needs a person, so `isChanged` is false. The next condition then skips every file without a brain import and without the text `<brn-select`. That covers any `.html` file with `<hlm-select>` as its root.
+
+**Input A.** `^1.11.3`, one NgModule with `BrnSelectImports`, and two components:
+- `a.html`: `<hlm-select>T<hlm-select-content>O</hlm-select-content></hlm-select>`, which can be converted.
+- `c.html`: `<hlm-select placeholder="Pick"><hlm-select-trigger>{{ l() }}</hlm-select-trigger><hlm-select-content>O</hlm-select-content></hlm-select>`.
+
+What happens: nothing is fixable. The check names the module and `a.html`, which has no problem. It never names `c.html`, the only file that blocks the fix.
+
+**Input B.** The same `c.html`, with a component that imports only `HlmSelectImports`, on brain `^1.11.3` or `^2.0.0`. There are no issues at all, although the file is full of `<hlm-option>`. The same happens inline with `<hlm-select-content *ngIf="ready">`. It is also the state a person reaches after following the first message and removing the brain import.
+
+Expected: a file whose conversion is `null` is always reported, and named as the one that needs work. The parent reported all these files.
+
+### HIGH 2. A template with `${}` is converted in part, and the next run says nothing (regression, ran)
+
+`migrate-brn-select/convert-select.ts:118`, `:135`
+
+Each piece of a template literal is treated as a template of its own. A piece without a 1.x-only element is skipped by `CHANGED_SELECT`, even when it holds the opening `<hlm-select placeholder>` or `<hlm-select-content>`. `elementsOf` never notices a closing tag that has no opening tag. With `<brn-select>` as root the file is left by hand, but with `<hlm-select>` it is not.
+
+Story templates, all with `<hlm-select>` as root:
+
+| Input | Result |
+|---|---|
+| `<hlm-select placeholder="Pick" ${argsToTemplate(args)}>T…O…` | `placeholder` stays on the root, where 2.0 ignores it |
+| `<hlm-select placeholder="Pick"><hlm-select-trigger class="${args.width}">…` | same |
+| `<hlm-select-content class="${args.c}">O</hlm-select-content>` | options renamed, but the content gets no portal and no group |
+| `<hlm-select-content>${label}O</hlm-select-content>` | same |
+
+In every case the check offers the fix, removes the brain import, and the second run has no issues. The parent converted all four correctly. A plain `placeholder` on the root and a content without a portal also pass `ngc` with `strictTemplates`, so the build does not catch them.
+
+Expected: read the whole template expression with its holes blanked out, or return `null` when a piece has an unmatched opening or closing tag of the select.
+
+### HIGH 3. `multiple` and `(openChange)` are carried over and stop working silently (not a regression, conversion ran, compile ran)
+
+`migrate-brn-select/convert-select.ts:104`
+
+1.x `brn-select, hlm-select` had the inputs `multiple`, `open`, `compareWith`, `closeDelay` and `dir` (read from the published alpha.500 package). The current `HlmSelect` has none of them. Multiple selection is a separate element, `hlm-select-multiple`.
+
+- `<brn-select multiple [(ngModel)]="v">` becomes `<hlm-select multiple …>`. It compiles with `strictTemplates` and is a single select bound to an array.
+- `(openChange)="f($event)"` also compiles and never fires. The output is now `stateChanged`. The `Helm Select` check itself rewrites `(openedChange)` to `(openChange)`.
+- `[multiple]="true"` and `[(open)]` do fail the build (NG8002), but the health check says nothing on the second run.
+
+Expected: convert to `hlm-select-multiple`, or leave a root with an input or output that 2.0 lacks to a person.
+
+### HIGH 4. The trigger shows the value instead of the option's text (not a regression, read)
+
+1.x `BrnSelectValue` shows the label of the selected option (`option.getLabel()`). The current one shows `stringifyAsLabel(value, itemToString)`. After the conversion, `<hlm-option value="1">One</hlm-option>` shows "1" in the trigger. An object value without a `label` or `value` field shows JSON. Nothing in the fix or its message mentions `itemToString`.
+
+Expected: at least a line in the finding whenever a converted option's value is not its text.
+
+### MEDIUM 1. A select without a 1.x-only element beside converted options stays 1.x (regression within one `.ts` file, ran)
+
+`migrate-brn-select/convert-select.ts:135`, `:129`
+
+Input: a file with two components. One has the template `O`. The other has `<hlm-select placeholder="Pick">T<hlm-select-content><app-options /></hlm-select-content></hlm-select>`.
+
+The options are renamed and the brain import is removed. The select keeps its placeholder on the root and has no portal. The second run is silent. The parent converted both, because it tested the whole file. The same happens with `const options = '…<hlm-option>…'` in a story, and with a template built by `+` from separate strings.
+
+With the select in its own `.html` file the result is equally broken, and there the parent did the same.
+
+### MEDIUM 2. Any string with an opening `<brn-select` blocks shared code in the whole workspace (regression, ran)
+
+`healthcheck/utils/brain-parts-served.ts:127`, `:146`
+
+Input: a correct NgModule app plus `a.spec.ts` with `expect(html).toContain('<brn-select')`, or a Cypress file with a `<brn-select>${x}</brn-select>` template.
+
+`isKept` is true for that file, so no module, story or shared array is fixed anywhere. Every file says "by hand" without naming the cause. The parent converted the app.
+
+### MEDIUM 3. Scroll buttons are removed without `showScroll` (not a regression, ran and read)
+
+`migrate-brn-select/convert-select.ts:106`
+
+`<hlm-select-scroll-up />` and `<hlm-select-scroll-down />` are deleted. The current content shows them only with the `showScroll` input, so the select loses its buttons silently. Expected: add `showScroll` to the content.
+
+### LOW
+
+- `convert-select.ts:57`: a `placeholder` on a root with no `hlm-select-value` had no visible effect in 1.x, and the parent dropped it correctly. Now the whole file is by hand, even for `placeholder=""`. Regression, ran.
+- `convert-select.ts:91`: one unreadable `<ng-template>` anywhere (`let-x="x"let-y="y"`) leaves the file by hand, even when it is unrelated to the select. Regression, ran.
+- `convert-select.ts:95`: only `<ng-template hlmSelectPortal>` counts as a portal. `<ng-container *hlmSelectPortal>` around a content gets a second portal inside it. Same in the parent, ran.
+- `convert-select.ts:55`: a template reference `#placeholder` on the value counts as a placeholder, so the file is by hand. Regression, contrived, ran.
+- `brn-select.ts:16`: a commented-out `<brn-select>` is reported on every later run. The parent rewrote comments. Ran.
+- `<hlm-select-value><ng-template hlmSelectValue let-v>` is kept as it is, although the directive is now `hlmSelectValueTemplate`. Same in the parent, conversion ran, effect read.
+- Selectors such as `By.css('hlm-option')` and `hlm-option {}` in styles are neither changed nor mentioned. Same in the parent, ran.
+
+## Answers
+
+**(a) Can the claim be broken?** Yes, by HIGH 1 to 4 and MEDIUM 1.
+
+It held for templates in one piece. I ran 10 templates, each raw, with CRLF, and formatted by Prettier at widths 40, 80 and 120 with `css`, `ignore` and `strict` whitespace and both bracket styles. Each ran as `.html` and as an inline backtick template, 400 cases in all. They covered:
+- `@if`, `@for`, `@empty`, `@defer`, `*ngFor`, ICU and i18n placeholders
+- interpolations with `<` and `>`, comments, unquoted attributes
+- forms bindings, two selects, `ng-template`
+
+Results for the new code:
+- All 400 were converted and all results parse.
+- The formatted variants of each template gave the same syntax tree. I read the raw results by eye.
+- No 1.x element was left outside comments.
+- The only finding on a second run was the commented-out `<brn-select>`.
+
+Quoted strings, `\n`, line continuations, escaped backticks and `$&` in a placeholder also came out right.
+
+**(b) What regressed?**
+- *Converted wrongly now, correct before:* `${}` with `<hlm-select>` as root (HIGH 2), and a select without a 1.x-only element beside options in the same file (MEDIUM 1).
+- *By hand now, correct before:* `<brn-select>` templates with `${}` such as `argsToTemplate(args)` or `${ONE}` in an option, templates joined with `+` across an element, a placeholder without a value, an unreadable `ng-template`, and apps with a stray `<brn-select` string.
+- *No longer reported:* HIGH 1.
+- *Better than before:* many Prettier-formatted closing tags, single-quoted and bound placeholders, `*ngIf` on the content, no nested groups, and no line breaks written into quoted strings.
+
+**(c) Do the tests prove it?** Only in part. I ran 19 mutations against the four relevant spec files (178 tests). 11 were caught and 8 survived:
+
+| Surviving mutation | What is untested |
+|---|---|
+| Ignore template heads, middles and tails | `${}` templates have no test (HIGH 2) |
+| Drop `&& !contents.includes('<brn-select')` in `detect` | Reporting of by-hand files without a brain import (HIGH 1) |
+| Any group in the file counts, not only one inside this content | Two selects, one with a group |
+| Any portal in the file counts | Two selects, one with a portal |
+| Skip the `null` check for `ng-template` | Unreadable `ng-template` |
+| Self-closing content returns no edits instead of `null` | `<hlm-select-content />` |
+| Comment without an end | The `$` branch of the comment pattern |
+| Narrow the element names to the known parts | Other `hlm-select-*` parts |
+
+The "leaves … to a person" tests check `fixable: false` and unchanged files. They do not check that the template itself is named, and their component keeps a brain import, which hides HIGH 1.
+
+## Not checked
+
+- Runtime behaviour in a browser. HIGH 4, the missing scroll buttons and the value template are from reading the sources.
+- The full `nx g healthcheck` command with all checks in order, and `formatFiles` after the fix.
+- 1.x releases other than brain and cli 0.0.1-alpha.500 for the old API.
+- The collapsible and toggle fixes that share `brain-parts-served.ts`, beyond running the existing tests.
+- Lint, type check and build of the commit.
+- The items listed as out of scope.
+```
+
 ## Next
 
 1. A decision about the second built app, see State.
