@@ -64,12 +64,15 @@ A component that names nothing gets sloppy for both (`utils/popups/interactions/
 - Dialog without a backdrop: as the popover without one. Dialog with a backdrop: no change.
 - Combobox and navigation menu: a touch drag outside, a scroll for example, no longer closes. The tap still does.
 
-### Open points for the next unit
+### Two points that were open, now closed
 
-- With a sloppy touch policy, a drag on the backdrop of a nested overlay would close both overlays, and a click
-  only the inner one (`brnDraggedOutside`). Write the failing test first.
-- While one open overlay is sloppy for touch and another names "drag", an overlay that reopens during a touch
-  is handled in two ways. This ends when "drag" leaves the union.
+- A touch drag on the backdrop of a nested overlay closes only that overlay, as a click does (`brnDraggedOutside`).
+- An overlay that reopens during a touch is no longer part of it, whatever its policy is (Base UI:
+  `useDismiss.ts:296-304`). This changed four cells of the press table on purpose: `overlay-registered` in the
+  `touching` rows of idle, down, released and canceled, from `touch=t(a)` to `touch=t(-)`.
+
+The `outsidePress` setting is read in the runner (`brnRegisteredPressPolicy`): the app first, then the component,
+then "drag". Still to do: each component names its policy, and the helm popover forwards the input.
 
 ## Triggers with a `disabled` input
 
