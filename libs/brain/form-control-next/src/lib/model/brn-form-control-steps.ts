@@ -20,6 +20,7 @@ import type {
 } from './brn-form-control-model';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnSettingsAfter } from './brn-form-control-settings';
+import { brnFormWriteSeen, brnValueSourceOf } from './brn-form-control-source';
 import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
@@ -279,11 +280,15 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	const step = stepped(state, event, context);
-	if (state.kind === 'destroyed' || step.state.kind === 'destroyed') return step;
+	const raw = stepped(state, event, context);
+	if (state.kind === 'destroyed' || raw.state.kind === 'destroyed') return raw;
+	const written = brnFormWriteSeen(state, raw.state, event);
+	const step = { ...raw, state: written.state, commands: [...raw.commands, ...written.commands] };
 	const before = relayedOf(state);
-	const after = relayedOf(step.state);
-	const valued = context.equal(before.value, after.value) ? step : brnValueRelayed(step, step.state, context);
+	const after = relayedOf(written.state);
+	const valued = context.equal(before.value, after.value)
+		? step
+		: brnValueRelayed(step, written.state, context, brnValueSourceOf(event));
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
 		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),

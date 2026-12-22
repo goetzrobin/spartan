@@ -54,7 +54,11 @@ describe('select/store.ts selectors', () => {
 	});
 
 	it('isSelected: the value decides, not the remembered selected index', () => {
-		const state = step(settled(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
+		const state = step(settled(single('banana')), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'written',
+		}).state;
 		expect(brnSelectSelectedIndex(state, CONTEXT)).toBe(1);
 		expect(brnSelectItemSelected(state, 'b', CONTEXT)).toBe(false);
 		expect(brnSelectItemSelected(state, 'c', CONTEXT)).toBe(true);
@@ -68,12 +72,20 @@ describe('select/store.ts selectors', () => {
 
 describe('select/root/SelectRoot.tsx syncSelectedIndex', () => {
 	it('follows the value while the popup is closed', () => {
-		const state = step(listed(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
+		const state = step(listed(single('banana')), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'written',
+		}).state;
 		expect(brnSelectSelectedIndex(state, CONTEXT)).toBe(2);
 	});
 
 	it('defers the selected index while the popup is open and syncs it when the popup closes', () => {
-		const open = step(settled(single('banana')), { type: 'value-changed', value: single('cherry') }).state;
+		const open = step(settled(single('banana')), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'written',
+		}).state;
 		expect(brnSelectSelectedIndex(open, CONTEXT)).toBe(1);
 		expect(brnSelectSelectedIndex(step(open, { type: 'popup-closed' }).state, CONTEXT)).toBe(2);
 	});
@@ -85,13 +97,21 @@ describe('select/root/SelectRoot.tsx syncSelectedIndex', () => {
 
 describe('internals/itemEquality.ts resolveSelectedIndex', () => {
 	it('keeps the anchor of an open multiple select while it stays selected, also when an earlier item joins', () => {
-		const open = step(settled(multiple('banana')), { type: 'value-changed', value: multiple('banana', 'apple') }).state;
+		const open = step(settled(multiple('banana')), {
+			type: 'value-changed',
+			value: multiple('banana', 'apple'),
+			source: 'written',
+		}).state;
 		const relisted = step(open, changed(entry('a', 'Apple'))).state;
 		expect(brnSelectSelectedIndex(relisted, CONTEXT)).toBe(1);
 	});
 
 	it('re-elects the first selected item once the anchor stops being selected', () => {
-		const open = step(opened(multiple('banana', 'cherry')), { type: 'value-changed', value: multiple('cherry') }).state;
+		const open = step(opened(multiple('banana', 'cherry')), {
+			type: 'value-changed',
+			value: multiple('cherry'),
+			source: 'written',
+		}).state;
 		const relisted = step(open, changed(entry('a', 'Apple'))).state;
 		expect(brnSelectSelectedIndex(relisted, CONTEXT)).toBe(2);
 	});

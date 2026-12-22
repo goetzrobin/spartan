@@ -49,7 +49,11 @@ describe('selection notices', () => {
 	);
 
 	it('still tells every indicator whose item changed when the value changes', () => {
-		const result = step(marked(listed(single('banana'))), { type: 'value-changed', value: single('cherry') });
+		const result = step(marked(listed(single('banana'))), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'written',
+		});
 
 		expect(describeCommands(result.commands)).toBe('selection -b +c');
 	});
