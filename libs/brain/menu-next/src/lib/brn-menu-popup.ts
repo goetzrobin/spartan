@@ -25,12 +25,12 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 	providers: [provideBrnPopoverFamily('brnMenu')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
-		'[attr.role]': '_list() === null ? "menu" : "presentation"',
+		'[attr.role]': '_role()',
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
 		'[attr.dir]': '_menu.direction()',
-		'[attr.aria-labelledby]': '_list() === null ? _labelledBy() : null',
-		'[attr.aria-orientation]': '_list() === null && _menu.orientation() === "horizontal" ? "horizontal" : null',
+		'[attr.aria-labelledby]': '_role() === "presentation" ? null : _labelledBy()',
+		'[attr.aria-orientation]': '_role() === "menu" && _menu.orientation() === "horizontal" ? "horizontal" : null',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
@@ -58,14 +58,31 @@ export class BrnMenuPopup implements OnDestroy {
 	});
 
 	protected readonly _labelledBy = injectBrnMenuLabelledBy();
-	protected readonly _list = this._menu.list;
+	private readonly _list = this._menu.list;
+	/** The popup of a filterable menu is a dialog that holds the input and the menu, its list. */
+	protected readonly _role = computed(() => {
+		if (this._menu.filter !== null) return 'dialog';
+		return this._list() === null ? 'menu' : 'presentation';
+	});
 
 	constructor() {
 		this._popover.behavior.use({
 			initialFocus: () =>
-				this.initialFocus() ?? (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
+				this.initialFocus() ??
+				(this._menu.filter === null
+					? this._plainInitialFocus()
+					: (input) => this._filterInitialFocus(input === 'touch')),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
+	}
+
+	private _plainInitialFocus(): HTMLElement | false {
+		return this._menu.parent === null ? (this._list()?.element ?? this._element) : false;
+	}
+
+	/** A touch opens the on-screen keyboard only when it presses the input itself. */
+	private _filterInitialFocus(touch: boolean): HTMLElement {
+		return (touch ? null : this._menu.filter?.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {
@@ -125,6 +142,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _type(event: KeyboardEvent): boolean {
+		if (this._menu.focusModel() === 'virtual') return false;
 		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
 		const key = {
 			key: event.key,

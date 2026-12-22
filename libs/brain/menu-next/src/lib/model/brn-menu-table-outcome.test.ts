@@ -51,9 +51,7 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'highlight-item': {
 			return `highlight-item(${command.item},${command.reason})`;
 		}
-		case 'focus-popup': {
-			return command.when === 'always' ? command.type : `${command.type}(${command.when})`;
-		}
+		case 'focus-popup':
 		case 'await-render': {
 			return command.type;
 		}

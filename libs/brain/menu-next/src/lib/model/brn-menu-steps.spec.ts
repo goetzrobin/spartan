@@ -18,7 +18,7 @@ function opened(highlight: 'first' | 'last' | 'none', ...then: TestEvent[]): Tes
 }
 
 function rendered(entries: readonly BrnMenuEntry<Item>[] = ENTRIES, open = true): TestEvent {
-	return { type: 'rendered', open, entries };
+	return { type: 'rendered', open, focus: 'outside', entries };
 }
 
 function send(state: TestState, event: TestEvent, override: Partial<BrnMenuContext> = {}) {
@@ -51,7 +51,7 @@ describe('pending highlight on open', () => {
 
 	it('focuses the popup when no item is reachable on entry', () => {
 		const entries = [entry('a', 'aria-disabled', 'Apple'), entry('b', 'native-disabled', 'Banana')];
-		expect(send(opened('first'), rendered(entries)).commands).toEqual([{ type: 'focus-popup', when: 'focus-outside' }]);
+		expect(send(opened('first'), rendered(entries)).commands).toEqual([{ type: 'focus-popup' }]);
 	});
 
 	it('highlights nothing when opened without a highlight and nothing is highlighted', () => {
@@ -62,7 +62,7 @@ describe('pending highlight on open', () => {
 
 	it('moves focus to the popup when opened without a highlight while an item is highlighted', () => {
 		const state = opened('none', { type: 'item-focused', item: 'b' });
-		expect(send(state, rendered()).commands).toEqual([{ type: 'focus-popup', when: 'always' }]);
+		expect(send(state, rendered()).commands).toEqual([{ type: 'focus-popup' }]);
 	});
 
 	it('drops the pending highlight when the menu has closed by the time it rendered', () => {
@@ -217,7 +217,7 @@ describe('highlight set and clear', () => {
 			toItem,
 			submenuOpen,
 		});
-		expect(send(state, leave(false, false)).commands).toEqual([{ type: 'focus-popup', when: 'always' }]);
+		expect(send(state, leave(false, false)).commands).toEqual([{ type: 'focus-popup' }]);
 		expect(send(state, leave(true, false)).commands).toEqual([]);
 		expect(send(state, leave(false, true)).commands).toEqual([]);
 	});

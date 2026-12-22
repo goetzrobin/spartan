@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports, createBrnMenuHandle } from '../index';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
@@ -50,6 +51,70 @@ class PlainMenuHost {
 })
 class TwoTriggersHost {
 	public readonly handle = createBrnMenuHandle();
+}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button brnMenuTrigger [handle]="handle" payload="first" data-testid="first">First</button>
+		<button brnMenuTrigger [handle]="handle" payload="second" data-testid="second">Second</button>
+		<div brnMenu #menu="brnMenu" [handle]="handle" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal>
+				<div brnMenuViewport>
+					<ng-template brnMenuViewportContent>
+						<div brnMenuList data-testid="list">
+							<div brnMenuItem>{{ menu.payload() }}</div>
+						</div>
+					</ng-template>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class ViewportListHost {
+	public readonly handle = createBrnMenuHandle<string>();
+}
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [open]="true">
+			<div brnMenuPopup *brnMenuPortal>
+				@if (swapped()) {
+					<div brnMenuList data-testid="new-list"></div>
+				} @else {
+					<div brnMenuList data-testid="old-list"></div>
+				}
+				@for (extra of extras(); track extra) {
+					<div brnMenuList></div>
+				}
+			</div>
+		</div>
+		<div brnMenu [open]="true" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="keyed-popup">
+				@for (key of [key()]; track key) {
+					<div brnMenuList [attr.data-testid]="'keyed-' + key"></div>
+				}
+			</div>
+		</div>
+		<div brnMenu [open]="true" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="blocks-popup">
+				@if (key() === 'b') {
+					<div brnMenuList data-testid="block-b"></div>
+				}
+				@if (key() === 'a') {
+					<div brnMenuList data-testid="block-a"></div>
+				}
+			</div>
+		</div>
+	`,
+})
+class ListsHost {
+	public readonly swapped = signal(false);
+	public readonly extras = signal<readonly number[]>([]);
+	public readonly key = signal('a');
 }
 
 describe('BrnMenuList in a plain menu', () => {
@@ -159,5 +224,74 @@ it('does not point an inactive trigger at the list [menu-428]', async () => {
 
 	expect(get('first').getAttribute('aria-controls')).toBe(get('list').id);
 	expect(get('second').hasAttribute('aria-controls')).toBe(false);
+	fixture.destroy();
+});
+
+it.each([[[1]], [[1, 2]]])(
+	'reports one error when a popup keeps the extra lists %j beside the first',
+	async (extras) => {
+		const handleError = vi.fn<(error: unknown) => void>();
+		TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError } }] });
+		const fixture = TestBed.createComponent(ListsHost);
+		await settle(fixture);
+		expect(handleError).not.toHaveBeenCalled();
+		fixture.componentInstance.extras.set(extras);
+		await settle(fixture);
+
+		expect(handleError).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				message: expect.stringContaining('BrnMenu: a popup can hold only one brnMenuList.'),
+			}),
+		);
+		fixture.destroy();
+	},
+);
+
+it('takes a list that replaces the first', async () => {
+	const fixture = TestBed.createComponent(ListsHost);
+	await settle(fixture);
+	fixture.componentInstance.swapped.set(true);
+	await settle(fixture);
+
+	expect(find('old-list')).toBeNull();
+	expect(get('new-list').getAttribute('role')).toBe('menu');
+	expect(document.querySelector('[brnMenuPopup]')?.getAttribute('role')).toBe('presentation');
+	fixture.destroy();
+});
+
+it('keeps one list while a viewport changes its content for another trigger', async () => {
+	const fixture = TestBed.createComponent(ViewportListHost);
+	await settle(fixture);
+	await userEvent.click(get('first'));
+	await until(fixture, () => expect(get('list').textContent).toContain('first'));
+
+	const first = get('list');
+	const log = vi.spyOn(console, 'error');
+	await userEvent.click(get('second'));
+
+	await until(fixture, () => expect(get('second').getAttribute('aria-expanded')).toBe('true'));
+	await until(fixture, () => {
+		const controlled = document.getElementById(get('second').getAttribute('aria-controls') ?? '');
+		expect(controlled?.textContent).toContain('second');
+	});
+	expect(first.isConnected).toBe(false);
+	expect(log).not.toHaveBeenCalled();
+	log.mockRestore();
+	fixture.destroy();
+});
+
+it.each([
+	{ order: 'a keyed @for', popup: 'keyed-popup', before: 'keyed-a', after: 'keyed-b' },
+	{ order: 'an earlier @if block', popup: 'blocks-popup', before: 'block-a', after: 'block-b' },
+])('takes a list that $order creates before the old one is removed', async ({ popup, before, after }) => {
+	const fixture = TestBed.createComponent(ListsHost);
+	await settle(fixture);
+	expect(get(before).getAttribute('role')).toBe('menu');
+	fixture.componentInstance.key.set('b');
+	await settle(fixture);
+
+	expect(find(before)).toBeNull();
+	expect(get(after).getAttribute('role')).toBe('menu');
+	expect(get(popup).getAttribute('role')).toBe('presentation');
 	fixture.destroy();
 });

@@ -313,7 +313,7 @@ describe('BrnMenuTrigger openOnHover', () => {
 		fixture.destroy();
 	});
 
-	it('reports a close after the parent declined a hover open without canceling it [menu-112]', async () => {
+	it('reports no close after the parent declined a hover open without canceling it, unlike Base UI [menu-112]', async () => {
 		const fixture = TestBed.createComponent(ControlledHost);
 		fixture.componentInstance.hover.set('decline');
 		await settle(fixture);

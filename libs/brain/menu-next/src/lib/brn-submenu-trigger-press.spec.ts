@@ -112,6 +112,26 @@ describe('BrnSubmenuTrigger presses', () => {
 		});
 	});
 
+	it('opens the submenu on Enter after a screen reader press whose click never came', async () => {
+		fixture.componentInstance.hoverOpens.set(false);
+		await settle(fixture);
+		screenReaderMouseDown(get('more'));
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+		await userEvent.keyboard('{ArrowLeft}');
+		await until(fixture, () => {
+			expect(find('submenu')).toBeNull();
+		});
+		expect(document.activeElement).toBe(get('more'));
+
+		await userEvent.keyboard('{Enter}');
+
+		await until(fixture, () => {
+			expect(find('submenu')).not.toBeNull();
+		});
+	});
+
 	it('opens a submenu on a tap without giving its popup the focus, as a submenu popup takes no initial focus', async () => {
 		get('more').focus();
 		tap(get('more'));

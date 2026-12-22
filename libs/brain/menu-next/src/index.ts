@@ -1,7 +1,10 @@
 import { BrnMenu, BrnSubmenu } from './lib/brn-menu';
 import { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
 import { BrnMenuCheckboxItem, BrnMenuRadioGroup, BrnMenuRadioItem } from './lib/brn-menu-checks';
+import { BrnMenuEmpty } from './lib/brn-menu-empty';
+import { BrnMenuFilter } from './lib/brn-menu-filter';
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
+import { BrnMenuClear, BrnMenuInput } from './lib/brn-menu-input';
 import { BrnMenuItem } from './lib/brn-menu-item';
 import {
 	BrnMenuCheckboxItemIndicator,
@@ -31,8 +34,16 @@ export {
 	provideBrnMenuConfigLayer,
 	type BrnMenuConfig,
 } from './lib/brn-menu-config';
+export { BrnMenuEmpty } from './lib/brn-menu-empty';
+export {
+	BrnMenuFilter,
+	type BrnMenuAutoHighlight,
+	type BrnMenuFilterChangeDetails,
+	type BrnMenuFilterFn,
+} from './lib/brn-menu-filter';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
+export { BrnMenuClear, BrnMenuInput } from './lib/brn-menu-input';
 export {
 	BrnMenuItem,
 	type BrnMenuChangeReason,
@@ -72,6 +83,10 @@ export const BrnMenuImports = [
 	BrnMenuPortal,
 	BrnMenuPopup,
 	BrnMenuList,
+	BrnMenuFilter,
+	BrnMenuInput,
+	BrnMenuClear,
+	BrnMenuEmpty,
 	BrnMenuArrow,
 	BrnMenuViewport,
 	BrnMenuViewportContent,

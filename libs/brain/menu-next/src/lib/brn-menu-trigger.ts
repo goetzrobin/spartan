@@ -50,7 +50,7 @@ export function brnMenuPressInput(event: PointerEvent): BrnPressInput {
 	exportAs: 'brnMenuTrigger',
 	host: {
 		'[id]': 'triggerId()',
-		'aria-haspopup': 'menu',
+		'[attr.aria-haspopup]': '_hasPopup()',
 		'[attr.aria-expanded]': '_active()',
 		'[attr.aria-controls]': '_active() ? _controls() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
@@ -86,6 +86,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		return handle === undefined ? this._parent : handle.store();
 	});
 	private readonly _popover = computed(() => this._menu()?.popover ?? null);
+	protected readonly _hasPopup = computed(() => ((this._menu()?.filter ?? null) === null ? 'menu' : 'dialog'));
 	protected readonly _controls = computed(() => this._menu()?.controlledId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');

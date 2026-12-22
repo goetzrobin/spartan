@@ -77,6 +77,20 @@ From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects me
 cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
 about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
+### Same as upstream, reported by the round 6 review and kept
+
+- With a `brnMenuList`, a pointer that leaves an item focuses the popup, not the list: Base UI
+  `packages/react/src/utils/popups/interactions/useListNavigation.ts:692-723` focuses the floating
+  element (ours: `brn-menu-steps.ts`, `leftItem`).
+- `closeOnPointerReversal` misses a reversal of 2 px or less per move: ng-primitives
+  `packages/ng-primitives/internal/src/hover-bridge/hover-bridge-controller.ts:300-307` compares with the
+  last point only (ours: `core/pure/src/pointer-reversal.ts`).
+- Base UI defines nothing for two lists in one popup (`packages/react/src/menu/list/MenuList.tsx:21,38`:
+  the last ref wins). Ours throws, by the lead's decision.
+- Engine gap, passed to helper30: the trigger cell has no event for a cancelled pointer, so after a
+  screen reader press without a click a bare `click()` is swallowed
+  (`popover-next/src/lib/model/brn-popover-trigger-cell.ts:157-166`).
+
 ### Gotchas (helper29)
 
 - The container's browser is build 1243 and the repo's Playwright expects 1255. Point

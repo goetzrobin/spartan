@@ -50,20 +50,39 @@ export interface BrnMenuIndicatorPresenceRef {
 
 export const BRN_MENU_INDICATOR_PRESENCE = new InjectionToken<BrnMenuIndicatorPresenceRef>('BrnMenuIndicatorPresence');
 
+export interface BrnMenuIndicatorSource {
+	readonly indicators: BrnMenuIndicatorOwner;
+	readonly checked: Signal<boolean>;
+}
+
+export interface BrnMenuIndicatorPresence extends Pick<BrnIndicatorPresence, 'state' | 'keepMountedChanged'> {
+	/** Call from `ngOnInit`: only then may the owner ask for a display, as `checked` reads inputs. */
+	attached(): void;
+}
+
 export function brnMenuIndicatorPresence(
-	owner: BrnMenuIndicatorOwner,
-	checked: () => boolean,
+	source: BrnMenuIndicatorSource,
 	surface: BrnIndicatorSurface,
-): BrnIndicatorPresence {
+): BrnMenuIndicatorPresence {
 	const presence = brnIndicatorPresence(surface);
-	const remove = owner.add({
-		readDisplay: () => {
-			presence.displayChanged(untracked(checked));
-		},
-	});
-	inject(DestroyRef).onDestroy(() => {
-		remove();
+	const destroyRef = inject(DestroyRef);
+	destroyRef.onDestroy(() => {
 		presence.destroyed();
 	});
-	return presence;
+	return {
+		state: presence.state,
+		keepMountedChanged: () => {
+			presence.keepMountedChanged();
+		},
+		attached: () => {
+			presence.attached(untracked(source.checked));
+			destroyRef.onDestroy(
+				source.indicators.add({
+					readDisplay: () => {
+						presence.displayChanged(untracked(source.checked));
+					},
+				}),
+			);
+		},
+	};
 }

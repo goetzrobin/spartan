@@ -26,7 +26,7 @@ import {
 	nextBrnMenuCheckState,
 } from './model/brn-menu-check-model';
 
-const ITEM_INPUTS = ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
+const ITEM_INPUTS = ['hidden', 'disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'];
 
 const CHECKBOX_ITEM: BrnMenuItemKind = { ...BRN_MENU_PLAIN_ITEM, role: 'menuitemcheckbox', closesByDefault: false };
 
@@ -97,7 +97,8 @@ export class BrnMenuCheckboxItem implements OnChanges {
 	public readonly highlighted = this._item.highlighted;
 	public readonly disabled = this._item.isDisabled;
 
-	ngOnChanges(_changes: SimpleChanges<BrnMenuCheckboxItem>): void {
+	ngOnChanges(changes: SimpleChanges<BrnMenuCheckboxItem>): void {
+		if (changes.checkedInput === undefined && changes.defaultChecked === undefined) return;
 		this.indicators.checkSourceChanged();
 	}
 
@@ -123,7 +124,7 @@ export class BrnMenuCheckboxItem implements OnChanges {
 @Directive({
 	selector: '[brnMenuRadioGroup]',
 	exportAs: 'brnMenuRadioGroup',
-	hostDirectives: [BrnMenuGroup],
+	hostDirectives: [{ directive: BrnMenuGroup, inputs: ['hidden'] }],
 	host: {
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
@@ -147,7 +148,8 @@ export class BrnMenuRadioGroup<Value = unknown> implements OnChanges {
 		);
 	});
 
-	ngOnChanges(_changes: SimpleChanges<BrnMenuRadioGroup<Value>>): void {
+	ngOnChanges(changes: SimpleChanges<BrnMenuRadioGroup<Value>>): void {
+		if (changes.valueInput === undefined && changes.defaultValue === undefined) return;
 		this.indicators.checkSourceChanged();
 	}
 
@@ -197,7 +199,8 @@ export class BrnMenuRadioItem<Value = unknown> implements OnChanges {
 
 	public readonly indicators = this._group.indicators;
 
-	ngOnChanges(_changes: SimpleChanges<BrnMenuRadioItem<Value>>): void {
+	ngOnChanges(changes: SimpleChanges<BrnMenuRadioItem<Value>>): void {
+		if (changes.value === undefined) return;
 		this.indicators.checkSourceChanged();
 	}
 

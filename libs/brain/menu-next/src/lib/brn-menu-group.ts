@@ -1,6 +1,16 @@
-import { Directive, computed, contentChildren, inject, input } from '@angular/core';
+import {
+	Directive,
+	type OnDestroy,
+	type OnInit,
+	booleanAttribute,
+	computed,
+	contentChildren,
+	inject,
+	input,
+} from '@angular/core';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { BrnMenuStore } from './brn-menu-store';
 
 @Directive({
 	selector: '[brnMenuGroupLabel]',
@@ -38,9 +48,17 @@ function brnRequiredGroup(): BrnMenuGroup {
 	host: {
 		role: 'group',
 		'[attr.aria-labelledby]': 'labelId()',
+		'[hidden]': '_hidden()',
 	},
 })
-export class BrnMenuGroup {
+export class BrnMenuGroup implements OnInit, OnDestroy {
+	public readonly hidden = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	public readonly menu = inject(BrnMenuStore, { optional: true });
+	public readonly filterKey = inject(BrnPopoverIds).next('menu-group');
+	protected readonly _hidden = computed(
+		() => this.hidden() || (this.menu?.filter?.groupHidden(this.filterKey) ?? false),
+	);
 	private readonly _labels = contentChildren(BrnMenuGroupLabel, { descendants: true });
 	public readonly labelId = computed(
 		() =>
@@ -49,6 +67,14 @@ export class BrnMenuGroup {
 				.at(-1)
 				?.labelId() ?? null,
 	);
+
+	ngOnInit(): void {
+		this.menu?.filter?.groupAdded(this.filterKey);
+	}
+
+	ngOnDestroy(): void {
+		this.menu?.filter?.groupRemoved(this.filterKey);
+	}
 }
 
 @Directive({

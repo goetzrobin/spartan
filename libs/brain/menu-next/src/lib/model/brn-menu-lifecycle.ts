@@ -3,10 +3,12 @@ import { brnMenuGraceStopped } from './brn-menu-grace';
 import {
 	BRN_MENU_FREE,
 	type BrnMenuEntry,
+	type BrnMenuEvent,
 	type BrnMenuFocusAsk,
 	type BrnMenuFocusCommand,
 	type BrnMenuLive,
 	type BrnMenuPending,
+	type BrnMenuRenderedFocus,
 	type BrnMenuState,
 	type BrnMenuStepCommand,
 	type BrnMenuStepped,
@@ -70,18 +72,18 @@ function entered<Item>(
 	entries: readonly BrnMenuEntry<Item>[],
 	pending: BrnMenuPending,
 	highlighted: Item | null,
+	focus: BrnMenuRenderedFocus,
 ): BrnMenuFocusCommand<Item> | null {
 	switch (pending) {
 		case 'first':
 		case 'last': {
 			const reachable = entries.map((entry) => brnMenuReachable(entry.focusability, 'entry'));
 			const entry = entries[brnMenuEntryIndex(reachable, pending)];
-			return entry === undefined
-				? { type: 'focus-popup', when: 'focus-outside' }
-				: { type: 'focus-item', item: entry.item, scroll: 'reveal' };
+			if (entry !== undefined) return { type: 'focus-item', item: entry.item, scroll: 'reveal' };
+			return focus === 'inside' ? null : { type: 'focus-popup' };
 		}
 		case 'none': {
-			return highlighted === null ? null : { type: 'focus-popup', when: 'always' };
+			return highlighted === null ? null : { type: 'focus-popup' };
 		}
 	}
 }
@@ -89,8 +91,7 @@ function entered<Item>(
 /** The step for a rendered popup: an opening becomes browsing and focuses its entry. */
 export function brnMenuRendered<Item>(
 	state: BrnMenuLive<Item>,
-	open: boolean,
-	entries: readonly BrnMenuEntry<Item>[],
+	event: Extract<BrnMenuEvent<Item>, { type: 'rendered' }>,
 ): BrnMenuStepped<Item> {
 	switch (state.kind) {
 		case 'idle': {
@@ -110,8 +111,8 @@ export function brnMenuRendered<Item>(
 				highlightReason: state.highlightReason,
 				pointer: state.pointer,
 			};
-			if (!open) return brnMenuStepOf({ kind: 'idle', ...base });
-			const focus = entered(entries, state.pending, state.highlighted);
+			if (!event.open) return brnMenuStepOf({ kind: 'idle', ...base });
+			const focus = entered(event.entries, state.pending, state.highlighted, event.focus);
 			const entry = focus?.type === 'focus-item' ? focus.item : null;
 			const ask = focus === null ? null : { command: focus, reason: 'none' as const };
 			return brnMenuStepOf(brnMenuBrowsing({ ...base, entry }), [], ask);

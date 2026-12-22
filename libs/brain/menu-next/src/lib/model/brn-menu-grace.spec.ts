@@ -29,7 +29,7 @@ import { nextBrnMenuState } from './brn-menu-update';
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'none' },
-	{ type: 'rendered', open: true, entries: ENTRIES },
+	{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
 const LEFT = {

@@ -62,7 +62,7 @@ describe('BrnMenu root open change requests through a handle', () => {
 		fixture.destroy();
 	});
 
-	it('reports two identical requests made in one tick twice [menu-114]', async () => {
+	it('reports two identical requests made in one tick once, unlike Base UI [menu-114]', async () => {
 		const fixture = TestBed.createComponent(TwoTriggerHost);
 		await settle(fixture);
 		fixture.componentInstance.handle.open('trigger-b');
