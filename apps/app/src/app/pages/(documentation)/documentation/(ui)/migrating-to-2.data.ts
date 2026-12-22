@@ -1171,6 +1171,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Replace <ng-template brnCommandEmpty> or *brnCommandEmpty with an element that carries brnCommandEmpty (or <hlm-command-empty>), and drop hlmCommandEmptyState.',
 			},
 			{
+				id: 'dialog-open',
+				kind: 'api',
+				lib: 'helm',
+				from: "hlm-command-dialog [state]=\"'open' | 'closed'\" and (stateChange)",
+				to: 'hlm-command-dialog [open] (boolean), defaultOpen and (openChange), on dialog-next',
+				by: 'agent',
+				note: 'The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog. On 1.x the dialog could still close itself under a one-way [state].',
+				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), which replaces (stateChange), because nothing else can close the dialog. A binding that only sets the start value becomes defaultOpen as well.',
+			},
+			{
 				id: 'dialog-content-class',
 				kind: 'api',
 				lib: 'helm',
@@ -1179,16 +1189,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'shadcn CommandDialog takes no content class either; its classes live in the copied file.',
 				step: 'Style the dialog through a class on hlm-command inside it, or edit the copied hlm-command-dialog file.',
-			},
-			{
-				id: 'dialog-open',
-				kind: 'api',
-				lib: 'helm',
-				from: "hlm-command-dialog [state]=\"'open' | 'closed'\" and (stateChange)",
-				to: 'hlm-command-dialog [open] (boolean), defaultOpen and (openChange), on dialog-next',
-				by: 'script',
-				note: 'The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog.',
-				step: 'Bind [open]="state === \'open\'" and (openChange) in place of [state] and (stateChange).',
 			},
 			{
 				id: 'dialog-closed',
