@@ -1869,7 +1869,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'open',
 				by: 'agent',
 				note: 'open takes a boolean where state took open or closed. A bound open makes the parent its only writer.',
-				step: 'Bind [open] to a boolean, and write the new value back in (openChange).',
+				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because nothing else can close it.',
 			},
 			{
 				id: 'context-options',
@@ -5684,7 +5684,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'open',
 				by: 'agent',
 				note: 'open takes a boolean where state took open or closed. A bound open makes the parent its only writer.',
-				step: 'Bind [open] to a boolean, and write the new value back in (openChange).',
+				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because nothing else can close it.',
 			},
 			{
 				id: 'state-changed',

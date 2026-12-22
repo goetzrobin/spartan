@@ -5,13 +5,23 @@ import type { MigrateBrnSelectGeneratorSchema } from './schema';
 /** What a template with the 1.x select had and 2.0 never had. */
 export const SELECT_ONLY_IN_1X = /<hlm-option(?![\w-])|<hlm-select-scroll-(?:up|down)(?![\w-])/;
 
+/** The import of the brain select, in either quotes. */
+export const BRAIN_SELECT_IMPORT = /['"]@spartan-ng\/brain\/select['"]/;
+/** The files of the helm select, which is built on the brain select. */
+export const HELM_SELECT_FILE = /hlm-select(-.*)?\.ts$/;
+
 /** Whether a file serves the brain select as attributes, which has no helm select in its place. */
 export const usesBrainSelectParts = (tree: Tree) =>
-	brainPartsServed(tree, /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/);
+	brainPartsServed(tree, {
+		part: /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/,
+		library: '@spartan-ng/brain/select',
+		isHelm: (file) => HELM_SELECT_FILE.test(file),
+	});
 
 export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: MigrateBrnSelectGeneratorSchema) {
-	updateImports(tree);
-	replaceSelector(tree);
+	const keepsBrain = usesBrainSelectParts(tree);
+	updateImports(tree, keepsBrain);
+	replaceSelector(tree, keepsBrain);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
@@ -21,14 +31,13 @@ export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: Migr
 /**
  * Update imports
  */
-function updateImports(tree: Tree) {
-	const keepsBrain = usesBrainSelectParts(tree);
+function updateImports(tree: Tree, keepsBrain: (file: string) => boolean) {
 	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/)) {
+		if (HELM_SELECT_FILE.test(path)) {
 			return;
 		}
 
@@ -38,9 +47,9 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (content.includes('@spartan-ng/brain/select') && !keepsBrain(path)) {
+		if (BRAIN_SELECT_IMPORT.test(content) && !keepsBrain(path)) {
 			content = content
-				.replace(`import { BrnSelectImports } from '@spartan-ng/brain/select';`, '')
+				.replace(/import\s*\{\s*BrnSelectImports,?\s*\}\s*from\s*['"]@spartan-ng\/brain\/select['"];?/g, '')
 				.replace(/BrnSelectImports,?\s?/g, '');
 		}
 
@@ -48,14 +57,13 @@ function updateImports(tree: Tree) {
 	});
 }
 
-function replaceSelector(tree: Tree) {
-	const keepsBrain = usesBrainSelectParts(tree);
+function replaceSelector(tree: Tree, keepsBrain: (file: string) => boolean) {
 	visitCodeOf1x(tree, SELECT_ONLY_IN_1X, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/)) {
+		if (HELM_SELECT_FILE.test(path)) {
 			return;
 		}
 

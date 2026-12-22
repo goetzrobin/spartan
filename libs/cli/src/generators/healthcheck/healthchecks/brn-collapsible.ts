@@ -1,4 +1,5 @@
 import {
+	BRAIN_COLLAPSIBLE_IMPORT,
 	BRN_COLLAPSIBLE,
 	migrateCollapsibleGenerator,
 	usesBrainCollapsibleParts,
@@ -27,7 +28,7 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (contents.includes("'@spartan-ng/brain/collapsible'") || BRN_COLLAPSIBLE.test(contents)) {
+			if (BRAIN_COLLAPSIBLE_IMPORT.test(contents) || BRN_COLLAPSIBLE.test(contents)) {
 				if (keepsBrain(file)) {
 					failure(
 						`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: write \`<hlm-collapsible>\` and its parts by hand.`,

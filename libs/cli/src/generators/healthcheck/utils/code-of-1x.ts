@@ -41,31 +41,51 @@ export function visitCodeOf1x(tree: Tree, onlyIn1x: RegExp | null, visitor: (fil
 	});
 }
 
+/** What tells the brain parts of a library from everything else. */
+export interface BrainParts {
+	/** A brain part in a template that has no helm part in its place. */
+	part: RegExp;
+	/** The entry point of the brain library. */
+	library: string;
+	/** Files of the helm library itself, which is built on the brain parts. */
+	isHelm(file: string): boolean;
+}
+
 /**
- * Tells whether a template that a file serves uses one of the brain parts `part` finds. The text of a file counts as a
- * whole: a template can also be a constant, or an argument in a story or a test. A component with `imports` of its own
- * serves its own templates. Everything else can serve any template of the workspace: a module, an array that components
- * share, a story, and a component that a module declares, because the two have to change together.
+ * Tells whether a template that a file serves uses a brain part. The answers are about the workspace as it is now, also
+ * after a fix has changed some of its files, because an import and the templates it serves have to change together.
+ *
+ * The text of a file counts as a whole: a template can also be a constant, or an argument in a story or a test. A
+ * component that imports the brain library itself serves its own templates. Everything else can serve any template of
+ * the workspace: a module, an array that components share, a story, and a component that gets the parts from one of them.
  */
-export function brainPartsServed(tree: Tree, part: RegExp): (file: string) => boolean {
-	const read = (path: string) => tree.read(path, 'utf-8') ?? '';
-	let inWorkspace: boolean | undefined;
-	const isAnywhere = () => {
-		if (inWorkspace !== undefined) return inWorkspace;
-		let found = false;
-		visitUserFiles(tree, (path) => {
-			if (!found && /\.(?:ts|html)$/.test(path)) found = part.test(read(path));
-		});
-		inWorkspace = found;
-		return found;
+export function brainPartsServed(tree: Tree, { part, library, isHelm }: BrainParts): (file: string) => boolean {
+	const texts = new Map<string, string>();
+	const owners = new Map<string, string[]>();
+	visitUserFiles(tree, (file) => {
+		if ((!file.endsWith('.ts') && !file.endsWith('.html')) || isHelm(file)) return;
+		const text = tree.read(file, 'utf-8') ?? '';
+		texts.set(file, text);
+		for (const template of templateFilesOf(tree, file, text)) {
+			owners.set(template, [...(owners.get(template) ?? []), file]);
+		}
+	});
+	const uses = (file: string) => part.test(texts.get(file) ?? '');
+	const isAnywhere = [...texts.keys()].some(uses);
+	const imports = new RegExp(`['"]${library}['"]`);
+
+	const componentKeeps = (file: string) => {
+		const text = texts.get(file) ?? '';
+		if (uses(file) || templateFilesOf(tree, file, text).some(uses)) return true;
+		const servesItself = text.includes('@Component') && !text.includes('@NgModule') && imports.test(text);
+		return !servesItself && isAnywhere;
 	};
-	return (file) => {
-		const component = componentOf(tree, file) ?? '';
-		if (part.test(read(file))) return true;
-		const templates = templateFilesOf(tree, file.replace(/\.html$/, '.ts'), component);
-		if (part.test(component) || templates.some((path) => part.test(read(path)))) return true;
-		const servesItself =
-			component.includes('@Component') && !component.includes('@NgModule') && /\bimports\s*:/.test(component);
-		return !servesItself && isAnywhere();
+	const templateKeeps = (file: string) => {
+		const components = owners.get(file) ?? [];
+		return uses(file) || (components.length === 0 ? isAnywhere : components.some(componentKeeps));
 	};
+	return (file) =>
+		file.endsWith('.html')
+			? templateKeeps(file)
+			: componentKeeps(file) || templateFilesOf(tree, file, texts.get(file) ?? '').some(templateKeeps);
 }

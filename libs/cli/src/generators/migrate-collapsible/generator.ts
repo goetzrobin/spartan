@@ -6,13 +6,21 @@ import type { MigrateCollapsibleGeneratorSchema } from './schema';
 /** The 1.x element, and not the css variable `--brn-collapsible-content-height`. */
 export const BRN_COLLAPSIBLE = /(?<![\w-])brn-collapsible/;
 
+/** The import of the brain collapsible, in either quotes. */
+export const BRAIN_COLLAPSIBLE_IMPORT = /['"]@spartan-ng\/brain\/collapsible['"]/;
+
 /** Whether a file serves the root or the content as attributes, which the helm elements do not replace. */
 export const usesBrainCollapsibleParts = (tree: Tree) =>
-	brainPartsServed(tree, /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/);
+	brainPartsServed(tree, {
+		part: /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/,
+		library: '@spartan-ng/brain/collapsible',
+		isHelm: (file) => HELM_COLLAPSIBLE_FILES.some((name) => file.endsWith(name)),
+	});
 
 export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: MigrateCollapsibleGeneratorSchema) {
-	updateImports(tree);
-	replaceSelector(tree);
+	const keepsBrain = usesBrainCollapsibleParts(tree);
+	updateImports(tree, keepsBrain);
+	replaceSelector(tree, keepsBrain);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
@@ -22,8 +30,7 @@ export async function migrateCollapsibleGenerator(tree: Tree, { skipFormat }: Mi
 /**
  * Update imports remove BrnCollapsible import
  */
-function updateImports(tree: Tree) {
-	const keepsBrain = usesBrainCollapsibleParts(tree);
+function updateImports(tree: Tree, keepsBrain: (file: string) => boolean) {
 	visitCodeOf1x(tree, null, (path) => {
 		// skip the Helm Collapsible and Trace implementations
 		if (HELM_COLLAPSIBLE_FILES.some((name) => path.endsWith(name))) {
@@ -36,7 +43,7 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (content.includes("'@spartan-ng/brain/collapsible'") && !keepsBrain(path)) {
+		if (BRAIN_COLLAPSIBLE_IMPORT.test(content) && !keepsBrain(path)) {
 			const updatedContent = content
 				// Handle `import { * } from '@spartan-ng/brain/collapsible';` including multi-line imports
 				.replace(
@@ -44,13 +51,13 @@ function updateImports(tree: Tree) {
 					"import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';",
 				)
 				// Replace `BrnCollapsibleImports` with optional comma and whitespace
-				.replace(/\bBrnCollapsibleImports\b/, 'HlmCollapsibleImports')
+				.replace(/\bBrnCollapsibleImports\b/g, 'HlmCollapsibleImports')
 				// Replace `BrnCollapsible` with optional comma and whitespace
-				.replace(/\bBrnCollapsible\b/, 'HlmCollapsibleImports')
+				.replace(/\bBrnCollapsible\b/g, 'HlmCollapsibleImports')
 				// Remove `BrnCollapsibleTrigger` with optional comma and whitespace
-				.replace(/\bBrnCollapsibleTrigger\b,?\s?/, '')
+				.replace(/\bBrnCollapsibleTrigger\b,?\s?/g, '')
 				// Remove `BrnCollapsibleContent` with optional comma and whitespace
-				.replace(/\bBrnCollapsibleContent\b,?\s?/, '')
+				.replace(/\bBrnCollapsibleContent\b,?\s?/g, '')
 				// Remove any trailing comma before a closing bracket
 				.replace(/,\s*]/g, ']');
 
@@ -59,8 +66,7 @@ function updateImports(tree: Tree) {
 	});
 }
 
-function replaceSelector(tree: Tree) {
-	const keepsBrain = usesBrainCollapsibleParts(tree);
+function replaceSelector(tree: Tree, keepsBrain: (file: string) => boolean) {
 	// if the element is `<brn-collapsible` then we need to replace it with `<hlm-collapsible`
 	visitCodeOf1x(tree, null, (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {

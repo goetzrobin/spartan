@@ -1,4 +1,9 @@
-import migrateBrnSelectGenerator, { SELECT_ONLY_IN_1X, usesBrainSelectParts } from '../../migrate-brn-select/generator';
+import migrateBrnSelectGenerator, {
+	BRAIN_SELECT_IMPORT,
+	HELM_SELECT_FILE,
+	SELECT_ONLY_IN_1X,
+	usesBrainSelectParts,
+} from '../../migrate-brn-select/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 import { visitCodeOf1x } from '../utils/code-of-1x';
 
@@ -11,7 +16,7 @@ export const brnSelectHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (file.match(/hlm-select(-.*)?\.ts$/)) {
+			if (HELM_SELECT_FILE.test(file)) {
 				return;
 			}
 
@@ -21,7 +26,7 @@ export const brnSelectHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (contents.includes("'@spartan-ng/brain/select'")) {
+			if (BRAIN_SELECT_IMPORT.test(contents)) {
 				const canFix = !keepsBrain(file);
 				failure(
 					`${file}: the select package (@spartan-ng/brain/select) is deprecated. The select now lives in the helm library ${importAlias}/select. Fix: import from \`${importAlias}/select\`, ${canFix ? 'or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'and move the brain parts of its templates by hand'}.`,
