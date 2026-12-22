@@ -175,7 +175,8 @@ describe('an overlay with a press policy', () => {
 		const removed = vi.spyOn(document, 'removeEventListener');
 		register(SLOPPY);
 		member.leave();
-		const listed = (calls: readonly (readonly unknown[])[]) => calls.map(([type, listener]) => [type, listener]);
+		const listed = (calls: readonly (readonly unknown[])[]) =>
+			calls.map(([type, listener, options]) => [type, listener, options]);
 		const [on, off] = [listed(added.mock.calls), listed(removed.mock.calls)];
 		added.mockRestore();
 		removed.mockRestore();

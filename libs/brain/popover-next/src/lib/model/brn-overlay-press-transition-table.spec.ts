@@ -58,7 +58,7 @@ describe('overlay press transition table', () => {
 			for (const touch of ['none', 'started', 'watched', 'lifted']) expect([...kinds]).toContain(`${pointer} ${touch}`);
 	});
 
-	it('has a touching row for every pointer kind, so a touch never changes the pointer and a pointer never the touch', () => {
+	it('has a touching row for every pointer kind, so a started touch never changes the pointer and a pointer never that touch', () => {
 		const touching = Object.keys(table).filter((row) => row.endsWith('/touching'));
 		expect(touching.map(segment).sort()).toEqual(pointerKinds);
 		const stripped = (cell: string) => cell.replace(/ touch=\S+/, '').replace(/ \| dragged\(t\)$/, ' | ');
