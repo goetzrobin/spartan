@@ -195,8 +195,19 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     the lead, not into a commit. Reviews: `program-review-2-f21abbd8b.txt` (of the first, dropped rule) and
     `program-command-lists-b6ee4bb26.txt` (every command list under three rules). The second names the states
     that hang after a throw, on main too: O1 to O5 and O9 end with an explicit answer to a failed
-    `report-change` (helper31); O6 to O8 (a panel, tab or indicator whose view throws while it is created),
-    O10 and O11 are open.
+    `report-change` (helper31). The two drawer keyboard files that review left out are read too (helper30):
+    only DOM calls and timers, no case. Open, on main as well, not part of this unit:
+    - O6 accordion, a panel whose view throws leaves it and later items hanging
+      (`brn-accordion-changes.ts:62-79`, `:173`, `brn-accordion-entries.ts:218-225`);
+    - O7 tabs, the change is not announced and slots hang (`brn-tabs-slots.ts:118`, `:153`,
+      `brn-tabs-proposals.ts:233`);
+    - O8 collapsible (`brn-collapsible-moves.ts:33`, `brn-collapsible-requests.ts:135`, `:144`), radio
+      (`brn-radio-step-parts.ts:134`, `brn-radio-steps.ts:32-36`), select indicator
+      (`brn-select-indicator-steps.ts:56`);
+    - O10 select, a failed Enter swallows the next virtual click (`brn-select-keys.ts:111`);
+    - O11 resizable `brn-resizable-moves.ts:143`, `brn-resizable-steps.ts:240`; input-otp
+      `brn-input-otp-entry.ts:163`; field `brn-field-steps.ts:264-269`; form-control
+      `brn-form-control-popup.ts:20-24`.
     Parked, not on any branch: `run(command, answer)`. The program hands the runner a function that steps the
     command's own result before the events queued meanwhile; once per command, only while it runs, else an
     error; `overlay-true-events` judges it like a send. Written with 9 core tests (never run) and lint tests
