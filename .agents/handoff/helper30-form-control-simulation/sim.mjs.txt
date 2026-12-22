@@ -1,4 +1,6 @@
 import * as N from './new.mjs'; import * as O from './main.mjs';
+// how often a throw cut a command list short under main's rule
+export const cutLists = { count: 0 };
 export function program(isNew, initial, update, run) {
   let state = initial; const q = [];
   return { get state(){return state}, send(ev){
@@ -6,22 +8,25 @@ export function program(isNew, initial, update, run) {
     const errs=[]; let first=true;
     try {
       if (isNew) {
-        const n0 = update(state, q[0]); state=n0.state; try{for(const c of n0.commands) run(c)}catch(e){errs.push(e)}
+        try{ const n0 = update(state, q[0]); state=n0.state; try{for(const c of n0.commands) run(c)}catch(e){errs.push(e)} }catch(e){errs.push(e)}
         q.shift();
         let g=0;
         while(q.length){ if(++g>3000) throw new Error('LOOP');
           try{ const n=update(state,q[0]); state=n.state; try{for(const c of n.commands) run(c)}catch(e){errs.push(e)} }catch(e){errs.push(e)}
           q.shift(); }
-        if(errs.length) throw errs[0];
+        if(errs.length) throw errs.find((e)=>e.message!=='planned')??errs[0];
       } else {
         let g=0;
-        while(q.length){ if(++g>3000) throw new Error('LOOP'); const n=update(state,q[0]); state=n.state; for(const c of n.commands) run(c); q.shift(); }
+        while(q.length){ if(++g>3000) throw new Error('LOOP'); const n=update(state,q[0]); state=n.state; for(const [i,c] of n.commands.entries()) try{ run(c); }catch(e){ if(i<n.commands.length-1) cutLists.count++; throw e; } q.shift(); }
       }
     } finally { q.length=0; }
   }};
 }
 // sc: {plan:{place:[actions]}, eq, touch, owner, emitThrows, limit}
-export function play(isNew, sc, trace) {
+// RULE=1: main's model and runner in both, only the queue rule differs
+const RULE = process.env.RULE === '1';
+export function play(newer, sc, trace) {
+  const isNew = RULE ? false : newer;
   const L = isNew?N:O; const log=[]; const T = trace? (s)=>log.push(s):()=>{};
   const w = { expected:'a', formVal:'a', outcomes:new Map(), props:[], announced:new Map(), bad:[], gDis:[], gRo:[], fDis:[], gVal:[], fVal:null, emitted:[], renders:[], lastInput:undefined, thrown:0, destroyed:false, everLocked:false, cancels:new Set(), lateSettles:[] };
   const governed = sc.governed;
@@ -73,7 +78,7 @@ export function play(isNew, sc, trace) {
     case 'report-touched': c.listener(); return;
     case 'report-field-unfocused': case 'report-field-blurred': return;
     default: throw new Error('cmd '+c.type);} };
-  const p=program(isNew,L.init('a'),(s,e)=>L.next(s,e,ctx()),run);
+  const p=program(newer,L.init('a'),(s,e)=>L.next(s,e,ctx()),run);
   if(sc.owner.includes('input')) { w.lastInput='a'; p.send({type:'value-input-changed',value:'a'}); }
   if(sc.owner.includes('form')){ p.send({type:'form-value-written',value:'a'}); p.send({type:'form-change-registered',listener:(v)=>fire('listener')}); p.send({type:'form-touch-registered',listener:()=>{T('touched'); fire('touched');}}); }
   p.send({type:'initialised'}); w.renders.length=0; if(p.state.fieldReport.kind!=='none') p.send({type:'field-render-passed'});
@@ -98,5 +103,5 @@ export function play(isNew, sc, trace) {
   for(const {id,v} of w.props){ const o=w.outcomes.get(id)||[]; if(o.length===0) bad.push('asker-none'); if(o.length>1) bad.push('asker-many');
     const an=w.announced.get(id)||0; if(an>1) bad.push('announced-twice');
     if(!w.destroyed&&!w.everLocked&&!w.cancels.has(id)&&an===0&&o.includes('refused')) bad.push('refused-though-open'); }
-  return {bad:[...new Set(bad)],log,value:s.value,w,state:s};
+  return {bad:[...new Set(bad)],end:JSON.stringify([s,w.emitted,w.formVal,[...w.outcomes],w.gDis,w.gRo,w.gVal,w.fDis]),log,value:s.value,w,state:s};
 }

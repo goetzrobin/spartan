@@ -52,7 +52,7 @@ describe('brnProgram', () => {
 		});
 	});
 
-	it('drops the queue when a step throws, so the next send steps again', () => {
+	it('steps the next send after an update that threw', () => {
 		TestBed.runInInjectionContext(() => {
 			const program = brnProgram<number, Event, Command, number>({
 				initial: 0,
@@ -141,6 +141,227 @@ describe('brnProgram', () => {
 			box.program = program;
 			expect(program.send({ type: 'add', amount: 1 })).toEqual({ kind: 'stepped', result: 0 });
 			expect(program.state()).toBe(1);
+		});
+	});
+
+	describe('when a command throws', () => {
+		interface Step {
+			readonly name: string;
+			readonly throws?: readonly string[];
+			readonly sends?: readonly Step[];
+			readonly disposes?: boolean;
+			readonly update?: 'throws';
+		}
+
+		function start() {
+			const order: string[] = [];
+			const errors: Error[] = [];
+			const fail = (what: string): never => {
+				const error = new Error(what);
+				errors.push(error);
+				throw error;
+			};
+			const box: { program: BrnProgram<readonly string[], Step, string> | null } = { program: null };
+			const program = brnProgram<readonly string[], Step, () => void, string>({
+				initial: [],
+				update: (state, event) => {
+					if (event.update === 'throws') fail(`update of ${event.name}`);
+					return {
+						state: [...state, event.name],
+						commands: [
+							() => {
+								order.push(`first of ${event.name}`);
+								for (const sent of event.sends ?? []) box.program?.send(sent);
+								if (event.disposes) box.program?.dispose();
+								if (event.throws?.includes('first')) fail(`first of ${event.name}`);
+							},
+							() => {
+								order.push(`second of ${event.name}`);
+								if (event.throws?.includes('second')) fail(`second of ${event.name}`);
+							},
+						],
+						result: event.name,
+					};
+				},
+				run: (command) => {
+					command();
+				},
+			});
+			box.program = program;
+			return { program, order, errors };
+		}
+
+		function thrownBy(run: () => unknown): unknown {
+			try {
+				run();
+			} catch (error) {
+				return error;
+			}
+			return 'nothing';
+		}
+
+		function messages(error: unknown): unknown {
+			if (error instanceof AggregateError) return error.errors.map((each: Error) => each.message);
+			return error instanceof Error ? error.message : error;
+		}
+
+		it('skips the later commands of the step, keeps the state and throws the error itself', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program, order, errors } = start();
+				const error = thrownBy(() => program.send({ name: 'a', throws: ['first'] }));
+				expect(messages(error)).toBe('first of a');
+				expect(error).toBe(errors[0]);
+				expect(order).toEqual(['first of a']);
+				expect(program.state()).toEqual(['a']);
+			});
+		});
+
+		it('steps the events that were queued, the one the throwing command sent too', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program, order } = start();
+				const event: Step = { name: 'a', throws: ['first'], sends: [{ name: 'b' }, { name: 'c' }] };
+				expect(messages(thrownBy(() => program.send(event)))).toBe('first of a');
+				expect(program.state()).toEqual(['a', 'b', 'c']);
+				expect(order).toEqual(['first of a', 'first of b', 'second of b', 'first of c', 'second of c']);
+			});
+		});
+
+		it('throws the error of a queued event by itself and steps the events behind it', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program, order } = start();
+				const queued: readonly Step[] = [{ name: 'b', throws: ['first'] }, { name: 'c' }];
+				expect(messages(thrownBy(() => program.send({ name: 'a', sends: queued })))).toBe('first of b');
+				expect(order).toEqual(['first of a', 'second of a', 'first of b', 'first of c', 'second of c']);
+			});
+		});
+
+		it('throws several errors as one AggregateError, in the order they were thrown', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				const queued: readonly Step[] = [{ name: 'b' }, { name: 'c', throws: ['second'] }];
+				const error = thrownBy(() => program.send({ name: 'a', throws: ['first'], sends: queued }));
+				expect(error).toBeInstanceOf(AggregateError);
+				expect(messages(error)).toEqual(['first of a', 'second of c']);
+			});
+		});
+
+		it('keeps no error for the next send', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				expect(messages(thrownBy(() => program.send({ name: 'a', throws: ['first'] })))).toBe('first of a');
+				expect(program.send({ name: 'b' })).toEqual({ kind: 'stepped', result: 'b' });
+				expect(messages(thrownBy(() => program.send({ name: 'c', throws: ['second'] })))).toBe('second of c');
+			});
+		});
+
+		it('drops the queue when the throwing step disposes it, and still throws', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program, order } = start();
+				const event: Step = { name: 'a', throws: ['first'], sends: [{ name: 'b' }], disposes: true };
+				expect(messages(thrownBy(() => program.send(event)))).toBe('first of a');
+				expect(order).toEqual(['first of a']);
+				expect(program.state()).toEqual(['a']);
+			});
+		});
+
+		it('still throws an earlier error when a queued event disposes it', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				const queued: readonly Step[] = [{ name: 'b', disposes: true }, { name: 'c' }];
+				expect(messages(thrownBy(() => program.send({ name: 'a', throws: ['second'], sends: queued })))).toBe(
+					'second of a',
+				);
+				expect(program.state()).toEqual(['a', 'b']);
+			});
+		});
+
+		it('steps the events after a queued one whose update throws, which leaves the state as it was', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				const queued: readonly Step[] = [{ name: 'b', update: 'throws' }, { name: 'c' }];
+				const error = thrownBy(() => program.send({ name: 'a', throws: ['second'], sends: queued }));
+				expect(messages(error)).toEqual(['second of a', 'update of b']);
+				expect(program.state()).toEqual(['a', 'c']);
+				expect(program.send({ name: 'd' })).toEqual({ kind: 'stepped', result: 'd' });
+				expect(program.state()).toEqual(['a', 'c', 'd']);
+			});
+		});
+
+		it('throws the errors of several queued updates as one AggregateError, in order', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				const queued: readonly Step[] = [
+					{ name: 'b', update: 'throws' },
+					{ name: 'c', throws: ['first'] },
+					{ name: 'd', update: 'throws' },
+				];
+				const error = thrownBy(() => program.send({ name: 'a', sends: queued }));
+				expect(error).toBeInstanceOf(AggregateError);
+				expect(messages(error)).toEqual(['update of b', 'first of c', 'update of d']);
+			});
+		});
+
+		it.each([[[0]], [[2]], [[0, 1]], [[1, 3]], [[0, 1, 2, 3]]])(
+			'ends in the state of the other events alone when the updates at %j throw',
+			(throwing) => {
+				TestBed.runInInjectionContext(() => {
+					const queued = ['b', 'c', 'd', 'e'].map((name, index): Step =>
+						throwing.includes(index) ? { name, update: 'throws' } : { name },
+					);
+					const some = start();
+					expect(thrownBy(() => some.program.send({ name: 'a', sends: queued }))).toBeInstanceOf(Error);
+					const others = start();
+					others.program.send({ name: 'a', sends: queued.filter((each) => each.update === undefined) });
+					expect(some.program.state()).toEqual(others.program.state());
+					expect(some.order).toEqual(others.order);
+				});
+			},
+		);
+
+		it('throws the error of a queued update by itself when nothing else threw', () => {
+			TestBed.runInInjectionContext(() => {
+				const { program } = start();
+				const queued: readonly Step[] = [{ name: 'b', update: 'throws' }, { name: 'c' }];
+				expect(messages(thrownBy(() => program.send({ name: 'a', sends: queued })))).toBe('update of b');
+				expect(program.state()).toEqual(['a', 'c']);
+			});
+		});
+
+		it('steps the events that the first update sent before it threw, and throws its error first', () => {
+			TestBed.runInInjectionContext(() => {
+				const box: { program: BrnProgram<readonly string[], string, null> | null } = { program: null };
+				const sent: unknown[] = [];
+				const program = brnProgram<readonly string[], string, string, null>({
+					initial: [],
+					update: (state, event) => {
+						if (event === 'a') {
+							sent.push(box.program?.send('b'), box.program?.send('c'));
+							throw new Error('update of a');
+						}
+						return { state: [...state, event], commands: [event], result: null };
+					},
+					run: (command) => {
+						if (command === 'b') throw new Error('command of b');
+					},
+				});
+				box.program = program;
+				expect(messages(thrownBy(() => program.send('a')))).toEqual(['update of a', 'command of b']);
+				expect(sent).toEqual([{ kind: 'queued' }, { kind: 'queued' }]);
+				expect(program.state()).toEqual(['b', 'c']);
+			});
+		});
+
+		it('throws undefined when a command throws undefined', () => {
+			TestBed.runInInjectionContext(() => {
+				const program = brnProgram<number, number, number, number>({
+					initial: 0,
+					update: (state, event) => ({ state: state + event, commands: [event], result: event }),
+					run: () => {
+						throw undefined;
+					},
+				});
+				expect(thrownBy(() => program.send(1))).toBeUndefined();
+			});
 		});
 	});
 });

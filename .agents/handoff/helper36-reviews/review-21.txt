@@ -1,0 +1,59 @@
+explicit-state: pass
+
+Third review of `claude/helper36-slider-focus`, at `2e9e9ee82`. It covers `c27c70ae5`, which fixes findings A and B of the second review (at `5dd2d8890`). Both are fixed, and I found nothing new that the two changes introduce. Three notes remain, and none of them has to hold up the change.
+
+Method: I read the code. I also ran the real `brn-form-control-regions.ts` in jsdom, with the real region model and a minimal stand-in for `brnProgram`. Vitest, Playwright, type check, lint and ratchet were not run.
+
+## The two fixes
+
+**A. The `host` scope behaves as on main again: fixed.**
+- `_seen` returns the element itself in that scope (`libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:131-133`). Every containment check there is again the one from the merge base, `f4b0cf281`.
+- Read as a whole, the `host` scope has the same listeners on registered elements, the same host handling, and the same order of events and cleanup as the merge base. The outside check and `_regionOf` are not reached in that scope.
+- I compared both versions over 3,000 random sequences (42,000 steps) of focusing, blurring, registering and unregistering. They included nested elements and elements in shadow roots, inside and outside the host. After every step the calls and the focused state were the same: 0 differences.
+- As a control, the same sequences on `5dd2d8890` gave 35 differences, so the comparison does detect finding A.
+- The new spec "keeps the focus in the host scope when it moves inside a registered element of a shadow root" is the reported sequence. By that comparison it would fail on `5dd2d8890`.
+
+**B. An outer element in the page holds the focus of one nested in a shadow root: fixed.**
+- `_regionOf` now compares with `seenFrom(other, region) !== null` (`brn-form-control-regions.ts:128`), which crosses shadow roots.
+- The lookup always finds an element when at least one matches, because nesting has no cycles and so there is always an outermost one.
+- I ran 3,000 random cases with two to four registered elements, at most one of them in a shadow root, and unregistered them one by one. The control never stayed focused without a remaining element holding the focus. It lost the focus early only in the case of note 2.
+- The new spec registers the inner element first, which is the order that failed before.
+
+For the `registered` scope without shadow roots, 800 random sequences gave the same focused state and the same number of touches as the merge base after every step. In that scope the change to host listeners did not alter the behaviour for ordinary elements inside the host.
+
+## Notes
+
+**1. Several registered elements in one shadow root are not told apart.**
+- **Where:** `brn-form-control-regions.ts:125-129`. This is finding C of the second review, left as a limit.
+- **Sequence:** T1 and T2 are registered in the shadow root of the same child, and T2 gets the focus. The host sees only the child as the target, so T1 is held. Unregistering T1 makes the control lose the focus while T2 still has it.
+- **Impact:** a slider reaches this only with several thumbs inside one shadow child, where pointer presses do not work either.
+- **Where it is recorded:** the commit that records the limits changes only files under `.agents/handoff`. A line under `sld-177` in `libs/brain/slider-next/parity/slider-next-traces.md` would keep the limit next to the behaviour.
+
+**2. Unregistering the outer of two nested elements loses the focus that the inner one still holds.**
+- **Where:** `brn-form-control-regions.ts:70-74`, and `region-removed` in `model/brn-form-control-region-focus.ts`.
+- **Sequence:** outer A and inner B are registered and the focus is in B, so A is held. A is unregistered but stays in the page. The control loses the focus although B is still registered and focused.
+- **Impact:** the merge base does the same, so this is not a regression. The slider does not nest registered elements.
+- **Possible fix for a later user of this scope:** when the held element is removed, hand over to another registered element that still contains the focus.
+
+**3. Limits that stay open from the first review, unchanged.**
+- An element registered while detached that ends up outside the control is never noticed, and nothing is logged.
+- With `focusRegion: 'root'`, a removed focused thumb releases the field only if the browser sends `focusout`, as on main.
+- A focus from before hydration reaches the field only with event replay. Base UI v1.10.0 also checks `activeElement` after mount (`internals/field-root-context/useSetFieldFocused.ts:32-43`). This includes thumbs in an incrementally hydrated `@defer` block; that case is reasoned, not run.
+- A slider that renders its thumbs later still logs the development warning. Its text is now accurate, but its advice names form control options that a slider's user cannot reach.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `seenFrom` and `_seen` read the DOM tree at the time of the event and store nothing.
+2. **Re-derived modes:** none found. `_seen` branches on the fixed `focusScope` option alone.
+3. **Untrue events:** none found. The false `blurred` and `region-left` of finding A are gone. Note 1 is a true `region-removed` for an element that is wrongly held.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind, event type, `default:` branch or optional state field was added.
+6. **Coordination outside a model:** none found within the rule. `_regionOf` still picks one matching element in service code. The order of registration now matters only in the case of note 1.
+7. **Ratchet:** none found. The branch changes nothing under `tools/` compared with main. There is no new `eslint-disable`, no allowlist grew, and these two fixes only add tests.
+
+## Not checked
+
+- Whether the specs pass, and type check, lint, formatting, build and `pnpm ratchet --report`.
+- A real browser. The comparisons ran in jsdom and rest on standard rules for `Node.contains` and event retargeting.
+- Event replay together with elements in shadow roots.
+- `.agents/handoff`, as instructed. I saw only which files there the last commit changes, not their text.
