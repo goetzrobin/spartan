@@ -46,6 +46,21 @@ export const BRN_COMBOBOX_LIST_SETTLE: BrnComboboxSettle = { cause: 'list', open
 
 const BRN_COMBOBOX_LISTED_SETTLE: BrnComboboxSettle = { cause: 'listed', opening: 'none', clearedBy: 'none' };
 
+function waitsForClear(cause: BrnComboboxSettleCause): boolean {
+	switch (cause) {
+		case 'list':
+		case 'listed': {
+			return true;
+		}
+		case 'opened':
+		case 'typed':
+		case 'rewritten':
+		case 'cleared': {
+			return false;
+		}
+	}
+}
+
 function awaitedOpening<Key>(
 	opening: BrnComboboxOpening,
 	settle: BrnComboboxSettle,
@@ -55,8 +70,32 @@ function awaitedOpening<Key>(
 		case 'awaiting-items': {
 			return settle.cause === 'listed' && highlight.kind === 'none' ? opening.at : null;
 		}
+		case 'awaiting-clear': {
+			return waitsForClear(settle.cause) ? null : opening.at;
+		}
 		case 'settled': {
 			return null;
+		}
+	}
+}
+
+function openingAfter<Key>(
+	opening: BrnComboboxOpening,
+	highlight: BrnListHighlight<Key>,
+	cause: BrnComboboxSettleCause,
+	at: BrnOpenHighlight,
+): BrnComboboxOpening {
+	if (opening.kind === 'awaiting-clear' && waitsForClear(cause)) return opening;
+	switch (cause) {
+		case 'opened': {
+			return highlight.kind === 'none' ? { kind: 'awaiting-items', at } : BRN_COMBOBOX_OPENING_SETTLED;
+		}
+		case 'listed':
+		case 'list':
+		case 'rewritten':
+		case 'typed':
+		case 'cleared': {
+			return BRN_COMBOBOX_OPENING_SETTLED;
 		}
 	}
 }
@@ -79,10 +118,7 @@ export function brnComboboxSettled<Key, Value, Cause>(
 				const cause = awaited === null ? settle.cause : 'opened';
 				const at = awaited ?? settle.opening;
 				const highlight = brnComboboxSettledHighlight(changed, rendered, cause, at, context);
-				const opening: BrnComboboxOpening =
-					cause === 'opened' && highlight.kind === 'none'
-						? { kind: 'awaiting-items', at }
-						: BRN_COMBOBOX_OPENING_SETTLED;
+				const opening = openingAfter(changed.opening, highlight, cause, at);
 				return { ...changed, opening, highlight };
 			}
 			case 'closing': {

@@ -53,10 +53,11 @@ overwritten, and `pnpm migration-docs --check` fails. A row that one menu has fo
 
 ## The other overlay primitives
 
-The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json` and only reports. A 1.x tooltip is an
-attribute with a text or a template; `hlmTooltip` alone is the root of 2.0. `../healthchecks/removed-names-2.ts`
-reports names of dialog, sheet, tabs, collapsible, toggle, toggle group, combobox and select that 2.0 does not have and
-no other check reports.
+The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json`. A 1.x tooltip is an attribute
+with a text or a template; `hlmTooltip` alone is the root of 2.0. It rewrites the helm tooltips that surely hold a text
+(`../utils/tooltip-text.ts`) on an element that keeps working (`../utils/tooltip-rewrite.ts`), and reports the others.
+`../healthchecks/removed-names-2.ts` reports names of dialog, sheet, tabs, collapsible, toggle, toggle group, combobox and
+select that 2.0 does not have and no other check reports.
 
 `tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
