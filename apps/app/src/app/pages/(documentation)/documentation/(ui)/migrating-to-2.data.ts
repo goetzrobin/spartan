@@ -1789,7 +1789,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a text that is not a date stays in the field without a mark; only the validity of the form control sets aria-invalid',
 				to: 'the field has aria-invalid="true", data-rejected and the error styles while it shows a text that is not its date, from the blur or Enter that refused it until the text is edited',
 				by: 'notice',
-				note: 'The date is empty then, so the text and the value differ. [aria-invalid]="false" on the field turns the announcement off.',
+				note: 'The date is empty then, so the text and the value differ. The form control itself stays valid unless it is required, and the text and its mark also stay after a reset of the form. [aria-invalid]="false" on the field turns the announcement off.',
 			},
 			{
 				id: 'popup-offset',
@@ -1816,7 +1816,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'required was only a validator of the form control',
 				to: 'required on the picker also blocks a native form without a date, and a required date is not cleared by a press on its own day',
 				by: 'notice',
-				note: 'The clear button and an emptied field still clear it.',
+				note: 'The clear button and an emptied field still clear it. That press changes nothing, so it does not close the popup with closeOnSelect either.',
 			},
 			{
 				id: 'date-to-value',

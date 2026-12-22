@@ -17,7 +17,7 @@ they are open and what comes next.
 
 - Rounds 1 and 2 are merged or in pull request 175 (`daa5623d`). Round 3 is everything after it, with main
   `99c9b30c` merged in. The gated sha is in the last report to the lead.
-- Parity on this branch: 697 of 1,038 (react-day-picker 492 of 815, ng-primitives 89 of 89, 1.x 84 of 102).
+- Parity on this branch: 802 of 1,036 (react-day-picker 597 of 813, ng-primitives 89 of 89, 1.x 84 of 102).
 - The Playwright suite runs here for a few files: see the gotchas.
 
 ## Done
@@ -32,7 +32,7 @@ they are open and what comes next.
 ## How the date picker is built
 
 - `BrnDatePickerStore` is the governor of the picker's form control and holds the text model. The calendar in
-  the popup gets a governor and an owner (`BRN_CALENDAR_OWNER`) from `store.calendar`, on its own element.
+  the popup gets both from `BrnDatePickerCalendar`, on its own element.
 - A proposed date is answered before `propose` returns (tested). Its owner is asked once more after the next
   render, because a parent that binds `[value]` writes the new value there.
 - The field never shows a text over another date. A text stays only while there is no date. A refused text is
