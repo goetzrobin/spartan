@@ -4365,6 +4365,7 @@ Every 1.x test of the date picker and calendar, once, under its spec file, with 
 
 1. `old-cal-48` **keeps focus on the input that opened the popover** (browser)
 2. `old-cal-49` **still updates the focused date when a month or year is picked** (browser)
+   hlm-calendar-focus.1x.spec.ts: the same title with the option named at its end. The test sets monthPickFocus to day; by default focus stays on the select (row calendar-month-pick-focus of calendar-1x).
 
 ### libs/helm/calendar/src/lib/hlm-calendar-range-months.spec.ts
 

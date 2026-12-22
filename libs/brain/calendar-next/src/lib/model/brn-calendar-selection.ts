@@ -2,14 +2,13 @@ import type { BrnCalendarLimits } from './brn-calendar-availability';
 import { type BrnCalendarDates, brnCalendarIsoDay, brnCalendarSameDay } from './brn-calendar-dates';
 import {
 	BRN_CALENDAR_NO_RANGE,
+	type BrnCalendarPickedDate,
 	type BrnCalendarRange,
 	brnCalendarRangeAfterPress,
 	brnCalendarRangeAnchor,
 	type BrnCalendarRangeMarks,
 	brnCalendarRangeMarks,
 	brnCalendarRangeOf,
-	brnCalendarRangePressOf,
-	brnCalendarRangeReplaced,
 	type BrnCalendarRangeRules,
 	type BrnCalendarRangeSelection,
 	brnCalendarRangeSelectionOf,
@@ -54,13 +53,14 @@ export function brnCalendarSelect<D>(
 	limits: BrnCalendarLimits<D>,
 	selection: BrnCalendarSelection<D>,
 	date: D,
+	picked: BrnCalendarPickedDate<D> = () => date,
 ): BrnCalendarSelection<D> | null {
 	const { dates } = limits;
 	switch (selection.mode) {
 		case 'single': {
 			const same = selection.value !== null && brnCalendarSameDay(dates, selection.value, date);
 			if (same && selection.required) return null;
-			return { ...selection, value: same ? null : date };
+			return { ...selection, value: same ? null : picked(selection.value) };
 		}
 		case 'multiple': {
 			const kept = selection.value.filter((entry) => !brnCalendarSameDay(dates, entry, date));
@@ -68,10 +68,10 @@ export function brnCalendarSelect<D>(
 				return kept.length < selection.min ? null : { ...selection, value: kept };
 			}
 			const full = selection.max !== null && selection.value.length >= selection.max;
-			return { ...selection, value: full ? [date] : [...selection.value, date] };
+			return { ...selection, value: full ? [picked(null)] : [...selection.value, picked(null)] };
 		}
 		case 'range': {
-			const value = brnCalendarRangeAfterPress(limits, selection, selection.value, date);
+			const value = brnCalendarRangeAfterPress(limits, selection, selection.value, date, picked);
 			return value === null ? null : { ...selection, value };
 		}
 	}
@@ -194,29 +194,13 @@ export function brnCalendarValuesEqual<D>(
 	return sameOrBothNull(dates, a, b);
 }
 
-function timeSource<D>(limits: BrnCalendarLimits<D>, selection: BrnCalendarSelection<D>, date: D): D | null {
-	switch (selection.mode) {
-		case 'single': {
-			return selection.value;
-		}
-		case 'multiple': {
-			return null;
-		}
-		case 'range': {
-			return brnCalendarRangeReplaced(brnCalendarRangePressOf(limits, selection, selection.value, date));
-		}
-	}
-}
-
-export function brnCalendarPickedDate<D>(
-	limits: BrnCalendarLimits<D>,
-	selection: BrnCalendarSelection<D>,
+export function brnCalendarPicking<D>(
+	dates: BrnCalendarDates<D>,
 	preserveTime: boolean,
 	date: D,
-): D {
-	const { dates } = limits;
-	const source = preserveTime ? timeSource(limits, selection, date) : null;
-	return source === null
-		? dates.startOfDay(date)
-		: dates.set(source, { year: dates.getYear(date), month: dates.getMonth(date), day: dates.getDate(date) });
+): BrnCalendarPickedDate<D> {
+	return (replaced) =>
+		preserveTime && replaced !== null
+			? dates.set(replaced, { year: dates.getYear(date), month: dates.getMonth(date), day: dates.getDate(date) })
+			: dates.startOfDay(date);
 }
