@@ -5,10 +5,10 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## State
 
-- Pull request 179 (`claude/calendar-systems-round-1`) holds this branch up to `23d496ab`.
-- After it: `monthsInYear`, the years 0 to 99 in the UTC adapter, `supportedDates`, the `calendar` setting of
-  hlm-calendar and its rendered tests. The last fully gated sha is in the last report to the lead.
-- Red tests: none. Open in this range: Hijri only.
+- Round 1 is merged (pull request 179). Round 2 is everything after it. Its pull request waits for helper34's round 3,
+  because it contains `6be5ce1f`. The last fully gated sha is in the last report to the lead.
+- Every Buddhist, Ethiopic and Hebrew trace is closed, with their examples (rdp-414, 415, 475 to 477, 496 to 498).
+- Red tests: none. Open: Hijri, rdp-828 to 905 (and its example, rdp-499, outside the range).
 
 ## Design
 
@@ -35,6 +35,8 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Gotchas
 
+- The 1.x calendar and 2.x read the same `persian-date.ts`. From 20 March 2124 it differs from Intl for one Jalali year
+  (1503): Intl takes 1502 as a common year, ours as a leap year. Not looked into.
 - Node 22 aborts in `formatToParts` for Telugu with a month and a year of these calendars; helm asks for the era there.
 - Run `pnpm nx test tools --skip-nx-cache`: the cached run can be green after a change of helm.
 - Do not push while a gate runs: the pre-push lint and the gate together run out of memory.
