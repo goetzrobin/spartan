@@ -1,6 +1,6 @@
 import { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnListHighlightAt, brnTypeahead } from '@spartan-ng/brain/core/pure';
-import { brnSelectAnchor, brnSelectHighlightedIndex } from './brn-select-derived';
-import { brnSelectHighlightTo } from './brn-select-highlight';
+import { brnSelectAnchor } from './brn-select-derived';
+import { brnSelectHighlightTo, brnSelectOpenHighlightIndex } from './brn-select-highlight';
 import {
 	type BrnSelectCommand,
 	type BrnSelectContext,
@@ -40,7 +40,7 @@ export function brnSelectTypeaheadStart<Key, Value, List, Mark, Part>(
 	context: BrnSelectContext<Value>,
 ): number {
 	const selected = indexOf(state, brnSelectAnchor(state, context));
-	return selected === -1 ? brnSelectHighlightedIndex(state) : selected;
+	return selected === -1 ? brnSelectOpenHighlightIndex(state) : selected;
 }
 
 interface Matched<Key, Value, List, Mark, Part, Cause> {

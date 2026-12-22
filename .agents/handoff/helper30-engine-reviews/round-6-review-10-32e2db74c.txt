@@ -1,0 +1,77 @@
+explicit-state: changes needed
+
+Commit 32e2db74c only. I read it and traced it by hand; I ran no tests, lint or ratchet. File paths are under `/home/user/spartan/libs/brain/popover-next/src/lib/`, with line numbers as of 32e2db74c.
+
+"Base" is a9ed8f12, "parent" is a8acb8188 (the code just before this commit).
+
+There is no blocker. Findings 1 and 2 are regressions against the parent. Against base they are the same, except when `open` turns true during the suspension.
+
+## What the commit does
+`suspended.lastClose` holds the full `BrnLastClose` again, including `by: { kind: 'prop', keeps: owner }`. The kept hover owner therefore survives the suspension, and `brnPropReopen` uses it on resume. The stripping code and the types `BrnPastClose` and `BrnCloseByNoOwner` are gone. The suspended state and `endOfClose` are the same as at base again.
+
+## Findings
+
+**1. The kept trigger is not dropped when it goes away during the suspension. `should fix`. Checklist 5, bordering on 1.**
+- **Where:**
+  - `model/brn-popover-suspended.ts:26` and `model/brn-popover-close-exit.ts:83` store the owner.
+  - `model/brn-popover-suspended.ts:193-194` ignores `trigger-removed` and `trigger-disabled`.
+  - `model/brn-popover-rename.ts`, case `suspended`, renames only `lastTrigger`; its `trigger-recycled` case changes nothing.
+  - `model/brn-popover-closed.ts:162-163` uses the stored owner without checking it.
+- **Hidden state:** whether the trigger in `lastClose.by.keeps` still exists, is enabled and has the same id.
+- **Order of events:**
+  1. Controlled popover with triggers T1 and T2. Hover T1, `open-input true`.
+  2. The parent closes it: `open-input false`, `exit-finished`.
+  3. `suspended-input {suspended: true, open: false}`.
+  4. `trigger-removed T1`.
+  5. `suspended-input {suspended: false, open: true}`.
+- **Outcome:** `open`, owner T1 by hover, phase `held`. T1 has no element, so `brn-popover-positioning.ts:128-132` finds no anchor and sets `data-anchor-hidden`. The popover is open but hidden (unless it has a custom anchor), and the hover-leave that would close it cannot come from T1. If T1 was disabled instead, the popover opens as a hover of a disabled trigger, although `hoverWhileClosed` refuses that trigger.
+- **During the exit:** the result is the same if T1 is removed while the popover is `closing` with `end: 'suspended'`. `model/brn-popover-closing.ts:234` clears only `openRequested` and `pendingOpen`, never `by.keeps`.
+- **Introduced here?** Yes, against the parent, which opened as the program at the first remaining trigger. The missing cleanup in `closed` and `closing` is older.
+- **Worse than base?**
+  - `open` turns true in the render that ends the suspension, or later: no, base gives the same hidden popup.
+  - `open` turns true during the suspension and stays true: different. Base stayed closed on resume; now it opens hidden. The resume rule from earlier in this round makes it open, and this commit picks the missing trigger.
+- **Explicit form:** make the kept owner follow its trigger in the model. On `trigger-removed`, `trigger-disabled`, `trigger-renamed` and `trigger-recycled`, the `closed`, `closing` and `suspended` states should drop or rename `keeps`. One shared function can do this for all three.
+
+**2. The kept hover owner wins over the controlled `triggerId`. `should fix`. Checklist 2.**
+- **Where:** `model/brn-popover-closed.ts:162-164` and `model/brn-popover-closing.ts:42-46`. Both return the kept owner before reading `context.triggerId`. `suspended` ignores `trigger-id-input`.
+- **Hidden state:** which of two sources names the trigger, the remembered hover or the parent's `triggerId`.
+- **Order of events:**
+  1. Hover opens at T1, the parent closes it, then suspends it.
+  2. In a later render, during the suspension, the parent sets `triggerId` to T2.
+  3. `suspended-input {suspended: false, open: true}`.
+- **Outcome:** it opens at T1 as a held hover, although the parent names T2. No later `trigger-id-input` corrects it. If `triggerId` changes in the same render as the resume, the event sent after `suspended-input` does move it to T2.
+- **During the exit:** `triggerIdWhileClosing` moves `owner` to T2 but leaves `by.keeps` at T1, so a reopen goes back to T1.
+- **Introduced here?** Yes, against the parent, which opened at T2. The precedence rule itself is older.
+- **Worse than base?** The same two cases as finding 1: no when `open` turns true with or after the resume. When it turns true during the suspension, base stayed closed and now it opens at the wrong trigger.
+- **Test gap:** "is the trigger that its trigger id names" (`model/brn-popover-suspended.spec.ts`) covers only a popover the suspension closed, not one the parent closed.
+- **Explicit form:** decide the reopening owner in one function with a stated order: requested owner, named trigger, kept hover, program. If hover is meant to win, record that and test it.
+
+**3. No test pairs the kept owner with the events that make it stale. `should fix`. Checklist 5.**
+- **Where:** `model/brn-popover-transition-table.spec.ts`, start `suspended`, is built from a never-opened popover, so `lastClose` is null. The "also when %s while it is suspended" cases in `model/brn-popover-suspended.spec.ts` (from line 410) use only `suspendOpen`, where the close is by request and nothing is kept.
+- **Order of events and outcome:** no failing order of its own. A suspended popover with a kept owner has no listed outcome for `trigger-removed`, `trigger-disabled`, `trigger-renamed`, `trigger-recycled` or `trigger-id-input`, so findings 1 and 2 pass unnoticed.
+- **Introduced here?** Yes. The parent's type said a suspended state keeps no owner, so these pairs could not matter.
+- **Worse than base?** No, base had the same gap.
+- **Explicit form:** add a start "suspended after a close by the parent", and the same for `closing` with `end: 'suspended'`, with those five columns followed by a resume.
+
+**4. The resumed owner depends on who closed the popover. `note`. Checklist 2.**
+- **Where:** `model/brn-popover-suspended.ts`, `brnSuspendedWhileOpen` (`BRN_BY_REQUEST` against `brnCloseAnswered`), read back by `brnPropReopen`.
+- **Order of events and outcome:** hover opens at T1, then suspend and resume with `open` true. If the suspension closed it, it returns pinned, owned by the program, and takes focus. If the parent closed it first, or in the same render, it returns as a held hover at T1 without taking focus (with the default `hoverOpenFocus`).
+- **Pointer already gone:** in the second case it also returns as a hover when the pointer left T1 long ago. It then stays until a new enter and leave, a dismissal or the parent. `detached-12` in `parity/popover-traces.md` describes that for a plain prop reopen, but nothing records it across a suspension.
+- **Introduced here?** Yes, against the parent, where both returned as the program.
+- **Worse than base?** No for the owner, which is chosen the same way at base.
+- **Explicit form:** record the intended difference beside the `suspended` note in `popover-traces.md` (about line 550).
+
+## Checked and found fine
+- The commit's stated order works in all the ways the spec lists: suspended in the closing render, one render later or after the exit; reopened with the resume or after it; and reopened during the exit.
+- A close by a press keeps its `press` through the suspension, so `data-instant` is unchanged.
+- The changed assertions are as strict as the old ones. They expect a held hover at T1 instead of a program owner.
+- No use of `brnWithoutKeptOwner`, `BrnPastClose` or `BrnCloseByNoOwner` is left in popover-next, tooltip-next or hover-card-next.
+
+## Checklist
+1. Stored state outside the model: none found. The kept owner is in the model, but goes stale (finding 1).
+2. Re-derived modes: `model/brn-popover-closed.ts:162-164` and `model/brn-popover-closing.ts:42-46` (findings 2 and 4).
+3. Untrue events: none found. `brn-popover-resume.ts:10` passes an `open-input` to the reducers, but only when the parent's `open` is true, and this commit does not change it.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no new state kind or event type, no `default:`, no optional field. The kept-owner variant of `suspended` has no listed outcomes (findings 1 and 3).
+6. Coordination outside a model: none found.
+7. Ratchet: none found by reading. The commit touches nothing under `tools/`. The ratchet was not run, as you asked.

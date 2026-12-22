@@ -1,17 +1,23 @@
+import type { BrnCloseReaction } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
+import type { BrnInitialEntry } from './model/brn-popover-entering';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
+	BrnFocusRecovery,
 	BrnHoverExitCommand,
+	BrnHoverOpenFocus,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverCommand,
+	BrnPopoverContext,
 	BrnProgramPinRelease,
 	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
+import type { BrnComponentOutsidePress } from './model/brn-popover-outside-press';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
@@ -20,9 +26,30 @@ export type BrnPopoverAnnouncement = Extract<
 	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' | 'announce-positioned' }
 >;
 
+export type BrnPopoverBehaviorContext = Pick<
+	BrnPopoverContext,
+	| 'closeOnEscape'
+	| 'closeOnOutsidePress'
+	| 'ignoresAdded'
+	| 'closeOnFocusOut'
+	| 'programPinReleasedBy'
+	| 'popupPress'
+	| 'ownerRemoved'
+	| 'unlistedTriggerPress'
+	| 'focusLeaveElsewhere'
+	| 'focusRecovery'
+	| 'hoverOpenFocus'
+	| 'pointerReversal'
+	| 'triggerFocus'
+	| 'announces'
+	| 'bubbles'
+	| 'behaviorOwnsPlacement'
+>;
+
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	outsidePress(): BrnComponentOutsidePress;
 	closeWatcher(): boolean;
 	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
@@ -35,6 +62,9 @@ export interface BrnPopoverBehavior {
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	focusRecovery(): BrnFocusRecovery;
+	hoverOpenFocus(): BrnHoverOpenFocus;
+	pointerReversal(): BrnCloseReaction;
 	triggerFocus(): BrnTriggerFocused;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
@@ -50,4 +80,4 @@ export interface BrnPopoverBehavior {
 	ownsPlacement(): BrnBehaviorPlacement;
 }
 
-export type BrnInitialEntry = 'still' | 'with-parent';
+export type { BrnInitialEntry } from './model/brn-popover-entering';

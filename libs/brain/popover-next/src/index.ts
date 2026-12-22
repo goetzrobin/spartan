@@ -52,9 +52,11 @@ export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-fo
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnFocusRecovery,
 	BrnFocusRing,
 	BrnFocusWhen,
 	BrnHoverExitCommand,
+	BrnHoverOpenFocus,
 	BrnHoverVia,
 	BrnOwnerRemoved,
 	BrnPopoverChangeReason,
@@ -66,6 +68,7 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
+export type { BrnComponentOutsidePress, BrnOutsidePressSetting } from './lib/model/brn-popover-outside-press';
 export type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';

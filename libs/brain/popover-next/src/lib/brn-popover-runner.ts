@@ -72,7 +72,6 @@ export class BrnPopoverRunner {
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
 			heldFocus: () => _host.tree.heldFocus(),
-			isOpen: () => _host.isOpen(),
 		});
 	}
 
@@ -181,6 +180,10 @@ export class BrnPopoverRunner {
 				this._leave();
 				return;
 			}
+			case 'cancel-focus-frame': {
+				this._focus.cancelFrames();
+				return;
+			}
 			case 'release-children': {
 				this._host.nesting.run(command);
 				return;
@@ -193,7 +196,16 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'emit-change-complete': {
-				this._host.completeChange(command.open);
+				this._host.reports.complete(command.open);
+				return;
+			}
+			case 'withdraw-report': {
+				this._host.reports.withdraw();
+				return;
+			}
+			case 'complete-after-render':
+			case 'report-after-render': {
+				this._host.reports.owe(command);
 				return;
 			}
 			case 'announce-mounted': {
@@ -269,6 +281,7 @@ export class BrnPopoverRunner {
 	}
 
 	public destroy(): void {
+		this._host.reports.destroy();
 		this._leave();
 		this._scroll.stop();
 		this._page.destroy();
