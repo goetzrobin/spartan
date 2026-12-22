@@ -63,7 +63,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
 - Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
   (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
-  new one (`root-id`). Reviews 8 and 9 are in `helper32-reviews/`. Open from
+  new one (`root-id`). Reviews 8 to 10 are in `helper32-reviews/`. Open from
   review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
@@ -158,8 +158,9 @@ None known.
 - sel-558: focus returns at the start of the close.
 - sel-109, 110: the overlay tree takes a click that a component dispatches for the click that ends the press
   (`model/brn-overlay-press.ts`, `clicked`).
-- sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): a press opens with `release: 'consumed'`
-  (`brn-popover-owner.ts:104`), so `press-released-outside` does not close.
+- sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): the engine is ready since pull request 205. The trigger must send
+  `press-released-inside` / `-outside` from a document `mouseup`; take `release` from whether the pointer is still down,
+  not from its type (a pen may send `mousedown` after the lift), and give `release` its own spec.
 - sel-352 (and 353), as menu-112: `program-close` on a controlled popover that is closed is dropped
   (`brn-popover-closed.ts:164`).
 - sel-161: `item-press` gives no instant (`brn-popover-press-instant.ts`), so a keyboard press on an

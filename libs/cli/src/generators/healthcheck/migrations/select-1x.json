@@ -483,8 +483,8 @@
 			"from": "scrollStrategy",
 			"to": "modal",
 			"by": "agent",
-			"step": "Remove scrollStrategy for a block strategy and for 'close': the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]=\"false\" and [alignItemWithTrigger]=\"false\" on the root; the popup follows the trigger.",
-			"note": "A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. No setting closes a select when the page scrolls."
+			"step": "Remove scrollStrategy for a block strategy: the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]=\"false\" and [alignItemWithTrigger]=\"false\" on the root; the popup follows the trigger. For 'close', set the same two inputs and provide scrollBehavior: 'close' with provideHlmSelectConfig, or with provideBrnPopoverConfig for the brain select.",
+			"note": "A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. The root has no input for scrollBehavior; it comes from the config."
 		},
 		{
 			"id": "align-item-with-trigger",

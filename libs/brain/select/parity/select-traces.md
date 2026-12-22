@@ -1015,7 +1015,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `sel-373` **keeps the popup open when the press slips up to 5px off the trigger** (browser; missing feature)
    Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 3. `sel-374` **closes the popup when the press is dragged off the trigger and released** (browser; missing feature)
-   Open, engine: a press opens with `release: 'consumed'` (`libs/brain/popover-next/src/lib/model/brn-popover-owner.ts:104`), only a hover opening is `pending`, so `press-released-outside` does not close. The trigger needs a document `mouseup` listener that sends it, with Base UI's 5px reach.
+   Open, select: the engine is ready, a mouse press opens with `release: 'pending'` (`libs/brain/select-next/src/lib/brn-select-trigger.ts:149`) and `press-released-outside` would close. The trigger needs a document `mouseup` listener that sends it, with Base UI's 5px reach.
 4. `sel-375` **keeps the popup open when the press is released inside a popup in a shadow root** (browser; missing feature)
    Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 5. `sel-568` **ignores a held press released after the popup closed and reopened** (browser; gap)

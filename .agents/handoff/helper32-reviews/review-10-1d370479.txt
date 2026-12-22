@@ -1,0 +1,83 @@
+explicit-state: fail
+
+The fail comes from finding 1 (a trigger press can report a value that is not true). Findings 2 and 3 are wrong text, not wrong state. The metadata reorder, the deleted test and the merge of code files are fine.
+
+## Findings
+
+**1. should fix. A pen press can be sent as `pending` after the pen has lifted.** `libs/brain/select-next/src/lib/brn-select-trigger.ts:149`, checklist item 3.
+- The value is worked out from the input type (`touch` gives `consumed`, everything else `pending`). It does not come from whether the pointer is still down.
+- Scenario: the browser sends the pen's compatibility `mousedown` only after `pointerup`, as it does for touch. I expect this on iPad with Apple Pencil. `lastInput()` is then `pen`, so the popover's owner is stored with `release: 'pending'` although nothing is held.
+- Effect today: none. Only `press-released-outside` and `press-released-inside` read the value (`brn-popover-release-gesture.ts:8-55`), and the select does not send either. Once sel-374 adds them, the next unrelated `mouseup` outside would close the popup with `cancel-open`.
+- Explicit form: record in the trigger cell whether the pointer that went down is still down, and take `release` from that.
+- Not introduced by the merge resolution: the file is identical to main's. `.agents/handoff/helper30-engine.md` item 26, point 1.1, already lists it.
+- Confirmed: the code path and the lack of effect today. Suspected: which browsers order pen events this way.
+
+**2. should fix. "No setting closes a select when the page scrolls" is false.** `libs/cli/src/generators/healthcheck/migrations/select-1x.json:487` (note) and `:486` (step), row `scroll-strategy`. The same text is in `migrating-to-2.data.ts:6325-6326`.
+- `BrnSelect` hosts `BrnPopover`, which reads `scrollBehavior` from the injected popover config (`brn-popover.ts:120, 138, 188, 291`; `settings/brn-popover-settings.ts:27`).
+- `provideBrnPopoverConfig` is public. `HlmSelectConfig` is `Partial<BrnPopoverConfig & BrnSelectConfig>` and forwards the popover keys (`libs/helm/select-next/src/lib/hlm-select.token.ts:6-31`). So `provideHlmSelectConfig({ scrollBehavior: 'close' })` is typed and reaches the engine, which then requests a close on scroll (`brn-popover-page-events.ts:12-14`).
+- What is true: the select root has no `scrollBehavior` input.
+- Scenario: a 1.x user with `scrollStrategy="close"` is told to remove it and that nothing replaces it. In fact `[modal]="false"`, `[alignItemWithTrigger]="false"` and the config value together give the old behaviour.
+- Proposed: say that there is no input for it, and name the config with the two inputs.
+- Confirmed by reading the full path, not run.
+
+**3. should fix. The merge made the sel-374 trace note untrue.** `libs/brain/select/parity/select-traces.md:1018`, and the same claim in `.agents/handoff/helper32-select.md:161-162`.
+- The note says a press opens with `release: 'consumed'` (`brn-popover-owner.ts:104`), only a hover opening is `pending`, and so `press-released-outside` does not close.
+- After the merge, `brnPressOwner` stores what the sender passes, and the select sends `pending` on a mouse press. `press-released-outside` would now close it.
+- What is still missing is on the select's side: the document `mouseup` listener with the 5px reach.
+- Scenario: the next person waits for an engine change that is already on the branch.
+- Confirmed.
+
+**4. note. No select test checks `release`.** I found no spec in select-next that asserts `consumed` or `pending` on a trigger press. Swapping the values at `brn-select-trigger.ts:149, 154, 158, 166` would pass every select test. Already listed in `helper30-engine.md`, item 26, point 1.3. Confirmed by search.
+
+**5. note. Nothing settles a `pending` press in the select.** After a normal mouse click the owner stays `pending` for as long as the popup is open, because no release event is sent. It has no effect today and belongs to sel-374. Confirmed.
+
+**6. note. ngsel-132 and the popover trace ngp-24 now give different reasons.** `libs/brain/popover-next/parity/popover-traces.md:961` still says "Emitting from a destroyed directive is Angular's NG0953 error". The new ngsel-132 text says Angular would let `ngOnDestroy` emit. The new text is right (evidence under question 2). The old one describes emitting after destruction. Confirmed.
+
+## The five questions
+
+**1. Migration rows.** Every `note`, `step`, `from` and `to` in the JSON is present in the docs data file. Apart from finding 2, the changed statements are true:
+- The page is locked at once for mouse, pen, keyboard and program opens. After a touch it is locked only when the popup's width is at least the viewport width minus 20px (`brn-popover-scroll-lock.ts:28-47`, `brn-popover-page-block.ts`).
+- A touch never opens the popup over the trigger (`brn-select-derived.ts:217`), so a non-modal select stays unlocked after a touch.
+- In 1.x, `'close'` was a real value and closed on scroll (`brn-overlay.service.ts:285`).
+
+**2. Trace notes.** All changed notes are true.
+- `sel-121`: the named test exists in `brn-select-item.spec.ts:362`.
+- `ngsel-26, 27, 158, 159`: `brnSelectPortalContainer` exists (`brn-select-popup.ts:99`), and the container is read again at each mount. By the file's own definitions, `gap` is the right status for 26, 27 and 159. For 158, upstream tests setting the container through injected state, which we do not have, so `missing feature` would also be defensible.
+- `ngsel-28`: true, and the same as Base UI. Both prevent the typed character while the popup is open. Line 112 of `useTypeahead.ts` is the start of the key handler.
+- `ngsel-132`: `select-portal-state.ts:27` is the right place. Angular runs `ngOnDestroy` before it marks outputs as destroyed (`cleanUpView`).
+
+**3. Deleted sel-121 test.** Both `data-selected` assertions are in the remaining test. Lost: the check that the trigger's `aria-expanded` is `false` after the pick (the remaining test only checks that the listbox is gone), and the setup with real pointer clicks, `[alignItemWithTrigger]="false"` and a group. Other specs assert `aria-expanded="false"` after a close, and `data-selected` in this same host is still checked by the nglb-44 test. No meaningful loss.
+
+**4. Metadata reorder.** No behaviour change. `host` moved within the same decorator object and its content is the same.
+
+**5. Merge.** I repeated the merge in a scratch object folder. It conflicts only in `PARITY.md`, and every other file equals the automatic result. `PARITY.md` has no conflict markers left; its Select row has this branch's ng-primitives count, 169 of 259.
+
+`release` for each kind of press:
+
+| Press | Sent | True when sent? |
+|---|---|---|
+| Mouse, on `mousedown` | `pending` | yes |
+| Pen, on `mousedown` | `pending` | only if the browser sends `mousedown` while the pen is down (finding 1) |
+| Touch, on `mousedown` | `consumed` | yes, `mousedown` follows the lift |
+| Keyboard or virtual click (`detail` 0) | `consumed` | yes |
+| Label click, or a click without its own press | `consumed` | yes |
+| Arrow key that opens the list | `consumed` | yes |
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: `brn-select-trigger.ts:149`, "is the pointer still down" derived from the input type (finding 1).
+3. Untrue events: `brn-select-trigger.ts:149`, a pen whose `mousedown` comes after the lift (finding 1).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found in the select. The three branch commits add no state kind or event type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Both ratchet baselines equal main's. Against this branch's old baseline, the only changes are new components at 0 and `popover-next` `overlay-no-closure-state` going down from 4 to 3. `eslint.explicit-state.config.cjs` did not change.
+
+## Not checked
+
+- I ran no tests, lint, ratchet, parity or builds.
+- I did not review the rest of what main brought in (popover engine, drawer, toast, tooltip, CLI). I read only the parts the select's `release` depends on, and did not check the engine's transition table.
+- I did not recompute the numbers in `PARITY.md`.
+- I tested no real pen, touch or screen reader.
+- I did not verify the "Fails when ..." sentences in the trace notes.
+- The working tree has uncommitted edits by someone else in popover-next, menu-next, combobox-next and others. The ones in popover-next touch the trigger cell and trigger renaming. `brn-select-trigger.ts` and the release code are unmodified there, so the findings hold for commit 1d370479.
