@@ -186,30 +186,30 @@
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "BrnAutocompleteConfig",
-			"to": null,
+			"to": "BrnAutocompleteConfig",
 			"by": "agent",
-			"step": "Remove the provider and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "2.0 has no autocomplete config: each setting is an input of the root."
+			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
+			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
 		},
 		{
 			"id": "sym-provide-config",
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "provideBrnAutocompleteConfig",
-			"to": null,
+			"to": "provideBrnAutocompleteConfig",
 			"by": "agent",
-			"step": "Remove the provider and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "2.0 has no autocomplete config provider."
+			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
+			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
 		},
 		{
 			"id": "sym-inject-config",
 			"kind": "symbol",
 			"lib": "brain",
 			"from": "injectBrnAutocompleteConfig",
-			"to": null,
+			"to": "injectBrnAutocompleteConfig",
 			"by": "agent",
-			"step": "Remove the provider and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "2.0 has no autocomplete config to inject."
+			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
+			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
 		}
 	]
 }
