@@ -130,9 +130,7 @@ type RemovedName = MigrationFinding & RemovedRow;
 /** The rows this health check looks for. The type of a finding takes no other row, so a test of these is complete. */
 export const REMOVED_NAMES_ROWS: readonly RemovedRow[] = [
 	...INPUTS.map((input) => input.is),
-	...Object.values(PARTS),
-	...Object.values(COMBOBOX_CONFIG),
-	...Object.values(COMBOBOX_TYPED),
+	...Object.values(NAMED),
 	...OTHER_ROWS,
 ];
 
