@@ -22,7 +22,7 @@ export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState, area: 
 	return state.kind === 'swiping' && state.area === area;
 }
 
-export function brnDrawerSwipeAreaCaptures(
+export function brnDrawerSwipeAreaRunBy(
 	state: BrnDrawerSwipeAreaState,
 	area: BrnDrawerSwipeAreaKey,
 	source: BrnDrawerSwipeSource,

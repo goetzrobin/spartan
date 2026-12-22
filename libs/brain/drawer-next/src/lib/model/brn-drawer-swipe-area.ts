@@ -6,6 +6,7 @@ import type {
 	BrnDrawerSwipeAreaClosedOffset,
 	BrnDrawerSwipeAreaTransformReading,
 } from './brn-drawer-swipe-area-geometry';
+import { brnDrawerSwipeAreaPressed } from './brn-drawer-swipe-area-presses';
 import type {
 	BrnDrawerSwipeAreaScrollEdgeReading,
 	BrnDrawerSwipeAreaScrollerReading,
@@ -16,8 +17,9 @@ import {
 	brnDrawerSwipeAreaInterrupted,
 	brnDrawerSwipeAreaMoved,
 	brnDrawerSwipeAreaMovedUnpressed,
+	brnDrawerSwipeAreaMovedWithTwoFingers,
+	brnDrawerSwipeAreaOpened,
 	brnDrawerSwipeAreaPopupMounted,
-	brnDrawerSwipeAreaPressed,
 } from './brn-drawer-swipe-area-steps';
 
 export type BrnDrawerSwipeAreaPhase = 'unlocked' | 'open-axis' | 'opened';
@@ -70,21 +72,30 @@ export type BrnDrawerSwipeAreaEvent =
 	  }
 	| {
 			readonly type: 'area-moved';
+			readonly area: BrnDrawerSwipeAreaKey;
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 			readonly overControl: boolean;
 			readonly defaultPrevented: boolean;
 			readonly scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading;
 	  }
-	| { readonly type: 'area-released'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
 	| {
-			readonly type: 'area-moved-unpressed';
+			readonly type: 'area-moved-with-two-fingers';
+			readonly area: BrnDrawerSwipeAreaKey;
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 	  }
-	| { readonly type: 'area-moved-other-button'; readonly source: BrnDrawerSwipeSource }
-	| { readonly type: 'area-cancelled'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
+	| ({ readonly type: 'area-released'; readonly time: BrnMs } & BrnDrawerSwipeAreaTouch)
+	| {
+			readonly type: 'area-moved-unpressed';
+			readonly area: BrnDrawerSwipeAreaKey;
+			readonly source: BrnDrawerSwipeSource;
+			readonly pointer: BrnDrawerPointerSample;
+	  }
+	| ({ readonly type: 'area-moved-other-button' } & BrnDrawerSwipeAreaTouch)
+	| ({ readonly type: 'area-cancelled'; readonly time: BrnMs } & BrnDrawerSwipeAreaTouch)
 	| { readonly type: 'area-disabled'; readonly area: BrnDrawerSwipeAreaKey }
+	| { readonly type: 'drawer-opened' }
 	| { readonly type: 'area-popup-mounted'; readonly popupTransform: BrnDrawerSwipeAreaTransformReading };
 
 export type BrnDrawerSwipeAreaOutsideEvent = never;
@@ -98,6 +109,8 @@ export interface BrnDrawerSwipeAreaContext {
 export type BrnDrawerSwipeAreaCommand =
 	| { readonly type: 'guard-swipe-started'; readonly area: BrnDrawerSwipeAreaKey }
 	| { readonly type: 'guard-swipe-finished'; readonly area: BrnDrawerSwipeAreaKey }
+	| { readonly type: 'capture-pointer'; readonly trigger: BrnTriggerId; readonly pointerId: number }
+	| { readonly type: 'release-pointer'; readonly trigger: BrnTriggerId; readonly pointerId: number }
 	| { readonly type: 'open-drawer'; readonly trigger: BrnTriggerId; readonly input: BrnPressInput }
 	| { readonly type: 'close-drawer' };
 
@@ -130,13 +143,19 @@ function whileHeld(
 		}
 		case 'area-released':
 		case 'area-cancelled': {
-			return brnDrawerSwipeAreaEnded(state, event.source, event.time, context);
+			return brnDrawerSwipeAreaEnded(state, event, context);
 		}
 		case 'area-moved-unpressed': {
-			return brnDrawerSwipeAreaMovedUnpressed(state, event.source, event.pointer, context);
+			return brnDrawerSwipeAreaMovedUnpressed(state, event, context);
 		}
 		case 'area-moved-other-button': {
-			return brnDrawerSwipeAreaInterrupted(state, event.source);
+			return brnDrawerSwipeAreaInterrupted(state, event);
+		}
+		case 'area-moved-with-two-fingers': {
+			return brnDrawerSwipeAreaMovedWithTwoFingers(state, event);
+		}
+		case 'drawer-opened': {
+			return brnDrawerSwipeAreaOpened(state);
 		}
 		case 'area-disabled': {
 			return brnDrawerSwipeAreaDisabled(state, event.area);
@@ -153,6 +172,8 @@ function whileIdle(event: BrnDrawerSwipeAreaEvent, context: BrnDrawerSwipeAreaCo
 			return context.open ? { state: IDLE, commands: [] } : brnDrawerSwipeAreaPressed(IDLE, event);
 		}
 		case 'area-moved':
+		case 'area-moved-with-two-fingers':
+		case 'drawer-opened':
 		case 'area-released':
 		case 'area-moved-unpressed':
 		case 'area-cancelled':
@@ -176,9 +197,7 @@ export function nextBrnDrawerSwipeArea(
 		case 'awaiting-axis':
 		case 'awaiting-scroll-edge':
 		case 'awaiting-clear-point':
-		case 'left-to-browser': {
-			return context.open ? whileIdle(event, context) : whileHeld(state, event, context);
-		}
+		case 'left-to-browser':
 		case 'swiping': {
 			return whileHeld(state, event, context);
 		}

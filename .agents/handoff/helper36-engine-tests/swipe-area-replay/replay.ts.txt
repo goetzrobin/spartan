@@ -1,6 +1,6 @@
 // Replays random mouse and touch gestures through Base UI's own DrawerSwipeArea and through the swipe area model,
 // and prints the mismatches: open state, open and close requests, swiping, the outside-press guard and the movement.
-// OPT: n gestures, two (a second finger), dis (disabled meanwhile), refuse (a parent refuses to open), ext (opened by
+// OPT: n gestures, two (a second finger), three (a third one), off (a finger outside the area), dis (disabled meanwhile), refuse (a parent refuses to open), ext (opened by
 // something else), ctl (a control lies over part of the area, some mouse moves are prevented). refuse and ext still show known differences, see parity/drawer-traces.md.
 import * as R from './react.ts.txt'; import {env} from './shims.ts.txt';
 import {DrawerSwipeArea} from '@upstream/DrawerSwipeArea';
@@ -19,13 +19,14 @@ class Up{ inst:any={h:[],i:0,fx:[],dirty:false}; open=false; log:string[]=[]; el
  fire(name:string,e:any){for(const p of this.out.props){p?.[name]?.(e)}this.flush()}
  mv(){const p=this.popup;return p&&'data-swiping' in p.at?[parseFloat(p.style['--drawer-swipe-movement-x']),parseFloat(p.style['--drawer-swipe-movement-y'])]:null}
 }
-class Us{ s:any=brnInitialDrawerSwipeArea(); open=false; log:string[]=[]; disabled=false; refuse=false; guard=0; guardBad=false; mounted=false; stale=0;
+class Us{ s:any=brnInitialDrawerSwipeArea(); open=false; log:string[]=[]; disabled=false; refuse=false; guard=0; cap=0; guardBad=false; mounted=false; stale=0;
  constructor(public dir:string,public tr:number){}
  ctx(){const z:any=this.mounted?SIZE:0;return{open:this.open,popupWidth:z,popupHeight:z} as any}
  send(e:any){const r=nextBrnDrawerSwipeArea(this.s,e,this.ctx());this.s=r.state;for(const c of r.commands){ if(c.type==='open-drawer'){if(!this.open){this.log.push('open');if(!this.refuse)this.open=true}}else if(c.type==='close-drawer'){if(this.open){this.log.push('close');this.open=false}}
+   else if(c.type==='capture-pointer')this.cap++; else if(c.type==='release-pointer')this.cap--;
    else {this.guard+=c.type==='guard-swipe-started'?1:-1;if(this.guard<0||this.guard>1)this.guardBad=true}}
    if((this.s.kind==='swiping')!==(this.guard===1))this.guardBad=true; this.flush()}
- flush(){if(this.open&&!this.mounted){this.mounted=true;this.send({type:'area-popup-mounted',popupTransform:{kind:'observed',translation:{x:this.tr,y:this.tr}}})}if(!this.open)this.mounted=false}
+ seen=false; flush(){if(this.open!==this.seen){this.seen=this.open;if(this.open)this.send({type:'drawer-opened'})}if(this.open&&!this.mounted){this.mounted=true;this.send({type:'area-popup-mounted',popupTransform:{kind:'observed',translation:{x:this.tr,y:this.tr}}})}if(!this.open)this.mounted=false}
  get enabled(){return !this.disabled&&(!this.open||this.s.kind==='swiping')}
  mv(){const v:any=brnDrawerSwipeAreaVisual(this.s,this.ctx());return v?[v.movement.x,v.movement.y]:null}
 }
@@ -46,16 +47,16 @@ for(let i=0;i<N;i++){
   u.fire(name,{touches:ne.touches,nativeEvent:ne,timeStamp:t,currentTarget:u.el,defaultPrevented:false});
   const src=(q:any)=>({kind:'touch',touchId:q.identifier});
   if(type==='touchstart'){ if(o.enabled)o.send({type:'area-pressed',area:'a',trigger:'a',source:src(f[0]),input:'touch',direction:dir,pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t},overControl:over(f[0].clientX,f[0].clientY),scroller:{kind:'observed',overflowing:sc,crossAxisTarget:cr}})}
-  else if(type==='touchmove'){ if(f.length===1)o.send({type:'area-moved',source:src(f[0]),pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t},overControl:over(f[0].clientX,f[0].clientY),defaultPrevented:false,scrollEdge:{kind:'observed',atScrollEdge:!sc||edge}})}
-  else o.send({type:type==='touchend'?'area-released':'area-cancelled',source:src(changed),time:t}); };
+  else if(type==='touchmove'){ if(f.length===2)o.send({type:'area-moved-with-two-fingers',area:'a',source:src(f[0]),pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t}});else o.send({type:'area-moved',area:'a',source:src(f[0]),pointer:{clientX:f[0].clientX,clientY:f[0].clientY,time:t},overControl:over(f[0].clientX,f[0].clientY),defaultPrevented:false,scrollEdge:{kind:'observed',atScrollEdge:!sc||edge}})}
+  else o.send({type:type==='touchend'?'area-released':'area-cancelled',area:'a',source:src(changed),time:t}); };
  let m={x:0,y:0};
  const fP=(name:string,type:string,buttons:number)=>{const prevented=!!OPT.ctl&&type==='pointermove'&&rnd()<.05;const ne:any={type,preventDefault(){},timeStamp:t,target,defaultPrevented:prevented};ev.push(type+'['+m.x+','+m.y+']b'+buttons+'@'+t);
   u.fire(name,{pointerType:'mouse',pointerId:1,button:0,buttons,clientX:m.x,clientY:m.y,nativeEvent:ne,timeStamp:t,defaultPrevented:prevented,cancelable:true,preventDefault(){}});
   const source={kind:'pointer',pointerId:1},pointer={clientX:m.x,clientY:m.y,time:t};
   if(buttons===0&&type==='pointermove')back=(dir==='up'?-m.y:dir==='down'?m.y:dir==='left'?-m.x:m.x)<0;
   if(type==='pointerdown'){if(o.enabled)o.send({type:'area-pressed',area:'a',trigger:'a',source,input:'mouse',direction:dir,pointer,overControl:over(m.x,m.y),scroller:{kind:'not-observed'}})}
-  else if(type==='pointermove')o.send(buttons===0?{type:'area-moved-unpressed',source,pointer}:buttons%2===0?{type:'area-moved-other-button',source}:{type:'area-moved',source,pointer,overControl:over(m.x,m.y),defaultPrevented:prevented,scrollEdge:{kind:'not-observed'}});
-  else{back=along()<0;o.send({type:type==='pointerup'?'area-released':'area-cancelled',source,time:t})}};
+  else if(type==='pointermove')o.send(buttons===0?{type:'area-moved-unpressed',area:'a',source,pointer}:buttons%2===0?{type:'area-moved-other-button',area:'a',source}:{type:'area-moved',area:'a',source,pointer,overControl:over(m.x,m.y),defaultPrevented:prevented,scrollEdge:{kind:'not-observed'}});
+  else{back=along()<0;o.send({type:type==='pointerup'?'area-released':'area-cancelled',area:'a',source,time:t})}};
  const d=()=>pick([0,0,1,-1,2,-2,3,-4,5,-5,6,-6,7,8,-8,12,-15,20,-20,40,-40,60,-60,100,-100,150]);
  const bias=()=>{const a=Math.abs(d());return dir==='up'?{x:d()*(rnd()<.4?1:0),y:-a}:dir==='down'?{x:d()*(rnd()<.4?1:0),y:a}:dir==='left'?{x:-a,y:d()*(rnd()<.4?1:0)}:{x:a,y:d()*(rnd()<.4?1:0)}};
  const dt=()=>{t+=pick([0,1,3,8,16,16,33,81,120,500])};
@@ -66,11 +67,13 @@ for(let i=0;i<N;i++){
  if(touch){f.push({identifier:++ids,clientX:0,clientY:0});fT('onTouchStart','touchstart',f[0]);check();
   for(let k=0;k<steps&&!mism;k++){dt();const r=rnd();
    if(OPT.two&&r<.12&&f.length&&f.length<(OPT.three?3:2)){const q={identifier:++ids,clientX:d(),clientY:d()};f.push(q);if(!feat.includes('2nd'))feat+='2nd('+(o.s.kind)+(sc||cr?'/waits':'/plain')+') ';fT('onTouchStart','touchstart',q)}
+   else if(OPT.off&&r<.3&&f.length&&!f.some(q=>q.off)){feat+='off ';const q={identifier:++ids,clientX:900,clientY:900,off:true};rnd()<.2?f.unshift(q):f.push(q);ev.push('outside finger down')}
+   else if(OPT.off&&r<.45&&f.some(q=>q.off)){f=f.filter(q=>!q.off);ev.push('outside finger up')}
    else if(OPT.ext&&r<.18){feat+='ext-'+(u.open?'close':'open')+'('+o.s.kind+') ';const n=!u.open;ev.push('ext '+n);u.open=n;u.inst.dirty=true;u.flush();o.open=n;o.flush()}
    else if(OPT.dis&&r<.22){u.disabled=o.disabled=!u.disabled;ev.push('dis '+u.disabled);u.inst.dirty=true;u.flush();if(o.disabled)o.send({type:'area-disabled',area:'a'})}
-   else if(f.length){ if(r>.85){edge=!edge;setEdge(edge)} const j=rnd()<.8?0:Math.floor(rnd()*f.length);const b=mvd();f[j].clientX+=b.x;f[j].clientY+=b.y;fT('onTouchMove','touchmove',f[j])}
-   check();if(f.length>1&&rnd()<.3&&!mism){dt();const j=Math.floor(rnd()*f.length);const [q]=f.splice(j,1);fT('onTouchEnd','touchend',q);check()}}
-  while(f.length&&!mism){dt();const q=f.pop();const c=rnd()<.3;fT(c?'onTouchCancel':'onTouchEnd',c?'touchcancel':'touchend',q);check()}
+   else if(f.length){ if(r>.85){edge=!edge;setEdge(edge)} const on=f.filter(q=>!q.off);const j=f.indexOf(rnd()<.8?on[0]:pick(on));const b=mvd();f[j].clientX+=b.x;f[j].clientY+=b.y;fT('onTouchMove','touchmove',f[j])}
+   check();if(f.filter(q=>!q.off).length>1&&rnd()<.3&&!mism){dt();const j=f.indexOf(pick(f.filter(q=>!q.off)));const [q]=f.splice(j,1);fT('onTouchEnd','touchend',q);check()}}
+  while(f.length&&!mism){dt();const q=f.pop();if(q.off)continue;const c=rnd()<.3;fT(c?'onTouchCancel':'onTouchEnd',c?'touchcancel':'touchend',q);check()}
  }else{fP('onPointerDown','pointerdown',1);check();for(let k=0;k<steps&&!mism;k++){dt();const r=rnd();
    if(OPT.ext&&r<.12){feat+='mext ';const n=!u.open;ev.push('ext '+n);u.open=n;u.inst.dirty=true;u.flush();o.open=n;o.flush();check();continue}
    const b=mvd();m={x:m.x+b.x,y:m.y+b.y};fP('onPointerMove','pointermove',r>.95?2:r>.85?0:1);check()} if(!mism){dt();const c=rnd()<.3;fP(c?'onPointerCancel':'onPointerUp',c?'pointercancel':'pointerup',0);check()}}

@@ -22,7 +22,7 @@ import {
 	brnDrawerRunTarget,
 	brnRunDrawerCommand,
 } from './brn-drawer-runner';
-import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
+import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-runner';
 import { BRN_DRAWER_ROOT, type BrnDrawerRootRef, type BrnDrawerSnapPointChangeDetails } from './brn-drawer-token';
 import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
 import {
@@ -234,6 +234,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 						this._parentReport?.opened();
 						this._providerReport?.opened();
 						this.send({ type: 'opened' });
+						this.sendSwipeArea({ type: 'drawer-opened' });
 						return;
 					}
 					case 'announce-closed': {

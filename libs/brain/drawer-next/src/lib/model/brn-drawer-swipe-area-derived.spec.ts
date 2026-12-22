@@ -13,9 +13,9 @@ import {
 import {
 	brnDrawerOppositeDirection,
 	brnDrawerPointerInput,
-	brnDrawerSwipeAreaCaptures,
 	brnDrawerSwipeAreaContextOf,
 	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaRunBy,
 	brnDrawerSwipeAreaSwiping,
 	brnDrawerSwipeAreaVisual,
 } from './brn-drawer-swipe-area-derived';
@@ -44,6 +44,7 @@ const pressed: BrnDrawerSwipeAreaEvent = {
 function moved(x: number, y: number, time: number, source = mouse): BrnDrawerSwipeAreaEvent {
 	return {
 		type: 'area-moved',
+		area: 'area',
 		source,
 		pointer: at(x, y, time),
 		overControl: false,
@@ -117,12 +118,12 @@ describe('BrnDrawer swipe area derived values', () => {
 		expect(brnDrawerSwipeAreaSwiping(rows.idle, 'area')).toBe(false);
 	});
 
-	it('captures a pointer only for the swipe that this pointer runs', () => {
+	it('knows which area and pointer run a swipe', () => {
 		const running = rows['swiping/unlocked'];
-		expect(brnDrawerSwipeAreaCaptures(running, 'area', mouse)).toBe(true);
-		expect(brnDrawerSwipeAreaCaptures(running, 'area', { kind: 'pointer', pointerId: 2 })).toBe(false);
-		expect(brnDrawerSwipeAreaCaptures(running, 'sibling', mouse)).toBe(false);
-		expect(brnDrawerSwipeAreaCaptures(after([{ ...pressed, overControl: true }]), 'area', mouse)).toBe(false);
+		expect(brnDrawerSwipeAreaRunBy(running, 'area', mouse)).toBe(true);
+		expect(brnDrawerSwipeAreaRunBy(running, 'area', { kind: 'pointer', pointerId: 2 })).toBe(false);
+		expect(brnDrawerSwipeAreaRunBy(running, 'sibling', mouse)).toBe(false);
+		expect(brnDrawerSwipeAreaRunBy(after([{ ...pressed, overControl: true }]), 'area', mouse)).toBe(false);
 	});
 
 	it('reads a pen as a pen and every other non-touch pointer as a mouse', () => {

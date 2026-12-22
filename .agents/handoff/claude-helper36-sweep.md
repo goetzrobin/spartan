@@ -41,7 +41,7 @@ cancelled swipe of the swipe area (`1a71c52bf`) and `review-8` the four drag rul
 (`50d30048c`), and `review-9` its fixes and the shared swipe reversal (`d7c0c0661`, `cc43a6941`). `review-10` reads the first
 version of round 4, which was never pushed, `review-11` its rework (`5ede1171f`), and
 `review-12` the fixes and the frozen threshold (`8655d681b`, `2216bd172`). Its open finding, a press on a control, is
-taken up in `01ffb0841`, which `review-13` confirms together with the move to core/pure (`391e496c3`).
+taken up in `01ffb0841`, which `review-13` confirms together with the move to core/pure (`391e496c3`). `review-14` is a fresh agent that saw only the diff; its findings are fixed in the commit after it.
 
 ## Gotchas
 

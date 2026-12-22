@@ -68,6 +68,7 @@ const areaEvents: readonly BrnDrawerSwipeAreaEvent[] = [
 	},
 	{
 		type: 'area-moved',
+		area: 'area',
 		source: mouse,
 		pointer: at(250, 16),
 		overControl: false,

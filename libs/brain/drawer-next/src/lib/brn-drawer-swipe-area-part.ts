@@ -1,6 +1,4 @@
-import { DOCUMENT } from '@angular/common';
 import {
-	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnChanges,
@@ -21,10 +19,8 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import {
-	brnDrawerCapturePointer,
 	brnDrawerPointerSample,
 	brnDrawerPointerSource,
-	brnDrawerReleaseClick,
 	brnDrawerTouchSample,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
@@ -35,52 +31,14 @@ import {
 } from './brn-drawer-swipe-area-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
-import type { BrnDrawerSwipeAreaCommand } from './model/brn-drawer-swipe-area';
 import {
 	type BrnDrawerPointerInput,
 	brnDrawerOppositeDirection,
 	brnDrawerPointerInput,
-	brnDrawerSwipeAreaCaptures,
 	brnDrawerSwipeAreaEnabled,
+	brnDrawerSwipeAreaRunBy,
 	brnDrawerSwipeAreaSwiping,
 } from './model/brn-drawer-swipe-area-derived';
-
-export function brnRunDrawerSwipeAreaCommand(command: BrnDrawerSwipeAreaCommand, popover: BrnPopover): void {
-	switch (command.type) {
-		case 'guard-swipe-started': {
-			popover.behavior.guardSwipe({ type: 'swipe-started', source: command.area });
-			return;
-		}
-		case 'guard-swipe-finished': {
-			popover.behavior.guardSwipe({ type: 'swipe-finished', source: command.area });
-			return;
-		}
-		case 'open-drawer': {
-			popover.send({ type: 'swipe-open', trigger: command.trigger, input: command.input });
-			return;
-		}
-		case 'close-drawer': {
-			popover.send({ type: 'swipe-dismiss' });
-			return;
-		}
-	}
-}
-
-export function brnDrawerGuardReleaseClicks(popover: BrnPopover): void {
-	const view = inject(DOCUMENT).defaultView;
-	const pressed = () => {
-		popover.behavior.guardSwipe({ type: 'pointer-pressed' });
-	};
-	const clicked = (event: MouseEvent) => {
-		popover.behavior.guardSwipe({ type: 'clicked', release: brnDrawerReleaseClick(event) });
-	};
-	view?.addEventListener('pointerdown', pressed, true);
-	view?.addEventListener('click', clicked, true);
-	inject(DestroyRef).onDestroy(() => {
-		view?.removeEventListener('pointerdown', pressed, true);
-		view?.removeEventListener('click', clicked, true);
-	});
-}
 
 @Directive({
 	selector: '[brnDrawerSwipeArea]',
@@ -160,26 +118,32 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (event.defaultPrevented) return;
 		if (event.cancelable) event.preventDefault();
 		this._press(brnDrawerPointerSource(event), brnDrawerPointerInput(event.pointerType), event);
-		this._capture(event);
 	}
 
 	protected _pointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		const source = brnDrawerPointerSource(event);
 		if (event.buttons === 0) {
-			this._drawer.sendSwipeArea({ type: 'area-moved-unpressed', source, pointer: brnDrawerPointerSample(event) });
+			if (this._runs(source)) event.preventDefault();
+			this._drawer.sendSwipeArea({
+				type: 'area-moved-unpressed',
+				area: this._generatedId,
+				source,
+				pointer: brnDrawerPointerSample(event),
+			});
 		} else if (!brnPrimaryButtonHeld(event.buttons)) {
-			this._drawer.sendSwipeArea({ type: 'area-moved-other-button', source });
+			this._drawer.sendSwipeArea({ type: 'area-moved-other-button', area: this._generatedId, source });
 		} else {
 			this._drawer.sendSwipeArea({
 				type: 'area-moved',
+				area: this._generatedId,
 				source,
 				pointer: brnDrawerPointerSample(event),
 				overControl: brnDrawerSwipeAreaOverControl(event, event, this._element),
 				defaultPrevented: event.defaultPrevented,
 				scrollEdge: { kind: 'not-observed' },
 			});
-			this._capture(event);
+			if (this._runs(source)) event.preventDefault();
 		}
 	}
 
@@ -187,6 +151,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (event.pointerType === 'touch') return;
 		this._drawer.sendSwipeArea({
 			type: 'area-released',
+			area: this._generatedId,
 			source: brnDrawerPointerSource(event),
 			time: brnMs(event.timeStamp),
 		});
@@ -196,6 +161,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (event.pointerType === 'touch') return;
 		this._drawer.sendSwipeArea({
 			type: 'area-cancelled',
+			area: this._generatedId,
 			source: brnDrawerPointerSource(event),
 			time: brnMs(event.timeStamp),
 		});
@@ -225,10 +191,20 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _touchMove(event: TouchEvent): void {
 		const touch = event.touches.item(0);
-		if (touch === null || event.touches.length > 1) return;
+		if (touch === null) return;
+		if (event.touches.length === 2) {
+			this._drawer.sendSwipeArea({
+				type: 'area-moved-with-two-fingers',
+				area: this._generatedId,
+				source: brnDrawerTouchSource(touch),
+				pointer: brnDrawerTouchSample(touch, event),
+			});
+			return;
+		}
 		const { atScrollEdge } = brnDrawerSwipeAreaScroller(event, this._direction());
 		this._drawer.sendSwipeArea({
 			type: 'area-moved',
+			area: this._generatedId,
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
 			overControl: brnDrawerSwipeAreaOverControl(event, touch, this._element),
@@ -242,6 +218,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (touch === null) return;
 		this._drawer.sendSwipeArea({
 			type: 'area-released',
+			area: this._generatedId,
 			source: brnDrawerTouchSource(touch),
 			time: brnMs(event.timeStamp),
 		});
@@ -252,15 +229,14 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		if (touch === null) return;
 		this._drawer.sendSwipeArea({
 			type: 'area-cancelled',
+			area: this._generatedId,
 			source: brnDrawerTouchSource(touch),
 			time: brnMs(event.timeStamp),
 		});
 	}
 
-	private _capture(event: PointerEvent): void {
-		const state = this._drawer.swipeAreaState();
-		if (!brnDrawerSwipeAreaCaptures(state, this._generatedId, brnDrawerPointerSource(event))) return;
-		brnDrawerCapturePointer(this._element, event.pointerId);
+	private _runs(source: BrnDrawerSwipeSource): boolean {
+		return brnDrawerSwipeAreaRunBy(this._drawer.swipeAreaState(), this._generatedId, source);
 	}
 
 	private _press(source: BrnDrawerSwipeSource, input: BrnDrawerPointerInput, event: PointerEvent) {
