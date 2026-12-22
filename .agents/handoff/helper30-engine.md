@@ -134,6 +134,15 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - a program owner with a `fallback` or a `removed` trigger;
     - renames are reported only for an open popover (`_reportRenames` in `brn-popover-handle.ts`).
       Browser test, two cases red today: `helper30-engine-tests/brn-popover-reopen-in-place.spec.ts`.
+13. sel-374 (sel-372, 373, 375, 568, 569 wait for it): a select's press must open with a pending release,
+    so that dragging off the trigger and releasing closes. A press opens with `release: 'consumed'`
+    (`model/brn-popover-owner.ts`), so `press-released-outside` does nothing. First a design note for the
+    lead (a true event or a setting on the opening press, with table rows), then code. helper32-select has
+    six ports ready as red tests.
+14. sel-352, sel-353 (same gap as menu-112): `api.close()` on a controlled popover whose parent declined the
+    open reports nothing, because `program-close` is dropped while closed (`model/brn-popover-closed.ts`).
+    Tell the lead whether the owed close reports of round 6 cover it.
+15. For the required `press` on `item-press`: `brn-select-item.ts` has two senders, `onClick` and `onKeyDown`.
 
 ## Gotchas
 
