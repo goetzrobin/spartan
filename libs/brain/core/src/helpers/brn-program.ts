@@ -32,7 +32,7 @@ function throwAll(errors: readonly unknown[]): void {
 	if (errors.length === 1) throw errors[0];
 	throw new AggregateError(
 		errors,
-		`${errors.length} errors were thrown while one event was sent. A command that throws does not stop the commands after it. Fix: read each one in the errors property.`,
+		`${errors.length} errors were thrown while a program handled one event. A command that throws does not stop what follows it. Fix: read each error in the \`errors\` property.`,
 	);
 }
 
