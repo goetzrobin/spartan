@@ -93,6 +93,18 @@ describe('message scroller over a released room', () => {
 		});
 	}
 
+	it('takes up a room that was kept when releasedRoom is switched to drain', () => {
+		const kept = live({ kind: 'free-scrolling' }, { spacerHeight: brnPx(ROOM), frame: idle });
+		const drains = brnMessageScrollerUpdate(
+			kept,
+			{ type: 'settings-changed', settings, measurement: at(130) },
+			context,
+		);
+		expect(drains.state.kind).toBe('free-over-released-room');
+		const used = brnMessageScrollerUpdate(drains.state, { type: 'scrolled', measurement: at(200) }, context);
+		expect(used.state.kind).toBe('following-bottom');
+	});
+
 	it('enters the state only when the reader leaves a turn that still has room, and the room drains', () => {
 		const leave = (changes: Partial<Live>) =>
 			brnMessageScrollerUpdate(

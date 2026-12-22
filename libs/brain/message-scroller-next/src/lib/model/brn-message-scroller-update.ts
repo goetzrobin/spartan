@@ -96,7 +96,7 @@ function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrol
 	const previous = draft.state.settings;
 	const patched = brnMessageScrollerPatch(draft, { settings: next });
 	const set =
-		patched.state.kind === 'free-over-released-room'
+		patched.state.kind === 'free-over-released-room' || patched.state.kind === 'free-scrolling'
 			? brnMessageScrollerWithMode(patched, brnMessageScrollerReleasedMode(patched.state))
 			: patched;
 	const armed =
