@@ -37,3 +37,23 @@ export function brnComboboxTriggerKeyPressed<Key, Value, Cause>(
 		request: opened.result.request,
 	});
 }
+
+export function brnComboboxInputPressed<Key, Value, Cause>(
+	state: BrnComboboxLive<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): BrnComboboxStep<Key, Value, Cause> {
+	if (context.disabled) return brnComboboxUnchanged(state);
+	switch (state.kind) {
+		case 'open': {
+			return brnComboboxStepped({ ...state, modality: 'pointer' });
+		}
+		case 'closed':
+		case 'closing': {
+			if (!context.openOnInputClick) return brnComboboxUnchanged(state);
+			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
+				kind: 'open',
+				reason: 'input-press',
+			});
+		}
+	}
+}

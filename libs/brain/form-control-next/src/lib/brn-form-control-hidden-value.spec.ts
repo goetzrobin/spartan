@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,15 +11,21 @@ import {
 	provideBrnFormControlMembers,
 } from '../index';
 
-@Component({
-	imports: [BrnFormControl, BrnFormControlInput],
+@Directive({
+	selector: '[brnTestOuterControl]',
 	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: 'hidden-value-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControl<boolean>({ idPrefix: 'outer-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
 		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
 	],
+	hostDirectives: [{ directive: BrnFormControl, inputs: ['name', 'required'] }],
+})
+class OuterControl {}
+
+@Component({
+	imports: [OuterControl, BrnFormControlInput],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnFormControl [name]="name()" [required]="required()">
+		<div brnTestOuterControl [name]="name()" [required]="required()">
 			<input
 				brnFormControlInput
 				hiddenValue
@@ -84,14 +90,10 @@ class ElsewhereHost {
 }
 
 @Component({
-	imports: [BrnFormControl, BrnFormControlInput],
-	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: 'beside-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
-		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
-	],
+	imports: [OuterControl, BrnFormControlInput],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnFormControl>
+		<div brnTestOuterControl>
 			<input brnFormControlInput hiddenValue data-testid="hidden" />
 			@if (visible()) {
 				<input brnFormControlInput type="checkbox" />
@@ -102,16 +104,6 @@ class ElsewhereHost {
 class VisibleBesideHiddenHost {
 	public readonly visible = signal(true);
 }
-
-@Directive({
-	selector: '[brnTestOuterControl]',
-	providers: [
-		provideBrnFormControl<boolean>({ idPrefix: 'outer-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
-		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
-	],
-	hostDirectives: [BrnFormControl],
-})
-class OuterControl {}
 
 @Directive({
 	selector: '[brnTestNestedControl]',
@@ -136,10 +128,31 @@ class NestedControl {}
 })
 class NestedControlHost {}
 
+@Component({
+	imports: [BrnFormControl, BrnFormControlInput],
+	providers: [
+		provideBrnFormControl<boolean>({ idPrefix: 'apart-', equalProposal: 'refused', ...BRN_CHECKED_CONTROL }),
+		provideBrnFormControlMembers(() => ({ formValue: () => null, focusTarget: () => null })),
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnFormControl>
+			<input brnFormControlInput hiddenValue />
+		</div>
+	`,
+})
+class MembersApartHost {}
+
 function hidden(): HTMLInputElement {
 	const element = document.querySelector<HTMLInputElement>('[data-testid="hidden"]');
 	if (element === null) throw new Error('no hidden input');
 	return element;
+}
+
+function registryOf(fixture: ComponentFixture<unknown>): BrnFormControlMembersRegistry {
+	const outer = fixture.debugElement.children[0];
+	if (outer === undefined) throw new Error('no outer control');
+	return outer.injector.get(BrnFormControlMembersRegistry);
 }
 
 function rect(element: HTMLElement): { top: number; width: number; height: number } {
@@ -195,7 +208,7 @@ describe('BrnFormControlInput as the hidden value input', () => {
 	it('registers with the members registry and unregisters on destroy', () => {
 		const fixture = TestBed.createComponent(HiddenValueHost);
 		fixture.detectChanges();
-		const registry = fixture.debugElement.injector.get(BrnFormControlMembersRegistry);
+		const registry = registryOf(fixture);
 		expect(registry.input()).toBe(hidden());
 		fixture.destroy();
 		expect(registry.input()).toBeNull();
@@ -204,7 +217,7 @@ describe('BrnFormControlInput as the hidden value input', () => {
 	it('leaves the member slot to the hidden value input beside a visible input of the same control', () => {
 		const fixture = TestBed.createComponent(VisibleBesideHiddenHost);
 		fixture.detectChanges();
-		const registry = fixture.debugElement.injector.get(BrnFormControlMembersRegistry);
+		const registry = registryOf(fixture);
 		expect(registry.input()).toBe(hidden());
 		fixture.componentInstance.visible.set(false);
 		fixture.detectChanges();
@@ -215,10 +228,15 @@ describe('BrnFormControlInput as the hidden value input', () => {
 	it('keeps the hidden value input of a nested control out of the outer control', () => {
 		const fixture = TestBed.createComponent(NestedControlHost);
 		fixture.detectChanges();
-		const outer = fixture.debugElement.children[0];
-		if (outer === undefined) throw new Error('no outer control');
-		expect(outer.injector.get(BrnFormControlMembersRegistry).input()).toBe(hidden());
+		expect(registryOf(fixture).input()).toBe(hidden());
 		fixture.destroy();
+	});
+
+	it('refuses a members registry on an element without a form control', () => {
+		const fixture = TestBed.createComponent(MembersApartHost);
+		expect(() => {
+			fixture.detectChanges();
+		}).toThrow('the element that provides the members has no form control');
 	});
 
 	it('grows from zero size to an on-screen 1px box when reported invalid, and stays grown', () => {

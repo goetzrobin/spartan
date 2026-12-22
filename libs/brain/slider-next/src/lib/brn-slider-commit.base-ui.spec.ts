@@ -382,6 +382,19 @@ describe('BrnSliderRoot commits (Base UI)', () => {
 			expect(host.commits).toEqual([40, 70]);
 		});
 
+		it('focuses the thumb that takes a track press when thumbs swap, also when the change is canceled', async () => {
+			const { host } = await renderSlider((h) => {
+				h.defaultValue.set([50, 50]);
+				h.thumbCount.set(2);
+				h.collision.set('swap');
+				h.cancelWhen.set(() => true);
+			});
+			pointer('pointerdown', byTestId('control'), x(30));
+			expect(host.details.map(({ activeThumbIndex }) => activeThumbIndex)).toEqual([0]);
+			expect(thumbInput(0)).toHaveFocus();
+			pointer('pointerup', document, x(30), { buttons: 0 });
+		});
+
 		it('prevents the mousedown default only after a press the slider takes [ng-sld-13]', async () => {
 			const { host, update } = await renderSlider((h) => h.defaultValue.set(20));
 			const control = byTestId('control');
