@@ -1,35 +1,13 @@
-import type { NgZone } from '@angular/core';
 import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
+import type { BrnHoverHost, BrnLeaveWait } from './brn-popover-hover-host';
 import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
 import type {
 	BrnFocusDestination,
 	BrnHoverExitCommand,
 	BrnHoverSource,
 	BrnHoverVia,
-	BrnPopoverEvent,
 	BrnTriggerId,
 } from './model/brn-popover-model';
-
-export interface BrnHoverHost {
-	readonly document: Document;
-	readonly zone: NgZone;
-	content(): HTMLElement | null;
-	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	activeTrigger(): BrnTriggerId | null;
-	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
-	triggerAt(node: EventTarget | null): BrnTriggerId | null;
-	send(event: BrnPopoverEvent): void;
-	holds?(node: Node): boolean;
-}
-
-export interface BrnHoverParts {
-	hoverArea(): HTMLElement | null;
-	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	closeDelayOf(trigger: BrnTriggerId | null): BrnMs;
-	triggerAt(node: EventTarget | null): BrnTriggerId | null;
-}
-
-export type BrnLeaveWait = 'close-delay' | 'none';
 
 function hasBox(element: HTMLElement): boolean {
 	const rect = element.getBoundingClientRect();
@@ -70,6 +48,10 @@ export class BrnHoverGlue {
 			}
 			case 'track-nested-exit': {
 				this._followNested(command.from);
+				return;
+			}
+			case 'track-nested-return': {
+				this._awaitNestedReturn(command.from);
 				return;
 			}
 			case 'stop-hover-exit-tracking': {
@@ -255,6 +237,13 @@ export class BrnHoverGlue {
 			if (this._over(event, this._host.content()) === 'page') this._leaveNested(from, event);
 		};
 		this._listen(move, gone);
+	}
+
+	private _awaitNestedReturn(from: BrnHoverSource): void {
+		const move = (event: PointerEvent) => {
+			if (this._over(event, this._host.content()) === 'nested') this._reachNested(from);
+		};
+		this._listen(move, () => undefined);
 	}
 
 	private _leaveNested(from: BrnHoverSource, event: PointerEvent): void {

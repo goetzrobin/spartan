@@ -3,7 +3,6 @@ import { BRN_AIM_INTENT_MS, brnAimLatest, brnAimOnPath, brnAimReversed, brnAimTo
 import { leaveHovering } from './brn-popover-hover';
 import type {
 	BrnHoverPatience,
-	BrnHoverVia,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
@@ -21,9 +20,7 @@ type LeavingMode = Extract<HoveringMode, { phase: 'leaving' }>;
 type NestedEvent = Extract<BrnPopoverEvent, { type: 'hover-nested' }>;
 type CrossEvent = Extract<BrnPopoverEvent, { type: 'hover-cross' }>;
 type AimEvent = Extract<BrnPopoverEvent, { type: 'hover-aim' }>;
-type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
 
-const STOP_TRACKING: BrnPopoverCommand = { type: 'stop-hover-exit-tracking' };
 const CANCEL_SWITCH: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
 const CANCEL_CLOSE: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
 const CANCEL_INTENT: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-intent' };
@@ -99,10 +96,11 @@ function reachNestedPinned(state: OpenState, mode: PinnedMode, event: NestedEven
 
 function reachNestedLeaving(state: OpenState, mode: LeavingMode, event: NestedEvent): BrnPopoverStep {
 	switch (mode.returnsTo) {
-		case 'following': {
+		case 'nested': {
 			const back = [CANCEL_CLOSE, BRN_PATIENT_TIMER];
 			return reachNested(state, { kind: 'hovering', phase: 'nested', patience: 'impatient' }, event, back);
 		}
+		case 'following':
 		case 'pinned-by-program':
 		case 'pinned-by-trigger-press':
 		case 'pinned-by-early-click':
@@ -139,95 +137,6 @@ export function brnHoverNestedWhileOpen(state: OpenState, event: NestedEvent): B
 			}
 		}
 	}
-}
-
-function untrackedMode(mode: BrnPopoverMode): BrnPopoverMode {
-	switch (mode.kind) {
-		case 'pinned': {
-			return { ...mode, exit: 'untracked' };
-		}
-		case 'hovering': {
-			return untrackedHovering(mode);
-		}
-	}
-}
-
-function untrackedHovering(mode: HoveringMode): BrnPopoverMode {
-	switch (mode.phase) {
-		case 'crossing':
-		case 'nested': {
-			return { kind: 'hovering', phase: mode.patience };
-		}
-		case 'leaving': {
-			return mode.returnsTo === 'following' ? mode : { ...mode, exit: 'untracked' };
-		}
-		case 'impatient':
-		case 'held':
-		case 'patient':
-		case 'interacted': {
-			return mode;
-		}
-	}
-}
-
-export function brnUntracked(state: OpenState): OpenState {
-	return modeTracked(state.mode) ? { ...state, mode: untrackedMode(state.mode) } : state;
-}
-
-export function brnUntrackedByPointer(state: OpenState, via: BrnHoverVia): OpenState {
-	switch (via) {
-		case 'hover': {
-			return brnUntracked(state);
-		}
-		case 'focus': {
-			return state;
-		}
-	}
-}
-
-function modeTracked(mode: BrnPopoverMode): boolean {
-	switch (mode.kind) {
-		case 'pinned': {
-			return mode.exit === 'tracked';
-		}
-		case 'hovering': {
-			return hoveringTracked(mode);
-		}
-	}
-}
-
-function hoveringTracked(mode: HoveringMode): boolean {
-	switch (mode.phase) {
-		case 'crossing':
-		case 'nested': {
-			return true;
-		}
-		case 'leaving': {
-			return mode.returnsTo !== 'following' && mode.exit === 'tracked';
-		}
-		case 'impatient':
-		case 'held':
-		case 'patient':
-		case 'interacted': {
-			return false;
-		}
-	}
-}
-
-function tracked(state: BrnPopoverState): boolean {
-	return state.kind === 'open' && modeTracked(state.mode);
-}
-
-function aimsAtPopup(state: BrnPopoverState): boolean {
-	return state.kind === 'open' && state.mode.kind === 'hovering' && state.mode.phase === 'crossing'
-		? state.mode.aim === 'triangle'
-		: false;
-}
-
-export function brnCrossingSettled<M extends Move>(before: BrnPopoverState, move: M): M {
-	if (!tracked(before) || tracked(move.state)) return move;
-	const intent = aimsAtPopup(before) ? [CANCEL_INTENT] : [];
-	return { ...move, commands: [...move.commands, ...intent, STOP_TRACKING] };
 }
 
 function aimIntoTrough(state: OpenState, mode: BrnCrossingMode): BrnPopoverStep {

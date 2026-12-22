@@ -1,5 +1,4 @@
 import { brnAnnounced } from './brn-popover-announce';
-import { brnCrossingSettled } from './brn-popover-crossing';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
 import type {
 	BrnPopoverCommand,
@@ -8,6 +7,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
+import { brnCrossingSettled } from './brn-popover-tracking';
 
 type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
 

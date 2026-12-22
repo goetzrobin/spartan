@@ -318,6 +318,16 @@ describe('BrnHoverGlue focus leaves', () => {
 			expect(sent).toEqual([{ type: 'hover-leave', closeDelay: 0, from: POPUP, via: 'hover' }]);
 		});
 
+		it('reports only the return to it while it waits for the pointer to come back', () => {
+			glue.exit({ type: 'track-nested-return', from: POPUP });
+			move(away);
+			move(content);
+			document.documentElement.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+			expect(sent).toEqual([]);
+			move(nested);
+			expect(sent).toEqual([{ type: 'hover-nested', from: POPUP }]);
+		});
+
 		it('goes on with the way to the popup when the pointer that came from the trigger is on neither of them', () => {
 			glue.exit({ type: 'track-nested-exit', from: TRIGGER });
 			move(away);

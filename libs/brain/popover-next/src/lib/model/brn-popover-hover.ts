@@ -1,7 +1,7 @@
 import type { BrnHoverTimerElapsed } from './brn-popover-area-release';
 import { requestHoverClose } from './brn-popover-close-request';
 import { brnKeepHoverPress, brnLeaveKeepsInteracted } from './brn-popover-interacted';
-import { type BrnHoverEnd, brnLeaveEnd } from './brn-popover-leave';
+import type { BrnHoverEnd } from './brn-popover-leave';
 import type {
 	BrnHoverEndReason,
 	BrnInputSource,
@@ -102,7 +102,8 @@ function comeBackWhileLeaving(state: OpenState, mode: LeavingMode): BrnPopoverSt
 		case 'pinned-by-popup-press': {
 			return brnBackToPin(state, mode);
 		}
-		case 'following': {
+		case 'following':
+		case 'nested': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
 		}
 	}
@@ -268,11 +269,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 
 export function hoverWhileOpen(
 	state: OpenState,
-	event:
-		| EnterEvent
-		| Extract<BrnPopoverEvent, { type: 'hover-leave' }>
-		| TimerEvent
-		| Extract<BrnPopoverEvent, { type: 'popup-press' | 'popup-opener-press' }>,
+	event: EnterEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' | 'popup-opener-press' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	switch (event.type) {
@@ -280,9 +277,6 @@ export function hoverWhileOpen(
 			return event.trigger === ownerTrigger(state.owner)
 				? enterOwnTrigger(state)
 				: enterAnotherTrigger(state, event, context);
-		}
-		case 'hover-leave': {
-			return brnHoverEnded(state, brnLeaveEnd(event), context);
 		}
 		case 'timer-elapsed': {
 			return timerWhileOpen(state, event, context);

@@ -4,18 +4,13 @@ import { brnHeldRequest } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import {
-	brnAimWhileOpen,
-	brnCrossWhileOpen,
-	brnHoverNestedWhileOpen,
-	brnUntracked,
-	brnUntrackedByPointer,
-} from './brn-popover-crossing';
+import { brnAimWhileOpen, brnCrossWhileOpen, brnHoverNestedWhileOpen } from './brn-popover-crossing';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
 import { brnPopupFocusLost } from './brn-popover-focus-lost';
 import { brnGuardWhileOpen } from './brn-popover-guard';
 import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
-import { brnAbandonedEnd, brnFocusLeaveDismisses } from './brn-popover-leave';
+import { brnAbandonedEnd } from './brn-popover-leave';
+import { brnLeaveWhileOpen } from './brn-popover-leave-open';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import {
 	brnAnchorPressed,
@@ -45,6 +40,7 @@ import { brnSuspensionWhileClosing, brnSuspensionWhileSuspended } from './brn-po
 import { brnSettled } from './brn-popover-settle';
 import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
+import { brnUntracked, brnUntrackedByPointer } from './brn-popover-tracking';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 export { initialBrnPopoverState } from './brn-popover-initial';
@@ -184,10 +180,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerMounted(state, event.trigger);
 		}
 		case 'hover-leave': {
-			const untracked = brnUntrackedByPointer(state, event.via);
-			return brnFocusLeaveDismisses(event, context)
-				? dismissWhileOpen(untracked, 'trigger-focus', context)
-				: hoverWhileOpen(untracked, event, context);
+			return brnLeaveWhileOpen(state, event, context);
 		}
 		case 'hover-cross': {
 			return brnCrossWhileOpen(state, event);
