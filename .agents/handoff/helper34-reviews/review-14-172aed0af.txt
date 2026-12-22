@@ -1,0 +1,86 @@
+explicit-state: pass
+
+I reviewed 7ad3cfcfb, fbadd01b2 and 172aed0af by reading only; I ran no tests. All seven checklist items are clean for these commits, and no assertion was weakened. There is one small regression, in a form that throws while the month is controlled (finding 1). There is also one older focus bug in the date picker, which these commits neither cause nor fix (finding 2).
+
+## Findings
+
+**1. SHOULD FIX (low impact), partly a regression: with a controlled month and a throwing form, focus now leaves the picked day, and the month is never asked for.**
+- **Where:** `libs/brain/calendar-next/src/lib/model/brn-calendar-day-steps.ts:119-128` (`pickedAndMoved`), together with `brnCalendarMoved` in `brn-calendar-focusing.ts`.
+- **Confirmed:** the command list is in the tables, e.g. `brn-calendar-table-extend.test.ts:35`: `prevent-default`, `focus-day 2026-05-15`, `propose-change 2026-06-02`, `emit-month-change 2026-06-01`. The DOM result is by reading.
+- **Sequence:**
+  1. `[month]` is bound to June, the focused day is 15 June, and the form's validator throws.
+  2. The user focuses the outside day 1 July and presses Enter, or clicks it.
+  3. While the owner has not answered, the focus target is the old day. So `focus-day` moves focus to 15 June.
+  4. `propose-change` throws, so `emit-month-change` is skipped. The owner is never asked for July, and the calendar waits in an `-asking` state.
+- **Before this commit:** the focus command was skipped too, so focus stayed on 1 July. For this case the title "move the focus to the picked day also when the form throws" is the opposite of what happens.
+- **With an uncontrolled month:** focus is right, but `focusedDateChange` and `monthChange` are still lost although the state has moved. This is older behaviour.
+- **Fix:** let one failing command not drop the rest: `brnProgram` runs the remaining commands, then rethrows the first error. That is an engine change, so the owner should decide. A local alternative is to put `emit-month-change` before `propose-change` as well, but apps would then see `monthChange` before `valueChange`. Otherwise, narrow the claim. Either way, add a controlled-month case to `brn-calendar-failing-form.spec.ts`.
+
+**2. SHOULD FIX, not a regression: in a date picker with `closeOnSelect`, picking a day of another month takes focus back from the trigger.**
+- **Where:** `brn-calendar-root.ts:218` and `brn-popover-focus-mover.ts:106-122`.
+- **Confirmed:** by reading, including Angular's `AfterRenderImpl.execute`; not run.
+- **Cause:**
+  - The popover returns focus in the `write` phase. The calendar passes a plain callback, which runs in the later `mixedReadWrite` phase of the same render.
+  - Phases run in a fixed order, so the order of the two commands does not matter. fbadd01b2 therefore changes nothing here.
+- **Sequence:**
+  1. Open the picker on June with `closeOnSelect` and pick the outside day 1 July.
+  2. The trigger gets focus.
+  3. The calendar then focuses 1 July in the closing popup, which stays mounted until `exit-finished`.
+  4. The popup unmounts. I found nothing that returns focus afterwards, so it should fall to the body.
+- **Why the tests miss it:** the date picker specs and e2e tests I read pick a day of the shown month, which needs no `focus-day` after a real click.
+- **Fix:** first write a browser test that picks an outside day with `closeOnSelect` and expects focus on the trigger. If it fails, the calendar should not take focus once its popup is closing. That has to be an explicit fact, for example from the calendar's owner, not a phase swap.
+
+**3. NOTE: the title of 7ad3cfcfb promises more than the code does.**
+- It applies only at the ends of a date adapter that has limits (`brn-calendar-keys.ts:61-65`).
+- With the default adapter, `{ after: 22 Dec 2026 }` and PageDown from 10 December still stays on the 10th. The handoff file records this choice for `min` and `max`; it should name adapters without a limit too.
+- A closed run shorter than 3660 days with open days behind it is still jumped outward, even if a nearer open day lies inward. That is older behaviour.
+
+**4. NOTE: the new form spec can hide a second error.** `brn-calendar-failing-form.spec.ts` swallows every window error and checks only that the text contains "the validator failed". Checking the exact list of errors would be stricter.
+
+## Does each commit do what it says?
+
+**7ad3cfcfb: yes, it answers findings 1 and 2 of review-13.** The search now starts at the target and goes back towards the origin. An open origin is at most about a year away, so the 3660-day limit cannot cut it off.
+
+| Page key case | Result |
+|---|---|
+| Limited adapter, long closed run up to the end | Last open day, was "stay" |
+| Limited adapter, long closed run with open days behind it | Nearest open day inside the origin month, was a jump of decades |
+| Limited adapter, step misses its month or year | Same result; the search starts at the end itself, not one day past it |
+| `min`/`max` or start/end month inside the range | Unchanged |
+| `min`/`max` at or beyond the adapter's end | Treated as the adapter's end |
+| Adapter without a limit | Unchanged, returns early |
+| Closed origin | Never moves the wrong way |
+
+**fbadd01b2: yes, except for finding 1.**
+- I compared all 466 changed table lines by script. State, result and every command are identical; only the single `focus-day` moved ahead of `propose-change` or `report-kept`. No line in those 12 files keeps the old order.
+- `focus-day` only schedules a callback for after the render, so focus still moves after the value has been proposed.
+
+| Focus case | Result |
+|---|---|
+| Picked day in another month, month uncontrolled | Same final focus |
+| Month controlled, form does not throw | Same: focus waits on the old day, then follows the answer |
+| Change canceled | Same: focus still moves and the value does not |
+| Date picker that closes on the pick | Same order as before; see finding 2 |
+| App renders synchronously in its change handler | Focus moves earlier, and the events it causes are queued. I found no harm |
+
+**172aed0af: yes.** The poll runs after the new trigger text is in the page, so the transitions of that render should already be counted. It adds a wait and leaves the axe check and its rules as they were. `select-next` uses the same line.
+
+## Would the tests fail without the changes?
+- **Page keys:** yes, all three new assertions. By reading, the old code gives 2026-12-10, 2026-12-25 and 1924-08-01.
+- **Failing form:** yes, both cases. After the press, focus stays on 15 June. After Enter, the focused button is removed when the month changes.
+- **Not covered:** Shift year keys and Shift with an arrow across a long closed run, a throwing form with a controlled month, and a cross-month pick with `closeOnSelect`.
+
+## Checklist
+1. Stored state outside the model: none found. `pickedAndMoved` and `endedAt` are pure.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event, optional field or `default:`.
+6. Coordination outside a model: none found in these commits. Finding 2 is an older case, where the render phase decides who gets focus.
+7. Ratchet: none found. Nothing under `tools/` changed, and there is no new disable or allowlist entry.
+
+## What I did not check
+- I ran nothing: no unit, browser or type check, no lint, and no ratchet report. Hijri dates are worked out by hand.
+- I did not look at the recording of the axe failure, so I cannot confirm that its cause was the transition.
+- I did not compare with the upstream libraries or read the parity traces.
+- I read the changed files, the calendar's focus, asking and place models, and the parts of the date picker, form control and popover that matter here. I did not re-review the rest of those libraries, or helm.
