@@ -41,6 +41,13 @@ describe('Tooltip 2.0', () => {
 		]);
 	});
 
+	it.each(['constructor', 'toString', '[valueOf]', '(hasOwnProperty)', '__proto__'])(
+		'takes the attribute %s beside a text for no input',
+		(name) => {
+			expect(rowsOf(`<b hlmTooltip="x" ${name}="1"></b>`)).toEqual(['text-input']);
+		},
+	);
+
 	it('leaves the tooltips of 2.0 and other elements alone', () => {
 		const root =
 			'<ng-container hlmTooltip side="right" sideOffset="4"><button hlmTooltipTrigger delay="1"></button></ng-container>';
