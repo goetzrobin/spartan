@@ -145,6 +145,25 @@ describe.each([
 		expect(get('root')).toHaveAttribute(attribute, 'custom');
 	});
 
+	it('renders content passed through a render function [toast-168]', async () => {
+		const { get } = await render(part, 'attribute', 'Toast content');
+		expect(get('part').tagName).toBe('DIV');
+		expect(get('part')).toHaveTextContent(/^render prop content$/);
+	});
+
+	it(`does not add ${attribute} when the render element removes the id [toast-171]`, async () => {
+		const { get } = await render(part, 'attribute');
+		expect(get('part').id).toMatch(new RegExp(`^brn-toast-${part}-`));
+		expect(get('root')).toHaveAttribute(attribute, get('part').id);
+	});
+
+	it('does not render when a render function returns no element [toast-174]', async () => {
+		const { get } = await render(part, 'element');
+		expect(get('root')).toBeVisible();
+		expect(get('part')).not.toBeVisible();
+		expect(get('root')).not.toHaveAttribute(attribute);
+	});
+
 	it(`renders the toast ${part} through a childless part [toast-172]`, async () => {
 		const { get } = await render(part, 'element', 'Toast content');
 		expect(get('part')).toHaveTextContent('Toast content');

@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
-import { brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPrimaryButtonHeld, brnPx } from '@spartan-ng/brain/core';
 import { BrnDialogViewport } from '@spartan-ng/brain/dialog-next';
 import { BrnPopover, brnDecisionAwaitsOpenInput, brnDecisionCloses } from '@spartan-ng/brain/popover-next';
 import {
@@ -48,6 +48,7 @@ export class BrnDrawerSwipeEvents {
 		brnDrawerClearsSelection(popup);
 		this._drawer.send({
 			type: 'swipe-pressed',
+			baseline: 'first-move',
 			source: brnDrawerPointerSource(event),
 			pointer: brnDrawerPointerSample(event),
 		});
@@ -60,7 +61,7 @@ export class BrnDrawerSwipeEvents {
 			return;
 		}
 		this._drawer.send({
-			type: 'swipe-moved',
+			type: brnPrimaryButtonHeld(event.buttons) ? 'swipe-moved' : 'swipe-moved-unpressed',
 			source: brnDrawerPointerSource(event),
 			pointer: brnDrawerPointerSample(event),
 		});
@@ -72,14 +73,18 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.send({
 			type: 'swipe-released',
 			source: brnDrawerPointerSource(event),
-			pointer: brnDrawerPointerSample(event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 
 	protected _pointerCancel(event: PointerEvent): void {
 		this._drawer.sendTouch({ type: 'pointer-ended' });
 		if (event.pointerType === 'touch') return;
-		this._drawer.send({ type: 'swipe-cancelled', source: brnDrawerPointerSource(event) });
+		this._drawer.send({
+			type: 'swipe-pointer-cancelled',
+			source: brnDrawerPointerSource(event),
+			time: brnMs(event.timeStamp),
+		});
 	}
 
 	protected _touchStart(event: TouchEvent): void {
@@ -114,7 +119,7 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.sendTouch({
 			type: 'touch-ended',
 			source: brnDrawerTouchSource(touch),
-			sample: brnDrawerTouchSample(touch, event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 
@@ -125,7 +130,7 @@ export class BrnDrawerSwipeEvents {
 		this._drawer.sendTouch({
 			type: 'touch-cancelled',
 			source: brnDrawerTouchSource(touch),
-			sample: brnDrawerTouchSample(touch, event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 }

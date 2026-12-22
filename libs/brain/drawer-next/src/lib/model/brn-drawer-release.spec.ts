@@ -48,11 +48,11 @@ function eventOf(step: Step): BrnDrawerEvent {
 	const pointer = { clientX: brnPx(step.x), clientY: brnPx(step.y), time: brnMs(step.time) };
 	switch (step.type) {
 		case 'down':
-			return { type: 'swipe-pressed', source: mouse, pointer };
+			return { type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer };
 		case 'move':
 			return { type: 'swipe-moved', source: mouse, pointer };
 		case 'up':
-			return { type: 'swipe-released', source: mouse, pointer };
+			return { type: 'swipe-released', source: mouse, time: pointer.time };
 	}
 }
 
@@ -162,7 +162,7 @@ describe('BrnDrawer swipe release', () => {
 		expect(run.state.kind).toBe('dismissing');
 	});
 
-	it('does not move the popup until the drag passes the axis lock slop', () => {
+	it('moves the popup from the first pixel after the move that sets the baseline, as Base UI', () => {
 		const at = context({});
 		const run = swipe(at, tall, [
 			{ type: 'down', x: 100, y: 100, time: 1000 },
@@ -171,14 +171,69 @@ describe('BrnDrawer swipe release', () => {
 
 		expect(brnDrawerSwipeMovement(run.state, at)).toEqual({ x: 0, y: 0 });
 		const moved = nextBrnDrawerState(run.state, eventOf({ type: 'move', x: 100, y: 106, time: 1020 }), at);
-		expect(brnDrawerSwipeMovement(moved.state, at)).toEqual({ x: 0, y: 6 });
+		expect(brnDrawerSwipeMovement(moved.state, at)).toEqual({ x: 0, y: 1 });
+	});
+
+	it('dismisses a drag that never belonged to the drawer by its travel alone, without a release strength, as Base UI', () => {
+		const at = context({});
+		const drift = (y: number) =>
+			swipe(at, measured(200, 200, 600), [
+				{ type: 'down', x: 0, y: 0, time: 1000 },
+				{ type: 'move', x: 0, y: 0, time: 1010 },
+				{ type: 'move', x: 150, y: 60, time: 1030 },
+				{ type: 'move', x: 300, y, time: 1050 },
+				{ type: 'up', x: 300, y, time: 1055 },
+			]);
+
+		expect(drift(101).state).toMatchObject({ kind: 'dismissing', scalar: null });
+		expect(drift(100).state.kind).toBe('resting');
+	});
+
+	it('dismisses a horizontal drawer with snap points by its travel, without a release strength, as Base UI', () => {
+		const run = swipe(context({ swipeDirection: 'right', snapPoints: ['100px'] }), measured(200, 200, 600), [
+			{ type: 'down', x: 0, y: 0, time: 1000 },
+			{ type: 'move', x: 0, y: 0, time: 1010 },
+			{ type: 'move', x: 150, y: 0, time: 1110 },
+			{ type: 'up', x: 150, y: 0, time: 1115 },
+		]);
+
+		expect(run.state).toMatchObject({ kind: 'dismissing', scalar: null, snapEffect: { kind: 'kept' } });
+		expect(settledOn(run)).toBe('no change');
+		const at = context({ swipeDirection: 'right', snapPoints: ['100px'] });
+		const refused = nextBrnDrawerState(run.state, { type: 'swipe-close-answered', answer: 'refused' }, at);
+		expect([refused.state.kind, refused.commands]).toEqual(['resting', []]);
+		const closing = nextBrnDrawerState(run.state, { type: 'swipe-close-answered', answer: 'closing' }, at);
+		expect([closing.state.kind, closing.commands]).toEqual([
+			'dismissed',
+			[{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: null } }],
+		]);
+	});
+
+	it('keeps the popup where it is when a release dismisses it and clears the snap point', () => {
+		const at = context({ snapPoints: ['60px', '200px'], defaultSnapPoint: null });
+		const start = swipe(at, measured(200, 200, 600), []).state;
+		const active = nextBrnDrawerState(start, { type: 'snap-point-requested', value: '60px' }, at).state;
+		const moves: readonly Step[] = [
+			{ type: 'down', x: 0, y: 0, time: 10 },
+			{ type: 'move', x: 0, y: 0, time: 20 },
+			{ type: 'move', x: 0, y: -9, time: 300 },
+			{ type: 'move', x: 0, y: -5, time: 304 },
+		];
+		const swiping = moves.reduce((state, step) => nextBrnDrawerState(state, eventOf(step), at).state, active);
+		const ended = nextBrnDrawerState(swiping, eventOf({ type: 'up', x: 0, y: -5, time: 305 }), at).state;
+
+		expect([swiping.kind, ended.kind]).toEqual(['swiping', 'dismissing']);
+		expect(brnDrawerSwipeMovement(swiping, at)).toEqual({ x: 0, y: -5 });
+		expect(brnDrawerSwipeMovement(ended, at)).toEqual({ x: 0, y: -5 });
 	});
 
 	it('scales the release animation between 0.1 and 1 by the remaining distance over the velocity', () => {
 		const input = {
 			swipeDirection: 'down' as const,
 			attributed: true,
+			reversed: false,
 			size: brnPx(300),
+			threshold: brnPx(150),
 			snapPoints: null,
 			active: null,
 			sequential: false,

@@ -1,9 +1,9 @@
 import type { BrnHoverTimerElapsed } from './brn-popover-area-release';
 import { requestHoverClose } from './brn-popover-close-request';
 import { brnKeepHoverPress, brnLeaveKeepsInteracted } from './brn-popover-interacted';
-import { type BrnHoverEnd, brnLeaveEnd } from './brn-popover-leave';
+import type { BrnHoverEnd } from './brn-popover-leave';
+import { brnPointerLeaves, leaveHovering } from './brn-popover-leaving';
 import type {
-	BrnHoverEndReason,
 	BrnInputSource,
 	BrnPendingOpen,
 	BrnPinnedSince,
@@ -102,7 +102,8 @@ function comeBackWhileLeaving(state: OpenState, mode: LeavingMode): BrnPopoverSt
 		case 'pinned-by-popup-press': {
 			return brnBackToPin(state, mode);
 		}
-		case 'following': {
+		case 'following':
+		case 'nested': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
 		}
 	}
@@ -118,7 +119,8 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 				case 'leaving': {
 					return comeBackWhileLeaving(state, state.mode);
 				}
-				case 'crossing': {
+				case 'crossing':
+				case 'nested': {
 					return unchanged({ ...state, mode: { kind: 'hovering', phase: state.mode.patience } });
 				}
 				case 'impatient':
@@ -195,36 +197,14 @@ export function brnHoverEnded(state: OpenState, end: BrnHoverEnd, context: BrnPo
 		}
 		case 'hovering': {
 			if (brnLeaveKeepsInteracted(mode, end.endReason)) return unchanged(state);
-			return leaveHovering(state, mode, end.closeDelay, end.endReason);
-		}
-	}
-}
-
-export function leaveHovering(
-	state: OpenState,
-	mode: HoveringMode,
-	closeDelay: number,
-	endReason: BrnHoverEndReason,
-): BrnPopoverStep {
-	switch (mode.phase) {
-		case 'leaving': {
-			return step(state, cancelSwitch);
-		}
-		case 'impatient':
-		case 'held':
-		case 'patient':
-		case 'crossing':
-		case 'interacted': {
-			return step(
-				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
-				cancelSwitch,
-				{
-					type: 'start-timer',
-					timer: 'hover-close',
-					ms: closeDelay,
-					trigger: null,
-				},
-			);
+			switch (end.awaits) {
+				case 'nested': {
+					return brnPointerLeaves(state, mode, end.closeDelay);
+				}
+				case 'nothing': {
+					return leaveHovering(state, mode, end.closeDelay, end.endReason);
+				}
+			}
 		}
 	}
 }
@@ -263,7 +243,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 		}
 		case 'hover-intent': {
 			return mode.kind === 'hovering' && mode.phase === 'crossing' && mode.aim === 'triangle'
-				? leaveHovering(state, mode, mode.closeDelay, 'trigger-hover')
+				? brnPointerLeaves(state, mode, mode.closeDelay)
 				: unchanged(state);
 		}
 	}
@@ -271,11 +251,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 
 export function hoverWhileOpen(
 	state: OpenState,
-	event:
-		| EnterEvent
-		| Extract<BrnPopoverEvent, { type: 'hover-leave' }>
-		| TimerEvent
-		| Extract<BrnPopoverEvent, { type: 'popup-press' | 'popup-opener-press' }>,
+	event: EnterEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' | 'popup-opener-press' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	switch (event.type) {
@@ -283,9 +259,6 @@ export function hoverWhileOpen(
 			return event.trigger === ownerTrigger(state.owner)
 				? enterOwnTrigger(state)
 				: enterAnotherTrigger(state, event, context);
-		}
-		case 'hover-leave': {
-			return brnHoverEnded(state, brnLeaveEnd(event), context);
 		}
 		case 'timer-elapsed': {
 			return timerWhileOpen(state, event, context);

@@ -1,0 +1,120 @@
+explicit-state: changes needed
+
+Read-only review of 4385038d4 against origin/claude/engine-round-5-6. I ran no tests and no browser. Claims about how a browser behaves are marked "not measured". I did not open the earlier review files. My `git diff` of the handoff note `helper35-engine-users.md` did show me the author's summary, after I had read the source.
+
+There are no blockers. No event is untrue, no output is intercepted, and no state sits outside the model. The verdict comes from finding 1 (a wrong result in a real layout) and finding 2 (checklist item 2).
+
+## Findings
+
+**1. The page branch of the scrollbar rule never checks whether the page can scroll. Should fix.**
+- Where: `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-scrollbar.ts:42-46` (`onPageScrollbar`). Outside the seven items; correctness.
+- Hidden state: "whether the page has a scrollbar right now". The element branch checks `SCROLLS.test(style.overflowY)` (line 30). The page branch only compares `scrollHeight` with `clientHeight`.
+- Sequence:
+  1. The app has `html { scrollbar-gutter: stable }` on a page taller than the window.
+  2. A modal popover or a dialog opens. `lockNow` (`brn-popover-page-state.ts:57-62`) sets `overflow: hidden` on `html`. The gutter stays and there is no scrollbar in it.
+  3. The user clicks in the gutter. The target is `html`, because the fixed backdrop does not cover the gutter.
+  4. `scrollHeight > clientHeight` still holds and `clientX > clientWidth + 1`, so the spot is `'scrollbar'` and nothing closes.
+- On engine-round-5-6 the same click closes the overlay. For a dialog, `pressReachesDialog` lets `html` through because it contains the popup.
+- This happens with no `outsidePress` set, and it is not stated anywhere. The migration row says the opposite ("Only a click event that code sends ... is affected").
+- The repo already treats this layout as real: `brn-dialog-scroll-handoff.spec.ts:41` sets a stable gutter with hidden overflow.
+- Not measured: that Chromium sends the click in a page gutter. The commit says an ordinary click beside a scrollbar still closes, and counts a second gutter as "beside".
+- Two related gaps in the same function:
+  - `html { scrollbar-gutter: stable both-edges }`: the element branch halves the gutters, the page branch does not. If `clientX` counts from the window edge, the last strip of content (one gutter wide) counts as scrollbar when `html` is the target. Not measured.
+  - A right-to-left page with its scrollbar on the left, for example inside an iframe: the page branch only looks right, so under `sloppy` a press on that bar closes. Base UI has a comment saying it leaves this case out. Ours does not say so.
+- Proposed form: read the root's computed `overflow`, `scrollbar-gutter` and `direction`, as the element branch does. Return `'content'` when the root's overflow is `hidden` or `clip`. Add a locked-page test.
+
+**2. "Neither the app nor the component chose" is worked out from two fields. Should fix.**
+- Where: `model/brn-overlay-press-policy.ts:35`. Checklist item 2.
+- The condition is `setting === 'component' && component === 'by-backdrop'`. The hidden state is "nobody named a policy".
+- `'by-backdrop'` is both the fallback in `brn-popover-behavior.ts:76` and a value a component may name. A component that names it on purpose silently gets `drag`.
+- Two functions now define the same value differently. `componentPolicies` (`brn-popover-outside-press.ts:7-10`) says touch is `sloppy` without a backdrop, and `brn-popover-outside-press.spec.ts:11` asserts that. The runner never reaches that branch.
+- Proposed form: let the behavior fall back to its own value, such as `'unnamed'`, and map only that to `drag`. Then `'by-backdrop'` has one meaning.
+
+**3. The strip includes one pixel of content or border. Note.**
+- Where: `brn-overlay-scrollbar.ts:18` (`across <= start + bar && along <= length`). The bar covers offsets `start` up to but not including `start + bar`.
+- RTL: with a 15 px bar on the left, offset 15 is the first content pixel, and it counts as scrollbar.
+- LTR: the first border pixel after the bar counts as scrollbar. With a 1 px border that is the whole border.
+- A real click there closed the overlay before and does not now. That contradicts "only the strip that a scrollbar occupies counts, not a border" in b00532855.
+- The specs miss it: they press at 16, 20 and 507 px, never at the edge pixel. Use `<` for both upper bounds.
+
+**4. The `behaviour-scrollbar-press` row claims too much. Should fix (text only).**
+- Where: `popover-1x.json` and `migrating-to-2.data.ts`.
+- "users see no difference there" and "Only a click event that code sends ..." are false for findings 1 and 3.
+- "a mouse or pen press on a scrollbar never closes the popover" is not true under `sloppy` for:
+  - an `overflow: scroll` track with nothing to scroll, which the code treats as content on purpose;
+  - scrollbars that take no space, which cannot be measured.
+- The model also skips the `mousedown` and `click` of a tap on a scrollbar, so "mouse or pen" is too narrow.
+- Possible extra case, not measured: press on content, release on the scrollbar. If the browser sends a click to the scroller, it closed before and does not now.
+- The tree is shared, but only the popover file has the row. Dialog, menu, select, hover card and tooltip change in the same way.
+
+**5. Commit 0a594178b and the handoff misdescribe the nested backdrop drag for the default policy. Note.**
+- The commit says a drag on the inner backdrop "closed the overlay below it too". By default the inner overlay has a backdrop, so a drag never closed it directly. Only the lower overlay received the press.
+- The handoff says such a drag now "closes only that overlay, as a click does". By default it now closes nothing. The sentence is right only under `sloppy`.
+- The new behaviour is good. The pull request text should say: "before, it closed the lower overlay; now it closes nothing".
+
+**6. A reachable state has no row in the press table. Note.**
+- Where: `model/brn-overlay-press-table-fixture.test.ts`, state in `model/brn-overlay-touch.ts:11-18`. Checklist item 5.
+- `watched` with `lift: 'closes'` and `hold: 'long'` is reached when a finger holds for 1000 ms and then moves 6 px. The table produces it (`idle/watched-long` + `touch-moved`) but never starts from it.
+- So these outcomes are undecided on paper: `touch-ended` closes, `mouse-down` closes nothing. They are what c011cf3e2 means by "without a new move". Add the row.
+
+**7. A rotated or mirrored scroller inside a shadow root is measured wrongly. Note.**
+- Where: `brn-overlay-scrollbar.ts:9-13`. The bounding box handles scale only. With `scaleX(-1)` or a rotation the strip is looked for in the wrong place.
+- This only applies when `event.target` is retargeted. Otherwise `offsetX` is used.
+
+## With no `outsidePress` set: what ends differently
+
+| Gesture | Result | Stated? |
+| --- | --- | --- |
+| Mouse, pen or tap on ordinary content | same: closes on the click | yes |
+| Right or middle button | same: closes nothing | yes |
+| Touch drag over 10 px, no backdrop | same: closes | yes |
+| Touch drag, overlay has a backdrop | same: stays open | yes |
+| Second finger | same: ends the touch | yes |
+| Shadow root, open or closed | same; the new listeners use the same root check | yes |
+| Drag on an inner overlay's backdrop | lower overlay no longer closes | yes, inaccurately (finding 5) |
+| Overlay reopened during a touch while another stays open | stays open | yes |
+| Click event on a scrollbar | stays open | yes |
+| Click in the gutter of a locked page | stays open, closed before | **no** (finding 1) |
+| Click on the edge pixel beside a bar | stays open, closed before | **no** (finding 3) |
+
+## Scrollbar rule in real layouts
+
+- By reading, these are right: the corner between two bars, resize handles, two-sided gutters on elements, borders (except the edge pixel), RTL elements (except the edge pixel), and scaled elements.
+- The page itself is wrong in the cases of finding 1.
+
+## Rejecting tooltip input
+
+- I found no legitimate 2.0 use that it breaks. A bare attribute, `<brn-tooltip>`, `hlmTooltip=""`, use as a host directive, and `#ref="brnTooltip"` all still work.
+- `[hlmTooltip]="undefined"` or `null` throws "got a value", which is reasonable.
+- No template in the repo passes text to the `-next` root in the files I searched. The hits I saw are 1.x usages.
+- Note: the error's advice names the root and the content part, but not the trigger or the portal. Someone who follows only that text still gets no tooltip.
+- d08e842f3, 80ac47e3f and the tooltip row are true.
+
+## Other commit messages
+
+- c011cf3e2 is true. Its backdrop check moved into the policy and gives the same result.
+- 3b8cd7fe1 and e6de1a2d7 are true.
+- b00532855 is true except for findings 1 and 3, and "A press on one closes no overlay", which has the limits listed in finding 4.
+
+## Checklist
+
+1. Stored state outside the model: none found. The input, the touch, the hold timer and the scrollbar spot are model state, commands or event data.
+2. Re-derived modes: finding 2.
+3. Untrue events: none found. `BrnOverlayPressOutsideEvent` is still `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 6. Every kind and event type has a row or column, there is no `default:`, and no optional state field was added.
+6. Coordination outside a model: none new. `brnClickedOutside` already decided which overlays a press reaches; the drag now uses it too.
+7. Ratchet: none found. The branch changes nothing in `tools/ratchet`, adds no disables, and grows no allowlist. The four parity `done` counts go up by one each, three of them backed by `[tt-222]`-style conformance tests I saw, and the fourth is the hover card, popover or tooltip counterpart of the same trace.
+
+## Extra notes: tests that could pass without proving their title
+
+- `popover-next.scrollbar.spec.ts`, "a press on a ... scrollbar ... closes nothing": the default policy closes on the click and Chromium sends none. This half passes with `brn-overlay-scrollbar.ts` deleted. Only the padding half tests the rule. No browser test presses a real scrollbar under `sloppy`, which is the case the rule exists for.
+- The three conformance ports (`tt-222`, `pc-154`, `dismiss-conformance-11`) send a click on a scrollbar with stubbed sizes and offsets. Chromium never sends that event. Upstream's tooltip and hover card are `sloppy` and close on `pointerdown`; ours are tested on the click.
+- `brn-overlay-scrollbar.dom.spec.ts`, all RTL cases: `clientWidth` is stubbed and there is no real bar on the left. Nothing proves that `offsetX` is 0 at the outer edge of a real left scrollbar.
+- Same file: scaling is tested only inside a shadow root. The normal `offsetX` path has no scaled test.
+- Same file, page tests: none has hidden overflow, a gutter or RTL, so they miss finding 1.
+- `brn-overlay-press-policy.dom.spec.ts`, "an overlay that reopened during a touch stays open": it expects only an empty list and never checks `innerCauses`. It would also pass if the `touchmove` never reached the tree. With the `SLOPPY` inner overlay, assert that the inner one closes.
+- Same file, "a $gesture on the backdrop of the inner one closes only the inner one": `sloppy` only. The default policy, where the result really changed, has no test.
+- `brn-overlay-press-transition-table.spec.ts`, "a started touch never changes the pointer and a pointer never that touch": the comparison strips `touch=...` first, so the second half of the title is not checked.
+- `brn-overlay-press-policy.spec.ts`, "a mouse or pen under ...": only the input `'mouse'` is passed. The pen is covered in the DOM spec, not here.
+- `brn-tooltip-reject-text.server.spec.ts`: `errorsOf` takes a `strictTemplates` flag but is only called with `true`. That the 1.x text still compiles without strict templates is not asserted; the other two specs only show that it throws at run time.

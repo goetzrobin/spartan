@@ -11,9 +11,10 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnProgram } from '@spartan-ng/brain/core';
 import { BrnDialog } from '@spartan-ng/brain/dialog-next';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { type BrnInitialFocus, BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnDrawerAndroid } from './brn-drawer-dom';
 import { BRN_DRAWER_PROVIDER, type BrnDrawerVisualSource } from './brn-drawer-provider';
 import {
 	BRN_DRAWER_UNSET_CONTEXT,
@@ -21,7 +22,7 @@ import {
 	brnDrawerRunTarget,
 	brnRunDrawerCommand,
 } from './brn-drawer-runner';
-import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
+import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-runner';
 import { BRN_DRAWER_ROOT, type BrnDrawerRootRef, type BrnDrawerSnapPointChangeDetails } from './brn-drawer-token';
 import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
 import {
@@ -64,15 +65,17 @@ import {
 } from './model/brn-drawer-program';
 import { brnDrawerOwnVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
-import {
-	type BrnDrawerSwipeAreaCommand,
-	type BrnDrawerSwipeAreaContext,
-	type BrnDrawerSwipeAreaEvent,
-	type BrnDrawerSwipeAreaState,
-	brnInitialDrawerSwipeArea,
-	nextBrnDrawerSwipeArea,
+import type {
+	BrnDrawerSwipeAreaCommand,
+	BrnDrawerSwipeAreaContext,
+	BrnDrawerSwipeAreaEvent,
 } from './model/brn-drawer-swipe-area';
 import { brnDrawerSwipeAreaContextOf } from './model/brn-drawer-swipe-area-derived';
+import {
+	type BrnDrawerSwipeAreasState,
+	brnInitialDrawerSwipeAreas,
+	nextBrnDrawerSwipeAreas,
+} from './model/brn-drawer-swipe-areas';
 import {
 	brnDrawerDriverBackdropProgress,
 	brnDrawerDriverMovement,
@@ -87,13 +90,14 @@ import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch-model';
 	hostDirectives: [
 		{
 			directive: BrnDialog,
-			inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus', 'dialogRole', 'triggerRemoved'],
+			inputs: ['disablePointerDismissal', 'closeOnEscape', 'dialogRole', 'triggerRemoved'],
 		},
 	],
 })
 export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef, BrnDrawerVisualSource {
 	private readonly _dialog = inject(BrnDialog);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _view = inject(DOCUMENT).defaultView;
 	private readonly _parent = inject(BRN_DRAWER_ROOT, { skipSelf: true, optional: true });
 	private readonly _provider = inject(BRN_DRAWER_PROVIDER, { optional: true });
 	private readonly _nesting = brnProgram<
@@ -111,6 +115,9 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	private readonly _parentReport = this._parent?.attachNestedDrawer(this) ?? null;
 	private readonly _providerReport = this._provider?.attachDrawer(this) ?? null;
 
+	public readonly initialFocus = input<BrnInitialFocus | undefined, BrnUnset<BrnInitialFocus>>(undefined, {
+		transform: brnOptional,
+	});
 	public readonly swipeDirection = input<BrnDrawerSwipeDirection>('down');
 	public readonly snapPoints = input<readonly BrnDrawerSnapPoint[] | undefined>(undefined);
 	public readonly snapPoint = input<BrnDrawerSnapPoint | null | undefined>(undefined);
@@ -153,7 +160,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	});
 
 	private readonly _touch = new BrnDrawerTouchArbiter({
-		view: inject(DOCUMENT).defaultView,
+		view: this._view,
 		context: () => ({ swipeDirection: this.swipeDirection(), swipeEnabled: this.context().swipeEnabled }),
 		popup: () => this._popover.parts.content(),
 		send: (event) => {
@@ -181,18 +188,18 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		brnDrawerSwipeAreaContextOf(this.state(), this._popover.isOpen()),
 	);
 	private readonly _swipeArea = brnProgram<
-		BrnDrawerSwipeAreaState,
+		BrnDrawerSwipeAreasState,
 		BrnDrawerSwipeAreaEvent,
 		BrnDrawerSwipeAreaCommand,
 		null
 	>({
-		initial: brnInitialDrawerSwipeArea(),
-		update: (state, event) => ({ ...nextBrnDrawerSwipeArea(state, event, this._areaContext()), result: null }),
+		initial: brnInitialDrawerSwipeAreas(),
+		update: (state, event) => ({ ...nextBrnDrawerSwipeAreas(state, event, this._areaContext()), result: null }),
 		run: (command) => {
 			brnRunDrawerSwipeAreaCommand(command, this._popover);
 		},
 	});
-	public readonly swipeAreaState = this._swipeArea.state;
+	public readonly swipeAreas = this._swipeArea.state;
 	public readonly swipeDriver = computed(() =>
 		brnDrawerSwipeDriver(this.state(), this._swipeArea.state(), this._areaContext()),
 	);
@@ -211,7 +218,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly frontmostHeight = computed(() =>
 		brnDrawerFrontmostHeight(this._nesting.state(), this.popupHeight(), (child) => child.frontmostHeight()),
 	);
-	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
+	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state()));
 	public readonly visual = computed(() =>
 		brnDrawerOwnVisual(this.state(), this.context(), !this._active(), this.frontmostHeight(), this.swipeDriver()),
 	);
@@ -220,6 +227,8 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	constructor() {
 		brnDrawerGuardReleaseClicks(this._popover);
 		this._popover.behavior.use({
+			closeWatcher: () => brnDrawerAndroid(this._view),
+			initialFocus: () => this.initialFocus() ?? (() => this._popover.parts.content()),
 			announces: () => true,
 			announced: (announcement) => {
 				switch (announcement.type) {
@@ -227,6 +236,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 						this._parentReport?.opened();
 						this._providerReport?.opened();
 						this.send({ type: 'opened' });
+						this.sendSwipeArea({ type: 'drawer-opened' });
 						return;
 					}
 					case 'announce-closed': {

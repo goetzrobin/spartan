@@ -1,6 +1,6 @@
 # Handoff: spartan 2.0
 
-State on 22 December 2026, main at `6f5cd4e8`. This file is for a team that takes the 2.x work over
+State on 22 December 2026, 12:00 UTC, main at `75fbc421`. This file is for a team that takes the 2.x work over
 with access to this GitHub repository and nothing else. Read `AGENTS.md` first: its rules are enforced
 by CI and by the ratchet, and this file does not repeat them.
 
@@ -25,61 +25,71 @@ Sonner stays as it is.
 
 ## Where things stand
 
-`pnpm parity --all` on main: 8,993 of 10,773 upstream tests covered (83.5%), Sonner not counted.
+`pnpm parity --all` on main: 9,102 of 10,765 upstream tests covered (84.6%), Sonner not counted. At 08:00
+UTC of the same day (main `3272f20d`) it was 9,035 of 10,768 (83.9%).
 
-At 100% (22): accordion, avatar, button, carousel, checkbox, collapsible, context menu, field, input,
-input OTP, label, pagination, progress, radio group, resizable, separator, sheet, switch, tabs,
-textarea, toggle group, toggle.
+At 100% (28): accordion, avatar, button, carousel, checkbox, collapsible, command, composite, context
+menu, drawer, field, input, input OTP, label, message scroller, pagination, progress, questionnaire,
+radio group, resizable, separator, sheet, switch, tabs, textarea, toast, toggle group, toggle.
 
 "With open work" is the count on the named pull request or branch. A count from a pull request was
 measured on its merged tree; a count from a branch is the helper's report.
 
-| Primitive              | Done / total on main | Open | With open work           | Next                                                           |
-| ---------------------- | -------------------- | ---- | ------------------------ | -------------------------------------------------------------- |
-| Slider                 | 449 / 451            | 2    |                          | one orientation test, one focus test; `claude/helper31-slider` |
-| Navigation menu        | 219 / 221            | 2    |                          | unassigned (`ngnav-43` waits for the owner)                    |
-| Composite              | 202 / 204            | 2    | 204 / 204 (PR 191)       | PR 191                                                         |
-| Dialog                 | 421 / 427            | 6    |                          | `claude/helper35-engine-users` (outside press)                 |
-| Questionnaire          | 130 / 132            | 2    | 132 / 132 (PR 191)       | PR 191                                                         |
-| Command                | 62 / 63              | 1    | 63 / 63 (PR 191)         | PR 191                                                         |
-| Tooltip                | 331 / 339            | 8    |                          | `claude/helper35-engine-users`                                 |
-| Drawer                 | 274 / 286            | 12   | 286 / 286 (PR 191)       | PR 191, then a second round on `claude/helper36-sweep`         |
-| Hover card             | 189 / 198            | 9    |                          | `claude/helper35-engine-users`                                 |
-| Menubar                | 42 / 44              | 2    |                          | follows menu                                                   |
-| Toast                  | 330 / 348            | 18   | 343 / 343 (PR 191)       | PR 191                                                         |
-| Alert dialog           | 18 / 19              | 1    |                          | follows dialog                                                 |
-| Popover                | 381 / 403            | 22   |                          | `claude/helper30-engine`, `claude/helper35-engine-users`       |
-| Message scroller       | 122 / 131            | 9    | 131 / 131 (PR 191)       | PR 191                                                         |
-| Scroll area            | 97 / 106             | 9    | 99 / 106 (PR 191)        | 5 in PR 148 (issue 169); `sa-95`, `sa-87` need the owner       |
-| Autocomplete           | 127 / 150            | 23   |                          | `claude/helper31-form-control`, then `suspended` for 149, 150  |
-| Date picker + calendar | 778 / 1,036          | 258  | 802 (PR 189), 900 branch | PR 189, then `claude/helper37-calendars` rounds 2 and 3        |
-| Select                 | 577 / 884            | 307  |                          | `claude/helper32-select`                                       |
-| Menu                   | 655 / 1,089          | 434  |                          | `claude/helper29-menu` (round 6, waits only for its gate)      |
-| Combobox               | 474 / 1,127          | 653  | 507 branch               | PR 184 (475), then `claude/helper33-combobox`                  |
+| Primitive              | Done / total on main | Open | With open work                      | Next                                                                          |
+| ---------------------- | -------------------- | ---- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| Autocomplete           | 149 / 150            | 1    |                                     | one test left; unassigned                                                     |
+| Slider                 | 449 / 451            | 2    |                                     | one orientation test, one focus test; unassigned                              |
+| Navigation menu        | 219 / 221            | 2    |                                     | unassigned (`ngnav-43` waits for the owner)                                   |
+| Dialog                 | 421 / 427            | 6    |                                     | `claude/helper35-engine-users` (outside press, step B onward)                 |
+| Tooltip                | 332 / 339            | 7    |                                     | `claude/helper35-engine-users`                                                |
+| Hover card             | 190 / 198            | 8    |                                     | `claude/helper35-engine-users`, `claude/helper30-engine`                      |
+| Menubar                | 42 / 44              | 2    |                                     | follows menu                                                                  |
+| Alert dialog           | 18 / 19              | 1    |                                     | follows dialog                                                                |
+| Popover                | 382 / 403            | 21   | 383 / 403 (PR 205)                  | PR 205, `claude/helper30-engine`                                              |
+| Scroll area            | 99 / 106             | 7    |                                     | 5 in PR 148 (issue 169); `sa-95`, `sa-87` need the owner                      |
+| Date picker + calendar | 778 / 1,036          | 258  | 924 / 1,035 (PR 189), 930 branch    | PR 189 (on hold), then `claude/helper37-calendars`                            |
+| Select                 | 585 / 884            | 299  |                                     | round 9 on `claude/helper32-select`                                           |
+| Menu                   | 689 / 1,086          | 397  | 595 / 791 of Base UI's menu, branch | the filterable menu on `claude/helper29-menu` (helper's own count, not gated) |
+| Combobox               | 475 / 1,127          | 652  | 507 branch                          | round 7 on `claude/helper33-combobox`                                         |
 
 Dropdown menu has no inventory of its own: it is the menu with a button trigger and is scored under
 menu (`libs/brain/menu-next/parity/specs.json`).
 
-Started but not finished: the CLI migration (PR 183, tested on one public 1.x app, red). Not
+The CLI migration is on main (PR 183, and PR 206, which converts a 1.x select to the final
+`select-next`). It is tested on one public 1.x app; the second app waits for the owner's yes. Not
 started: stage 3, the docs and "How it works" sections, stage 5. Migration rows are written with each
 change (`libs/cli/src/generators/healthcheck/migrations/*.json`, shown on the "migrating to 2" docs
 page).
 
-`pnpm parity --all` also prints that 52 `react-only` or `not applicable` tooltip traces (`tt-179` and
-later) name no file and line as evidence. The check does not fail on it. Each needs its evidence or
-a test.
+`pnpm parity <name>` also prints `react-only` or `not applicable` traces that name no file and line
+as evidence: tooltip 52, select 56, menu 57, dialog 41, hover card 18, drawer 15, popover 13 and
+others. The check does not fail on it. Each needs its evidence or a test.
+
+`PARITY.md` is generated and not committed (`.gitignore` lists it): `pnpm parity --map` writes it
+locally, and CI prints it into the job summary of the `ratchet` job. A branch from before that change
+still has the file: when a merge of main conflicts in it, `git rm PARITY.md`. Its "State" column is
+written by hand in `tools/parity/roadmap.json` and is out of date (it still says "not started" for
+select and combobox).
 
 ## Open pull requests
 
-| PR  | Branch                              | Content                                                            | State                                                                                                                         |
-| --- | ----------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 191 | `claude/sweep-round-1`              | drawer, toast, message scroller, questionnaire, composite, command | CI running; merge when green                                                                                                  |
-| 190 | `claude/cli-popover-state-proof`    | a test that a 1.x popover with a literal `state` can close         | CI running on the fix: the spec now runs in zone and zoneless mode                                                            |
-| 189 | `claude/calendar-round-3`           | `date-picker-next` with one date, calendar round 3                 | CI running; `monthsInYear` becomes required on a custom date adapter                                                          |
-| 184 | `claude/combobox-config`            | combobox app-wide config, the popup's default anchor               | CI running; read the combobox screenshots before the merge                                                                    |
-| 183 | `claude/cli-migration-round-1`      | the 1.x to 2.x migration on a real app                             | red: `tools/fence/__tests__/sources.test.mjs` needs an owner decision on its `DYNAMIC` list; three reviews found a high fault |
-| 148 | `claude/helper22-firefox-webkit-ci` | the 2.x suites in Firefox and WebKit, issue 140                    | red in Firefox and WebKit; do not merge; issue 169 is the to-do                                                               |
-| 142 | `claude/hardening-1797616443`       | re-pin of four inventories to Base UI v1.10.0                      | open since 19 Dec; check against main                                                                                         |
+All are drafts. "Proof" is the browser run CI posts as a comment on the pull request.
+
+| PR  | Branch                                 | Content                                                                      | State at 12:00 UTC                                                                                                                           |
+| --- | -------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 211 | `claude/cli-select-placeholder-notes`  | CLI: the select notes say where the markup and the second placeholder go     | `895c5927e`; CI running                                                                                                                      |
+| 210 | `claude/cli-popover-content-of-others` | CLI: the popover parts stay off a 1.x combobox or autocomplete content       | `9197eb88d`; CI running; the commit `1088dcd94` is not reviewed                                                                              |
+| 209 | `claude/field-validator-throws`        | `field-next`: a validator that throws no longer stops the form               | `47b0d888b`; CI running; reviews 1 ("changes needed", no blocker) and 2 ("pass") in the body; the commit `ae179204c` is not reviewed         |
+| 208 | `claude/pointer-timing-tests`          | the tooltip and hover card delays are measured in the page (test files only) | `0d48a0095`; CI green; do not merge: a fresh review says "request changes", two bounds went from 300 ms to the delay; being fixed            |
+| 207 | `claude/filter-move`                   | the filter model and its program move to `core`                              | `58c4db15b`; red only on the tooltip timing test that PR 208 fixes; its second commit is not reviewed; merge main after 208                  |
+| 205 | `claude/engine-round-7`                | engine: `root-102` and two further units of the engine round                 | `8cd8b8adb`, main merged in; CI running. An earlier head failed once in `collapsible-next/src/lib/brn-collapsible-transitions.spec.ts:192`   |
+| 203 | `claude/sweep-round-4`                 | drawer: the four recorded differences follow Base UI                         | `45525fdd3`; one unit test failed once, in `menu-next/src/lib/brn-menu-pointer-reversal.spec.ts:78`, not a drawer file; one re-run requested |
+| 189 | `claude/calendar-round-3`              | date picker and calendar rounds 3 and 4 on the form control outcome          | `0d0cfc484`; CI green; three reviews "pass"; on hold for question 16 below; conflicts with main, the helper merges main                      |
+| 148 | `claude/helper22-firefox-webkit-ci`    | the 2.x suites in Firefox and WebKit, issue 140                              | red in Firefox and WebKit; do not merge; issue 169 is the to-do                                                                              |
+| 142 | `claude/hardening-1797616443`          | re-pin of four inventories to Base UI v1.10.0                                | open since 19 Dec; check against main                                                                                                        |
+
+GitHub limits a new pull request body to 65,536 characters: the oldest reviews of 193 and 194 are
+files in the branch (`.agents/handoff/helper29-menu-reviews/`, `.agents/handoff/helper35-reviews/`).
 
 Merged on 21 and 22 December: 171 (CLI templates regenerated), 172, 175 (calendar rounds 1 and 2),
 173, 178 (combobox rounds 5 and 6), 174 (select round 6), 176 (parity tool: "skipped upstream" for
@@ -87,7 +97,17 @@ third-party libraries; `effect()` allowed in spec files with a comment that says
 popover and hover card tests), 179 (Buddhist, Ethiopic and Hebrew date adapters), 180 (the tools
 test counts brain and helm sources as inputs), 181 (a menu test on the test clock), 182, 186 (slider),
 185 (CLI: a popover with a literal `state`), 187 (popover engine rounds 5 and 6: `suspended`,
-`initialFocus`, open at creation), 188 (select round 7).
+`initialFocus`, open at creation), 188 (select round 7), 184 (combobox app-wide config, the popup's
+default anchor), 190 (a test that a 1.x popover with a literal `state` can close), 191 (sweep round
+1: drawer, toast, message scroller, questionnaire, composite and command at 100%), 183 (the CLI
+migration holds on a real app), 192 (this file), 193 (menu round 6: popup `initialFocus`, shared indicator
+presence), 194 (outside-press policy, scrollbar presses, tooltip reject-only), 195 (the `navsrc-8`
+test without a hover), 196 (a form control settles with an outcome and can await its owner), 197
+(drawer: cancelled pointer, unpressed move, upward resistance as Base UI), 198 (select round 8), 199
+(this file), 200 (the drawer flick test states the time of each event), 201 (a cancelled swipe of the
+swipe area is decided like a release), 202 (the 1.x select e2e test waits for the list to move), 204
+(autocomplete suspends the engine for inline lists and announces equal values), 206 (the CLI converts
+a 1.x select to the final `select-next`).
 
 The body of PR 148 starts with the running log of this work: every decision of the owner word for
 word, by date. Its entries of 18 to 20 December are in `log-2026-12-18-to-20.md` in this directory.
@@ -97,18 +117,23 @@ This file is the summary; the log is the record.
 
 Each is ahead of main and carries its own handoff file (`.agents/handoff/<name>.md` on that branch).
 
-| Branch                         | Unit                                                                                                                                                                 |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude/helper29-menu`         | menu round 6: the popup's `initialFocus` on the merged engine, recorded differences as tests (`menu-112`, `114`, `123`)                                              |
-| `claude/helper30-engine`       | popover engine, in this order: `root-102`; `owner-open` names its trigger; `trigger-press` carries how the press was released; a click uses up a release per overlay |
-| `claude/helper31-form-control` | form control: how a proposal settled as one union; next, every form write is relayed as `'first'` or `'later'` (the date picker needs it for `reset()`)              |
-| `claude/helper32-select`       | select: `sel-213`, `214`, `219`, `286`, `288`, `289`, the one-way `[value]` test, `sel-352` as a recorded difference                                                 |
-| `claude/helper33-combobox`     | the next combobox batch (507 of 1,127 on the branch); a one-way `[value]` leaves the list marking a pick the value did not take                                      |
-| `claude/helper34-calendar`     | date picker after PR 189: the six findings of the last review, a press on the chosen day closes, then `supportedDates`, `getIsoDay`, multiple, range                 |
-| `claude/helper35-engine-users` | outside-press policy for dialog, tooltip, hover card and popover: `outsidePress` gets its reader. Open: `'by-backdrop'` has two meanings and becomes two values      |
-| `claude/helper36-sweep`        | second drawer round on top of PR 191 (pointer cancel, a lost pointer-up, an upward drag without a snap point)                                                        |
-| `claude/helper37-calendars`    | calendar systems: round 2 at `87e2e46d`, round 3 (Hijri) at `2d31afd5`, 900 of 1,035. Each becomes a pull request after PR 189                                       |
-| `claude/helper38-migration`    | the CLI migration behind PR 183 (head `bdb2721a`); the second public app is not tested yet                                                                           |
+| Branch                           | Unit                                                                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude/helper29-menu`           | the filterable menu, slice 1; local, not gated or reviewed. Also records `menu-316` as a difference                                                                                                                                                     |
+| `claude/helper30-engine`         | PR 205 plus documents; the list of every command list under the three loop rules (`.agents/handoff/helper30-engine-reviews/program-command-lists-b6ee4bb26.txt`)                                                                                        |
+| `claude/helper30-program`        | `brnProgram` loop rule at `b6ee4bb26`: a command that throws skips the rest of its list, queued events are still stepped, the error is thrown at the end. 22 tests; main's loop fails 11 of them. Gated together with `claude/helper31-failed`          |
+| `claude/helper31-failed`         | every `report-change` ends in an explicit answer, also after a failure (outcome `failed`, and `destroyed`); `40f861130` local, one more review round. Closes the waiting-state bugs O1 to O4 and part of O5                                             |
+| `claude/helper32-select`         | select round 9; three rows of `select-1x.json` to correct (`scroll-up`, `scroll-down`, `helm-values-content`)                                                                                                                                           |
+| `claude/helper33-combobox`       | combobox round 7 at `1e97937ee` (507 of 1,127)                                                                                                                                                                                                          |
+| `claude/helper34-calendar`       | on top of PR 189: three LOW review findings (`719675062`, gate running); `claude/helper34-adapter-compat` (the three adapter members optional, asked for, not built yet); the calendar focus command before `propose-change` (O9)                       |
+| `claude/helper35-engine-users`   | outside press, item 1 and step A as one unit at `037a67b3`, gate running: `behavior.use(source)` requires an `outsidePress` policy, `behavior.add(source)` takes none. Step B is blocked until the open state stores the `modal` setting (engine model) |
+| `claude/helper36-sweep`          | drawer round 4 (swipe area)                                                                                                                                                                                                                             |
+| `claude/helper37-calendars`      | further calendar systems on PR 189's head: `5c740839c`, 930 of 1,035, gated at `87b7e2fc`. A pull request after PR 189                                                                                                                                  |
+| `claude/helper37-tooltip-timing` | PR 208; next a fix for the collapsible transition test (see open bugs)                                                                                                                                                                                  |
+| `claude/helper38-select-2-check` | the "Select 2.0" health check at `a0a068f52` (32 rows); four fence tests stay red until the owner allows a third `DYNAMIC` entry (question 15) and the three select map rows are corrected                                                              |
+
+A second public 1.x app for the migration test is chosen (a public CMS) but not attached: it needs
+the owner's yes in the helper's own session.
 
 `claude/helper22-firefox-webkit-ci` is PR 148. It stopped when its usage ran out; last fully gated
 commit `8100b2d31`, three later test fixes are pushed with lint, format and commitlint only. Issue 169
@@ -131,10 +156,9 @@ The other `claude/*` branches (about 370) are merged or abandoned history. Nothi
    skips helm specs without a word: run those with the helm project's own test target.
 3. A fresh agent that sees only the diff runs `.agents/skills/explicit-state-review/SKILL.md`. Its
    verdict and findings go into the pull request body unedited.
-4. Merge `origin/main` into the branch (no rebase, no force-push). `PARITY.md` is generated: on a
-   conflict, take either side, regenerate it with `pnpm parity --map`, check with
-   `pnpm parity --map --check`, and finish the merge with `git commit --no-edit`.
-   (`pnpm parity --all --update` does not rewrite it.)
+4. Merge `origin/main` into the branch (no rebase, no force-push). `PARITY.md` is no longer in git: if
+   the merge conflicts in it (the branch changed it, main deleted it), `git rm PARITY.md`. Finish the
+   merge with `git commit --no-edit`.
 5. Draft pull request against `main` with `.github/PULL_REQUEST_TEMPLATE.md` filled in.
 6. Read the CI check runs. CI is the proof, not the local run. Merge with a merge commit when every
    job is green and the tree of main plus the branch has been tested (CI ran after the last change of
@@ -249,7 +273,66 @@ Single components:
 - Scroll area `sa-4` to `sa-8` run in WebKit only, as upstream.
 - Calendar: Base UI defaults for Home/End, tab stop and year range, with config for the 1.x behaviour.
 
+Decided by the lead on 22 December under the owner's standing rule (take the recommended option
+unless it goes against explicit over implicit, Base UI and shadcn parity, or Angular). The owner
+has seen each in the log and can reverse it:
+
+- Two triggers of one select without an id throw; a migration row says to set an id on every trigger
+  but one. No option restores 1.x.
+- Popover behaviours: `behavior.use(source)` with a required `outsidePress` policy per component,
+  `behavior.add(source)` without; a second `use` throws; the drawer is an add-on to the dialog. The
+  policy receives `{ modal, cover }`: the setting the overlay opened with, and whether a backdrop is
+  there now. An `'unnamed'` policy was added and removed again once nothing could produce it.
+- The form control outcome has a separate `'destroyed'`. No component reads it differently from
+  `'refused'` today; it stays because it says what happened.
+- A member of a group with a form control of its own stays silent when the group's form fails; the
+  disagreement is pinned by a test.
+- `brnProgram`: a command that throws skips the rest of its own list, the queued events are still
+  stepped, an event whose `update` throws changes nothing, and the error is thrown at the end
+  (several as one `AggregateError`). A wider rule (the rest of the list runs too) was approved first
+  and withdrawn after two reviews found submits after a failed write.
+- The explicit-state check and the `-next` lint rules cover `core/src/helpers/brn-filter-program.ts`
+  (PR 207).
+- The tooltip and hover card "at once" bounds stay at 300 ms and the hover card's removal at 500 ms.
+- `menu-316` (a trigger with an empty id): recorded difference, ours throws.
+
 ## Open questions for whoever decides
+
+Numbered as in the log of PR 148. The recommended option is marked.
+
+- 9: the name of the filter directive, for menu and select alike. A (recommended):
+  `brnMenuFilterProvider` and `brnSelectFilterProvider`, after Base UI's `Menu.FilterProvider`. B:
+  `brnMenuFilter` and `brnSelectFilter`.
+- 11: the noise that turns pull requests red or makes them conflict. Four sources: `PARITY.md` is
+  generated and committed; the explorer screenshots change on every run; carousel and `btn-2`
+  screenshots are taken mid-animation; tests depend on the time between pointer steps or frames. A
+  (recommended): all four as small pull requests, starting with `PARITY.md` out of git (it changes
+  the `--map --check` CI step). B: only `PARITY.md` now.
+- 12: the year select on a calendar with a limited table (Hijri) lists all 158 supported years, and
+  `yearsBefore` and `yearsAfter` do nothing there. A: keep as upstream. B (recommended): the two
+  settings apply, cut at the supported years.
+- 14: whether the migration helper may attach one public 1.x app read-only and migrate a local copy
+  of it, with nothing of it pushed or posted. A (recommended): yes. It must be said in that helper's
+  own session.
+- 15: a third entry on the `DYNAMIC` list of `tools/fence/__tests__/sources.test.mjs` for the
+  "Select 2.0" health check (`healthchecks/select-2.ts describeFinding(rows, file, finding)`). It is
+  an allowlist, so only the owner grows it. A (recommended): add it, with the same row-by-row test as
+  the first two.
+- 16: PR 189 adds three required members to `BrnDateAdapter` (`monthsInYear`, `getIsoDay`,
+  `supportedDates`). The 1.x calendar uses the same interface, so an app with its own adapter stops
+  compiling even if it uses only 1.x components; nothing changes at run time for it. A
+  (recommended): the members are optional with defaults for a Gregorian calendar, and a
+  non-Gregorian adapter without `getIsoDay` throws a named error instead of submitting a wrong day.
+  B: keep them required, with a migration row.
+- 17: a paragraph for `AGENTS.md` after the sentence on `brnProgram`. A (recommended), as written:
+  "A command that throws stops the commands behind it in the same list, so a list may say 'write,
+  then submit'. It does not stop the events that wait: they are stepped, and `send` throws at the
+  end, one error as it is, several as one `AggregateError`. An event whose `update` throws changes
+  nothing. Only `dispose` drops events. So never let a state wait for something that a later command
+  of the same list would cause: if an earlier one throws, it never comes. Let the runner report the
+  result as an event, also for a failure."
+
+Older, still open:
 
 - `sel-273`, `sel-274`: which layer these select tests belong to. `sel-313`: a difference to record
   or to build.
@@ -260,22 +343,51 @@ Single components:
   `claude/helper22-firefox-webkit-ci`.
 - `ngnav-43` in navigation menu and `menu-402`: left untouched on purpose, the owner decides.
 - `ngmenu-233`: whether the port may focus the trigger later than it does now (engine handoff file).
-- PR 183: whether the two `describeFinding` call sites (`healthchecks/tooltip-2.ts`,
-  `healthchecks/removed-names-2.ts`) go on the `DYNAMIC` list of `tools/fence/__tests__/sources.test.mjs`.
-  It is an allowlist, so only the owner grows it.
 - The trigger input `disabled` on tooltip, hover card and context menu collides with the host's own
   `disabled`. Proposed: a component-named input (`tooltipDisabled`).
 - The Hijri table differs from `Intl` in 740 of 1,896 months, the Jalali adapter in 33 years from
   2124 on. Wanted as upstream, or as `Intl`.
 - Date picker: shadcn's muted placeholder has a contrast of 4.34:1 on the open trigger.
+- Select: with `[modal]="false"` a click on the label of an open select closes it and opens it
+  again, as Base UI does by its code. Keeping it closed needs an engine change.
+- Navigation menu: a pointer that stops on the next trigger within about 40 ms stays on the old
+  panel until it moves again (the list ignores pointer events during the aim wait). Base UI has the
+  same lock by its code; not run there. Keep, or re-read the element under the pointer when the lock
+  lifts.
 - Engine, known and open: after a suspension a popover whose trigger was removed reopens at the old
   trigger; with several triggers a reopen jumps to the first.
 
 ## Open bugs
 
-- 1.x select, `apps/ui-e2e/src/select/select.manual.spec.ts:184` "should be scrollable": failed once
-  in CI on PR 164 (zoneless) and passed on the re-run. In the recording the second mouse wheel has no
-  effect for five seconds. Cause not found.
+- 1.x select, `apps/ui-e2e/src/select/select.manual.spec.ts:184` "should be scrollable": the browser
+  applied a wheel late, twice in CI. The test waits for the list to move since PR 202.
+- `navsrc-8` and `nav-127` (navigation menu) and `drawer-next.spec.ts:151` (drawer flick) depend on
+  the time between pointer steps. `navsrc-8` is fixed in PR 195; `nav-127` is assigned; the drawer
+  flick test states the time of each event since PR 200.
+- `brnProgram` on main drops every queued event behind a command or an `update` that throws, so a
+  form control can stay in `announcing` for good. The new loop rule is on `claude/helper30-program`.
+- Waiting states that never end after a failure, found by reading every command list. O1 to O5 and
+  O9 (a failed form write never answers: a toggle or checkbox in a group bound to a form stays dead,
+  a control stops reporting to its field, combobox text no longer follows the value, calendar focus
+  does not move) are being fixed on `claude/helper31-failed` and `claude/helper34-calendar`. Open,
+  not assigned: O6 (accordion: later items hang when a view throws while it is created), O7 (tabs:
+  the change is not announced), O8 (collapsible, radio, select indicator), O10 (select swallows one
+  virtual click after a failed Enter), O11 (lost `resized` outputs, raw text in an OTP slot, an old
+  field message, a lost `touched`). File and line of each:
+  `.agents/handoff/helper30-engine-reviews/program-command-lists-b6ee4bb26.txt` on
+  `claude/helper30-engine`.
+- Tests that depend on the speed of the machine, each failed once in CI on 22 December: the tooltip
+  provider test `[tt-92, tt-97]` (`apps/ui-e2e/src/tooltip-next/tooltip-next.spec.ts:120`, fixed by
+  PR 208); `collapsible-next/src/lib/brn-collapsible-transitions.spec.ts:192` (three frame samples
+  must fall inside a 100 ms transition; assigned); `menu-next/src/lib/brn-menu-pointer-reversal.spec.ts:78`
+  (the submenu is closed after three pointer moves; the cause, a corridor timer outlasted by slow
+  moves, is a reading, not proven; assigned).
+- Possible, read from the code and not reproduced: popup content that closes its popover
+  synchronously in `ngOnInit` leaves the closed overlay in the tree, where it takes Escape from the
+  overlay below.
+- On helper machines a long vitest run sometimes loses its browser page late in the run (never in
+  CI). The page process collects open files during a run; the lead is that it reaches its limit.
+  Not proven yet.
 - WebKit, cold run: a toast ignores the second press once. Frames kept in PR 148.
 - Firefox: `drw-223`, `rrp-api-17` (a panel reports 99.9999984741211 instead of 100). WebKit:
   `drw-201`, `pc-4`.
@@ -288,7 +400,7 @@ Single components:
 1. Merge the open pull requests as each turns green, then open pull requests for the work branches
    as each reaches a gated commit.
 2. Keep one owner each on combobox, menu, select and the popover engine. They hold most of the open tests, and the engine blocks traces in the other three.
-3. The sweep over the small primitives is PR 191. After it, the tests left outside the four large
+3. The sweep over the small primitives is merged (PR 191). The tests left outside the four large
    primitives are few: popover, dialog, tooltip and hover card (outside press), scroll area (waits
    for PR 148 and the owner), navigation menu, menubar, alert dialog, slider.
 4. Finish PR 148 (issue 169) so Firefox and WebKit gate every pull request before stage 5, and the

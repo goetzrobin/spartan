@@ -43,9 +43,9 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
-	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: this._element,
+		element: this.element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -78,7 +78,7 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
-		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
+		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 		this._store.send({ type: 'trigger-pressed' });
 	}
 }

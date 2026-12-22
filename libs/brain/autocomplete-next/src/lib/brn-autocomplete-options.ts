@@ -14,6 +14,7 @@ export interface BrnAutocompleteOptions {
 	limit(): number | null;
 	matching(): BrnComboboxMatching;
 	itemToStringValue(): ((value: never) => string) | undefined;
+	trigger(): HTMLElement | null;
 	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason, event: Event | null): void;
 }
 

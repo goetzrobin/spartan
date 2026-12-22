@@ -22,7 +22,7 @@ import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './br
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnKeepInput, brnStepDecided } from './brn-popover-behavior';
 import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
-import { injectBrnPopoverHoverGlue } from './brn-popover-hover';
+import { injectBrnPopoverHoverGlue } from './brn-popover-hover-inject';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnObservedInputEvents, brnSendInitialOpen, brnSuspendedInput } from './brn-popover-input-events';
 import {
@@ -172,6 +172,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		initialFocus: () => this.parts.initialFocus() ?? this.behavior.initialFocus(),
 		holdsFocus: () => this.activeModal() !== false,
 		kind: () => (this.surface === null ? 'popup' : 'dialog'),
+		outsidePress: () => this._settings.outsidePress(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();

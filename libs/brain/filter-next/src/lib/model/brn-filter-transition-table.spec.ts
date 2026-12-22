@@ -340,7 +340,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
 	const start = modelSource.indexOf(`export type ${typeName}<`);
-	if (start === -1) throw new Error(`${typeName} is not declared in brn-filter-model.ts`);
+	if (start === -1) throw new Error(`${typeName} is not declared in filter-model.ts`);
 	const end = modelSource.indexOf('\n\n', start);
 	const block = modelSource.slice(start, end === -1 ? undefined : end);
 	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
@@ -367,7 +367,7 @@ describe('filter transition table', () => {
 		let eventTypes: string[] = [];
 
 		beforeAll(async () => {
-			const source = await commands.readFile('filter-next/src/lib/model/brn-filter-model.ts');
+			const source = await commands.readFile('core/pure/src/filter-model.ts');
 			stateKinds = declared(source, 'BrnFilterState', 'kind');
 			eventTypes = declared(source, 'BrnFilterEvent', 'type');
 		});

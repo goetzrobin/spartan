@@ -17,6 +17,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
@@ -73,8 +74,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
-			this.control.propose(raw, reason, cause, (taken) => {
-				this.send({ type: 'value-settled', taken });
+			this.control.propose(raw, reason, cause, (outcome) => {
+				this.send({ type: 'value-settled', taken: brnFormControlTaken(outcome) });
 			});
 		},
 		proposeInput: (value, reason, cause) => {
@@ -126,6 +127,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
 	});
+	public readonly popupSide = computed(() =>
+		this.popover.isOpen() ? (this.popover.api.placement()?.side ?? null) : null,
+	);
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	private readonly _openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
@@ -219,7 +223,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: unknown): void {
@@ -237,6 +241,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public modeChanged(): void {
 		const value = untracked(this.control.value);
 		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
+	}
+
+	public inputValueSeeded(value: string): void {
+		this.send({ type: 'input-value-seeded', value });
 	}
 
 	public inputValueInputChanged(value: string): void {

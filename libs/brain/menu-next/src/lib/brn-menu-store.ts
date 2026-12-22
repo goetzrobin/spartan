@@ -6,6 +6,7 @@ import {
 	Injector,
 	NgZone,
 	type Provider,
+	type Signal,
 	computed,
 	inject,
 } from '@angular/core';
@@ -21,12 +22,14 @@ import {
 } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
+import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
 	type BrnMenuTimeCommand,
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
+import { brnMenuListOf } from './model/brn-menu-list-model';
 import {
 	BRN_MENU_FREE,
 	type BrnMenuCommand,
@@ -76,6 +79,11 @@ export interface BrnMenuItemRef {
 	unhighlighted(cause: BrnUnhighlightCause): void;
 	rested(): void;
 	abandoned(): void;
+}
+
+export interface BrnMenuListRef {
+	readonly element: HTMLElement;
+	readonly id: Signal<string>;
 }
 
 export interface BrnMenuOptions {
@@ -130,6 +138,11 @@ export class BrnMenuStore {
 		},
 	});
 
+	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
+
+	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
+	/** The element with the menu role: the list, or the popup without one. */
+	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
@@ -141,7 +154,6 @@ export class BrnMenuStore {
 			announced: (announcement) => {
 				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
 			},
-			initialFocus: () => this.content(),
 		});
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
@@ -162,6 +174,14 @@ export class BrnMenuStore {
 			});
 		}
 		return outcome.result;
+	}
+
+	public listRendered(list: BrnMenuListRef): void {
+		this._listProgram.send({ type: 'list-rendered', list });
+	}
+
+	public listRemoved(list: BrnMenuListRef): void {
+		this._listProgram.send({ type: 'list-removed', list });
 	}
 
 	public orientation(): BrnMenuOrientation {

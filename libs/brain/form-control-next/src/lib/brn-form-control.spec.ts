@@ -11,6 +11,7 @@ import {
 	type BrnFormControlGovernor,
 	BrnFormControlInput,
 	type BrnFormControlRef,
+	type BrnFormControlSettle,
 	provideBrnFormControl,
 } from '../index';
 
@@ -84,10 +85,10 @@ const governorTold: string[] = [];
 					value: string,
 					reason: BrnFormControlChangeReason,
 					cause: Event | null,
-					settle: (taken: boolean) => void,
+					settle: BrnFormControlSettle,
 				) => {
 					governorAsked.push([value, reason, cause === null ? null : cause.type]);
-					settle(governorTakes());
+					settle(governorTakes() ? 'emitted' : 'refused');
 				},
 				valueChanged: (value: string) => {
 					governorTold.push(`value ${value}`);

@@ -12,6 +12,7 @@ import type {
 	BrnFormControlState,
 	BrnFormControlValueSource,
 } from './model/brn-form-control-model';
+import type { BrnFormControlFocusScope } from './model/brn-form-control-region-focus';
 
 export type BrnFormControlChangeFn<Value> = (value: Value) => void;
 export type BrnFormControlTouchFn = () => void;
@@ -50,12 +51,15 @@ export interface BrnFormControlFieldState {
 	readonly touched: boolean;
 }
 
+export type { BrnFormControlFocusScope };
+
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
-	readonly equalProposal: BrnEqualProposal;
+	readonly equalProposal: BrnEqualProposal | Signal<BrnEqualProposal>;
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
+	readonly focusScope?: BrnFormControlFocusScope;
 	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
 	parseInput?(raw: unknown): Value | undefined;

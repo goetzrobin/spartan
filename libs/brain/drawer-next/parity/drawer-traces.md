@@ -19,6 +19,30 @@ Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser
 
 A family (`it.each`, `describe.for`) is one line.
 
+Five rules of a drag that no upstream test covers follow Base UI, each with a test in
+`brn-drawer-threshold-release.spec.ts` (model and browser):
+
+- A horizontal drawer with snap points stays open when the drag turned back, if the first move that took the axis was
+  10px or more ahead of the travel since the turn, until the drag moves forward past the threshold again
+  (`useSwipeDismiss.ts:100-124`, `669-702`). A left drawer closes all the same, unless the drag is a touch that a scroller yielded: its
+  first move, without travel, already counts as one to the left (`useSwipeDismiss.ts:682-689`).
+- A down or up drawer whose snap points are all invalid dismisses in both directions (`DrawerViewport.tsx:146-149`).
+- A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
+- That threshold is fixed at the press and again when the drag takes its axis, so a popup resized during the drag does
+  not move it (`useSwipeDismiss.ts:446-452`, `690`). An owned drag without snap points is measured against the size at the
+  release (`DrawerViewport.tsx:433`).
+- Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).
+
+None of them has a migration row: the 1.x drawer has no snap points and one distance of its own, `closeThreshold`
+(`libs/brain/drawer/src/lib/brn-drawer.ts`, `brn-drawer-handle.ts`). This command replays 300,000 random drags through the
+model and through Base UI's own helpers and prints the number of mismatches, 0 when it was written, with a few examples.
+It leaves out fast flicks, the release of a vertical drawer with valid snap points and a popup resized during a drag:
+
+```bash
+pnpm exec esbuild .agents/handoff/helper36-engine-tests/drawer-drag-replay.ts.txt --bundle --platform=node \
+  --loader:.txt=ts --tsconfig=tsconfig.base.json --log-level=error | node
+```
+
 # Base UI drawer tests
 
 ## DrawerRoot.test.tsx
@@ -39,7 +63,8 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 10. `drw-10` **provides event details when snap point changes** (browser)
 11. `drw-11` **does not reset snap point when a close is canceled** (browser)
 12. `drw-12` **honors canceled snap point changes and falls back from invalid uncontrolled values** (browser)
-13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser; missing feature)
+13. `drw-13` **normalizes invalid nested swipe progress without notifying for duplicate values** (browser)
+    Ported in `brn-drawer-base-ui-nested-progress.spec.ts`: a nested drawer reports through `relayedSwipeProgress`, where upstream calls `onNestedSwipeProgressChange`; a notification is a changed input of a probe.
 14. `drw-14` **throws a descriptive error when the root context is missing** (browser; same as dialog dlg-87)
 
 ### swipe to dismiss and snap points
@@ -74,12 +99,13 @@ Swipes and snap points are Base UI drawer features that no spartan primitive has
 
 A close request from the browser's `CloseWatcher` (the Android back gesture) closes the drawer. No spartan overlay listens to `CloseWatcher`.
 
-1. `drw-39` **closes when the watcher requests a close** (browser; missing feature)
-2. `drw-40` **keeps the same watcher active when a cancelable close request is canceled** (browser; missing feature)
-3. `drw-41` **closes on a close request that cannot be prevented even if onOpenChange cancels it** (browser; missing feature)
-4. `drw-42` **steps through content on back presses until one cannot be prevented (controlled: %s)** (browser; missing feature)
+1. `drw-39` **closes when the watcher requests a close** (browser)
+   The popover engine owns the watcher (`BrnPopoverCloseWatch`); the drawer asks for it on Android only, as Base UI does (`root/DrawerRoot.tsx:432-446`).
+2. `drw-40` **keeps the same watcher active when a cancelable close request is canceled** (browser)
+3. `drw-41` **closes on a close request that cannot be prevented even if onOpenChange cancels it** (browser)
+4. `drw-42` **steps through content on back presses until one cannot be prevented (controlled: %s)** (browser)
    Two variants.
-5. `drw-43` **destroys the watcher on unmount** (browser; missing feature)
+5. `drw-43` **destroys the watcher on unmount** (browser)
 
 ## DrawerSnapPoints.test.tsx
 
@@ -113,15 +139,15 @@ The provider tracks every open drawer so that `Drawer.Indent` and `Drawer.Indent
 1. `drw-49` **stays active until every open drawer is closed or removed** (browser)
 2. `drw-50` **ignores redundant registry updates without disturbing active state** (browser)
 3. `drw-51` **releases closed drawers once they are removed** (browser)
-   Base UI forces garbage collection, so it runs only in jsdom. The Angular counterpart is that the provider keeps no reference to a removed drawer.
+   Base UI forces garbage collection, so it runs only in jsdom. Ported twice: the nesting model keeps no reference to a removed drawer, and in the browser `brn-drawer-base-ui-provider-release.spec.ts` forces garbage collection over CDP and finds every drawer collected.
 4. `drw-52` **synchronizes and restores visual state on Drawer.Indent** (browser)
 5. `drw-53` **allows indent parts to render without a provider** (browser)
 
 ## DrawerPopup.test.tsx
 
 1. `drw-54` **warns in development when not rendered within a viewport** (browser)
-2. `drw-55` **defaults initial focus to the popup element** (browser; missing feature)
-   The drawer focuses its popup, not the first tabbable element as the dialog does.
+2. `drw-55` **defaults initial focus to the popup element** (browser)
+   The drawer focuses its popup, not the first tabbable element as the dialog does. `[initialFocus]="true"` restores the 1.x focus (migration row `drawer-1x:initial-focus-popup`).
 3. `drw-56` **leaves focus on the trigger when initial focus is disabled** (browser; same as dialog dlg-170)
 
 ### composite key propagation (dialogPopupKeyTests), added in v1.10.0
@@ -130,8 +156,9 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 
 1. `drw-287` **lets document listeners receive navigation keys when $name** (browser)
    Two variants: standalone, and under a Menu.Root with no open menu (menu-next's `brnMenu`).
-2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser; gap)
-   Two variants: portaled outside and inside a Toolbar.Root. Base UI's `useDialogPopupKeyDown` stops the composite keys when the popup sits inside a composite root's DOM; that is the dialog popup's behaviour (`BrnDialogPopup`), and there is no toolbar-next to port the test against.
+2. `drw-288` **keeps focus in a popup portaled $name the toolbar** (browser)
+   Two variants: portaled outside and inside a toolbar, a `composite-next` root here. `BrnDialogPopup`, which the drawer
+   popup hosts, stops the composite keys inside a composite root (`dialog/popup/useDialogPopupKeyDown.ts:8-21`).
 3. `drw-289` **keeps the parent submenu open when ArrowLeft is pressed in the popup** (browser)
 
 ### prop: id
@@ -171,6 +198,48 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 ## DrawerSwipeArea.test.tsx
 
 The swipe area is an element at the edge of the page that opens the drawer when swiped.
+
+How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-tracking.spec.ts`,
+`brn-drawer-swipe-area-sharing.spec.ts`, `brn-drawer-swipe-area-cancel.spec.ts` and the transition table of the swipe area:
+
+- The swipe opens at 1px (`DrawerSwipeArea.tsx:339`) and takes its direction from the longer axis, looked at again on
+  every move until it is the opening one (`useSwipeDismiss.ts:680-691`).
+- A touch that starts over a cross-axis scroller, or over an ignore marker for that axis, waits: from 6px along the swipe
+  axis it is a swipe, and from 6px across it, leading by more than 2px, it is the browser's for good
+  (`useSwipeDismiss.ts:509-542`, `1197-1229`). A touch over a scroller of the swipe axis waits for its edge
+  (`useSwipeDismiss.ts:550-599`). Until then the area is not swiping (`useSwipeDismiss.ts:1185-1190`).
+- A second finger restarts the swipe (`useSwipeDismiss.ts:601-633`, `DrawerSwipeArea.tsx:316-323`), and the end of any
+  finger ends it (`useSwipeDismiss.ts:756`, `1046-1047`), so the drawer that the first finger opened stays open. Where the
+  second finger would have to wait, the running swipe goes on instead and is decided as usual.
+- A press that still waits ends when something else opens the drawer, also when the drawer closes again before the next
+  move (`DrawerSwipeArea.tsx:138`, `388-397`).
+- A move with two fingers does not swipe, but the scroll edge is judged from where it ended (`useSwipeDismiss.ts:960-963`).
+- Every area of a drawer has a gesture of its own, as every area of Base UI has its own `useSwipeDismiss`. The area that
+  moved the popup last shows where it is.
+- The popup follows a swipe from 1px on and stays where it was before that (`DrawerSwipeArea.tsx`, `onProgress`).
+- A press on a button, link, field or label inside the area waits until the point is beside it (`useSwipeDismiss.ts:41`,
+  `418-421`, `619-632`, `882-930`). A touch then keeps the travel since the press, a mouse swipe starts where it left the
+  control and captures the pointer only then. A prevented move ends the wait of a mouse (`useSwipeDismiss.ts:883-889`).
+- A release and a cancel are decided from the last move (`useSwipeDismiss.ts:761-764`). A move without a held button is
+  a move and then a release (`useSwipeDismiss.ts:869-879`, `937-943`), so a short one opens the drawer and closes it.
+- Any finger of an area drives its touch swipe, as in Base UI.
+
+Recorded difference: a mouse and a pen are told apart by their id, where Base UI takes the move and the end of either
+(`useSwipeDismiss.ts:756`, `844`). The test is in `brn-drawer-swipe-area-sharing.spec.ts`.
+
+These commands replay random gestures through Base UI's own `DrawerSwipeArea` and through the model, with 0 mismatches for
+one finger, two fingers on one area or on two, a finger outside the area, an area disabled meanwhile and a control inside
+the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at the pinned commit. Not covered: three fingers.
+Known to differ: a drawer that something else opens and closes during a running swipe, and a parent that refuses the
+opening of a swipe whose only move no longer holds the button. With a touch and a mouse swiping two areas at once, the
+end of one shows the popup where the other has it, where Base UI lets it settle open until the other one moves again
+(`DrawerSwipeArea.tsx`, `clearSwipeStyles`).
+
+```bash
+export BASE_UI_DIR=../base-ui OUT=/tmp/swipe-area-replay.mjs
+node --input-type=module < .agents/handoff/helper36-engine-tests/swipe-area-replay/build.mjs.txt
+OPT='{"n":200000,"two":true,"ctl":true}' node $OUT
+```
 
 1. `drw-74` **opens the drawer when swiped in the open direction** (browser)
 2. `drw-75` **does not open when the swipe direction never locks to the open direction** (browser)
@@ -254,8 +323,8 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 
 1. `drw-124` **does not prevent native touch scrolling in portaled descendants** (browser)
    Ours portals a popover-next popup out of the drawer content. A DOM portal keeps its touches away from the viewport, where Base UI's React portal bubbles them to it and checks the target; with the popup rendered inline the move is prevented and the test fails.
-2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser; missing feature)
-   Not ported: the test needs a Combobox with a portaled, scrolling listbox, and there is no combobox-next yet (only the 1.x combobox, which a -next test does not build on). `drw-124` covers the same DOM-portal rule with a popover-next popup.
+2. `drw-125` **allows touch gestures on a portaled combobox popup without starting drawer swipe** (browser)
+   Ported with combobox-next (`brn-drawer-base-ui-viewport-combobox.spec.ts`). Upstream sends pointer events only and looks after the release; the port repeats the gesture as touch events and also looks before the release, because the drawer swipes on touch events.
 3. `drw-126` **does not start non-touch swipes from Drawer.Content** (browser)
 4. `drw-127` **does not jump when touch starts outside the popup and then enters it** (browser)
    Like Base UI, a touch that starts outside the popup re-tests the start guard on each move and starts at the first point inside it. Its scroll containers come from the touchstart target outside the popup, so the swipe starts with no scroller, as Base UI's touch gesture has no scroll target there; a text selection keeps it from starting.
@@ -307,8 +376,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 1. `drw-168` **uses regular horizontal dismissal when snap points are configured** (browser)
 2. `drw-169` **does not dismiss from a fast swipe that was never attributed to the snap point axis** (browser)
 3. `drw-170` **navigates snap points from a drag that was never attributed to the swipe axis** (browser)
-4. `drw-171` **clears nested swipe state after an unattributed snap point gesture** (browser; missing feature)
-   Base UI moves the popup and reports progress during a press that is not attributed to the drawer axis yet, and marks the parent `data-nested-drawer-swiping` once the drawer-axis travel reaches 10px. Ours keeps an unattributed press still (no movement, no progress), so the parent sees no nested swipe. Closing it needs the drawer model to drive movement during the `pressed` phase.
+4. `drw-171` **clears nested swipe state after an unattributed snap point gesture** (browser)
 5. `drw-172` **clears nested swipe state after an attributed drag settles on a snap point** (browser)
 6. `drw-173` **does not dismiss from an unattributed fast swipe with snapToSequentialPoints** (browser)
 7. `drw-174` **does not start swipe dismissal when closing the snap point is canceled** (browser)
@@ -328,8 +396,7 @@ The viewport takes the pointer and touch input of a swipe to dismiss: where a sw
 6. `drw-185` **preserves an expanded touch selection whose focus endpoint is in the popup** (browser)
 7. `drw-186` **falls back to the viewport when a touch event has no element target** (browser)
 8. `drw-187` **ignores compatibility touch pointer gestures with real displacement** (browser)
-9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser; missing feature)
-   Ours publishes 0.40 where upstream expects 0.39: Base UI re-bases a pointer drag on the first move after the press (`isFirstPointerMoveRef`), ours measures from the press. Closing it needs that baseline in the drawer model, which moves the exact offsets other ports assert.
+9. `drw-188` **publishes and clears swipe progress through Drawer.Provider** (browser)
 10. `drw-189` **leaves pinch-zoom touchmove to the browser** (browser)
     Upstream does not stub the hit test, so its touch at (0, 100) lands outside the unstyled popup and starts no swipe. The port keeps the real hit test and starts at (0, 250), below its 200px popup, for the same reason; a touch on the popup would start a swipe and set `data-swiping`, as `drw-109` shows.
 11. `drw-190` **prevents page scrolling for a non-overflowing touch scroll container** (browser)

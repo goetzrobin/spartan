@@ -1,4 +1,10 @@
-import { brnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnDrawerDragging,
+	brnDrawerSwipeProgress,
+	brnDrawerSwipeSize,
+	brnDrawerTakesBothWays,
+} from './brn-drawer-derived';
 import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
@@ -7,6 +13,7 @@ import type {
 	BrnDrawerEvent,
 	BrnDrawerHeightMode,
 	BrnDrawerLive,
+	BrnDrawerParentReport,
 	BrnDrawerPointerSample,
 	BrnDrawerShared,
 	BrnDrawerSnapChange,
@@ -16,6 +23,11 @@ import type {
 	BrnDrawerStep,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
+import {
+	BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD,
+	BRN_DRAWER_MIN_SWIPE_THRESHOLD,
+	brnDrawerSwipeThreshold,
+} from './brn-drawer-release';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -23,7 +35,8 @@ export type Swiping = Extract<BrnDrawerLive, { readonly kind: 'swiping' }>;
 export type Dismissing = Extract<BrnDrawerLive, { readonly kind: 'dismissing' }>;
 export type Awaiting = Extract<BrnDrawerLive, { readonly kind: 'awaiting-close' }>;
 export type Dismissed = Extract<BrnDrawerLive, { readonly kind: 'dismissed' }>;
-export type Tracking = Pressed | Swiping;
+export type Drifting = Extract<BrnDrawerLive, { readonly kind: 'drifting' }>;
+export type Tracking = Pressed | Drifting | Swiping;
 
 export function unchanged(state: BrnDrawerState): BrnDrawerStep {
 	return { state, commands: [] };
@@ -59,6 +72,10 @@ export function snapChange(change: BrnDrawerSnapChange): BrnDrawerCommand {
 	return { type: 'emit-snap-point-change', change };
 }
 
+export function brnDrawerPointOf(pointer: BrnDrawerPointerSample): BrnPxPoint {
+	return { x: pointer.clientX, y: pointer.clientY };
+}
+
 export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
 	switch (a.kind) {
 		case 'pointer': {
@@ -68,6 +85,16 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 			return b.kind === 'touch' && a.touchId === b.touchId;
 		}
 	}
+}
+
+export function brnDrawerTracksSource(tracked: BrnDrawerSwipeSource, source: BrnDrawerSwipeSource): boolean {
+	return tracked.kind === 'touch' ? source.kind === 'touch' : brnDrawerSameSource(tracked, source);
+}
+
+export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {
+	if (brnDrawerSwipeProgress(state, context) <= 0) return 'quiet';
+	const along = brnSwipeDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
+	return Math.abs(along) >= BRN_DRAWER_MIN_SWIPE_THRESHOLD ? 'reported' : state.parentReport;
 }
 
 export function freed(state: Tracking): readonly BrnDrawerCommand[] {
@@ -203,36 +230,43 @@ export function dismissedFrom(
 	};
 }
 
-export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext): BrnDrawerStep {
-	if (context.snapPoints.length === 0) {
-		return { state: rest(state), commands: [] };
+export function restored(state: Dismissing | Awaiting): BrnDrawerStep {
+	switch (state.snapEffect.kind) {
+		case 'kept': {
+			return { state: rest(state), commands: [] };
+		}
+		case 'cleared': {
+			return {
+				state: rest(state, choose(state.snap, state.snapEffect.restore)),
+				commands: [snapChange({ kind: 'swipe-refused', value: state.snapEffect.restore })],
+			};
+		}
 	}
-	return {
-		state: rest(state, choose(state.snap, state.restore)),
-		commands: [snapChange({ kind: 'swipe-refused', value: state.restore })],
-	};
 }
 
 export function press(
 	live: BrnDrawerLive,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
+	{ source, pointer, baseline }: Extract<BrnDrawerEvent, { readonly type: 'swipe-pressed' }>,
 	context: BrnDrawerContext,
 ): BrnDrawerStep {
 	if (!context.swipeEnabled) {
 		return unchanged(live);
 	}
-	const origin = { x: pointer.clientX, y: pointer.clientY };
+	const origin = brnDrawerPointOf(pointer);
 	const start = sampleOf(origin, pointer);
 	return {
 		state: {
 			...shared(live),
 			kind: 'pressed',
+			baseline,
 			source,
 			origin,
 			startTime: pointer.time,
-			offset: start.offset,
 			track: brnDrawerStartTrack(start),
+			turn: { from: origin, last: origin },
+			threshold: brnDrawerTakesBothWays(context)
+				? BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD
+				: brnDrawerSwipeThreshold(brnDrawerSwipeSize(live.layout, context)),
 		},
 		commands: captured(source),
 	};

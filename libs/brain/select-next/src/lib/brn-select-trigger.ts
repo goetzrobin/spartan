@@ -1,16 +1,21 @@
 import {
 	Directive,
 	ElementRef,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
-import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { BrnIds, type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
+	type BrnGestureRelease,
 	BrnPopover,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
@@ -21,6 +26,8 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
+
+const SOURCE_PREFIX = 'brn-select-trigger';
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',
@@ -62,7 +69,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'(blur)': 'onBlur($event)',
 	},
 })
-export class BrnSelectTrigger implements OnInit, OnDestroy {
+export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -85,6 +92,8 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	protected readonly _select = inject(BrnSelectStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _source = inject(BrnIds).next(SOURCE_PREFIX);
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -112,10 +121,21 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+		this._labelTargetNamed();
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnSelectTrigger>): void {
+		if (changes.id?.firstChange === false) this.renamed();
+	}
+
+	public renamed(): void {
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
+		this._labelTargetNamed();
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -124,19 +144,26 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event);
+		this._select.send({ type: 'trigger-pressed' });
+		const input = this._cell.lastInput();
+		this._press(input, 'activate', input === 'touch' ? 'consumed' : 'pending', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event);
+		if (event.detail === 0) {
+			this._press('keyboard', 'activate', 'consumed', event);
+			return;
+		}
+		if (this._select.send({ type: 'trigger-clicked' }).request === 'toggle') {
+			this._press(brnPressInput(event), 'activate', 'consumed', event);
+		}
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', 'consumed', event);
 	}
 
 	protected onFocus(event: FocusEvent): void {
@@ -150,9 +177,14 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.send({ type: 'focus-left' });
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
+	private _labelTargetNamed(): void {
+		const id = untracked(this._ownId);
+		this._labelable?.send({ type: 'control-id-registered', source: this._source, id });
+	}
+
+	private _press(input: BrnPressInput, action: BrnPressAction, release: BrnGestureRelease, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
+		this._popover.send({ type: 'trigger-press', trigger, input, action, release }, cause);
 	}
 }

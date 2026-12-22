@@ -1,0 +1,38 @@
+explicit-state: changes needed
+
+Findings (no blockers)
+
+1. `libs/brain/message-scroller-next/src/lib/model/brn-message-scroller-released-room.ts:21` and `libs/brain/message-scroller-next/src/lib/model/brn-message-scroller-update.ts:98-101` (items 2 and 5)
+   - Hidden state: "the reader left a turn and its room is being kept". It has no kind of its own. It is `free-scrolling` with `spacerHeight > 0`, which looks the same as `free-scrolling` with no room.
+   - Consequence: `configure` re-decides the mode only when the state is already `free-over-released-room`. So `releasedRoom` going `drain` -> `keep` is handled, but `keep` -> `drain` is dropped. After a release under `keep`, the state stays `free-scrolling`, `brnMessageScrollerRoomUse` answers `not-released`, and the leftover room does not drain as the reader scrolls into it. It goes only if the reader reaches the content end and following restarts, or on another jump.
+   - The case is not decided in a test. `brn-message-scroller-released-room.spec.ts` covers only "releasedRoom switched to keep". The table's `settings-changed` columns never change `releasedRoom`.
+   - Explicit form, either of:
+     - One kind for a released room with a field, for example `{ kind: 'free-over-released-room'; room: 'draining' | 'kept' }`. It is entered whenever a turn with room is left, and `settings-changed` sets the field in both directions. `kept` keeps today's `free-scrolling` follow outcome.
+     - A separate `free-over-kept-room` kind with its own table row.
+     - Either way, add the `keep` -> `drain` case to the tests.
+   - Severity: should fix. The state is inside the model, but one setting transition is lost.
+
+2. `libs/brain/message-scroller-next/src/lib/model/brn-message-scroller-released-room.ts:36` (item 2)
+   - Hidden state: "whether the released room is draining or on hold". It is worked out on each call from `view === null || !settings.autoScroll || autoscrolling.kind === 'on'`. With `autoScroll` off, the state is named as a released room but never drains.
+   - Explicit form: split the reasons in `BrnMessageScrollerRoomUse` (`not-measured`, `held-without-auto-scroll`, `held-while-autoscrolling`). Or, if finding 1 gets a `room` field, make "autoScroll off" one of its values.
+   - Severity: note. The check is in one pure function, returns a named outcome, reads only explicit model fields and the measurement, and every held case except the missing measurement is tested.
+
+3. `libs/brain/composite-next/src/lib/brn-composite-dom.ts:29-33`, written at `brn-composite-root.ts:76`, read at `libs/brain/dialog-next/src/lib/brn-dialog.ts:125-127` (item 1)
+   - Hidden state: "whether this popup sits in the DOM of a composite root". It is read back from the `data-composite-root` attribute with `closest`.
+   - The attribute is a constant marker, never toggled, so it cannot go stale. It answers a DOM-tree question, because keydown follows the DOM and not the injector; `inject(BRN_COMPOSITE_ROOT)` would also match a popup portaled out of the root.
+   - Explicit form, if wanted: pass "the key came from a popup inside the root" as a field of the root's `key-pressed` event and let the composite model ignore it.
+   - Severity: note. No change required.
+
+Checklist
+
+1. Stored state outside the model: no mutable field, module container, timer, writable signal, `linkedSignal` or effect added in library code. The one DOM attribute read back is the constant marker in finding 3. The `Map` at `brn-message-scroller-geometry.ts:23` is local to one pure call. `untracked` at `brn-toast-provider.ts:96` stores nothing.
+2. Re-derived modes: `brn-message-scroller-released-room.ts:21` with `brn-message-scroller-update.ts:98-101` (finding 1), and `brn-message-scroller-released-room.ts:36` (finding 2).
+3. Untrue events: none found. No new event type or new library send site. The drawer's Android back gesture goes through the engine's own close watcher (`brn-drawer.ts:228`).
+4. Intercepted outputs: none found. `brn-drawer.ts:227-230` only adds `closeWatcher` and `initialFocus` to the existing `behavior.use` settings.
+5. Undecided pairs: the new kind `free-over-released-room` has a full row in `brn-message-scroller-transition-table.spec.ts:90-117` and in the follow table. No `default:` branch and no optional state field added. The `keep` -> `drain` settings change is undecided (finding 1).
+6. Coordination outside a model: none found. `BrnDialogPopup._keyDown` (`brn-dialog.ts:125`) stops propagation of its own keydown by DOM position and decides nothing between overlay instances (see finding 3).
+7. Ratchet: none found.
+   - `git diff origin/main...1f921efb -- tools/ratchet` is empty, so `baseline.json`, `a11y-baseline.json` and the allowlists are unchanged. No `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any` or skipped test added.
+   - The `parity/baseline.json` numbers that rose are `done` counts, which should rise.
+   - The changed existing expectations match recorded behaviour changes: the `scroll-intent` row, and the fieldset `name`, whose old assertion now runs with `itemNameAttribute: true` beside a new test of the default.
+   - `pnpm ratchet --only explicitState --report` was not run, as instructed. This answer comes from reading the diff.

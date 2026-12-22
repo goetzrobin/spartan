@@ -465,6 +465,15 @@
 			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
 		},
 		{
+			"id": "behaviour-scrollbar-press",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a click whose press was on the scrollbar of an outside element closes the popover",
+			"to": "a press on the scrollbar of an outside element, and the click after it, does not close the popover",
+			"by": "notice",
+			"note": "As in Base UI for the press itself; a click counts by where its press began. Chromium sends no click after a press on a scrollbar, so only events that code sends are affected there. Firefox and WebKit are not checked yet. A scrollbar that takes no space, or that has nothing to scroll, counts as content."
+		},
+		{
 			"id": "nested-config",
 			"kind": "behaviour",
 			"lib": "brain",

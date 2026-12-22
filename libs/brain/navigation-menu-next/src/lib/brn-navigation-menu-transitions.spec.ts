@@ -81,6 +81,16 @@ function wait(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function pressWithoutHover(element: HTMLElement): void {
+	const mouse = { bubbles: true, cancelable: true, composed: true, detail: 1 };
+	const pointer = { ...mouse, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+	element.dispatchEvent(new PointerEvent('pointerdown', pointer));
+	element.dispatchEvent(new MouseEvent('mousedown', mouse));
+	element.dispatchEvent(new PointerEvent('pointerup', pointer));
+	element.dispatchEvent(new MouseEvent('mouseup', mouse));
+	element.dispatchEvent(new PointerEvent('click', pointer));
+}
+
 function nextFrame(): Promise<void> {
 	return new Promise((resolve) => {
 		requestAnimationFrame(() => {
@@ -290,15 +300,16 @@ describe('BrnNavigationMenu content transitions', () => {
 	});
 
 	it('a content shown again before its exit ends stays mounted, ending for one more frame, then shown [navsrc-6]', async () => {
-		addStyle(fadingContent);
+		addStyle(slowContent);
 		await openProducts();
-		await settle(fixture, 450);
 		const products = get('products-content');
+		transitionOf(products).finish();
 		expect(getComputedStyle(products).opacity).toBe('1');
 		await userEvent.click(get('docs'));
 		await settle(fixture, 100);
+		transitionOf(get('docs-content')).currentTime = SLOW_MS / 2;
 		expect(products.hasAttribute('data-ending-style')).toBe(true);
-		await userEvent.click(get('products'));
+		get('products').click();
 		fixture.detectChanges();
 		expect(get('products-content')).toBe(products);
 		expect(products.hasAttribute('data-ending-style')).toBe(true);
@@ -386,18 +397,23 @@ describe('BrnNavigationMenu content transitions', () => {
 			};
 			await openProducts();
 			await settle(fixture);
+			const popup = get('popup');
 			const observer = new MutationObserver(watch);
 			observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-instant'] });
 			await userEvent.hover(get('docs'));
 			await settle(fixture, 120);
 			watch();
-			await userEvent.click(get('products'));
+			expect(find('docs-content'), 'the hover switched').not.toBeNull();
+			pressWithoutHover(get('products'));
 			await settle(fixture);
 			watch();
+			expect(find('products-content'), 'the click switched').not.toBeNull();
+			expect(find('popup'), 'the click switched and did not close').toBe(popup);
 			get('docs').focus();
 			await userEvent.keyboard('{Enter}');
 			await settle(fixture);
 			watch();
+			expect(find('popup'), 'the key switched and did not close').toBe(popup);
 			await userEvent.keyboard('{Escape}');
 			fixture.detectChanges();
 			watch();

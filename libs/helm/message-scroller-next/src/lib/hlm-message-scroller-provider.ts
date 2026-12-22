@@ -7,7 +7,14 @@ import { BrnMessageScrollerProvider } from '@spartan-ng/brain/message-scroller-n
 	hostDirectives: [
 		{
 			directive: BrnMessageScrollerProvider,
-			inputs: ['autoScroll', 'defaultScrollPosition', 'scrollEdgeThreshold', 'scrollPreviousItemPeek', 'scrollMargin'],
+			inputs: [
+				'autoScroll',
+				'defaultScrollPosition',
+				'scrollEdgeThreshold',
+				'scrollPreviousItemPeek',
+				'scrollMargin',
+				'releasedRoom',
+			],
 		},
 	],
 	host: {

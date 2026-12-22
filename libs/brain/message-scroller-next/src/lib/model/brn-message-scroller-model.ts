@@ -7,6 +7,8 @@ export { brnMessageScrollerAfter, brnMessageScrollerRestingMode } from './brn-me
 
 export type BrnMessageScrollerDefaultScrollPosition = 'start' | 'end' | 'last-anchor';
 
+export type BrnMessageScrollerReleasedRoom = 'drain' | 'keep';
+
 export type BrnMessageScrollerEdge = 'start' | 'end';
 
 export type BrnMessageScrollerScrollAlign = 'start' | 'center' | 'end' | 'nearest';
@@ -29,6 +31,7 @@ export interface BrnMessageScrollerSettings {
 	readonly scrollEdgeThreshold: BrnPx;
 	readonly scrollPreviousItemPeek: BrnPx;
 	readonly scrollMargin: BrnPx;
+	readonly releasedRoom: BrnMessageScrollerReleasedRoom;
 }
 
 export interface BrnMessageScrollerTarget {
@@ -55,6 +58,7 @@ export type BrnMessageScrollerMode<Part> =
 	| { readonly kind: 'following-bottom' }
 	| { readonly kind: 'pinned-bottom' }
 	| { readonly kind: 'free-scrolling' }
+	| { readonly kind: 'free-over-released-room' }
 	| {
 			readonly kind: 'anchored-to-message';
 			readonly turn: Part;
@@ -264,6 +268,7 @@ export const BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS: BrnMessageScrollerSettings =
 	scrollEdgeThreshold: brnPx(8),
 	scrollPreviousItemPeek: brnPx(64),
 	scrollMargin: brnPx(0),
+	releasedRoom: 'drain',
 };
 
 export function brnInitialMessageScrollerState<Part, Watch>(

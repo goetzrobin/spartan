@@ -48,9 +48,10 @@ function changes(commands: readonly BrnDrawerCommand[]): readonly BrnDrawerSnapC
 }
 
 const flungShut: readonly BrnDrawerEvent[] = [
-	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(300, 200) },
-	{ type: 'swipe-released', source: mouse, pointer: pointer(300, 210) },
+	{ type: 'swipe-released', source: mouse, time: brnMs(210) },
 ];
 
 describe('BrnDrawer snap change', () => {
@@ -67,9 +68,11 @@ describe('BrnDrawer snap change', () => {
 
 	it('tags the snap point a swipe settles on', () => {
 		const settled = run([
-			{ type: 'swipe-pressed', source: mouse, pointer: pointer(200, 10) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(200, 10) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(200, 10) },
 			{ type: 'swipe-moved', source: mouse, pointer: pointer(100, 400) },
-			{ type: 'swipe-released', source: mouse, pointer: pointer(0, 2000) },
+			{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 1000) },
+			{ type: 'swipe-released', source: mouse, time: brnMs(2000) },
 		]);
 		expect(changes(settled.commands)).toEqual([{ kind: 'swipe-settled', value: 1 }]);
 	});

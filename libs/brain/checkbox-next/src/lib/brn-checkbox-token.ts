@@ -1,9 +1,9 @@
 import { inject, InjectionToken, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnIndicatorPresenceState } from '@spartan-ng/brain/core/pure';
 import type { BrnFormControlMemberInput } from '@spartan-ng/brain/form-control-next';
 import type { BrnCheckboxGroupEvent } from './model/brn-checkbox-group-model';
 import type { BrnCheckboxGroupParent } from './model/brn-checkbox-group-views';
-import type { BrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-model';
 import type { BrnCheckboxAriaChecked, BrnCheckboxResult } from './model/brn-checkbox-model';
 import type { BrnCheckboxMarks, BrnCheckboxRole, BrnCheckboxSubmission } from './model/brn-checkbox-views';
 
@@ -67,7 +67,7 @@ export interface BrnCheckboxGroupRef {
 export const BRN_CHECKBOX_GROUP = new InjectionToken<BrnCheckboxGroupRef>('BrnCheckboxGroup');
 
 export interface BrnCheckboxIndicatorPresenceRef {
-	readonly state: Signal<BrnCheckboxIndicatorState>;
+	readonly state: Signal<BrnIndicatorPresenceState>;
 }
 
 export const BRN_CHECKBOX_INDICATOR_PRESENCE = new InjectionToken<BrnCheckboxIndicatorPresenceRef>(

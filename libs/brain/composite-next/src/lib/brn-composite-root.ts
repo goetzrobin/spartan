@@ -73,6 +73,7 @@ const NO_CONFIG: BrnCompositeConfig = {};
 	exportAs: 'brnCompositeRoot',
 	providers: [{ provide: BRN_COMPOSITE_ROOT, useExisting: forwardRef(() => BrnCompositeRoot) }],
 	host: {
+		'data-composite-root': '',
 		'[attr.dir]': 'dir()',
 		'(keydown)': 'relayKeyboardEvent($event)',
 		'(focusin)': '_focusedIn($event)',

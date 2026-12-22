@@ -94,6 +94,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
     nested: "keeps the outer card when the pointer comes back to it before its close delay ends, and the inner one opens again". Was a bug: the outer card took a move into the inner card for a leave. Hover now asks the overlay tree (`BrnOverlayTree.within`).
 23. `pc-23` **parent popup closes as soon as the child popup closes** (browser; covered)
     nested: "keeps both open while the pointer is in the inner card, and closes both when it leaves for the page". Each card runs its own close delay; with equal delays they close together.
+    Recorded difference: Base UI (`useHoverPopupInteraction.mjs:61-80`, 1.10.0) starts no close of the parent while the child is open and closes it when the child has closed. Ours starts the close delay of the outer card when the pointer leaves, so an inner card with a longer close delay closes with the outer one. nested: "known difference from Base UI (useHoverPopupInteraction.mjs:61-80 waits for the inner card to close): …". A pointer that comes back to the inner card within the delay keeps both open.
 
 ### close requests
 
@@ -395,7 +396,9 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
    New for the hover card in v1.10.0.
 4. `pc-153` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, registered only when a mouse press outside is intentional)
    New for the hover card in v1.10.0. Out of the total by the owner's decision.
-5. `pc-154` **$name on a press on $on of a scrolling outside element** (browser; gap)
+5. `pc-154` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   brn-hover-card-dismiss-conformance.spec.ts: the same title.
+   Recorded difference: ours counts only the strip that the scrollbar occupies. Base UI (`useDismiss.ts:440-474`) also ignores presses on the border of a scrolling element, on `html` when the page is scrolled on both axes, and on the first pixel column in RTL; ours closes there (brn-overlay-scrollbar.dom.spec.ts). Base UI also measures a click where it ends; ours judges it by where its press began, so a press on content that is released over a scrollbar closes.
    New for the hover card in v1.10.0.
 6. `pc-155` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    brain (`brn-hover-card-shadow.spec.ts`): the same title.

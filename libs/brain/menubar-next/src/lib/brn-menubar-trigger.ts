@@ -31,7 +31,7 @@ import { brnMenubarTriggerAction } from './model/brn-menubar-keys';
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
 		'[attr.aria-expanded]': '_active()',
-		'[attr.aria-controls]': '_active() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_active() ? _menu.controlledId() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
 		'[attr.aria-disabled]': 'isDisabled() && !_native ? "true" : null',
 		'[attr.disabled]': 'isDisabled() && _native ? "" : null',
@@ -50,7 +50,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 	public readonly cooldown = input<BrnMs | undefined, unknown>(undefined, { transform: brnMenubarCooldownInput });
 
 	private readonly _config = injectBrnMenubarConfig();
-	private readonly _menu = inject(BrnMenuStore);
+	protected readonly _menu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _menubar = inject(BrnMenubar);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -148,7 +148,10 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		if (trigger === null || this.isDisabled()) return;
 		this._menubar.send({ type: 'trigger-pressed', entry: this._entry });
 		const before = this._popover.api.state();
-		const decision = this._popover.send({ type: 'trigger-press', trigger, input: from, action }, cause);
+		const decision = this._popover.send(
+			{ type: 'trigger-press', trigger, input: from, action, release: 'consumed' },
+			cause,
+		);
 		if (!brnDecisionOpens(before, decision)) return;
 		this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 	}
