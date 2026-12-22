@@ -6,18 +6,19 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 > = {
 	'closed/awaiting-autofill': {
 		'item-added':
-			'closed "Banana" value=Banana [a b c d e] pending=none forced list-rendered | - | propose Elderberry none by none',
+			'closed "Banana" value=Banana [a b c d e] pending=none forced list-rendering | - | propose Elderberry none by none, await list render',
 		'item-added/first':
-			'closed "Banana" value=Banana [e a b c d] pending=none forced list-rendered | - | propose Elderberry none by none',
+			'closed "Banana" value=Banana [e a b c d] pending=none forced list-rendering | - | propose Elderberry none by none, await list render',
 		'item-changed':
-			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | await items render',
-		'item-changed/unknown':
-			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | await items render',
+			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | await list render',
+		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'closed "Banana" value=Banana [a c d] forced list-rendered autofill="elderberry" | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed':
-			'closed "Blueberry" value=Banana [b] forced list-rendering autofill="elderberry" | - | input "Blueberry" none, await items render',
+			'closed "Blueberry" value=Banana [b] forced list-rendering autofill="elderberry" | - | input "Blueberry" none, await list render',
+		'collection-changed':
+			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendering | - | propose Elderberry none by none, await list render',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] forced list-rendered | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] forced list-rendered | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] forced list-rendered | - | -',
@@ -127,8 +128,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'same | - | -',
 		'list-removed': 'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match':
 			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendered | - | propose Date none by none',
 		'popup-opened':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | report b@1 none, scroll b',
@@ -148,6 +149,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "Blueberry" value=Banana [b] forced autofill="elderberry" | - | input "Blueberry" none',
+		'collection-changed':
+			'closed "Banana" value=Banana [a b c d] pending=none forced | - | propose Elderberry none by none',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] forced | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] forced | - | -',
 		'value-changed/given': 'closed "Banana" value=Cherry [b] forced | - | -',
@@ -253,8 +256,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
 		'list-removed': 'same | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened':
 			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

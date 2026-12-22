@@ -20,6 +20,7 @@ export * from './lib/hlm-combobox-list';
 export * from './lib/hlm-combobox-parts';
 export * from './lib/hlm-combobox-portal';
 export * from './lib/hlm-combobox-trigger';
+export * from './lib/hlm-combobox.token';
 
 export const HlmComboboxImports = [
 	HlmCombobox,

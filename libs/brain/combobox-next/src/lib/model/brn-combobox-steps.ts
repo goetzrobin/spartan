@@ -143,6 +143,7 @@ function live<Key, Value, Cause>(
 		case 'item-changed':
 		case 'item-removed':
 		case 'matching-changed':
+		case 'collection-changed':
 		case 'labels-changed': {
 			return brnComboboxListed(state, event, context);
 		}
@@ -237,7 +238,7 @@ function live<Key, Value, Cause>(
 		case 'list-removed': {
 			return brnComboboxListPresent(state, 'absent');
 		}
-		case 'added-items-rendered': {
+		case 'list-changes-rendered': {
 			return brnComboboxListPresent(state, state.list === 'rendering' ? 'rendered' : state.list);
 		}
 		case 'popup-opened': {
