@@ -432,8 +432,8 @@
 			"lib": "helm",
 			"from": "hlmDropdownMenuLabel",
 			"to": "hlmDropdownMenuLabel",
-			"by": "nothing",
-			"note": "Same name.",
+			"by": "notice",
+			"note": "Same name, but the label is the name of the group around it in 2.0, and the menu throws without one.",
 			"aliases": ["hlm-dropdown-menu-label"],
 			"toAliases": ["hlm-dropdown-menu-label"]
 		},

@@ -279,7 +279,8 @@
 			"step": "Change the name when you move the content of the template into the menu.",
 			"aliases": ["hlm-dropdown-menu-label"],
 			"toAliases": ["hlm-%menu%-label"],
-			"sameName": "nothing"
+			"sameName": "notice",
+			"sameNote": "Same name, but the label is the name of the group around it in 2.0, and the menu throws without one."
 		},
 		{
 			"id": "label-group",

@@ -32,6 +32,7 @@ const GROUP = ['hlmDropdownMenuGroup', 'hlm-dropdown-menu-group'];
 /** What ends the items a label names. */
 const SEPARATOR = ['hlmDropdownMenuSeparator', 'hlm-dropdown-menu-separator'];
 const ENDS = [...SEPARATOR, ...GROUP, ...LABEL];
+const OTHER_SEPARATOR = ['hr', 'hlmSeparator', 'hlm-separator', 'brnSeparator', 'brn-separator'];
 /** What can take part in a form around it, in this file or in another. The content of 2.0 sees no form outside. */
 const FORM_FIELD = /^(?:formControl|formControlName|formGroupName|formArrayName|ngModel|ngModelGroup)$/;
 
@@ -189,7 +190,7 @@ export function menuRewrite(
 function openBlocks(markup: string): number {
 	const OPEN = '\u0001';
 	const code = markup
-		.replace(/\{\{[\s\S]*?\}\}/g, '')
+		.replace(/\{\{(?:'[^']*'|"[^"]*"|`[^`]*`|[^'"`])*?\}\}/g, '')
 		.replace(/<\/?[A-Za-z](?:"[^"]*"|'[^']*'|[^>"'])*>/g, '')
 		.replace(/@[a-z][a-z ]*(?:\([^{}]*\))?\s*\{/g, OPEN);
 	if (code.includes('{')) return -1;
@@ -210,12 +211,15 @@ function endOfItems(text: string, label: TemplateTag, list: TemplateTag, inside:
 	const own = inside.find(({ tag }) => tag === label);
 	if (own === undefined || !isDirect(own) || label.attributes.some(({ kind }) => kind === 'star')) return -1;
 	if (openBlocks(text.slice(openTagEnd(text, list) + 1, label.start)) !== 0) return -1;
+	// one that is there only on a condition leaves the items behind it to the label at other times
+	const isPlainEnd = (end: TemplateElement) => isDirect(end) && !end.tag.attributes.some(({ kind }) => kind === 'star');
 	const labelEnd = endOf(text, label);
 	const behind = inside.filter(({ tag }) => tag.start >= labelEnd);
 	const next = behind.find(({ tag }) => isPart(tag, ENDS));
 	const limit = next?.tag.start ?? closeTagStart(text, list);
-	if (labelEnd === 0 || labelEnd === -1 || (next !== undefined && !isDirect(next))) return -1;
-	if (!behind.some(({ tag }) => tag.start < limit && isPart(tag, ITEM))) return -1;
+	if (labelEnd === 0 || labelEnd === -1 || (next !== undefined && !isPlainEnd(next))) return -1;
+	const items = behind.filter(({ tag }) => tag.start < limit);
+	if (!items.some(({ tag }) => isPart(tag, ITEM)) || items.some(({ tag }) => isPart(tag, OTHER_SEPARATOR))) return -1;
 	if (openBlocks(text.slice(labelEnd, limit)) !== 0) return -1;
 	return labelEnd + text.slice(labelEnd, limit).trimEnd().length;
 }

@@ -106,6 +106,7 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 			['as an attribute', '<b hlmDropdownMenuLabel>L</b>'],
 			['behind a group', `<hlm-dropdown-menu-group></hlm-dropdown-menu-group>${LABEL}`],
 			['in an element', `<div>${LABEL}</div>`],
+			['in a component, whose own group it does not see', `<my-box>${LABEL}</my-box>`],
 		])('needs a group around it: %s', (_, content) => {
 			const findings = findMenuMigrations(component, menu(`<hlm-dropdown-menu>${content}</hlm-dropdown-menu>`));
 			expect(findings.map(({ row }) => row).sort()).toEqual(
@@ -122,7 +123,6 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 		it.each([
 			['a group', `<hlm-dropdown-menu-group>${LABEL}</hlm-dropdown-menu-group>`],
 			['a group as an attribute', `<ul hlmDropdownMenuGroup><li>${LABEL}</li></ul>`],
-			['a component, which can have the group', `<my-group>${LABEL}</my-group>`],
 		])('says nothing about one in %s', (_, content) => {
 			expect(rowsIn(`<hlm-dropdown-menu>${content}</hlm-dropdown-menu>`)).not.toContain('label-group');
 		});
@@ -132,10 +132,22 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 			const content = (inside: string) => `<${own('content')} *hlm${name}Portal>${inside}</${own('content')}>`;
 
 			expect(findMenuMigrations(component, content(`${label}${label}`))).toEqual([
-				{ row: 'label-group', line: 1, found: `${own('label')} without a group (2 times)`, edits: undefined },
+				{ row: 'label-group', line: 1, found: `${own('label')} without a group`, edits: undefined },
+				{ row: 'label-group', line: 1, found: `${own('label')} without a group`, edits: undefined },
 			]);
+			expect(rowsFound(content(`<${own('sub-content')}>${label}</${own('sub-content')}>`))).toEqual(['label-group']);
+			expect(rowsFound(`<${own('sub-content')}>${label}</${own('sub-content')}>`)).toEqual(['label-group']);
 			expect(rowsFound(content(`<${own('group')}>${label}</${own('group')}>`))).toEqual([]);
 			expect(rowsFound(content(`<${own('radio-group')}>${label}</${own('radio-group')}>`))).toEqual([]);
+		});
+
+		it('is reported one time when the template of its submenu stands in the list', () => {
+			const submenu = `<ng-template #more><hlm-dropdown-menu-sub>${LABEL}</hlm-dropdown-menu-sub></ng-template>`;
+			const text = menu(
+				`<hlm-dropdown-menu><b hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="more"></b>${submenu}</hlm-dropdown-menu>`,
+			);
+
+			expect(rowsFound(text).filter((row) => row === 'label-group')).toHaveLength(1);
 		});
 
 		it('says nothing about one whose list is not in the file', () => {

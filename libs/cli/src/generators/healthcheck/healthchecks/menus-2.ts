@@ -87,8 +87,14 @@ const LIST_TAGS = ['hlm-dropdown-menu', 'hlm-dropdown-menu-sub'];
 /** What gives a label a group to name, in 1.x and in 2.0. */
 const GROUPS = /^(?:hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:radio-?)?group|brnMenu(?:Radio)?Group)$/i;
 
+const LABEL = /^hlm-?(?:dropdown-?menu|context-?menu|menubar)-?label$/i;
 /** What a label can stand in: a list of 1.x or a content of 2.0. */
 const LISTS = /^(?:hlm-?dropdown-?menu(?:-?sub)?|hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:sub-?)?content)$/i;
+const CONTENTS: Record<MenuComponent, RegExp> = {
+	'context-menu': /^hlm-?context-?menu-?(?:sub-?)?content$/i,
+	'dropdown-menu': /^hlm-?dropdown-?menu-?(?:sub-?)?content$/i,
+	menubar: /^hlm-?menubar-?(?:sub-?)?content$/i,
+};
 
 /** The inputs and outputs of the parts that change, by the row of the part. */
 const CHECK_MEMBERS = { triggered: 'item-triggered', keepOpen: 'check-keep-open' };
@@ -233,14 +239,14 @@ export function findMenuMigrations(
 	const menu = MENUS[component];
 	const tags = scanTemplateTags(text);
 	const triggers = tags.filter((tag) => hasAttribute(tag, menu.trigger));
+	const templates = menuTemplates(menu, text, tags, triggers);
+	const inContents = tags
+		.filter((tag) => isNamed(tag, CONTENTS[component]))
+		.flatMap((content) => tagsInside(text, tags, content));
 	const uses = [
 		...triggers.flatMap((tag) => triggerUses(menu, text, tag)),
-		...menuTemplates(menu, text, tags, triggers).flatMap((parts) =>
-			counted([...parts.flatMap(partUses), ...lonelyLabels(text, tags, parts, 'dropdown-menu')]),
-		),
-		...contentsOf(component, text, tags).flatMap((content) =>
-			counted(lonelyLabels(text, tags, [content, ...tagsInside(text, tags, content)], component)),
-		),
+		...templates.flatMap((parts) => counted(parts.flatMap(partUses))),
+		...lonelyLabels(text, tags, [...templates.flat(), ...inContents]),
 		...symbolUses(menu, text),
 	];
 	if (triggers.length > 0) {
@@ -280,14 +286,14 @@ export function findMenuListsAlone(text: string): MigrationFinding[] {
 		if (!LIST_TAGS.includes(list.name) || reported.has(list)) continue;
 		const parts = [list, ...tagsInside(text, tags, list)].filter((tag) => !reported.has(tag));
 		for (const part of parts) reported.add(part);
-		uses.push(...counted([...parts.flatMap(partUses), ...lonelyLabels(text, tags, parts, 'dropdown-menu')]));
+		uses.push(...counted(parts.flatMap(partUses)), ...lonelyLabels(text, tags, parts));
 	}
 	return findingsOf(MENU_LIST_ROWS, text, uses);
 }
 
 function findingsOf(rows: ReadonlyMap<string, MigrationRow>, text: string, uses: Use[]): MigrationFinding[] {
 	return uses
-		.filter(({ row }) => (rows.get(row)?.by ?? 'nothing') !== 'nothing')
+		.filter(({ row }) => !['nothing', 'notice', undefined].includes(rows.get(row)?.by))
 		.sort((a, b) => a.offset - b.offset)
 		.map(({ row, offset, found, edits }) => ({ row, line: lineOf(text, offset), found, edits }));
 }
@@ -369,30 +375,19 @@ function partUses(tag: TemplateTag): Use[] {
 const isNamed = (tag: TemplateTag, name: RegExp) =>
 	name.test(tag.name) || tag.attributes.some(({ name: own, kind }) => kind !== 'ref' && name.test(own));
 
-/** The contents of a 2.0 menu that stand in no other one. */
-function contentsOf(component: MenuComponent, text: string, tags: TemplateTag[]): TemplateTag[] {
-	const contents = tags.filter((tag) =>
-		isNamed(tag, new RegExp(`^hlm-?${component.replace('-', '-?')}-?content$`, 'i')),
-	);
-	return contents.filter((tag) => !contents.some((outer) => tagsInside(text, tags, outer).includes(tag)));
-}
-
 /**
- * The labels in the lists of a menu, by the name of `component`, with no group around them. A component around one can
- * have the group.
+ * The labels among the parts that stand in a list with no group around them, each one time. A component around a label
+ * does not count: the label sees no group of its template.
  */
-function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[], component: MenuComponent): Use[] {
-	const label = new RegExp(`^hlm-?${component.replace('-', '-?')}-?label$`, 'i');
-	const lists = parts.filter((tag) => isNamed(tag, LISTS));
-	const listed = new Set(lists.flatMap((list) => tagsInside(text, tags, list)));
-	const labels = parts.filter((tag) => listed.has(tag) && isNamed(tag, label));
+function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[]): Use[] {
+	const labels = [...new Set(parts)].filter((tag) => isNamed(tag, LABEL));
 	if (labels.length === 0) return [];
-	const isHelm = ({ name }: TemplateTag) => /^(?:hlm|ng)-/.test(name) || !name.includes('-');
-	const holders = [...tags.filter((tag) => isNamed(tag, GROUPS)), ...parts.filter((tag) => !isHelm(tag))];
-	const held = new Set(holders.flatMap((holder) => [holder, ...tagsInside(text, tags, holder)]));
+	const within = (name: RegExp) =>
+		new Set(tags.filter((tag) => isNamed(tag, name)).flatMap((tag) => tagsInside(text, tags, tag)));
+	const [listed, grouped] = [within(LISTS), within(GROUPS)];
 	return labels
-		.filter((tag) => !held.has(tag))
-		.map((tag) => ({ row: 'label-group', offset: tag.start, found: `${nameOf(tag, label)} without a group` }));
+		.filter((tag) => listed.has(tag) && !grouped.has(tag))
+		.map((tag) => ({ row: 'label-group', offset: tag.start, found: `${nameOf(tag, LABEL)} without a group` }));
 }
 
 const nameOf = (tag: TemplateTag, part: RegExp) => tag.attributes.find(({ name }) => part.test(name))?.name ?? tag.name;

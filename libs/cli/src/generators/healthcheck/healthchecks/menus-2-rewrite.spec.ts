@@ -69,6 +69,11 @@ const REWRITTEN: [string, string, string][] = [
 		),
 	],
 	[
+		'a label behind a group',
+		listOf(`<i hlmDropdownMenuGroup></i>${LABEL}${ITEM}`),
+		contentOf(`<i hlmDropdownMenuGroup></i>${inGroup(`${LABEL}${ITEM}`)}`),
+	],
+	[
 		'a template in single quotes',
 		menu("[hlmDropdownMenuTrigger]='menu'", LIST.replace('menu>', "menu sideOffset='2'>")),
 		`<ng-container hlmDropdownMenu sideOffset='8'><button hlmDropdownMenuTrigger>M</button>${CONTENT}</ng-container>`,
@@ -192,6 +197,19 @@ describe('Menus 2.0, what the fix writes', () => {
 		[
 			'a label whose separator is in a block',
 			listOf(`${LABEL}${ITEM}@if (on) {<hlm-dropdown-menu-separator />}${ITEM}`),
+		],
+		[
+			'a label whose separator has a condition',
+			listOf(`${LABEL}${ITEM}<hlm-dropdown-menu-separator *ngIf="on" />${ITEM}`),
+		],
+		[
+			'a label whose next group has a condition',
+			listOf(`${LABEL}${ITEM}<i hlmDropdownMenuGroup *ngIf="on"></i>${ITEM}`),
+		],
+		['a label before another kind of separator', listOf(`${LABEL}${ITEM}<hr />${ITEM}`)],
+		[
+			'a label before a separator in blocks, with a text of braces',
+			listOf(`${LABEL}${ITEM}@if (on) {@if (on) {{{ '}}' }}<hlm-dropdown-menu-separator />}}`),
 		],
 		['a label in an element', listOf(`<div>${LABEL}${ITEM}</div>`)],
 		['a label with a condition', listOf(`<b hlmDropdownMenuLabel *ngIf="on">L</b>${ITEM}`)],
