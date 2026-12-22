@@ -43,7 +43,7 @@ function openedByInput(state: ClosingState, context: BrnPopoverContext): BrnPopo
 	if (state.openRequested !== null) return reopenRequested(state, state.openRequested, context);
 	const kept = brnPropReopen(state.by);
 	if (kept !== null) return brnReopen(state, kept, context, null, 'held');
-	return brnReopen(state, brnOwnerInPlace(state.owner, context.triggerId), context, null, 'impatient');
+	return brnReopen(state, brnOwnerInPlace(state.owner, context), context, null, 'impatient');
 }
 
 function reopenByInput(state: ClosingState, context: BrnPopoverContext): BrnPopoverStep {

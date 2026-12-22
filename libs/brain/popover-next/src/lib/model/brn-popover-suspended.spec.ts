@@ -376,6 +376,13 @@ describe('the suspension of a popover, from every stage of its life', () => {
 });
 
 describe('who owns a popover that opens again when its suspension ends', () => {
+	const mounted: BrnPopoverContext = {
+		...controlled,
+		triggerPress: new Map([
+			[T1, 'toggles'],
+			[T2, 'toggles'],
+		]),
+	};
 	const hovered = [enter, hoverOpen, openInput(true)];
 	const left: BrnPopoverEvent = {
 		type: 'hover-leave',
@@ -396,11 +403,11 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		['a press', [press, openInput(true)]],
 	] as const)('opened by %s', (_name, opened) => {
 		it('is the parent, as for any open by its input, after the exit', () => {
-			expect(after(controlled, ...opened, suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
+			expect(after(mounted, ...opened, suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
 		});
 
 		it('is the parent during the exit, and the popup stays at its trigger', () => {
-			const resumed = step(controlled, ...opened, suspendOpen, resumeOpen);
+			const resumed = step(mounted, ...opened, suspendOpen, resumeOpen);
 			expect(resumed.state).toMatchObject(programAt(T1));
 			expect(resumed.commands.map((command) => command.type)).not.toContain('start-positioning');
 		});
@@ -412,27 +419,41 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		['the pointer leaves', left],
 		['the pointer comes back', enter],
 	] as const)('is the parent also when %s while it is suspended', (_name, event) => {
-		expect(after(controlled, ...hovered, suspendOpen, exit, event, resumeOpen)).toMatchObject(programAt(null));
+		expect(after(mounted, ...hovered, suspendOpen, exit, event, resumeOpen)).toMatchObject(programAt(null));
 	});
 
 	it.each([
 		['after the exit', [exit]],
 		['during the exit', []],
 	] as const)('is the trigger that its trigger id names, %s', (_when, during) => {
-		const named: BrnPopoverContext = { ...controlled, triggerId: T2 };
+		const named: BrnPopoverContext = { ...mounted, triggerId: T2 };
 		expect(after(named, ...hovered, suspendOpen, ...during, resumeOpen)).toMatchObject(programAt(T2));
 	});
 
 	it('is the parent, without a trigger, when no trigger had opened it', () => {
-		expect(after(controlled, openInput(true), suspendOpen, resumeOpen)).toMatchObject(programAt(null));
-		expect(after(controlled, openInput(true), suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
+		expect(after(mounted, openInput(true), suspendOpen, resumeOpen)).toMatchObject(programAt(null));
+		expect(after(mounted, openInput(true), suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
 	});
 
-	it('still follows a trigger that was made again under its id', () => {
-		const recycled: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
-		const resumed = after(controlled, press, openInput(true), recycled, suspendOpen, resumeOpen);
-		expect(resumed).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: null, removed: T1 } });
+	it('stays at a trigger that was made again under its id', () => {
+		const made: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
+		expect(after(mounted, press, openInput(true), made, suspendOpen, resumeOpen)).toMatchObject(programAt(T1));
 	});
+
+	it.each([
+		['with the end of a suspension', [suspendOpen], resumeOpen],
+		['by its open input', [openInput(false)], openInput(true)],
+	] as const)(
+		'is the parent, without a trigger, when its trigger went away during the exit and it opens again %s',
+		(_how, closed, opened) => {
+			const gone: BrnPopoverContext = { ...mounted, triggerPress: new Map([[T2, 'toggles']]) };
+			const closing = after(mounted, press, openInput(true), ...closed);
+			expect(nextBrnPopoverState(closing, opened, mounted).state).toMatchObject(programAt(T1));
+			const reopened = nextBrnPopoverState(closing, opened, gone);
+			expect(reopened.state).toMatchObject(programAt(null));
+			expect(reopened.commands).toContainEqual({ type: 'start-positioning', anchor: null });
+		},
+	);
 
 	const closedThenSuspended = [
 		['in the render after the one that closed it', [openInput(false), suspendClosed]],
@@ -445,7 +466,7 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 			['with the end of the suspension', [exit, resumeOpen], null],
 			['after the end of the suspension', [exit, resumeClosed, openInput(true)], null],
 		] as const)('is the parent when it opens again %s', (_how, opened, trigger) => {
-			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject(programAt(trigger));
+			expect(after(mounted, ...hovered, ...closed, ...opened)).toMatchObject(programAt(trigger));
 		});
 	});
 
@@ -455,8 +476,8 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 	] as const)(
 		'is the parent, and the popup stays at its trigger, when it opens again during its exit %s',
 		(_how, opened) => {
-			expect(after(controlled, ...hovered, openInput(false), suspendClosed, ...opened)).toMatchObject(programAt(T1));
-			expect(after(controlled, ...hovered, suspendClosed, ...opened)).toMatchObject(programAt(T1));
+			expect(after(mounted, ...hovered, openInput(false), suspendClosed, ...opened)).toMatchObject(programAt(T1));
+			expect(after(mounted, ...hovered, suspendClosed, ...opened)).toMatchObject(programAt(T1));
 		},
 	);
 });
