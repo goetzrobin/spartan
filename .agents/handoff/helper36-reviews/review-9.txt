@@ -1,0 +1,59 @@
+explicit-state: pass
+
+Findings 1 and 2 are fixed, and so are 3 and 4 apart from the small leftovers below. **The toast's behaviour is unchanged by `cc43a6941`**, and I found nothing these commits break. What remains is notes only, and all seven checklist items are "none found". I ran no vitest, typecheck, ratchet or Playwright this round.
+
+## How I checked
+- **Toast, before and after `cc43a6941`:** I ran the swipe model from `cc43a6941^` and from HEAD side by side on 200,000 random drags. They covered 10 direction sets (none, one, two and all four directions), fractional steps, moves reporting zero movement, releases and cancels. The full state and commands matched after every event, with 0 mismatches. About 39,000 drags dismissed, and the cancelled state came up often, so the reversal path was exercised.
+- **Drawer after the refactor:** my replay of 300,000 drags against the upstream helpers still gives 0 mismatches.
+- **Stored replay (`8959c4e1f`):** the command in `drawer-traces.md` works as written from the repo root, prints `bad: 0`, and leaves the tree clean.
+- **Leftovers:** no reference to the removed toast or drawer names remains in the code.
+
+## Status of the earlier findings
+| Finding | Status |
+|---|---|
+| 1. Duplicate reversal rule | Fixed. `core/pure/src/swipe-reversal.ts` is the only copy, and both libraries use it. |
+| 2. Left drawers | Fixed, with a note and a test. The wording is slightly off, see B. |
+| 3. Missing tests | Fixed except the movement after a release, see C. The new tests cover the 9/10px boundary, the `press` baseline, the turn from the press, an `up` drawer and popup size 0. |
+| 4. `BrnPx` types | Fixed in the drawer. The shared helper still takes plain numbers, see D. |
+| 5, 6, 7 | Open, as you said. All three are notes. |
+
+## Remaining findings (all `note`)
+
+**A. The shared helper has no spec of its own**
+- **Where:** `libs/brain/core/pure/src/swipe-reversal.ts:6-20`
+- **Why:** Its neighbour `pointer-reversal.ts` has one. This rule is now tested only through the toast and drawer specs.
+- **Fix:** Add `swipe-reversal.spec.ts` with the 9/10px boundary, opposite directions never cancelling, and the turn moving only when the pointer is past it.
+
+**B. "Driven by a pointer" is too narrow**
+- **Where:** `libs/brain/drawer-next/parity/drawer-traces.md:27-28`
+- **Why:** An ordinary touch also uses the `first-move` baseline (`brn-drawer-touch.ts`, `started`, `entered` and `claimed`), so it behaves the same. Only a touch that a scroller yielded differs.
+- **Fix:** Write "A left drawer closes all the same, unless the drag is a touch that a scroller yielded".
+
+**C. Movement after a release is not covered**
+- **Where:** `libs/brain/drawer-next/src/lib/model/brn-drawer-threshold-release.spec.ts`, the overdrag test
+- **Why:** Upstream damps only while swiping. The replay confirms ours does too, but this spec does not pin it.
+- **Fix:** Release an invalid down drawer pulled to `[0, -120]` and expect the movement `{ x: 0, y: -120 }`.
+
+**D. Plain numbers in the shared helper**
+- **Where:** `libs/brain/core/pure/src/swipe-reversal.ts:6, 12-13` (`movement`, `firstTravel`, `travelSinceTurn`)
+- **Why:** These are pixel distances. The toast still keeps `maxDisplacement` as a `number`.
+- **Fix:** Type them `BrnPx` and brand the toast's value, together with finding 7.
+
+**E. The replay's description is slightly off**
+- **Where:** `libs/brain/drawer-next/parity/drawer-traces.md:33-36`
+- **Why:** It says the command "prints the mismatches", but it prints the count and at most six examples. The list of gaps leaves out a popup resized during a drag, which the script's own header names. That gap is finding 6.
+- **Fix:** Say "prints the number of mismatches" and add the resize case.
+
+**Still open from the first round**
+- **5:** `libs/brain/drawer-next/src/lib/model/brn-drawer-owned-drag.ts`. `reversal` is tracked for drawers without snap points, where it has no effect. Fix: track it only for horizontal drawers with snap points, or leave it as upstream has it.
+- **6:** `brn-drawer-owned-drag.ts` and `brn-drawer-steps.ts:107`. The threshold follows the live popup size, while upstream freezes it. Fix: store it when the axis is taken, or record the difference.
+- **7:** `brnDrawerDisplacement` and `BrnDrawerPoint` (`brn-drawer-gesture.ts:3, 45`) duplicate `brnToastDisplacement` and `BrnToastPoint` (`brn-toast-swipe-geometry.ts`). Fix: move both into `core/pure`.
+
+## Checklist
+1. Stored state outside the model: none found. The shared helpers are pure functions.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event type, `default:` or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found by reading. Nothing under `tools/` changed since `50d30048c`, there is no new `eslint-disable`, and no assertion was weakened. I did not re-run the ratchet, as you asked.

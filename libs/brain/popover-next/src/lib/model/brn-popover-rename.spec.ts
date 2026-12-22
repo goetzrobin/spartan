@@ -12,6 +12,7 @@ const press = (trigger = A): BrnPopoverEvent => ({
 	trigger,
 	input: 'mouse',
 	action: 'activate',
+	release: 'consumed',
 });
 const rename = (from = A, to = B): BrnPopoverEvent => ({ type: 'trigger-renamed', from, to });
 const recycle = (kept: boolean, trigger = A): BrnPopoverEvent => ({ type: 'trigger-recycled', trigger, kept });

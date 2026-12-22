@@ -4,7 +4,13 @@ import { brnHeldRequest } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
+import {
+	brnAimWhileOpen,
+	brnCrossWhileOpen,
+	brnHoverNestedWhileOpen,
+	brnUntracked,
+	brnUntrackedByPointer,
+} from './brn-popover-crossing';
 import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-popover-entering';
 import { brnPopupFocusLost } from './brn-popover-focus-lost';
 import { brnGuardWhileOpen } from './brn-popover-guard';
@@ -185,6 +191,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'hover-cross': {
 			return brnCrossWhileOpen(state, event);
+		}
+		case 'hover-nested': {
+			return brnHoverNestedWhileOpen(state, event);
 		}
 		case 'hover-aim': {
 			return brnAimWhileOpen(state, event, context);
