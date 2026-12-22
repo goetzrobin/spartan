@@ -62,9 +62,9 @@ function move(
 	source: BrnDrawerSwipeSource,
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerContext,
-): BrnDrawerStep {
+): Tracking {
 	if (!brnDrawerSameSource(source, state.source)) {
-		return unchanged(state);
+		return state;
 	}
 	const { origin, startTime, track } = based(state, pointer);
 	const moved = sampleOf(origin, pointer);
@@ -82,7 +82,7 @@ function move(
 		track: brnDrawerRecordSample(track, { offset, time: pointer.time }),
 		parentReport: state.kind === 'pressed' ? 'quiet' : state.parentReport,
 	};
-	return { state: { ...dragging, parentReport: brnDrawerParentReport(dragging, context) }, commands: [] };
+	return { ...dragging, parentReport: brnDrawerParentReport(dragging, context) };
 }
 
 function cancel(state: Tracking, source: BrnDrawerSwipeSource): BrnDrawerStep {
@@ -202,6 +202,7 @@ function resting(state: BrnDrawerLive, event: BrnDrawerEvent, context: BrnDrawer
 			return touchListened(unchanged(state));
 		}
 		case 'swipe-moved':
+		case 'swipe-moved-released':
 		case 'swipe-released':
 		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
@@ -238,7 +239,10 @@ function tracking(state: Tracking, event: BrnDrawerEvent, context: BrnDrawerCont
 			return requested(state, event.value);
 		}
 		case 'swipe-moved': {
-			return move(state, event.source, event.pointer, context);
+			return unchanged(move(state, event.source, event.pointer, context));
+		}
+		case 'swipe-moved-released': {
+			return release(move(state, event.source, event.pointer, context), event.source, event.pointer.time, context);
 		}
 		case 'swipe-released':
 		case 'swipe-pointer-cancelled': {

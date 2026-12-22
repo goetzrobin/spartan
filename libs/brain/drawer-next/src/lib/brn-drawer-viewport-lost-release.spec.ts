@@ -50,4 +50,11 @@ describe('BrnDrawerViewport drags that end without a pointerup, from Base UI use
 		await settle(fixture);
 		expect(fixture.componentInstance.open()).toBe(false);
 	});
+
+	it('ends a drag at the move that no longer holds the button, counting the travel of that move', async () => {
+		const fixture = await dragged(20);
+		firePointerAt(need('viewport'), 'pointermove', { x: 0, y: 250, buttons: 0 });
+		await settle(fixture);
+		expect(fixture.componentInstance.open()).toBe(false);
+	});
 });
