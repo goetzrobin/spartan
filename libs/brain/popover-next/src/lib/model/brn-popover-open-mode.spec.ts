@@ -523,10 +523,10 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		const opened = (context: BrnPopoverContext, hover: boolean): unknown =>
 			run(context, hover ? [enter(), openTimer()] : [press()]).state;
 		for (const hover of [false, true]) {
-			expect(opened(plain, hover)).toMatchObject({ modality: { focus: 'free', blocksPage: false } });
-			expect(opened(blocking, hover)).toMatchObject({ modality: { focus: 'free', blocksPage: true } });
-			expect(opened(dialog, hover)).toMatchObject({ modality: { focus: 'trapped', blocksPage: true } });
-			expect(opened(trapping, hover)).toMatchObject({ modality: { focus: 'trapped', blocksPage: false } });
+			expect(opened(plain, hover)).toMatchObject({ modality: { focus: 'free', modal: false } });
+			expect(opened(blocking, hover)).toMatchObject({ modality: { focus: 'free', modal: true } });
+			expect(opened(dialog, hover)).toMatchObject({ modality: { focus: 'trapped', modal: true } });
+			expect(opened(trapping, hover)).toMatchObject({ modality: { focus: 'trapped', modal: 'trap-focus' } });
 		}
 	});
 
