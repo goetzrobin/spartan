@@ -51,6 +51,8 @@ export type BrnCalendarHomeEndScope = 'week' | 'month';
 
 export type BrnCalendarTabStop = 'first-day' | 'next-enabled-day';
 
+export type BrnCalendarMonthPickFocus = 'stay' | 'day';
+
 export type BrnCalendarPickingView = Exclude<BrnCalendarView, 'days'>;
 
 export type BrnCalendarChangeReason = 'day-press' | 'keyboard';
@@ -122,6 +124,7 @@ export interface BrnCalendarContext<D> extends BrnCalendarLimits<D> {
 	readonly weekStartsOn: number;
 	readonly homeEndScope: BrnCalendarHomeEndScope;
 	readonly tabStop: BrnCalendarTabStop;
+	readonly monthPickFocus: BrnCalendarMonthPickFocus;
 	readonly numberOfMonths: number;
 	readonly pagedNavigation: boolean;
 	readonly fixedWeeks: boolean;

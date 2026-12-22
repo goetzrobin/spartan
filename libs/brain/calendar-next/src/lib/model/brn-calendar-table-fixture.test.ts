@@ -71,6 +71,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	weekStartsOn: 0,
 	homeEndScope: 'week',
 	tabStop: 'first-day',
+	monthPickFocus: 'stay',
 	numberOfMonths: 1,
 	pagedNavigation: false,
 	fixedWeeks: false,

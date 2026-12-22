@@ -1,5 +1,21 @@
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
 
+const YEARS_PER_GREGORIAN_CYCLE = 400;
+
+function localDate(
+	year: number,
+	month: number,
+	day: number,
+	hour: number,
+	minute: number,
+	second: number,
+	millisecond: number,
+): Date {
+	if (!(year >= 0 && year <= 99)) return new Date(year, month, day, hour, minute, second, millisecond);
+	const later = new Date(year + YEARS_PER_GREGORIAN_CYCLE, month, day, hour, minute, second, millisecond);
+	return new Date(later.setFullYear(later.getFullYear() - YEARS_PER_GREGORIAN_CYCLE));
+}
+
 export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	/**
 	 * Create a new date time object.
@@ -7,7 +23,7 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	create({ day, hour, minute, month, second, year, millisecond }: BrnDateUnits): Date {
 		const now = new Date();
 
-		return new Date(
+		return localDate(
 			year ?? now.getFullYear(),
 			month ?? now.getMonth(),
 			day ?? now.getDate(),
@@ -29,7 +45,7 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	 * Set the year of the date time object based on a duration.
 	 */
 	set(date: Date, values: BrnDateUnits): Date {
-		return new Date(
+		return localDate(
 			values.year ?? date.getFullYear(),
 			values.month ?? date.getMonth(),
 			values.day ?? date.getDate(),
@@ -44,7 +60,7 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	 * Add a duration to the date time object.
 	 */
 	add(date: Date, duration: BrnDuration): Date {
-		return new Date(
+		return localDate(
 			date.getFullYear() + (duration.years ?? 0),
 			date.getMonth() + (duration.months ?? 0),
 			date.getDate() + (duration.days ?? 0),
@@ -59,7 +75,7 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	 * Subtract a duration from the date time object
 	 */
 	subtract(date: Date, duration: BrnDuration): Date {
-		return new Date(
+		return localDate(
 			date.getFullYear() - (duration.years ?? 0),
 			date.getMonth() - (duration.months ?? 0),
 			date.getDate() - (duration.days ?? 0),
@@ -181,28 +197,28 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	 * Get the first day of the month.
 	 */
 	startOfMonth(date: Date): Date {
-		return new Date(date.getFullYear(), date.getMonth(), 1);
+		return localDate(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
 	}
 
 	/**
 	 * Get the last day of the month.
 	 */
 	endOfMonth(date: Date): Date {
-		return new Date(date.getFullYear(), date.getMonth() + 1, 0);
+		return localDate(date.getFullYear(), date.getMonth() + 1, 0, 0, 0, 0, 0);
 	}
 
 	/**
 	 * Get the start of the day.
 	 */
 	startOfDay(date: Date): Date {
-		return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+		return localDate(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 	}
 
 	/**
 	 * Get the end of the day.
 	 */
 	endOfDay(date: Date): Date {
-		return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+		return localDate(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
 	}
 
 	/**

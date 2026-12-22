@@ -15,7 +15,6 @@ const PENDING = new Set([
 	'The Angular CDK is a 1.x foundation that 2.0 retires. Build on the brain building blocks instead.',
 	'BrnOverlay is a 1.x foundation that 2.0 retires. Build on the brain building blocks instead.',
 	'Compose small building blocks instead of extending a base class.',
-	'Return commands from the state model and run them; effect() hides when state changes.',
 	'Use an input, an output and a default input instead of model().',
 ]);
 
