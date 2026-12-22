@@ -1,5 +1,6 @@
 import { brnCalendarResolve } from './brn-calendar-availability';
 import { brnCalendarSameDay } from './brn-calendar-dates';
+import { brnCalendarDayFocused, brnCalendarDayFocusMissed, brnCalendarDaysBlurred } from './brn-calendar-day-focus';
 import {
 	brnCalendarFocusing,
 	type BrnCalendarFocusSource,
@@ -7,93 +8,27 @@ import {
 	brnCalendarMoved,
 } from './brn-calendar-focusing';
 import { brnCalendarKeyMove } from './brn-calendar-keys';
-import { brnCalendarFocusMissed } from './brn-calendar-missing';
 import type {
 	BrnCalendarChangeReason,
 	BrnCalendarCommand,
 	BrnCalendarContext,
 	BrnCalendarDaysState,
 	BrnCalendarEvent,
-	BrnCalendarFocusSeen,
 	BrnCalendarPlacedDaysState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
 import { brnCalendarMonthPicked, brnCalendarMonthStepped } from './brn-calendar-month-steps';
-import { type BrnCalendarPlace, brnCalendarPlace, brnCalendarReach, brnCalendarWindow } from './brn-calendar-place';
-import { brnCalendarPickedDate, brnCalendarSelect } from './brn-calendar-selection';
+import {
+	brnCalendarFocusBeyond,
+	type BrnCalendarPlace,
+	brnCalendarPlace,
+	brnCalendarReach,
+	brnCalendarWindow,
+} from './brn-calendar-place';
+import { brnCalendarPicking, brnCalendarSelect } from './brn-calendar-selection';
 import { brnCalendarIgnored, brnCalendarViewOpened } from './brn-calendar-view-steps';
 import { brnCalendarDayDisabled } from './brn-calendar-views';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
-
-function dayFocused<D, Cause>(
-	state: BrnCalendarDaysState<D>,
-	context: BrnCalendarContext<D>,
-	focused: D,
-): BrnCalendarStep<D, Cause> {
-	const place = brnCalendarPlace(state, context);
-	if (!brnCalendarSameDay(context.dates, brnCalendarReach(context, place, focused), focused)) {
-		return brnCalendarIgnored(state);
-	}
-	const arrived = brnCalendarMoved<D, Cause>(
-		context,
-		place,
-		focused,
-		brnCalendarWindow(context, place.month, focused),
-		{ kind: 'on', date: focused },
-	);
-	switch (state.kind) {
-		case 'pristine':
-		case 'resting':
-		case 'arriving': {
-			return arrived;
-		}
-		case 'active': {
-			return brnCalendarSameDay(context.dates, state.focused, focused) ? brnCalendarIgnored(state) : arrived;
-		}
-		case 'moving': {
-			return brnCalendarSameDay(context.dates, state.focused, focused) ? arrived : brnCalendarIgnored(state);
-		}
-	}
-}
-
-function blurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, Cause> {
-	switch (state.kind) {
-		case 'pristine':
-		case 'resting': {
-			return brnCalendarIgnored(state);
-		}
-		case 'active':
-		case 'arriving':
-		case 'moving': {
-			return {
-				state: { kind: 'resting', focused: state.focused, month: state.month },
-				commands: [],
-				result: 'accepted',
-			};
-		}
-	}
-}
-
-function missed<D, Cause>(
-	state: BrnCalendarDaysState<D>,
-	context: BrnCalendarContext<D>,
-	date: D,
-	focus: BrnCalendarFocusSeen<D>,
-): BrnCalendarStep<D, Cause> {
-	switch (state.kind) {
-		case 'pristine':
-		case 'resting':
-		case 'active': {
-			return brnCalendarIgnored(state);
-		}
-		case 'arriving':
-		case 'moving': {
-			return brnCalendarSameDay(context.dates, state.focused, date)
-				? brnCalendarFocusMissed(state, context, focus)
-				: brnCalendarIgnored(state);
-		}
-	}
-}
 
 export function brnCalendarMonthReplaced<D, Cause>(
 	state: BrnCalendarPlacedDaysState<D>,
@@ -160,8 +95,8 @@ function selecting<D, Cause>(
 	cause: Cause,
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	if (context.readOnly) return [];
-	const picked = brnCalendarPickedDate(context, context.selection, context.preserveTime, date);
-	const selection = brnCalendarSelect(context, context.selection, picked);
+	const picked = brnCalendarPicking(context.dates, context.preserveTime, date);
+	const selection = brnCalendarSelect(context, context.selection, date, picked);
 	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
 }
 
@@ -179,6 +114,17 @@ function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContex
 	}
 }
 
+function keyMoved<D, Cause>(
+	context: BrnCalendarContext<D>,
+	place: BrnCalendarPlace<D>,
+	from: D,
+	focused: D,
+): BrnCalendarStep<D, Cause> {
+	const replaced = brnCalendarSameDay(context.dates, from, focused) && brnCalendarFocusBeyond(context, place, from);
+	const month = brnCalendarWindow(context, place.month, focused);
+	return brnCalendarMoved(context, place, focused, month, replaced ? { kind: 'unknown' } : { kind: 'on', date: from });
+}
+
 function keyPressed<D, Cause>(
 	state: BrnCalendarDaysState<D>,
 	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'key-pressed' }>,
@@ -191,16 +137,7 @@ function keyPressed<D, Cause>(
 	if (event.modifiers.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
 		if (brnCalendarDayDisabled(context, origin)) return brnCalendarIgnored(state);
 		const focused = brnCalendarReach(context, place, origin);
-		const moved = brnCalendarMoved<D, Cause>(
-			context,
-			place,
-			focused,
-			brnCalendarWindow(context, place.month, focused),
-			{
-				kind: 'on',
-				date: event.date,
-			},
-		);
+		const moved = keyMoved<D, Cause>(context, place, event.date, focused);
 		return {
 			state: moved.state,
 			commands: [
@@ -218,10 +155,7 @@ function keyPressed<D, Cause>(
 		place,
 		brnCalendarResolve(move.limits, move.target, move.step) ?? dates.startOfDay(origin),
 	);
-	const moved = brnCalendarMoved<D, Cause>(context, place, focused, brnCalendarWindow(context, place.month, focused), {
-		kind: 'on',
-		date: event.date,
-	});
+	const moved = keyMoved<D, Cause>(context, place, event.date, focused);
 	return {
 		state: moved.state,
 		commands: [{ type: 'prevent-default', cause: event.cause }, ...moved.commands],
@@ -237,13 +171,13 @@ export function brnCalendarDaysStep<D, Cause>(
 	const { dates } = context;
 	switch (event.type) {
 		case 'day-focused': {
-			return dayFocused(state, context, dates.startOfDay(event.date));
+			return brnCalendarDayFocused(state, context, dates.startOfDay(event.date));
 		}
 		case 'days-blurred': {
-			return blurred(state);
+			return brnCalendarDaysBlurred(state);
 		}
 		case 'day-focus-missed': {
-			return missed(state, context, event.date, event.focus);
+			return brnCalendarDayFocusMissed(state, context, event.date, event.focus);
 		}
 		case 'time-zone-input': {
 			return brnCalendarZoneChanged(state, event.previous, context);
