@@ -382,11 +382,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 
 		it('a press on the evicted trigger is an outside press and closes (useDismiss.ts:410)', async () => {
 			const fixture = await openWithEvicted();
-			const send = vi.spyOn(popover(fixture), 'send');
+			get('two')?.parentElement?.addEventListener('click', (event) => event.stopPropagation(), { capture: true });
 			get('two')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
 			get('two')?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			await settle(fixture);
 
-			expect(send.mock.calls.map(([event]) => event.type)).toContain('outside-press');
+			expect(get('popup')).toBeNull();
 		});
 
 		it('only the holder is among the trigger elements', async () => {

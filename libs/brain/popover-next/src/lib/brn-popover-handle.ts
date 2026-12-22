@@ -119,9 +119,14 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	/**
-	 * The owner of the triggers renamed them, so no element is reused. The popover hears it at once:
-	 * whatever else happens in the same pass then finds it with the new id. A trigger that changed its
-	 * own id in this pass is judged at its end, with the other changes of the pass.
+	 * Tells the popover that the owner of the triggers gave them new ids. Every trigger takes its new id
+	 * in this call, and the popover hears of it at once: a removal or a replacement later in the same
+	 * pass ends as it does without the rename.
+	 *
+	 * Call it before any of the triggers changes its own id in the pass, or after all of them did. An
+	 * owner above its triggers does so in its `ngOnChanges`, which Angular runs before theirs. In the
+	 * middle of such changes no trigger may hold the id of the open row. The handle then cannot know the
+	 * new one, and the popup lets go of its row even if the row is still there.
 	 */
 	public ownerRenamed(): void {
 		const target = this.target();

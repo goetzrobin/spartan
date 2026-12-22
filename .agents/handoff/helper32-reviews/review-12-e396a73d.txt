@@ -1,0 +1,109 @@
+explicit-state: fail
+
+I read the diff, the full versions of the changed core files, the transition code they feed, and the 1.x trigger. I ran nothing.
+
+## Findings
+
+**1. An owner rename followed by removal of the open trigger reports a rename to an id nobody has. This is a regression.**
+- Severity: blocker by the skill's rule (untrue event). The practical damage is small.
+- Where: `libs/brain/popover-next/src/lib/brn-popover-handle.ts:172-173`. Checklist items 3 and 1.
+- Scenario: `<div brnSelect [id]="id()">@if (shown()) { <button brnSelectTrigger> }…</div>`, open. The app sets a new root id and `shown=false` in the same pass.
+1. The root's `ngOnChanges` runs first and renames the trigger from `first` to `second`.
+2. The `@if` then destroys the trigger. `_unregister` sends `trigger-removed: second`, but the popover state still says `first`, so `brnTriggerRemoved` ignores it (`model/brn-popover-moves.ts:145`).
+3. The microtask sees `rename.by === 'owner'` and sends `trigger-renamed first -> second`, although `second` is no longer registered.
+- Result: the open popover is owned by a dead id. `handle.triggerId()` returns `second`, and the owner change is announced as `renamed`. If a trigger with that id mounts later, the popover treats it as the one that opened it.
+- Before this diff, 1 rename + 1 removal = 2 changes, so `trigger-recycled kept:false` was sent and the owner was detached correctly. A rename caused by the trigger itself still goes that way.
+- Hidden state: "whether the renamed trigger still exists".
+- Fix: in the owner branch, only send `trigger-renamed` if `this._triggers().has(rename.to)`. Otherwise report it as gone (`trigger-recycled kept:false`, as before). Replacing the trigger with one that takes the same new id keeps working.
+- No test covers this. The "another one is removed in the same pass" test removes a different trigger.
+- Confirmed by reading the full path.
+
+**2. `_checkId` gives a false alarm when the old trigger is leaving with an animation.**
+- Severity: should fix.
+- Where: `libs/brain/select-next/src/lib/brn-select-trigger.ts:189-204`.
+- Scenario: the `MovedTriggerHost` case from the new spec, with `animate.leave` on the wrapped button or on an element around it.
+1. The new trigger's `ngOnInit` runs while the old one is still registered, so the check is scheduled.
+2. The old directive is then destroyed and unregistered. Angular keeps its element in the page until the animation ends, with its last `id`.
+3. `afterNextRender` finds `other.isConnected` true and equal ids, and throws "two triggers of one select use the id".
+- The app is correct. The two live triggers never coexist after the pass.
+- Two `@if` blocks in the same template are safe, because the old trigger is unregistered before the new one's `ngOnInit`. It needs the old trigger inside another component that is checked later.
+- Cause: the check reads the DOM (`isConnected`, `id`) to decide whether a trigger is alive. That is checklist item 1, state read back from the DOM.
+- Fix: ask the other trigger's own registration (is its cell still registered, and under which id).
+- Confirmed by reading this code and Angular 21.2's view destruction: destroy hooks run at once, node removal waits for the leave animation. Not run.
+
+**3. The do-nothing `ownerRenamed` is incomplete for combobox and autocomplete.**
+- Severity: note (the handoff file records the combobox part as follow-up).
+- Where: `combobox-next/src/lib/brn-combobox-trigger.ts:62`, `brn-combobox-input.ts:121`, `autocomplete-next/src/lib/brn-autocomplete-input.ts:98`, `brn-autocomplete-trigger.ts:53`, `brn-autocomplete-parts.ts:62`.
+- These parts take their id from the root's control id, so "nothing to do" is not true for them.
+- Changing the root id of an open or closed combobox or autocomplete leaves all of them on the old id. That was already so before this diff, and nothing calls `ownerRenamed()` there yet.
+- The handoff note names only the combobox. Autocomplete is missing from the follow-up.
+- Confirmed.
+
+**4. Moving through an id that another trigger holds can remove that trigger from the registry.**
+- Severity: note, existed before.
+- Where: `brn-popover-handle.ts:141-145`.
+- Scenario: trigger A has its own id `x`, trigger C has none. In one pass the root id becomes `x` and C gets its own id `z`. C is first renamed to `x`, which overwrites A's entry. Then C moves to `z`, which deletes `x`. A still believes it is registered but is not in the map.
+- `_checkId` stays silent, because the final DOM ids differ. A popup opened from A then has no anchor.
+- Confirmed by reading; rare.
+
+**5. When one trigger is renamed twice in a batch, only the last cause is kept.**
+- Severity: note.
+- Where: `brn-popover-handle.ts:140`, `model/brn-popover-trigger-cell.ts:105`.
+- Owner then trigger in the same pass becomes `trigger`. If another trigger also changes its own id, the batch counts as a reused list and the popover detaches from its trigger. The same case was already lost before.
+- Trigger then owner becomes `owner`, so a reused element would be followed instead of its row. That needs two passes before the microtask. I found no way to reach it with the select.
+- Confirmed for the handle.
+
+**6. The cell model stores a cause for something that is not a rename.**
+- Severity: note.
+- Where: `model/brn-popover-trigger-cell.ts:151`.
+- `register` sets `namedBy: 'trigger'` even when the id comes from the root. The value is never used: a relink is only possible after a real rename, which overwrites it.
+- A union such as "first registration" versus "renamed by X" would avoid the invented value.
+- Confirmed.
+
+**7. Two new test checks prove little.**
+- Severity: note.
+- `brn-popover-owner-rename.spec.ts`, "closes when triggerRenamed is close": this also passes on the old code, because `trigger-recycled` closes too in `close` mode (`model/brn-popover-rename.ts`, `brnRecycleTrigger`).
+- `brn-select-trigger-id.spec.ts`: `expect(errors).toEqual([])` straight after `set(...)` runs before change detection, so it cannot fail.
+- Missing tests: finding 1, finding 2, and a two-trigger select rendered on the server.
+
+**8. Public API.**
+- Severity: note.
+- `BrnPopoverHandle.ownerRenamed()` is now a public method on the object apps get from `createBrnPopoverHandle()`. An app calling it gets nothing for a popover. It sits beside other internal public methods (`registerTrigger`, `attach`).
+- `BrnPopoverTriggerCell` is exported and its constructor now needs `ownerRenamed`, but the type `BrnHandleTrigger` is not exported.
+- `rename` has a new required second argument on both the cell and `BrnHandleRegistration`. That breaks outside callers, if there are any. Every caller in the repo is updated.
+- Exporting `BrnTriggerRenamedBy` is needed and correct. `BrnSelectTrigger.renamed()` is gone and has no callers left.
+
+## Answers to the specific questions
+
+- **Reused lists:** unchanged when every rename comes from the triggers themselves; the count is then the same as before. Changed only for batches with an owner rename: intended for several renames, wrong for finding 1.
+- **Id that moves from one trigger to another:** an owner rename follows the element; a self-rename keeps the row's id, as before.
+- **Shared handle:** `ownerRenamed()` reaches all triggers on the handle, and unaffected ones do nothing. Reports still go only to the last attached popover, as before. The select does not expose `handle`, so its triggers cannot share one.
+- **Trigger cell:** every state and event pair has a decided outcome, and I found none wrong. The cause is passed on correctly through `registered`, `registering` and a late link.
+- **Call sites:** no registration site is missed. The `'trigger'` ones (popover, tooltip, hover card, menu, submenu, drawer swipe area, select trigger) are true. The two `'owner'` ones are true: select root id change, and combobox when its input moves in or out of the popup. The do-nothing ones are true for popover, tooltip, hover card, menu, submenu, menubar, navigation menu, drawer and combobox clear; finding 3 lists the rest.
+- **`_checkId`, other cases:**
+- Swapped ids and several selects give no false alarm.
+- Two triggers with one id across different selects are not detected; the message only claims "one select".
+- On the server nothing is reported; the error comes in the browser.
+- A duplicate rendered in a detached tree and attached later is missed.
+- **Other tests:** the "stays with trigger", "another one is removed" and "changes its own name" popover tests, the wrapped root-id case, the three "throws" tests, the "moved" test and the "swap" test would fail without the behaviour they name. The unwrapped root-id cases already passed before.
+- **Migration row `two-triggers-id`:** true.
+- 1.x brain gives each trigger `brn-select-trigger-N`, and 1.x helm gives each button `hlm-select-trigger-N` through `buttonId`.
+- In 2.0 both use the root's id. The helm root passes `id` on, and the helm trigger uses the brain trigger.
+- The step is right, and the docs copy matches.
+
+## Checklist
+
+1. **Stored state outside the model:** finding 2 (liveness read from the DOM). The cause of a rename is now also kept in the existing mutable `_renames` map (`brn-popover-handle.ts:50`); no new mutable field.
+2. **Re-derived modes:** `_reportRenames` (`brn-popover-handle.ts:163-181`) works out renamed, reused or gone from `by`, `has(active)` and a count. It misses "gone" for owner renames (finding 1). The explicit form is a pure function returning one of those three kinds.
+3. **Untrue events:** finding 1.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The cell table has the new `rename/by-owner` column in every row; no `default:`, no optional state field.
+6. **Coordination outside a model:** the decision in `_reportRenames` across triggers was there before and is extended here. The duplicate-id check in `BrnSelectTrigger` compares two instances in directive code, but only to report an error.
+7. **Ratchet:** none found in the diff. No baseline, allowlist or lint change, no weakened test. I did not run the ratchet.
+
+## Not checked
+
+- No tests, type check, lint, ratchet or build were run.
+- Whether the healthcheck tool needs a detector or a test for the new migration row.
+- Real browser behaviour of findings 1 and 2.
+- The handoff text beyond the changed lines.

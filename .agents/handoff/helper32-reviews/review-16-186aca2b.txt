@@ -1,0 +1,99 @@
+explicit-state: fail
+
+I read the commit, the handle, the trigger cell and its model, and the rename, moves, closing, closed, close-focus, owner-change and positioning code. I also read the combobox root, store, runner, trigger, input, clear button and input-mode model. I ran nothing.
+
+Finding 1 of review 15 is fixed for one trigger, and for several triggers with different ids. The fail is a new regression with two triggers that have no id. Finding 2 is only half fixed.
+
+## Findings
+
+**1. With two triggers that have no id, standing before the input, the first trigger stops working.**
+- **Severity:** blocker. **New in this commit.** Confirmed by reading the full path, not run.
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-store.ts:96-98`; `libs/brain/popover-next/src/lib/brn-popover-handle.ts:121`.
+- **Cause:** the old loop went over the combobox's own list and reached every trigger. `ownerRenamed()` goes over the handle's map, which holds one trigger per id. Triggers without an id share one id, so only the last one is reached.
+- **Scenario:** `<div brnCombobox id="fruit">`, trigger A, trigger B, then an input beside them. No popup needs to be open.
+1. The placement starts as `in-popup`, so A and B both register as `fruit`. The map keeps B.
+2. The input registers. B becomes `fruit-trigger`. A is not in the map and keeps `fruit`.
+3. The input registers as `fruit`.
+- **Result:**
+- A click on A sends `trigger-press` with `fruit`, which is now the input's id. The input's press is `ignored`, so A no longer opens the popup.
+- A and the input have the same DOM id. A comes first in the page, so `<label for="fruit">` points at A.
+- **Before this commit:** A and B both became `fruit-trigger`. They shared an id, but both opened the popup and the input's id was its own.
+- **Same cause while open:** when the input moves into the popup, B becomes `fruit` and A stays `fruit-trigger`. If the popup was opened from A, its owner id is read as B's.
+- **Is the layout used?** Two triggers without ids appear in `brn-combobox-default-anchor.spec.ts:36-37`, there with the input in the popup. Combobox has no "two triggers with one id" error; only select has one.
+- **Fix:** let the handle reach every registered trigger, also one whose map entry was overwritten. Or refuse duplicate ids in combobox as select does, which would break that spec. Add a test with two triggers before the input.
+- This is finding 6 of review 15. It was rare for select; this commit makes it easy to reach in combobox.
+
+**2. The `fallback` trigger is still not reported, so finding 2 is half fixed.**
+- **Severity:** should fix, or record it. Older. Confirmed by reading.
+- **Where:** `brn-popover-handle.ts:119`; `anchorTrigger` in `model/brn-popover-owner.ts:203-205` returns `trigger ?? removed`, never `fallback`.
+- **Scenario:** a select is opened from its trigger and closed. The app then opens it with `[open]="true"`, so the owner is `{ trigger: null, fallback: 'first' }` (`model/brn-popover-closed.ts:165`). While it is open, the root id becomes `second`. On Escape, focus should return to `fallback` (`model/brn-popover-close-focus.ts`), but no trigger has the id `first`. If nothing was focused before opening, focus is lost.
+- `brnRenameTrigger` would rename `fallback` if it were told.
+- The commit message says the handle "also reports a trigger that the popover only remembers". That is true for `removed` only.
+
+**3. The handoff now says too little about unreported renames.**
+- **Severity:** should fix (text). New. Confirmed.
+- **Where:** `.agents/handoff/helper32-select.md`, the line "a rename while the popover is closed or suspended is not reported".
+- "Closing" was removed, but only owner renames are now reported while closing. A trigger that changes its own `[id]` goes through `_reportRenames()` (`brn-popover-handle.ts:171-187`), which still uses `_active()`. That is null while closing, and also null while open without an owner.
+- The open popover with only a `fallback` (finding 2) is also missing from the line.
+
+**4. While closing, only the id of the current owner is reported.**
+- **Severity:** note. Older. Confirmed by reading; rare.
+- **Where:** `brn-popover-handle.ts:119-124`.
+- **Scenario:** a controlled popover is closing from A, and a press on B waits in `openRequested`. An owner rename reports A only, so the popover reopens with B's old id.
+
+**5. A remembered id goes stale if nothing holds it at the time of the rename.**
+- **Severity:** note. Older. Confirmed.
+- **Scenario:** the trigger is removed, then the owner renames, then a replacement appears in a later pass. The popup stays hidden. Without the rename it would sit at the replacement.
+- The handle cannot see this case, because no trigger tells it the new id.
+
+**6. Test gaps and a small leftover.**
+- **Severity:** note. New.
+- No test for:
+- two combobox triggers;
+- an input that moves out of an open popup;
+- an owner rename while closing, which this commit changes.
+- `partList<Part extends BrnComboboxPart>` in `brn-combobox-parts-registry.ts:9` no longer needs its type parameter. Both uses are now `BrnComboboxPart`.
+
+## Your questions
+
+**Is finding 1 of review 15 fixed on the whole path?**
+- **Order:** right. `brnProgram` stores the new state before it runs commands, so `_ownId()` reads the new placement. The input's `ngOnInit` sends `input-registered` before it registers its own id, so the trigger has given up `fruit` by then.
+- **One trigger, open:** fixed. `trigger-renamed` is sent in the same call, after all triggers are renamed.
+- **Several triggers with different ids:** right. A trigger with its own `id` keeps it, and nothing is sent for it.
+- **Several triggers without an id:** broken, finding 1.
+- **Closing:** now reported.
+- **Closed or suspended:** triggers are renamed, but `lastTrigger` keeps the old id. This gap is recorded.
+- **Input moves out again:** right for one trigger. `fruit` becomes `fruit-trigger` and is reported before the input takes `fruit`.
+- **Old and new input present together:** the trigger takes `fruit` over from the old input. When that input is removed, its unregister does nothing, so the trigger stays.
+
+**Does any other place pass `'owner'` without `ownerRenamed()`?** No. The only two callers are `brn-select-trigger.ts:108` and `brn-combobox-trigger.ts:71`, both inside the `ownerRenamed` callback. The public `rename(id, 'owner')` still allows the mistake.
+
+**What does the change to `brnPopoverAnchorTrigger` do?**
+- **Open without an owner:** `removed` is renamed when a present trigger holds that id. The event is true, because that trigger really was renamed.
+- **Closing:** the owner, and the waiting requests with the same id, are renamed. The popup keeps its anchor and payload during the exit. The event is true.
+- **With `triggerRenamed="close"`:** an open popover without an owner does not close, because `owned` is false. A closing one is only renamed. Neither sends a request to the app, and I found no wrong `owner-changed`.
+
+**Would the two new tests fail without their fix?** Yes, by reading.
+- **Combobox:** the owner would stay `fruit-trigger`, no element is found, and `data-anchor-hidden` is set.
+- **Popover:** the old code returned early because `_active()` was null, so the popup would be hidden.
+
+**Is anything left over from the option `renameTriggers`?** Nothing in combobox-next or autocomplete-next. The `renameTriggers` in the runner and store runs the `rename-triggers` command and is still needed. No use of `BrnTriggerCellEntry` remains outside popover-next.
+
+**Are the changed handoff lines true?** Yes, except the one in finding 3. "Combobox already renames its trigger this way" needs the limit from finding 1.
+
+## Checklist
+
+1. **Stored state outside the model:** none added. The handle's `_renames`, `_beforeRenames` and `_removals` are older.
+2. **Re-derived modes:** none new. `_reportRenames` still works out the case from a count; older.
+3. **Untrue events:** finding 1. The first trigger sends `trigger-press` with the input's id. The new `trigger-renamed` events are true.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state kind or event type.
+6. **Coordination outside a model:** finding 1. The handle's map decides which triggers are renamed. The handle also still chooses which remembered id to report (findings 2 and 4).
+7. **Ratchet:** none found. The commit touches no file under `tools/`, no baseline and no allowlist, and adds no `eslint-disable`.
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run, and nothing was tried in a browser. That includes finding 1.
+- Findings 3 to 9 of review 15, except where this commit changes them.
+- Server rendering, and the docs and migration texts.
+- Helm: I looked only at how the trigger and input are wrapped.

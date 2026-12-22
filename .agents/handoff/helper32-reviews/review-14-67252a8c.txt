@@ -1,0 +1,136 @@
+explicit-state: fail
+
+I reviewed commit 67252a8c by reading only. The checked-out branch is newer, but the popover-next, select-next, hover-card-next and tooltip-next files are the same there. I ran nothing.
+
+Lists that reuse elements and plain removals behave exactly as at e21e6425. Findings 1 and 2 of review 13 are fixed in the scenarios they describe, and 3 is fixed. Findings 4 and 7 are only partly fixed. The fix adds one new error: finding 1 below.
+
+## Findings
+
+**1. A popover that was waiting for the new id keeps a trigger that is gone.**
+- **Severity:** blocker by the skill's rule (untrue event). No owner in the repo can cause it today: only the select calls `ownerRenamed`, and it does not expose `triggerId`. It needs a custom owner.
+- **Where:** `model/brn-popover-trigger-renames.ts:26-41`, used at `brn-popover-handle.ts:191` and `:198`. Checklist items 3 and 6.
+- **Cause:** the comment says the popover knows the trigger by its old id until the end of the pass. That is not always so. `_rename` sends `trigger-mounted: <new id>` at once (`handle.ts:143`). If `pendingTrigger` is that id, `brnTriggerMounted` (`moves.ts:209`) makes it the owner immediately.
+- **Scenario:** the popover is open from A (`a`), and `triggerId` was changed to `a2`, which is not mounted yet.
+1. The owner renames A to `a2`. `trigger-mounted: a2` makes `a2` the owner and clears the wait.
+2. A is removed in the same pass. The handle sends `trigger-removed: a`. The owner is `a2`, so the event is ignored.
+3. The microtask finds nothing under `a2` in the map from before the pass and returns.
+- **Result:** the popover stays open with owner `a2`, which no longer exists. `triggerRemoved="close"` does not close it, `payload()` is null, and the next trigger that registers as `a2` inherits the popup.
+- **Variants:** it also happens when another trigger B is renamed to the awaited id and removed, and when the app calls `handle.open(<new id>)` between the rename and the removal.
+- **New in this commit.** e21e6425 sent `trigger-removed: a2`, which was right here. Own renames still work, because they send the new id.
+- **Fix:** do not guess from `rename.by`. Decide from the state: use the new id if the state already names it, otherwise the old one. Or decide removals in the same end-of-pass step as renames.
+- **Confirmed** by reading the full path. No test covers it.
+
+**2. If the replacement registers under the new id before the old trigger is destroyed, `triggerRemoved` is still ignored.**
+- **Severity:** should fix. This is the rest of old finding 7.
+- **Where:** `brn-popover-handle.ts:188` and `:179-181`, `trigger-renames.ts:52`. Items 3 and 6.
+- **Scenario:** the owner renames A to `a2`, N registers as `a2`, then A is destroyed (the order in the `inner`/`successor` test).
+1. `_unregister` returns early because `a2` now belongs to N. No `trigger-removed` is sent.
+2. The microtask sends `trigger-recycled, kept: false`, although nothing was recycled.
+- **Result:** with `triggerRemoved="close"` the popup stays open without an owner. With the removal first, it closes.
+- **Hidden popup:** the state remembers the removed id `a`, which nobody has, so the popup is marked `data-anchor-hidden`. The helm select makes that invisible while the select stays open. A select can reach this when its root id changes while a trigger inside a child component is replaced.
+- **Without a rename, the same replacement hands the popup to N**, because N has the same id. The rename now changes the outcome.
+- **Compared with e21e6425:** the handle handed the popup to N there; d0a175d1 did too. For a select with a wrapped trigger, e21e6425 also ended without an owner, because it did not rename wrapped triggers. The event path is old, the outcome is new.
+- **Fix:** give "renamed, then removed" its own outcome that sends `trigger-removed`. The repo owner should decide whether a replacement inherits the popup.
+- **Confirmed** by reading.
+
+**3. After letting go, the old id can point at another live trigger.**
+- **Severity:** should fix. This is the open half of old finding 4.
+- **Where:** `brn-popover-handle.ts:191-198`, `:67-71`; `brn-popover-positioning.ts:126`.
+- **Swap case:** A becomes `b`, B becomes `a`, and the active A is removed.
+- The handle sends `trigger-removed: a`, right for A, but `a` is now B in the handle.
+- The state keeps `removed: a`. The popup is placed at B and shows B's payload, while B says `aria-expanded="false"`.
+- Clicking B closes the popup instead of opening B's (`brn-popover-press.ts:120`).
+- **Old-id case:** the same happens when a new trigger N registers as `a` before A is removed. The popover hears `mounted: a`, then `removed: a`, while N is still there as `a`. A controlled popover whose `triggerId` stays `a` then also loses it.
+- **Compared with e21e6425:** there the popup moved fully to B or N. The half-attached result is new in this commit.
+- **Confirmed** by reading. No test.
+
+**4. `triggerRenamed="close"` no longer closes when the trigger is renamed and then removed.**
+- **Severity:** should fix, or record it as intended.
+- **Where:** `brn-popover-handle.ts:198`, `:165`; `model/brn-popover-rename.ts:126`.
+- With `triggerRemoved="keep"`, the removal now detaches the popup first, so the microtask has no active trigger and never reports the rename. The popup stays open.
+- e21e6425 and d0a175d1 closed it through `trigger-recycled`. It still closes in the order of finding 2, so the result depends on order.
+- **New in this commit. Confirmed** by reading. No test.
+
+**5. A trigger renamed by itself and then removed is named by an id the popover does not know.**
+- **Severity:** note.
+- **Where:** `trigger-renames.ts:37-39`.
+- For `by: 'trigger'` the new id is sent, although the popover hears of own renames just as late. The event is ignored, the microtask sends `trigger-recycled`, and `triggerRemoved="close"` is skipped. The detached popup's payload is lost too.
+- An owner rename followed by an own rename and a removal ends the same way.
+- **Existed at e21e6425. Confirmed** by reading.
+
+**6. For a trigger that is not active, the rename is never reported.**
+- **Severity:** note; the handoff lists it for closed, closing and suspended popovers.
+- **Where:** `brn-popover-handle.ts:165`.
+- A later removal, after the microtask, sends the new id, so a pending hover-open under the old id is not cancelled. This commit fixes only the removal in the same pass.
+- **Existed at e21e6425. Confirmed** by reading.
+
+**7. Test gaps.**
+- **Severity:** note.
+- The two "does not hand the popup" tests only check `aria-expanded="false"` on the new trigger. They would also pass if the popup closed or kept a stale owner. They should check that the popup is open and `triggerId()` is null.
+- The old row "owner, `['active']` registered, gone" was replaced, so "old id taken, new id not held" has no row now.
+- The scroll spec drops its extra 50 ms wait. `settle` still waits three frames, so this looks safe, but the commit message does not mention it.
+
+## Findings of review 13
+
+- **1:** fixed in both orders. Order "replacement first" leads to finding 2.
+- **2:** fixed. `trigger-removed: b` names B, and A is then renamed to `b`. Finding 1 is the side effect.
+- **3:** fixed. I found no reader that breaks: the hover card saves its id before the reset, and tooltip commands accept a missing id.
+- **4:** fixed for a plain rename and removal by the owner. Not fixed for a swap or a reused old id (finding 3), nor for own renames (finding 5).
+- **7:** fixed when the removal comes first. Not fixed for findings 2 and 5.
+
+## Every order, one popover
+
+A is the open trigger (`a`), N is new. "Detached" means open without an owner.
+
+| Order | Events | End now | e21e6425 |
+|---|---|---|---|
+| Owner rename | `mounted a2`, `renamed a→a2` | follows A | same if A is the only change, else detached |
+| Own rename, alone | same | follows A | same |
+| Own renames in a reused list | `mounted…`, `recycled` | stays with the row id, or detached | same |
+| Plain removal, N as `a` after it | `removed a`, `mounted a` | detached, placed at N | same |
+| Plain, N as `a` before removal | `mounted a` | N has it | same |
+| Owner rename, removal | `mounted a2`, `removed a` | detached, or closed by setting | detached, setting ignored |
+| Then N as `a2` | plus `mounted a2` | detached, popup hidden | same, setting ignored |
+| Then N as `a` | plus `mounted a` | detached, placed at N | N had it |
+| Owner rename, N as `a2`, removal | `mounted a2` twice, `recycled` | detached (finding 2) | N had it |
+| Owner rename, N as `a`, removal | `mounted a2`, `mounted a`, `removed a` | detached, placed at N (finding 3) | N had it |
+| Removal, then owner rename of others | `removed a`, `mounted…` | detached | same |
+| Own rename, removal | `mounted a2`, `removed a2` (ignored), `recycled` | detached (finding 5) | same |
+| Own, then owner rename, removal | `mounted…`, `removed a` | right | setting ignored |
+| Owner, then own rename, removal | `mounted…`, `removed a3` (ignored), `recycled` | detached (finding 5) | same |
+| Another trigger B renamed by owner and removed | `mounted b2`, `removed b`, `renamed a→a2` if A was renamed too | stays with A | detached if A was renamed too |
+| Swap, B removed | `removed b`, `renamed a→b` | stays with A | detached |
+| Swap, A removed | `removed a` | detached, placed at B (finding 3) | B had it |
+| Waiting for `a2`, owner rename only | `mounted a2` | follows A | same |
+| Waiting for `a2`, owner rename, removal | `mounted a2`, `removed a` (ignored) | stale owner (finding 1) | right |
+
+**Did anything get worse than e21e6425?**
+- **Reused lists:** no. Own renames keep the same count, order and events.
+- **Plain removal without a rename:** no.
+- **Owner renames:** better in most mixes, worse in findings 1, 3 and 4. Finding 2 changes the outcome at handle level.
+
+## Would the tests fail without the behaviour they name?
+
+- **Replacement after removal:** yes, it fails on d0a175d1. The old-id removal alone makes it pass.
+- **Successor registers first:** yes, it needs `holdsNewId`.
+- **Closes with `triggerRemoved` close:** yes, for removal first only.
+- **Swap partner removed:** yes.
+- **Both `registeredAs` specs:** yes, the old code still answers `one`.
+- **`brnRemovedTriggerId` unit test:** yes, but it also fixes the wrong assumption of finding 1 and the own-rename case of finding 5.
+
+## Checklist
+
+1. **Stored state outside the model:** `_renames`, `_beforeRenames` and `_removals` in the handle are older. This commit adds `from` to the stored renames, so `_renames` now also decides removals. No new mutable field.
+2. **Re-derived modes:** "which id does the popover know" is worked out from who renamed (`trigger-renames.ts:30`) instead of read from the state (finding 1).
+3. **Untrue events:** findings 1, 2, 3 and 5.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state kind or event type, no `default:`, no optional state field.
+6. **Coordination outside a model:** removals are sent at once by the handle, renames at the end of the pass (findings 1 to 4).
+7. **Ratchet:** none found. No change under `tools/`, no new `eslint-disable`, no allowlist change. One spec row was replaced (finding 7).
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run. Test verdicts and scenarios come from reading, not from a browser.
+- The rest of the changes between e21e6425 and this commit (combobox, field, CLI and others).
+- Several popovers on one handle.
+- The hidden select in finding 2: I read the marker and the helm class, but did not see it on screen.
