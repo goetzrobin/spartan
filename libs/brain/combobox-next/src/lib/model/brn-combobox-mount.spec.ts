@@ -85,10 +85,10 @@ describe('combobox autofill while the list renders', () => {
 
 	it('waits for the items added to a rendered list to render before it tries their labels', () => {
 		const adding = step(after(autofilled('bob'), [{ type: 'list-rendered' }], context), first, context);
-		expect(adding.commands.map(describeCommand)).toEqual(['await items render']);
+		expect(adding.commands.map(describeCommand)).toEqual(['await list render']);
 		const added = step(adding.state, second, context);
 		expect(added.commands).toEqual([]);
-		expect(step(added.state, { type: 'added-items-rendered' }, context).commands.map(describeCommand)).toEqual([
+		expect(step(added.state, { type: 'list-changes-rendered' }, context).commands.map(describeCommand)).toEqual([
 			'propose b none by none',
 		]);
 	});
@@ -101,12 +101,12 @@ describe('combobox autofill while the list renders', () => {
 	it('waits for the render after the labels changed in a rendered list', () => {
 		const plain = after(
 			autofilled('bob'),
-			[{ type: 'list-rendered' }, first, { type: 'added-items-rendered' }],
+			[{ type: 'list-rendered' }, first, { type: 'list-changes-rendered' }],
 			context,
 		);
 		const relabelled = { itemToStringLabel: (value: string) => (value === 'a' ? 'Bob' : value) };
 		const changed = step(plain, { type: 'labels-changed', entries: [] }, relabelled);
-		expect(changed.commands.map(describeCommand)).toEqual(['await items render']);
+		expect(changed.commands.map(describeCommand)).toEqual(['await list render']);
 		const better = added({ ...entry('bob', 'Bob'), value: 'bob' });
 		expect(step(changed.state, better, relabelled).commands.map(describeCommand)).toEqual(['propose bob none by none']);
 	});
@@ -114,7 +114,7 @@ describe('combobox autofill while the list renders', () => {
 	it('ignores the render of added items once the list was removed', () => {
 		const events = [{ type: 'list-rendered' }, first, second, { type: 'list-removed' }] as const;
 		const removed = after(autofilled('bob'), events, context);
-		expect(step(removed, { type: 'added-items-rendered' }, context).commands).toEqual([]);
+		expect(step(removed, { type: 'list-changes-rendered' }, context).commands).toEqual([]);
 	});
 
 	it('waits for the next render once the list was removed', () => {

@@ -1,0 +1,88 @@
+Range reviewed: the commits after 96ec9043, at 614455e9. The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+No blockers. Items 2 and 3 have findings. Paths starting `model/` or `brn-select-` are under `libs/brain/select-next/src/lib/`. I read code only and ran no tests, lint or builds.
+
+## Findings
+
+**1. `model/brn-select-press.ts:180`, with `brn-select-item.ts:134-137` (item 2) - should fix**
+- **Hidden state:** "a release was accepted and its click is still expected".
+- **Problem:** `brnSelectItemReleased` stores `gesture: { kind: 'pressing', key, ... }` after the button has gone up. The only purpose is to make `brnSelectClickCommits` (`press.ts:104`) accept the click that the directive dispatches next. `pressing` now means either "the pointer is down on this item" or "the pointer was released here and we owe a click".
+- **Effect:** the state returns to `idle` only if that click reaches the item. If an app stops the click in a capture listener on an ancestor, the state stays `pressing` with nothing pressed. The next accepted release on that item is then dropped, because `pressedKey === key` returns `still`. The path is confirmed from the code; I did not run it.
+- **Explicit form:** a gesture kind of its own, for example `{ kind: 'released', key, pointerType, guard }`, that `brnSelectClickCommits` accepts. `brnSelectItemReleased` must not treat it as a press. It needs its own row in the transition table, because no existing row starts with a pending gesture (see item 5).
+
+**2. `brn-select-release-dom.ts:7` (item 3) - should fix**
+- **Hidden state:** "which pointer made the release".
+- **Problem:** the dispatched click always says `pointerType: 'mouse'`. `brnSelectItemReleased` rejects only `touch`, so a pen release gets here too. The model already holds `pen` in `gesture.pointerType` from `item-entered`. The directive then sends `item-clicked` with `{ kind: 'pointer', pointerType: 'mouse' }`, and app `(click)` handlers and `valueChangeDetails` get the same false value.
+- **Why not a blocker:** the model only compares this field with `touch`, so select behaves the same today.
+- **Explicit form:** return the pointer type with the request, or add a command such as `{ type: 'click-item', key, pointerType }`. The runner already has a `click-item` command for the keyboard. The release click goes through a result request and the directive instead, so one concept has two mechanisms.
+
+**3. `model/brn-select-model.ts:143` and `brn-select-item.ts:135` (item 3) - note**
+- `item-released` still carries `cause`, but nothing reads it: `brnSelectItemReleased` no longer commits. Remove it from the event.
+
+**4. `model/brn-select-derived.ts:53-58` (item 2) - note**
+- `brnSelectHighlightedKey` now returns the key while `closing`, but `brnSelectHighlightedIndex` still returns -1 there. Two views of one field disagree.
+- The index feeds only the typeahead start (`model/brn-select-typing.ts:43`). If -1 is intended, use a name that says "open highlight" and a full `switch`, as the key view does.
+
+**5. `libs/brain/form-control-next/src/lib/model/brn-form-control-steps.ts:191`, with `brn-form-control-relay.ts:46` (item 2) - note**
+- All ten settings events return `brnValueWritten`. That includes disabled, readonly and listener changes, and steps that `settingsChanged` ignored. Whether a value was really written is still worked out later from `context.equal(before, after)`.
+- The relayed output is unchanged from before the refactor. The commit's claim that each step says where its value came from does not hold for these events. Return `kept` from the steps that do not write a value.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `BrnSelectGovernor` holds no state, `BrnSelectValue.value` and `BrnSelectStore.tabbable` are computed, and the closing highlight is a model field (`model/brn-select-fields.ts:61`).
+2. **Re-derived modes:** `model/brn-select-press.ts:180` (finding 1), `model/brn-select-derived.ts:56` (finding 4), `brn-form-control-steps.ts:191` (finding 5).
+3. **Untrue events:** `brn-select-release-dom.ts:7` (finding 2), `model/brn-select-model.ts:143` (finding 3, unused payload). No event goes to another component's popover.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new top-level state kind or event type, no `default:` and no optional state field. The table covers `closing` with a highlight, including removal of the highlighted item (`model/brn-select-transition-table.spec.ts:3194-3196`). Coverage limit: no row starts with a pending `pressing` gesture; the click after a release is tested only in `model/brn-select-press.spec.ts`.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The nine commits do not touch `tools/`, and the supplied log ends with "ok, no count is above its baseline". There is no new `eslint-disable`, `@ts-*` or cast in the changed files. `libs/brain/select/parity/baseline.json` only went up in `done`, which is the improving direction. `tools/ratchet/a11y-baseline.json` did change since 96ec9043, but in `efbf3c68` (calendar), which is not one of these commits.
+
+## Outside the checklist
+
+I found no further correctness bug in the changed runtime code. Everything below is about `libs/cli/src/generators/healthcheck/migrations/select-1x.json`; the same text is in `migrating-to-2.data.ts`. "Confirmed" means confirmed by reading both versions.
+
+**Wrong or misleading rows**
+
+1. **`trigger-force-invalid` (line 81) - confirmed, most important.**
+   - The row is a `script` rewrite to `aria-invalid`, and says "Both force the invalid state of the trigger".
+   - In 1.x `forceInvalid` also set `data-matches-spartan-invalid="true"`, and the red border and ring in the registry styles use only that attribute.
+   - In 2.0 it follows `control.invalid()` alone (`brn-select-trigger.ts:52`). The rewrite keeps the ARIA state but silently loses the invalid look.
+2. **`value-template` (line 224) - confirmed.**
+   - The step wraps the content in `@if (selected.value(); as value)`. The 1.x template rendered for every value except null and undefined.
+   - With this step, `0` and `false` show the placeholder although they are selected. Compare with null instead.
+3. **`placeholder` (line 212) - confirmed.**
+   - For a placeholder with markup, the step says to render it "while selected.value() is null". In a multiple select the value is `[]`, never null, so the placeholder never shows. `values-template` has the right rule.
+4. **`helm-values-content` (line 246) - confirmed from the structure, not rendered.**
+   - The note says `hlm-select-value` is a flex row already. But the `values-template` row puts the content inside a nested `<brn-select-value>`, which is the only flex item.
+   - The values are therefore not laid out in a row, and the 1.x `gap-2` is lost as well.
+5. **`attr-data-hidden` (line 437) - confirmed.**
+   - The note says 2.0 removes a part that has nothing to show. Scroll arrows stay in the DOM with the `hidden` attribute (`brn-select-scroll-arrow.ts`), and the value element stays too.
+6. **`align` and `side-offset` (lines 323, 332) - confirmed.**
+   - Both say `nothing`, but the helm defaults changed. 1.x helm set `align: 'start'` and `sideOffset: 6`. 2.0 helm sets `sideOffset: 4` and falls back to `align: 'center'`.
+   - This shows once `alignItemWithTrigger` is false, which is what the map recommends for 1.x placement.
+7. **`separator` (line 174) - confirmed.**
+   - The role changed from `separator` to `presentation`, and `aria-orientation` is gone. The row says nothing changes.
+8. **`multiple-root` (line 49) - confirmed.**
+   - The note says an empty value is `[]` instead of null. Only `selected.value()` is normalised. The control's default is null (`empty: null` in `brn-select.ts`), so a bound or form value that starts as null stays null.
+9. **`touched-on-blur` (line 30, an earlier row) - confirmed.**
+   - `from` says `(touched)` emits in 1.x. The 1.x select has no `touched` output.
+10. **`offset-x` (line 341) - suspected.**
+    - `alignOffset` is also passed as `alignmentAxis`, which I expect to reverse direction for `align="end"`. The 1.x `offsetX` was a plain x offset, so the sign may need to flip.
+
+**Missing rows (all confirmed)**
+
+11. **`brnPopover` on the root.** A 1.x brain select is written `<div brnPopover brnSelect>` (`libs/brain/select/src/lib/brn-select.spec.ts:16`). In 2.0 `BrnSelect` brings its own popover, and no row says to remove the attribute.
+12. **A group label outside a group.** `BrnSelectGroupLabel` throws without a `brnSelectGroup` around it. In 1.x `hlm-select-label` worked anywhere. The `group-label` row says only that helm keeps the element.
+13. **Keyboard behaviour:**
+    - Arrow keys no longer wrap at the ends.
+    - PageUp and PageDown no longer move the highlight.
+    - Arrow keys now stop on disabled items, which 1.x skipped (`skipDisabled: false`, `model/brn-select-highlight.ts:94`).
+    - Typing on a closed single select now changes the value. In 1.x it only moved the active item.
+14. **Helm root.** 1.x `hlm-select` had `class="block"` and `data-slot="select"`; the 2.0 one has neither. The layout and `[data-slot=select]` selectors change.
+15. **Item members and attributes.** `data-value` on items is gone. `active()` became `selected()`, and `getLabel()` became `label()`.
+16. **The `class` input of `hlmSelectPortal`** has no row, although `popover-1x.json` has one (`content-class`).
+
+The commit message of 8647dbe0 says the map covers every selector, input, output and exported name. Item 16 contradicts that. No select test exists under `tools/migration/__tests__`, and no health check reads this file, so nothing would catch these gaps.
+

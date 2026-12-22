@@ -6,6 +6,8 @@ import {
 } from '@spartan-ng/brain/filter-next';
 import type { BrnComboboxEntry } from './model/brn-combobox-model';
 
+export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
+
 export type BrnComboboxMatching =
 	BrnFilterMatching | { readonly kind: 'value'; readonly test: (value: unknown, query: string) => boolean };
 

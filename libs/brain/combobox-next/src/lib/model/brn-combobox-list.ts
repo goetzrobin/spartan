@@ -116,7 +116,10 @@ function placed<Key, Value>(
 
 export type BrnComboboxListEvent<Key, Value, Cause> = Extract<
 	BrnComboboxEvent<Key, Value, Cause>,
-	{ readonly type: 'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' | 'labels-changed' }
+	{
+		readonly type:
+			'item-added' | 'item-changed' | 'item-removed' | 'matching-changed' | 'collection-changed' | 'labels-changed';
+	}
 >;
 
 export function brnComboboxListed<Key, Value, Cause>(
@@ -150,6 +153,7 @@ export function brnComboboxListed<Key, Value, Cause>(
 		case 'matching-changed': {
 			return brnComboboxSettled(state, state, context, BRN_COMBOBOX_LISTED_SETTLE);
 		}
+		case 'collection-changed':
 		case 'labels-changed': {
 			const entries = state.entries.map(
 				(entry) => event.entries.find((relabelled) => relabelled.key === entry.key) ?? entry,
