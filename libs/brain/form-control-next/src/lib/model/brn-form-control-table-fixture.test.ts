@@ -55,6 +55,7 @@ export const ready: TestReady = {
 	popup: 'closed',
 	pending: { kind: 'none' },
 	proposals: 0,
+	ownerAnswer: { kind: 'settled' },
 	label: { kind: 'none' },
 };
 
@@ -74,6 +75,12 @@ const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 export function asked(): void {
 	return undefined;
 }
+
+const awaited: Pick<TestReady, 'ownerAnswer'> = { ownerAnswer: { kind: 'awaited', value: true, given: false } };
+const governing: Pick<TestReady, 'pending' | 'proposals'> = {
+	proposals: PENDING_ID,
+	pending: { kind: 'governing', id: PENDING_ID, value: false, settle: null, queued: [] },
+};
 
 export const starts = {
 	configuring,
@@ -181,6 +188,42 @@ export const starts = {
 			queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }],
 		},
 	},
+	'ready/input/awaiting-answer': { ...ready, ...awaited, owner: { kind: 'input' } },
+	'ready/input/announcing/awaiting-answer': {
+		...ready,
+		...awaited,
+		owner: { kind: 'input' },
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: false,
+			reason: 'input-paste',
+			cause: 'first',
+			settle: null,
+			queued: [],
+		},
+	},
+	'ready/input/queued/awaiting-answer': {
+		...ready,
+		...awaited,
+		owner: { kind: 'input' },
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: false,
+			reason: 'input-paste',
+			cause: 'first',
+			settle: null,
+			queued: [
+				{ value: true, reason: 'keyboard', cause: 'second', settle: null },
+				{ value: false, reason: 'input-clear', cause: 'third', settle: null },
+			],
+		},
+	},
+	'ready/governing/awaiting-answer': { ...ready, ...governing, ...awaited },
+	'ready/form/governing/awaiting-answer': { ...ready, ...governing, ...awaited, owner: form },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
 
@@ -299,6 +342,7 @@ export const columns = {
 	'popup-closed/outside-press': { type: 'popup-closed', reason: 'outside-press' },
 	'popup-closed/focus-out': { type: 'popup-closed', reason: 'focus-out' },
 	'field-render-passed': { type: 'field-render-passed' },
+	'owner-render-passed': { type: 'owner-render-passed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 
@@ -347,6 +391,7 @@ export function rowOf(state: TestState): string {
 				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(feature === null ? [] : [feature]),
 				...(state.popup === 'open' ? ['popup-open'] : []),
+				...(state.ownerAnswer.kind === 'awaited' ? ['awaiting-answer'] : []),
 			].join('/');
 		}
 	}

@@ -91,26 +91,78 @@ describe('an equal proposal', () => {
 		expect(step.state).toMatchObject({ pending: { kind: 'announcing', queued: [{ value: true }] } });
 	});
 
-	test('a proposal made before the owner applied the last change is compared with the value it still gives', () => {
+	test('a proposal back to the old value is announced while the owner has not applied the change', () => {
 		const first = nextBrnFormControlState(given, other, reportingEqual);
 		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, reportingEqual);
-		expect(emitted.commands).toContainEqual({ type: 'emit-change', value: true });
-		expect(emitted.state).toMatchObject({ value: false, pending: { kind: 'none' } });
+		expect(emitted.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'settle-proposal', settle: asked, taken: true },
+			{ type: 'await-owner-render' },
+		]);
 		const back = nextBrnFormControlState(emitted.state, same, reportingEqual);
-		expect(back.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
+		expect(back.commands).toEqual([{ type: 'announce-change', id: 2, value: false, reason: 'none', cause: 'click' }]);
+		const again = nextBrnFormControlState(emitted.state, other, reportingEqual);
+		expect(again.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
 	});
 
-	test('a cancel in the queue compares the next proposal with the value the owner still gives', () => {
+	test('a cancel in the queue keeps the comparison with the change that was emitted', () => {
 		const first = nextBrnFormControlState(given, other, reportingEqual);
 		const second = nextBrnFormControlState(first.state, same, reportingEqual);
 		const third = nextBrnFormControlState(second.state, same, reportingEqual);
 		const emitted = nextBrnFormControlState(third.state, { type: 'change-announced', id: 1 }, reportingEqual);
-		expect(emitted.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', id: 2, value: false }));
 		const canceled = nextBrnFormControlState(emitted.state, { type: 'change-canceled', id: 2 }, reportingEqual);
 		expect(canceled.commands).toEqual([
 			{ type: 'settle-proposal', settle: asked, taken: false },
+			{ type: 'announce-change', id: 3, value: false, reason: 'none', cause: 'click' },
+		]);
+	});
+
+	test('a value the owner gives, and the render after the change, end the wait', () => {
+		const first = nextBrnFormControlState(given, other, reportingEqual);
+		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, reportingEqual);
+		for (const answer of [
+			{ type: 'value-input-changed', value: false },
+			{ type: 'value-input-changed', value: true },
+			{ type: 'form-value-written', value: false },
+			{ type: 'program-value-set', value: false },
+			{ type: 'owner-render-passed' },
+		] as const) {
+			const answered = nextBrnFormControlState(emitted.state, answer, reportingEqual);
+			expect(answered.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+		}
+	});
+
+	test('a second change before the render asks for no second render', () => {
+		const announcingBack = nextBrnFormControlState(
+			nextBrnFormControlState(
+				nextBrnFormControlState(given, other, reportingEqual).state,
+				{ type: 'change-announced', id: 1 },
+				reportingEqual,
+			).state,
+			same,
+			reportingEqual,
+		);
+		const back = nextBrnFormControlState(announcingBack.state, { type: 'change-announced', id: 2 }, reportingEqual);
+		expect(back.commands).toEqual([
+			{ type: 'emit-change', value: false },
 			{ type: 'settle-proposal', settle: asked, taken: true },
 		]);
+		expect(back.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+	});
+
+	test('a governor that has not applied the change is compared by the change it took', () => {
+		const governance = { kind: 'governed', value: false, locked: false } as const;
+		const under = { ...reportingEqual, governance };
+		const first = nextBrnFormControlState(bound, other, under);
+		const asking = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, under);
+		const taken = nextBrnFormControlState(asking.state, { type: 'change-governed', id: 1, taken: true }, under);
+		expect(taken.commands).toContainEqual({ type: 'await-owner-render' });
+		const back = nextBrnFormControlState(taken.state, same, under);
+		expect(back.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', value: false }));
+
+		const applied = { ...reportingEqual, governance: { ...governance, value: true } };
+		const settledNow = nextBrnFormControlState(asking.state, { type: 'change-governed', id: 1, taken: true }, applied);
+		expect(settledNow.commands).not.toContainEqual({ type: 'await-owner-render' });
 	});
 
 	test('a queued proposal gets the answer that holds when the queue is worked off', () => {

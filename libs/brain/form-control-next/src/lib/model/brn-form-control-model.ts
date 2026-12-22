@@ -73,6 +73,9 @@ export type BrnFormControlValueSource = 'written' | 'proposed';
 
 export type BrnFormControlFormWrite = { readonly kind: 'awaited' } | { readonly kind: 'seen' };
 
+export type BrnFormControlOwnerAnswer<Value> =
+	{ readonly kind: 'settled' } | { readonly kind: 'awaited'; readonly value: Value; readonly given: Value };
+
 export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly value: Value;
 	readonly initialValue: Value;
@@ -98,6 +101,7 @@ export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFor
 	readonly popup: BrnFormControlPopup;
 	readonly pending: BrnFormControlPending<Value, Cause>;
 	readonly proposals: number;
+	readonly ownerAnswer: BrnFormControlOwnerAnswer<Value>;
 	readonly label: BrnFormControlLabel;
 }
 
@@ -157,6 +161,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'popup-closed'; readonly reason: BrnPopoverChangeReason }
 	| { readonly type: 'field-render-passed' }
+	| { readonly type: 'owner-render-passed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
@@ -199,6 +204,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
 	| { readonly type: 'relay-readonly'; readonly readonly: boolean }
 	| { readonly type: 'await-field-render' }
+	| { readonly type: 'await-owner-render' }
 	| { readonly type: 'report-field-value'; readonly value: Value }
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-field-unfocused' }

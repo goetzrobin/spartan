@@ -93,6 +93,12 @@ export function brnRunFormControlCommand<Value>(
 			});
 			return;
 		}
+		case 'await-owner-render': {
+			target.afterRender(() => {
+				target.send({ type: 'owner-render-passed' });
+			});
+			return;
+		}
 		case 'report-field-value': {
 			target.fieldValueReported(command.value);
 			return;

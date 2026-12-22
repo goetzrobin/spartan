@@ -40,6 +40,7 @@ export function brnValueSourceOf<Value, Cause, Change, Touch>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'field-render-passed':
+		case 'owner-render-passed':
 		case 'destroyed': {
 			return 'written';
 		}
