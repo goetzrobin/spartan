@@ -84,7 +84,9 @@ export class BrnMenuPopup implements OnDestroy {
 	constructor() {
 		this._popover.behavior.use({
 			initialFocus: () =>
-				this._menu.filter === null ? this._plainInitialFocus() : (input) => this._filterInitialFocus(input === 'touch'),
+				this._menu.filter === null
+					? this._plainInitialFocus()
+					: (input) => this._filterInitialFocus(input === 'touch' || input === 'pen'),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 		this._readChangedText();
@@ -111,8 +113,8 @@ export class BrnMenuPopup implements OnDestroy {
 		return this._menu.parent === null ? (this._list()?.element ?? this._element) : false;
 	}
 
-	private _filterInitialFocus(touch: boolean): HTMLElement {
-		return (touch ? null : this._menu.input()?.element) ?? this._element;
+	private _filterInitialFocus(byHand: boolean): HTMLElement {
+		return (byHand ? null : this._menu.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {

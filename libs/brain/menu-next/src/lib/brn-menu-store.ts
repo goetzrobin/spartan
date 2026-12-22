@@ -143,8 +143,10 @@ export class BrnMenuStore {
 	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
 
 	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
-	/** The element with the menu role: the list, or the popup without one. */
-	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
+	/** The element a trigger announces: the dialog of a filterable menu, or the element with the menu role. */
+	public readonly controlledId = computed(() =>
+		this.filter === null ? (this.list()?.id() ?? this.popover.contentId()) : this.popover.contentId(),
+	);
 	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
 	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
@@ -160,6 +162,7 @@ export class BrnMenuStore {
 				this._announced(announcement);
 			},
 		});
+		if (untracked(this.popover.isOpen)) this._opened(untracked(this._openInput));
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
@@ -180,11 +183,14 @@ export class BrnMenuStore {
 		return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
 	}
 
+	private _opened(input: BrnPressInput | null): void {
+		this.send({ type: 'opened', modality: input === null || input === 'keyboard' ? 'keyboard' : 'pointer' });
+	}
+
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				const input = announcement.by === 'hover' ? 'mouse' : untracked(this._openInput);
-				this.send({ type: 'opened', modality: input === null || input === 'keyboard' ? 'keyboard' : 'pointer' });
+				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));
 				return;
 			}
 			case 'announce-closed': {

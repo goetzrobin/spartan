@@ -54,7 +54,8 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	);
 	public readonly matching = computed<BrnFilterMatching>(() => {
 		const filter = this.filter();
-		return filter === null ? { kind: 'off' } : { kind: 'test', test: filter ?? this._contains() };
+		if (filter === null) return { kind: 'off' };
+		return { kind: 'test', test: filter === undefined ? this._contains() : (text, query) => filter(text, query) };
 	});
 
 	private readonly _state = computed(() => this._menu().filterState());
