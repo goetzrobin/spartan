@@ -1,9 +1,19 @@
-import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	afterNextRender,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	brnPopoverInstant,
+	brnTabbables,
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
@@ -23,6 +33,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxPopup implements OnDestroy {
@@ -38,6 +49,7 @@ export class BrnComboboxPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: null,
 	});
 
 	ngOnDestroy(): void {
@@ -47,6 +59,16 @@ export class BrnComboboxPopup implements OnDestroy {
 	protected onMouseDown(event: MouseEvent): void {
 		if (brnComboboxIsTextField(event.target)) return;
 		event.preventDefault();
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key !== 'Tab' || event.defaultPrevented) return;
+		const inside = brnTabbables(this._element);
+		const edge = event.shiftKey ? inside[0] : inside.at(-1);
+		const active = this._element.ownerDocument.activeElement;
+		if (active !== this._element && active !== (edge ?? this._element)) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-popup' : 'after-popup' }, event);
 	}
 }
 
@@ -66,6 +88,11 @@ export class BrnComboboxList {
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
+
+	constructor() {
+		afterNextRender(() => this._store.send({ type: 'list-rendered' }));
+		inject(DestroyRef).onDestroy(() => this._store.send({ type: 'list-removed' }));
+	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.key !== 'Enter') return;

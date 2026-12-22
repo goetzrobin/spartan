@@ -15,6 +15,8 @@ import { ownerSource } from './brn-popover-owner';
 import {
 	anchorTrigger,
 	brnAsked,
+	brnHoldsFocus,
+	initialFocus,
 	leaveModeCommands,
 	ownerTrigger,
 	pinCommands,
@@ -75,6 +77,7 @@ export function brnOriginRemoved(state: OpenState, context: BrnPopoverContext): 
 export function brnTeardown(state: OpenState): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
+		{ type: 'cancel-focus-frame' },
 		...leaveModeCommands(state),
 		{ type: 'stop-positioning' },
 		{ type: 'unmount-view' },
@@ -85,21 +88,7 @@ export function brnTeardown(state: OpenState): BrnPopoverStep {
 export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 	const anchor = ownerTrigger(state.owner);
 	const commands: BrnPopoverCommand[] = [{ type: 'remount-view' }, { type: 'start-positioning', anchor }];
-	switch (state.mode.kind) {
-		case 'hovering': {
-			return { state, commands, request: null };
-		}
-		case 'pinned': {
-			commands.push({
-				type: 'focus',
-				target: 'popup-initial',
-				when: 'always',
-				trigger: anchor,
-				source: ownerSource(state.owner),
-			});
-			return { state, commands, request: null };
-		}
-	}
+	return { state, commands: brnHoldsFocus(state) ? [...commands, initialFocus(state.owner)] : commands, request: null };
 }
 
 function focusWithCloseParts(modality: BrnPopoverModality, closePart: boolean): BrnFocusScope {

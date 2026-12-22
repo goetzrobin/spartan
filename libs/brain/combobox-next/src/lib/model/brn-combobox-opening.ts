@@ -15,10 +15,14 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 	switch (event.type) {
 		case 'popup-opened':
 		case 'input-registered':
+		case 'list-rendered':
+		case 'list-removed':
+		case 'list-changes-rendered':
 		case 'item-added':
 		case 'item-changed':
 		case 'item-removed':
 		case 'matching-changed':
+		case 'collection-changed':
 		case 'labels-changed': {
 			return true;
 		}

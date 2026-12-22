@@ -1,5 +1,6 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { AWAITING_AUTOFILL_ROWS } from './brn-combobox-table-awaiting-autofill.test';
 import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
 import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
 import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
@@ -8,10 +9,14 @@ import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
 import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
-import { type Row, rowOf, starts, stateKinds } from './brn-combobox-table-fixture.test';
+import { stateKinds } from './brn-combobox-table-fixture.test';
+import { ITEMS_RENDERING_ROWS } from './brn-combobox-table-items-rendering.test';
+import { LISTED_CLOSING_ROWS } from './brn-combobox-table-listed-closing.test';
+import { LISTED_ROWS } from './brn-combobox-table-listed.test';
 import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
 import { PICKING_ROWS } from './brn-combobox-table-picking.test';
+import { type Row, rowOf, starts } from './brn-combobox-table-starts.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_ROWS,
@@ -23,6 +28,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...AWAITING_ROWS,
 	...CLOSING_ROWS,
 	...CLOSING_ARROW_ROWS,
+	...LISTED_ROWS,
+	...LISTED_CLOSING_ROWS,
+	...AWAITING_AUTOFILL_ROWS,
+	...ITEMS_RENDERING_ROWS,
 	...DESTROYED_ROWS,
 };
 
@@ -38,6 +47,14 @@ const EXTRA_ROWS = [
 	'open/multiple-picking',
 	'closing/proposing',
 	'closing/arrow-opening',
+	'closed/list-rendered',
+	'open/list-rendered',
+	'closing/list-rendered',
+	'closed/awaiting-autofill',
+	'closed/autofill-unlisted',
+	'closed/items-rendering',
+	'open/items-rendering',
+	'closing/items-rendering',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {
@@ -79,7 +96,7 @@ describe('combobox transition table', () => {
 			expect(source).toContain('export type BrnComboboxEvent');
 		});
 
-		it('has a row for every state kind, for a typed query, for a pending value proposal and for multiple selection closed, open and with a pending pick, and for a close with a pending pick or an arrow reopen', () => {
+		it('has a row for every state kind, for a typed query, for a pending value proposal and for multiple selection closed, open and with a pending pick, and for a close with a pending pick or an arrow reopen, and for a rendered list and a waiting autofill', () => {
 			expect([...stateKinds].sort()).toEqual(declared(source, 'BrnComboboxState', 'kind'));
 			expect(Object.keys(table).sort()).toEqual([...stateKinds, ...EXTRA_ROWS].sort());
 		});

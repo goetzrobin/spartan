@@ -1,0 +1,65 @@
+explicit-state: changes needed
+
+Reviewed: `git diff 8b62c255 a9ed8f12` on the five given paths, plus `git show 0ccedbdf`. I ran nothing and derived every trace below by reading the code. `0ccedbdf` is an ancestor of `8b62c255`, so its focus-frame change is already in the base. I found no problem in it.
+
+Paths are relative to `libs/brain/popover-next/src/lib/` unless written in full.
+
+## Findings
+
+**1. An owed close report can go out after the popover has opened again.** Checklist 1. Severity: should fix. Introduced by this change.
+- **Where:** `brn-popover.ts:251` (`if (step.request !== null && this._reports.settle()) return this.send(event, cause);`), `brn-popover-report.ts:30-34` (the `queueMicrotask`), `model/brn-popover-owed-reports.ts:11-14`.
+- **Hidden state:** "whether the parent still has to be told about the last close, and whether that report is still true". It lives in a second program, and the popover model cannot see it. The directive decides the order: it computes a popover step, drops it, emits the owed outputs, then sends the event again. It does this only when the step makes a request.
+- **What goes wrong:** an open by the `open` input makes no request, so it does not flush the report. With a controlled popover that is open and three renders in one task:
+  1. `suspended=true`: state is `closing` with `end: 'suspended'`, and a report `open=false, disabled` is owed.
+  2. `suspended=false, open=false`: `end` goes back to `'closed'`.
+  3. `open=true`: `fromClosing` reopens it (`model/brn-popover-closing.ts:235-242`) with `request: null`.
+  4. The microtask then emits `openChangeDetails({ open: false, reason: 'disabled' })` and `openChange(false)` while the popover is open. A two-way bound parent sets `open` to false and closes what it just opened.
+- **Reach:** this needs three renders before the microtask runs, so it is rare. The order still depends on a microtask and not on a model.
+- **Test gap:** `brn-popover-suspended.spec.ts` covers only a reopen by the handle, which does make a request.
+- **Explicit form:** put the owed report in the popover model, for example a field `owedReport: { change, close } | null` on `closing`, `closed`, `suspended` and `open`. A reopen by the prop then emits an explicit `withdraw-report` command, and a request emits an explicit `settle-reports` command before its own outputs. At minimum, add the prop-reopen case to the model and a test for it.
+
+**2. `closing` with `end: 'suspended'` has no outcome for every event.** Checklist 5. Severity: should fix. Introduced by this change.
+- **Where:** `model/brn-popover-model.ts:172` (`end`), `model/brn-popover-suspended.ts:58-132` (`brnAsksToOpen`, `brnClosingRefuses`), `model/brn-popover-transition-table.spec.ts:315-321`.
+- **Hidden state:** "this closing popover will end suspended". It changes the outcome of ten event types.
+- **What is covered:** the main table has a row for `suspended`, but its closing rows all start with `end: 'closed'`. The new sub-state is covered only by six columns and seven opening events in `model/brn-popover-suspended.spec.ts:47-55, 198-205, 299-306`.
+- **What is not covered in this sub-state:** `open-input-initial`, `hover-move`, `timer-elapsed`, `program-unmount`, `dismiss/sibling-open`, `content-removed`, `destroyed` and the rest.
+- **Explicit form:** add a `closing/dismissed/suspending` row. Or use the file's own twin technique: compare it with `closing/dismissed` through `differingColumns`, and list the columns that differ.
+
+**3. The event-order explorer never suspends a popover.** Checklist 5. Severity: should fix. Introduced by this change.
+- **Where:** `model/brn-popover-explorer.spec.ts`, the `events` list and `invariants`.
+- **Detail:** the change adds `open-input-initial` to the list but not `suspended-input`. No explored path reaches `suspended` or `closing` with `end: 'suspended'`. The invariants "closed with a view left mounted" and "closed but still in the overlay tree" name `closed` and `destroyed` only, so they would not check `suspended` even if it were reached.
+- **Explicit form:** add `suspended-input` (on with `open: null` and `open: false`, and off) to `events`, and include `suspended` in those two invariants.
+
+**4. Whether a refused initial open stays refused depends on which microtask runs first.** Checklists 1 and 2. Severity: note. The deferred initial open existed at `8b62c255`. The suspended branch and the case below are introduced.
+- **Where:** `brn-popover.ts:232-237`.
+- **Hidden state:** "whether the initial open was already refused by a suspension". The directive works it out from `this.open() === true && this.suspended()`, and sends `open-input-initial` at once in that case and in a microtask otherwise.
+- **Two results for the same inputs:**
+  - Created suspended and open, then resumed in the same task: stays closed. This is tested.
+  - Created open, then suspended and resumed in the same task before the microtask: the state goes `closed`, `suspended`, `closed`, and then the deferred `open-input-initial` opens it.
+- **Explicit form:** send the initial input once and synchronously, and let the model hold it as a requested open until `parts-settled`, as `created-open` already does. A suspension then clears it in the model.
+
+**5. `suspended-input` carries `open`, but the model drops it on resume.** Checklist 1. Severity: note. Introduced by this change.
+- **Where:** `model/brn-popover-suspended.ts:134-150` (`brnResumed`, and the `suspended-input` case of `fromSuspended`), `brn-popover-input-events.ts:36-38`.
+- **Hidden state:** "the parent's `open` input is still true, but the popover does not honour it".
+- **Detail:** after a resume the state is plain `closed`, the same as a popover whose parent says closed. When the popover is created with `open` and `suspended` both true, the parent is never told either: no `openChange` is sent. The tests fix both results, so this looks intended. Neither the state nor an output shows the mismatch.
+- **Explicit form:** either report the refused initial open, or add a field such as `openInput: 'ignored' | 'none'` to `suspended` and `closed`. If it stays as it is, the owner should confirm it.
+
+**6. An unreachable guard would hide a missing unmount.** Checklist 5. Severity: note. Introduced by this change.
+- **Where:** `model/brn-popover-close-answer.ts:21` (`if (closing.state.kind !== 'closing') return closing;`).
+- **Detail:** `closeFrom` always returns a `closing` state, but its return type is the wide `BrnPopoverStep`. If that ever changed, the at-once close would skip its unmount and its completion without an error.
+- **Explicit form:** give `closeFrom` a return type whose state is the `closing` state, and remove the guard.
+
+**7. Mutable fields outside the model.** Checklist 1. Severity: note. Already existed at `8b62c255`, not touched by this change.
+- **Where:** `brn-popover.ts:131` (`_settled`), `brn-popover.ts:118` (the `_overrides` signal), `brn-popover-runner.ts:25` (`_tree`).
+- **Hidden state:** "whether the inputs were read for the first time", "which settings were overridden", and "whether the popover is in the overlay tree, and from which origin".
+- **Explicit form:** a small `brnProgram` for the tree place, and a settled/unsettled state that `addOverride` reads.
+
+## Checklist
+
+1. **Stored state outside the model:** findings 1, 4 and 5 (introduced or partly introduced) and finding 7 (existed before). No new mutable field, module-level container or raw timer in the change. The new `queueMicrotask` is at `brn-popover-report.ts:31`.
+2. **Re-derived modes:** `brn-popover.ts:234`, see finding 4. None found in the changed model files.
+3. **Untrue events:** none found. `suspended-input` and `open-input-initial` are sent only by `BrnPopover`, to itself, from inputs it read (`brn-popover-input-events.ts:26-54`).
+4. **Intercepted outputs:** none found. `BrnPopoverReports` is the engine's own emitter. It delays the engine's outputs (finding 1), but nothing subscribes to, mutes or cancels them.
+5. **Undecided pairs:** findings 2, 3 and 6. No `default:` branch and no optional field on a state type was added. The new kind `suspended` and both new events are in the main transition table, and the owed-reports model has a full 3 by 3 table.
+6. **Coordination outside a model:** none found across instances. The ordering inside one instance is finding 1.
+7. **Ratchet:** none found. The `tools/ratchet` diff is empty: no baseline, allowlist or rule changed. I found no new `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `as any` or skipped test in the diff. The edited expectations I checked follow the new behaviour (`program-unmount` on an asked close, the removed drawer `scroll` field, `cancel-focus-frame`). I did not run `pnpm ratchet`, as instructed.

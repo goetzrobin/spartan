@@ -12,6 +12,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] close-query="" opening=first | - | input "Blueberry" none',
+		'collection-changed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | - | -',
 		'value-changed': 'closing "Cherry" value=Cherry [a b*@1/none c d] close-query="" | - | input "Cherry" none',
 		'value-changed/echo': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'value-changed/given': 'closing "Banana" value=Cherry [a b*@1/none c d] close-query="" | - | -',
@@ -100,6 +101,8 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'list-enter-pressed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Elderberry none by input',
 		'hidden-input-focused':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | forward focus input-or-trigger',
 		'clear-pressed':
@@ -119,6 +122,11 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | focus input',
 		'chip-key-pressed/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'list-rendered':
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" opening=first | - | -',
+		'list-removed': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

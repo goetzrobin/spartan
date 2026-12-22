@@ -50,7 +50,7 @@ export default class SheetDefaultTestPage {
 
 	constructor() {
 		applyTestArgs<SheetDefaultTestPage>(this, {
-			side: oneOf('top', 'right', 'bottom', 'left'),
+			side: oneOf('top', 'bottom', 'left', 'right'),
 		});
 	}
 }

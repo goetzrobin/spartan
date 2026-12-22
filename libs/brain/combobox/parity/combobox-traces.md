@@ -763,8 +763,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-269` **uses the input when input group is absent** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-anchor.spec.ts`: "uses the input when input group is absent [cbx-269]".
-2. `cbx-270` **uses the input group when present** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
+2. `cbx-270` **uses the input group when present** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-default-anchor.spec.ts`: "uses the input group when present [cbx-270]".
+   Proof: fails when the popup is anchored to the trigger that opened it
 
 ## ComboboxPositionerContext.test.tsx
 
@@ -1042,8 +1043,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 10. `cbx-389` **should handle browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input.spec.ts`: "should handle browser autofill [cbx-389]".
-11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-locked.spec.ts`: "ignores hidden-input autofill when $lock $label [cbx-390]", four cases.
+    Proof: all four fail when `brnFormControlAutofilled` does not put the kept value back in the hidden input. The value itself is guarded twice, by the combobox model and by the form control's own lock, so dropping one of those does not fail it.
 12. `cbx-391` **shows all items when opening after browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
 13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; covered)
@@ -1582,8 +1584,10 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 3. `cbx-583` **submits when input renders a field-aware input** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input renders a field-aware input [cbx-583]".
    Proof: fails when the combobox input stops writing the picked label into its text (`[value]` bound to `''`): the field-aware input then submits `''`. Base UI's field-aware `Input` is `brnFieldControl` on the same element, which takes the field's `name`.
-4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input inside popup renders a field-aware input [cbx-584]".
+   The input provides an empty field for its own element inside the popup, as Base UI wraps it in the default field context (ComboboxInput.tsx:421-424).
+   Proof: fails (the input takes the field's name) when `brnComboboxInput` does not provide `BRN_FIELD`; failed first.
 5. `cbx-585` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
 6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; covered)
@@ -2203,8 +2207,10 @@ Called from ComboboxRoot.test.tsx.
 3. `cbx-832` **is a text input inside Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [cbx-832]".
    Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before combobox used the shared part.
-4. `cbx-833` **stays focusable through inputRef** (browser; gap)
-   Gap: the shared hidden input supports it (`focusable` on `BrnFormControlInput`, opt-in, tested in form-control-next's `brn-form-control-hidden-value.spec.ts`), but the combobox has no root option that turns it on; Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621). Closing it needs an owner decision on a root input.
+4. `cbx-833` **stays focusable through inputRef** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-focusable.spec.ts`: "stays focusable through inputRef [cbx-833]".
+   Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621); the opt-in root input `hiddenInputFocusable` (owner's decision) takes its place, and the test focuses the hidden input itself.
+   Proof: fails when the root's inputs drop the `focusable` binding; failed first, before the option existed.
 5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "grows from zero size to an on-screen 1px box when reported invalid [cbx-834]".
    Proof: fails when the root's input drops `hiddenValue` (no pinned 0x0 style, no 1px grow from the member model's `shape`); failed first. Mechanism differs from Base UI (a model `shape` changed by `invalid-reported` instead of a style write), behaviour identical.

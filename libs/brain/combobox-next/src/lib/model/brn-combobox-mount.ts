@@ -3,15 +3,17 @@ import type {
 	BrnComboboxContext,
 	BrnComboboxEntry,
 	BrnComboboxEvent,
+	BrnComboboxListPresence,
 	BrnComboboxLive,
 	BrnComboboxState,
 	BrnComboboxStep,
 } from './brn-combobox-model';
+import { brnComboboxStepped, brnComboboxUnchanged } from './brn-combobox-step';
 
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
 
-export type BrnComboboxAutofillMatch = 'serialized' | 'any';
+export type BrnComboboxAutofillMatch = 'value' | 'serialized' | 'any';
 
 export type BrnComboboxAutofillSource<Value> =
 	| { readonly kind: 'in-collection'; readonly value: Value }
@@ -25,16 +27,18 @@ function listedEntry<Key, Value>(
 	match: BrnComboboxAutofillMatch,
 ): BrnComboboxEntry<Key, Value> | null {
 	const wanted = value.toLowerCase();
-	const serialized =
-		entries.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted) ??
-		entries.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
-	if (serialized !== undefined) return serialized;
+	const byValue = entries.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted);
+	const byLabel = entries.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
+	const byText = entries.find((entry) => entry.label.toLowerCase() === wanted);
 	switch (match) {
+		case 'value': {
+			return byValue ?? null;
+		}
 		case 'serialized': {
-			return null;
+			return byValue ?? byLabel ?? null;
 		}
 		case 'any': {
-			return entries.find((entry) => entry.label.toLowerCase() === wanted) ?? null;
+			return byValue ?? byLabel ?? byText ?? null;
 		}
 	}
 }
@@ -74,6 +78,48 @@ export function brnComboboxForced<Key, Value, Cause>(
 	}
 }
 
+export function brnComboboxListPresent<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	list: BrnComboboxListPresence,
+): Step<Key, Value, Cause> {
+	return state.list === list ? brnComboboxUnchanged(state) : brnComboboxStepped({ ...state, list });
+}
+
+function settledByLabels<Key, Value, Cause>(
+	step: Step<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	if (step.state.kind === 'destroyed') return step;
+	switch (step.state.list) {
+		case 'absent':
+		case 'rendering': {
+			return settled(step, context, 'value');
+		}
+		case 'rendered': {
+			return settled(step, context, 'serialized');
+		}
+	}
+}
+
+function settledAwaitingRender<Key, Value, Cause>(
+	step: Step<Key, Value, Cause>,
+	context: BrnComboboxContext<Key, Value>,
+): Step<Key, Value, Cause> {
+	const byValue = settled(step, context, 'value');
+	const state = byValue.state;
+	if (state.kind === 'destroyed') return byValue;
+	switch (state.list) {
+		case 'absent':
+		case 'rendering': {
+			return byValue;
+		}
+		case 'rendered': {
+			const commands = [...byValue.commands, { type: 'await-list-render' } as const];
+			return { ...byValue, state: { ...state, list: 'rendering' }, commands };
+		}
+	}
+}
+
 function settled<Key, Value, Cause>(
 	step: Step<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
@@ -91,14 +137,28 @@ function settled<Key, Value, Cause>(
 	};
 }
 
+function listsItem<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>, key: Key): boolean {
+	return state.kind !== 'destroyed' && state.entries.some((entry) => entry.key === key);
+}
+
 export function brnComboboxAutofillSettled<Key, Value, Cause>(
 	step: Step<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	switch (event.type) {
-		case 'item-added':
 		case 'item-changed': {
+			return listsItem(step.state, event.entry.key) ? settledAwaitingRender(step, context) : step;
+		}
+		case 'item-added':
+		case 'collection-changed':
+		case 'labels-changed': {
+			return settledAwaitingRender(step, context);
+		}
+		case 'list-changes-rendered': {
+			return settledByLabels(step, context);
+		}
+		case 'list-rendered': {
 			return settled(step, context, 'serialized');
 		}
 		case 'popup-opened': {
@@ -110,8 +170,8 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 			return { ...step, state: { ...state, autofill: { kind: 'none' } } };
 		}
 		case 'item-removed':
+		case 'list-removed':
 		case 'matching-changed':
-		case 'labels-changed':
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':

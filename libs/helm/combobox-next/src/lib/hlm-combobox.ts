@@ -1,15 +1,18 @@
 import { Directive } from '@angular/core';
 import { BrnCombobox } from '@spartan-ng/brain/combobox-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmComboboxConfigLayer } from './hlm-combobox.token';
 
 @Directive({
 	selector: '[hlmCombobox],hlm-combobox',
 	exportAs: 'hlmCombobox',
+	providers: [provideHlmComboboxConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnCombobox,
 			inputs: [
 				'autoComplete',
+				'hiddenInputFocusable',
 				'multiple',
 				'inputValue',
 				'defaultInputValue',

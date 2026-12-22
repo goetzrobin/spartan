@@ -20,6 +20,10 @@ import {
 	brnMessageScrollerToAnchor,
 	brnMessageScrollerToEnd,
 } from './brn-message-scroller-jumps';
+import {
+	brnMessageScrollerDrainReleasedRoom,
+	brnMessageScrollerReleasedMode,
+} from './brn-message-scroller-released-room';
 
 type Draft<Part, Watch> = BrnMessageScrollerDraft<Part, Watch>;
 
@@ -97,16 +101,18 @@ export function brnMessageScrollerResized<Part, Watch>(draft: Draft<Part, Watch>
 			return jump.draft;
 		}
 	}
-	return brnMessageScrollerScheduleVisibility(brnMessageScrollerScheduleFrame(draft, 'commit'));
+	return brnMessageScrollerDrainReleasedRoom(draft, (drained) =>
+		brnMessageScrollerScheduleVisibility(brnMessageScrollerScheduleFrame(drained, 'commit')),
+	);
 }
 
 export function brnMessageScrollerScrolled<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	return brnMessageScrollerCapturePrepend(recommit(draft));
+	return brnMessageScrollerCapturePrepend(recommit(brnMessageScrollerDrainReleasedRoom(draft, (drained) => drained)));
 }
 
 export function brnMessageScrollerIntent<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {
-	if (draft.state.kind === 'free-scrolling') return draft;
-	return brnMessageScrollerWithMode(draft, { kind: 'free-scrolling' });
+	if (draft.state.kind === 'free-scrolling' || draft.state.kind === 'free-over-released-room') return draft;
+	return brnMessageScrollerWithMode(draft, brnMessageScrollerReleasedMode(draft.state));
 }
 
 export function brnMessageScrollerTargetDue<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch> {

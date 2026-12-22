@@ -7,7 +7,7 @@ export interface BrnSliderTouchWatchTarget {
 	readonly alive: AbortSignal;
 	control(): HTMLElement | null;
 	axis(): BrnSliderAxis;
-	touchedBy(identifier: number): boolean;
+	isPress(press: number): boolean;
 	send(event: BrnSliderEvent<Event>): void;
 }
 
@@ -44,7 +44,7 @@ function eventOf(
 	}
 }
 
-export function brnSliderWatchTouch(target: BrnSliderTouchWatchTarget, identifier: number): void {
+export function brnSliderWatchTouch(target: BrnSliderTouchWatchTarget, identifier: number, press: number): void {
 	const watch = new AbortController();
 	const stop = () => {
 		watch.abort();
@@ -52,9 +52,9 @@ export function brnSliderWatchTouch(target: BrnSliderTouchWatchTarget, identifie
 	if (target.alive.aborted) return;
 	target.alive.addEventListener('abort', stop, { signal: watch.signal });
 	const observe = (event: TouchEvent) => {
-		const observed = eventOf(target, event, identifier);
+		const observed = target.isPress(press) ? eventOf(target, event, identifier) : null;
 		if (observed !== null) target.send(observed);
-		if (!target.touchedBy(identifier)) stop();
+		if (!target.isPress(press)) stop();
 	};
 	for (const type of ['touchmove', 'touchend', 'touchcancel'] as const) {
 		target.document.addEventListener(type, observe, { signal: watch.signal, passive: true });

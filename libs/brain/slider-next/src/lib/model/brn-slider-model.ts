@@ -4,6 +4,7 @@ import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
 export type BrnSliderThumbAlignment = 'center' | 'edge' | 'edge-client-only';
+export type BrnSliderRangeDrag = 'none' | 'range' | 'only';
 export type BrnSliderChangeReason = Extract<
 	BrnFormControlChangeReason,
 	'input-change' | 'track-press' | 'drag' | 'keyboard'
@@ -28,20 +29,28 @@ export interface BrnSliderSize {
 export interface BrnSliderThumbEntry {
 	readonly id: string;
 	readonly size: BrnSliderSize | null;
+	readonly disabled: boolean;
 }
 
+export type BrnSliderTouchMoves = 0 | 1 | 2;
+
 export type BrnSliderPressInput =
-	| { readonly kind: 'pointer' }
-	| { readonly kind: 'touch-pending' }
-	| { readonly kind: 'touch-tracked'; readonly identifier: number };
+	| { readonly kind: 'pointer'; readonly pointerId: number }
+	| { readonly kind: 'touch-pending'; readonly pointerId: number }
+	| { readonly kind: 'touch-tracked'; readonly pointerId: number; readonly identifier: number }
+	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: BrnSliderTouchMoves }
+	| { readonly kind: 'touch-dragged'; readonly identifier: number };
+
+export type BrnSliderGrab =
+	{ readonly kind: 'thumb'; readonly offset: BrnPx | null } | { readonly kind: 'range'; readonly from: number };
 
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pressed';
-			readonly pointerId: number;
+			readonly press: number;
 			readonly thumbIndex: number;
-			readonly grabOffset: BrnPx | null;
+			readonly grab: BrnSliderGrab;
 			readonly insetSize: BrnPx | null;
 			readonly pressedValues: readonly number[];
 			readonly applied: BrnSliderNumericValue | null;
@@ -60,6 +69,7 @@ export type BrnSliderState =
 			readonly active: number | null;
 			readonly lastUsed: number | null;
 			readonly gesture: BrnSliderGesture;
+			readonly presses: number;
 			readonly asks: number;
 			readonly ask: BrnSliderAsk;
 	  }
@@ -75,13 +85,21 @@ export interface BrnSliderThumbHit {
 	readonly disabled: boolean;
 }
 
-export interface BrnSliderPressedThumb {
-	readonly index: number;
-	readonly offset: BrnPx;
+export type BrnSliderPressTarget =
+	| { readonly kind: 'track' }
+	| { readonly kind: 'range' }
+	| { readonly kind: 'thumb'; readonly index: number; readonly offset: BrnPx }
+	| { readonly kind: 'disabled-thumb' };
+
+export interface BrnSliderContact {
+	readonly point: BrnPx;
+	readonly edges: BrnSliderEdges;
+	readonly thumbs: readonly BrnSliderThumbHit[];
+	readonly on: BrnSliderPressTarget;
 }
 
 export type BrnSliderEvent<Cause> =
-	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
+	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number; readonly disabled: boolean }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
 	| { readonly type: 'label-registered'; readonly id: string | null }
 	| { readonly type: 'label-id-changed'; readonly id: string | null }
@@ -90,20 +108,15 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-resized'; readonly id: string; readonly size: BrnSliderSize }
 	| { readonly type: 'control-resized'; readonly size: BrnSliderSize }
 	| { readonly type: 'direction-measured'; readonly direction: BrnTextDirection }
-	| {
+	| ({
 			readonly type: 'control-pressed';
 			readonly cause: Cause;
 			readonly pointerId: number;
 			readonly button: number;
 			readonly prevented: boolean;
-			readonly point: BrnPx;
-			readonly edges: BrnSliderEdges;
-			readonly thumbs: readonly BrnSliderThumbHit[];
-			readonly pressedThumb: BrnSliderPressedThumb | null;
-			readonly pressedDisabledThumb: boolean;
 			readonly focusedThumb: number | null;
 			readonly pointerType: BrnPointerType;
-	  }
+	  } & BrnSliderContact)
 	| {
 			readonly type: 'pointer-moved';
 			readonly cause: Cause;
@@ -115,7 +128,7 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'control-mouse-pressed'; readonly cause: Cause; readonly button: number }
 	| { readonly type: 'pointer-released'; readonly cause: Cause; readonly pointerId: number }
 	| { readonly type: 'pointer-cancelled'; readonly cause: Cause; readonly pointerId: number }
-	| { readonly type: 'control-touched'; readonly identifier: number }
+	| ({ readonly type: 'control-touched'; readonly cause: Cause; readonly identifier: number } & BrnSliderContact)
 	| {
 			readonly type: 'touch-moved';
 			readonly cause: Cause;
@@ -133,8 +146,13 @@ export type BrnSliderEvent<Cause> =
 			readonly prevented: boolean;
 			readonly focusVisible: boolean;
 	  }
-	| { readonly type: 'thumb-input-changed'; readonly cause: Cause; readonly index: number; readonly value: number }
-	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
+	| {
+			readonly type: 'thumb-input-changed';
+			readonly cause: Cause;
+			readonly index: number;
+			readonly value: number;
+	  }
+	| { readonly type: 'thumb-disabled-changed'; readonly id: string; readonly disabled: boolean }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }
@@ -161,8 +179,8 @@ export type BrnSliderCommand<Cause> =
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
-	| { readonly type: 'watch-pointer'; readonly pointerId: number }
-	| { readonly type: 'watch-touch'; readonly identifier: number }
+	| { readonly type: 'watch-pointer'; readonly press: number }
+	| { readonly type: 'watch-touch'; readonly identifier: number; readonly press: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number };
 
 export type BrnSliderDecision = BrnDecision;
@@ -187,8 +205,10 @@ export interface BrnSliderContext {
 	readonly minStepsBetweenValues: number;
 	readonly collision: BrnSliderThumbCollision;
 	readonly alignment: BrnSliderThumbAlignment;
+	readonly rangeDrag: BrnSliderRangeDrag;
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
+	readonly inverted: boolean;
 	readonly disabled: boolean;
 }
 
@@ -206,9 +226,14 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	active: null,
 	lastUsed: null,
 	gesture: BRN_SLIDER_IDLE,
+	presses: 0,
 	asks: 0,
 	ask: BRN_SLIDER_QUIET,
 };
+
+export function brnSliderRangeModeOf(context: Pick<BrnSliderContext, 'rangeDrag' | 'values'>): BrnSliderRangeDrag {
+	return context.values.length > 1 ? context.rangeDrag : 'none';
+}
 
 export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrientation): BrnPx | null {
 	if (size === null) return null;
@@ -217,16 +242,4 @@ export function brnSliderLength(size: BrnSliderSize | null, orientation: BrnOrie
 
 export function brnSliderSameSize(a: BrnSliderSize | null, b: BrnSliderSize): boolean {
 	return a !== null && a.width === b.width && a.height === b.height;
-}
-
-export function brnSliderPressInputOf(pointerType: BrnPointerType): BrnSliderPressInput {
-	switch (pointerType) {
-		case 'mouse': {
-			return { kind: 'pointer' };
-		}
-		case 'touch':
-		case 'pen': {
-			return { kind: 'touch-pending' };
-		}
-	}
 }

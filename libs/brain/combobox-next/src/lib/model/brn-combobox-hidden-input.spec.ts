@@ -89,4 +89,11 @@ describe('combobox hidden input autofill against the collection', () => {
 		const result = step(waiting, first, { collection: ['a', 'b'], itemToStringLabel });
 		expect(result.commands.map(describeCommand)).toContain('propose b none by none');
 	});
+
+	it('settles a waiting autofill when the collection changes, without any item', () => {
+		const initial = brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT);
+		const waiting = step(initial, { type: 'hidden-input-autofilled', value: 'ca', cause: 'input' }).state;
+		const result = step(waiting, { type: 'collection-changed', entries: [] }, { collection: ['US', 'CA'] });
+		expect(result.commands.map(describeCommand)).toContain('propose CA none by none');
+	});
 });

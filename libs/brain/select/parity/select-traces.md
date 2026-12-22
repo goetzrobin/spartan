@@ -321,9 +321,9 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-quick-selection-aligned.spec.ts`: "should not select an unselected item within the selected delay when aligned with the trigger".
 4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Open, engine: the release selects the item, but fires no click on it. A click dispatched on the item reaches the overlay tree, which takes it for the click that ends the press (`libs/brain/popover-next/src/lib/model/brn-overlay-press.ts`, `clicked`): it drops the start of the press, and the browser's own click on the body then closes a popover around the select. brn-select-drag-in-popover.spec.ts holds that with a real mouse. The engine has to tell the two clicks apart.
 5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+   Open with sel-109: no release fires a click yet, so a port of this test could not fail.
 6. `sel-111` **should not select a disabled item via drag-to-select** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; covered)
@@ -600,8 +600,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
 20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; missing feature)
-    No `readOnly` input.
+21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; covered)
+    rewrite brn-select-root-reports.spec.ts: "does not commit item selection when root is %s and forced open". The disabled case clicks with `force`, because Playwright waits for an `aria-disabled` option. Fails without the locks of the item, the commit and the form control.
 
 ### prop: modal
 
@@ -803,7 +803,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    Open: tried; the port passes, but also with every relist reconciling and the repair dropping the value: a reorder in an Angular `@for` moves the item views without an item-added or item-removed event, so nothing is reconciled and no mutation can make the test fail.
 6. `sel-296` **resets to default when the selected item is removed from the list** (browser; covered)
    rewrite brn-select-dynamic-items.spec.ts: "resets to default when the selected item is removed from the list". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). The first proposed change that changes the value (a pick, an autofill, or this repair) freezes the initial value; the paths before it (the value captured after the first render, a form's written values, also inside a `<form>`) are covered in brn-select-initial-value-forms.spec.ts and brn-select-initial-value-late-form.spec.ts. Fails when no element change marks the select for reconciling.
-   Recorded difference: a form write before that change becomes the initial value, and so does any later written value once a form has written, because `ngModel` writes `null` first and its model value only after the first render. Base UI keeps the value it mounted with (`packages/react/src/select/root/SelectRoot.tsx:148`, `initialValueRef`). After the first proposed change the initial value stays, also across a form write or `reset()`. An autofill and this repair are proposed changes too, so they freeze it; in Base UI neither touches the initial value, because the ref is set once at mount and only read (`packages/react/src/select/positioner/SelectPositioner.tsx:208`; autofill, `select/root/SelectRoot.tsx:558`). Test: brn-select-initial-value-forms.spec.ts, "differs from Base UI: a form write before the first pick becomes the initial value (Base UI keeps its mount value, SelectRoot.tsx:148)". Fails when a later written value does not replace a written initial value.
+   Recorded difference: a form write before that change becomes the initial value, and so does any later written value once a form has written, because `ngModel` writes `null` first and its model value only after the first render. Base UI keeps the value it mounted with (`packages/react/src/select/root/SelectRoot.tsx:148`, `initialValueRef`). After the first proposed change the initial value stays, also across a form write or `reset()`. An autofill and this repair are proposed changes too, so they freeze it; in Base UI neither touches the initial value, because the ref is set once at mount and only read (`packages/react/src/select/positioner/SelectPositioner.tsx:208`; autofill, `select/root/SelectRoot.tsx:558`). A `[value]` binding or `setValue()` on the same select counts as such a later written value; Base UI's ref ignores both (`SelectRoot.tsx:148`), tested in brn-select-initial-value-late-form.spec.ts. Test: brn-select-initial-value-forms.spec.ts, "differs from Base UI: a form write before the first pick becomes the initial value (Base UI keeps its mount value, SelectRoot.tsx:148)". Fails when a later written value does not replace a written initial value.
 7. `sel-297` **resets via onValueChange and does not break in controlled mode when the selected item is removed** (browser; covered)
    rewrite brn-select-dynamic-items.spec.ts: "resets via onValueChange and does not break in controlled mode when the selected item is removed". Removed or added items are reconciled once per render (`reconcile` pending, command `reconcile-items`, event `items-settled`). Fails when every item is marked selected while the value is set.
 8. `sel-298` **resets aligned positioning after controlled value reset and option replacement** (browser; covered)
@@ -907,8 +907,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: onItemHighlighted
 
-1. `sel-342` **reports the highlighted value and index with the reason for each change** (browser; missing feature)
-   No `onItemHighlighted` output.
+1. `sel-342` **reports the highlighted value and index with the reason for each change** (browser; covered)
+   rewrite brn-select-root-reports.spec.ts: "reports the highlighted value and index with the reason for each change". The item an opening highlights is reported with the reason `none`. Fails when it keeps `keyboard`.
 2. `sel-343` **reports a typeahead match as a keyboard highlight** (browser)
    No `onItemHighlighted` output.
 
@@ -941,13 +941,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### closing
 
 1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Open, engine: `program-close` on a controlled popover that is still closed is dropped (`libs/brain/popover-next/src/lib/model/brn-popover-closed.ts:164`), so `api.close()` reports nothing after a declined open. The same gap as menu-112.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Open with sel-352: the port passes today, but only because no close is ever reported from closed, so it cannot fail.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; gap)
-   Ours has no exit animation of its own; `hlm-select-content` animates with `data-state`.
+4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
+   rewrite brn-select-root-reports.spec.ts: "keeps the highlight on the item while the popup animates out". The closing state keeps its highlight and reports it cleared once the popup is hidden. Fails when closing has no highlighted item.
 
 ### trigger render cost
 
@@ -1008,21 +1008,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### releasing the opening press
 
 1. `sel-372` **ignores a later release when the opening press was released immediately** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 2. `sel-373` **keeps the popup open when the press slips up to 5px off the trigger** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 3. `sel-374` **closes the popup when the press is dragged off the trigger and released** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open, engine: a press opens with `release: 'consumed'` (`libs/brain/popover-next/src/lib/model/brn-popover-owner.ts:104`), only a hover opening is `pending`, so `press-released-outside` does not close. The trigger needs a document `mouseup` listener that sends it, with Base UI's 5px reach.
 4. `sel-375` **keeps the popup open when the press is released inside a popup in a shadow root** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 5. `sel-568` **ignores a held press released after the popup closed and reopened** (browser; gap)
-   New upstream since c89b313.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 6. `sel-569` **removes its document mouseup listener when unmounted during the opening press** (browser; gap)
-   New upstream since c89b313.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 
 ### disabled state
 
@@ -1060,10 +1056,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: children
 
-1. `sel-388` **accepts a function with a value parameter** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple).
-2. `sel-389` **overrides the text when children is a string** (browser; gap)
-   Ours renders a template (`brnSelectValueTemplate`) in place of the text.
+1. `sel-388` **accepts a function with a value parameter** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "accepts a function with a value parameter". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+2. `sel-389` **overrides the text when children is a string** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "overrides the text when children is a string". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
 ### prop: items (object format)
 
@@ -1073,8 +1069,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 3. `sel-392` **falls back to raw value when value is not in items object** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-393` **supports ReactNode labels in items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+4. `sel-393` **supports ReactNode labels in items object** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels in items object". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:143`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 5. `sel-394` **can lookup null value** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
@@ -1086,8 +1082,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 3. `sel-397` **falls back to raw value when value is not in items array** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-4. `sel-398` **supports ReactNode labels in items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+4. `sel-398` **supports ReactNode labels in items array** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels in items array". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:260`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 5. `sel-399` **is not stale after being updated** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 
@@ -1099,12 +1095,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: children (takes precedence over items)
 
-1. `sel-402` **uses children string over items object** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-2. `sel-403` **uses children function over items array** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+1. `sel-402` **uses children string over items object** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "uses children string over items object". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+2. `sel-403` **uses children function over items array** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "uses children function over items array". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
-3. `sel-404` **changes text when the value changes** (browser; gap)
+3. `sel-404` **changes text when the value changes** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "changes text when the value changes". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 
 ### prop: multiple
 
@@ -1112,19 +1109,20 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items object". The labels come from the root's `items`. Fails with the labels joined by ' | '.
 2. `sel-406` **displays comma-separated labels for multiple values with items array** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays comma-separated labels for multiple values with items array". The labels come from the root's `items`. Fails with the labels joined by ' | '.
-3. `sel-407` **supports ReactNode labels for multiple selections** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
+3. `sel-407` **supports ReactNode labels for multiple selections** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "supports ReactNode labels for multiple selections". Recorded difference: Base UI takes a ReactNode as a label in `items` (`packages/react/src/select/value/SelectValue.test.tsx:508`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 4. `sel-408` **falls back to raw values when no items are provided** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "falls back to raw values when no items are provided". Fails with the labels joined by ' | '.
 5. `sel-409` **displays single value when only one value is selected in multiple mode** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays single value when only one value is selected in multiple mode". Fails with the first selected value dropped from the labels.
 6. `sel-410` **displays empty when no values are selected in multiple mode** (browser; covered)
    rewrite brn-select-value-multiple.spec.ts: "displays empty when no values are selected in multiple mode". Fails when no selected value shows 'none'.
-7. `sel-411` **children function receives array of values in multiple mode** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
-8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; missing feature)
-   No `items` input on the root: labels come from `itemToString` or a value template.
-9. `sel-413` **defaults to empty array when no value is provided** (browser; gap)
+7. `sel-411` **children function receives array of values in multiple mode** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children function receives array of values in multiple mode". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+8. `sel-412` **children prop takes precedence over items in multiple mode** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children prop takes precedence over items in multiple mode". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+9. `sel-413` **defaults to empty array when no value is provided** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "defaults to empty array when no value is provided". Fails when the value of a multiple select is not turned into a list.
 
 ### prop: placeholder
 
@@ -1133,10 +1131,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 2. `sel-415` **displays placeholder when value is null** (browser)
 3. `sel-416` **does not display placeholder when value is selected** (browser; covered)
    helm placeholder: "hides the placeholder once a value is selected".
-4. `sel-417` **children prop takes precedence over placeholder** (browser; gap)
-   Ours renders a template (`brnSelectValueTemplate`) in place of the text.
-5. `sel-418` **children function takes precedence over placeholder** (browser; gap)
-   Ours renders a template: `brnSelectValueTemplate` (single) or `brnSelectValues` (multiple). A template is cleared while there is no value, so the placeholder shows.
+4. `sel-417` **children prop takes precedence over placeholder** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children prop takes precedence over placeholder". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
+5. `sel-418` **children function takes precedence over placeholder** (browser; covered)
+   rewrite brn-select-value-content.spec.ts: "children function takes precedence over placeholder". Content of `brn-select-value` replaces the label and the placeholder, and reads the value through `#selected="brnSelectValue"`. Fails without the projected content.
 6. `sel-419` **null item label in items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
 7. `sel-420` **uses placeholder when items have null value without label** (browser)
@@ -1145,8 +1143,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No `items` input on the root: labels come from `itemToString` or a value template.
 9. `sel-422` **null key label in object items takes precedence over placeholder** (browser)
    No `items` input on the root: labels come from `itemToString` or a value template.
-10. `sel-423` **supports ReactNode as placeholder** (browser; gap)
-    Ours projects any content in `brnSelectPlaceholder`.
+10. `sel-423` **supports ReactNode as placeholder** (browser; covered)
+    rewrite brn-select-value-content.spec.ts: "supports ReactNode as placeholder". Recorded difference: Base UI takes a ReactNode placeholder (`packages/react/src/select/value/SelectValue.test.tsx:752`); ours are strings, so markup is content of `brn-select-value`. Fails without the projected content.
 
 ## Shared suite: popupConformanceTests
 
@@ -1368,8 +1366,10 @@ Called from SelectRoot.test.tsx.
 3. `sel-508` **is a text input inside Field.Root** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [sel-508]".
    Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before select used the shared part (internals/getHiddenInputType.ts:16).
-4. `sel-509` **stays focusable through inputRef** (browser; gap)
-   Gap: the shared hidden input supports it (`focusable` on `BrnFormControlInput`, opt-in, tested in form-control-next's `brn-form-control-hidden-value.spec.ts`), but the select has no root option that turns it on; Angular has no `inputRef` (Base UI internals/getHiddenInputType.ts:16). Closing it needs an owner decision on a root input.
+4. `sel-509` **stays focusable through inputRef** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-hidden-input-focusable.spec.ts`: "stays focusable through inputRef [sel-509]".
+   Angular has no `inputRef` (Base UI internals/getHiddenInputType.ts:16); the opt-in root input `hiddenInputFocusable` (owner's decision) takes its place, and the test focuses the hidden input itself.
+   Proof: fails when the root's inputs drop the `focusable` binding; failed first, before the option existed.
 5. `sel-510` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-hidden-input-shape.spec.ts`: "grows from zero size to an on-screen 1px box when reported invalid [sel-510]".
    Proof: fails when the select's input drops `hiddenValue` (no pinned 0x0 style, no 1px grow from the member model's `shape`); failed first. Mechanism differs from Base UI (a model `shape` changed by `invalid-reported` instead of a style write), behaviour identical.

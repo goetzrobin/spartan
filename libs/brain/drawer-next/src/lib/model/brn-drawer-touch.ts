@@ -1,6 +1,6 @@
 import type { BrnPointerType } from '@spartan-ng/brain/core/pure';
 import { type BrnDrawerPoint, brnDrawerAttribute, brnDrawerDisplacement } from './brn-drawer-gesture';
-import type { BrnDrawerPointerSample, BrnDrawerSwipeSource } from './brn-drawer-model';
+import type { BrnDrawerPointerSample, BrnDrawerSwipeBaseline, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnDrawerSameSource } from './brn-drawer-step-helpers';
 import type {
 	BrnDrawerTouchCommand,
@@ -66,7 +66,12 @@ function started(
 	const next = tracked(event.source, pointOf(event.sample), event.target, context);
 	const ended = abandoned(state);
 	if (!pressed(next)) return { state: next, commands: ended, result: NONE };
-	const press: BrnDrawerTouchCommand = { type: 'press-swipe', source: event.source, pointer: event.sample };
+	const press: BrnDrawerTouchCommand = {
+		type: 'press-swipe',
+		baseline: 'first-move',
+		source: event.source,
+		pointer: event.sample,
+	};
 	return { state: next, commands: [...ended, press], result: NONE };
 }
 
@@ -98,14 +103,15 @@ function pressedAt(
 	move: BrnDrawerTouchMove,
 	pointer: BrnDrawerPointerSample,
 	prevent: boolean,
+	baseline: BrnDrawerSwipeBaseline,
 ): BrnDrawerTouchStep {
-	const press: BrnDrawerTouchCommand = { type: 'press-swipe', source: state.source, pointer };
+	const press: BrnDrawerTouchCommand = { type: 'press-swipe', baseline, source: state.source, pointer };
 	const step = driven(state, move, prevent);
 	return { ...step, commands: [press, ...step.commands] };
 }
 
 function yielded(state: OnDrawerAxis, move: BrnDrawerTouchMove): BrnDrawerTouchStep {
-	return pressedAt(state, move, originAtYield(state, move), true);
+	return pressedAt(state, move, originAtYield(state, move), true, 'press');
 }
 
 function entered(state: OutsidePopup, move: BrnDrawerTouchMove): BrnDrawerTouchStep {
@@ -119,7 +125,7 @@ function entered(state: OutsidePopup, move: BrnDrawerTouchMove): BrnDrawerTouchS
 		scroll: 'no-scroller',
 		claim: 'drawer-pressed',
 	};
-	return pressedAt(axis, move, move.sample, move.cancelable);
+	return pressedAt(axis, move, move.sample, move.cancelable, 'first-move');
 }
 
 function claimed(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {
@@ -128,7 +134,7 @@ function claimed(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawe
 	}
 	const point = pointOf(move.sample);
 	const axis: OnDrawerAxis = { ...state, kind: 'on-drawer-axis', last: point, claim: 'drawer-pressed' };
-	return pressedAt(axis, move, move.sample, move.cancelable);
+	return pressedAt(axis, move, move.sample, move.cancelable, 'first-move');
 }
 
 function arbitrated(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {

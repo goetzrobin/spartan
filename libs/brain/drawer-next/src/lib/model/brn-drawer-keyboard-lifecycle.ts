@@ -82,7 +82,7 @@ function started<N>(
 ): Step<N> {
 	const session: Session<N> = {
 		root,
-		base: { kind: 'pending', at: event.scroll },
+		base: { kind: 'pending' },
 		memory: brnDrawerKeyboardMemory(event),
 		field: null,
 		preempted: null,

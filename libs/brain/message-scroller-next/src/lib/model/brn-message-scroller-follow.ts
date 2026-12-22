@@ -57,6 +57,7 @@ export function brnMessageScrollerFollowOutcome<Part>(
 		case 'free-scrolling': {
 			return freeScrolling(observation);
 		}
+		case 'free-over-released-room':
 		case 'anchored-to-message':
 		case 'settling-jump': {
 			return 'stay';

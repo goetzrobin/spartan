@@ -4,11 +4,13 @@ import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 export interface BrnQuestionnaireConfig {
 	readonly initialNavigation: boolean;
 	readonly shortcutsWithoutChoices: boolean;
+	readonly itemNameAttribute: boolean;
 }
 
 export const BRN_QUESTIONNAIRE_DEFAULTS: BrnQuestionnaireConfig = {
 	initialNavigation: false,
 	shortcutsWithoutChoices: false,
+	itemNameAttribute: false,
 };
 
 const questionnaireConfig = brnLayeredConfig<BrnQuestionnaireConfig>(

@@ -10,6 +10,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "" value=null [a b c d] opening=first | - | -',
+		'collection-changed': 'closed "" value=null [a b c d] opening=first | - | -',
 		'value-changed': 'closed "Cherry" value=Cherry [a b c d] | - | input "Cherry" none',
 		'value-changed/echo': 'closed "Banana" value=Banana [a b c d] | - | input "Banana" none',
 		'value-changed/given': 'closed "" value=Cherry [a b c d] | - | -',
@@ -84,6 +85,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'list-enter-pressed': 'closed "" value=null [a b c d] | - | -',
 		'hidden-input-autofilled':
 			'closed "" value=null [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "" value=null [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'closed "" value=null [a b c d] | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=null [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -99,6 +102,10 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-key-pressed/open': 'closed "" value=null [a b c d] | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'closed "" value=null [a b c d] | - | focus input',
 		'chip-key-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
+		'list-rendered': 'closed "" value=null [a b c d] list-rendered opening=first | - | -',
+		'list-removed': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "" value=null [a*@0/keyboard b c d] pointer | - | report a@0 keyboard, scroll a',
 		'popup-opened/keyboard': 'open "" value=null [a*@0/keyboard b c d] keyboard | - | report a@0 keyboard, scroll a',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
@@ -114,6 +121,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
 		'labels-changed': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | -',
+		'collection-changed': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | -',
 		'value-changed': 'same | - | -',
 		'value-changed/echo': 'same | - | -',
 		'value-changed/given': 'same | - | -',
@@ -196,6 +204,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'item-link-pressed/skips-item-pressed': 'same | - | -',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/in-collection': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] pending=clear-press user-query | - | input "" clear-press, propose [] clear-press by click, focus input',
@@ -214,6 +223,10 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closed "" value=[Banana Cherry] [a b c d] user-query list-rendered | - | -',
+		'list-removed': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

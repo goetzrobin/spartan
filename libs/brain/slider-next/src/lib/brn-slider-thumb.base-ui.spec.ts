@@ -91,6 +91,17 @@ describe('BrnSliderThumb (Base UI)', () => {
 			expect(handle).toHaveBeenCalledTimes(1);
 		});
 
+		it('allows preventing the internal key handling [sld-170]', async () => {
+			const handle = vi.fn((event: KeyboardEvent) => {
+				event.preventDefault();
+			});
+			await keyHost(handle);
+			thumbInput().focus();
+			fireEvent.keyDown(thumbInput(), { key: 'ArrowRight' });
+			expect(handle).toHaveBeenCalledTimes(1);
+			expect(thumbInput()).toHaveAttribute('aria-valuenow', '50');
+		});
+
 		it('does not commit NaN when more thumbs are rendered than values [sld-171]', async () => {
 			const changes = vi.fn();
 			const commits = vi.fn();
