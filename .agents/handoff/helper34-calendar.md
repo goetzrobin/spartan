@@ -70,6 +70,13 @@ waits for the `failed` outcome of the form control: the calendar hears it and th
 `min`, `max`, `dateDisabled`, `today` and the value are instants, read in the zone. A format with a time can not show a
 time that the browser's own zone skips (daylight saving): it shows the next hour.
 
+Known limits of `timeZone`, from `review-19-a57a215c5-time-zone.txt`: when the browser's zone skips midnight and the
+format has a time, a typed 01:00 is stored as 00:00, because `parse` returns only a `Date`. The comparison of the years
+finds only adapters that are more than a year apart. An invalid date throws in the calendar until helper37's fix of
+`BrnZonedDateAdapter` is in; then add a test that opens a picker with one.
+
+A `brnDatePickerCalendar` belongs in the popup: outside it, it takes no focus while the popup is closed.
+
 `timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
 in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
 of the date picker when it is written.
