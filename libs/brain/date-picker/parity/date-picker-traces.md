@@ -2210,17 +2210,17 @@ Maps onto the date adapter: `provideHebrewDateAdapter`, with `calendar="hebrew"`
 
 ## examples/Hijri.test.tsx
 
-Maps onto the date adapter: a Hijri calendar system, which we do not ship.
+Maps onto the date adapter: `provideHijriDateAdapter`, with `calendar="islamic-umalqura"` in helm.
 
-499. `rdp-499` **renders Ramadan 1446 with Arabic defaults** (browser; missing feature)
-     No Hijri calendar adapter.
+499. `rdp-499` **renders Ramadan 1446 with Arabic defaults** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
 
 ## examples/HijriEn.test.tsx
 
-Maps onto the date adapter: a Hijri calendar system with an English locale, which we do not ship.
+Maps onto the date adapter: `provideHijriDateAdapter`, with `calendar="islamic-umalqura"` and an English locale in helm.
 
-500. `rdp-500` **renders Ramadan 1446 with English locale and Latin digits** (browser; missing feature)
-     No Hijri calendar adapter or numerals option.
+500. `rdp-500` **renders Ramadan 1446 with English locale and Latin digits** (browser; covered)
+     hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 
 ## examples/Input.test.tsx
 
@@ -4104,7 +4104,7 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ## packages/persian/src/index.test.tsx
 
-components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. Of the non-Gregorian calendars only Persian (Jalali) has an adapter today.
+components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. `BrnJalaliDateAdapter` has the dates, as a JalaliDate and not a Date, and the `calendar` setting of helm does not name them.
 
 ### Persian DayPicker
 

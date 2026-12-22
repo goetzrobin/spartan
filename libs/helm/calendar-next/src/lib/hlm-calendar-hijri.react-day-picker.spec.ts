@@ -220,3 +220,23 @@ describe('hijri format without the calendar in Intl', () => {
 		await expect(show({ month: new Date(2025, 2, 8, 14, 30) })).rejects.toThrow('Unsupported calendar');
 	});
 });
+
+describe('HlmCalendar (react-day-picker Hijri examples)', () => {
+	it('renders Ramadan 1446 with Arabic defaults [rdp-499]', async () => {
+		await show({ locale: 'ar-SA', numerals: 'arab' });
+		expect(caption()).toHaveAccessibleName('رمضان ١٤٤٦');
+	});
+
+	it('renders Ramadan 1446 with English locale and Latin digits [rdp-500]', async () => {
+		await render(
+			`<hlm-calendar calendar="islamic-umalqura" locale="en-US" numerals="latn" showWeekNumber [showOutsideDays]="true" [today]="today" />`,
+			{
+				imports: [...HlmCalendarImports],
+				providers: [provideHijriDateAdapter()],
+				componentProperties: { today: ramadan8 },
+			},
+		);
+		expect(caption()).toHaveAccessibleName('Ramadan 1446');
+		expect(today().textContent?.trim()).toBe('8');
+	});
+});
