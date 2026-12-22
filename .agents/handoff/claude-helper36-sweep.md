@@ -6,10 +6,7 @@ scroller, questionnaire, composite, command.
 ## State
 
 - Last fully gated sha: none yet (the base is main `fe0627fc`).
-- Red test: `helper36-engine-tests/drw-288.spec.ts.txt` (belongs to `libs/brain/drawer-next/src/lib`).
-- Parked, green with its patch: `helper36-engine-tests/ngtoast-113-114.spec.ts.txt` and
-  `toast-provider-untracked.patch.txt` (both for `libs/brain/toast-next/src/lib`). The spec needs
-  `effect()`, which `tools/eslint/next-generation.cjs:27` forbids in the specs of a `-next` library.
+- No red or parked tests.
 
 ## Sort of the 53 open traces
 
@@ -25,20 +22,15 @@ scroller, questionnaire, composite, command.
 
 ## Done on this branch
 
-- Composite `cmp-148`, `149`; drawer `drw-13`, `39` to `43`, `51`, `55`, `125`; message scroller `msc-34`, `35`,
-  `74`, `88` to `93`. Every port was proven to fail (mutations in the commit bodies).
-- The full `drawer-next` suite passed. The other gates have not run on these commits.
-
-## Waiting for the lead
-
-- `drw-171`, `drw-188`: measure a drag from its first move (question 153); changes existing assertions.
-- `qst-22`: no `name` on the fieldset by default, a config option keeps it; `old-qst-27` would run with the option.
-- `ngtoast-113`, `114`: `effect()` in the specs of `-next` libraries.
-- `drw-288`: belongs to `dialog-next`. The owner questions of column (d).
+- Every trace of toast, message scroller, questionnaire, composite and command. Drawer: all but `drw-171`, `drw-188`.
+- Scroll area: `ng-sa-1`, `ng-sa-2`. Open: `sa-4` to `sa-8` (PR 148), `sa-87`, `sa-95` (owner).
+- Shared: `BrnDialogPopup` stops composite keys inside a toolbar (`00ea6483`); `composite-next` has the marker
+  `data-composite-root`.
 
 ## Queue
 
-1. The answers above. 2. Merge main, full check list, explicit-state review, INTERIM report.
+1. `drw-171`, `drw-188`: measure a drag from its first move and move the popup before its axis is known, as Base UI's
+   `useSwipeDismiss.ts` does. Last unit; list every changed table row and ported assertion.
 
 ## Gotchas
 
@@ -49,3 +41,6 @@ scroller, questionnaire, composite, command.
   (`HeapProfiler.collectGarbage`), with the Angular plugin on. `drw-51` uses it.
 - shadcn's drain formula shrinks the room again on the resize it causes, so a scroll partway into the room ends at
   the live edge. Ported as it is.
+- `msc-74` depends on the 180 ms automatic-scroll timer, as in shadcn; its port stops `setTimeout`.
+- `sa-95`: plain objects are collected in the browser project (`drw-51`), so its note about a detached `<div>` never
+  being collected is worth a second look.

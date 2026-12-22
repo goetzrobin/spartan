@@ -23,6 +23,7 @@ describe('BrnToastProvider inside an effect, after the ng-primitives toast-updat
 
 		const progress = signal(1);
 		const runs: number[] = [];
+		// effect: the trace is about an app calling update() in its own effect
 		effect(
 			() => {
 				runs.push(progress());
@@ -49,6 +50,7 @@ describe('BrnToastProvider inside an effect, after the ng-primitives toast-updat
 	it('does not make an effect that calls show() follow the context of the toast [ngtoast-114]', async () => {
 		const toast = await renderToastHost();
 		const ids: string[] = [];
+		// effect: the trace is about an app calling add() in its own effect
 		effect(
 			() => {
 				ids.push(toast.provider.add({ title: 'First', timeout: 0 }));
@@ -68,6 +70,7 @@ describe('BrnToastProvider inside an effect, after the ng-primitives toast-updat
 	it('does not make an effect that adds a toast follow the inputs of the provider', async () => {
 		const toast = await renderToastHost();
 		const ids: string[] = [];
+		// effect: an app's own effect is what ran again when a provider input changed
 		effect(
 			() => {
 				ids.push(toast.provider.add({ title: 'Once', timeout: 0 }));

@@ -827,7 +827,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastRef.update() › inside an effect
 
 1. `ngtoast-113` **does not make an effect that calls update() follow the toasts** (browser)
+   `updateKey` is the counterpart of `restarts()`, see `ngtoast-112`. (`brn-toast-ngp-effects.spec.ts`)
 2. `ngtoast-114` **does not make an effect that calls show() follow the context of the toast** (browser)
+   Ported with `add()`. (`brn-toast-ngp-effects.spec.ts`)
 
 ### NgpToastRef.update()
 
