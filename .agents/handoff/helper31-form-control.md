@@ -46,7 +46,10 @@ A governor answers its member with the same outcome. The member emits only on `e
 - Do not nest registered elements: the outer one is remembered as the holder of the focus, so unregistering it loses the focus of the inner one.
 - A registration must be stable: register an element once, for as long as it is part of the control. The control remembers which registered element holds the focus, from its `focusin`. Unregistering and registering a focused element loses the focus until the next `focusin`; a test shows it.
 - With nothing registered after the first render the control warns in development. It does not throw, because parts may render later.
-- First user: the slider thumbs, for `sld-177`.
+- The host decides (helper36, pull request 240): the control listens on its host only and looks up the registered element
+  that holds the target. So Angular can replay a focus that came before hydration. An element outside the host throws,
+  or is never heard when it was not connected yet as it registered. An element inside a shadow root is not found either.
+- First user: the slider thumbs, `sld-177`, done in the same pull request.
 
 ## The last review, unedited
 
@@ -334,8 +337,8 @@ I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Nei
 ## A form that throws while it is told about a change
 
 Branch `claude/helper31-failed`, on helper30's `brnProgram` rule (pull request 241, `a51911f03`): a command
-that throws stops the rest of its own list, and the events in the queue are still stepped. The two belong in one pull
-request.
+that throws stops the rest of its own list, and the events in the queue are still stepped. This branch is the
+second pull request, on top of that one.
 
 - `report-change` is a step of its own. The pending kind `reporting` waits for `change-reported { id, write }`, which
   only the runner sends, and which it sends before it rethrows. The rules are in
