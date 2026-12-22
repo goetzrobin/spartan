@@ -98,9 +98,11 @@ function valueEmptied<Value, Cause>(state: BrnDatePickerTextState): BrnDatePicke
 	switch (state.kind) {
 		case 'showing':
 		case 'focused':
-		case 'editing':
 		case 'rejected': {
 			return brnDatePickerIgnored(state);
+		}
+		case 'editing': {
+			return state.asked ? brnDatePickerAccepted({ ...state, asked: false }) : brnDatePickerIgnored(state);
 		}
 		case 'proposing':
 		case 'awaiting-owner': {

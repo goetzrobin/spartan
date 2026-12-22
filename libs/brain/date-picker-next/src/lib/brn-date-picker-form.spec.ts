@@ -104,6 +104,22 @@ describe('a date picker in a blocked spartan form', () => {
 		expect(button.id).not.toBe(field().id);
 	});
 
+	it('gives focus and the label to the first of two triggers', async () => {
+		await blocked(`${trigger}<button brnDatePickerTrigger data-testid="other">other</button>`);
+		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveFocus());
+		expect(screen.getByText<HTMLLabelElement>('Day').control).toBe(screen.getByTestId('trigger'));
+	});
+
+	it('gives the label to a trigger that comes before a text field disabled by a binding', async () => {
+		await blocked(`${trigger}<input brnDatePickerInput aria-label="Date" [disabled]="true" />`);
+		expect(screen.getByText<HTMLLabelElement>('Day').control).toBe(screen.getByTestId('trigger'));
+	});
+
+	it('gives focus to the trigger when a fieldset disables the text field', async () => {
+		await blocked(`<fieldset disabled><input brnDatePickerInput aria-label="Date" /></fieldset>${trigger}`);
+		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveFocus());
+	});
+
 	it('gives focus to the trigger when there is no text field', async () => {
 		await blocked(trigger);
 		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveFocus());

@@ -59,6 +59,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-focused/read-only': { event: { type: 'input-focused' }, context: { readOnly: true } },
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' }, context: {} },
 	'field-disabled': { event: { type: 'field-disabled' }, context: { disabled: true } },
+	'field-disabled/only-the-field': { event: { type: 'field-disabled' }, context: {} },
 	'input-edited': { event: { type: 'input-edited', text: 'jun' }, context: {} },
 	'input-edited/disabled': { event: { type: 'input-edited', text: 'jun' }, context: { disabled: true } },
 	'input-edited/read-only': { event: { type: 'input-edited', text: 'jun' }, context: { readOnly: true } },

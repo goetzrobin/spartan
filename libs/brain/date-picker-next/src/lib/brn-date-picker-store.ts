@@ -51,8 +51,8 @@ export interface BrnDatePickerControlPart {
 
 export type BrnDatePickerTriggerRole = 'the-control' | 'beside-the-field';
 
-function usable(parts: readonly BrnDatePickerControlPart[]): BrnDatePickerControlPart | null {
-	return parts.filter((part) => !part.disabled()).at(-1) ?? null;
+function usable(parts: readonly BrnDatePickerControlPart[]): readonly BrnDatePickerControlPart[] {
+	return parts.filter((part) => !part.disabled());
 }
 
 @Injectable()
@@ -121,8 +121,12 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	public readonly displayText = computed(() => brnDatePickerText(BRN_DATE_PICKER_TEXT_INITIAL, this._context()));
 	public readonly placeholder = computed(() => this.control.value() === null);
 	public readonly valueIds = computed(() => brnRegistered(this._parts.state().values));
-	private readonly _usableField = computed(() => usable(brnRegistered(this._parts.state().inputs)));
-	private readonly _usable = computed(() => this._usableField() ?? usable(brnRegistered(this._parts.state().triggers)));
+	private readonly _usableField = computed(() => usable(brnRegistered(this._parts.state().inputs)).at(-1) ?? null);
+	private readonly _usable = computed(() => {
+		const field = this._usableField();
+		const triggers = usable(brnRegistered(this._parts.state().triggers));
+		return field === null ? triggers : [field, ...triggers];
+	});
 	public readonly hasField = computed(() => brnRegistered(this._parts.state().inputs).length > 0);
 	public readonly triggerRole = computed<BrnDatePickerTriggerRole>(() =>
 		this._usableField() === null ? 'the-control' : 'beside-the-field',
@@ -161,19 +165,19 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	}
 
 	public focusTarget(): HTMLElement | null {
-		return untracked(this._usable)?.element ?? null;
+		return untracked(this._usable).find(({ element }) => !element.matches(':disabled'))?.element ?? null;
 	}
 
 	public takesLabel(element: HTMLElement): boolean {
 		return untracked(() => {
 			const { inputs, triggers } = this._parts.state();
-			const taker = this._usable() ?? brnRegistered(inputs).at(-1) ?? brnRegistered(triggers).at(-1);
+			const taker = this._usable()[0] ?? brnRegistered(inputs).at(-1) ?? brnRegistered(triggers)[0];
 			return taker?.element === element;
 		});
 	}
 
-	public triggerPosition(element: HTMLElement): number {
-		return brnRegistered(this._parts.state().triggers).findIndex((part) => part.element === element);
+	public hasTrigger(): boolean {
+		return untracked(() => brnRegistered(this._parts.state().triggers).length > 0);
 	}
 
 	public positioningAnchor(): BrnAnchor | null {

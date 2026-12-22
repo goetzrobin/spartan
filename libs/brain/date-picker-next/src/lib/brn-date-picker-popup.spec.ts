@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrnCalendarImports } from '@spartan-ng/brain/calendar-next';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
@@ -135,6 +136,29 @@ describe('the place and the first day of the popup', () => {
 		await userEvent.click(trigger());
 		await screen.findByTestId('popup');
 		await vi.waitFor(() => expect(left()).toBeCloseTo(20, 0));
+	});
+
+	it('stays at its trigger, which still closes it, when a trigger before it is removed', async () => {
+		const first = signal(true);
+		const at = (testid: string, x: number): string =>
+			`<button brnDatePickerTrigger data-testid="${testid}" style="position: fixed; top: 100px; left: ${x}px">${testid}</button>`;
+		await render(
+			`<div brnDatePicker align="start">
+				@if (first()) { ${at('first', 0)} }
+				@if (true) { ${at('trigger', 20)} } @if (true) { ${at('last', 60)} }<brn-test-date-popup />
+			</div>`,
+			{ imports: datePickerImports, componentProperties: { first } },
+		);
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		const { id } = trigger();
+		first.set(false);
+		await vi.waitFor(() => expect(screen.queryByTestId('first')).toBeNull());
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(trigger().id).toBe(id);
+		expect(left()).toBeCloseTo(20, 0);
+		await userEvent.click(trigger());
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
 	});
 
 	it('is at the text field when the trigger beside it is pressed', async () => {

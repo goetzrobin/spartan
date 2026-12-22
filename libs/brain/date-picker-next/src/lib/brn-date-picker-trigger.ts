@@ -9,7 +9,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
@@ -80,6 +80,7 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _laterId = this._store.hasTrigger() ? inject(BrnIds).next('brn-date-picker-trigger-') : null;
 	private readonly _unregister = this._store.attach({
 		kind: 'trigger',
 		item: { element: this._element, disabled: () => this.disabled() },
@@ -96,9 +97,7 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	protected readonly _active = this._popover.isOpen;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
-		const position = this._store.triggerPosition(this._element);
-		const beside = position > 0 ? `${controlId}-trigger-${position + 1}` : `${controlId}-trigger`;
-		return toBrnTriggerId(this.id() ?? (position > 0 || this._store.hasField() ? beside : controlId));
+		return toBrnTriggerId(this.id() ?? this._laterId ?? (this._store.hasField() ? `${controlId}-trigger` : controlId));
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 	private readonly _field = computed<BrnDatePickerTriggerField>(() => {

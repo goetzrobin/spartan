@@ -18,6 +18,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'focused | accepted |',
 		'hidden-input-focused': 'showing | accepted | focus-control',
 		'field-disabled': 'showing | ignored |',
+		'field-disabled/only-the-field': 'showing | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'showing | ignored |',
 		'input-edited/read-only': 'showing | ignored |',
@@ -77,6 +78,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'focused | ignored |',
 		'hidden-input-focused': 'focused | accepted | focus-control',
 		'field-disabled': 'showing | accepted |',
+		'field-disabled/only-the-field': 'showing | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'focused | ignored |',
 		'input-edited/read-only': 'focused | ignored |',
@@ -136,6 +138,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'editing "june" | ignored |',
 		'hidden-input-focused': 'editing "june" | accepted | focus-control',
 		'field-disabled': 'showing | accepted |',
+		'field-disabled/only-the-field': 'showing | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'editing "june" | ignored |',
 		'input-edited/read-only': 'editing "june" | ignored |',
@@ -205,6 +208,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'editing/asked "june" | ignored |',
 		'hidden-input-focused': 'editing/asked "june" | accepted | focus-control',
 		'field-disabled': 'showing | accepted |',
+		'field-disabled/only-the-field': 'showing | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'editing/asked "june" | ignored |',
 		'input-edited/read-only': 'editing/asked "june" | ignored |',
@@ -252,7 +256,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-blurred/read-only': 'showing | accepted |',
 		'input-blurred/disabled': 'showing | accepted |',
 		'value-changed': 'focused | accepted |',
-		'value-changed/cleared': 'editing/asked "june" | ignored |',
+		'value-changed/cleared': 'editing "june" | accepted |',
 		'proposal-settled/taken': 'editing/asked "june" | ignored |',
 		'proposal-settled/refused': 'editing/asked "june" | ignored |',
 		'proposal-settled/refused-over-nothing': 'editing/asked "june" | ignored |',
@@ -274,6 +278,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'proposing/focused "nope" | accepted |',
 		'hidden-input-focused': 'proposing "nope" | accepted | focus-control',
 		'field-disabled': 'proposing "nope" | ignored |',
+		'field-disabled/only-the-field': 'proposing "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'proposing "nope" | ignored |',
 		'input-edited/read-only': 'proposing "nope" | ignored |',
@@ -336,6 +341,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'proposing/focused "nope" | ignored |',
 		'hidden-input-focused': 'proposing/focused "nope" | accepted | focus-control',
 		'field-disabled': 'proposing "nope" | accepted |',
+		'field-disabled/only-the-field': 'proposing "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'proposing/focused "nope" | ignored |',
 		'input-edited/read-only': 'proposing/focused "nope" | ignored |',
@@ -400,6 +406,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'awaiting-owner/focused "nope" | accepted |',
 		'hidden-input-focused': 'awaiting-owner "nope" | accepted | focus-control',
 		'field-disabled': 'awaiting-owner "nope" | ignored |',
+		'field-disabled/only-the-field': 'awaiting-owner "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'awaiting-owner "nope" | ignored |',
 		'input-edited/read-only': 'awaiting-owner "nope" | ignored |',
@@ -463,6 +470,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'awaiting-owner/focused "nope" | ignored |',
 		'hidden-input-focused': 'awaiting-owner/focused "nope" | accepted | focus-control',
 		'field-disabled': 'awaiting-owner "nope" | accepted |',
+		'field-disabled/only-the-field': 'awaiting-owner "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'awaiting-owner/focused "nope" | ignored |',
 		'input-edited/read-only': 'awaiting-owner/focused "nope" | ignored |',
@@ -530,6 +538,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'rejected/focused "nope" | accepted |',
 		'hidden-input-focused': 'rejected "nope" | accepted | focus-control',
 		'field-disabled': 'rejected "nope" | ignored |',
+		'field-disabled/only-the-field': 'rejected "nope" | ignored |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'rejected "nope" | ignored |',
 		'input-edited/read-only': 'rejected "nope" | ignored |',
@@ -596,6 +605,7 @@ const table: Record<TextRow, Record<TextColumn, string>> = {
 		'input-focused/read-only': 'rejected/focused "nope" | ignored |',
 		'hidden-input-focused': 'rejected/focused "nope" | accepted | focus-control',
 		'field-disabled': 'rejected "nope" | accepted |',
+		'field-disabled/only-the-field': 'rejected "nope" | accepted |',
 		'input-edited': 'editing "jun" | accepted |',
 		'input-edited/disabled': 'rejected/focused "nope" | ignored |',
 		'input-edited/read-only': 'rejected/focused "nope" | ignored |',
@@ -792,6 +802,16 @@ describe('the text of the date picker field', () => {
 		expect(brnDatePickerText(nextBrnDatePickerText(visited, changed, held).state, held)).toBe('edit may');
 		const gone = nextBrnDatePickerText(visited, blur, locked).state;
 		expect(brnDatePickerText(nextBrnDatePickerText(gone, changed, held).state, held)).toBe('display may');
+	});
+
+	it('asks the owner again about a refused text when the date was emptied meanwhile', () => {
+		const held = [focus, type('june'), enter, refusal].reduce<BrnDatePickerTextState>(
+			(state, event) => nextBrnDatePickerText(state, event, textContext({ value: 'may' })).state,
+			{ kind: 'showing' },
+		);
+		const emptied = nextBrnDatePickerText(held, changed, textContext()).state;
+		const { commands: asked } = nextBrnDatePickerText(emptied, blur, textContext());
+		expect(asked).toEqual([expect.objectContaining({ type: 'propose-value', value: 'june' })]);
 	});
 
 	it('asks the owner once about a text: the blur after Enter or the down arrow does not ask again', () => {
