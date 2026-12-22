@@ -7,7 +7,9 @@ import {
 	ViewContainerRef,
 	booleanAttribute,
 	computed,
+	contentChild,
 	contentChildren,
+	forwardRef,
 	inject,
 	input,
 	output,
@@ -20,7 +22,14 @@ import {
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
-import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_ANCHOR_SOURCE,
+	BRN_POPOVER_MODAL,
+	type BrnAnchor,
+	BrnPopover,
+	type BrnPopoverAnchorSource,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 import {
 	type BrnSelectItemEquality,
 	type BrnSelectItemToString,
@@ -30,6 +39,7 @@ import {
 } from '@spartan-ng/brain/select-next';
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { injectBrnComboboxConfig } from './brn-combobox-config';
+import { BrnComboboxInputGroup } from './brn-combobox-input-area';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
@@ -181,6 +191,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
+		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnCombobox) },
 	],
 	hostDirectives: [
 		{
@@ -190,7 +201,17 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		},
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'anchor',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
@@ -198,7 +219,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		'[attr.data-disabled]': '_control.disabled() ? "" : null',
 	},
 })
-export class BrnCombobox implements OnChanges, OnInit {
+export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	public readonly autoComplete = input<string | undefined>(undefined);
 	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
@@ -229,6 +250,7 @@ export class BrnCombobox implements OnChanges, OnInit {
 	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
 	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
 	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
+	private readonly _inputGroup = contentChild(BrnComboboxInputGroup, { descendants: true });
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _control = inject(BRN_FORM_CONTROL);
 	public readonly api = this._popover.api;
@@ -253,5 +275,12 @@ export class BrnCombobox implements OnChanges, OnInit {
 		this._container.createComponent(BrnComboboxInputs, { injector: this._injector });
 		const given = this.inputValue() ?? this.defaultInputValue();
 		if (given !== undefined) this._injector.get(BrnComboboxStore).inputValueInputChanged(given);
+	}
+
+	public positioningAnchor(): BrnAnchor | null {
+		const store = this._injector.get(BrnComboboxStore);
+		const given = this._popover.anchor() ?? null;
+		if (given !== null || store.inputInsidePopup()) return given;
+		return this._inputGroup()?.element ?? store.input();
 	}
 }

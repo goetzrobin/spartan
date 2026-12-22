@@ -7038,6 +7038,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+          {
             "name": "side",
             "required": false,
             "type": "Setting<'side'>",
@@ -7494,6 +7499,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
           {
             "name": "side",
