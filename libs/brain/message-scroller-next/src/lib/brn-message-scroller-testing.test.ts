@@ -8,7 +8,6 @@ import { BRN_MESSAGE_SCROLLER_ENGINE, type BrnMessageScrollerEngine } from './br
 import { BrnMessageScrollerItem } from './brn-message-scroller-item';
 import { BrnMessageScrollerProvider } from './brn-message-scroller-provider';
 import { BrnMessageScrollerRoot } from './brn-message-scroller-root';
-import { BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY } from './brn-message-scroller-token';
 import { BrnMessageScrollerViewport } from './brn-message-scroller-viewport';
 import type {
 	BrnMessageScrollerDefaultScrollPosition,
@@ -117,7 +116,11 @@ export function endTheAutomaticScroll(view: {
 	readonly fixture: { detectChanges(): void };
 	getByTestId(id: string): HTMLElement;
 }): void {
-	vi.advanceTimersByTime(BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY);
+	vi.advanceTimersByTime(179);
+	view.fixture.detectChanges();
+	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
+
+	vi.advanceTimersByTime(1);
 	view.fixture.detectChanges();
 	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(false);
 }
