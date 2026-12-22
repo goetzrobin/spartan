@@ -5,6 +5,8 @@ export type BrnRegionFocusEvent<Region> =
 	| { readonly type: 'region-left'; readonly region: Region }
 	| { readonly type: 'region-removed'; readonly region: Region };
 
+export type BrnRegionFocusOutsideEvent = never;
+
 export interface BrnRegionFocusCommand {
 	readonly type: 'lose-focus';
 }
