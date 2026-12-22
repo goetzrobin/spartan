@@ -61,4 +61,8 @@ describe('a tooltip root that gets the 1.x content', () => {
 			'a bare brnTooltip': [],
 		});
 	});
+
+	it('compiles without strictTemplates, where the root throws instead', { timeout: 60_000 }, () => {
+		expect(Object.values(errorsOf(false)).flat()).toEqual([]);
+	});
 });

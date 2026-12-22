@@ -14,7 +14,8 @@ function render(template: string): void {
 
 const rest =
 	'In 2.0 it is only the root and shows no content of its own. ' +
-	'Fix: wrap the trigger in an element with `brnTooltip` and write the content in `brnTooltipPopup`.';
+	'Fix: wrap the trigger in an element with `brnTooltip`, put `brnTooltipTrigger` on it and write ' +
+	'the content in an element with `brnTooltipPopup` and `*brnTooltipPortal`.';
 
 describe('brnTooltip with the 1.x content, in a template that is not type checked', () => {
 	it.each([
