@@ -6,3 +6,6 @@ Secondary entry point of `@spartan-ng/brain`. It can be used by importing from `
 
 One picker takes one text field and one input group. The popup is placed at the group, else at the text field,
 else at the trigger that opened it. It is never placed at the clear button.
+
+A picker with several triggers gives its own `id` to the first one. A trigger that is added later keeps the id it
+got, also when the first one is removed. Set `id` on a trigger that a `<label for>` of yours points at.

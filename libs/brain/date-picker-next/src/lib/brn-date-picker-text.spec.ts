@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { BrnJalaliDateAdapter, provideDateAdapter } from '@spartan-ng/brain/date-time';
+import { BrnJalaliDateAdapter, provideDateAdapter, provideHijriDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { BrnFormControl, type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
@@ -132,6 +132,25 @@ describe('a typed text and a typed time', () => {
 
 	it('asks for a parse function when the date adapter has dates of its own', async () => {
 		await expect(jalali('')).rejects.toThrow(BRN_DATE_PICKER_PARSE_MISSING);
+	});
+
+	it.each(['1900-01-01', '2100-01-01'])('refuses a typed date its calendar does not have (%s)', async (text) => {
+		const changed = vi.fn();
+		await render(
+			`<div brnDatePicker [parse]="parse" (valueChange)="changed($event)"><input brnDatePickerInput aria-label="Date" /></div>`,
+			{
+				imports: datePickerImports,
+				providers: provideHijriDateAdapter(),
+				componentProperties: { changed, parse: (day: string) => new Date(`${day}T00:00:00`) },
+			},
+		);
+		await typed(text);
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
+		expect(changed).not.toHaveBeenCalled();
+		await typed('2025-06-15');
+		await left();
+		expect(changed).toHaveBeenCalledExactlyOnceWith(new Date(2025, 5, 15));
 	});
 
 	it('takes the parse function of such an adapter', async () => {

@@ -73,10 +73,24 @@ describe('a date picker opened by its trigger', () => {
 				await userEvent.keyboard('{Enter}');
 			}
 			await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+			await vi.waitFor(() => expect(trigger()).toHaveFocus());
 			expect(changed).not.toHaveBeenCalled();
 			expect(trigger()).toHaveTextContent('Sat Jun 15 2024');
 		},
 	);
+
+	it('does not pick again while Enter is held down', async () => {
+		const changed = vi.fn();
+		await picker('closeOnSelect (valueChange)="changed($event)"', { changed });
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		const held = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, repeat: true });
+		dayOf(at(2024, 6, 15)).dispatchEvent(held);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(held.defaultPrevented).toBe(true);
+		expect(changed).not.toHaveBeenCalled();
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+	});
 
 	it('stays open on the day a required picker has already without closeOnSelect', async () => {
 		await picker('required [defaultValue]="date"', { date: at(2024, 6, 15) });

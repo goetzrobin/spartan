@@ -1,5 +1,5 @@
 import { afterNextRender, computed, inject, Injectable, Injector, type Provider, untracked } from '@angular/core';
-import { brnCalendarIsoDay, brnCalendarUnavailable } from '@spartan-ng/brain/calendar-next';
+import { brnCalendarIsoDay, brnCalendarNavMonths, brnCalendarUnavailable } from '@spartan-ng/brain/calendar-next';
 import { BrnIds, brnProgram, type BrnProgramOutcome, brnRegistered } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import {
@@ -97,8 +97,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 			dates: this._dates,
 			min: this.options.min() ?? null,
 			max: this.options.max() ?? null,
-			navStart: null,
-			navEnd: null,
+			supported: this._dates.supportedDates(),
+			...brnCalendarNavMonths(this._dates, null, null),
 			dateDisabled: this.options.dateDisabled() ?? false,
 			dateHidden: false,
 		};
