@@ -1,5 +1,7 @@
 # Handoff: the 1.x combobox in `Names 2.0 does not have` (helper38)
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 Branch `claude/helper38-combobox-names`. Report only, no fix.
 
 - The combobox is in the check that already reports names from several maps, and not in a check of its own. So its messages
@@ -41,7 +43,7 @@ Findings 1, 2 (spread and quotes), 4, 5 and 6 are fixed after it; 3 is for the o
 
 **Verdict: approve.** Nothing blocks. The low findings are worth fixing here or in a follow-up. Reviewed: `1a77c953c` against its parent `1ee1a3c54`.
 
-Paths are under `/home/user/spartan`. `removed-names-2.ts` is `libs/cli/src/generators/healthcheck/healthchecks/removed-names-2.ts`.
+Paths are under the repository root. `removed-names-2.ts` is `libs/cli/src/generators/healthcheck/healthchecks/removed-names-2.ts`.
 
 ## Findings
 

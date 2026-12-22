@@ -1,8 +1,10 @@
 explicit-state: changes needed
 
+Replaced later: 2 machine paths by paths relative to the repository and Base UI. Nothing else was edited.
+
 There is no blocker. One finding falls in the scope of the change (F1). The rest are notes or older than the change. I read everything at commit 421934e45, which is the checked-out HEAD, and ran no tests, ratchet, lint, tsc or build. My only script parsed two rows of the table spec and compared them.
 
-Paths are under `/home/user/spartan/libs/brain/popover-next/src/lib/` unless a library is named. "BUI" is `/tmp/claude-0/s/898061016637/scratchpad/baseui/package/utils/popups/interactions/`.
+Paths are under `libs/brain/popover-next/src/lib/` unless a library is named. "BUI" is `utils/popups/interactions/`.
 
 ## Findings
 
