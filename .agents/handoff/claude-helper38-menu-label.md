@@ -152,3 +152,29 @@ WHAT HELD
 
 The worktree is clean, probe files deleted, nothing committed or pushed.
 ```
+
+## Confirmation of 990df1f1e by the same agent, unedited
+
+The gap it names is closed in the commit after it.
+
+```text
+Confirmation: approve
+
+A. Closed. The `'\''` input is left alone, and so is the same with `"\""`. Harmless escapes (`'\''`, `'\\'`) are still rewritten, and the output parses without an error.
+
+B. Closed. A 2.0 dropdown in a 2.0 context content, in a 1.x context menu, in a 1.x list alone and in a 1.x dropdown gives one finding, from the dropdown check. A context content with two labels of its own plus a dropdown in it gives 2 + 1. One template opened by three triggers still gives one per menu, as intended.
+
+C. Closed. An element that is group and label is not reported, and the rewrite adds no second group around it.
+
+Comparison with 3676c5d52: 320 menu files of the repo, all three menus plus lists alone. The findings are identical in every file, label-group included (22 in both).
+
+menus-2 and menus-2-rewrite: 263 pass.
+
+One new gap, low, not blocking: a label in the 2.0 root of a submenu but outside its content is no longer reported:
+`<hlm-dropdown-menu-content><ng-container hlmDropdownMenuSub>LABEL<button hlmDropdownMenuSubTrigger>…`
+Old: one finding. New: none. `LISTS_OF_1X` also matches the attribute `hlmDropdownMenuSub`, which is a root in 2.0, so that root counts as the nearest list and the content check skips the label. It should throw in 2.0 (reasoned, not run). The markup is unusual and no file in the repo has it. Fix it or name it in the handoff.
+
+Not run: browser test (unchanged in this commit), lint, typecheck, nx.
+
+The worktree is clean, probe files deleted, nothing committed or pushed.
+```

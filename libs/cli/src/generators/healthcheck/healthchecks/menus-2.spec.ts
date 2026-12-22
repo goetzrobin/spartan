@@ -140,6 +140,7 @@ describe.each(MENUS)('$component 2.0 healthcheck', ({ component, name, map }) =>
 			expect(rowsFound(content(`<${own('group')}>${label}</${own('group')}>`))).toEqual([]);
 			expect(rowsFound(content(`<${own('radio-group')}>${label}</${own('radio-group')}>`))).toEqual([]);
 			expect(rowsFound(content(`<b hlm${name}Group hlm${name}Label>L</b>`))).toEqual([]);
+			expect(rowsFound(content(`<ng-container hlm${name}Sub>${label}</ng-container>`))).toEqual(['label-group']);
 		});
 
 		it('is reported one time when the template of its submenu stands in the list', () => {

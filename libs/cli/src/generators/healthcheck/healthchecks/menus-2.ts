@@ -386,6 +386,8 @@ function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[], l
 	const groups = tags.filter((tag) => isNamed(tag, GROUPS));
 	const grouped = new Set(groups.flatMap((group) => [group, ...tagsInside(text, tags, group)]));
 	const lists = tags
+		// the root of a 2.0 menu has the name of a list of 1.x
+		.filter(({ name }) => name !== 'ng-container')
 		.filter((tag) => [LISTS_OF_1X, ...Object.values(CONTENTS)].some((name) => isNamed(tag, name)))
 		.map((tag) => ({ tag, inside: new Set(tagsInside(text, tags, tag)) }));
 	return labels
