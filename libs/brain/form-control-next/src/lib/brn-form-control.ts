@@ -66,8 +66,8 @@ const SELF = { self: true, optional: true } as const;
 	],
 	hostDirectives: [BrnFieldBinding],
 	host: {
-		'(focusin)': '_focusedIn($event)',
-		'(focusout)': '_focusedOut($event)',
+		'(focusin)': 'focusRegions.hostFocusedIn($event)',
+		'(focusout)': 'focusRegions.hostFocusedOut($event)',
 	},
 })
 export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlValueAccessor, OnChanges, OnInit {
@@ -179,11 +179,13 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
 	});
 
-	public readonly focusRegions = new BrnFormControlRegions(this._element, {
-		focused: (event: FocusEvent) => {
-			this._focusedIn(event);
+	private readonly _focusScope = this._options.focusScope ?? 'host';
+	public readonly focusRegions = new BrnFormControlRegions(this._element, this._focusScope, this._browser, {
+		focused: (event) => {
+			this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
+			this._binding.send({ type: 'control-focused', source: this._source, role: untracked(this._governance).kind });
 		},
-		blurred: () => this._program.send({ type: 'blurred' }),
+		left: (event) => this._program.send(event),
 	});
 	public readonly state = this._program.state;
 	private readonly _views = brnFormControlSignals(this._program.state, this._options, this._governance, this._binding);
@@ -205,7 +207,12 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));
 	public readonly inField = this._binding.inField;
-	protected readonly _rendered = afterNextRender(() => this._program.send({ type: 'rendered' }));
+	protected readonly _rendered = afterNextRender({
+		mixedReadWrite: () => this._program.send({ type: 'rendered' }),
+		read: () => {
+			this.focusRegions.rendered();
+		},
+	});
 
 	ngOnChanges(changes: SimpleChanges<BrnFormControl<Value>>): void {
 		for (const event of brnFormControlInputEvents(this, changes)) this._program.send(event);
@@ -287,14 +294,5 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public setDisabledState(disabled: boolean): void {
 		this._program.send({ type: 'form-disabled-changed', disabled });
-	}
-
-	protected _focusedIn(event: FocusEvent): void {
-		this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
-		this._binding.send({ type: 'control-focused', source: this._source, role: untracked(this._governance).kind });
-	}
-
-	protected _focusedOut(event: FocusEvent): void {
-		this.focusRegions.focusedOut(event);
 	}
 }

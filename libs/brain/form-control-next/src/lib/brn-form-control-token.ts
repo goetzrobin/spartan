@@ -49,12 +49,15 @@ export interface BrnFormControlFieldState {
 	readonly touched: boolean;
 }
 
+export type BrnFormControlFocusScope = 'host' | 'registered';
+
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
 	readonly equalProposal: BrnEqualProposal | (() => BrnEqualProposal);
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
+	readonly focusScope?: BrnFormControlFocusScope;
 	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
 	parseInput?(raw: unknown): Value | undefined;
