@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, type Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from '@spartan-ng/brain/popover';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 interface Host {
 	readonly changes: unknown[];
@@ -81,22 +82,28 @@ const DISMISSALS: [string, () => void][] = [
 	],
 ];
 
-describe.each(DISMISSALS)('A popover that starts open, after %s', (_, dismiss) => {
-	it.each<[string, Type<Host>, unknown[], boolean]>([
-		['closes with state="open" of 1.x', StateOpenHost, ['open', 'closed'], false],
-		['closes with defaultOpen, which replaces it', DefaultOpenHost, [false], false],
-		['stays open with a bound open that nobody writes back', BoundOpenHost, [false], true],
-	])('%s', async (_name, host, changes, staysOpen) => {
-		const fixture = TestBed.createComponent(host);
-		await settle(fixture);
-		expect(isOpen()).toBe(true);
+describe.each(brnChangeDetectionModes)('A popover that starts open (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
 
-		dismiss();
-		await vi.waitFor(() => expect(fixture.componentInstance.changes).toEqual(changes));
-		await settle(fixture);
+	describe.each(DISMISSALS)('after %s', (_, dismiss) => {
+		it.each<[string, Type<Host>, unknown[], boolean]>([
+			['closes with state="open" of 1.x', StateOpenHost, ['open', 'closed'], false],
+			['closes with defaultOpen, which replaces it', DefaultOpenHost, [false], false],
+			['stays open with a bound open that nobody writes back', BoundOpenHost, [false], true],
+		])('%s', async (_name, host, changes, staysOpen) => {
+			const fixture = TestBed.createComponent(host);
+			await settle(fixture);
+			expect(isOpen()).toBe(true);
 
-		await vi.waitFor(() => expect(isOpen()).toBe(staysOpen));
-		expect(fixture.componentInstance.changes).toEqual(changes);
-		fixture.destroy();
+			dismiss();
+			await vi.waitFor(() => expect(fixture.componentInstance.changes).toEqual(changes));
+			await settle(fixture);
+
+			await vi.waitFor(() => expect(isOpen()).toBe(staysOpen));
+			expect(fixture.componentInstance.changes).toEqual(changes);
+			fixture.destroy();
+		});
 	});
 });
