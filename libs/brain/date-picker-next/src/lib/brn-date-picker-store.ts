@@ -25,7 +25,7 @@ import {
 import { BRN_DATE_PICKER_DEFAULTS, type BrnDatePickerFormat } from './brn-date-picker-config';
 import { BRN_DATE_PICKER_OPTIONS, type BrnDatePickerOptions } from './brn-date-picker-options';
 import { brnRunDatePickerCommand } from './brn-date-picker-runner';
-import { brnSameWallTime } from './brn-date-picker-wall';
+import { brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
 import {
 	BRN_DATE_PICKER_NO_PARTS,
 	type BrnDatePickerPart,
@@ -238,14 +238,16 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		const typed = this.options.parse()(text) ?? null;
 		if (typed === null || Number.isNaN(this._plain.getTime(typed))) return { kind: 'invalid' };
 		const dates = this._dates();
-		const value = dates === this._plain ? typed : brnSameWallTime(this._plain, dates, typed);
+		const value = dates === this._plain ? typed : brnSameWallDay(this._plain, dates, typed);
 		const { supported } = this._reach();
 		return brnCalendarSupports({ dates, supported }, value) ? { kind: 'parsed', value } : { kind: 'invalid' };
 	}
 
 	private _formatted(format: BrnDatePickerFormat<D>): BrnDatePickerFormat<D> {
 		const dates = this._dates();
-		return dates === this._plain ? format : (date) => format(brnSameWallTime(dates, this._plain, date));
+		return dates === this._plain
+			? format
+			: (date) => format(Number.isNaN(this._plain.getTime(date)) ? date : brnSameWallTime(dates, this._plain, date));
 	}
 
 	public zoneChanged(previous: string | undefined): void {

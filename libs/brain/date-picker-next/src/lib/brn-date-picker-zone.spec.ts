@@ -1,22 +1,24 @@
 import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { BrnCalendarImports } from '@spartan-ng/brain/calendar-next';
+import { BrnNativeDateAdapter, BrnZonedDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { BrnDatePickerImports } from '../index';
 import { editFormat, field, parse } from './brn-date-picker-host.test';
+import { brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
 
 const EAST = 'Pacific/Kiritimati';
 const WEST = 'Pacific/Pago_Pago';
 const dayIn = (zone: string, day: Date): string =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: zone, dateStyle: 'short' }).format(day);
 
-async function picker(zone: string | undefined, calendar = '') {
+async function picker(zone: string | undefined, calendar = '', attributes = '', properties: object = {}) {
 	const timeZone = signal(zone);
 	const view = await render(
 		`<form>
-			<div brnDatePicker name="day" [timeZone]="timeZone()" [editFormat]="editFormat" [displayFormat]="editFormat" [parse]="parse">
+			<div brnDatePicker name="day" [timeZone]="timeZone()" [editFormat]="editFormat" [displayFormat]="editFormat" [parse]="parse" ${attributes}>
 				<input brnDatePickerInput aria-label="Date" />
 				<button brnDatePickerTrigger data-testid="trigger">Open</button>
 				<brn-date-picker-inputs />
@@ -45,6 +47,7 @@ async function picker(zone: string | undefined, calendar = '') {
 				timeZone,
 				editFormat,
 				parse,
+				...properties,
 				start: new Date(Date.UTC(2025, 5, 15, 12)),
 				label: (day: Date) => dayIn(timeZone() ?? Intl.DateTimeFormat().resolvedOptions().timeZone, day),
 			},
@@ -101,6 +104,31 @@ describe('a date picker in another time zone', () => {
 		);
 	});
 
+	it('keeps min, max and closed days in its time zone', async () => {
+		const limits = '[min]="min" [max]="max" [dateDisabled]="closed"';
+		await picker(EAST, '', limits, {
+			min: new BrnZonedDateAdapter(EAST).create({ year: 2025, month: 5, day: 5 }),
+			max: new BrnZonedDateAdapter(EAST).create({ year: 2025, month: 5, day: 25 }),
+			closed: (day: Date) => dayIn(EAST, day) === '2025-06-18',
+		});
+		await opened();
+		const open = [...document.querySelectorAll<HTMLButtonElement>('[data-brn-calendar-day]')]
+			.filter((day) => !day.disabled)
+			.map((day) => day.getAttribute('aria-label'));
+		expect([open.at(0), open.at(-1), open.length, open.includes('2025-06-18')]).toEqual([
+			'2025-06-05',
+			'2025-06-25',
+			20,
+			false,
+		]);
+	});
+
+	it('shows an invalid date of the parent as the format does, and submits nothing', async () => {
+		await picker(EAST, '', '[value]="value"', { value: new Date(Number.NaN) });
+		expect(field()).toHaveValue('NaN/NaN/NaN');
+		expect(submitted()).toBe('');
+	});
+
 	it('is an error on the calendar, which says where the time zone belongs', async () => {
 		const errors: string[] = [];
 		const caught = (event: ErrorEvent): void => {
@@ -120,5 +148,31 @@ describe('a date picker in another time zone', () => {
 		} finally {
 			window.removeEventListener('error', caught, { capture: true });
 		}
+	});
+});
+
+describe('the same day and time in the adapter of another time zone', () => {
+	const cairo = new BrnZonedDateAdapter('Africa/Cairo');
+	const london = new BrnZonedDateAdapter('Europe/London');
+	const iso = (date: Date): string => date.toISOString();
+
+	it('is the start of the day when the day began later than midnight in the first one', () => {
+		const typed = cairo.startOfDay(cairo.create({ year: 2025, month: 3, day: 25, hour: 12 }));
+		expect(cairo.getHours(typed)).toBe(1);
+		expect(iso(brnSameWallDay(cairo, london, typed))).toBe('2025-04-24T23:00:00.000Z');
+	});
+
+	it('keeps a time of the day', () => {
+		const typed = cairo.create({ year: 2025, month: 5, day: 18, hour: 14, minute: 30, second: 0, millisecond: 0 });
+		expect(iso(brnSameWallDay(cairo, london, typed))).toBe('2025-06-18T13:30:00.000Z');
+		expect(iso(brnSameWallTime(london, cairo, new Date('2025-06-18T13:30:00Z')))).toBe('2025-06-18T11:30:00.000Z');
+	});
+
+	it('is an error that names provideDateAdapterInZone when the two count other years', () => {
+		const native = new BrnNativeDateAdapter();
+		const buddhist = Object.assign(Object.create(native), { getYear: (date: Date) => native.getYear(date) + 543 });
+		expect(() => brnSameWallTime(buddhist, london, new Date(Date.UTC(2025, 5, 18)))).toThrow(
+			/count different years \(2568 and 2025\).*Fix: .*provideDateAdapterInZone/,
+		);
 	});
 });
