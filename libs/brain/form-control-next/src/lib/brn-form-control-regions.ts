@@ -9,6 +9,13 @@ import {
 	nextBrnRegistrations,
 } from '@spartan-ng/brain/core';
 import type { BrnFormControlFocusScope } from './brn-form-control-token';
+import {
+	BRN_REGION_FOCUS_NONE,
+	type BrnRegionFocus,
+	type BrnRegionFocusCommand,
+	type BrnRegionFocusEvent,
+	nextBrnRegionFocus,
+} from './model/brn-form-control-region-focus';
 
 export const BRN_FORM_CONTROL_NO_REGION =
 	"BrnFormControl: no focus region is registered. The control was provided with `focusScope: 'registered'`, so it notices no focus and the field is never touched or blurred. Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.";
@@ -26,18 +33,32 @@ export class BrnFormControlRegions {
 		null
 	>({ initial: BRN_NO_REGISTRATIONS, update: nextBrnRegistrations, run: () => undefined });
 
+	private readonly _held = brnProgram<
+		BrnRegionFocus<HTMLElement>,
+		BrnRegionFocusEvent<HTMLElement>,
+		BrnRegionFocusCommand,
+		null
+	>({
+		initial: BRN_REGION_FOCUS_NONE,
+		update: nextBrnRegionFocus,
+		run: () => {
+			if (this._scope === 'registered') this._focus.left({ type: 'focus-lost' });
+		},
+	});
+
 	constructor(
 		private readonly _host: HTMLElement,
 		private readonly _scope: BrnFormControlFocusScope,
-		private readonly _browser: boolean,
 		private readonly _focus: BrnFormControlFocus,
 	) {}
 
 	public register(element: HTMLElement): () => void {
 		const focusin = (event: FocusEvent) => {
+			this._held.send({ type: 'region-entered', region: element });
 			this._focus.focused(event);
 		};
 		const focusout = (event: FocusEvent) => {
+			if (!brnFocusStaysInside(element, event)) this._held.send({ type: 'region-left', region: element });
 			this._focusedOut(event);
 		};
 		element.addEventListener('focusin', focusin);
@@ -47,8 +68,7 @@ export class BrnFormControlRegions {
 			element.removeEventListener('focusin', focusin);
 			element.removeEventListener('focusout', focusout);
 			this._program.send({ type: 'unregistered', item: element });
-			if (this._browser && this._scope === 'registered' && !this._holdsFocus())
-				this._focus.left({ type: 'focus-lost' });
+			this._held.send({ type: 'region-removed', region: element });
 		};
 	}
 
@@ -63,13 +83,6 @@ export class BrnFormControlRegions {
 	public rendered(): void {
 		if (this._scope === 'host' || !isDevMode() || this._registered().length > 0) return;
 		console.warn(BRN_FORM_CONTROL_NO_REGION);
-	}
-
-	private _holdsFocus(): boolean {
-		return this._registered().some((region) => {
-			const root = region.getRootNode();
-			return (root instanceof Document || root instanceof ShadowRoot) && region.contains(root.activeElement);
-		});
 	}
 
 	private _registered(): readonly HTMLElement[] {

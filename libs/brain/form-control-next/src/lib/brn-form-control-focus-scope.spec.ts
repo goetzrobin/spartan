@@ -200,6 +200,20 @@ describe('BrnFormControl focus scope', () => {
 			expect(host.focused()).toBe(true);
 		});
 
+		it('keeps its focus when an unrelated element is unregistered while a popup holds the focus', async () => {
+			const view = await render(`<brn-test-registered-scope /><button data-testid="popup">popup</button>`, {
+				imports: [TestRegisteredScope],
+			});
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestRegisteredScope;
+			const unregister = control.focusRegions.register(screen.getByTestId('help'));
+			screen.getByTestId('first').focus();
+			control.popupChanged({ type: 'popup-opened' });
+			screen.getByTestId('popup').focus();
+			expect(control.focused()).toBe(true);
+			unregister();
+			expect(control.focused()).toBe(true);
+		});
+
 		it('loses the focus of an element that is registered again while focused, until the next focusin', async () => {
 			const view = await render(`<brn-test-registered-scope />`, { imports: [TestRegisteredScope] });
 			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestRegisteredScope;
@@ -217,7 +231,7 @@ describe('BrnFormControl focus scope', () => {
 
 		it('warns in development only, and no longer once an element is registered', () => {
 			const focus = { focused: vi.fn(), left: vi.fn() };
-			const regions = new BrnFormControlRegions(document.createElement('div'), 'registered', true, focus);
+			const regions = new BrnFormControlRegions(document.createElement('div'), 'registered', focus);
 			vi.stubGlobal('ngDevMode', false);
 			regions.rendered();
 			expect(warn).not.toHaveBeenCalled();

@@ -180,7 +180,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	private readonly _focusScope = this._options.focusScope ?? 'host';
-	public readonly focusRegions = new BrnFormControlRegions(this._element, this._focusScope, this._browser, {
+	public readonly focusRegions = new BrnFormControlRegions(this._element, this._focusScope, {
 		focused: (event) => {
 			this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
 			this._binding.send({ type: 'control-focused', source: this._source, role: untracked(this._governance).kind });

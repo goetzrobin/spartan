@@ -1,18 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { render } from '@testing-library/angular';
 import { BrnFormControl } from './brn-form-control';
 import { BRN_FORM_CONTROL, type BrnFormControlRef, provideBrnFormControl } from './brn-form-control-token';
 import type { BrnEqualProposal } from './model/brn-form-control-model';
 
-const answers = { equal: vi.fn<() => BrnEqualProposal>() };
+const equalProposal = signal<BrnEqualProposal>('refused');
 
 @Component({
 	selector: 'brn-test-equal',
 	providers: [
 		provideBrnFormControl<string>({
 			idPrefix: 'brn-test-equal-',
-			equalProposal: () => answers.equal(),
+			equalProposal,
 			empty: '',
 			parse: (raw) => (typeof raw === 'string' ? raw : ''),
 			equal: (a, b) => a === b,
@@ -27,7 +27,7 @@ class TestEqual {
 }
 
 async function renderEqual(answer: BrnEqualProposal) {
-	answers.equal.mockReturnValue(answer);
+	equalProposal.set(answer);
 	const form = new FormControl('a');
 	const reported: (string | null)[] = [];
 	form.valueChanges.subscribe((value) => reported.push(value));
@@ -61,14 +61,14 @@ describe('BrnFormControl equal proposals', () => {
 		expect(detailed.mock.calls).toEqual([['b']]);
 	});
 
-	it('asks the function again for every change', async () => {
+	it('reads the signal again for every change', async () => {
 		const { control, reported, detailed, settled } = await renderEqual('refused');
 		control.propose('a', 'item-press', null, settled);
 		expect(reported).toEqual([]);
-		answers.equal.mockReturnValue('reported');
+		equalProposal.set('reported');
 		control.propose('a', 'item-press', null, settled);
 		expect(reported).toEqual(['a']);
-		answers.equal.mockReturnValue('announced');
+		equalProposal.set('announced');
 		control.propose('a', 'item-press', null, settled);
 		expect(reported).toEqual(['a', 'a']);
 		expect(detailed.mock.calls).toEqual([['a']]);

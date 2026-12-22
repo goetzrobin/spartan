@@ -55,7 +55,7 @@ export type BrnFormControlFocusScope = 'host' | 'registered';
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
-	readonly equalProposal: BrnEqualProposal | (() => BrnEqualProposal);
+	readonly equalProposal: BrnEqualProposal | Signal<BrnEqualProposal>;
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
 	readonly focusScope?: BrnFormControlFocusScope;

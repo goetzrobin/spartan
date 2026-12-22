@@ -100,6 +100,19 @@ describe('an equal proposal', () => {
 		expect(back.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
 	});
 
+	test('a cancel in the queue compares the next proposal with the value the owner still gives', () => {
+		const first = nextBrnFormControlState(given, other, reportingEqual);
+		const second = nextBrnFormControlState(first.state, same, reportingEqual);
+		const third = nextBrnFormControlState(second.state, same, reportingEqual);
+		const emitted = nextBrnFormControlState(third.state, { type: 'change-announced', id: 1 }, reportingEqual);
+		expect(emitted.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', id: 2, value: false }));
+		const canceled = nextBrnFormControlState(emitted.state, { type: 'change-canceled', id: 2 }, reportingEqual);
+		expect(canceled.commands).toEqual([
+			{ type: 'settle-proposal', settle: asked, taken: false },
+			{ type: 'settle-proposal', settle: asked, taken: true },
+		]);
+	});
+
 	test('a queued proposal gets the answer that holds when the queue is worked off', () => {
 		const first = nextBrnFormControlState(bound, other, reportingEqual);
 		const queued = nextBrnFormControlState(first.state, other, reportingEqual);
