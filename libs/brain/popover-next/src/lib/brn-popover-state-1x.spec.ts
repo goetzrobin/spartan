@@ -96,6 +96,7 @@ describe.each(DISMISSALS)('A popover that starts open, after %s', (_, dismiss) =
 		await settle(fixture);
 
 		await vi.waitFor(() => expect(isOpen()).toBe(staysOpen));
+		expect(fixture.componentInstance.changes).toEqual(changes);
 		fixture.destroy();
 	});
 });
