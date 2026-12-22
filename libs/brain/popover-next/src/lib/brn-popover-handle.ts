@@ -125,7 +125,8 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * new name: every trigger reads its new id in this call. With `triggerRenamed="close"` the popup
 	 * closes if the id of its trigger changes.
 	 *
-	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. The popover
+	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. If it gives
+	 * one id for two, the trigger of the open popup keeps it, else the last trigger. The popover
 	 * needs it for an id that no trigger holds now, of a row that is out of the list for example. If
 	 * `newId` throws, no id has changed, and the next call has to start from the same old ids.
 	 *
@@ -152,11 +153,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (batch !== null) {
 			this._beforeRenames = to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
 		}
-		for (const [id, trigger] of this._triggers()) {
-			if (holdersBefore.get(id) !== trigger) target?.send({ type: 'trigger-mounted', trigger: id }, null);
-		}
 		if (known !== null && to !== null && to !== known) {
 			target?.send({ type: 'trigger-renamed', from: known, to }, null);
+		}
+		for (const [id, trigger] of this._triggers()) {
+			if (holdersBefore.get(id) !== trigger) target?.send({ type: 'trigger-mounted', trigger: id }, null);
 		}
 	}
 

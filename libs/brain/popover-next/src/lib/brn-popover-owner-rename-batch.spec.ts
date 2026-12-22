@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
@@ -10,19 +10,22 @@ import { toBrnTriggerId } from './model/brn-popover-model';
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [handle]="handle">
+		<div brnPopover [handle]="handle" [triggerId]="wanted()" [triggerRenamed]="mode()">
 			<div brnPopoverPopup *brnPopoverPortal>Popup</div>
 		</div>
 	`,
 })
 class HandleHost {
 	public readonly handle = createBrnPopoverHandle();
+	public readonly wanted = signal<string | undefined>(undefined);
+	public readonly mode = signal<'follow' | 'close'>('follow');
 }
 
 /** Buttons that a list reuses for its rows, under an owner that puts its own name before the row. */
 class Rows {
 	private readonly _names: { owner: string; idOf: ((row: string) => string) | null } = { owner: 'x', idOf: null };
-	public readonly handle = TestBed.createComponent(HandleHost).componentInstance.handle;
+	public readonly host = TestBed.createComponent(HandleHost).componentInstance;
+	public readonly handle = this.host.handle;
 	public readonly buttons: readonly { readonly element: HTMLElement; show(row: string): void; remove(): void }[];
 
 	constructor(rows: readonly string[]) {
@@ -305,7 +308,7 @@ it('keeps the payload of a removed trigger over a rename by the owner', async ()
 	expect(list.handle.payload()).toBe('row a');
 });
 
-it('a trigger that lost its id does not get it back by a rename of the owner', async () => {
+it('a trigger that lost its id does not get it back while the popover remembers it for the row that left', async () => {
 	const list = await opened(['a', 'b'], 'b');
 	list.buttons[0]?.show('b');
 	list.buttons[1]?.show('b');
@@ -350,9 +353,9 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		);
 		await settled();
 		expect(ids(list)).toEqual([
-			['t', list.buttons[0]?.element],
 			['x-a', list.buttons[1]?.element],
 			['x-c', list.buttons[2]?.element],
+			['t', list.buttons[0]?.element],
 		]);
 	});
 
@@ -375,8 +378,8 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		await settled();
 		list.ownerRenamed('y');
 		expect(ids(list)).toEqual([
-			['y-a', list.buttons[0]?.element],
 			['y-c', list.buttons[2]?.element],
+			['y-a', list.buttons[0]?.element],
 		]);
 	});
 
@@ -390,8 +393,8 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 			() => next.next().value ?? '',
 		);
 		expect(events()).toEqual([
-			{ type: 'trigger-mounted', trigger: 'x-a' },
 			{ type: 'trigger-mounted', trigger: 't' },
+			{ type: 'trigger-mounted', trigger: 'x-a' },
 		]);
 	});
 
@@ -406,8 +409,54 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		list.ownerRenamed('y');
 		expect(ids(list)).toEqual([['y-c', list.buttons[2]?.element]]);
 		expect(events()).toEqual([
-			{ type: 'trigger-mounted', trigger: 'y-c' },
 			{ type: 'trigger-renamed', from: 'x-a', to: 'y-a' },
+			{ type: 'trigger-mounted', trigger: 'y-c' },
 		]);
 	});
+
+	it('a popover that waits for the id goes to the trigger that holds it again, and stays there', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[1]?.show('a');
+		await settled();
+		list.buttons[1]?.remove();
+		await settled();
+		list.host.wanted.set('x-a');
+		await TestBed.tick();
+		expect(list.handle.triggerId()).toBeNull();
+		const names = ['x-a', 'x-c'];
+		const next = names[Symbol.iterator]();
+		list.call(
+			(id) => (id === 'x-a' ? 't' : id),
+			() => next.next().value ?? '',
+		);
+		await settled();
+		expect(list.handle.triggerId()).toBe('x-a');
+		expect(holder(list, 'x-a')).toBe(list.buttons[0]?.element);
+	});
+
+	it.each(['the owner', 'itself'])('a popup without a trigger stays, when %s gives it an id of its own', async (by) => {
+		const list = await shared();
+		list.handle.close();
+		await settled();
+		list.buttons[1]?.remove();
+		list.handle.open(null);
+		await settled();
+		const first = () => [...list.handle.triggers().values()][0]?.element;
+		expect(first()).toBe(list.buttons[2]?.element);
+		if (by === 'itself') list.buttons[0]?.show('d');
+		else list.ownerRenamed('y');
+		await settled();
+		expect(list.handle.triggers().size).toBe(2);
+		expect(first()).toBe(list.buttons[2]?.element);
+	});
+});
+
+it('closes with triggerRenamed close, also when the popover already waits for the new id', async () => {
+	const list = await opened(['a', 'b'], 'a');
+	list.host.mode.set('close');
+	list.host.wanted.set('y-a');
+	await TestBed.tick();
+	list.ownerRenamed('y');
+	await settled();
+	expect(list.handle.isOpen()).toBe(false);
 });
