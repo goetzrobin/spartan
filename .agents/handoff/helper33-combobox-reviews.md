@@ -601,3 +601,111 @@ A moved hover that takes no highlight no longer ends `awaiting-clear`. It looks 
 - I did not run the existing specs, typecheck, lint or the ratchet report, so I cannot confirm they pass.
 - Base UI behaviour was read from source, not run. `ComboboxInputGroup.tsx` is not in the `up` folder, so I could not check which group upstream anchors to.
 ```
+
+## Review of `2de1d7235`, as the lead passed it on
+
+```text
+Verdict "explicit-state: changes needed". I do NOT open the pull request yet: finding 5 is a behaviour change this commit introduces without a spec, and 1 shows a sequence where retyped text is lost. Fix, then send me the sha; put this review unedited into helper33-combobox-reviews.md. Findings, shortened only in wording, lines kept:
+    1. brn-combobox-opening.ts:109-156, :173 (should fix): `asksAnotherWay` decides from the event type alone, before `live()`, so it is true when the step asks for nothing. The typed row loses asked-by-typing on input-pressed/no-click-open, input-pressed/disabled, trigger-pressed/read-only, input-area-pressed/disabled, trigger-key-pressed/other|disabled|trigger-disabled, chip-key-pressed ArrowLeft /past-last|remove|character|read-only (table test :89-109, 141-152). Sequence (own input, in-popup, openOnInputClick false): closing left="an"; input-edited "ana" then "an" (asked by-typing); input-pressed (no request, asked becomes none); popup-opened -> retyped "an" cleared. Explicit form: clear `asked` where the open request is produced (as brnComboboxArrowOpened does at :184-185) or from step.result.request.kind === 'open' with a reason other than input-change; keep the event-type rule only for trigger-pressed and trigger-approached by mousedown.
+    2. :173 vs :184-185 (should fix): "another asker replaces typing" is written twice, by event type and by outcome; trigger-key-pressed ArrowDown clears in both, so a mutation of either survives.
+    3. brn-combobox-reopening.spec.ts:245-249 (should fix): same events, context and assertion as the test at :191-195; passed before the commit; pins the recorded difference by title only.
+    4. combobox-traces.md:843 with brn-combobox-store.ts:276-281 (should fix, engine report): announce-opened carries only `by`, the store drops it except for hover, popup-opened carries only modality, so asked:'by-typing' is a guess about which open the next popup-opened answers. Engine change needed: the opened announcement carries the open reason. Send helper30 this with your cbx-297 and cbx-452 asks as ONE note, copy to me.
+    5. :138-140, 146, 148 (note, but I rate it must-decide): input-edited with typed:false or empty text, clear-pressed, hidden-input-autofilled, value-changed, mode-changed now KEEP a typing request though they ask for no open. Sequence: closing left="an"; input-edited "ana" typed; input-edited "an" typed:false (autofill); popup-opened -> "an" kept with query 'changed'; before the commit it was cleared (test :96-100 expects that for the open-time case). Either a spec says it is intended with the Base UI line, or it is fixed.
+    6. :111-113 with brn-combobox-trigger.ts:92-95 (note): trigger-approached by mousedown forgets the request before the disabled check; no table cell covers mousedown on a disabled combobox.
+    7. :184 (note): local `asked` holds a whole state; rename.
+    Not checked by the reviewer: nothing was run; the browser spec for cbx-297; whether Base UI clears in case 4; the other closing rows whose `asked` behaviour the same code changes (check those yourself).
+```
+
+## Review of `2de1d7235`, `3a5bd95b0` and `c3733656e`
+
+```text
+explicit-state: changes needed
+
+Commits reviewed: 2de1d7235, 3a5bd95b0 (anchor), c3733656e (migration). No blockers: 3 "should fix", 4 notes. I ran the pure models through esbuild. I started no browser, vitest, nx or ratchet, and the repo is unchanged. Paths are under `/home/user/spartan`; `model/` means `libs/brain/combobox-next/src/lib/model/`.
+
+## Findings
+
+**1. `model/brn-combobox-opening.ts:109-122, 173`: events that ask for nothing still erase the typing request. Checklist item 2. Should fix.**
+- **Hidden state:** whether this event really asked for an open. `asksAnotherWay` guesses it from the event type, while the real answer is the `request` that the same step returns.
+- **These erase `by-typing` although their step requests no open:**
+  - `input-pressed` or `input-area-pressed` with `openOnInputClick=false`, or when disabled
+  - any `trigger-key-pressed` that is not an arrow (Tab, Shift)
+  - `chip-key-pressed` with ArrowLeft, ArrowRight, Backspace or a character
+- **The table records it as expected:** `model/brn-combobox-table-closing-in-popup-typed.test.ts:89-91, 98-101, 104-109`. This contradicts the commit title, "only when something else asks to open".
+- **Scenario (run in the model):** input in the popup, `openOnInputClick=false`, text left by the close is `an`.
+  1. While it closes, the user edits and the text ends as `an` again. `asked` is `by-typing` and an open is requested.
+  2. The user clicks in the input to place the caret. No request, but `asked` becomes `none`.
+  3. The parent's open arrives. The model emits `input "" input-clear`, so the typed text is lost.
+  - Tab on the trigger and ArrowLeft on a chip give the same result.
+- **Reachable:** yes by code reading, but narrow. It needs a controlled `[open]` that the parent answers late, within the close animation, and final text equal to the left text or the selected label. An uncontrolled popover opens in the same call, so it is not affected.
+- **Explicit form:** set `asked` where the open request is made, as `brnComboboxArrowOpened` already does, or derive it from `step.result.request`. A trigger press opens through the popover, so it needs its own case.
+
+**2. `model/brn-combobox-opening.ts:184-185`, `model/brn-combobox-reopening.spec.ts:239`, `libs/brain/combobox/parity/combobox-traces.md:843`: the recorded Base UI difference looks wrong for a parent that just does not follow. Parity rule, item 2. Should fix.**
+- **Hidden state:** whether the typing request was cancelled or only not followed.
+- **What Base UI does (`AriaCombobox.tsx`, `handleOpenChange`):** it returns early only when `eventDetails.isCanceled`. Otherwise a typing request calls `handleInterruptedReopen(true)`, which runs `setCloseQuery(null)` even if a controlled parent leaves `open` false. After that, no later open in that close clears the text, whoever asks.
+- **How ours compares** (parent also keeps the text at `an`):
+
+| Case | Base UI | Ours |
+|---|---|---|
+| Not followed, app opens later | keeps | keeps (so no difference, contrary to the note) |
+| Not followed, then arrow key or trigger mousedown | keeps | asks to clear (run in the model) |
+| Cancelled, app opens later | clears | keeps (the note is right only here) |
+| Cancelled, then arrow key or trigger mousedown | clears | clears |
+
+- The new test "forgets that typing asked for the reopen once an arrow key asks for it" therefore fixes the opposite of Base UI in the not-followed case.
+- **Reachable:** yes, with controlled `[open]` and `[inputValue]` when the parent ignores the first change and accepts the next.
+- **Explicit form:** a typing request that was not cancelled ends the "left text" for the rest of that close (for example `text: { kind: 'released' }`). A cancelled one leaves it. If the combobox cannot see the cancel, that is "engine change needed: report the cancelled open request".
+- Earlier review notes in `.agents/handoff/helper33-combobox-reviews.md` (lines 136, 272) assume Base UI clears here. Please check this in a real Base UI run before changing code.
+
+**3. `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:59-66`, `apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts:1395-1403`, `model/brn-combobox-anchor-elements.ts:41-46`: the row says `by: "nothing"` ("Works unchanged"), but two things changed. Should fix.**
+- **a. With two anchors the other one wins.** In 1.x each anchor calls `BrnOverlay.setOrigin`, so the last one created wins. In 2.0 `brnComboboxAnchorOf` returns the first registered (run in the model: wrapper then chips gives wrapper).
+  - Scenario: `<div brnComboboxAnchor><div hlmComboboxChips>`. 1.x places the popup at the chips box, 2.0 at the wrapper.
+  - Reverse: a user's `brnComboboxAnchor` inside `hlmComboboxChips` won in 1.x and is now silently ignored.
+- **b. The width variable has a new name.** 1.x sets `--brn-combobox-width` on the content (`libs/brain/combobox/src/lib/brn-combobox-content.ts:11`). 2.0 sets `--anchor-width`. A 1.x brain user's `w-(--brn-combobox-width)` stops working, and `combobox-1x.json` never mentions the variable.
+- **Reachable:** yes, both from plain templates.
+- **Proposed fix:** make the innermost or last anchor win, or mark the row `notice`. Add a row for the CSS variable. Add a test with two anchors, because no spec has one.
+
+**4. `libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:114-116` with `model/brn-combobox-opening.ts:111`: a trigger click without a mousedown is not seen as another way of asking. Item 2. Note.**
+- `onClick` sends `trigger-press` to the popover first, so `popup-opened` arrives before `trigger-pressed`. Only `mousedown` or a keydown resets `asked` in time.
+- **Scenario (run in the model):** refused typing, trigger focus, `element.click()` keeps `an`. The same with a mousedown clears it.
+- **Reachable:** through scripted clicks, and possibly some assistive technology (not checked). Enter and Space are fine because their keydown resets it first. Fixing finding 2 may settle this too.
+
+**5. `model/brn-combobox-opening.ts:173` with `model/brn-combobox-closing-text.ts` (`brnComboboxReopenedQuery`): `by-typing` now survives emptying or clearing the input, so an empty text reopens as `query: 'changed'`. Item 2. Note.**
+- Base UI resets its flag when `inputValue === ''`.
+- **Scenario (run in the model, Banana selected):** while closing, type `x`, then delete it. The app opens and closes the popup, the parent writes `Banana`, and it opens again. Ours clears `Banana`. Without the typed `x`, `Banana` stays.
+- **Reachable:** only with a controlled open and text. Fix: an empty text always gives `untouched`.
+
+**6. `libs/brain/combobox-next/src/lib/brn-combobox.ts:281-287` against `libs/brain/popover-next/src/lib/brn-popover.ts:169`: an anchor part is not treated like `[anchor]`. Note.**
+- `insideElements` reads only the `[anchor]` input. With `[anchor]="box"`, a press on the padding of `box` counts as inside. With `brnComboboxAnchor` on the same box, it counts as an outside press and should close the popup.
+- For chips this is the existing engine gap in `combobox-traces.md:71`, so this commit did not cause it. It is new for a plain `brnComboboxAnchor` box. Base UI does not exempt an anchor either, so documenting it is enough.
+- **Reachable:** yes by code reading. Not run in a browser.
+
+**7. `model/brn-combobox-anchor-elements.ts:12-14`: the event `anchor-registered` is also sent for the input group. Item 3. Note.**
+- The `role` field keeps it true enough, but `element-registered` would be clearer. No failing scenario.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The anchor list lives in a `brnProgram`, and `positioningAnchor()` only derives from it.
+2. **Re-derived modes:** findings 1, 2, 4 and 5.
+3. **Untrue events:** none that change behaviour; the naming note is finding 7.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The new switches list every case without a `default:`, there are no optional state fields, and the anchor table covers both events. The typed table does record the wrong outcomes in finding 1.
+6. **Coordination outside a model:** none found. Which anchor wins is a pure function; the order in `positioningAnchor()` is a plain fallback.
+7. **Ratchet:** no baseline or allowlist change in the three commits, no `eslint-disable`, no assertion removed. The old group-elements spec was replaced by one that covers the same cases.
+
+## Checked and fine
+
+- The scenario 2de1d7235 fixes: value change, items left and trigger focus no longer erase the typing request.
+- `BRN_COMBOBOX_IN_POPUP: null` on the root correctly makes a nested combobox's input count as beside its trigger, and a spec covers it.
+- `[anchor]` still wins over the anchor part.
+- An anchor inside the combobox's own popup is ignored, as in 1.x.
+- Putting the anchor on the helm chips box matches shadcn's `useComboboxAnchor`.
+
+## Not verified
+
+- **Base UI behaviour:** read from source, not run. The store's `setOpen` is not in the supplied files, so finding 2 relies on the comment that `handleOpenChange` runs for every open change that is not ignored.
+- **Browser behaviour:** nothing was run through the directives, including the new specs. "Reachable" is from reading them.
+- **Checks:** ratchet, lint, typecheck and the snapshot were not run.
+- **Nested combobox in a field:** its input now looks up `BRN_FIELD` above it, where it used to get `null`. If the outer combobox sits in a field, the inner input may pick up that field. I did not trace this further.
+- **Nested chips:** the outer root's `contentChildren` for chips and triggers uses `descendants: true`, so it may also collect the inner combobox's parts. This predates these commits and is untested.
+```

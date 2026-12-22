@@ -29,12 +29,12 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   shadcn's placement as the helm default), the 1.x config keys and helm parts in `combobox-1x.json`, and the
   notes of the batch 2 review. The last gated sha is in the last report to the lead.
 - Batch 2 is on main (PR 178). The config batch and the anchor fix (`20d0ec71`) are pull request 184.
-- PR 184 is merged. The seven reviews of batch 3 are in `helper33-combobox-reviews.md`.
+- PR 184 is merged. The reviews of batch 3 are in `helper33-combobox-reviews.md`.
 - Batch 3, on top of 184: 507/1127 (Base UI 428/843). Trigger attributes, controlled open, comparator, and
   reopening during the close animation. The facts it added to the model, all in `brn-combobox-model.ts`:
   - open `query: untouched | changed`: whether the text changed since this open. Set where the text changes.
-  - closing `text: untouched | left { text }`: what the close left behind.
-  - closing `asked: none | by-typing`: typing asked for the reopen. Only another request to open drops it.
+  - closing `text: untouched | left { text } | released`: what the close left behind. Typing that asks for the
+    open releases it for the rest of that close, as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832).
   - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
   - event `input-value-seeded`: the initial text, which is not a change.
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
@@ -164,15 +164,18 @@ controlled open state", ...); replace a note only when its trace closes. Known b
 2. helper30's two-trigger case: `.agents/handoff/helper30-engine-tests/brn-combobox-two-triggers.spec.ts` on
    `claude/helper30-engine`. A controlled combobox has to give its parent a trigger id. After that branch
    lands, commit the two Tab tests for a popup opened with ArrowDown.
-3. With chips the popup must anchor to the chips box, as shadcn's `useComboboxAnchor` does (test page
-   combobox-next/multiple: 215 px under a 320 px box). Helm chips part, with a test.
-4. The open Base UI traces by upstream file, then ng-primitives, then 1.x.
-5. `brn-combobox-item.ts` must not work out a link press from `href` (held until the engine's `press` commit is
+3. The open Base UI traces by upstream file, then ng-primitives, then 1.x.
+4. `brn-combobox-item.ts` must not work out a link press from `href` (held until the engine's `press` commit is
    on main).
-6. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
+5. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
    sequences it. Then delete the `close` / `item-press` branch in `brn-combobox-input.ts`.
-7. `triggers` and `_chips` in `brn-combobox.ts` are content queries: parts inside an app component are missed
-   and those of a nested combobox are seen. The input group registers itself since batch 3; do the same.
+6. `triggers` and `_chips` in `brn-combobox.ts` are content queries: parts inside an app component are missed
+   and those of a nested combobox are seen. The input group and the anchor register themselves; do the same.
+
+The anchor of the popup, in order (`brnComboboxAnchorOf` and `BrnCombobox.positioningAnchor`): the `[anchor]`
+input, the last registered `brnComboboxAnchor` (helm's chips box is one), the pressed trigger when the input is in
+the popup, the last registered input group, the input. shadcn passes a ref by hand (`useComboboxAnchor`); Angular
+parts register with their root instead.
 
 Waiting for an engine change (popover-next): `owner-open` carries no trigger, so a popup opened with
 ArrowDown has no owner trigger and the engine uses the first registered cell. With the input inside the
@@ -182,8 +185,8 @@ does not read a missing index as -1. The test: that template with `defaultValue`
 ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
 in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
 
-Second engine wish: the reason of an open on `announce-opened`. Then `asked` can go, and with it the difference
-recorded under cbx-297.
+Second engine wish: the reason of an open on `announce-opened`. And whether an open request was canceled:
+that is the difference recorded under cbx-297.
 
 `limit` is an input only, not a config key: it applies only with `[items]`, as Base UI tests (cbx-564), so an
 app-wide limit would be ignored silently by every other combobox. The helm config lists the
