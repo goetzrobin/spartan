@@ -179,11 +179,12 @@ describe('hijri format without the calendar in Intl', () => {
 	const NativeFormat = Intl.DateTimeFormat;
 
 	const replaceFormat = (create: (options: Intl.DateTimeFormatOptions) => Intl.DateTimeFormatOptions): void => {
-		class ReplacedFormat extends NativeFormat {
-			constructor(locales?: Intl.LocalesArgument, options: Intl.DateTimeFormatOptions = {}) {
-				super(locales, create(options));
-			}
-		}
+		const ReplacedFormat = function (
+			locales?: Intl.LocalesArgument,
+			options: Intl.DateTimeFormatOptions = {},
+		): Intl.DateTimeFormat {
+			return new NativeFormat(locales, create(options));
+		};
 		vi.stubGlobal('Intl', Object.create(Intl, { DateTimeFormat: { value: ReplacedFormat } }));
 	};
 	const refuseHijri = (): void =>
