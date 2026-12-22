@@ -74,6 +74,14 @@ export function brnCalendarReach<D>(context: BrnCalendarContext<D>, place: BrnCa
 	return context.disableNavigation && !brnCalendarShows(context, place.month, day) ? place.focused : day;
 }
 
+export function brnCalendarFocusBeyond<D>(
+	context: BrnCalendarContext<D>,
+	place: BrnCalendarPlace<D>,
+	date: D,
+): boolean {
+	return !context.disableNavigation && !brnCalendarShows(context, place.month, date);
+}
+
 function tabStopOf<D>(context: BrnCalendarContext<D>, start: D): D {
 	const { dates } = context;
 	const day = dates.startOfDay(start);

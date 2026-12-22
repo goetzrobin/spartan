@@ -8,7 +8,12 @@ import type {
 	BrnCalendarPlacedDaysState,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarNearestMonth, brnCalendarShows } from './brn-calendar-place';
+import {
+	brnCalendarFocusBeyond,
+	brnCalendarNearestMonth,
+	brnCalendarPlace,
+	brnCalendarShows,
+} from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
@@ -69,6 +74,23 @@ function blurring<D, Cause>(state: BrnCalendarAskingState<D>): BrnCalendarStep<D
 	}
 }
 
+function focusedBeyond<D, Cause>(
+	state: BrnCalendarAskingState<D>,
+	date: D,
+	context: BrnCalendarContext<D>,
+): BrnCalendarStep<D, Cause> | null {
+	switch (state.kind) {
+		case 'resting-asking':
+		case 'active-asking':
+		case 'arriving-asking': {
+			return brnCalendarFocusBeyond(context, brnCalendarPlace(state, context), date) ? blurring(state) : null;
+		}
+		case 'moving-asking': {
+			return null;
+		}
+	}
+}
+
 function missing<D, Cause>(
 	state: BrnCalendarAskingState<D>,
 	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'day-focus-missed' }>,
@@ -123,7 +145,11 @@ export function brnCalendarAskingStep<D, Cause>(
 			return brnCalendarMonthReplaced(waiting(state), context, answered(state, context) ? state.asked : state.focused);
 		}
 		case 'day-focused': {
-			return arriving(state, event.date, context) ?? pending(state, event, context);
+			return (
+				arriving(state, event.date, context) ??
+				focusedBeyond(state, event.date, context) ??
+				pending(state, event, context)
+			);
 		}
 		case 'days-blurred': {
 			return blurring(state);
