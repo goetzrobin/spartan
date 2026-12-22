@@ -132,7 +132,7 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" input-clear, report b@1 none, scroll b',
 		'popup-opened/keyboard':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | input "" input-clear, report b@1 none, scroll b',
-		'popup-opened/given': 'open "Cherry" value=Banana [c] hidden-in-popup in-popup pointer query-changed | - | -',
+		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear',
 		destroyed: 'destroyed | - | -',
@@ -270,7 +270,7 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "ana" value=Banana [b] user-query in-popup pointer query-changed | - | -',
 		'popup-opened/keyboard': 'open "ana" value=Banana [b] user-query in-popup keyboard query-changed | - | -',
-		'popup-opened/given': 'open "Cherry" value=Banana [c] hidden-in-popup in-popup pointer query-changed | - | -',
+		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear',
 		destroyed: 'destroyed | - | -',

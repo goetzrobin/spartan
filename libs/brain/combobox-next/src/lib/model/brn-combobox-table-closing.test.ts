@@ -122,7 +122,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
-		'popup-opened/given': 'open "Cherry" value=Banana [c] pointer query-changed | - | report none@-1 none',
+		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded pointer query-changed | - | report none@-1 none',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',
@@ -262,7 +262,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) keyboard | - | -',
 		'popup-opened/given':
-			'open "Cherry" value=Banana [c] pending=item-press(close) pointer query-changed | - | report none@-1 none',
+			'open "Cherry" value=Banana [c] pending=item-press(close) seeded pointer query-changed | - | report none@-1 none',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] pending=item-press(close) | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',

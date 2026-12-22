@@ -131,7 +131,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-opened/given':
-			'open "Cherry" value=Banana [c*@0/keyboard] pointer query-changed | - | report c@0 keyboard, scroll c',
+			'open "Cherry" value=Banana [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',

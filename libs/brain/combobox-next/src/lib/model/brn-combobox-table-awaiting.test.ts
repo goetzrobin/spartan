@@ -22,13 +22,13 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'mode-changed/single': 'open "Cherry" value=Cherry [] pointer | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [] user-query pointer | - | -',
-		'input-value-changed/auto': 'open "ch" value=Banana [] user-query pointer | - | -',
+		'input-value-changed': 'open "ch" value=Banana [] user-query pointer query-changed | - | -',
+		'input-value-changed/auto': 'open "ch" value=Banana [] user-query pointer query-changed | - | -',
 		'input-value-changed/cleared': 'open "" value=Banana [] pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [] pointer query-changed | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited': 'open "ch" value=Banana [] user-query pointer query-changed | - | input "ch" input-change',
-		'input-edited/autofill': 'open "ch" value=Banana [] pointer | - | input "ch" input-change',
+		'input-edited/autofill': 'open "ch" value=Banana [] pointer query-changed | - | input "ch" input-change',
 		'input-edited/empty':
 			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':

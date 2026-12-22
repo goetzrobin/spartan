@@ -12,6 +12,7 @@ import {
 	added,
 	after,
 	entry,
+	given,
 	listed,
 	multiple,
 	opened,
@@ -38,7 +39,10 @@ export type Row =
 	| 'closed/items-rendering'
 	| 'open/items-rendering'
 	| 'closing/items-rendering'
+	| 'open/in-popup'
 	| 'open/in-popup-changed'
+	| 'open/awaiting-clear'
+	| 'closing/in-popup-arrow'
 	| 'closing/in-popup'
 	| 'closing/in-popup-typed'
 	| 'closed/autofill-unlisted';
@@ -69,7 +73,7 @@ export const starts: Record<Row, State> = {
 	open,
 	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
 		BESIDE,
-		{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+		{ type: 'popup-opened', modality: 'pointer' },
 	]),
 	'open/picking': after(open, [ENTER]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
@@ -95,16 +99,26 @@ export const starts: Record<Row, State> = {
 	'closed/items-rendering': after(listed(single('Banana')), [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'open/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'closing/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED, { type: 'popup-closed' }]),
+	'open/in-popup': after(open, [IN_POPUP]),
 	'open/in-popup-changed': openInPopup,
+	'open/awaiting-clear': after(
+		after(closingInPopup, [ARROW_DOWN]),
+		[{ type: 'popup-opened', modality: 'keyboard' }],
+		given('an'),
+	),
+	'closing/in-popup-arrow': after(closingInPopup, [ARROW_DOWN]),
 	'closing/in-popup': closingInPopup,
 	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
 export function rowOf(state: State): Row {
-	if (state.kind === 'open' && state.inputPlacement === 'in-popup' && state.query === 'changed')
-		return 'open/in-popup-changed';
+	if (state.kind === 'open' && state.opening.kind === 'awaiting-clear') return 'open/awaiting-clear';
+	if (state.kind === 'open' && state.inputPlacement === 'in-popup') {
+		return state.query === 'changed' ? 'open/in-popup-changed' : 'open/in-popup';
+	}
 	if (state.kind === 'closing' && state.inputPlacement === 'in-popup') {
+		if (state.opening !== 'none') return 'closing/in-popup-arrow';
 		return state.text.kind === 'typed' ? 'closing/in-popup-typed' : 'closing/in-popup';
 	}
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';

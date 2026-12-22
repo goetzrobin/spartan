@@ -9,6 +9,7 @@ import {
 	describeState,
 	ENTRIES,
 	entry,
+	given,
 	IN_POPUP,
 	listed,
 	single,
@@ -26,10 +27,7 @@ const arrowDown = {
 
 describe('combobox opening highlight', () => {
 	it('highlights the first item when the popup opens right after an arrow key asked for it', () => {
-		const state = after(listed(single(null)), [
-			arrowDown,
-			{ type: 'popup-opened', modality: 'keyboard', inputValue: { kind: 'own' } },
-		]);
+		const state = after(listed(single(null)), [arrowDown, { type: 'popup-opened', modality: 'keyboard' }]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
 
@@ -37,7 +35,7 @@ describe('combobox opening highlight', () => {
 		const state = after(listed(single(null)), [
 			arrowDown,
 			{ type: 'input-pressed', cause: 'click' },
-			{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'pointer' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
 	});
@@ -46,7 +44,7 @@ describe('combobox opening highlight', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
 			...ENTRIES.map((item) => added(item)),
-			{ type: 'popup-opened', modality: 'keyboard', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'keyboard' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
@@ -55,7 +53,7 @@ describe('combobox opening highlight', () => {
 		const state = after(listed(single(null)), [
 			arrowDown,
 			{ type: 'value-settled', taken: false },
-			{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'pointer' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
 	});
@@ -63,8 +61,8 @@ describe('combobox opening highlight', () => {
 
 describe('combobox opening with an input value the parent owns', () => {
 	it('keeps the highlight an arrow key asked for', () => {
-		const opening = { type: 'popup-opened', modality: 'keyboard', inputValue: { kind: 'given', value: '' } } as const;
-		const state = after(listed(single(null)), [arrowDown, opening], { inputValueGiven: true });
+		const opening = { type: 'popup-opened', modality: 'keyboard' } as const;
+		const state = after(listed(single(null)), [arrowDown, opening], given(''));
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
 });
@@ -75,7 +73,7 @@ describe('combobox items that register after the popup opened', () => {
 	it('highlights the first item an arrow key asked for once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
-			{ type: 'popup-opened', modality: 'keyboard', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'keyboard' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
@@ -83,7 +81,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('highlights the selected item once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'pointer' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('c');
@@ -91,7 +89,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('leaves a pointer opening without a selection unhighlighted once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'pointer' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
@@ -99,7 +97,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('does not move a highlight the user placed after the first items registered', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } },
+			{ type: 'popup-opened', modality: 'pointer' },
 			added(ENTRIES[0] ?? entry('a', 'Apple')),
 			{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true },
 			...late.slice(1),
@@ -110,7 +108,7 @@ describe('combobox items that register after the popup opened', () => {
 
 describe('combobox reopening before the popup has hidden', () => {
 	const clear = { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null } as const;
-	const reopen = { type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } } as const;
+	const reopen = { type: 'popup-opened', modality: 'pointer' } as const;
 
 	function closing(value: string | null, text: string, placement = IN_POPUP): State {
 		return after(listed(single(value)), [
@@ -150,35 +148,67 @@ describe('combobox reopening before the popup has hidden', () => {
 	});
 
 	it('clears the text left by the close even when it spells the selected label in another case', () => {
-		const given = { inputValueGiven: true, inputValueSeeded: true };
+		const parent = given('banana');
 		const typed = { type: 'input-edited', value: 'banana', typed: true, composing: false, cause: 'input' } as const;
 		const echoed = { type: 'input-value-input-changed', value: 'banana' } as const;
-		const state = after(listed(single('Banana')), [IN_POPUP, reopen, typed, echoed, { type: 'popup-closed' }], given);
-		const again = { ...reopen, inputValue: { kind: 'given', value: 'banana' } } as const;
-		expect(step(state, again, given).commands).toContainEqual(clear);
+		const state = after(listed(single('Banana')), [IN_POPUP, reopen, typed, echoed, { type: 'popup-closed' }], parent);
+		expect(step(state, reopen, parent).commands).toContainEqual(clear);
 	});
 
 	it('keeps text nobody changed while the popup was open', () => {
-		const given = { type: 'input-value-input-changed', value: 'an' } as const;
-		const state = after(listed(single(null)), [IN_POPUP, given, reopen, { type: 'popup-closed' }]);
+		const seeded = { type: 'input-value-input-changed', value: 'an' } as const;
+		const state = after(listed(single(null)), [IN_POPUP, seeded, reopen, { type: 'popup-closed' }]);
 		expect(step(state, reopen).commands).not.toContainEqual(clear);
 		expect(describeState(step(state, reopen).state)).toContain('open "an"');
 	});
 
 	it('clears text the parent wrote with the first open once that popup closes', () => {
-		const first = { ...reopen, inputValue: { kind: 'given', value: 'an' } } as const;
-		const state = after(listed(single(null)), [IN_POPUP, first, { type: 'popup-closed' }]);
-		expect(step(state, reopen).commands).toContainEqual(clear);
+		const state = after(listed(single(null)), [IN_POPUP, reopen, { type: 'popup-closed' }], given('an'));
+		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
 	});
 
 	it('keeps a value the parent wrote together with the reopen', () => {
-		const result = step(closing(null, 'an'), { ...reopen, inputValue: { kind: 'given', value: 'Cherry' } });
+		const result = step(closing(null, 'an'), reopen, given('Cherry'));
 		expect(result.commands).not.toContainEqual(clear);
 		expect(describeState(result.state)).toContain('open "Cherry"');
 	});
 
 	it('only asks for the clear when the parent owns the input value', () => {
-		const state = step(closing(null, 'an'), reopen, { inputValueGiven: true }).state;
+		const state = step(closing(null, 'an'), reopen, given('an')).state;
 		expect(describeState(state)).toContain('open "an"');
+	});
+
+	it('clears untyped text, as from autofill, that arrived while the popup was open', () => {
+		const filledIn = { type: 'input-edited', value: 'an', typed: false, composing: false, cause: 'input' } as const;
+		const state = after(listed(single(null)), [IN_POPUP, reopen, filledIn, { type: 'popup-closed' }]);
+		expect(step(state, reopen).commands).toContainEqual(clear);
+	});
+
+	it('clears a selected label the parent wrote while the popup was open', () => {
+		const wrote = { type: 'input-value-input-changed', value: 'Banana' } as const;
+		const open = after(listed(single('Banana')), [IN_POPUP, reopen], given(''));
+		expect(describeState(open)).toContain('open ""');
+		const state = after(open, [wrote, { type: 'popup-closed' }], given('Banana'));
+		expect(step(state, reopen, given('Banana')).commands).toContainEqual(clear);
+	});
+
+	it('keeps retyped text after a refused open, where Base UI compares it with the left text and clears it', () => {
+		const typed = { type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' } as const;
+		expect(step(after(closing(null, 'an'), [typed]), reopen).commands).not.toContainEqual(clear);
+	});
+
+	it('highlights the first item of the whole list when an arrow key reopens it and the text is cleared', () => {
+		const { state, commands } = step(after(closing(null, 'an'), [arrowDown]), reopen);
+		expect(brnComboboxHighlighted(state)).toBe('a');
+		expect(commands.filter((command) => command.type === 'report-highlight')).toEqual([
+			{ type: 'report-highlight', key: 'a', index: 0, reason: 'keyboard' },
+		]);
+	});
+
+	it('keeps the arrow key highlight waiting until the parent has cleared its text', () => {
+		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
+		expect(brnComboboxHighlighted(asked.state)).toBeNull();
+		const answered = step(asked.state, { type: 'input-value-input-changed', value: '' }, given(''));
+		expect(brnComboboxHighlighted(answered.state)).toBe('a');
 	});
 });

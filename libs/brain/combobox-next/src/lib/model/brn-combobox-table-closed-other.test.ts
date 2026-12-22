@@ -109,7 +109,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'popup-opened': 'open "" value=null [a*@0/keyboard b c d] pointer | - | report a@0 keyboard, scroll a',
 		'popup-opened/keyboard': 'open "" value=null [a*@0/keyboard b c d] keyboard | - | report a@0 keyboard, scroll a',
 		'popup-opened/given':
-			'open "Cherry" value=null [c*@0/keyboard] pointer query-changed | - | report c@0 keyboard, scroll c',
+			'open "Cherry" value=null [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
 		'popup-hidden': 'closed "" value=null [a b c d] | - | -',
 		destroyed: 'destroyed | - | -',
@@ -234,7 +234,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'popup-opened/keyboard':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
-			'open "Cherry" value=[Banana Cherry] [c] user-query pointer query-changed awaiting-items=none | - | -',
+			'open "Cherry" value=[Banana Cherry] [c] seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

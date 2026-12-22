@@ -50,9 +50,10 @@ export function brnComboboxAutofillSourceOf<Key, Value>(
 	match: BrnComboboxAutofillMatch,
 ): BrnComboboxAutofillSource<Value> {
 	const wanted = value.toLowerCase();
+	const collection = context.collection ?? [];
 	const known =
-		context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
-		context.collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
+		collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
+		collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
 	if (known !== undefined) return { kind: 'in-collection', value: known };
 	const listed = listedEntry(entries, value, context, match);
 	return listed === null ? { kind: 'unknown' } : { kind: 'in-list', value: listed.value };

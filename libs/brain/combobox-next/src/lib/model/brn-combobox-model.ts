@@ -74,7 +74,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
 	readonly openOnInputClick: boolean;
-	readonly inputValueGiven: boolean;
+	readonly inputValue: BrnComboboxGivenInput;
 	readonly inputValueSeeded: boolean;
 	readonly limit: number | null;
 	readonly normalizeQuery: (text: string) => string;
@@ -83,7 +83,7 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly isItemEqualToValue: (item: Value, value: Value) => boolean;
 	readonly itemToStringLabel: (value: Value) => string;
 	readonly itemToStringValue: (value: Value) => string;
-	readonly collection: readonly Value[];
+	readonly collection: readonly Value[] | null;
 }
 
 export type BrnComboboxProposal =
@@ -123,7 +123,9 @@ export interface BrnComboboxClosedFields<Key, Value> extends BrnComboboxBase<Key
 }
 
 export type BrnComboboxOpening =
-	{ readonly kind: 'awaiting-items'; readonly at: BrnOpenHighlight } | { readonly kind: 'settled' };
+	| { readonly kind: 'awaiting-items'; readonly at: BrnOpenHighlight }
+	| { readonly kind: 'awaiting-clear'; readonly at: BrnOpenHighlight }
+	| { readonly kind: 'settled' };
 
 export const BRN_COMBOBOX_OPENING_SETTLED: BrnComboboxOpening = { kind: 'settled' };
 
@@ -246,11 +248,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'list-rendered' }
 	| { readonly type: 'list-removed' }
 	| { readonly type: 'list-changes-rendered' }
-	| {
-			readonly type: 'popup-opened';
-			readonly modality: BrnFilterModality;
-			readonly inputValue: BrnComboboxGivenInput;
-	  }
+	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'destroyed' };

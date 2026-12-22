@@ -342,4 +342,21 @@ describe('ComboboxRoot.test.tsx reopening a closing popup that holds the input',
 			expect(get('apple').hasAttribute('data-highlighted')).toBe(true);
 		});
 	});
+
+	for (const owner of ['combobox', 'parent'] as const) {
+		it(`highlights the first item when an arrow key reopens it and the ${owner} owns the input value`, async () => {
+			const fixture = owner === 'combobox' ? await own() : await parent(() => undefined);
+			await opened(fixture);
+			await userEvent.type(input(), 'an');
+			await userEvent.keyboard('{Escape}');
+			await closing(fixture);
+			get('trigger').focus();
+			await userEvent.keyboard('{ArrowDown}');
+			await until(fixture, () => {
+				expect(input().value).toBe('');
+				expect(visibleOptions()).toHaveLength(3);
+				expect(get('apple').hasAttribute('data-highlighted')).toBe(true);
+			});
+		});
+	}
 });

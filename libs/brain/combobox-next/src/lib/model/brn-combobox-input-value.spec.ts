@@ -17,8 +17,8 @@ describe('combobox input value ownership', () => {
 	});
 
 	it('only proposes the typed text when inputValue is given', () => {
-		const start = opened(single(null), { inputValueGiven: true });
-		const result = step(start, typed, { inputValueGiven: true });
+		const start = opened(single(null), { inputValue: { kind: 'given', value: '' } });
+		const result = step(start, typed, { inputValue: { kind: 'given', value: '' } });
 		expect(result.commands).toContainEqual({
 			type: 'propose-input-value',
 			value: 'an',
@@ -26,8 +26,7 @@ describe('combobox input value ownership', () => {
 			typed: true,
 			cause: 'input',
 		});
-		expect(describeState(start)).toBe('open "" value=null [a b c d] pointer awaiting-items=none');
-		expect(describeState(result.state)).toBe('open "" value=null [a b c d] pointer query-changed awaiting-items=none');
+		expect(describeState(result.state)).toBe(describeState(start));
 	});
 
 	it('applies the selected label in the step that commits a value when inputValue is not given', () => {

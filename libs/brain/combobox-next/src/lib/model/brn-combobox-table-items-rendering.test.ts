@@ -137,7 +137,7 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'popup-opened/keyboard':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
-			'open "Cherry" value=Banana [c] forced list-rendering autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
+			'open "Cherry" value=Banana [c] seeded forced list-rendering autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -176,9 +176,9 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed':
-			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer | - | report none@-1 none',
+			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | report none@-1 none',
 		'input-value-changed/auto':
-			'open "ch" value=Banana [c*@0/none] user-query forced list-rendering autofill="elderberry" pointer | - | report c@0 none, scroll c',
+			'open "ch" value=Banana [c*@0/none] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
 		'input-value-input-changed':
@@ -187,7 +187,7 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'input-edited':
 			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/autofill':
-			'open "ch" value=Banana [c] forced list-rendering autofill="elderberry" pointer | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" pointer | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':

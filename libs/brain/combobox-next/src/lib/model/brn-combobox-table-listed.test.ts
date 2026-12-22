@@ -124,7 +124,7 @@ export const LISTED_ROWS: Record<'closed/list-rendered' | 'open/list-rendered', 
 		'popup-opened/keyboard':
 			'open "Banana" value=Banana [a b*@1/none c d] list-rendered keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
-			'open "Cherry" value=Banana [c] list-rendered pointer query-changed awaiting-items=none | - | -',
+			'open "Cherry" value=Banana [c] seeded list-rendered pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -156,9 +156,10 @@ export const LISTED_ROWS: Record<'closed/list-rendered' | 'open/list-rendered', 
 			'open "Cherry" value=Cherry [a b*@1/none c d] list-rendered pointer | - | input "Cherry" none, report b@0 none, scroll b, report b@1 none, scroll b',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [c] user-query list-rendered pointer | - | report none@-1 none',
+		'input-value-changed':
+			'open "ch" value=Banana [c] user-query list-rendered pointer query-changed | - | report none@-1 none',
 		'input-value-changed/auto':
-			'open "ch" value=Banana [c*@0/none] user-query list-rendered pointer | - | report c@0 none, scroll c',
+			'open "ch" value=Banana [c*@0/none] user-query list-rendered pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
 		'input-value-input-changed':
 			'open "Ch" value=Banana [c] list-rendered pointer query-changed | - | report none@-1 none',
@@ -166,7 +167,7 @@ export const LISTED_ROWS: Record<'closed/list-rendered' | 'open/list-rendered', 
 		'input-edited':
 			'open "ch" value=Banana [c] user-query list-rendered pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/autofill':
-			'open "ch" value=Banana [c] list-rendered pointer | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] list-rendered pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered pointer | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':

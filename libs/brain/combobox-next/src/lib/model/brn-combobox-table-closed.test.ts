@@ -113,7 +113,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | report b@1 none, scroll b',
-		'popup-opened/given': 'open "Cherry" value=Banana [c] pointer query-changed awaiting-items=none | - | -',
+		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -240,7 +240,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'popup-opened/keyboard':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
-			'open "Cherry" value=Banana [c] pending=clear-press pointer query-changed awaiting-items=none | - | -',
+			'open "Cherry" value=Banana [c] pending=clear-press seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

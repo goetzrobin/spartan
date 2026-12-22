@@ -2,59 +2,49 @@ import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import type {
 	BrnComboboxClosingText,
 	BrnComboboxContext,
-	BrnComboboxGivenInput,
 	BrnComboboxLive,
 	BrnComboboxOpen,
 	BrnComboboxQueryEdit,
 } from './brn-combobox-model';
-import { brnComboboxLabelOf } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxShowsLabel } from './brn-combobox-query';
 
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Closing<Key, Value, Cause> = Extract<Live<Key, Value, Cause>, { readonly kind: 'closing' }>;
 
-export function brnComboboxShowsLabel<Key, Value, Cause>(
+function writesQuery<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	text: string,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
-	const label = context.normalizeQuery(brnComboboxLabelOf(state.value, context));
-	return label !== '' && context.textEquals(label, context.normalizeQuery(text));
+	if (context.normalizeQuery(text) === '') return false;
+	return state.inputPlacement === 'in-popup' || !brnComboboxShowsLabel(state.value, text, context);
 }
 
-export function brnComboboxTyping<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
+export function brnComboboxTyping<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
+	return state.kind === 'closing' ? { ...state, text: { kind: 'typed' } } : state;
+}
+
+export function brnComboboxQueryAfter<Key, Value, Cause>(
+	state: BrnComboboxOpen<Key, Value, Cause>,
 	text: string,
 	context: BrnComboboxContext<Key, Value>,
-): Live<Key, Value, Cause> {
-	switch (state.kind) {
-		case 'closed': {
-			return state;
-		}
-		case 'open': {
-			return context.normalizeQuery(text) === '' ? state : { ...state, query: 'changed' };
-		}
-		case 'closing': {
-			return { ...state, text: { kind: 'typed' } };
-		}
-	}
+): BrnComboboxQueryEdit {
+	return writesQuery(state, text, context) ? 'changed' : state.query;
 }
 
 export function brnComboboxInputHeld<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
-	given: BrnComboboxGivenInput,
 	context: BrnComboboxContext<Key, Value>,
 ): Pick<Live<Key, Value, Cause>, 'inputValue' | 'inputMode'> {
 	const kept = { inputValue: state.inputValue, inputMode: state.inputMode };
-	switch (given.kind) {
+	switch (context.inputValue.kind) {
 		case 'own': {
 			return kept;
 		}
 		case 'given': {
-			if (given.value === state.inputValue) return kept;
-			return {
-				inputValue: given.value,
-				inputMode: brnComboboxInputModeAfter(state, given.value, 'none', false, context),
-			};
+			const { value } = context.inputValue;
+			if (value === state.inputValue) return kept;
+			return { inputValue: value, inputMode: brnComboboxInputModeAfter(state, value, 'none', false, context) };
 		}
 	}
 }
@@ -97,25 +87,23 @@ export function brnComboboxOpenedQuery<Key, Value, Cause>(
 	inputValue: string,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxQueryEdit {
-	const kept = inputValue === state.inputValue || context.normalizeQuery(inputValue) === '';
-	return kept || brnComboboxShowsLabel(state, inputValue, context) ? 'untouched' : 'changed';
+	return inputValue !== state.inputValue && writesQuery(state, inputValue, context) ? 'changed' : 'untouched';
 }
 
 export function brnComboboxReopenedQuery<Key, Value, Cause>(
 	state: Closing<Key, Value, Cause>,
-	before: string,
+	inputValue: string,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxQueryEdit {
 	switch (state.text.kind) {
 		case 'untouched': {
-			return brnComboboxOpenedQuery({ ...state, inputValue: before }, state.inputValue, context);
+			return brnComboboxOpenedQuery(state, inputValue, context);
 		}
 		case 'typed': {
 			return 'changed';
 		}
 		case 'left': {
-			const gone = brnComboboxLeftover(state, context) || state.inputValue === '';
-			return gone || brnComboboxShowsLabel(state, state.inputValue, context) ? 'untouched' : 'changed';
+			return writesQuery(state, inputValue, context) ? 'changed' : 'untouched';
 		}
 	}
 }

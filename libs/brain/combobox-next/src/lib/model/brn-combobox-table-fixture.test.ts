@@ -36,7 +36,7 @@ export const CONTEXT: Context = {
 	keepHighlight: false,
 	loopFocus: true,
 	openOnInputClick: true,
-	inputValueGiven: false,
+	inputValue: { kind: 'own' },
 	inputValueSeeded: false,
 	limit: null,
 	normalizeQuery: (text) => text.trim(),
@@ -45,7 +45,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 	itemToStringValue: (value) => value,
-	collection: [],
+	collection: null,
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
@@ -70,6 +70,10 @@ export const ENTRIES: readonly Entry[] = [
 	entry('d', 'Date', true),
 ];
 
+export function given(value: string): Partial<Context> {
+	return { inputValue: { kind: 'given', value }, inputValueSeeded: true };
+}
+
 export function step(state: State, event: Event, context: Partial<Context> = {}): Step {
 	return nextBrnComboboxState(state, event, { ...CONTEXT, ...context });
 }
@@ -89,11 +93,7 @@ export function listed(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
-	return after(
-		listed(value, context),
-		[{ type: 'popup-opened', modality: 'pointer', inputValue: { kind: 'own' } }],
-		context,
-	);
+	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
 }
 
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
@@ -132,7 +132,7 @@ export function describeState(state: State): string {
 			parts.push(state.modality);
 			if (state.query === 'changed') parts.push('query-changed');
 			if (state.pick.kind === 'clicking') parts.push(`clicking=${state.pick.key}/${state.pick.cause}`);
-			if (state.opening.kind === 'awaiting-items') parts.push(`awaiting-items=${state.opening.at}`);
+			if (state.opening.kind !== 'settled') parts.push(`${state.opening.kind}=${state.opening.at}`);
 			break;
 		}
 		case 'closing': {

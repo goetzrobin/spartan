@@ -24,14 +24,16 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 			'open "Cherry" value=Cherry [a b*@1/none c d] pointer | - | input "Cherry" none, report b@0 none, scroll b, report b@1 none, scroll b',
 		'value-settled': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'value-settled/refused': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
-		'input-value-changed': 'open "ch" value=Banana [c] user-query pointer | - | report none@-1 none',
-		'input-value-changed/auto': 'open "ch" value=Banana [c*@0/none] user-query pointer | - | report c@0 none, scroll c',
+		'input-value-changed': 'open "ch" value=Banana [c] user-query pointer query-changed | - | report none@-1 none',
+		'input-value-changed/auto':
+			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-edited':
 			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
-		'input-edited/autofill': 'open "ch" value=Banana [c] pointer | - | input "ch" input-change, report none@-1 none',
+		'input-edited/autofill':
+			'open "ch" value=Banana [c] pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':

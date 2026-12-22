@@ -37,7 +37,6 @@ import {
 } from './brn-combobox-model';
 import { brnComboboxAutofillSettled, brnComboboxForced, brnComboboxListPresent } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
-import { brnComboboxParentInputChanged } from './brn-combobox-parent-input';
 import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
@@ -162,7 +161,8 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputValueChanged(state, event.value, event.reason, event.typed, context);
 		}
 		case 'input-value-input-changed': {
-			return brnComboboxParentInputChanged(state, event.value, context);
+			if (event.value === state.inputValue) return brnComboboxUnchanged(state);
+			return brnComboboxInputValueChanged(state, event.value, 'none', false, context);
 		}
 		case 'input-edited': {
 			if (event.composing) return brnComboboxComposing<Key, Value, Cause>(state, event.value, context);
@@ -242,7 +242,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxListPresent(state, state.list === 'rendering' ? 'rendered' : state.list);
 		}
 		case 'popup-opened': {
-			return brnComboboxPopupOpened(state, event, context);
+			return brnComboboxPopupOpened(state, event.modality, context);
 		}
 		case 'popup-closed': {
 			return brnComboboxPopupClosed(state, context);
@@ -260,9 +260,10 @@ function inputApplied<Key, Value, Cause>(
 	step: Step<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
-	if (context.inputValueGiven) return step;
+	if (context.inputValue.kind === 'given') return step;
 	return step.commands.reduce<Step<Key, Value, Cause>>((current, command) => {
 		if (command.type !== 'propose-input-value' || current.state.kind === 'destroyed') return current;
+		if (command.reason === 'input-clear' && command.value === current.state.inputValue) return current;
 		const applied = brnComboboxInputValueChanged<Key, Value, Cause>(
 			current.state,
 			command.value,

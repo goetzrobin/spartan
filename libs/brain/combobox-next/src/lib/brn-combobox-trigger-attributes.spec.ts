@@ -173,6 +173,11 @@ describe('ComboboxTrigger.test.tsx attributes on the rewrite', () => {
 			expect(input().hasAttribute('data-list-empty')).toBe(false);
 		});
 
+		it('does not mark a list whose items are not known before the first open as empty', async () => {
+			const trigger = await inside();
+			expect(trigger.hasAttribute('data-list-empty')).toBe(false);
+		});
+
 		it('has data-placeholder when no value is selected [cbx-712]', async () => {
 			const trigger = await inside();
 			expect(trigger.hasAttribute('data-placeholder')).toBe(true);

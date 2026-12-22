@@ -6,7 +6,7 @@ import {
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
 import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
-import { brnComboboxTyping } from './brn-combobox-closing-text';
+import { brnComboboxQueryAfter, brnComboboxTyping } from './brn-combobox-closing-text';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
 import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -64,7 +64,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
-	const edited = typed ? brnComboboxTyping(state, value, context) : state;
+	const edited = typed ? brnComboboxTyping(state) : state;
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
@@ -95,7 +95,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state, value, context)), {
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTyping(state)), {
 				kind: 'open',
 				reason: 'input-change',
 			});
@@ -121,7 +121,8 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	const inputMode = brnComboboxInputModeAfter(state, value, reason, typed, context);
 	if (state.kind !== 'open')
 		return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, BRN_COMBOBOX_LIST_SETTLE);
-	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, {
+	const query = brnComboboxQueryAfter(state, value, context);
+	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode, query }, context, {
 		cause: settleCause(reason, typed, context.normalizeQuery(value)),
 		opening: 'none',
 		clearedBy: 'none',
