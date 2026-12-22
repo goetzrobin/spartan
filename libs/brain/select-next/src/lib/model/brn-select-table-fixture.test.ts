@@ -60,6 +60,9 @@ export type Row =
 	| 'open/refused'
 	| 'open/anchored'
 	| 'open/pen-over'
+	| 'closed/trigger-pressed'
+	| 'open/trigger-pressed'
+	| 'closing/trigger-pressed'
 	| 'open/dragged'
 	| 'closing/placed'
 	| 'open/touched'
@@ -333,6 +336,9 @@ export const starts: Record<Row, State> = {
 	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
 	'open/pen-over': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'pen' }]),
+	'closed/trigger-pressed': after(closed, [{ type: 'trigger-pressed' }]),
+	'open/trigger-pressed': after(ready, [{ type: 'trigger-pressed' }]),
+	'closing/trigger-pressed': after(open, [{ type: 'trigger-pressed' }, { type: 'popup-closed' }]),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
@@ -428,6 +434,8 @@ export const columns = {
 	'popup-hidden': sent({ type: 'popup-hidden' }),
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
+	'trigger-pressed': sent({ type: 'trigger-pressed' }),
+	'trigger-clicked': sent({ type: 'trigger-clicked' }),
 	'window-resized': sent({ type: 'window-resized' }),
 	'focus-left': sent({ type: 'focus-left' }),
 	'key-pressed': sent(pressed({ kind: 'trigger' }, 'c')),
@@ -562,6 +570,8 @@ export const columnsByType = {
 	'popup-hidden': ['popup-hidden'],
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
 	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
+	'trigger-pressed': ['trigger-pressed'],
+	'trigger-clicked': ['trigger-clicked'],
 	'window-resized': ['window-resized'],
 	'focus-left': ['focus-left'],
 	'key-pressed': [
@@ -737,6 +747,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 				state.list.kind === 'present',
 				`list=${state.list.kind === 'present' ? listName(state.list.ref, state.list.id) : ''}`,
 			],
+			[state.triggerPress === 'awaiting-click', 'trigger-pressed'],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
@@ -874,6 +885,7 @@ export function describeCommands(commands: readonly Command[]): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind !== 'destroyed' && state.triggerPress === 'awaiting-click') return `${state.kind}/trigger-pressed`;
 	if (state.kind === 'closed') {
 		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
 		const multiple = state.value.kind === 'multiple' ? 'multiple-' : '';
@@ -923,6 +935,7 @@ function describeRequest(request: Step['result']['request']): string | null {
 			return 'closes';
 		}
 		case 'open':
+		case 'toggle':
 		case 'tab-forward':
 		case 'tab-backward': {
 			return request;

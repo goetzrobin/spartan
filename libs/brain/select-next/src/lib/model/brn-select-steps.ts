@@ -1,6 +1,4 @@
-import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import {
-	BRN_SELECT_NOT_ACTIVATING,
 	brnSelectActivationHeld,
 	brnSelectActivationReleased,
 	brnSelectEchoEnded,
@@ -53,7 +51,8 @@ import {
 	brnSelectItemsSettled,
 } from './brn-select-reconcile';
 import { brnSelectPointed, brnSelectScrollTicked } from './brn-select-scroll-steps';
-import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
+import { brnSelectTriggerPressed, brnSelectTriggerReleased } from './brn-select-trigger-press';
+import { brnSelectFocusLeft, brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
 
 type Live<Key, Value, List, Mark, Part> = BrnSelectLive<Key, Value, List, Mark, Part>;
 type Open<Key, Value, List, Mark, Part> = BrnSelectOpen<Key, Value, List, Mark, Part>;
@@ -95,20 +94,6 @@ function valueApplied<Key, Value, List, Mark, Part, Cause>(
 		case 'closed':
 		case 'closing': {
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection({ ...state, value }, context));
-		}
-	}
-}
-
-function focusLeft<Key, Value, List, Mark, Part, Cause>(
-	state: Live<Key, Value, List, Mark, Part>,
-): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	switch (state.kind) {
-		case 'open': {
-			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activation: BRN_SELECT_NOT_ACTIVATING });
-		}
-		case 'closed':
-		case 'closing': {
-			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
 		}
 	}
 }
@@ -191,12 +176,16 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		case 'trigger-focused': {
 			return brnSelectTriggerFocused(state, context);
 		}
+		case 'trigger-pressed':
+		case 'trigger-clicked': {
+			return brnSelectTriggerPressed(state, event);
+		}
 		case 'window-resized': {
 			if (!brnSelectClosesOnWindowResize(state)) return brnSelectIgnored(state);
 			return brnSelectStepped(state, [], false, 'close');
 		}
 		case 'focus-left': {
-			return focusLeft(state);
+			return brnSelectFocusLeft(state);
 		}
 		case 'key-pressed': {
 			return brnSelectKeyPressed(state, event, context);
@@ -232,7 +221,7 @@ function live<Key, Value, List, Mark, Part, Cause>(
 			return whenOpen(state, (open) => brnSelectItemDragged(open, event.dy, context));
 		}
 		case 'item-released': {
-			return whenOpen(state, (open) => brnSelectItemReleased(open, event, context));
+			return whenOpen(state, (open) => brnSelectItemReleased(brnSelectTriggerReleased(open), event, context));
 		}
 		case 'item-clicked': {
 			return whenOpen(state, (open) => brnSelectItemClicked(open, event, context));

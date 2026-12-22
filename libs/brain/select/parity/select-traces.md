@@ -781,11 +781,14 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     rewrite brn-select-label.spec.ts: "Select.Label". New part `brnSelectLabel` (id `<root id>-label`, counted in the model as `label-added` / `label-removed`); the trigger names it only while one is rendered. Fails without the `label-added` or the `label-removed` send.
 11. `sel-285` **does not set fallback aria-labelledby when no label is rendered** (browser; covered)
     rewrite brn-select-field.spec.ts: "does not set fallback aria-labelledby when no label is rendered".
-12. `sel-286` **updates Select.Label linkage when root id changes** (browser; gap)
+12. `sel-286` **updates Select.Label linkage when root id changes** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "updates Select.Label linkage when root id changes". Fails when the root does not rename its triggers.
 13. `sel-287` **Select.Label focuses trigger without opening** (browser; covered)
     rewrite brn-select-label.spec.ts: "Select.Label focuses trigger without opening". Fails with the label's focus call removed.
-14. `sel-288` **Field.Label links to trigger and focuses it** (browser; gap)
-15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; gap)
+14. `sel-288` **Field.Label links to trigger and focuses it** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "Field.Label links to trigger and focuses it". A click that no press of the trigger began (the browser's click for its label) opens the select. The trigger sits at the top edge, as upstream: an aligned popup would highlight the first item instead (sel-345). Fails when that click is ignored.
+15. `sel-289` **Field.Label links to trigger when trigger has an explicit id** (browser; covered)
+    rewrite brn-select-label-links.spec.ts: "Field.Label links to trigger when trigger has an explicit id". The trigger registers its own id with the field. Fails without that registration.
 16. `sel-290` **Field.Description** (browser; covered)
     rewrite brn-select-field.spec.ts: "Field.Description".
 
