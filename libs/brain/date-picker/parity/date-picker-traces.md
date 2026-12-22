@@ -3718,18 +3718,18 @@ components: renders the calendar preset, which maps onto brn/hlm calendar-next d
      hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 832. `rdp-832` **renders Latin digits with Arabic locale when numerals=latn** (browser; covered)
      hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
-833. `rdp-833` **clamps an out-of-range month before the minimum and disables previous navigation** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-834. `rdp-834` **clamps an out-of-range month after the maximum and disables next navigation** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-835. `rdp-835` **bounds navigation by default at the minimum converter month** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-836. `rdp-836` **bounds navigation by default at the maximum converter month** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-837. `rdp-837` **clamps startMonth below range** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-838. `rdp-838` **clamps endMonth above range** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
+833. `rdp-833` **clamps an out-of-range month before the minimum and disables previous navigation** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+834. `rdp-834` **clamps an out-of-range month after the maximum and disables next navigation** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+835. `rdp-835` **bounds navigation by default at the minimum converter month** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+836. `rdp-836` **bounds navigation by default at the maximum converter month** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+837. `rdp-837` **clamps startMonth below range** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+838. `rdp-838` **clamps endMonth above range** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
 
 ## packages/hijri/src/hijri/lib/addMonths.test.ts
 
