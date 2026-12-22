@@ -2125,7 +2125,7 @@ By a new agent.
   `claude/helper38-select-next-target`, which goes in after this one. The CLI does not ship the 2.0 select before stage 5.
 - The second HIGH is the fence list. The owner approved the two entries, and the lead adds them.
 - The MEDIUM of part B, a row that escapes both tests, is closed in `f052943a1`: a finding takes only a listed row.
-- Open: the count of rows in the two new blocks, the header comment, and a second call with the same text.
+- The count of rows and the header comment are done in `6537c540b`. Open: a second call with the same text.
 
 ```text
 # Review of the migration branch since 22f1bb33, and of the fence patch
@@ -2227,6 +2227,91 @@ It says the test "renders every row of the maps that use it". With the patch, th
 - `apps/cli-smoke`, lint of the whole repository, type check, `pnpm ratchet` and parity.
 - The brain, helm and docs-app code from main, beyond its exports and the select parts named above.
 - Whether every statement in the new select and combobox rows matches the 2.0 code.
+```
+
+## Independent review of f052943a1, unedited
+
+By a new agent. Both findings are handled in `9db83f1a8`: the type is on the finding, so a direct push of an unlisted row
+does not compile either, and the attribute names have a test. The removed names give the same findings as before on 40,000
+generated templates.
+
+```text
+# Review of f052943a1
+
+Also covers the test change 6537c540b.
+
+**Verdict: request changes (small).** Today the code reports only listed rows, and I found no regression. But the claim that the types prevent an unlisted row is false: they guard only the `add` helpers. Either narrow the finding types or reword three comments.
+
+Paths: `H` = `libs/cli/src/generators/healthcheck/healthchecks`, `F` = `tools/fence/__tests__/migration-findings.test.mjs`. Lines are as of 6537c540b.
+
+## Findings
+
+### Medium: a finding with an unlisted row still compiles, without a cast (ran)
+
+- **Where:** `H/removed-names-2.ts` in `findRemovedNames` (the `findings` array and the push in the `parts` loop), and `H/tooltip-2.ts` in `findTooltipMigrations` (the `findings` array). The comments that claim otherwise are `F:9-12`, "their types let a finding take no other row", and the doc comments of `REMOVED_NAMES_ROWS` and `TOOLTIP_ROWS_COVERED`, "A finding takes no other row".
+- **Cause:** both arrays keep `MigrationFinding.row: string`. In `removed-names-2.ts` the loop does not use `add`; it pushes directly, and `RemovedInputs.rows` is `Record<string, string>`.
+- **Input:** I made two edits together:
+  - `row: rows[name]` became `row: 'unlisted-row'` in the loop.
+  - `findings.push({ row: 'side', line: 1, found: 'x' })` was added in `findTooltipMigrations`.
+- **What happens:** `tsc -p libs/cli/tsconfig.lib.json --noEmit` exits 0, and the fence test file passes 528 of 528.
+- **What should happen:** the type check fails, or the comments claim less.
+- **Fix for the tooltip check:** declare `const findings: (MigrationFinding & { row: TooltipRow })[] = [];`. The current code compiles with it, and the direct push above then fails with TS2322 (ran).
+- **Fix for the removed names:** give `PARTS` literal types, derive a union of `{ map, row }` pairs from `PARTS` and `OTHER_ROWS`, and use it for `RemovedName` (not tried). Otherwise, say that the loop is complete because it and the list both read `PARTS`, not because of a type.
+
+### Low: behaviour did change, for the better, and no test covers it (ran)
+
+- **Where:** `H/tooltip-2.ts`, the lookup `Object.entries(TRIGGER_ROWS).find(...)`.
+- **Input:** `<b hlmTooltip="x" constructor="1"></b>`. The same happens with `toString`, `valueOf`, `hasOwnProperty`, `__proto__`, `[constructor]` and `(toString)`.
+- **Parent:** two findings. The second has a function or object as its `row`, and prints "constructor changed in 2.0. The migration map has no row for it. Fix: change `constructor` by hand."
+- **Now:** only `text-input`, which is correct.
+- **What should happen:** "Behaviour is unchanged" should name this exception, and a spec case should hold it. A return to `TRIGGER_ROWS[name]` with a `Record<string, string>` would bring the bug back, and no current test has such an attribute name.
+
+## Answers
+
+**1. Can a finding still carry an unlisted row and compile?** Yes, through a direct push. By path:
+
+| Path | Guarded by type | Only listed rows today |
+| --- | --- | --- |
+| Tooltip: `text-input`, trigger loop, symbol loop, all through `add` | yes | yes |
+| Removed names: `trigger-for`, `value-controlled` on `brnTabs`, `context-options`, all through `add` | yes, as a map and row pair | yes |
+| Removed names: loop over `parts` | no, `row` is `string` | yes, the list is built from the same `PARTS` |
+| Any new `findings.push` in either function | no | not applicable |
+
+An unlisted row passed to `add` does fail: TS2345 in the tooltip file, TS2322 in the other (ran).
+
+The multiple-select message does not go through `describeFinding`. It is a separate template literal and not a listed row, so this fence test does not render it. `tooltip-2.spec.ts` asserts one full message of it.
+
+**2. Did behaviour change?** Only as described in the low finding. I compared parent and new code on 60,000 generated templates, with these variations:
+
+- all attribute forms (plain, input, output, two-way, star, ref, `bind-`, `on-`)
+- repeated attributes and several parts on one element
+- code snippets and inline templates
+- `.html` and `.ts` file names for the tooltip check
+
+| Check | Result |
+| --- | --- |
+| `findRemovedNames` | 0 differences in content, order, count or duplicates |
+| `findTooltipMigrations` | 8,471 differences, all of them the parent's extra findings for prototype names; without those, the output is identical |
+| Findings with an unlisted row, new code | 0 |
+| Exported lists | tooltip list identical; the removed names list has no new distinct row |
+
+**3. Are the header comment and the minimum counts true and useful?**
+
+- **Header comment:** the part about `MAPS`, and that these two checks report only some rows of their maps, is true. The last clause, about the types, is not (medium finding).
+- **Minimum counts:** true and useful. The lists have exactly 10 and 15 distinct rows, so the minimum equals the current size. Removing one row from each list fails both `has rows` tests (9 and 14 rows). With an empty tooltip list the new test fails; the version before 6537c540b passes with no rows tested.
+- **Limit:** a count does not notice a finding whose row is missing from the list, so it does not replace the type.
+
+## Checks run
+
+- `pnpm nx run cli:typecheck`: passed, but from the nx cache. I therefore ran `tsc` directly on the lib and spec configs: both exit 0.
+- `vitest tooltip-2`: 135 of 135 passed.
+- `node --test 'tools/fence/__tests__/*.test.mjs'`: 575 of 575 passed.
+
+## Not checked
+
+- The comparison did not pass a `component`, so it did not cover findings with edits. The existing rewrite spec, which passes, covers that path on the new code only.
+- The full CLI test suite, lint, format and build.
+- Whether the text of the map rows is correct advice.
 ```
 
 ## Next
