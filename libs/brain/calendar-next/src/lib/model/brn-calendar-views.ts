@@ -1,19 +1,22 @@
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
 import {
 	brnCalendarAfterMax,
 	brnCalendarAfterNavEnd,
 	brnCalendarBeforeMin,
 	brnCalendarBeforeNavStart,
+	brnCalendarDayKey,
 	brnCalendarEarliest,
 	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
+	brnCalendarNearestSupported,
 	type BrnCalendarSearchStep,
+	brnCalendarSupports,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
-	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarCompareMonths,
-	brnCalendarDayKey,
+	brnCalendarInYear,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -48,17 +51,27 @@ export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): 
 	const { dates, navEnd } = context;
 	return Array.from({ length: Math.max(context.numberOfMonths, 1) }, (_, index) =>
 		brnCalendarShiftMonthStart(dates, month, index),
-	).filter((each, index) => index === 0 || navEnd === null || brnCalendarCompareMonths(dates, each, navEnd) <= 0);
+	).filter((each, index, months) => {
+		const before = months[index - 1];
+		if (before === undefined) return true;
+		return (
+			!brnCalendarSameMonth(dates, before, each) &&
+			(navEnd === null || brnCalendarCompareMonths(dates, each, navEnd) <= 0)
+		);
+	});
 }
 
 export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): readonly (readonly D[])[] {
-	const { dates, weekStartsOn, navEnd } = context;
+	const { dates, weekStartsOn, navEnd, supported } = context;
+	const monthFirst = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
+	const reach = supported === null ? monthFirst : brnCalendarWeekStart(dates, supported.first, weekStartsOn);
+	const first = dates.compare(reach, monthFirst) > 0 ? reach : monthFirst;
 	const monthLast = brnCalendarWeekEnd(dates, brnCalendarMonthEnd(dates, month), weekStartsOn);
 	const navLast = navEnd === null ? monthLast : brnCalendarWeekEnd(dates, navEnd, weekStartsOn);
 	const last = dates.compare(navLast, monthLast) < 0 ? navLast : monthLast;
 	const weeks: D[][] = [];
 	for (
-		let start = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
+		let start = first;
 		weeks.length < WEEKS_LIMIT &&
 		(dates.compare(start, last) <= 0 || (context.fixedWeeks && weeks.length < FIXED_WEEKS));
 		start = brnCalendarShiftDays(dates, start, BRN_CALENDAR_DAYS_PER_WEEK)
@@ -71,7 +84,7 @@ export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): r
 export function brnCalendarShownDay<D>(context: BrnCalendarContext<D>, month: D, key: string): D | null {
 	const shown = brnCalendarMonths(context, month)
 		.flatMap((each) => brnCalendarWeeks(context, each).flat())
-		.find((date) => brnCalendarDayKey(context.dates, date) === key);
+		.find((date) => brnCalendarDayKey(context, date) === key);
 	return shown ?? null;
 }
 
@@ -102,6 +115,8 @@ function focusInDays<D>(state: BrnCalendarState<D>): boolean {
 		case 'resting-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'months':
 		case 'years':
 		case 'months-moving':
@@ -125,7 +140,7 @@ export function brnCalendarDayMarks<D>(
 	date: D,
 ): BrnCalendarDayMarks {
 	const { dates } = context;
-	const outside = !brnCalendarSameMonth(dates, date, month);
+	const outside = !brnCalendarSameMonth(dates, date, month) || !brnCalendarSupports(context, date);
 	const selection = brnCalendarDaySelection(dates, context.selection, date);
 	const hidden = brnCalendarDayHidden(context, date, outside);
 	const modifiers = Object.keys(context.modifiers).filter((name) =>
@@ -198,8 +213,8 @@ export interface BrnCalendarYearOption<D> {
 }
 
 export interface BrnCalendarYearSpan {
-	readonly before: number;
-	readonly after: number;
+	readonly before: number | null;
+	readonly after: number | null;
 }
 
 export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
@@ -235,9 +250,14 @@ export function brnCalendarMonthOptions<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getMonth(first);
-	return Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value) => {
+	return Array.from({ length: brnMonthsInYear(dates, first) }, (_, value) => {
 		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
-		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
+		return {
+			value,
+			month,
+			selected: value === current,
+			disabled: dates.getMonth(month) !== value || brnCalendarMonthOutOfRange(context, month),
+		};
 	});
 }
 
@@ -249,14 +269,20 @@ export function brnCalendarYearOptions<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getYear(first);
-	const today = dates.getYear(context.today);
-	const startYear = context.navStart === null ? today - Math.max(span.before, 0) : dates.getYear(context.navStart);
-	const endYear = context.navEnd === null ? today + Math.max(span.after, 0) : dates.getYear(context.navEnd);
+	const today = dates.getYear(brnCalendarNearestSupported(context, context.today));
+	const navStartYear = context.navStart === null ? null : dates.getYear(context.navStart);
+	const navEndYear = context.navEnd === null ? null : dates.getYear(context.navEnd);
+	const startYear =
+		span.before === null
+			? (navStartYear ?? today)
+			: Math.max(today - Math.max(span.before, 0), navStartYear ?? -Infinity);
+	const endYear =
+		span.after === null ? (navEndYear ?? today) : Math.min(today + Math.max(span.after, 0), navEndYear ?? Infinity);
 	const from = Math.min(startYear, current);
 	const to = Math.max(endYear, current);
 	return Array.from({ length: to - from + 1 }, (_, index) => {
 		const value = from + index;
-		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
+		const month = brnCalendarInYear(dates, first, value);
 		return { value, month, selected: value === current, disabled: brnCalendarYearOutOfRange(context, month) };
 	});
 }

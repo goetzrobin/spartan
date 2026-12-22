@@ -113,7 +113,7 @@
 	{
 		"step": 8,
 		"primitive": "Date picker + Calendar",
-		"state": "calendar-next in brain and helm (model, parts, month and year selects, form inputs), no date picker yet",
+		"state": "calendar-next in brain and helm (model, parts, month and year selects, form inputs) and date-picker-next with one date; several dates, a range and the month-year picker are open",
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],

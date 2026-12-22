@@ -3,6 +3,8 @@ import { type BrnConfigLayer, brnLayeredConfig, type BrnOrientation } from '@spa
 import type { BrnSliderThumbCollision } from './model/brn-slider-collision';
 import type { BrnSliderRangeDrag, BrnSliderThumbAlignment } from './model/brn-slider-model';
 
+export type BrnSliderFocusRegion = 'thumbs' | 'root';
+
 export interface BrnSliderConfig {
 	readonly min: number;
 	readonly max: number;
@@ -14,6 +16,7 @@ export interface BrnSliderConfig {
 	readonly thumbCollisionBehavior: BrnSliderThumbCollision;
 	readonly rangeDrag: BrnSliderRangeDrag;
 	readonly inverted: boolean;
+	readonly focusRegion: BrnSliderFocusRegion;
 }
 
 export const BRN_SLIDER_DEFAULTS: BrnSliderConfig = {
@@ -27,6 +30,7 @@ export const BRN_SLIDER_DEFAULTS: BrnSliderConfig = {
 	thumbCollisionBehavior: 'push',
 	rangeDrag: 'none',
 	inverted: false,
+	focusRegion: 'thumbs',
 };
 
 const sliderConfig = brnLayeredConfig<BrnSliderConfig>('BrnSliderConfig', BRN_SLIDER_DEFAULTS);
@@ -43,9 +47,11 @@ export function injectBrnSliderConfig(): BrnSliderConfig {
 	return sliderConfig.inject();
 }
 
-export type BrnSliderConfigInputs = { readonly [Key in keyof BrnSliderConfig]: () => BrnSliderConfig[Key] | undefined };
+type BrnSliderInputKey = Exclude<keyof BrnSliderConfig, 'focusRegion'>;
 
-export type BrnSliderSettings = { readonly [Key in keyof BrnSliderConfig]: Signal<BrnSliderConfig[Key]> };
+export type BrnSliderConfigInputs = { readonly [Key in BrnSliderInputKey]: () => BrnSliderConfig[Key] | undefined };
+
+export type BrnSliderSettings = { readonly [Key in BrnSliderInputKey]: Signal<BrnSliderConfig[Key]> };
 
 export function injectBrnSliderSettings(inputs: BrnSliderConfigInputs): BrnSliderSettings {
 	const config = injectBrnSliderConfig();

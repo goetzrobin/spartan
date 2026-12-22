@@ -4,7 +4,15 @@ import { nextBrnCalendarState } from './brn-calendar-steps';
 import { BRN_CALENDAR_TABLE_STARTS, calendarContext, calendarRowOf, day } from './brn-calendar-table-fixture.test';
 
 function key(name: string, cell: string): BrnCalendarEvent<Date, string> {
-	return { type: 'cell-key-pressed', key: name, modifiers: [], direction: 'ltr', cell: day(cell), cause: 'key' };
+	return {
+		type: 'cell-key-pressed',
+		repeat: false,
+		key: name,
+		modifiers: [],
+		direction: 'ltr',
+		cell: day(cell),
+		cause: 'key',
+	};
 }
 
 function after(start: BrnCalendarState<Date>, events: readonly BrnCalendarEvent<Date, string>[]): string {

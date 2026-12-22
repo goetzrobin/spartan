@@ -1,6 +1,6 @@
 import { type BrnOrientation, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
-import type { BrnScrollAreaMachine } from './brn-scroll-area-token';
-import { brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
+import type { BrnScrollAreaMachine, BrnScrollAreaMessage } from './brn-scroll-area-token';
+import { brnScrollAreaCapturing, brnScrollAreaScrollbarRendered } from './model/brn-scroll-area-derived';
 import type { BrnScrollAreaPosition } from './model/brn-scroll-area-model';
 import type {
 	BrnScrollAreaAxisProbe,
@@ -152,4 +152,13 @@ export function brnObserveScrollAreaResize(
 	onDestroy(() => {
 		observer.disconnect();
 	});
+}
+
+export type BrnScrollAreaCaptureRead = Extract<BrnScrollAreaMessage, { readonly type: 'capture-read' }>;
+
+export function brnReadScrollAreaCapture(state: BrnScrollAreaMachine): BrnScrollAreaCaptureRead | null {
+	const capturing = brnScrollAreaCapturing(state);
+	if (capturing === null) return null;
+	const { thumb, pointerId } = capturing;
+	return { type: 'capture-read', thumb, pointerId, held: thumb.hasPointerCapture(pointerId) };
 }

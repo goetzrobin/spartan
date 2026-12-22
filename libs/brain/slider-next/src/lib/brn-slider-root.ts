@@ -43,6 +43,7 @@ import {
 	type BrnSliderThumbElements,
 	brnSliderThumbElementsOf,
 } from './brn-slider-dom';
+import { injectBrnSliderThumbFocus } from './brn-slider-focus';
 import { BrnSliderGovernor } from './brn-slider-governor';
 import { brnSliderRootMarks } from './brn-slider-root-marks';
 import {
@@ -188,7 +189,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 			valueChangeDetails: this.valueChangeDetails,
 			valueCommitted: this.valueCommitted,
 			valueCommittedDetails: this.valueCommittedDetails,
-			lookup: (id) => this._lookup(id),
+			lookup: (id) => brnSliderLookup(this.element, id),
 			inputId: (index) => untracked(this.inputIds)[index] ?? null,
 			controlElement: () => this._controlElement(),
 		}),
@@ -203,6 +204,7 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 	});
 
 	public readonly render = brnSliderRenderer();
+	public readonly registerThumbFocus = injectBrnSliderThumbFocus(this._control, this.element);
 	public readonly state = this._program.state;
 	public readonly send = this._program.send;
 	public readonly value = this._control.value;
@@ -292,9 +294,5 @@ export class BrnSliderRoot implements BrnSliderRef, BrnFormControlMembers, OnCha
 
 	private _controlElement(): HTMLElement | null {
 		return this.element.querySelector<HTMLElement>(`[${BRN_SLIDER_CONTROL_MARK}]`);
-	}
-
-	private _lookup(id: string): HTMLElement | null {
-		return brnSliderLookup(this.element, id);
 	}
 }

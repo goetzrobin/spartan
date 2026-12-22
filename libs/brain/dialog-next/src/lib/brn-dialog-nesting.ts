@@ -44,7 +44,7 @@ export class BrnDialogNesting {
 	);
 
 	constructor() {
-		this.popover.behavior.use({
+		this.popover.behavior.add({
 			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);

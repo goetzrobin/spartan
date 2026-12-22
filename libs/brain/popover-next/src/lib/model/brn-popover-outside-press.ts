@@ -1,27 +1,32 @@
 import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core';
+import type { BrnPopoverContext, BrnPopoverModality } from './brn-popover-model';
 
 export type BrnOutsidePressSetting = 'component' | BrnPressPolicy | BrnPressPolicies;
 
-export type BrnComponentOutsidePress = 'by-backdrop' | BrnPressPolicies;
-
-function componentPolicies(component: BrnComponentOutsidePress, backdrop: boolean): BrnPressPolicies {
-	if (component !== 'by-backdrop') return component;
-	return { mouse: 'intentional', touch: backdrop ? 'intentional' : 'sloppy' };
+export interface BrnOverlayPressPolicy {
+	readonly mouse: BrnPressPolicy;
+	readonly touch: BrnPressPolicy | 'drag';
 }
 
-export function brnOutsidePressPolicies(
-	setting: BrnOutsidePressSetting,
-	component: BrnComponentOutsidePress,
-	backdrop: boolean,
-): BrnPressPolicies {
-	if (typeof setting === 'object') return setting;
-	switch (setting) {
-		case 'component': {
-			return componentPolicies(component, backdrop);
-		}
-		case 'intentional':
-		case 'sloppy': {
-			return { mouse: setting, touch: setting };
-		}
-	}
+export type BrnOverlayPageCover = 'backdrop' | 'none';
+
+export interface BrnOutsidePressScene {
+	readonly modal: BrnPopoverContext['modal'];
+	readonly cover: BrnOverlayPageCover;
+}
+
+export type BrnNamedOutsidePress = 'by-backdrop' | BrnOverlayPressPolicy;
+
+export function brnConfiguredModal(modality: BrnPopoverModality): BrnOutsidePressScene['modal'] {
+	if (modality.blocksPage) return true;
+	return modality.focus === 'trapped' ? 'trap-focus' : false;
+}
+
+export function brnAppPressPolicies(setting: Exclude<BrnOutsidePressSetting, 'component'>): BrnPressPolicies {
+	return typeof setting === 'object' ? setting : { mouse: setting, touch: setting };
+}
+
+export function brnComponentPressPolicies(component: BrnNamedOutsidePress, backdrop: boolean): BrnOverlayPressPolicy {
+	if (component !== 'by-backdrop') return component;
+	return { mouse: 'intentional', touch: backdrop ? 'intentional' : 'sloppy' };
 }

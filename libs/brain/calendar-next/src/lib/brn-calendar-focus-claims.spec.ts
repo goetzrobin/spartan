@@ -9,14 +9,16 @@ describe('the calendar model claims the day focus only where it was observed', (
 			{ type: 'day-focused', date: day('2026-06-02') },
 			held,
 		);
-		expect(calendarRowOf(focused.state)).toBe('resting 2026-05-15 in 2026-05-01');
+		expect(calendarRowOf(focused.state)).toBe('beyond 2026-05-15 in 2026-05-01 on 2026-06-02');
 		expect(calendarTold(focused.commands)).toEqual([]);
 		const pressed = nextBrnCalendarState<Date, string>(
 			focused.state,
 			{ type: 'day-pressed', date: day('2026-06-02'), cause: 'c' },
 			held,
 		);
-		expect(calendarRowOf(pressed.state)).toBe('arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-02');
+		expect(calendarRowOf(pressed.state)).toBe(
+			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-02 from 2026-06-02',
+		);
 		expect(calendarTold(pressed.commands)).toEqual(['focus 2026-05-15', 'month 2026-06-01']);
 		const arrived = nextBrnCalendarState<Date, string>(
 			pressed.state,

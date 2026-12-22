@@ -1,3 +1,4 @@
+import { brnRequireIsoDay } from '@spartan-ng/brain/core/pure';
 import type { BrnCalendarLimits } from './brn-calendar-availability';
 import { type BrnCalendarDates, brnCalendarIsoDay, brnCalendarSameDay } from './brn-calendar-dates';
 import {
@@ -110,19 +111,20 @@ export function brnCalendarDaySelection<D>(
 }
 
 export function brnCalendarSubmission<D>(
-	dates: BrnCalendarDates<D>,
+	dates: BrnCalendarDates<D> & { now(): D },
 	selection: BrnCalendarSelection<D>,
 ): readonly string[] {
+	brnRequireIsoDay(dates);
 	switch (selection.mode) {
 		case 'single': {
-			return [selection.value === null ? '' : brnCalendarIsoDay(dates, selection.value)];
+			return [brnCalendarIsoDay(dates, selection.value)];
 		}
 		case 'multiple': {
 			return selection.value.map((date) => brnCalendarIsoDay(dates, date));
 		}
 		case 'range': {
 			const { start, end } = brnCalendarRangeOf(selection.value);
-			return [start, end].map((date) => (date === null ? '' : brnCalendarIsoDay(dates, date)));
+			return [start, end].map((date) => brnCalendarIsoDay(dates, date));
 		}
 	}
 }
