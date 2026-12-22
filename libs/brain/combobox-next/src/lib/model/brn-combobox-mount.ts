@@ -50,9 +50,10 @@ export function brnComboboxAutofillSourceOf<Key, Value>(
 	match: BrnComboboxAutofillMatch,
 ): BrnComboboxAutofillSource<Value> {
 	const wanted = value.toLowerCase();
+	const collection = context.collection ?? [];
 	const known =
-		context.collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
-		context.collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
+		collection.find((item) => context.itemToStringValue(item).toLowerCase() === wanted) ??
+		collection.find((item) => context.itemToStringLabel(item).toLowerCase() === wanted);
 	if (known !== undefined) return { kind: 'in-collection', value: known };
 	const listed = listedEntry(entries, value, context, match);
 	return listed === null ? { kind: 'unknown' } : { kind: 'in-list', value: listed.value };
@@ -175,6 +176,7 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':
+		case 'input-value-seeded':
 		case 'input-value-input-changed':
 		case 'input-edited':
 		case 'composition-ended':
@@ -195,6 +197,8 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'hidden-input-focused':
 		case 'clear-pressed':
 		case 'chip-remove-pressed':
+		case 'open-granted':
+		case 'open-refused':
 		case 'popup-closed':
 		case 'popup-hidden':
 		case 'destroyed': {

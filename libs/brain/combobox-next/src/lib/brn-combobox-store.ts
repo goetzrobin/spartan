@@ -132,6 +132,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
 	});
+	public readonly popupSide = computed(() =>
+		this.popover.isOpen() ? (this.popover.api.placement()?.side ?? null) : null,
+	);
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	private readonly _openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
@@ -244,6 +247,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public modeChanged(): void {
 		const value = untracked(this.control.value);
 		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
+	}
+
+	public inputValueSeeded(value: string): void {
+		this.send({ type: 'input-value-seeded', value });
 	}
 
 	public inputValueInputChanged(value: string): void {

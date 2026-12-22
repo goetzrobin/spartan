@@ -5,12 +5,14 @@ import {
 	type Cause,
 	ENTRIES,
 	type Event,
+	IN_POPUP,
 	type Key,
 	type State,
 	type Value,
 	added,
 	after,
 	entry,
+	given,
 	listed,
 	multiple,
 	opened,
@@ -37,6 +39,14 @@ export type Row =
 	| 'closed/items-rendering'
 	| 'open/items-rendering'
 	| 'closing/items-rendering'
+	| 'open/in-popup'
+	| 'open/in-popup-changed'
+	| 'open/awaiting-clear'
+	| 'closing/in-popup-arrow'
+	| 'closing/in-popup-untouched'
+	| 'closing/in-popup'
+	| 'closing/in-popup-typed'
+	| 'closing/in-popup-asking'
 	| 'closed/autofill-unlisted';
 
 const ARROW_DOWN: Event = {
@@ -54,6 +64,10 @@ const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter'
 
 const open = opened(single('Banana'));
 const openMultiple = opened(multiple('Banana', 'Cherry'));
+
+const TYPED: Event = { type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' };
+const openInPopup = after(open, [IN_POPUP, TYPED]);
+const closingInPopup = after(openInPopup, [{ type: 'popup-closed' }]);
 
 export const starts: Record<Row, State> = {
 	closed: listed(single('Banana')),
@@ -87,10 +101,47 @@ export const starts: Record<Row, State> = {
 	'closed/items-rendering': after(listed(single('Banana')), [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'open/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'closing/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED, { type: 'popup-closed' }]),
+	'open/in-popup': after(open, [IN_POPUP]),
+	'open/in-popup-changed': openInPopup,
+	'open/awaiting-clear': after(
+		after(closingInPopup, [ARROW_DOWN]),
+		[{ type: 'popup-opened', modality: 'keyboard' }],
+		given('an'),
+	),
+	'closing/in-popup-arrow': after(closingInPopup, [ARROW_DOWN]),
+	'closing/in-popup': closingInPopup,
+	'closing/in-popup-untouched': after(open, [
+		IN_POPUP,
+		{ type: 'input-value-seeded', value: 'an' },
+		{ type: 'popup-closed' },
+	]),
+	'closing/in-popup-asking': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
+	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }, { type: 'open-granted' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'open' && state.opening.kind === 'awaiting-clear') return 'open/awaiting-clear';
+	if (state.kind === 'open' && state.inputPlacement === 'in-popup') {
+		return state.query === 'changed' ? 'open/in-popup-changed' : 'open/in-popup';
+	}
+	if (state.kind === 'closing' && state.inputPlacement === 'in-popup') {
+		if (state.opening !== 'none') return 'closing/in-popup-arrow';
+		switch (state.text.kind) {
+			case 'untouched': {
+				return 'closing/in-popup-untouched';
+			}
+			case 'left': {
+				return 'closing/in-popup';
+			}
+			case 'asking': {
+				return 'closing/in-popup-asking';
+			}
+			case 'released': {
+				return 'closing/in-popup-typed';
+			}
+		}
+	}
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';
 	if (state.kind === 'closing' && state.list === 'rendering') return 'closing/items-rendering';
 	if (state.kind === 'closed' && state.list === 'rendering') return 'closed/items-rendering';
