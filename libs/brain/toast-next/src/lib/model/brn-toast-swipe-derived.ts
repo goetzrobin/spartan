@@ -1,8 +1,9 @@
 import type { BrnActivationDirection } from '@spartan-ng/brain/core';
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type { BrnToastSwipeState } from './brn-toast-swipe';
-import { type BrnToastPoint, brnToastPoint } from './brn-toast-swipe-geometry';
+import { brnToastPoint } from './brn-toast-swipe-geometry';
 
-export function brnToastSwipeMovement(state: BrnToastSwipeState): BrnToastPoint {
+export function brnToastSwipeMovement(state: BrnToastSwipeState): BrnPxPoint {
 	switch (state.kind) {
 		case 'idle': {
 			return brnToastPoint(0, 0);

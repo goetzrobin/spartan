@@ -1,7 +1,5 @@
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerPoint, brnDrawerAttribute } from './brn-drawer-gesture';
+import { type BrnPx, type BrnPxPoint, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerSwipeDirection } from './brn-drawer-model';
-import type { BrnDrawerSwipeAreaAxis } from './brn-drawer-swipe-area';
 
 export const BRN_DRAWER_SWIPE_OPEN_RATIO = 0.5;
 export const BRN_DRAWER_SWIPE_OPEN_FALLBACK = 40;
@@ -12,7 +10,7 @@ export interface BrnDrawerSwipeAreaPopupSize {
 }
 
 export type BrnDrawerSwipeAreaTransformReading =
-	{ readonly kind: 'not-observed' } | { readonly kind: 'observed'; readonly translation: BrnDrawerPoint };
+	{ readonly kind: 'not-observed' } | { readonly kind: 'observed'; readonly translation: BrnPxPoint };
 
 export type BrnDrawerSwipeAreaClosedOffset =
 	{ readonly kind: 'unresolved' } | { readonly kind: 'resolved'; readonly offset: BrnPx };
@@ -55,25 +53,6 @@ export function brnDrawerSwipeAreaClosedDistance(closed: BrnDrawerSwipeAreaClose
 		}
 		case 'resolved': {
 			return closed.offset;
-		}
-	}
-}
-
-export function brnDrawerSwipeAreaLocked(
-	axis: BrnDrawerSwipeAreaAxis,
-	direction: BrnDrawerSwipeDirection,
-	offset: BrnDrawerPoint,
-): BrnDrawerSwipeAreaAxis {
-	if (axis !== 'unlocked') return axis;
-	switch (brnDrawerAttribute(direction, offset.x, offset.y)) {
-		case 'drawer-axis': {
-			return 'open-axis';
-		}
-		case 'cross-axis': {
-			return 'cross-axis';
-		}
-		case 'unattributed': {
-			return 'unlocked';
 		}
 	}
 }

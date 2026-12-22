@@ -1,0 +1,66 @@
+explicit-state: changes needed
+
+Reviewed: 8655d681b and 2216bd172, at 207fca496. One behaviour still differs from upstream and is now pinned the wrong way (finding 1). Everything else I raised is fixed.
+
+## What I ran
+Nothing in the repository was edited. I ran no vitest, Playwright, nx, ratchet, tsc or formatter, and the browser tests were read, not run.
+
+- **Swipe-area replay (your portable copy):** 0 mismatches for 150,000 gestures with one finger, 150,000 with two fingers, and 80,000 with two fingers plus disabling. Movement is included.
+- **Popup-drag replay:** 0 of 300,000 mismatches.
+- **2216bd172:** I extended a copy of the drag replay so the popup is resized at a random move. That gave 0 of 200,000 mismatches over no snap points, all-invalid snap points and horizontal valid ones. The rule is right: fixed at the press (40px when it takes both ways), again when the axis is taken, and the size at release for an owned drag without snap points. **No findings on this commit.**
+- **Transition table:** 292 cases pass through my vitest stand-in. I also ran it against mutated copies.
+
+## Remaining findings
+
+**1. should fix: a press on a button inside the area is dropped for good; upstream only postpones it.** Introduced by 8655d681b. Checklist 5.
+- **Where:** `brn-drawer-swipe-area-part.ts:159-161, 203`; `brn-drawer-swipe-area-dom.ts:70-73`; the note "starts nothing" in `drawer-traces.md`.
+- **Upstream:** `handleStart` sets `pendingSwipeStartPosRef` before the check. When `startSwipeAtPosition` refuses because of the button, the pending press stays. `handleMove` tries again on every move with the element under the *current* point (`useSwipeDismiss.ts:616-632`, and the `!isSwiping && pendingSwipeStartPosRef.current` branch).
+- **Checked with the upstream component:** a button covers y -40 to 40, and the swipe goes from 0 to -20, -60, -120.
+  - Touch, plain or over a cross-axis target: nothing at -20, opens at -60, stays open.
+  - Mouse: starts swiping at -60, measured from that point, and opens at -120.
+  - Ours never opens in any of these.
+- **Effect:** an area with a handle button, or one wrapped in a link or label that ends before the finger does, can no longer be swiped from that element. Before this commit it could.
+- **Why the test misses it:** `brn-drawer-swipe-area-tracking.spec.ts` ("does not start a … swipe on a button") stays inside the 100px button, so it passes under both rules.
+- **Hidden state:** "pressed, but the point is still on a control".
+- **Fix:**
+  - Put the reading in the events, for example `overControl: boolean` on `area-pressed` and `area-moved`. Only `defaultPrevented` should still drop the press in the part.
+  - Add a held kind such as `awaiting-clear-point`. A press on a control with nothing else to wait for goes there, with no guard.
+  - The first move off the control begins the swipe. A touch keeps its origin and time from the press. A mouse or pen takes both from that move.
+  - `begun` from the two other waiting states must check the same flag, because upstream tests the control when the swipe starts, not at the press.
+  - For a mouse, call `setPointerCapture` when the swipe starts, not at the press.
+  - Add table rows, extend the browser test past the button edge, and correct the note.
+
+**2. note: two new behaviours have no test that can fail.**
+- `brn-drawer-swipe-area-steps.ts`, the `unattributed` branch (`{ ...state, offset }`): dropping the stored offset leaves all 292 cases green. Add a case from `awaiting-axis/over-scroller`: move 5px toward the opening direction, then to a point past the 6px limit on the other side and at the edge. Judge it by the last move. This is the second half of my earlier finding 4.
+- `brn-drawer-swipe-area-derived.ts`, `shownOffset`: the table pins that `shown` is stored, but no spec checks that the visual uses it. Add a case in `brn-drawer-swipe-area-derived.spec.ts`: an opened swipe, a second plain finger, and the same `movement` before and after.
+
+**3. note: `shown` means something only while `phase` is `unlocked`.** `brn-drawer-swipe-area.ts`, `BrnDrawerSwipeAreaDrag`.
+- After a restarted swipe takes its axis, the old `kept` offset stays in the state unused.
+- **Fix, optional:** make it part of the phase (`unlocked` with `shown`, `open-axis`, `opened`), or reset it when the axis is taken.
+
+## Earlier findings
+| Earlier finding | State |
+|---|---|
+| Second finger over a scroller drops the swipe | fixed; table, model and browser tests correct |
+| Waiting touch survives an outside opening | fixed; `area-popup-mounted` also ends it, so opening and closing between two moves is covered once the popup mounts |
+| Release behind the press point closes | fixed; restoring the old condition fails a test |
+| Scroll edge judged from the last move | fixed, apart from finding 2 above |
+| Markers through slots; scrollers across shadow roots | fixed; `assignedSlot`, parent, host is upstream's order |
+| Popup jump at a second finger | fixed, replay agrees |
+| Unused fields, `opened` with `axis` | fixed |
+| Weak browser tests | fixed; the positive control `up` was added |
+| Interactive children | overcorrected, see finding 1 |
+| Stale popup size after close | fixed and tested |
+| Touches matched by id | fixed, replay agrees |
+
+- **Notes:** the new upstream line numbers are right. `useSwipeDismiss.ts:601-633` also covers finding 1's pending press.
+- **Recorded gaps, accepted:** I confirmed that three fingers and an outside opening during a running swipe still differ, as the notes say.
+
+## Checklist
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found. `context.open` on the waiting kinds is decided in one place.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: every kind and event has an entry. The state "pressed on a control" is missing (finding 1).
+6. Coordination outside a model: the decision to drop a press on a control is made in the part, not the model (finding 1).
+7. Ratchet: I saw no new disable or raised number in these two commits. I did not run `pnpm ratchet`, as instructed.

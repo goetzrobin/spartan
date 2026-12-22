@@ -1,13 +1,14 @@
 import { InjectionToken, type OutputEmitterRef, type Signal, inject } from '@angular/core';
 import type { BrnPx, BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
-import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 import type { BrnDrawerNestedReport } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
 import type { BrnDrawerVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
-import type { BrnDrawerSwipeAreaEvent, BrnDrawerSwipeAreaState } from './model/brn-drawer-swipe-area';
+import type { BrnDrawerSwipeAreaEvent } from './model/brn-drawer-swipe-area';
+import type { BrnDrawerSwipeAreasState } from './model/brn-drawer-swipe-areas';
 import type { BrnDrawerSwipeDriver } from './model/brn-drawer-swipe-driver';
 import type { BrnDrawerTouchEvent } from './model/brn-drawer-touch-model';
 
@@ -37,7 +38,7 @@ export interface BrnDrawerRootRef {
 	readonly swipeDirection: Signal<BrnDrawerSwipeDirection>;
 	readonly activeSnapPoint: Signal<BrnDrawerSnapPoint | null>;
 	readonly swiping: Signal<boolean>;
-	readonly swipeMovement: Signal<BrnDrawerPoint>;
+	readonly swipeMovement: Signal<BrnPxPoint>;
 	readonly snapPointOffset: Signal<BrnPx>;
 	readonly swipeProgress: Signal<number>;
 	readonly swipeDismissed: Signal<boolean>;
@@ -52,7 +53,7 @@ export interface BrnDrawerRootRef {
 	readonly popupHeight: Signal<number>;
 	readonly frontmostHeight: Signal<number>;
 	readonly visual: Signal<BrnDrawerVisual>;
-	readonly swipeAreaState: Signal<BrnDrawerSwipeAreaState>;
+	readonly swipeAreas: Signal<BrnDrawerSwipeAreasState>;
 	readonly swipeDriver: Signal<BrnDrawerSwipeDriver>;
 	send(event: BrnDrawerProgramEvent): void;
 	sendSwipeArea(event: BrnDrawerSwipeAreaEvent): void;

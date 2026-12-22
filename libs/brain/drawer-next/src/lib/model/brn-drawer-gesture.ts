@@ -1,9 +1,11 @@
-import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-
-export interface BrnDrawerPoint {
-	readonly x: BrnPx;
-	readonly y: BrnPx;
-}
+import {
+	type BrnActivationDirection,
+	type BrnMs,
+	type BrnPx,
+	type BrnPxPoint,
+	brnPx,
+	brnSwipeDisplacement,
+} from '@spartan-ng/brain/core/pure';
 
 export interface BrnDrawerVelocity {
 	readonly x: number;
@@ -11,7 +13,7 @@ export interface BrnDrawerVelocity {
 }
 
 export interface BrnDrawerSample {
-	readonly offset: BrnDrawerPoint;
+	readonly offset: BrnPxPoint;
 	readonly time: BrnMs;
 }
 
@@ -38,26 +40,9 @@ export const BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION = 4;
 export const BRN_DRAWER_MAX_RELEASE_VELOCITY_AGE = 80;
 export const BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE = 1;
 
-export const BRN_DRAWER_NO_OFFSET: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
+export const BRN_DRAWER_NO_OFFSET: BrnPxPoint = { x: brnPx(0), y: brnPx(0) };
 
 const STILL: BrnDrawerVelocity = { x: 0, y: 0 };
-
-export function brnDrawerDisplacement(direction: BrnActivationDirection, x: number, y: number): number {
-	switch (direction) {
-		case 'down': {
-			return y;
-		}
-		case 'up': {
-			return -y;
-		}
-		case 'right': {
-			return x;
-		}
-		case 'left': {
-			return -x;
-		}
-	}
-}
 
 export function brnDrawerCrossDisplacement(direction: BrnActivationDirection, x: number, y: number): number {
 	switch (direction) {
@@ -73,7 +58,7 @@ export function brnDrawerCrossDisplacement(direction: BrnActivationDirection, x:
 }
 
 export function brnDrawerAttribute(direction: BrnActivationDirection, x: number, y: number): BrnDrawerAttribution {
-	const along = Math.abs(brnDrawerDisplacement(direction, x, y));
+	const along = Math.abs(brnSwipeDisplacement(direction, x, y));
 	const cross = Math.abs(brnDrawerCrossDisplacement(direction, x, y));
 	if (cross >= BRN_DRAWER_AXIS_LOCK_SLOP && cross > along + BRN_DRAWER_AXIS_LOCK_BIAS) {
 		return 'cross-axis';
@@ -84,7 +69,7 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 export function brnDrawerDragToward(
 	direction: BrnActivationDirection,
 	snaps: boolean,
-	offset: BrnDrawerPoint,
+	offset: BrnPxPoint,
 ): BrnActivationDirection | null {
 	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
 	const sideways = offset.x > 0 ? 'right' : 'left';
@@ -94,11 +79,7 @@ export function brnDrawerDragToward(
 	return bothWays || along === direction ? along : null;
 }
 
-export function brnDrawerDragOffset(
-	direction: BrnActivationDirection,
-	snaps: boolean,
-	offset: BrnDrawerPoint,
-): BrnDrawerPoint {
+export function brnDrawerDragOffset(direction: BrnActivationDirection, snaps: boolean, offset: BrnPxPoint): BrnPxPoint {
 	const damped = (delta: BrnPx, allowed: boolean): BrnPx =>
 		allowed ? delta : brnPx(Math.sign(delta) * Math.sqrt(Math.abs(delta)));
 	switch (direction) {
@@ -117,7 +98,7 @@ export function brnDrawerDragOffset(
 	}
 }
 
-function trackKind(from: BrnDrawerPoint, to: BrnDrawerPoint): BrnDrawerTrackKind {
+function trackKind(from: BrnPxPoint, to: BrnPxPoint): BrnDrawerTrackKind {
 	return Math.abs(to.x - from.x) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE &&
 		Math.abs(to.y - from.y) < BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE
 		? 'stationary'
