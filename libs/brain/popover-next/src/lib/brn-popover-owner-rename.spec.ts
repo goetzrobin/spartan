@@ -86,14 +86,43 @@ class TestTrigger implements OnChanges, OnInit, OnDestroy {
 }
 
 @Component({
-	imports: [BrnPopoverImports, TestNames, TestTrigger],
+	selector: 'brn-test-inner',
+	imports: [TestTrigger],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [brnTestNames]="names()" [swapped]="swapped()" [triggerRenamed]="mode()">
+		@if (shown()) {
+			<button brnTestTrigger="inner" data-testid="inner">Inner</button>
+		}
+	`,
+})
+class InnerTrigger {
+	public readonly shown = input(true);
+}
+
+@Component({
+	imports: [BrnPopoverImports, TestNames, TestTrigger, InnerTrigger],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnPopover
+			[brnTestNames]="names()"
+			[swapped]="swapped()"
+			[triggerRenamed]="mode()"
+			[triggerRemoved]="removed()"
+		>
 			@if (first()) {
 				<button [brnTestTrigger]="one()" data-testid="one">One</button>
 			}
-			<button brnTestTrigger="two" data-testid="two">Two</button>
+			@if (second()) {
+				<button brnTestTrigger="two" data-testid="two">Two</button>
+			}
+			@if (replaced()) {
+				<button brnTestTrigger="one" data-testid="replacement">One</button>
+			}
+			<brn-test-inner [shown]="!takenOver()" />
+			@if (takenOver()) {
+				<button brnTestTrigger="inner" data-testid="successor">Inner</button>
+			}
 			@if (extra()) {
 				<button brnTestTrigger="three">Three</button>
 			}
@@ -108,6 +137,10 @@ class NamedHost {
 	public readonly extra = signal(true);
 	public readonly first = signal(true);
 	public readonly swapped = signal(false);
+	public readonly replaced = signal(false);
+	public readonly second = signal(true);
+	public readonly takenOver = signal(false);
+	public readonly removed = signal<'keep' | 'close'>('keep');
 }
 
 const get = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -186,6 +219,49 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 
 		expect(get('popup')).not.toBeNull();
 		expect(popover.owner().triggerId()).toBeNull();
+	});
+
+	it('does not hand the popup to a trigger that replaces the renamed one', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.first.set(false);
+		fixture.componentInstance.replaced.set(true);
+		await settle(fixture);
+
+		expect(get('replacement')?.id).toBe('second-one');
+		expect(get('replacement')?.getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('does not hand the popup to a trigger that registers before the renamed one is destroyed', async () => {
+		const fixture = await open('inner');
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.takenOver.set(true);
+		await settle(fixture);
+
+		expect(get('inner')).toBeNull();
+		expect(get('successor')?.id).toBe('second-inner');
+		expect(get('successor')?.getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('closes when its trigger is renamed and removed, and triggerRemoved is close', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.removed.set('close');
+		await settle(fixture);
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.first.set(false);
+		await settle(fixture);
+
+		expect(get('popup')).toBeNull();
+	});
+
+	it('stays with its element when the trigger it swapped ids with is removed', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.swapped.set(true);
+		fixture.componentInstance.second.set(false);
+		await settle(fixture);
+
+		expect(get('one')?.id).toBe('first-two');
+		expect(get('one')?.getAttribute('aria-expanded')).toBe('true');
 	});
 
 	it('stays with a trigger that changes its own name in the same pass', async () => {

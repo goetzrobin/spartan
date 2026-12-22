@@ -137,6 +137,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 			});
 		}
 		brnUnregister(this._registration());
+		this._registration.set({ kind: 'unregistered' });
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

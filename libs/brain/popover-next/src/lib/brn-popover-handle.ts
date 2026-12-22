@@ -10,7 +10,11 @@ import {
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 import type { BrnTriggerRenamedBy } from './model/brn-popover-trigger-cell';
-import { type BrnTriggerRename, brnTriggerRenameOutcome } from './model/brn-popover-trigger-renames';
+import {
+	type BrnTriggerRename,
+	brnRemovedTriggerId,
+	brnTriggerRenameOutcome,
+} from './model/brn-popover-trigger-renames';
 
 export interface BrnHandleTarget {
 	readonly api: { readonly state: Signal<BrnPopoverState> };
@@ -116,7 +120,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		return {
-			rename: (to, by) => this._rename(id, { to, by }, trigger),
+			rename: (to, by) => this._rename({ from: id, to, by }, trigger),
 			payloadChanged: () => {
 				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id }, null);
 			},
@@ -126,15 +130,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
-	private _rename(
-		from: BrnTriggerId,
-		rename: BrnTriggerRename,
-		trigger: BrnHandleTrigger<Payload>,
-	): BrnHandleRegistration {
-		const { to } = rename;
+	private _rename(rename: BrnTriggerRename, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
+		const { from, to } = rename;
 		if (from === to) return this._registration(to, trigger);
 		this._startBatch();
-		this._renames.set(trigger, rename);
+		this._renames.set(trigger, { ...rename, from: this._renames.get(trigger)?.from ?? from });
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			if (next.get(from) === trigger) next.delete(from);
@@ -163,7 +163,8 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._removals = 0;
 		if (active === null || rename === undefined) return;
 		const registered = (id: BrnTriggerId): boolean => this._triggers().has(id);
-		const outcome = brnTriggerRenameOutcome({ active, rename, ownChanges, registered });
+		const holdsNewId = this._triggers().get(rename.to) === entry;
+		const outcome = brnTriggerRenameOutcome({ active, rename, holdsNewId, ownChanges, registered });
 		switch (outcome.kind) {
 			case 'same': {
 				return;
@@ -187,13 +188,14 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._triggers().get(id) !== trigger) return;
 		this._startBatch();
 		this._removals++;
-		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));
+		const known = brnRemovedTriggerId(id, this._renames.get(trigger));
+		this._loose.update((loose) => ({ ...loose, removed: { id: known, payload: trigger.payload() } }));
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			next.delete(id);
 			return next;
 		});
-		this.target()?.send({ type: 'trigger-removed', trigger: id }, null);
+		this.target()?.send({ type: 'trigger-removed', trigger: known }, null);
 	}
 
 	private _targetFor(action: string): BrnHandleTarget | null {
