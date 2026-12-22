@@ -116,7 +116,13 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'report-change': {
-			command.listener(command.value);
+			try {
+				command.listener(command.value);
+			} catch (error) {
+				target.send({ type: 'change-reported', id: command.id, write: 'failed' });
+				throw error;
+			}
+			target.send({ type: 'change-reported', id: command.id, write: 'written' });
 			return;
 		}
 		case 'emit-touched': {

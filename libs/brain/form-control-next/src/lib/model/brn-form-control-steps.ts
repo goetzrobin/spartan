@@ -3,8 +3,7 @@ import {
 	brnChangeCanceled,
 	brnChangeGoverned,
 	brnChangeProposed,
-	brnPendingRefused,
-	brnProposalRefused,
+	brnChangeReported,
 } from './brn-form-control-changes';
 import { brnFieldRendered } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
@@ -23,6 +22,7 @@ import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-c
 import { brnChangesRelayed } from './brn-form-control-relay';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
+import { brnPendingRefused, brnProposalRefused } from './brn-form-control-settlement';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -99,6 +99,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-canceled':
 		case 'change-announced':
 		case 'change-governed':
+		case 'change-reported':
 		case 'focused':
 		case 'focus-lost':
 		case 'popup-opened':
@@ -203,6 +204,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'change-governed': {
 			return brnChangeGoverned(state, event.id, event.outcome, context);
+		}
+		case 'change-reported': {
+			return brnValueKept(brnChangeReported(state, event.id, event.write, context));
 		}
 		case 'focused': {
 			return brnValueKept(

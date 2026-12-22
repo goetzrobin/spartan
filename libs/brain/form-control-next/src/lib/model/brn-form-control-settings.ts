@@ -10,12 +10,15 @@ import {
 type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Change, Touch>;
 type Settings<Value, Change, Touch> = BrnFormControlSettings<Value, Change, Touch>;
 
+export type BrnFormControlValueWritten<Value, Change, Touch> = Pick<Settings<Value, Change, Touch>, 'value'> &
+	Partial<Settings<Value, Change, Touch>>;
+
 export type BrnFormControlSettingsChange<Value, Change, Touch> =
 	| { readonly kind: 'unchanged' }
 	| { readonly kind: 'settings'; readonly change: Partial<Omit<Settings<Value, Change, Touch>, 'value'>> }
 	| {
 			readonly kind: 'value-written';
-			readonly change: Pick<Settings<Value, Change, Touch>, 'value'> & Partial<Settings<Value, Change, Touch>>;
+			readonly change: BrnFormControlValueWritten<Value, Change, Touch>;
 	  };
 
 const UNCHANGED = { kind: 'unchanged' } as const;
@@ -83,6 +86,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'change-canceled':
 		case 'change-announced':
 		case 'change-governed':
+		case 'change-reported':
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost':

@@ -43,7 +43,9 @@ function valueRelayed<Value, Cause, Change, Touch>(
 		}
 		case 'written':
 		case 'proposed': {
-			return context.equal(before, state.value) ? step : brnValueRelayed(step, state, context, source);
+			return context.equal(before, state.value)
+				? step
+				: { ...step, ...brnValueRelayed(state, context, source, step.commands) };
 		}
 	}
 }

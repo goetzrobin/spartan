@@ -6,7 +6,8 @@ import type {
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
-import { brnSettingsAfter } from './brn-form-control-settings';
+import { brnWrittenValue } from './brn-form-control-reporting';
+import { type BrnFormControlValueWritten, brnSettingsAfter } from './brn-form-control-settings';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -41,12 +42,30 @@ function settingsMoved<Value, Cause, Change, Touch>(
 	}
 }
 
+function valueWritten<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	change: BrnFormControlValueWritten<Value, Change, Touch>,
+): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing':
+		case 'governing': {
+			return brnValueWritten(settingsMoved(state, { ...state, ...change }));
+		}
+		case 'reporting': {
+			const { value, ...settings } = change;
+			const pending = { ...state.pending, held: { kind: 'value' as const, value } };
+			return brnValueKept(settingsMoved(state, { ...state, ...settings, pending }));
+		}
+	}
+}
+
 export function brnSettingsChanged<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	event: BrnFormControlEvent<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
-	const after = brnSettingsAfter(state, event, context);
+	const after = brnSettingsAfter({ ...state, value: brnWrittenValue(state) }, event, context);
 	switch (after.kind) {
 		case 'unchanged': {
 			return brnValueKept({ state, commands: [], result: IGNORED });
@@ -55,7 +74,7 @@ export function brnSettingsChanged<Value, Cause, Change, Touch>(
 			return brnValueKept(settingsMoved(state, { ...state, ...after.change }));
 		}
 		case 'value-written': {
-			return brnValueWritten(settingsMoved(state, { ...state, ...after.change }));
+			return valueWritten(state, after.change);
 		}
 	}
 }

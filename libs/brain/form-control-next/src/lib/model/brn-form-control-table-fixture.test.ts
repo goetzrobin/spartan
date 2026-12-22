@@ -4,6 +4,7 @@ import type {
 	BrnFormControlEvent,
 	BrnFormControlReady,
 	BrnFormControlState,
+	BrnFormControlWrite,
 } from './brn-form-control-model';
 import { brnOwnerAnswer } from './brn-form-control-owner';
 import { nextBrnFormControlState } from './brn-form-control-steps';
@@ -75,6 +76,25 @@ const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 
 export function asked(): void {
 	return undefined;
+}
+
+type TestReporting = Extract<TestReady['pending'], { readonly kind: 'reporting' }>;
+
+function reporting(change: Partial<TestReporting> = {}): Pick<TestReady, 'pending' | 'proposals' | 'value'> {
+	return {
+		value: true,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'reporting',
+			id: PENDING_ID,
+			value: true,
+			settle: asked,
+			reported: { kind: 'change', before: false, touches: false },
+			held: { kind: 'none' },
+			queued: [],
+			...change,
+		},
+	};
 }
 
 const awaited: Pick<TestReady, 'owner'> = {
@@ -186,6 +206,21 @@ export const starts = {
 			settle: asked,
 			queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }],
 		},
+	},
+	'ready/form/reporting': { ...ready, ...reporting(), owner: form },
+	'ready/input-and-form/reporting': { ...ready, ...reporting(), owner: inputAndForm },
+	'ready/form/reporting/touches': {
+		...ready,
+		...reporting({ reported: { kind: 'change', before: false, touches: true } }),
+		owner: form,
+		touched: true,
+	},
+	'ready/form/reporting/equal': { ...ready, ...reporting({ reported: { kind: 'equal' } }), owner: form },
+	'ready/form/reporting/held': { ...ready, ...reporting({ held: { kind: 'value', value: false } }), owner: form },
+	'ready/form/reporting/queued': {
+		...ready,
+		...reporting({ queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }] }),
+		owner: form,
 	},
 	'ready/input/awaiting-answer': { ...ready, ...awaited },
 	'ready/input/announcing/awaiting-answer': {
@@ -328,6 +363,10 @@ export const columns = {
 	'change-governed/repeated': { type: 'change-governed', id: PENDING_ID, outcome: 'repeated' },
 	'change-governed/equal': { type: 'change-governed', id: PENDING_ID, outcome: 'equal' },
 	'change-governed/stale': { type: 'change-governed', id: STALE_ID, outcome: 'emitted' },
+	'change-governed/failed': { type: 'change-governed', id: PENDING_ID, outcome: 'failed' },
+	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
+	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
+	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -364,6 +403,12 @@ function featureOf(state: TestReady): string | null {
 		case 'governing': {
 			if (state.pending.settle !== null) return 'governing/asked';
 			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
+		}
+		case 'reporting': {
+			if (state.pending.held.kind === 'value') return 'reporting/held';
+			if (state.pending.queued.length > 0) return 'reporting/queued';
+			if (state.pending.reported.kind === 'equal') return 'reporting/equal';
+			return state.pending.reported.touches ? 'reporting/touches' : 'reporting';
 		}
 	}
 }
@@ -421,4 +466,17 @@ export function outcomeOf(
 		JSON.stringify(changes(before, step.state)),
 		JSON.stringify(step.commands),
 	].join(' | ');
+}
+
+export function reportedAfter(
+	state: TestState,
+	event: TestEvent,
+	under: BrnFormControlContext<boolean>,
+	write: BrnFormControlWrite = 'written',
+): ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>> {
+	const step = nextBrnFormControlState(state, event, under);
+	const last = step.commands.at(-1);
+	if (last?.type !== 'report-change') return step;
+	const told = reportedAfter(step.state, { type: 'change-reported', id: last.id, write }, under, write);
+	return { ...told, commands: [...step.commands, ...told.commands] };
 }

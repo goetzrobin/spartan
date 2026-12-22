@@ -153,7 +153,8 @@ function settled<Member, Cause>(
 			const { change, waiting } = state.pending;
 			const idle: Live<Member, Cause> = { ...state, pending: { kind: 'none' } };
 			switch (event.outcome) {
-				case 'emitted': {
+				case 'emitted':
+				case 'failed': {
 					const last = remembered(event.id, change, context.allValues);
 					const after = answered({ ...idle, last }, waiting, context);
 					return { state: after.state, commands: [{ type: 'await-render', id: event.id }, ...after.commands] };

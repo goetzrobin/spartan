@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import type { BrnFormControlContext } from './brn-form-control-model';
 import { nextBrnFormControlState } from './brn-form-control-steps';
-import { announcingEqual, asked, CHANGE_LISTENER, context, ready } from './brn-form-control-table-fixture.test';
+import {
+	announcingEqual,
+	asked,
+	CHANGE_LISTENER,
+	context,
+	ready,
+	reportedAfter,
+} from './brn-form-control-table-fixture.test';
 
 function drained(under: BrnFormControlContext<boolean>) {
 	const proposal = { type: 'change-proposed', value: true, reason: 'none', cause: 'click', settle: null } as const;
@@ -70,16 +77,16 @@ describe('an equal proposal', () => {
 	test('a queued proposal equal to the settled value is reported when equal proposals are reported', () => {
 		const first = nextBrnFormControlState(bound, other, reportingEqual);
 		const queued = nextBrnFormControlState(first.state, other, reportingEqual);
-		const step = nextBrnFormControlState(queued.state, { type: 'change-announced', id: 1 }, reportingEqual);
+		const step = reportedAfter(queued.state, { type: 'change-announced', id: 1 }, reportingEqual);
 		expect(step.state).toMatchObject({ value: true, pending: { kind: 'none' } });
 		expect(step.commands.map(({ type }) => type)).toEqual([
 			'report-change',
 			'emit-change',
 			'settle-proposal',
-			'report-change',
-			'settle-proposal',
 			'relay-value',
 			'await-field-render',
+			'report-change',
+			'settle-proposal',
 		]);
 	});
 
@@ -180,7 +187,7 @@ describe('an equal proposal', () => {
 		const first = nextBrnFormControlState(bound, other, reportingEqual);
 		const queued = nextBrnFormControlState(first.state, other, reportingEqual);
 		const announce = { type: 'change-announced', id: 1 } as const;
-		const step = nextBrnFormControlState(queued.state, announce, announcingEqual);
+		const step = reportedAfter(queued.state, announce, announcingEqual);
 		expect(step.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', id: 2, value: true }));
 	});
 
@@ -192,7 +199,7 @@ describe('an equal proposal', () => {
 		const queued = nextBrnFormControlState(first.state, other, under);
 		const asking = nextBrnFormControlState(queued.state, { type: 'change-announced', id: 1 }, under);
 		const governed = { type: 'change-governed', id: 1, outcome: 'emitted' } as const;
-		expect(nextBrnFormControlState(asking.state, governed, applied).commands.map(({ type }) => type)).toEqual([
+		expect(reportedAfter(asking.state, governed, applied).commands.map(({ type }) => type)).toEqual([
 			'report-change',
 			'emit-change',
 			'settle-proposal',
@@ -200,26 +207,26 @@ describe('an equal proposal', () => {
 			'settle-proposal',
 		]);
 		for (const outcome of ['emitted', 'refused'] as const) {
-			const step = nextBrnFormControlState(asking.state, { ...governed, outcome }, under);
+			const step = reportedAfter(asking.state, { ...governed, outcome }, under);
 			expect(step.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', id: 2, value: true }));
 		}
 	});
 
 	test('a reported proposal does not touch the control', () => {
-		const step = nextBrnFormControlState(bound, same, { ...reportingEqual, touchesOnChange: true });
-		expect(step.state).toBe(bound);
+		const step = reportedAfter(bound, same, { ...reportingEqual, touchesOnChange: true });
+		expect(step.state).toEqual({ ...bound, proposals: 1 });
 	});
 
 	test('a queue answers its equal proposals before it announces the next different one', () => {
 		const first = nextBrnFormControlState(bound, other, reportingEqual);
 		const second = nextBrnFormControlState(first.state, same, reportingEqual);
 		const third = nextBrnFormControlState(second.state, other, reportingEqual);
-		const step = nextBrnFormControlState(third.state, { type: 'change-canceled', id: 1 }, reportingEqual);
+		const step = reportedAfter(third.state, { type: 'change-canceled', id: 1 }, reportingEqual);
 		expect(step.commands).toEqual([
 			{ type: 'settle-proposal', settle: asked, outcome: 'refused' },
-			{ type: 'report-change', listener: CHANGE_LISTENER, value: false },
+			{ type: 'report-change', id: 2, listener: CHANGE_LISTENER, value: false },
 			{ type: 'settle-proposal', settle: asked, outcome: 'equal' },
-			{ type: 'announce-change', id: 2, value: true, reason: 'none', cause: 'click' },
+			{ type: 'announce-change', id: 3, value: true, reason: 'none', cause: 'click' },
 		]);
 	});
 
@@ -231,10 +238,10 @@ describe('an equal proposal', () => {
 
 	test('a governed control reports an equal proposal without asking its governor', () => {
 		const governance = { kind: 'governed', value: false, locked: false } as const;
-		const step = nextBrnFormControlState(bound, same, { ...reportingEqual, governance });
-		expect(step.state).toBe(bound);
+		const step = reportedAfter(bound, same, { ...reportingEqual, governance });
+		expect(step.state).toEqual({ ...bound, proposals: 1 });
 		expect(step.commands).toEqual([
-			{ type: 'report-change', listener: CHANGE_LISTENER, value: false },
+			{ type: 'report-change', id: 1, listener: CHANGE_LISTENER, value: false },
 			{ type: 'settle-proposal', settle: asked, outcome: 'equal' },
 		]);
 	});
