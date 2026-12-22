@@ -267,3 +267,9 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
   runs in under a second. Use that to iterate and the real run to gate.
 - A merge commit made by `git merge` stops at the commit-message hook. Finish it with
   `git commit --no-edit`.
+- "Browser connection was closed while running tests" late in a big local group (select, combobox): the page
+  process runs out of open files. Each test file adds about 430 (deleted shared memory), and only a garbage
+  collection frees them. Select group, same tree: limit 20,000, 100 files pass with a peak of 11,964; limit
+  6,000, the page is lost at file 86, last sample 5,592 two seconds before. The refused open itself was not
+  captured. Not seen in CI. Do not call such a run passed: run the group again in parts
+  (`--shard=1/2`, then `--shard=2/2`), which starts a new browser for each part.
