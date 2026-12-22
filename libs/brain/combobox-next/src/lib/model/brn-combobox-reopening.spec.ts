@@ -225,4 +225,26 @@ describe('combobox reopening before the popup has hidden', () => {
 		const answer = { type: 'input-value-input-changed', value: 'ana' } as const;
 		expect(brnComboboxHighlighted(after(asked.state, [moved, answer], given('ana')))).toBe('b');
 	});
+
+	it('keeps the typed text when the parent picks the matching item before the popup opens', () => {
+		const typed = { type: 'input-edited', value: 'Banana', typed: true, composing: false, cause: 'input' } as const;
+		const echoed = { type: 'input-value-input-changed', value: 'Banana' } as const;
+		const picked = { type: 'value-changed', value: single('Banana') } as const;
+		const left = { type: 'items-left', pointerType: 'mouse', to: 'outside' } as const;
+		const focused = { type: 'trigger-approached', by: 'focus' } as const;
+		const state = after(closing(null, 'Banan'), [typed, picked, left, focused, echoed], given('Banana'));
+		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
+	});
+
+	it('forgets that typing asked for the reopen once an arrow key asks for it', () => {
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const state = after(closing(null, 'an'), [typed, arrowDown], given('an'));
+		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
+	});
+
+	it('keeps the left text when the app opens the popup itself after the parent refused what was typed', () => {
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const state = after(closing(null, 'an'), [typed], given('an'));
+		expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
+	});
 });
