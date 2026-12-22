@@ -143,7 +143,7 @@ export class BrnPopoverRegistry {
 	}
 
 	public triggerElements(): HTMLElement[] {
-		return [...this._handle().triggers().values()].map((entry) => entry.element);
+		return [...this._handle().elements()];
 	}
 
 	public registerArrow(element: HTMLElement): () => void {

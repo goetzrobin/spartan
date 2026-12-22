@@ -106,6 +106,8 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		payload: () => this.payload(),
 		closeDelay: () => this.settings.closeDelay(),
 		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
+		ownerRenamed: () => undefined,
+		registeredAs: () => this._registered(),
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -147,7 +149,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 				this._setRegistration({
 					...registration,
 					id: to,
-					handleRegistration: registration.handleRegistration.rename(to),
+					handleRegistration: registration.handleRegistration.rename(to, 'trigger'),
 				});
 				return;
 			}
@@ -175,6 +177,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	ngOnDestroy(): void {
 		this._untrack();
 		brnUnregister(this._registration());
+		this._setRegistration({ kind: 'unregistered' });
 	}
 
 	public show(): void {

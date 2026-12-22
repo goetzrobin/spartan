@@ -100,6 +100,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
@@ -129,7 +130,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	public renamed(): void {
-		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)), 'trigger');
 		this._labelTargetNamed();
 	}
 

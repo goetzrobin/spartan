@@ -1,8 +1,15 @@
 import type { BrnPressInput, BrnTriggerId } from './brn-popover-model';
 
+export type BrnTriggerRenamedBy = 'trigger' | 'owner';
+
 export type BrnTriggerLink<Owner, Link> =
 	| { readonly kind: 'unregistered' }
-	| { readonly kind: 'registering'; readonly owner: Owner; readonly id: BrnTriggerId }
+	| {
+			readonly kind: 'registering';
+			readonly owner: Owner;
+			readonly id: BrnTriggerId;
+			readonly namedBy: BrnTriggerRenamedBy;
+	  }
 	| { readonly kind: 'registered'; readonly owner: Owner; readonly id: BrnTriggerId; readonly link: Link };
 
 /** A screen reader press that opened at its pointerdown, until the click that follows it. */
@@ -20,7 +27,7 @@ export interface BrnTriggerCellState<Owner, Link> {
 export type BrnTriggerCellEvent<Owner, Link> =
 	| { readonly type: 'register'; readonly owner: Owner; readonly id: BrnTriggerId }
 	| { readonly type: 'linked'; readonly id: BrnTriggerId; readonly link: Link }
-	| { readonly type: 'rename'; readonly id: BrnTriggerId }
+	| { readonly type: 'rename'; readonly id: BrnTriggerId; readonly by: BrnTriggerRenamedBy }
 	| { readonly type: 'payload-changed' }
 	| { readonly type: 'unregister' }
 	| { readonly type: 'pointer-down'; readonly input: BrnPressInput }
@@ -32,7 +39,12 @@ export type BrnTriggerCellOutsideEvent = never;
 
 export type BrnTriggerCellCommand<Owner, Link> =
 	| { readonly type: 'link'; readonly owner: Owner; readonly id: BrnTriggerId }
-	| { readonly type: 'relink'; readonly link: Link; readonly id: BrnTriggerId }
+	| {
+			readonly type: 'relink';
+			readonly link: Link;
+			readonly id: BrnTriggerId;
+			readonly by: BrnTriggerRenamedBy;
+	  }
 	| { readonly type: 'notify-payload'; readonly link: Link }
 	| { readonly type: 'unlink'; readonly link: Link };
 
@@ -66,7 +78,9 @@ function linked<Owner, Link>(
 		}
 		case 'registering': {
 			if (registration.id !== event.id) {
-				return step(state, registration, [{ type: 'relink', link: event.link, id: registration.id }]);
+				return step(state, registration, [
+					{ type: 'relink', link: event.link, id: registration.id, by: registration.namedBy },
+				]);
 			}
 			return step(state, { kind: 'registered', owner: registration.owner, id: registration.id, link: event.link });
 		}
@@ -87,7 +101,8 @@ function registering<Owner, Link>(
 			return step(state, registration);
 		}
 		case 'rename': {
-			return step(state, { ...registration, id: event.id });
+			if (event.id === registration.id) return step(state, registration);
+			return step(state, { ...registration, id: event.id, namedBy: event.by });
 		}
 		case 'unregister': {
 			return step(state, { kind: 'unregistered' });
@@ -109,8 +124,8 @@ function registered<Owner, Link>(
 		}
 		case 'rename': {
 			if (event.id === registration.id) return step(state, registration);
-			return step(state, { kind: 'registering', owner: registration.owner, id: event.id }, [
-				{ type: 'relink', link: registration.link, id: event.id },
+			return step(state, { kind: 'registering', owner: registration.owner, id: event.id, namedBy: event.by }, [
+				{ type: 'relink', link: registration.link, id: event.id, by: event.by },
 			]);
 		}
 		case 'payload-changed': {
@@ -133,7 +148,7 @@ function lifecycle<Owner, Link>(
 	switch (registration.kind) {
 		case 'unregistered': {
 			if (event.type !== 'register') return step(state, registration);
-			return step(state, { kind: 'registering', owner: event.owner, id: event.id }, [
+			return step(state, { kind: 'registering', owner: event.owner, id: event.id, namedBy: 'trigger' }, [
 				{ type: 'link', owner: event.owner, id: event.id },
 			]);
 		}
