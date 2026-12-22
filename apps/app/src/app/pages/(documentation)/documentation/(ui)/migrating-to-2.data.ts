@@ -2549,7 +2549,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'picker.api for the popover, <hlm-date-picker-value /> for the formatted date, picker.value() for the date, and data-placeholder on the trigger while there is none',
 				by: 'agent',
 				note: 'The popover and the disabled state belong to the brain parts now.',
-				step: 'Read picker.value() of HlmDatePicker (value on BrnDatePicker) in place of hasDate and value. Keep the disabled state in the form control or in the disabled input you bind.',
+				step: 'With #p="hlmDatePicker" on the picker, read p.picker.dates()[0] ?? null in place of value, and p.picker.dates().length > 0 in place of hasDate. p.picker.value() is typed for every mode, so it is not only a date or null. Keep the disabled state in the form control or in the disabled input you bind.',
 			},
 			{
 				id: 'open-close-methods',
@@ -2568,7 +2568,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: '<hlm-date-picker-multi>',
 				to: '<hlm-date-picker mode="multiple">',
 				by: 'agent',
-				note: 'The value is a list of dates, as before. It is null until a date is given or picked, and an empty list after the last one is taken away; picker.dates() is always a list. The class HlmDatePickerMulti becomes HlmDatePicker, its export name hlmDatePickerMulti becomes hlmDatePicker, and HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too.',
+				note: 'The value is a list of dates, as before. It is null until a date is given or picked, and an empty list after the last one is taken away; the list of BrnDatePicker is never null: <hlm-date-picker #p="hlmDatePicker" mode="multiple"> … {{ p.picker.dates().length }} days. The class HlmDatePickerMulti becomes HlmDatePicker, its export name hlmDatePickerMulti becomes hlmDatePicker, and HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with three exceptions: (valueChange) gives an empty list for no date, as 1.x did; read p.picker.dates().length > 0 in place of hasDate; and a press that adds no date never closes the popup.',
 				step: 'Rename the element, the class in imports and queries, and the export name in template variables, and add mode="multiple". Then follow the rows for hlm-date-picker: write the popup and the calendar, move date to value and minDate and maxDate to min and max.',
 			},
 			{
@@ -2588,7 +2588,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'minSelection and maxSelection',
 				to: 'minSelected and maxSelected on hlm-date-picker',
 				by: 'agent',
-				note: 'They limit the typed dates too. In 1.x a typed list could be shorter or longer. As in 1.x, a user who picks can stop below minSelected, so validate the number where it matters.',
+				note: 'They limit the typed dates too. In 1.x a typed list could be shorter or longer. As in 1.x, a user who picks can stop below minSelected, so validate the number where it matters. Two rules differ from 1.x: while the list has minSelected dates or fewer, no date can be taken away (1.x refused it only at exactly minSelection), and a pick into a list that has more than maxSelected dates leaves only the new date (1.x added it).',
 				step: 'Rename the two inputs.',
 			},
 			{
@@ -2608,7 +2608,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'formatDates and formatInputDates: functions of the whole list',
 				to: 'displayFormat and editFormat: functions of ONE date, joined with displaySeparator and editSeparator (default ", ")',
 				by: 'agent',
-				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from picker.dates(). The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
+				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from p.picker.dates(), with #p="hlmDatePicker" on the picker. The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
 				step: 'Take the function of one date out of formatDates and formatInputDates, and move what join gets to the separators. Set editFormat and parse where the default dd/MM/yyyy was used.',
 			},
 			{
