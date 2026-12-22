@@ -243,4 +243,48 @@ describe('BrnFormControl focus scope', () => {
 			expect(warn).toHaveBeenCalledTimes(1);
 		});
 	});
+
+	describe('with registered elements', () => {
+		async function registeredScope() {
+			const view = await render(`<brn-test-registered-scope /><button data-testid="outside">outside</button>`, {
+				imports: [TestRegisteredScope],
+			});
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestRegisteredScope;
+			return control;
+		}
+
+		it('listens on the host alone, so that Angular can replay a focus that came before hydration', async () => {
+			const control = await registeredScope();
+			const listen = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+			control.focusRegions.register(screen.getByTestId('help'));
+			expect(listen).not.toHaveBeenCalled();
+			listen.mockRestore();
+			screen.getByTestId('help').focus();
+			expect(control.focused()).toBe(true);
+		});
+
+		it('counts the focus of a child of a registered element', async () => {
+			const control = await registeredScope();
+			const first = screen.getByTestId('first');
+			const child = document.createElement('input');
+			first.after(child);
+			const wrapper = document.createElement('span');
+			child.replaceWith(wrapper);
+			wrapper.append(child);
+			control.focusRegions.register(wrapper);
+			child.focus();
+			expect(control.focused()).toBe(true);
+			screen.getByTestId('outside').focus();
+			expect(control.focused()).toBe(false);
+		});
+
+		it('throws for an element outside the control, whose focus the host never sees', async () => {
+			const control = await registeredScope();
+			expect(() => control.focusRegions.register(screen.getByTestId('outside'))).toThrow(
+				'BrnFormControl: the registered element is outside the control. ' +
+					"With `focusScope: 'registered'` the control hears the focus on its host only, so it would never notice this element. " +
+					"Fix: register an element inside the control, or provide `focusScope: 'host'`.",
+			);
+		});
+	});
 });
