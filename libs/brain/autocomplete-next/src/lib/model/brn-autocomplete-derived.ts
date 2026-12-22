@@ -1,7 +1,13 @@
 import type { BrnFilterGroupKey } from '@spartan-ng/brain/core/pure';
 import { brnAutocompleteHiddenInputOwnsValue } from './brn-autocomplete-hidden-input';
 import { brnAutocompleteHighlightOf, brnAutocompleteRenderedOf } from './brn-autocomplete-list';
-import type { BrnAutocompleteContext, BrnAutocompleteEntry, BrnAutocompleteState } from './brn-autocomplete-model';
+import type {
+	BrnAutocompleteContext,
+	BrnAutocompleteEntry,
+	BrnAutocompleteInline,
+	BrnAutocompleteLive,
+	BrnAutocompleteState,
+} from './brn-autocomplete-model';
 
 export function brnAutocompleteHighlighted<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
@@ -13,6 +19,13 @@ export function brnAutocompleteHighlighted<Key, Value, Cause>(
 export function brnAutocompleteInputValue<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): string {
 	if (state.kind === 'destroyed') return '';
 	return state.completion === '' ? state.value : state.completion;
+}
+
+export function brnAutocompleteHolds<Key, Value, Cause>(
+	state: BrnAutocompleteLive<Key, Value, Cause> | BrnAutocompleteInline<Key, Value, Cause>,
+	text: string,
+): boolean {
+	return state.typing !== 'typed' && brnAutocompleteInputValue(state) === text;
 }
 
 export function brnAutocompleteVisibleEntries<Key, Value, Cause>(
@@ -30,6 +43,13 @@ export function brnAutocompleteHiddenInputOwns<Key, Value, Cause>(
 
 export function brnAutocompleteIsInline<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): boolean {
 	return state.kind === 'inline';
+}
+
+export function brnAutocompleteExpanded<Key, Value, Cause>(
+	state: BrnAutocompleteState<Key, Value, Cause>,
+	popupOpen: boolean,
+): boolean {
+	return popupOpen || brnAutocompleteIsInline(state);
 }
 
 export function brnAutocompleteListEmpty<Key, Value, Cause>(

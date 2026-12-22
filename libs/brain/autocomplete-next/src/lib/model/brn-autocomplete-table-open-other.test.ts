@@ -33,7 +33,7 @@ export const OPEN_OTHER_ROWS: Record<
 		'input-edited/empty-click-open': 'same | - | propose "" input-change',
 		'input-edited/composing': 'same | - | -',
 		'input-edited/read-only': 'same | - | -',
-		'input-edited/same': 'open "a" [a b d] pointer | - | -',
+		'input-edited/same': 'same | - | propose "a" input-change',
 		'composition-ended/same': 'same | - | propose "a" input-change',
 		'composition-ended': 'same | - | propose "ch" input-change',
 		'key-pressed': 'open "a" [a*@0/keyboard b d] typing keyboard | handled | report a@0 keyboard, scroll a',

@@ -26,7 +26,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
-import { brnAutocompleteFormBeside } from './brn-autocomplete-form-beside';
+import { brnAutocompleteFormBeside, brnAutocompleteSubmitForm } from './brn-autocomplete-form-beside';
 import { brnAutocompleteOpenModality } from './brn-autocomplete-open-modality';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import {
@@ -41,7 +41,6 @@ import {
 	brnAutocompleteHiddenInputOwns,
 	brnAutocompleteHighlighted,
 	brnAutocompleteInputValue,
-	brnAutocompleteIsInline,
 	brnAutocompleteListEmpty,
 	brnAutocompleteVisibleEntries,
 } from './model/brn-autocomplete-derived';
@@ -89,11 +88,11 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 			const input = this.input();
 			if (input === null) return;
 			input.value = value;
-			input.form?.requestSubmit();
+			brnAutocompleteSubmitForm(input.form);
 		},
 		submitHidden: () => {
-			const form = brnAutocompleteFormBeside(this._host, untracked(this.control.form)) ?? this.input()?.form;
-			form?.requestSubmit();
+			const beside = brnAutocompleteFormBeside(this._host, untracked(this.control.form));
+			brnAutocompleteSubmitForm(beside ?? this.input()?.form ?? null);
 		},
 		awaitSubmitRender: () => {
 			afterNextRender(
@@ -122,7 +121,6 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	public readonly inputValue = computed(() => brnAutocompleteInputValue(this._program.state()));
 	public readonly highlighted = computed(() => brnAutocompleteHighlighted(this._program.state()));
 	public readonly empty = computed(() => brnAutocompleteListEmpty(this._program.state(), this.context()));
-	public readonly inline = computed(() => brnAutocompleteIsInline(this._program.state()));
 	public readonly hiddenInputOwnsValue = computed(() => brnAutocompleteHiddenInputOwns(this._program.state()));
 	public readonly inputInsidePopup = computed(() => {
 		const state = this._program.state();

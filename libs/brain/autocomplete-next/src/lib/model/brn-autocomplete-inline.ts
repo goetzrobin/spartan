@@ -1,3 +1,4 @@
+import { brnAutocompleteHolds } from './brn-autocomplete-derived';
 import {
 	brnAutocompleteFocusOf,
 	brnAutocompleteInlineArmed,
@@ -133,14 +134,15 @@ function keyPressed<Key, Value, Cause>(
 ): BrnAutocompleteInlineStep<Key, Value, Cause> {
 	const step = delegated(state, event, context, path);
 	const escapes = event.press.key === 'Escape' && event.press.modifiers.length === 0 && !event.press.composing;
-	if (!escapes || context.disabled || context.readOnly || state.value === '') return step;
+	if (!escapes || context.disabled || context.readOnly || brnAutocompleteHolds(state, '')) return step;
 	const clear: BrnAutocompleteCommand<Key, Cause> = {
 		type: 'propose-value',
 		value: '',
 		reason: 'escape-key',
 		cause: event.cause,
 	};
-	return { ...step, commands: [...step.commands, clear] };
+	const cleared = step.state.kind === 'inline' ? { ...step.state, completion: '' } : step.state;
+	return { ...step, state: cleared, commands: [...step.commands, clear] };
 }
 
 export function brnAutocompleteInlineNext<Key, Value, Cause>(

@@ -59,4 +59,25 @@ describe('autocomplete inline input between blur and focus', () => {
 		expect(keyOf(hovered)).toBe('b');
 		expect(keyOf(after(hovered, [FOCUSED]))).toBe('a');
 	});
+
+	it('reports the remembered highlight once when the list was asked again meanwhile', () => {
+		const keeps = { keepHighlight: true, mode: 'none' } as const;
+		const hovered = after(
+			starts['inline/focused'],
+			[
+				press('ArrowDown'),
+				BLURRED,
+				{ type: 'item-hovered', key: 'b', pointerType: 'mouse', moved: true, cause: 'pointer' },
+				{ type: 'items-left', pointerType: 'mouse', to: 'outside', cause: 'pointer' },
+				{ type: 'value-changed', value: 'x' },
+			],
+			keeps,
+		);
+		const back = step(hovered, FOCUSED, keeps);
+		expect(back.commands.filter(({ type }) => type === 'report-highlight')).toEqual([
+			{ type: 'report-highlight', key: 'a', index: 0, reason: 'none' },
+		]);
+		const ordered = step(back.state, { type: 'items-ordered', order: ['a', 'b', 'c', 'd'] }, keeps);
+		expect(ordered.commands).toEqual([]);
+	});
 });

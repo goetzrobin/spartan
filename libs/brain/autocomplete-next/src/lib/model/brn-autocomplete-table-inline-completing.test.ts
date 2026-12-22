@@ -46,7 +46,7 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing' | 'inline/window
 		'key-pressed/enter':
 			'inline "a" [a*@0/keyboard b d] completes="Apple" keyboard clicking=a | consumed | propose "Apple" item-press, press highlighted',
 		'key-pressed/space': 'same | - | -',
-		'key-pressed/escape': 'same | - | propose "" escape-key',
+		'key-pressed/escape': 'inline "a" [a*@0/keyboard b d] keyboard | - | propose "" escape-key',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/character': 'same | - | -',

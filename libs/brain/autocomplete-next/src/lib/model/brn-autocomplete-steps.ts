@@ -1,5 +1,5 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
-import { brnAutocompleteInputValue } from './brn-autocomplete-derived';
+import { brnAutocompleteHolds } from './brn-autocomplete-derived';
 import { brnAutocompleteFocusAfter } from './brn-autocomplete-focus';
 import {
 	brnAutocompleteHiddenInputAutofilled,
@@ -139,8 +139,9 @@ function clearPressed<Key, Value, Cause>(
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!brnAutocompleteEditable(context)) return brnAutocompleteStepped(state);
-	const clear: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		state.value === '' ? [] : [{ type: 'propose-value', value: '', reason: 'clear-press', cause: event.cause }];
+	const clear: readonly BrnAutocompleteCommand<Key, Cause>[] = brnAutocompleteHolds(state, '')
+		? []
+		: [{ type: 'propose-value', value: '', reason: 'clear-press', cause: event.cause }];
 	const cleared: Live<Key, Value, Cause> =
 		state.kind === 'open' ? { ...state, highlight: BRN_LIST_NO_HIGHLIGHT, completion: '' } : state;
 	return brnAutocompleteStepped<Key, Value, Cause>({ ...cleared, typing: 'idle' }, [
@@ -185,7 +186,7 @@ function live<Key, Value, Cause>(
 		}
 		case 'input-edited': {
 			if (event.composing) return brnAutocompleteComposing<Key, Value, Cause>(state, event.value, context);
-			if (event.value === brnAutocompleteInputValue(state)) {
+			if (brnAutocompleteHolds(state, event.value)) {
 				return brnAutocompleteInputEditedToSame(state, event.value, event.typed, context);
 			}
 			return brnAutocompleteInputEdited(state, event.value, event.typed, event.cause, context);

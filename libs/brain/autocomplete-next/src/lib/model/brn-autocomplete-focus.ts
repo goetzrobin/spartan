@@ -110,6 +110,7 @@ function returned<Key, Value, Cause>(
 			...back,
 			highlight: brnAutocompleteHighlightWith(at, left.origin),
 			completion: completes ? (rendered[at.index]?.label ?? state.completion) : state.completion,
+			reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 		},
 		brnListHighlightCommands(state.highlight, { ...at, reason: 'none' }, 'none'),
 	);

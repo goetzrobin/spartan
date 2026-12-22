@@ -5,6 +5,7 @@ import {
 	brnListHighlightIndex,
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteHolds } from './brn-autocomplete-derived';
 import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
@@ -211,7 +212,7 @@ function closedKey<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	switch (key) {
 		case 'Escape': {
-			if (state.value === '') return brnAutocompleteStepped(state);
+			if (brnAutocompleteHolds(state, '')) return brnAutocompleteStepped(state);
 			return brnAutocompleteStepped(
 				state,
 				[{ type: 'propose-value', value: '', reason: 'escape-key', cause }],

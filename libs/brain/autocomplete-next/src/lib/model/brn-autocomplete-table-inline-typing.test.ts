@@ -30,7 +30,7 @@ export const INLINE_TYPING_ROWS: Record<'inline/typing' | 'inline/popup-open', R
 		'input-edited/empty-click-open': 'same | - | propose "" input-change',
 		'input-edited/composing': 'same | - | -',
 		'input-edited/read-only': 'same | - | -',
-		'input-edited/same': 'inline "a" [a b d] pointer | - | -',
+		'input-edited/same': 'same | - | propose "a" input-change',
 		'composition-ended/same': 'same | - | propose "a" input-change',
 		'composition-ended': 'same | - | propose "ch" input-change',
 		'key-pressed': 'inline "a" [a*@0/keyboard b d] typing keyboard | handled | report a@0 keyboard, scroll a',

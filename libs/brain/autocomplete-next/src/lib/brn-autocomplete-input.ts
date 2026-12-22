@@ -6,6 +6,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
+	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
@@ -29,6 +30,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
+import { brnAutocompleteExpanded } from './model/brn-autocomplete-derived';
 import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
@@ -103,7 +105,12 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
-	protected readonly _expanded = computed(() => this._popover.isOpen() || this._store.inline());
+	protected readonly _expanded = computed(() => brnAutocompleteExpanded(this._store.state(), this._popover.isOpen()));
+	protected readonly _focusedEarly = afterNextRender({
+		read: () => {
+			if (this._isActive()) this.onFocus();
+		},
+	});
 	protected readonly _activeDescendant = computed(() => {
 		if (!this._expanded()) return null;
 		const highlighted = this._store.highlighted();
