@@ -9,6 +9,7 @@ import type {
 	BrnMessageScrollerMeasured,
 	BrnMessageScrollerMeasurement,
 	BrnMessageScrollerOutsideEvent,
+	BrnMessageScrollerReleasedRoom,
 	BrnMessageScrollerScrollable,
 	BrnMessageScrollerScrollAlign,
 	BrnMessageScrollerSettings,
@@ -38,6 +39,7 @@ export interface BrnMessageScrollerConfig {
 	readonly scrollEdgeThreshold: number;
 	readonly scrollPreviousItemPeek: number;
 	readonly scrollMargin: number;
+	readonly releasedRoom: BrnMessageScrollerReleasedRoom;
 }
 
 export const BRN_MESSAGE_SCROLLER_DEFAULTS: BrnMessageScrollerConfig = BRN_MESSAGE_SCROLLER_DEFAULT_SETTINGS;
@@ -62,6 +64,7 @@ export function brnMessageScrollerSettings(config: BrnMessageScrollerConfig): Br
 		scrollEdgeThreshold: brnPx(config.scrollEdgeThreshold),
 		scrollPreviousItemPeek: brnPx(config.scrollPreviousItemPeek),
 		scrollMargin: brnPx(config.scrollMargin),
+		releasedRoom: config.releasedRoom,
 	};
 }
 
@@ -95,6 +98,21 @@ export function brnMessageScrollerPosition(value: unknown): BrnMessageScrollerDe
 		);
 	}
 	return position;
+}
+
+const RELEASED_ROOMS: readonly BrnMessageScrollerReleasedRoom[] = ['drain', 'keep'];
+
+export function brnMessageScrollerReleasedRoom(value: unknown): BrnMessageScrollerReleasedRoom | undefined {
+	if (value === undefined || value === null) return undefined;
+	const releasedRoom = RELEASED_ROOMS.find((candidate) => candidate === value);
+	if (releasedRoom === undefined) {
+		throw new Error(
+			`BrnMessageScrollerProvider: releasedRoom must be drain or keep, got "${String(value)}". ` +
+				'It decides what happens to the room below a turn once the reader scrolls away from it. ' +
+				'Fix: set `releasedRoom` to `drain` or `keep`.',
+		);
+	}
+	return releasedRoom;
 }
 
 const EDGES: readonly BrnMessageScrollerEdge[] = ['start', 'end'];

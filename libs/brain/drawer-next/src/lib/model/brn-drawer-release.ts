@@ -31,7 +31,7 @@ export interface BrnDrawerReleaseInput {
 export type BrnDrawerRelease =
 	| { readonly kind: 'restore' }
 	| { readonly kind: 'settle'; readonly snapPoint: BrnDrawerSnapPoint }
-	| { readonly kind: 'dismiss'; readonly scalar: number | null };
+	| { readonly kind: 'dismiss'; readonly scalar: number | null; readonly snapPoint: 'kept' | 'cleared' };
 
 const RESTORE: BrnDrawerRelease = { kind: 'restore' };
 
@@ -69,12 +69,19 @@ export function brnDrawerSwipeThreshold(size: BrnPx): number {
 }
 
 function dismiss(input: BrnDrawerReleaseInput): BrnDrawerRelease {
-	return { kind: 'dismiss', scalar: brnDrawerReleaseScalar(input) };
+	return {
+		kind: 'dismiss',
+		scalar: brnDrawerReleaseScalar(input),
+		snapPoint: input.snapPoints === null ? 'kept' : 'cleared',
+	};
 }
 
 function releaseWithoutSnapPoints(input: BrnDrawerReleaseInput): BrnDrawerRelease {
 	const delta = along(input, input.motion.delta);
-	if (!input.attributed || delta <= 0) {
+	if (!input.attributed) {
+		return releaseByThreshold(input);
+	}
+	if (delta <= 0) {
 		return RESTORE;
 	}
 	if (along(input, input.motion.velocity) >= BRN_DRAWER_FAST_SWIPE_VELOCITY) {
@@ -84,7 +91,9 @@ function releaseWithoutSnapPoints(input: BrnDrawerReleaseInput): BrnDrawerReleas
 }
 
 function releaseByThreshold(input: BrnDrawerReleaseInput): BrnDrawerRelease {
-	return along(input, input.motion.delta) > brnDrawerSwipeThreshold(input.size) ? dismiss(input) : RESTORE;
+	return along(input, input.motion.delta) > brnDrawerSwipeThreshold(input.size)
+		? { kind: 'dismiss', scalar: null, snapPoint: 'kept' }
+		: RESTORE;
 }
 
 function snapVelocity(input: BrnDrawerReleaseInput, dragDelta: number): number {

@@ -132,5 +132,8 @@ export function brnDrawerNestedSwipeProgress<Child>(
 	state: BrnDrawerNestingState<Child>,
 	relayedOf: (child: Child) => number,
 ): number {
-	return brnDrawerNestedOpen(state).reduce((progress, child) => Math.max(progress, relayedOf(child)), 0);
+	return brnDrawerNestedOpen(state)
+		.map(relayedOf)
+		.filter((progress) => Number.isFinite(progress))
+		.reduce((highest, progress) => Math.max(highest, progress), 0);
 }

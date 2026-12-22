@@ -41,7 +41,8 @@ function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
 }
 
 const waiting = after([
-	{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
+	{ type: 'swipe-moved', source: mouse, pointer: pointer(0, 10) },
 	{ type: 'swipe-moved', source: mouse, pointer: pointer(200, 200) },
 	{ type: 'swipe-released', source: mouse, pointer: pointer(200, 210) },
 	{ type: 'swipe-close-answered', answer: 'waiting' },
@@ -64,7 +65,7 @@ describe('BrnDrawer close', () => {
 	it('restores the snap point of a waiting drawer on the next press, and starts that swipe', () => {
 		const step = nextBrnDrawerState(
 			waiting,
-			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 900) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 900) },
 			context,
 		);
 		expect(step.state.kind).toBe('pressed');
@@ -100,7 +101,7 @@ describe('BrnDrawer close', () => {
 
 	it('restores instead of deciding a release once the popup unmounted mid-swipe, as drw-182', () => {
 		const flick: readonly BrnDrawerEvent[] = [
-			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 1000) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 1000) },
 			{ type: 'swipe-moved', source: mouse, pointer: pointer(20, 1001) },
 		];
 		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, pointer: pointer(30, 1003) };

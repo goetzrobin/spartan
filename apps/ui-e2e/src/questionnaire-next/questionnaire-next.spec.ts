@@ -8,8 +8,14 @@ const A11Y = {
 	},
 };
 
-function item(page: Page, name: string) {
-	return page.locator(`fieldset[name="${name}"]`);
+const TITLES = {
+	direction: 'What should the agent build next?',
+	signals: 'What should every progress update include?',
+	timing: 'When should work begin?',
+};
+
+function item(page: Page, name: keyof typeof TITLES) {
+	return page.locator('fieldset').filter({ has: page.locator('legend', { hasText: TITLES[name] }) });
 }
 
 test.describe('questionnaire-next', () => {
