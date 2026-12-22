@@ -269,7 +269,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/combobox-next.stories.ts',
 			group: 'next',
 			docs: '/components/combobox',
-			parity: null,
+			parity: 'combobox',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
