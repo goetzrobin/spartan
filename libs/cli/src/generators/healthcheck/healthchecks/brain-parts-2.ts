@@ -16,7 +16,14 @@ import {
 	helmMoveOf,
 	type TemplateUse,
 } from '../utils/brain-part-symbols';
-import { BRAIN_PARTS, type BrainPart, type BrainPartFinding, isHelmContent, rewritten } from '../utils/brain-parts';
+import {
+	BRAIN_PARTS,
+	type BrainPart,
+	type BrainPartFinding,
+	isHelmContent,
+	ownPortalOf,
+	rewritten,
+} from '../utils/brain-parts';
 import { componentOf, importsRewrite, isRewriteReleased } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
@@ -109,8 +116,9 @@ function templateUseOf(tags: readonly TemplateTag[], part: BrainPart): TemplateU
 	const contents = tags.filter((tag) => tag.attributes.some((attribute) => isTemplateOf(attribute, part)));
 	const isOther = (name: string) => name.startsWith(`brn${part.name}`) && name !== `brn${part.from}`;
 	return {
-		brain: contents.some((tag) => !isHelmContent(tag, part)),
+		brain: contents.some((tag) => !isHelmContent(tag, part) && ownPortalOf(tag, part) === null),
 		helm: contents.some((tag) => isHelmContent(tag, part)),
+		own: [...new Set(contents.flatMap((tag) => ownPortalOf(tag, part) ?? []))],
 		otherParts: tags.some(
 			(tag) =>
 				tag.name === `brn-${part.library}` ||
@@ -185,6 +193,14 @@ function templateParts(
 			}
 			if (attribute.kind !== 'star' || part.portal === null) {
 				return rewrite(name, attribute.raw.replace(attribute.name, name));
+			}
+			const own = ownPortalOf(tag, part);
+			if (own !== null) {
+				return report(
+					`becomes *brn${own}Portal with brn${own}Popup`,
+					'That content has a portal and a popup of its own in 2.0',
+					`write brn${own}Popup and *brn${own}Portal on the element, in place of brn${own}Content and *brn${part.from}`,
+				);
 			}
 			if (isHelmContent(tag, part)) {
 				const helmPortal = `*hlm${part.portal}`;

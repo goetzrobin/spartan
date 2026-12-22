@@ -1,0 +1,94 @@
+import { type Tree, writeJson } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { runHealthcheck } from '../utils/runner';
+import { brainParts2Healthcheck } from './brain-parts-2';
+import { fixable } from './fixable.test';
+import { popover2Healthcheck } from './popover-2';
+
+const ALIAS = '@spartan-ng/helm';
+const PAGE = 'app/page.ts';
+const page = (imports: string, template: string) =>
+	`import { ${imports} } from '@spartan-ng/brain/popover';\n@Component({ imports: [${imports}], template: '${template}' })\nexport class Page {}\n`;
+
+/** The brain content of a 1.x combobox or autocomplete stood on the template of a popover, and has its own portal in 2.0. */
+describe.each(['Combobox', 'Autocomplete'])('the popover template of a 1.x brain %s', (name) => {
+	const content = `brn${name}Content`;
+	let tree: Tree;
+	const detailsOf = async () => {
+		const reports = [
+			await runHealthcheck(tree, brainParts2Healthcheck, ALIAS),
+			await runHealthcheck(tree, popover2Healthcheck, ALIAS),
+		];
+		return {
+			details: reports.flatMap(({ issues }) => issues?.map((issue) => issue.details) ?? []),
+			fixable: reports.some((report) => report.fixable),
+		};
+	};
+	const fix = async (file = PAGE) => {
+		await fixable(brainParts2Healthcheck).fix(tree, { importAlias: ALIAS });
+		await fixable(popover2Healthcheck).fix(tree, { importAlias: ALIAS });
+		return tree.read(file, 'utf-8');
+	};
+
+	beforeEach(() => {
+		tree = createTreeWithEmptyWorkspace();
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+	});
+
+	it('goes to a person, with the parts of its own library', async () => {
+		const text = page('BrnPopoverContent', `<div ${content} *brnPopoverContent></div>`);
+		tree.write(PAGE, text);
+
+		const report = await detailsOf();
+
+		expect(report.fixable).toBe(false);
+		expect(report.details).toHaveLength(2);
+		for (const details of report.details) {
+			expect(details).toContain(`*brn${name}Portal`);
+			expect(details).toContain(`brn${name}Popup`);
+			expect(details).not.toMatch(/PopoverPopup|PopoverPortal/);
+		}
+		expect(await fix()).toBe(text);
+	});
+
+	it('is found in a template file, where the component imports the list of parts', async () => {
+		tree.write(
+			'app/page.ts',
+			"import { BrnPopoverImports } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverImports], templateUrl: './page.html' })\nexport class Page {}\n",
+		);
+		const html = `<div ${content} *brnPopoverContent="let c; class: \\'a\\'"></div>`.replaceAll("\\'", "'");
+		tree.write('app/page.html', html);
+
+		const { details } = await detailsOf();
+
+		expect(details).toEqual([
+			expect.stringMatching(new RegExp(`^app/page\\.html:1 \\*brnPopoverContent .*\\*brn${name}Portal`)),
+		]);
+		expect(await fix('app/page.html')).toBe(html);
+	});
+
+	it('stays beside a popover, which gets its own parts', async () => {
+		tree.write(PAGE, page('BrnPopoverContent', `<b ${content} *brnPopoverContent></b><i *brnPopoverContent></i>`));
+
+		expect(await fix()).toContain(
+			`imports: [BrnPopoverPopup, BrnPopoverPortal], template: '<b ${content} *brnPopoverContent></b><i brnPopoverPopup *brnPopoverPortal></i>'`,
+		);
+	});
+
+	it('changes nothing for a helm content that has the brain one too, or for a dialog', async () => {
+		tree.write(PAGE, page('BrnPopoverContent', `<b ${content} hlm${name}Content *brnPopoverContent></b>`));
+		tree.write(
+			'app/dialog.ts',
+			page('BrnDialogContent', `<b ${content} *brnDialogContent></b>`).replace('brain/popover', 'brain/dialog'),
+		);
+
+		expect(await fix()).toContain(`<b ${content} hlm${name}Content *hlmPopoverPortal></b>`);
+		expect(tree.read('app/dialog.ts', 'utf-8')).toContain(`<b ${content} brnDialogPopup *brnDialogPortal></b>`);
+	});
+
+	it('takes a reference with the name of the content for no content', async () => {
+		tree.write(PAGE, page('BrnPopoverContent', `<b #${content} *brnPopoverContent></b>`));
+
+		expect(await fix()).toContain(`<b #${content} brnPopoverPopup *brnPopoverPortal></b>`);
+	});
+});

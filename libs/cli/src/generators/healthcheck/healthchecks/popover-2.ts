@@ -1,6 +1,6 @@
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
-import { BRAIN_PARTS, isHelmContent } from '../utils/brain-parts';
+import { BRAIN_PARTS, isHelmContent, ownPortalOf } from '../utils/brain-parts';
 import {
 	type AddFinding as Add,
 	applyEdits,
@@ -114,7 +114,8 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
 				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
-			if (kind === 'star' && name === 'brnPopoverContent') {
+			// `Brain part names 2.0` says what a content with a portal of its own becomes
+			if (kind === 'star' && name === 'brnPopoverContent' && ownPortalOf(tag, POPOVER_PART) === null) {
 				const isLeftToPerson = /\bclass\s*:/.test(value ?? '');
 				const edits =
 					isLeftToPerson || isHelmContent(tag, POPOVER_PART)

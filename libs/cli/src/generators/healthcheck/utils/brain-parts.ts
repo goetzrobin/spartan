@@ -90,3 +90,14 @@ export const isHelmContent = (tag: TemplateTag, part: BrainPart) =>
 			tag.name === `hlm-${kebabCase(name)}` ||
 			tag.attributes.some((attribute) => attribute.name === `hlm${name}` && attribute.kind === 'plain'),
 	);
+
+/** The libraries whose 1.x brain content stood on the template of a popover, and that have a portal of their own in 2.0. */
+const OWN_PORTALS = ['Combobox', 'Autocomplete'];
+
+/** The library of a 1.x brain content on the template of `part` that must not get the parts of the popover, or null. */
+export const ownPortalOf = (tag: TemplateTag, part: BrainPart): string | null => {
+	if (part.library !== 'popover' || isHelmContent(tag, part)) return null;
+	const isContentOf = (name: string) =>
+		tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
+	return OWN_PORTALS.find(isContentOf) ?? null;
+};
