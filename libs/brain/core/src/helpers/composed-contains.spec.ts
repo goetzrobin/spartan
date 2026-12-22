@@ -60,6 +60,15 @@ const cases: readonly {
 			return { outer, inner: box(document, host) };
 		},
 	},
+	{
+		name: 'an element in a shadow root in a form whose control is named parentNode',
+		inside: true,
+		build: (outer) => {
+			const form = outer.appendChild(document.createElement('form'));
+			form.appendChild(document.createElement('input')).name = 'parentNode';
+			return { outer, inner: box(document, shadowIn(form, 'open')) };
+		},
+	},
 	{ name: 'a detached element', inside: false, build: (outer) => ({ outer, inner: box(document) }) },
 	{
 		name: 'an element in a shadow root when both are detached',
