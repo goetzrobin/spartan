@@ -5,7 +5,7 @@ scroller, questionnaire, composite, command.
 
 ## State
 
-- Last fully gated sha: none yet (the base is main `fe0627fc`).
+- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `0a2aa0b6`.
 - No red or parked tests.
 
 ## Sort of the 53 open traces
