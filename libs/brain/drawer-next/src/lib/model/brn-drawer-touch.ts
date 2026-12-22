@@ -7,6 +7,7 @@ import type {
 	BrnDrawerTouchContext,
 	BrnDrawerTouchEvent,
 	BrnDrawerTouchMove,
+	BrnDrawerTouchReleaseCause,
 	BrnDrawerTouchResult,
 	BrnDrawerTouchState,
 	BrnDrawerTouchStep,
@@ -185,37 +186,22 @@ function moved(
 	}
 }
 
-function releasedBy(
-	state: OnDrawerAxis,
-	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' }>,
-): BrnDrawerTouchCommand {
-	if (brnDrawerSameSource(event.source, state.source)) {
-		return { type: 'release-swipe', cause: 'tracked-touch-ended', source: state.source, pointer: event.sample };
-	}
-	const pointer = { clientX: state.last.x, clientY: state.last.y, time: event.sample.time };
-	return { type: 'release-swipe', cause: 'other-touch-ended', source: state.source, pointer };
-}
-
 function ended(
 	state: BrnDrawerTouchState,
-	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' }>,
+	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' | 'touch-cancelled' }>,
 ): BrnDrawerTouchStep {
-	return { state: IDLE, commands: pressed(state) ? [releasedBy(state, event)] : [], result: NONE };
+	const commands: readonly BrnDrawerTouchCommand[] = pressed(state)
+		? [{ type: 'release-swipe', cause: releaseCause(state, event), source: state.source, time: event.time }]
+		: [];
+	return { state: IDLE, commands, result: NONE };
 }
 
-function cancelled(
-	state: BrnDrawerTouchState,
-	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-cancelled' }>,
-): BrnDrawerTouchStep {
-	if (!pressed(state)) return { state: IDLE, commands: [], result: NONE };
-	const pointer = { clientX: state.last.x, clientY: state.last.y, time: event.sample.time };
-	const released: BrnDrawerTouchCommand = {
-		type: 'release-swipe',
-		cause: 'touch-cancelled',
-		source: state.source,
-		pointer,
-	};
-	return { state: IDLE, commands: [released], result: NONE };
+function releaseCause(
+	state: OnDrawerAxis,
+	event: Extract<BrnDrawerTouchEvent, { readonly type: 'touch-ended' | 'touch-cancelled' }>,
+): BrnDrawerTouchReleaseCause {
+	if (event.type === 'touch-cancelled') return 'touch-cancelled';
+	return brnDrawerSameSource(event.source, state.source) ? 'tracked-touch-ended' : 'other-touch-ended';
 }
 
 function pointerPressed(state: BrnDrawerTouchState, pointerType: BrnPointerType): BrnDrawerTouchStep {
@@ -253,7 +239,7 @@ export function nextBrnDrawerTouchState(
 			return ended(state, event);
 		}
 		case 'touch-cancelled': {
-			return cancelled(state, event);
+			return ended(state, event);
 		}
 		case 'pointer-pressed': {
 			return pointerPressed(state, event.pointerType);

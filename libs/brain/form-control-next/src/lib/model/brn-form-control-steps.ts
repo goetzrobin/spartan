@@ -18,9 +18,11 @@ import type {
 	BrnFormControlState,
 	BrnFormControlStep,
 } from './brn-form-control-model';
+import { brnOwnerRendered } from './brn-form-control-owner-answer';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnChangesRelayed } from './brn-form-control-relay';
 import { brnSettingsAfter } from './brn-form-control-settings';
+import { brnSettingsChanged } from './brn-form-control-settings-changed';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -100,7 +102,8 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'focused':
 		case 'focus-lost':
 		case 'popup-opened':
-		case 'popup-closed': {
+		case 'popup-closed':
+		case 'owner-render-passed': {
 			const after = brnSettingsAfter(state, event, context);
 			switch (after.kind) {
 				case 'unchanged': {
@@ -113,44 +116,6 @@ function configuring<Value, Cause, Change, Touch>(
 					return brnValueWritten(moved({ ...state, ...after.change, initialValue: after.change.value }));
 				}
 			}
-		}
-	}
-}
-
-function settingsMoved<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	next: Ready<Value, Cause, Change, Touch>,
-): Step<Value, Cause, Change, Touch> {
-	const now = brnSettingsDisabled(next);
-	if (brnSettingsDisabled(state) === now) return moved(next);
-	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
-	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
-		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
-	switch (settled.label.kind) {
-		case 'none': {
-			return moved(settled, unfocused);
-		}
-		case 'marked': {
-			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
-		}
-	}
-}
-
-function settingsChanged<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	event: Event<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
-): Sourced<Value, Cause, Change, Touch> {
-	const after = brnSettingsAfter(state, event, context);
-	switch (after.kind) {
-		case 'unchanged': {
-			return brnValueKept(stay(state));
-		}
-		case 'settings': {
-			return brnValueKept(settingsMoved(state, { ...state, ...after.change }));
-		}
-		case 'value-written': {
-			return brnValueWritten(settingsMoved(state, { ...state, ...after.change }));
 		}
 	}
 }
@@ -211,7 +176,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
-			return settingsChanged(state, event, context);
+			return brnSettingsChanged(state, event, context);
 		}
 		case 'default-value-input-changed':
 		case 'initialised': {
@@ -237,7 +202,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnChangeAnnounced(state, event.id, context);
 		}
 		case 'change-governed': {
-			return brnChangeGoverned(state, event.id, event.taken, context);
+			return brnChangeGoverned(state, event.id, event.outcome, context);
 		}
 		case 'focused': {
 			return brnValueKept(
@@ -261,6 +226,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'field-render-passed': {
 			return brnValueKept(brnFieldRendered(state, context));
+		}
+		case 'owner-render-passed': {
+			return brnValueKept(brnOwnerRendered(state, event.id));
 		}
 		case 'destroyed': {
 			return brnValueKept(destroyed(state));

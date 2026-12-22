@@ -1,5 +1,5 @@
 import type { BrnDecision, BrnOrientation, BrnPointerType, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
+import type { BrnFormControlChangeReason, BrnFormControlOutcome } from '@spartan-ng/brain/form-control-next';
 import type { BrnSliderThumbCollision } from './brn-slider-collision';
 import type { BrnSliderNumericValue } from './brn-slider-numbers';
 
@@ -158,7 +158,11 @@ export type BrnSliderEvent<Cause> =
 	| { readonly type: 'thumb-blurred'; readonly index: number }
 	| { readonly type: 'change-cancelled'; readonly ask: number }
 	| { readonly type: 'change-answered'; readonly cause: Cause; readonly ask: number }
-	| ({ readonly type: 'change-settled'; readonly cause: Cause; readonly taken: boolean } & BrnSliderProposal)
+	| ({
+			readonly type: 'change-settled';
+			readonly cause: Cause;
+			readonly outcome: BrnFormControlOutcome;
+	  } & BrnSliderProposal)
 	| { readonly type: 'destroyed' };
 
 export type BrnSliderOutsideEvent = never;
