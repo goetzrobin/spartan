@@ -10,6 +10,7 @@ const NAMES: Record<string, string> = {
 	'alert-dialog-next': 'brnDragOutsidePress',
 	'autocomplete-next': 'brnDragOutsidePress',
 	'combobox-next': 'brnDragOutsidePress',
+	'date-picker-next': 'brnDragOutsidePress',
 	'dialog-next': 'brnDragOutsidePress',
 	'hover-card-next': 'brnDragOutsidePress',
 	'menu-next': 'brnDragOutsidePress',

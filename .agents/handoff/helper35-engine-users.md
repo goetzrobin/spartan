@@ -6,8 +6,10 @@ card, and the popover tests that need no engine change. Popover source is off li
 ## Shas
 
 - Last fully gated sha: `258299003` (item 1 and step A, merged with main `ea0a7c4a`), without Playwright. The last
-  Playwright run was on `efb595a3d`. The merge of main `5aca76f5f` and the policy in the model (`brnOpenPressPolicy`)
-  come after it and need the next full gate.
+  Playwright run was on `efb595a3d`. The merges of main
+  `e67a57d2` and of the date picker branch (`efa36447b`, pull request 189), the policy in the model
+  (`brnOpenPressPolicy`) and the policy of the date picker come after it and need the next full gate. The date picker
+  names `brnDragOutsidePress`, which is what it got before, and takes the policy of the popover in step B.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
