@@ -86,6 +86,7 @@ const resumedOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false
 const crossingAndFocus: readonly BrnPopoverEvent[] = [
 	{ type: 'hover-cross', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 }, exit: { x: 0, y: 0 } },
 	{ type: 'hover-aim', zone: 'trough', side: 'right', sample: { kind: 'seen', x: -3, y: 0, at: 10 } },
+	{ type: 'hover-nested', from: { kind: 'trigger', trigger: T1 } },
 	{ type: 'popup-focus-lost', lastTabbable: null },
 ];
 

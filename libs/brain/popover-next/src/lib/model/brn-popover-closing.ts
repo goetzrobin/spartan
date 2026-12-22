@@ -192,6 +192,7 @@ export function fromClosing(
 			return unchanged(brnHeldClosing(state, event.close));
 		}
 		case 'hover-cross':
+		case 'hover-nested':
 		case 'hover-aim': {
 			return unchanged(state);
 		}

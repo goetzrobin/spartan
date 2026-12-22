@@ -1,5 +1,6 @@
 import type { BrnCloseReaction, BrnMs, BrnPressInput, BrnSide, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import type { BrnAimSample, BrnCrossingAim, BrnCrossingMode, BrnHoverCrossing } from './brn-popover-aim';
+import type { BrnParentRelease } from './brn-popover-command';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
@@ -48,11 +49,9 @@ export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'ho
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
-export type BrnParentRelease = 'asked' | 'unasked';
+export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'nested' | 'interacted' | 'leaving';
 
-export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'interacted' | 'leaving';
-
-export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'interacted' | 'leaving'>;
+export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'nested' | 'interacted' | 'leaving'>;
 
 export type BrnTriggerTarget =
 	{ kind: 'none' } | { kind: 'mounted'; trigger: BrnTriggerId } | { kind: 'unmounted'; trigger: BrnTriggerId };
@@ -118,7 +117,7 @@ export type { BrnPopoverOwner } from './brn-popover-owner-model';
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
-	| { kind: 'hovering'; phase: 'interacted'; patience: BrnHoverPatience }
+	| { kind: 'hovering'; phase: 'nested' | 'interacted'; patience: BrnHoverPatience }
 	| { kind: 'hovering'; phase: 'leaving'; returnsTo: 'following'; endReason: BrnHoverEndReason }
 	| ({
 			kind: 'hovering';
@@ -226,6 +225,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-press' }
 	| { type: 'popup-opener-press' }
 	| ({ type: 'hover-cross' } & BrnHoverCrossing)
+	| { type: 'hover-nested'; from: BrnHoverSource }
 	| { type: 'hover-aim'; zone: BrnCrossingAim; side: BrnSide; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
