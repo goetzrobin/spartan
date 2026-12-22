@@ -59,6 +59,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 	itemToStringValue: (value) => value,
+	collection: [],
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
@@ -239,6 +240,9 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		}
 		case 'press-highlighted': {
 			return ['press highlighted'];
+		}
+		case 'item-press-close': {
+			return [`item-press-close ${result.request.cause}`];
 		}
 	}
 }

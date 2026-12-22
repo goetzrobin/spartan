@@ -40,6 +40,36 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 	}
 }
 
+function shiftedKeyMove<D>(
+	context: BrnCalendarContext<D>,
+	key: string,
+	date: D,
+	forward: BrnCalendarSearchStep,
+): BrnCalendarKeyMove<D> | null {
+	const by = (months: number, step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
+		target: brnCalendarShiftMonths(context.dates, date, months * step),
+		step,
+		limits: context,
+	});
+	switch (key) {
+		case 'ArrowRight': {
+			return by(1, forward);
+		}
+		case 'ArrowLeft': {
+			return by(1, forward === 1 ? -1 : 1);
+		}
+		case 'ArrowDown':
+		case 'PageDown': {
+			return by(BRN_CALENDAR_MONTHS_PER_YEAR, 1);
+		}
+		case 'ArrowUp':
+		case 'PageUp': {
+			return by(BRN_CALENDAR_MONTHS_PER_YEAR, -1);
+		}
+	}
+	return null;
+}
+
 export function brnCalendarKeyMove<D>(
 	context: BrnCalendarContext<D>,
 	key: string,
@@ -49,8 +79,9 @@ export function brnCalendarKeyMove<D>(
 ): BrnCalendarKeyMove<D> | null {
 	const { dates } = context;
 	const forward: BrnCalendarSearchStep = direction === 'rtl' ? -1 : 1;
-	const shifted = modifiers.length === 1 && modifiers[0] === 'Shift';
-	if (modifiers.length > 0 && !(shifted && (key === 'PageUp' || key === 'PageDown'))) return null;
+	if (modifiers.length > 0) {
+		return modifiers.length === 1 && modifiers[0] === 'Shift' ? shiftedKeyMove(context, key, date, forward) : null;
+	}
 	const start = homeEndStart(context, date);
 	const end = homeEndEnd(context, date);
 	const span = brnCalendarWithin(context, start, end);
@@ -74,12 +105,10 @@ export function brnCalendarKeyMove<D>(
 			return { target: end, step: -1, limits: span };
 		}
 		case 'PageUp': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? -BRN_CALENDAR_MONTHS_PER_YEAR : -1);
-			return { target, step: -1, limits: context };
+			return { target: brnCalendarShiftMonths(dates, date, -1), step: -1, limits: context };
 		}
 		case 'PageDown': {
-			const target = brnCalendarShiftMonths(dates, date, shifted ? BRN_CALENDAR_MONTHS_PER_YEAR : 1);
-			return { target, step: 1, limits: context };
+			return { target: brnCalendarShiftMonths(dates, date, 1), step: 1, limits: context };
 		}
 	}
 	return null;
