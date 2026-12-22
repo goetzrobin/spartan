@@ -1284,8 +1284,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'An `id` on the combobox root stays on the root element',
 				to: 'An `id` on the combobox root becomes the id of the control: the input, or the trigger when the input is inside the popup',
 				by: 'agent',
-				note: 'A `<label for>` with that id finds the control, as in Base UI. The root element itself has no id.',
-				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead. An `id` on `brnComboboxInput` keeps working; for `<hlm-combobox-input>` see its own row.',
+				note: 'The id names the control, because a `<label for>` with that id must find it, as in Base UI. The root element itself has no id.',
+				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',
@@ -1304,8 +1304,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnComboboxConfig',
 				to: 'BrnComboboxConfig',
 				by: 'agent',
-				note: 'The type has no type parameter any more, and some keys changed. Each key has its own row.',
-				step: 'Drop the type argument (`BrnComboboxConfig<T>` becomes `BrnComboboxConfig`) and go through the config rows for the keys you set.',
+				note: 'The type has no type parameter any more, and some keys changed.',
+				step: 'Drop the type argument (`BrnComboboxConfig<T>` becomes `BrnComboboxConfig`) and check each key you set against the keys of the new type.',
 			},
 			{
 				id: 'sym-provide-config',
@@ -1315,7 +1315,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'provideBrnComboboxConfig',
 				by: 'agent',
 				note: 'Same name. It takes the keys of 2.0, and a nested config now inherits each key it does not set. With helm, `provideHlmComboboxConfig` also takes the popup placement (`align`, `sideOffset`, ...).',
-				step: 'Drop the type argument (`provideBrnComboboxConfig<T>(...)` becomes `provideBrnComboboxConfig(...)`), keep the provider and go through the config rows for the keys you set.',
+				step: 'Drop the type argument (`provideBrnComboboxConfig<T>(...)` becomes `provideBrnComboboxConfig(...)`), keep the provider and check each key you set against the keys of the new type.',
 			},
 			{
 				id: 'sym-inject-config',
