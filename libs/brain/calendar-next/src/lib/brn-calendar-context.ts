@@ -51,7 +51,7 @@ export function brnCalendarContextOf<D>(
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
-		timeZone: source.timeZone() ?? null,
+		timeZone: source.timeZone() ?? owner?.timeZone() ?? null,
 		weekStartsOn: source.settings.weekStartsOn(),
 		homeEndScope: source.settings.homeEndScope(),
 		tabStop: source.settings.tabStop(),

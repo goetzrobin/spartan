@@ -49,6 +49,18 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 		},
 		context: {},
 	},
+	'key-pressed/space-held-with-shift': {
+		event: {
+			type: 'key-pressed',
+			repeat: true,
+			key: ' ',
+			modifiers: ['Shift'],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
 	'cell-key-pressed/enter-held-with-shift': {
 		event: {
 			type: 'cell-key-pressed',
