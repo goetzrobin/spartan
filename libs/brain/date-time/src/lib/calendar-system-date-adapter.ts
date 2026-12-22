@@ -27,6 +27,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 
 	set(date: Date, { year, month, day, ...time }: BrnDateUnits): Date {
 		if (isInvalid(date)) return date;
+		if (year === undefined && month === undefined && day === undefined) return this._civil.set(date, time);
 		const from = this._day(date);
 		const moved = year === undefined ? from : this._system.shiftYears(from, year - from.year);
 		const target = { year: moved.year, month: month ?? moved.month };
@@ -162,6 +163,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 
 	private _shift(date: Date, years: number, months: number, days: number): Date {
 		if (isInvalid(date)) return date;
+		if (years === 0 && months === 0) return this._civil.add(date, { days });
 		const from = this._day(date);
 		const month = this._system.shiftMonths(this._system.shiftYears(from, years), months);
 		const target = brnDayNumberOf(this._system, brnClampDay(this._system, month, from.day));

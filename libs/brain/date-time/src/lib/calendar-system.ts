@@ -61,6 +61,11 @@ function existingDay(system: BrnCalendarSystem, { year, month, day }: BrnCalenda
 }
 
 function nearestDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
+	if (![year, month, day].every(Number.isInteger)) {
+		throw new RangeError(
+			`The ${system.name} date ${year}, ${month}, ${day} is not a day. A year, a month and a day are whole numbers. Fix: pass whole numbers as \`year\`, \`month\` and \`day\`.`,
+		);
+	}
 	const found = system.shiftMonths({ year, month: 0 }, month);
 	return brnClampDay(system, found, Math.max(day, 1));
 }

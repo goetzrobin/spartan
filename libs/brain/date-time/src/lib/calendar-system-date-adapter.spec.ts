@@ -202,4 +202,26 @@ describe('calendar system date adapters', () => {
 		const later = new Date(2100, 0, 1, 9);
 		expect(hijri.add(later, { days: 0, months: -1 })).toEqual(new Date(2077, 9, 17, 9));
 	});
+
+	it('steps days and hours outside the Hijri range as real days, across both ends', () => {
+		expect(hijri.add(new Date(2100, 0, 1, 9), { hours: 1 })).toEqual(new Date(2100, 0, 1, 10));
+		expect(hijri.add(new Date(2100, 0, 1, 9), { days: 0 })).toEqual(new Date(2100, 0, 1, 9));
+		expect(hijri.add(new Date(2077, 10, 16), { days: 2 })).toEqual(new Date(2077, 10, 18));
+		expect(hijri.subtract(new Date(2077, 10, 18), { days: 1 })).toEqual(new Date(2077, 10, 17));
+		expect(hijri.subtract(new Date(1924, 7, 1), { days: 5 })).toEqual(new Date(1924, 6, 27));
+		expect(hijri.add(new Date(1924, 6, 27), { days: 1 })).toEqual(new Date(1924, 6, 28));
+	});
+
+	it('sets a time outside the Hijri range and keeps the day', () => {
+		expect(hijri.set(new Date(2100, 0, 1, 9), { hour: 10 })).toEqual(new Date(2100, 0, 1, 10));
+		expect(hijri.set(new Date(1900, 0, 1, 9), {})).toEqual(new Date(1900, 0, 1, 9));
+	});
+
+	it.each([
+		{ year: 1446, month: 1.5, day: 1 },
+		{ year: 1446, month: 1, day: 1.5 },
+		{ year: 1446, month: 1, day: Number.NaN },
+	])('refuses a Hijri date that is not in whole numbers: %o', (values) => {
+		expect(() => hijri.create(values)).toThrow(/^The Hijri date .* is not a day\. .* Fix: pass whole numbers/);
+	});
 });

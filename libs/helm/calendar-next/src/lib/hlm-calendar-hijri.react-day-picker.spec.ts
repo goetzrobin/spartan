@@ -116,7 +116,7 @@ describe('eachYearOfInterval', () => {
 });
 
 describe('a reversed interval', () => {
-	const reversed = { month: ramadan8, startMonth: new Date(2025, 2, 1), endMonth: new Date(2024, 2, 1) };
+	const reversed = { month: new Date(2024, 9, 5), startMonth: ramadan8, endMonth: new Date(2024, 2, 1) };
 
 	it('throws a RangeError: the calendar shows the start month and does not throw [rdp-850]', async () => {
 		await show(reversed);
@@ -163,6 +163,15 @@ describe('hijri format', () => {
 	it('replaces digits using configured numeral system [rdp-862]', async () => {
 		await show({ numerals: 'arab' });
 		expect(today().textContent?.trim()).toBe('٨');
+	});
+});
+
+describe('the first month of the Hijri range', () => {
+	it('starts its first week on the Sunday before 1 August 1924', async () => {
+		await show({ month: new Date(1924, 7, 1), weekdayFormat: 'short' });
+		const weekdays = [...document.querySelectorAll('th[abbr]')].map((header) => header.getAttribute('abbr'));
+		expect(weekdays[0]).toBe('Sunday');
+		expect(today().closest('td')?.cellIndex).toBe(new Date(1924, 7, 1).getDay());
 	});
 });
 
