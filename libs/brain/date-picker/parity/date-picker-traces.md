@@ -1837,17 +1837,17 @@ Maps onto the date adapter: BrnZonedDateAdapter through the timeZone input, with
 
 ## examples/Buddhist.test.tsx
 
-Maps onto the date adapter: a Buddhist calendar system, which we do not ship (we have Jalali).
+Maps onto the date adapter: `provideBuddhistDateAdapter`, with `calendar="buddhist"` in helm.
 
-414. `rdp-414` **should render BE year with Thai digits in caption** (browser; missing feature)
-     The date adapter and the `calendar` setting print it; the test of this example is not ported yet.
+414. `rdp-414` **should render BE year with Thai digits in caption** (browser; covered)
+     hlm-calendar-buddhist.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
 
 ## examples/BuddhistEn.test.tsx
 
-Maps onto the date adapter: a Buddhist calendar system with Latin digits, which we do not ship.
+Maps onto the date adapter: `provideBuddhistDateAdapter`, with `calendar="buddhist"` and Latin digits in helm.
 
-415. `rdp-415` **should render December 2567 (BE) with latin digits** (browser; missing feature)
-     `provideBuddhistDateAdapter` and the `calendar` setting print it; the test of this example is not ported yet.
+415. `rdp-415` **should render December 2567 (BE) with latin digits** (browser; covered)
+     hlm-calendar-buddhist.react-day-picker.spec.ts: the same title.
 
 ## examples/ContainerAttributes.test.tsx
 
@@ -2096,19 +2096,19 @@ Maps onto components: the DropdownMultipleMonths example renders DayPicker, whic
 
 ## examples/Ethiopic.test.tsx
 
-Maps onto the date adapter: an Ethiopic calendar system, which we do not ship.
+Maps onto the date adapter: `provideEthiopicDateAdapter`, with `calendar="ethiopic"` in helm.
 
-475. `rdp-475` **should render ታህሳስ ፳፻፲፯** (browser; missing feature)
-     The date adapter and the `calendar` setting print ታኅሣሥ ፳፻፲፯, the spelling of Intl; upstream expects ታህሳስ, the difference recorded in rdp-684. The test of this example is not ported yet.
-476. `rdp-476` **dropdown layout renders without crashing** (browser; missing feature)
-     `provideEthiopicDateAdapter` and the `calendar` setting have the dropdowns; the test of this example is not ported yet.
+475. `rdp-475` **should render ታህሳስ ፳፻፲፯** (browser; covered)
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: ours prints ታኅሣሥ, the spelling of Intl, upstream ታህሳስ (examples/Ethiopic.test.tsx:11), as rdp-684. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
+476. `rdp-476` **dropdown layout renders without crashing** (browser; covered)
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title.
 
 ## examples/EthiopicLatin.test.tsx
 
-Maps onto the date adapter: an Ethiopic calendar system with Latin digits, which we do not ship.
+Maps onto the date adapter: `provideEthiopicDateAdapter`, with `calendar="ethiopic"` and Latin digits in helm.
 
-477. `rdp-477` **should render Tahsas 2017 with latin numerals** (browser; missing feature)
-     `provideEthiopicDateAdapter` and the `calendar` setting print it; the test of this example is not ported yet.
+477. `rdp-477` **should render Tahsas 2017 with latin numerals** (browser; covered)
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream switches the Amharic month to Latin letters with latn numerals (examples/EthiopicLatin.test.tsx:11); numerals change only the digits in ours, as rdp-714.
 
 ## examples/FixedWeeks.test.tsx
 
@@ -2192,21 +2192,21 @@ Maps onto components: the FromToYear example renders DayPicker, which is our bra
 
 ## examples/Hebrew.test.tsx
 
-Maps onto the date adapter: a Hebrew calendar system, which we do not ship.
+Maps onto the date adapter: `provideHebrewDateAdapter`, with `calendar="hebrew"` in helm.
 
 ### Hebrew example
 
-496. `rdp-496` **renders Hebrew caption with Hebrew locale defaults** (browser; missing feature)
-     The date adapter and the `calendar` setting print it; the test of this example is not ported yet.
-497. `rdp-497` **renders every day in Tishri 5785** (browser; missing feature)
-     `provideHebrewDateAdapter` has the days; the test of this example is not ported yet.
+496. `rdp-496` **renders Hebrew caption with Hebrew locale defaults** (browser; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
+497. `rdp-497` **renders every day in Tishri 5785** (browser; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title. Stricter than upstream: exactly the 30 days, in order.
 
 ## examples/HebrewEn.test.tsx
 
-Maps onto the date adapter: a Hebrew calendar system with an English locale, which we do not ship.
+Maps onto the date adapter: `provideHebrewDateAdapter`, with `calendar="hebrew"` and an English locale in helm.
 
-498. `rdp-498` **renders English caption when using en-US locale** (browser; missing feature)
-     `provideHebrewDateAdapter` and the `calendar` setting print it; the test of this example is not ported yet.
+498. `rdp-498` **renders English caption when using en-US locale** (browser; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title.
 
 ## examples/Hijri.test.tsx
 

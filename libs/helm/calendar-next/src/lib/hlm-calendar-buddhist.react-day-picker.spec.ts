@@ -67,3 +67,23 @@ describe('Buddhist DayPicker', () => {
 		expect(first?.getAttribute('data-brn-calendar-day')).toBe('2567-11-1');
 	});
 });
+
+describe('HlmCalendar (react-day-picker Buddhist examples)', () => {
+	it('should render BE year with Thai digits in caption [rdp-414]', async () => {
+		await show({ locale: 'th', numerals: 'thai', month: new Date(2024, 11, 22) });
+		expect(caption()).toHaveAccessibleName('ธันวาคม ๒๕๖๗');
+	});
+
+	it('should render December 2567 (BE) with latin digits [rdp-415]', async () => {
+		await render(
+			`<hlm-calendar calendar="buddhist" numerals="latn" showWeekNumber [showOutsideDays]="true" [today]="today" />`,
+			{
+				imports: [...HlmCalendarImports],
+				providers: [provideBuddhistDateAdapter()],
+				componentProperties: { today: new Date(2024, 11, 22) },
+			},
+		);
+		expect(caption()).toHaveAccessibleName('December 2567');
+		expect(screen.getAllByRole('rowheader').length).toBeGreaterThan(0);
+	});
+});

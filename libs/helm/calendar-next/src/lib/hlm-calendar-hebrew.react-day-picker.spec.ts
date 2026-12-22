@@ -1,5 +1,5 @@
 import { provideHebrewDateAdapter } from '@spartan-ng/brain/date-time';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { type HlmCalendarFormatters, HlmCalendarImports } from '../index';
 
 describe('Hebrew years of the year select', () => {
@@ -88,5 +88,34 @@ describe('Hebrew DayPicker', () => {
 		const months = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 		expect(months.selectedOptions[0]?.text).toBe('Tishri');
 		expect(months.value).toBe('0');
+	});
+});
+
+describe('HlmCalendar (react-day-picker Hebrew examples)', () => {
+	const show = (locale: string) =>
+		render(`<hlm-calendar calendar="hebrew" numerals="latn" [locale]="locale" [today]="today" />`, {
+			imports: [...HlmCalendarImports],
+			providers: [provideHebrewDateAdapter()],
+			componentProperties: { locale, today: new Date(2024, 9, 3) },
+		});
+
+	it('renders Hebrew caption with Hebrew locale defaults [rdp-496]', async () => {
+		await show('he');
+		expect(screen.getByRole('grid')).toHaveAccessibleName('תשרי 5785');
+	});
+
+	it('renders every day in Tishri 5785 [rdp-497]', async () => {
+		await show('he');
+		const grid = screen.getByRole('grid', { name: 'תשרי 5785' });
+		const days = within(grid)
+			.getAllByRole('gridcell')
+			.filter((cell) => cell.querySelector('[data-outside]') === null)
+			.map((cell) => cell.textContent?.trim());
+		expect(days).toEqual(Array.from({ length: 30 }, (_, index) => `${index + 1}`));
+	});
+
+	it('renders English caption when using en-US locale [rdp-498]', async () => {
+		await show('en-US');
+		expect(screen.getByRole('grid')).toHaveAccessibleName('Tishri 5785');
 	});
 });

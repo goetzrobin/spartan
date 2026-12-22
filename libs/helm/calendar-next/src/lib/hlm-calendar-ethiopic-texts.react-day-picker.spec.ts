@@ -178,3 +178,21 @@ describe('am-ET locale', () => {
 		expect(screen.getAllByRole('button', { name: /ዛሬ/ })).toHaveLength(1);
 	});
 });
+
+describe('HlmCalendar (react-day-picker Ethiopic examples)', () => {
+	it('should render ታህሳስ ፳፻፲፯: with the month name of Intl [rdp-475]', async () => {
+		await show({ month: tahsas2017, numerals: 'geez' });
+		expect(caption()).toHaveAccessibleName('ታኅሣሥ ፳፻፲፯');
+	});
+
+	it('dropdown layout renders without crashing [rdp-476]', async () => {
+		await show({ month: tahsas2017, numerals: 'geez', captionLayout: 'dropdown' });
+		expect(caption()).toBeInTheDocument();
+		expect(screen.getAllByRole('combobox')).toHaveLength(2);
+	});
+
+	it('should render Tahsas 2017 with latin numerals: the locale names the month [rdp-477]', async () => {
+		await show({ month: tahsas2017, numerals: 'latn' });
+		expect(caption()).toHaveAccessibleName('ታኅሣሥ 2017');
+	});
+});
