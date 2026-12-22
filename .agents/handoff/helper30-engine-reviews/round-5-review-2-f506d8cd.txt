@@ -1,0 +1,75 @@
+explicit-state: changes needed
+
+Reviewed by reading `git diff 8b62c255 f506d8cd -- libs tools` and `git show 0ccedbdf`. I ran no tests. The scenarios below are traced through the code, not reproduced. Line numbers are at f506d8cd.
+
+## Findings
+
+### 1. `libs/brain/popover-next/src/lib/brn-popover-report.ts:41-46` (items 1, 2)
+Raised by `model/brn-popover-suspended.ts:47-52` and `model/brn-popover-close-exit.ts:104-106`.
+
+- **Severity:** blocker by the skill's definition (behaviour depends on state outside a model). It is narrow in reach, because it needs two change detections in one task.
+- **Hidden state:** "a close has been taken but its parent has not been told yet".
+  - The model emits `report-after-render` or `complete-after-render` and forgets it. From then on the debt exists only as a closure in the microtask queue.
+  - At delivery the callback reads `api.state().kind !== 'destroyed'` and decides by itself whether to emit. That is a transition decision outside `update`.
+  - Unlike `BrnPopoverRunner.defer` (`brn-popover-runner.ts:82-86`), which queues an event the model then decides on, this path writes straight to the outputs.
+- **Consequence:** for an uncontrolled open popover:
+  1. `suspended` becomes true and change detection runs. The state is `closing` and the report is queued.
+  2. `suspended` becomes false and change detection runs in the same task.
+  3. `api.open()` reopens, and `openChange(true)` is emitted synchronously.
+  4. The microtask then emits `openChange(false)`, so the last value the parent hears is `false` while the popover is open.
+
+  `openChangeComplete(false)` from the at-once path can likewise arrive after a reopen. The order "report before `openChangeComplete(false)`" on a suspended close without animations also rests on microtask order: one `queueMicrotask` against the promise hops of `brnAfterAnimations`. No spec covers a reopen before delivery. `brn-popover-suspended.spec.ts:234` covers a suspension that ends early, but on a closed popover.
+- **Explicit form:**
+  - Add a field for the owed report, for example `unreported: { kind: 'none' } | { kind: 'close'; change; close } | { kind: 'completion' }`, on every state that can follow (`closing`, `closed`, `suspended`, and `open` after a reopen).
+  - Replace the two commands with one that only schedules a true event such as `render-settled`. `update` then emits the outputs, and a reopen or `destroyed` decides explicitly whether the owed report goes first or is dropped.
+  - Add the event to the transition table.
+
+### 2. `libs/brain/popover-next/src/lib/model/brn-popover-suspended.ts:41-46` (item 2)
+- **Severity:** should fix.
+- **Hidden state:** "the parent answered the pending close request in the same batch that suspended it".
+  - `brnObservedInputEvents` sends `suspended-input` before `open-input` (`brn-popover-input-events.ts:48-49`), and the model infers the answer from `event.open === false`.
+  - That test only suppresses the report. `state.closeRequested`, which holds the request being answered, is replaced by a fixed `reason: 'disabled', focus: 'final', by: BRN_BY_REQUEST`. The later `open-input` false finds the state already `closing` and changes nothing.
+- **Consequence:** for a controlled popover, an outside press on a control asks to close, with focus going to that control. The parent sets `open=false` and `suspended=true` together.
+  - The parent heard `outside-press`, but `api.reason()` and `lastClose` say `disabled`.
+  - The close uses the `final` focus rule, which by default returns focus to the trigger, instead of the pressed control.
+  - An accepted `at-once` unmount is also dropped, through `brnCarriedExit`.
+  - `model/brn-popover-suspended.spec.ts:82` tests `open: false` only without a pending request. The drop test at `model/brn-popover-close-answer.spec.ts:57` uses `open: true`.
+- **Explicit form:** when `event.open === false`, close through the answer path (`brnCloseAnswered` with `state.closeRequested ?? brnUnaskedClose(owner)`) with `end: 'suspended'`. Use `disabled` only when the suspension itself closes the popover. A tagged payload (`parent: 'closed' | 'open' | 'uncontrolled'`) would name the case better than `boolean | null`. Add the pair "close requested × `suspended-input/parent-closed`" with its own expected outcome.
+
+### 3. `libs/brain/popover-next/src/lib/model/brn-popover-suspended.ts:126-139, 173-176` (item 2)
+- **Severity:** note. The behaviour is deliberate and tested.
+- **Hidden state:** "the open input is true but was refused by the suspension".
+  - `suspended-input` carries `open`, but a resume ignores it, and no state records the refusal.
+  - The model spec names a row "suspended, controlled with open still true" (`brn-popover-suspended.spec.ts:177`), yet the state it reaches has no field for that.
+  - A popover suspended while open reports `false` to its parent. One created with `open` true and `suspended` true, or whose `open` turns true while suspended, tells the parent nothing, so the parent keeps `open = true` with nothing shown.
+- **Explicit form:** either a field on `suspended` (`refusedOpen: 'none' | 'input'`), or split the event into `suspended` (with the parent's answer) and `resumed` (without `open`), so no payload is silently ignored. The owner should decide whether a refused `open` input needs a report.
+
+### 4. `libs/brain/popover-next/src/lib/brn-popover-report.ts:22-34` (item 2)
+- **Severity:** note.
+- **Hidden state:** "this close cannot be canceled".
+  - `cancel` and `allowPropagation` are empty functions, so a listener that calls `cancel()` gets no effect and no signal.
+  - The model already has a `not-cancelable` refusal, but this path bypasses the decision model.
+- **Explicit form:** carry `not-cancelable` on the command or change, and expose it on `BrnPopoverChangeDetails`. Build the details object in one place, shared with `brnRequestAnswered` in `brn-popover-behavior.ts`.
+
+### 5. `libs/brain/popover-next/src/lib/model/brn-popover-suspended.ts:50` (item 2)
+- **Severity:** note.
+- **Hidden state:** "the number of the close just issued". `state.closes + 1` repeats the numbering rule of `issueClose` (`model/brn-popover-close-request.ts:32-39`). If they drift, `preventUnmountOnClose()` on a suspension close is silently ignored.
+- **Explicit form:** have `closeWithoutAsking` return the issued number, or build the report where the number is issued.
+
+### 6. `libs/brain/popover-next/src/lib/model/brn-popover-transition-table.spec.ts:39224-39234, 39290` (item 5)
+- **Severity:** note.
+- **Hidden state:** none. This is a coverage gap for the new `closeRequested.exit: 'at-once'`.
+  - It is decided for the six held columns, and separately for a new close request and for a suspension.
+  - It is excluded from the twin comparison (`HeldTwin`) that runs the other held rows against every column.
+- **Explicit form:** include the row in the twin comparison, with its differing columns listed.
+
+## Checklist
+
+1. **Stored state outside the model:** finding 1 (`brn-popover-report.ts:41-46`). No new mutable fields, module containers or raw timers. 0ccedbdf removes a state read at frame time (`isOpen()`) and replaces it with the explicit `cancel-focus-frame` command (`brn-popover-runner.ts:183`, `model/brn-popover-steps.ts:233`, `model/brn-popover-moves.ts:78`), which is an improvement.
+2. **Re-derived modes:** finding 2 (`model/brn-popover-suspended.ts:41-46`), and notes 3, 4 and 5.
+3. **Untrue events:** none found. `suspended-input`, `open-input-initial`, `open-input` and `trigger-id-input` are sent only by the popover that observed its own inputs (`brn-popover.ts:227, 234, 236`). The new types are not in `BrnPopoverOutsideEvent`, and nothing outside `popover-next` sends them.
+4. **Intercepted outputs:** none found. `brn-popover-report.ts` emits the outputs from inside the engine. No wrapper subscribes to, mutes or cancels them.
+5. **Undecided pairs:** no missing pair for the new state kind or event types. The main table has a `suspended` row and columns for `suspended-input` (three variants) and `open-input-initial` (three variants), and a second table decides every column for a close that ends suspended. No `default:` branch and no optional state field was added. Gap in the `at-once` exit row: note 6.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found by inspection. Neither range changes anything under `tools/`, so no baseline, allowlist or rule moved, and there is no new `eslint-disable`, `@ts-ignore`, `any` or skipped test. The changed assertions add the new command, field, event or columns. The explorer invariant (`model/brn-popover-explorer.spec.ts:242-249`) now also lets `open-input-initial` open a controlled popover, which is correct because it is the parent's own input. `pnpm ratchet` was not run, as instructed.
+

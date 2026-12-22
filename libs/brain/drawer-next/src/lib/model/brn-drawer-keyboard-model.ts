@@ -57,8 +57,7 @@ export interface BrnDrawerKeyboardPreempted<N> {
 }
 
 export type BrnDrawerKeyboardBase =
-	| { readonly kind: 'pending'; readonly at: BrnDrawerKeyboardPoint }
-	| { readonly kind: 'settled'; readonly at: BrnDrawerKeyboardPoint };
+	{ readonly kind: 'pending' } | { readonly kind: 'settled'; readonly at: BrnDrawerKeyboardPoint };
 
 export interface BrnDrawerKeyboardSession<N> {
 	readonly root: N;
@@ -114,7 +113,6 @@ export type BrnDrawerKeyboardTap<N> =
 	  };
 
 export interface BrnDrawerKeyboardSessionReading<N> extends BrnDrawerLayoutSize {
-	readonly scroll: BrnDrawerKeyboardPoint;
 	readonly active: N | null;
 }
 

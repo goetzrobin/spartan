@@ -42,7 +42,11 @@ describe('a popover with children', () => {
 		expect(of(closed.commands, 'release-children')).toEqual([
 			{ type: 'release-children', as: 'parent-closed', release: 'asked' },
 		]);
-		expect(closed.commands.map((command) => command.type).slice(0, 2)).toEqual(['leave-tree', 'release-children']);
+		expect(closed.commands.map((command) => command.type).slice(0, 3)).toEqual([
+			'leave-tree',
+			'cancel-focus-frame',
+			'release-children',
+		]);
 	});
 
 	it('releases its children as an item press when an item press closes it', () => {
