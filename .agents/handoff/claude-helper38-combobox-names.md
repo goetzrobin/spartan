@@ -129,3 +129,50 @@ The 1.x and 2.0 combobox sources, the map, Popover 2.0, `brain-parts.ts`, and th
 
 My worktree and its symlink are removed. I did not touch the main checkout's files or `wt-cbx`.
 ```
+
+## Confirmation by the same agent at 04a1d9ff7, unedited
+
+The tooltip case it suggests has a test after it.
+
+```text
+# Confirmation of the combobox names
+
+**Verdict: confirmed, approve.** `04a1d9ff7` closes findings 1, 2 (spread and quoted keys), 4 and 5. Finding 6 is closed by the handoff at the branch tip `5cb5d8055`. After `04a1d9ff7`, only the handoff file changed.
+
+## Findings
+
+- **1, closed.** `(search)` and `on-search` give nothing. `[search]`, `[(search)]` and `(searchChange)` are still reported. Removing the guard fails a test.
+- **2, closed as scoped.** `{ ...base, closeOnSelect: false }` and `{ 'closeOnSelect': false }` are reported. Constants and casts are listed as not reported. `{ ['closeOnSelect']: false }` and a key inside an inline spread are still missed; both are rare and need no action.
+- **3, open as agreed.** The handoff notes it for the owner of the map.
+- **4, closed.** The three mutations that survived before now each fail a test, including the one that would repeat Popover 2.0.
+- **5, closed, with one nit.** The README says the check reports the combobox's "inputs, parts and config keys, and no other row". It also reports the three type-argument rows (`sym-provide-config`, `sym-inject-config`, `sym-config-type`).
+- **6, closed.** The counts (29 = 13 + 9 + 4 + 3) and the missing names are right.
+
+## `callsOf` and Tooltip 2.0
+
+**Yes, one result changed, and it is now more correct.** `properties` returns quoted keys without their quotes, so the change goes beyond the new `written` field.
+
+- **Input:** an app with `provideBrnTooltipDefaultOptions({ 'showDelay': 300 })`.
+- **Before:** Tooltip 2.0 did not see that delay. Its fix wrote `delay="0"` on the triggers, which overrides the app's own delay.
+- **Now:** it sees the delay and writes none.
+- **How I know:** I added this case temporarily to `tooltip-2-rewrite.spec.ts`. It fails with the old `callsOf` and passes with the new one.
+- **Same rule for `delay`:** the key is also unquoted for `provideHlmTooltipConfig` and `provideBrnTooltipConfig`. I did not run a plain quoted `delay` through the fix.
+- **Unchanged:** unquoted keys, spreads (`null`), non-literal arguments, empty objects and computed keys. Tooltip 2.0 findings over the repo's 223 files that mention tooltip are identical (72 findings).
+
+The commit neither mentions nor tests this. I suggest adding `["provideBrnTooltipDefaultOptions({ 'showDelay': 300 })", false]` to the table at `libs/cli/src/generators/healthcheck/healthchecks/tooltip-2-rewrite.spec.ts:227`. It does not block.
+
+`Names 2.0 does not have`, compared with the parent commit over 6,297 files under `apps` and `libs`: the only difference is its own spec, which has the new cases.
+
+## Ran
+
+- `vitest`: `removed-names-2` (45 pass) and `tooltip-2` (176 pass).
+- Five mutations, all caught.
+- `node --test` on `sources`, `migration-findings` and `migration-docs`: 582 pass.
+- My own probes and the old/new comparisons.
+
+**Only read:** the README and the handoff.
+
+**Not checked:** typecheck, lint, format, build, commitlint, any browser behaviour, and the Lessify/localess count.
+
+My worktree and symlink are removed. I edited nothing in the main checkout.
+```
