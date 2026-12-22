@@ -76,6 +76,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'inline-completion', name: 'Inline Completion', args: [] },
+				{ id: 'inline-list', name: 'Inline List', args: [] },
 				{ id: 'in-a-form', name: 'In A Form', args: [] },
 				{ id: 'async', name: 'Async', args: [] },
 			],
