@@ -27,16 +27,44 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
+type BrnProgramAttempt<Result> = { kind: 'stepped'; result: Result } | { kind: 'failed'; error: unknown };
+
+function thrownTogether(errors: readonly unknown[]): unknown {
+	if (errors.length === 1) return errors[0];
+	return new AggregateError(
+		errors,
+		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step, not the events that wait. Fix: read each error in the \`errors\` property.`,
+	);
+}
+
 export function brnProgram<State, Event, Command, Result>(
 	definition: BrnProgramDefinition<State, Event, Command, Result>,
 ): BrnProgram<State, Event, Result> {
 	const cell = signal<BrnProgramCell<State>>({ state: definition.initial, disposed: false });
 	const queue: Event[] = [];
-	const step = (event: Event): Result => {
+	const step = (event: Event, errors: unknown[]): Result => {
 		const next = definition.update(untracked(cell).state, event);
 		cell.update((current) => ({ ...current, state: next.state }));
-		for (const command of next.commands) definition.run(command);
+		try {
+			for (const command of next.commands) definition.run(command);
+		} catch (error) {
+			errors.push(error);
+		}
 		return next.result;
+	};
+	const attempt = (event: Event, errors: unknown[]): BrnProgramAttempt<Result> => {
+		try {
+			return { kind: 'stepped', result: step(event, errors) };
+		} catch (error) {
+			return { kind: 'failed', error };
+		}
+	};
+	const stepQueued = (errors: unknown[]): void => {
+		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+			const next = attempt(queued, errors);
+			if (next.kind === 'failed') errors.push(next.error);
+			queue.shift();
+		}
 	};
 	return {
 		state: computed(() => cell().state),
@@ -48,14 +76,14 @@ export function brnProgram<State, Event, Command, Result>(
 			if (untracked(cell).disposed) return { kind: 'disposed' };
 			queue.push(event);
 			if (queue.length > 1) return { kind: 'queued' };
+			const errors: unknown[] = [];
 			try {
-				const result = step(event);
+				const first = attempt(event, errors);
 				queue.shift();
-				for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
-					step(queued);
-					queue.shift();
-				}
-				return { kind: 'stepped', result };
+				stepQueued(errors);
+				if (first.kind === 'failed') throw thrownTogether([first.error, ...errors]);
+				if (errors.length > 0) throw thrownTogether(errors);
+				return first;
 			} finally {
 				queue.length = 0;
 			}
