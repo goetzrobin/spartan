@@ -187,11 +187,6 @@ in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one e
 An app-wide `limit` applies only to a combobox with `[items]`, as the input does. The helm config lists the
 brain keys by hand (`hlm-combobox.token.ts`, as the select's); a new brain key has to be added there too.
 
-Rows still missing in `combobox-1x.json`: the root inputs `filterOptions`, `closeOnSelect`,
-`isSingleValuePresent` / `isValuePresent` and `filter`; the helm popover inputs and outputs `state`, `offsetX`,
-`closeOnOutsidePointerEvents`, `scrollStrategy`, `stateChanged`, `closed`; the helm parts `hlmComboboxValues`
-and `hlmComboboxSeparator`.
-
 Review notes, decided:
 
 - `send` returns the widest request type: do it with item 6, it removes the same runtime throw.
