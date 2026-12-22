@@ -73,15 +73,13 @@ indicators, submenu and checkbox (8, agent). `[itemToString]` is used 10 times, 
 3. Gap 8 is larger than one expression: 8 files the CLI just wrote are reported as changed by the user in the next
    run. The app's Prettier has `arrowParens: avoid` and the Tailwind plugin, which is the likely cause.
 
-### Proposal for a tooltip rewrite, not built
+### The tooltip rewrite
 
-Before:
+Built for a fixed text on the helm tooltip. Before and after:
 
 ```html
 <button hlmBtn hlmTooltip="Save" position="right" [showDelay]="200" (click)="save()">…</button>
 ```
-
-After:
 
 ```html
 <ng-container hlmTooltip side="right">
@@ -90,10 +88,17 @@ After:
 </ng-container>
 ```
 
-A bound text becomes `{{ label() }}`. It is mechanical only where the element has its closing tag in the same
-template, the text is a string and not a `TemplateRef`, and no reference reads the tooltip. A structural directive on
-the element (`*ngIf`) moves to the container. A text that can be null showed no tooltip in 1.x and needs `[disabled]`.
-Not checked: elements whose parent selects its direct children, by CSS or by content projection.
+- `position`, `sideOffset` and `tooltipDisabled` go to the root, `showDelay` and `hideDelay` to the trigger. `show` and
+  `hide` have no output of their own in 2.0, so an element with one of them stays a finding.
+- localess: 80 of 146 fixed texts are rewritten in one run, 66 fixed and 72 bound ones stay findings. The second run
+  changes nothing. The build has the same 116 errors as before the rewrite, so it added none that the compiler sees.
+- It leaves a `[disabled]` element that has no `hlmBtn`. The 2.0 trigger has an input `disabled`, so Angular gives it
+  the value and the element stays enabled. `hlmInputGroupButton` has this problem, 18 times in localess. A person who
+  makes the change by hand meets it too.
+- The direct children of a parent: the rewrite adds no element to the page, because the container and the portal leave
+  only comments. CSS cannot notice it. A parent that selects its children for projection can, so the rewrite needs a
+  native or helm parent that does not. READ, and the parents of the 80 places in localess are of that kind. No page
+  was opened.
 
 ## The rehearsal
 
@@ -498,7 +503,141 @@ I found no damage from the Floating UI check, the input otp change, the collapsi
 The review worktree is removed, and nothing in `/home/user/spartan` was changed.
 ```
 
+## Independent review of 65b09f24, unedited
+
+H1 to H4, M1 to M5 and the low findings on toggle, toggle group, the trigger step, the dialog context and the empty
+tooltip are handled in `f5687d6c`. Open: an unstyled copy of the current template counts as an earlier release.
+
+```text
+# Review: `git diff a47cd5e3..65b09f24 -- libs tools apps`
+
+**Verdict: request changes.** Two fixes now damage brain 2.0 code that a47cd5e3 left alone (H1, H2). The toggle group fix breaks working templates on both majors (H3). A brain version that cannot be read is treated as 1.x, so valid 2.0 code gets rewritten (H4). The helm digest list and its CI check hold up.
+
+"Ran" means I ran a probe spec at 65b09f24. "Ran on both" means I also ran it at a47cd5e3. Paths are relative to `libs/cli/src/generators/` unless they start with `libs/`.
+
+## HIGH
+
+### H1. The select sign matches a real 2.0 element, and the fix breaks the template · `migrate-brn-select/generator.ts:6` · ran on both; new in this range
+`/<hlm-select-scroll-(?:up|down)\b/` also matches `<hlm-select-scroll-up-button>`, because `\b` matches before a `-`. That element is a 2.0 selector (`libs/helm/select-next/src/lib/hlm-select-content.ts:30,48`).
+
+Two examples on brain `^2.0.0`:
+- **`<brn-select>` around `<hlm-select-content *hlmSelectPortal><hlm-select-scroll-up-button />…`**
+  - The content becomes `<hlm-select-content *hlmSelectPortal *hlmSelectPortal>`. Angular does not allow two structural directives on one element.
+  - `brn-select` becomes `hlm-select`, an extra group is added, and `BrnSelectImports` is removed.
+- **`<div brnSelect>` with that button**
+  - `BrnSelectImports` is removed and the directives stay in the template, so the select stops working.
+
+At a47cd5e3 the smaller probe (`<brn-select>` around the button) gave no finding and no change.
+
+**Fix:** end both signs with `(?![\w-])`, and add a 2.0 case with the scroll buttons to `VALID` in `code-of-1x.spec.ts`.
+
+### H2. `brnToggle hlm` becomes `hlmToggle` where the component does not import the helm toggle · `migrate-toggle/generator.ts:22, 53` · ran on both
+Line 53 rewrites the template of every file. Only the class removal checks for `HlmToggle`.
+
+Input: `imports: [BrnToggle]` with `<button brnToggle hlm>`.
+Result: `imports: [BrnToggle]` with `<button hlmToggle>`.
+
+No directive matches the button any more. A static attribute gives no compile error, so the button silently stops toggling, and runs 2 and 3 report nothing.
+- **On 2.0 this is a regression.** a47cd5e3 reported and changed nothing here.
+- **On 1.x** a47cd5e3 also broke this case.
+
+**Fix:** convert a template only when its component or module names `HlmToggle` or `HlmToggleImports`. Otherwise report it as not fixable.
+
+### H3. The toggle group fix writes broken or ignored markup · `migrate-brn-toggle-group/generator.ts` · ran on both; older code, but now routed through the new sign
+- **Mismatched tags.** `</brn-toggle-group>` is replaced everywhere in the file, but an opening tag only when it has `hlm`.
+  - On 1.11.3, the valid brain-only `<brn-toggle-group type="multiple">…</brn-toggle-group>` ends with `</hlm-toggle-group>`. This happens on the first run.
+  - On 2.0, a file with one `hlm` group and one plain group breaks the plain one.
+- **Mangled import.** `/BrnToggleGroup,?\s?/` (line 40) has no word boundary, so `imports: [BrnToggleGroupImports]` becomes `imports: [Imports]`, which is undefined.
+- **An input 2.0 does not have (line 92).** `multiple="true"` becomes `type="multiple"`. The 2.0 group has `multiple` and no `type` (`libs/brain/toggle-group-next/src/lib/brn-toggle-group.ts:83`).
+  - The static attribute is ignored, so the group silently becomes single-select.
+  - A 1.x run writes this and then raises brain to 2.0 in the same run. In my three-run probe, runs 2 and 3 reported nothing.
+- **Items lose their directive.** The brain import is removed, but `brnToggleGroupItem` stays in the template and no helm import is added.
+
+**Fix:** pair the opening and closing tags. Match whole identifiers. Keep `multiple` when `isRewriteReleased`. Report `type` on a 2.0 toggle group; `toggle-group-1x.json` already has the row `type-input`.
+
+### H4. An unreadable brain version counts as 1.x · `healthcheck/utils/code-of-1x.ts:22` · ran; menu and select also ran on both, with the same result at a47cd5e3
+`isRewriteReleased` is false for `catalog:`, `workspace:*` and `latest`. By reading, it is also false when only an app's own package.json declares brain. The visitor then visits every file.
+
+With `catalog:` (toggle group also with `workspace:*` and `latest`), these valid 2.0 files were changed:
+- `BrnToggleGroup` was removed while `<div brnToggleGroup>` stayed.
+- `<brn-collapsible-panel>` became `<hlm-collapsible-panel>`, an element that does not exist.
+- `BrnMenuImports` was replaced with `HlmDropdownMenuImports`, leaving `brnMenuItem` without a directive.
+- `BrnSelectImports` was removed from under `brnSelect`.
+
+This is older behaviour, but the new helper is the place that promises to tell 1.x from 2.0. The 2.0 checks already refuse in this case (`skipReason`: "Could not read the @spartan-ng/brain version").
+
+**Fix:** when `majorOfBrain` is null, use the installed version or `startedOn`. If those are missing too, use the 2.0 signs or skip.
+
+## MEDIUM
+
+### M1. The tabs step suggests the wrong input first for a static `tab="a"` · `healthcheck/healthchecks/removed-names-2.ts:49-57` · message ran; semantics read
+It prints "write `value`, or `defaultValue` where the parent does not follow the tab". A static `value="a"` is controlled in 2.0, so the tabs would never change. The repo's own row `value-controlled` in `tabs-1x.json` says a static `tab="x"` becomes `defaultValue`.
+
+**Fix:** for a plain attribute, name only `defaultValue`. The spec case `<hlm-tabs tab="a">` currently expects `value`.
+
+### M2. `brnSelectMultiple` gets a helm answer · `removed-names-2.ts:42` · ran
+`<div brnSelectMultiple>` prints "write `hlmSelect multiple`". For brain-only code the answer is `brnSelect multiple`; the 2.0 `BrnSelect` has that input. Following the printed step without a helm import gives another silently dead attribute.
+
+### M3. Several 1.x forms that fail silently on 2.0 are not reported by any check · `removed-names-2.ts` · ran the whole generator three times
+These give no compile error, and nothing reported them:
+- `<hlm-drawer state="open">`. `MODAL` and `TRIGGER_FOR` leave out drawer, and the 1.x drawer extends the dialog.
+- `(stateChanged)` and `(closed)` on sheet, and `(stateChanged)` on dialog. An unknown output is only a DOM listener that never fires. Popover does report `stateChanged`.
+- `brnTabs="a"`. The helm `tab` is reported, but the brain form is not. The same run rewrote the triggers inside it.
+- `expanded` and `(expandedChange)` on `<brn-collapsible>`, and `state` and `(stateChange)` on `hlmToggle`.
+- `type="multiple"` on a 2.0 toggle group (see H3).
+
+### M4. "Nothing tells the two apart" is not true for collapsible · `healthcheck/healthchecks/brn-collapsible.ts:9` · read, plus the M3 run
+1.x has `expanded` and `expandedChange`; 2.0 has `open`, `defaultOpen` and `openChange`. With `null`, all 1.x root code is skipped silently on 2.0. Rewriting to helm is rightly off, but these names should be reported.
+
+### M5. The first run on 1.11.x removes imports that brain-only code needs · select and collapsible generators · ran on both; same at a47cd5e3
+- `<div brnSelect>` with `BrnSelectImports` on `^1.11.3` ends with `imports: []`.
+- `<div brnCollapsible>…<div brnCollapsibleContent>` ends with `HlmCollapsibleImports`, but keeps `brnCollapsible` and `brnCollapsibleContent`. Only the trigger is renamed.
+
+Both APIs are valid in 1.0.0 and 1.11.3; I checked the published packages. The select sign could be used on 1.x as well.
+
+## LOW
+
+- **`migrate-brn-toggle-group/generator.ts:6`** (ran): on 2.0 the sign misses `<brn-toggle-group [disabled]="a > b" hlm>` because of `[^>]*`, and `hlm/>`. There is no report. The toggle migration's `TAG` regex handles both.
+- **`migrate-toggle/generator.ts:36`** (ran): `import { BrnToggle as T }` on 1.x beside the helm toggle is offered as fixable on every run. Each run only adds a space to the import.
+- **`migrate-toggle/generator.ts:22`** (ran): `<button #t="brnToggle" brnToggle hlm>` becomes `<button #t="hlmToggle" brnToggle>`. The first match is replaced, not the attribute. `class="x hlm y"` loses its `hlm` class and counts as the marker.
+- **`removed-names-2.ts:37`** (read): the handle step does not say to replace `hlmDialogTriggerFor` with `hlmDialogTrigger`. `[handle]` alone on a button has no directive.
+- **`removed-names-2.ts:62`** (ran): `injectBrnDialogContext<Array<{ a: () => void }>>({ optional: true })` is missed because the type contains parentheses. The compiler should still report the extra argument.
+- **`healthcheck/healthchecks/tooltip-2.ts:49`** (ran): `hlmTooltip=""` is reported, although it is the same as the bare 2.0 root.
+- **`helm-copies.ts`, `hasHelmOfEarlierRelease`** (ran): an unstyled copy of the current template counts as "earlier release", because only `STYLES` are compared. The `ui` generator would then not write `startedOn`.
+
+## Answers
+
+**(a) Signs and order.**
+- **Can valid 2.0 code match?** Yes for select (H1). The menu and toggle group signs matched nothing in 1,205 repo files that use `-next`. The only select hit was the helm select's own content file, which the fix skips.
+- **Can 1.x code be missed silently?** Yes: collapsible always (M4), and toggle group in the forms under LOW. The menu sign also misses a component whose template is not beside it and has none of the signs, when its helm import uses double quotes.
+- **Are detect and fix consistent?** They visit the same files. Detect only checks imports, so on 1.x it offers fixes that do harm (H3, M5). For toggle, detect and fix share one function; the alias case is the only one I found that stays fixable forever.
+- **Is running the version fix last safe?** Yes, and it is better than before. All fixes see the version that detection saw, and the version fix re-reads package.json. One consequence is that 1.x fixes now write 1.x names just before brain becomes 2.0, so a later run must know them. It does for menus, but not for the toggle group `type`.
+
+**(b) Toggle migration.** Better than before: templates keep their line breaks, the class stays while a template needs it, and modules and template files are read. The wrong rewrites are H2 and the LOW toggle items. H2 is the blocker.
+
+**(c) `unstyled` entries.**
+- **Can a changed copy be overwritten?** I found no way. The digest keeps class strings exact, a digest in components.json is checked first, and `custom` wins. Someone who keeps the placeholder classes on purpose, to style them, would be replaced unless the file is marked `custom`. Without a `style` in components.json, the replacement is in vega.
+- **Is every earlier entry kept?** Yes. There were 5,622 file/digest/style entries and now there are 6,551; none are gone, and all 929 new ones are `unstyled` (ran). Rendering the published CLI 1.0.0 and 1.11.3 again gave no difference in the list (ran).
+- **Does CI still protect the list?** Yes. `--check --base a47cd5e3` passes. With the `unstyled` entries of one file deleted, it fails for both the missing current entry and the removed ones (ran). It cannot tell whether an added digest is genuine.
+
+**(d) Tooltip 2.0 and "Names 2.0 does not have".**
+- **False positives:** none on real 2.0 code in the 1,205 files; the two tooltip hits there are 1.x tooltips. Two artificial ones are `hlmTooltip=""`, and `[state]` on a user component that also carries `hlmDialog`.
+- **Missed forms:** M3.
+- **Are the steps right?** All tooltip steps match the `-next` sources: `side`, `sideOffset`, `disabled` and `openChange` on the root, `delay` and `closeDelay` on the trigger, helm default 4. In the names check, `open`, the three `createBrn…Handle` functions, `<hlm-select multiple>` and `BRN_DIALOG_CONTEXT` exist as printed. The static `tab` step (M1) and the `brnSelectMultiple` step (M2) are wrong, and the trigger step is incomplete.
+
+**(e) Fixes that can damage user code.** All damage I found happens on the first run: H1 to H4, M5, and the LOW toggle rewrites. Runs 2 and 3 changed nothing more, except the extra space in the alias case. They also do not report what run 1 broke.
+
+## Not checked
+
+- I did not compile any rewritten template with Angular. "Silently dead" and "does not compile" come from selectors, inputs and Angular's rules.
+- I did not run a real workspace, the Angular CLI wrapper, older `@nx/devkit` versions or the interactive prompts.
+- I rendered only CLI 1.0.0 and 1.11.3 against the list, not every release.
+- I read the `tabs-2.ts` change and ran its specs, which pass, but did not probe it. I did not check the docs page data against the maps.
+- I did not run lint, format, the ratchet or the full test suite. The 8 related spec files pass (133 tests), and a `tsc` run on the CLI library config printed no errors.
+- The main checkout now has uncommitted work (`tooltip-rewrite.ts`, `tooltip-2-rewrite.spec.ts`, edits to `removed-names-2.ts`, `tooltip-2.ts` and others). It is not part of this review and may already change some findings under (d).
+```
+
 ## Next
 
 1. A decision about the second built app, see State.
-2. The tooltip rewrite, when the proposal above is accepted.
+2. The rewrite of bound tooltip texts, if wanted.
