@@ -56,6 +56,15 @@
 			"step": "Drop the type argument (`BrnComboboxConfig<T>` becomes `BrnComboboxConfig`) and go through the config rows for the keys you set."
 		},
 		{
+			"id": "sym-anchor",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnComboboxAnchor",
+			"to": "BrnComboboxAnchor",
+			"by": "nothing",
+			"note": "Same name and selector (`brnComboboxAnchor`). It places the popup and sets its width. Without it the popup follows the input group, or the input; helm's chips box is the anchor by itself."
+		},
+		{
 			"id": "sym-provide-config",
 			"kind": "symbol",
 			"lib": "brain",

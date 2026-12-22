@@ -1393,6 +1393,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Use your own element between the groups, for example `<div aria-hidden="true" class="spartan-combobox-separator"></div>`.',
 			},
 			{
+				id: 'sym-anchor',
+				kind: 'symbol',
+				lib: 'brain',
+				from: 'BrnComboboxAnchor',
+				to: 'BrnComboboxAnchor',
+				by: 'nothing',
+				note: "Same name and selector (`brnComboboxAnchor`). It places the popup and sets its width. Without it the popup follows the input group, or the input; helm's chips box is the anchor by itself.",
+			},
+			{
 				id: 'config-auto-highlight',
 				kind: 'property',
 				lib: 'brain',
