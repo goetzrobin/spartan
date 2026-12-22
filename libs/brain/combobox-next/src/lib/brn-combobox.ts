@@ -7,7 +7,6 @@ import {
 	ViewContainerRef,
 	booleanAttribute,
 	computed,
-	contentChild,
 	contentChildren,
 	forwardRef,
 	inject,
@@ -39,7 +38,7 @@ import {
 } from '@spartan-ng/brain/select-next';
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { injectBrnComboboxConfig } from './brn-combobox-config';
-import { BrnComboboxInputGroup } from './brn-combobox-input-area';
+import { BrnComboboxGroupRegistry } from './brn-combobox-group-registry';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
@@ -188,6 +187,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			},
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
+		BrnComboboxGroupRegistry,
 		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
@@ -250,7 +250,6 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
 	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
 	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
-	private readonly _inputGroup = contentChild(BrnComboboxInputGroup, { descendants: true });
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _control = inject(BRN_FORM_CONTROL);
 	public readonly api = this._popover.api;
@@ -281,6 +280,6 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 		const store = this._injector.get(BrnComboboxStore);
 		const given = this._popover.anchor() ?? null;
 		if (given !== null || store.inputInsidePopup()) return given;
-		return this._inputGroup()?.element ?? store.input();
+		return this._injector.get(BrnComboboxGroupRegistry).element() ?? store.input();
 	}
 }

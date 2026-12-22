@@ -41,16 +41,54 @@ class DefaultAnchorHost {
 	public readonly given = signal(false);
 }
 
+@Component({
+	selector: 'spartan-wrapped-field',
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnComboboxInputGroup data-testid="group" style="display: flex; width: 300px; padding-left: 40px">
+			<input brnComboboxInput style="width: 120px" />
+			<button brnComboboxTrigger data-testid="trigger">Open</button>
+		</div>
+	`,
+})
+class WrappedField {}
+
+@Component({
+	imports: [BrnComboboxImports, WrappedField],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox align="start" style="margin-left: 60px">
+			@if (nested()) {
+				<input brnComboboxInput data-testid="input" style="width: 120px" />
+				<button brnComboboxTrigger data-testid="outer">Open</button>
+				<div brnCombobox>
+					<div brnComboboxInputGroup style="width: 300px"><input brnComboboxInput /></div>
+				</div>
+			} @else {
+				<spartan-wrapped-field />
+			}
+			<div brnComboboxPopup *brnComboboxPortal data-testid="popup" style="width: 80px">
+				<div brnComboboxList><div brnComboboxItem value="One">One</div></div>
+			</div>
+		</div>
+	`,
+})
+class RegisteredGroupHost {
+	public readonly nested = signal(false);
+}
+
 describe('ComboboxPositioner.test.tsx default anchor on the rewrite', () => {
-	let fixture: ComponentFixture<DefaultAnchorHost>;
+	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {
 		fixture.destroy();
 	});
 
 	async function pressed(setup: (host: DefaultAnchorHost) => void): Promise<void> {
-		fixture = TestBed.createComponent(DefaultAnchorHost);
-		setup(fixture.componentInstance);
+		const created = TestBed.createComponent(DefaultAnchorHost);
+		fixture = created;
+		setup(created.componentInstance);
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
 	}
@@ -71,7 +109,7 @@ describe('ComboboxPositioner.test.tsx default anchor on the rewrite', () => {
 		await anchoredTo('group');
 	});
 
-	it('uses the input when the trigger beside it opened the popup', async () => {
+	it('uses the input when input group is absent and the trigger beside it opened the popup [cbx-269]', async () => {
 		await pressed(() => undefined);
 		await anchoredTo('input');
 	});
@@ -88,5 +126,32 @@ describe('ComboboxPositioner.test.tsx default anchor on the rewrite', () => {
 			host.given.set(true);
 		});
 		await anchoredTo('other');
+	});
+
+	it('uses the given anchor before the input group and before the trigger of a popup input', async () => {
+		for (const layout of ['group', 'popup'] as const) {
+			await pressed((host) => {
+				host.layout.set(layout);
+				host.given.set(true);
+			});
+			await anchoredTo('other');
+			if (layout === 'group') fixture.destroy();
+		}
+	});
+
+	it('uses an input group that sits inside a wrapping component', async () => {
+		fixture = TestBed.createComponent(RegisteredGroupHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await anchoredTo('group');
+	});
+
+	it('leaves the input group of a nested combobox to that combobox', async () => {
+		const created = TestBed.createComponent(RegisteredGroupHost);
+		fixture = created;
+		created.componentInstance.nested.set(true);
+		await settle(fixture);
+		await userEvent.click(get('outer'));
+		await anchoredTo('input');
 	});
 });
