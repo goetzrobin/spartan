@@ -7,6 +7,7 @@ import type {
 	BrnSliderStep,
 } from './brn-slider-model';
 import { brnSliderSameSize } from './brn-slider-model';
+import { brnSliderThumbIndex } from './brn-slider-numbers';
 import {
 	brnSliderDisabled,
 	brnSliderMousePressed,
@@ -132,8 +133,7 @@ function thumbDisabled<Cause>(
 ): BrnSliderStep<Cause> {
 	const position = state.thumbs.findIndex((thumb) => thumb.id === id);
 	if (position === -1) return brnSliderIgnored(state);
-	const index = context.values.length > 1 ? position : 0;
-	const lost = disabled && state.active === index;
+	const lost = disabled && state.active === brnSliderThumbIndex(position, context.values);
 	if (!lost && state.thumbs[position]?.disabled === disabled) return brnSliderIgnored(state);
 	const thumbs = state.thumbs.map((thumb) => (thumb.id === id ? { ...thumb, disabled } : thumb));
 	return {

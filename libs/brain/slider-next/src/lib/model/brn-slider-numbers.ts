@@ -94,3 +94,7 @@ export function brnSliderParseValue(raw: unknown): BrnSliderNumericValue | null 
 	const value = Number(raw);
 	return Number.isNaN(value) ? null : value;
 }
+
+export function brnSliderThumbIndex(position: number, values: readonly number[]): number {
+	return position > 0 && values.length < 2 ? 0 : position;
+}
