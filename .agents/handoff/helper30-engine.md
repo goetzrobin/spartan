@@ -170,6 +170,24 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     on a scrollbar `clicked()` gets an empty `outside`; decide what `within` does then (row
     `released/on-scrollbar` in `brn-overlay-press-table-scrollbar.test.ts`). There too the `click` event has
     `from: 'pointer' | 'nothing'` (`nothing`: `detail` 0, a click from code or assistive technology).
+18. Two triggers in a controlled combobox (input inside the popup, `[open]` bound): opened at the first
+    trigger, a press on the second does nothing. The engine asks its parent for `open: true` at the second
+    trigger, and the parent already has `open` true. After a click on the first trigger this was always so;
+    after ArrowDown it is new since `owner-open` names the trigger (before, that press closed the popup). The
+    fix belongs to combobox-next, which gives its parent no trigger id to bind. Test, not run in a gate:
+    `helper30-engine-tests/brn-combobox-two-triggers.spec.ts` (copy it to
+    `libs/brain/combobox-next/src/lib/`). It accepts either answer: the popup moves, or it closes.
+19. Follow-ups of the last review (`last-fixes-review-3-e22eaafad.txt`), before item 17:
+    - `brnTabbableBeside` skips a tabbable element with `display: contents` and a control inside a canvas,
+      because `checkVisibility` is false for them. Ask whether it can take the focus instead, before the radio
+      of a group is chosen, and count a control in a disabled fieldset as not tabbable;
+    - two functions are called `brnRequestReleased` (`brn-popover-release-gesture.ts`,
+      `brn-popover-close-answer.ts`): rename the newer one;
+    - the transition table needs rows for a held request (closed and closing) whose label shows the release,
+      and the explorer needs a held press and the release events;
+    - the menu trigger sends no release while its open is only requested (`_active()` in
+      `brn-menu-trigger.ts`), so a controlled hover menu keeps the old fault. That is for the menu's helper;
+    - a spec in select-next for the `release` it sends (mouse, pen, touch), with the release events of sel-374.
 
 ## Gotchas
 
