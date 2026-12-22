@@ -45,6 +45,7 @@ Four fence tests are red on this branch, all on purpose:
 - A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
   joined from strings outside a `@Component` is not found.
 - The helm names count from a library, not from a relative path, where they are the helm copy itself.
+- A `'<!--'` string before a component and a `'-->'` string after it count as one comment, also for the import.
 - `[data-slot=select]` is no finding: 2.0 does not set it, but an app may.
 - `Brain Select` names value templates and placeholders too, for a file it leaves to a person.
 
@@ -455,6 +456,59 @@ No check was weakened. The old "silent" tests are replaced by tests that require
 ## What I did not check
 - `Tooltip 2.0` and `Tabs 2.0` findings over the repo directly. I compared only the element trees they read, and four generated files over 400 kB only partly.
 - Fence tests, `migration-docs --check`, the full CLI suite, lint, typecheck, format, build and a browser.
+
+My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
+```
+
+## Last look by the same agent at b8a8aac98, unedited
+
+Its first leftover is in "Open". The code did not change after it.
+
+```text
+# Last look at the comment fixes
+
+**Verdict: approve.** A, B and C are closed, each with a test that fails when its fix is taken out. The import decision did not change for real code without comments. It did change for helm content in a comment, which is harmless. Two LOW leftovers can be recorded.
+
+Reviewed at b8a8aac98, compared with 7c0541b52 ("old").
+
+| Finding | Closed? | Evidence |
+|---|---|---|
+| A, an unclosed `<!--` earlier in the file | Yes | A string, a regex and a `//` comment no longer turn the popover fix on, for the combobox and for the select |
+| B, a commented template or root around the content | Yes | The real template now gets the select or combobox parts, and no edit. In a TypeScript file the import is left alone too |
+| C, `#context` | Yes | The step no longer mentions a context |
+| D | Open, as agreed | Unchanged |
+
+## Did the import decision change?
+- **Real code without comments: no.** The findings and edits of `Brain part names 2.0` (all eight libraries) and `Popover 2.0` are the same on 2,498 of 2,499 repo files that mention these parts. The one that differs is `select-2.spec.ts`, which holds the new test inputs. Only 62 of the files contain a comment mark at all.
+- **The only popover, dialog, sheet, accordion or tabs template is in a comment: no.** The import still gets the 2.0 brain names, as before.
+- **Helm content in a comment: yes.**
+
+| Case | Old import | New import |
+|---|---|---|
+| Only a commented helm content | `HlmXImports` | `BrnXPopup, BrnXPortal`. With `BrnXImports`, that import stays |
+| Real brain content, helm in a comment | Brain parts and `HlmXImports` | Brain parts only |
+| Real helm content, brain in a comment | Brain parts and `HlmXImports` | `HlmXImports` only |
+
+The last two are better than before: no unused import. In the first one, the text inside the comment still becomes `*hlmXPortal`, so it no longer matches the import if someone restores it. Nothing that runs is affected.
+
+## Left over, both LOW
+1. **A `'<!--'` string and a `'-->'` string around a component still count as one comment.** This is the limit I named last time, but it now also reaches the import.
+   - **Input:** `const A = '<!--';`, then a component with `<hlm-dialog-content *brnDialogContent />`, then `const B = '-->';`.
+   - **Result:** the template becomes `*hlmDialogPortal`, but the import becomes `BrnDialogPopup, BrnDialogPortal`. Old wrote `HlmDialogImports`, so here a correct fix became a wrong one.
+   - With a combobox in the same place, the popover fix is still written, as in old.
+   - No repo file is affected. Reading comments per string, as `Select 2.0` does, would close it.
+2. **One mutation survives:** using the unfiltered tags for template files (`tagsIn(template.text)` in `healthchecks/brain-parts-2.ts`). The tests cover inline templates only. The code itself is right: my probe with an `.html` file behaved like the inline one.
+
+## What I ran
+- The `select-2`, `popover-2`, both `brain-parts-2` and `popover-content-of-others` specs: 313 of 313 pass.
+- 23 probe inputs through both checks and both fixes, old and new, and the repo comparison above.
+- 6 mutations: 5 killed, 1 survived (leftover 2).
+
+No check was weakened.
+
+## What I did not check
+- The merge of main between the two commits, beyond seeing that these are the only changes in `libs/cli`.
+- Repo files over 400 kB, fence tests, `migration-docs --check`, the full CLI suite, lint, typecheck, format, build and a browser.
 
 My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
 ```
