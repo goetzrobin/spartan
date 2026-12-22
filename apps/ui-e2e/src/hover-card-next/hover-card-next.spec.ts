@@ -1,5 +1,5 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
-import { measureClosing, measureOpening, measureRemoval } from '../support/pointer-timing';
+import { measureAdding, measureClosing, measureOpening, measureRemoval } from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -94,28 +94,25 @@ test.describe('hover-card-next placement', () => {
 		near(end.card.x + end.card.width, end.link.x + end.link.width);
 	});
 
-	// BRN_HOVER_CARD_DEFAULTS: what a card waits when the 0 it was given is ignored.
-	const DEFAULT_DELAY = 600;
+	// The `delay` of the slow card in the story hover-card-next--delays.
+	const SLOW_DELAY = 1000;
+	// BRN_HOVER_CARD_DEFAULTS: what a card waits when its `closeDelay` of 0 is ignored.
 	const DEFAULT_CLOSE_DELAY = 300;
 
 	test('opens at once with no delay and waits when the delay is long [pc-14, ngpc-39]', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--delays');
 		const slow = page.locator('#slow-card');
 		await expect(slow).toHaveCount(0);
-		const slowOpened = await measureOpening(page, '#slow-link', '#slow-card');
+		const slowAdded = await measureAdding(page, '#slow-link', '#slow-card');
 		await page.locator('#slow-link').hover();
-		const waited = await slowOpened();
+		expect(await slowAdded()).toBeGreaterThanOrEqual(SLOW_DELAY);
 		await expect(slow).toBeVisible();
-		// The inputs of the story are not in the DOM, but its card states them.
-		const delay = Number(/delay and closeDelay are (\d+)/.exec(await slow.innerText())?.[1]);
-		expect(delay, 'the story sets a delay to wait for').toBeGreaterThan(0);
-		expect(waited).toBeGreaterThanOrEqual(delay);
 
 		const instant = page.locator('#instant-card');
 		await expect(instant).toHaveCount(0);
 		const instantOpened = await measureOpening(page, '#instant-link', '#instant-card');
 		await page.locator('#instant-link').hover();
-		expect(await instantOpened()).toBeLessThan(DEFAULT_DELAY);
+		expect(await instantOpened()).toBeLessThan(300);
 		await expect(instant).toBeVisible();
 
 		const instantClosed = await measureClosing(page, '#instant-link', '#instant-card');
