@@ -333,7 +333,7 @@ I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Nei
 
 ## A form that throws while it is told about a change
 
-Branch `claude/helper31-failed`, on helper30's `brnProgram` commits (`claude/helper30-program`, `b6ee4bb26`): a command
+Branch `claude/helper31-failed`, on helper30's `brnProgram` rule (pull request 241, `a51911f03`): a command
 that throws stops the rest of its own list, and the events in the queue are still stepped. The two belong in one pull
 request.
 
@@ -371,6 +371,11 @@ request.
   give it. A report must always end, so what was told also says who governed the control when the report began (`told.role`, `own` or `governed`). With it,
   `queue-resumed` knows whether the field hears the disabling, without asking the group. Before, a toggle whose group
   value could not be compared for a moment never took a press again (`brn-toggle-group-unreadable-value.spec.ts`).
+- No model proposes a failed change again by itself. It must stay so: `brnProgram` steps the events that wait also after a
+  throw, so a retry on `failed` would run without end. Checked by reading every place that hears the outcome. An app
+  that proposes again each time its own `settle`, form listener or output handler runs still loops.
+- A pick after one whose form threw is taken in the date picker too (`brn-date-picker-failing-form.spec.ts`); on main
+  the calendar in it stays waiting and every later pick is lost.
 - These orders are easy to break. Before you change them, run helper30's simulation
   (`helper30-form-control-simulation/README.md` on `claude/helper30-engine`) against main. The last run: `single` and
   `pairs`, and 1.2 million random sequences. What only the new version gets wrong there is always one of the faults of
