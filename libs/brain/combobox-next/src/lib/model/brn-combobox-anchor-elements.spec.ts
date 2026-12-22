@@ -18,14 +18,14 @@ const table: readonly (readonly [
 	BrnComboboxAnchorElementsEvent<string>,
 	readonly Anchor[],
 ])[] = [
-	['none × anchor-registered', [], { type: 'anchor-registered', anchor: a }, [a]],
-	['none × anchor-unregistered', [], { type: 'anchor-unregistered', anchor: a }, []],
-	['one × anchor-registered', [a], { type: 'anchor-registered', anchor: b }, [a, b]],
-	['one × anchor-registered in another role', [a], { type: 'anchor-registered', anchor: box }, [a, box]],
-	['one × anchor-unregistered', [a], { type: 'anchor-unregistered', anchor: a }, []],
-	['two × anchor-unregistered, the second', [a, b], { type: 'anchor-unregistered', anchor: b }, [a]],
-	['two × anchor-unregistered, the first', [a, b], { type: 'anchor-unregistered', anchor: a }, [b]],
-	['two roles × anchor-unregistered', [a, box], { type: 'anchor-unregistered', anchor: a }, [box]],
+	['none × element-registered', [], { type: 'element-registered', anchor: a }, [a]],
+	['none × element-unregistered', [], { type: 'element-unregistered', anchor: a }, []],
+	['one × element-registered', [a], { type: 'element-registered', anchor: b }, [a, b]],
+	['one × element-registered in another role', [a], { type: 'element-registered', anchor: box }, [a, box]],
+	['one × element-unregistered', [a], { type: 'element-unregistered', anchor: a }, []],
+	['two × element-unregistered, the second', [a, b], { type: 'element-unregistered', anchor: b }, [a]],
+	['two × element-unregistered, the first', [a, b], { type: 'element-unregistered', anchor: a }, [b]],
+	['two roles × element-unregistered', [a, box], { type: 'element-unregistered', anchor: a }, [box]],
 ];
 
 describe('combobox anchor elements', () => {
@@ -35,9 +35,24 @@ describe('combobox anchor elements', () => {
 		});
 	}
 
-	it('finds the first element of a role', () => {
-		expect(brnComboboxAnchorOf({ elements: [a, b, box] }, 'input-group')).toBe('a');
-		expect(brnComboboxAnchorOf({ elements: [b, box] }, 'anchor')).toBe('a');
-		expect(brnComboboxAnchorOf({ elements: [a, b] }, 'anchor')).toBeNull();
+	const outer: Anchor = { element: 'outer', role: 'anchor' };
+	const inner: Anchor = { element: 'inner', role: 'anchor' };
+
+	it('puts an anchor part before an input group, wherever the input is', () => {
+		expect(brnComboboxAnchorOf({ elements: [outer, a] }, 'beside-trigger')).toBe('outer');
+		expect(brnComboboxAnchorOf({ elements: [a, outer] }, 'in-popup')).toBe('outer');
+	});
+
+	it('takes the anchor part that registered last, so the inner one of two', () => {
+		expect(brnComboboxAnchorOf({ elements: [outer, inner] }, 'beside-trigger')).toBe('inner');
+	});
+
+	it('takes the input group that registered last, and only when the input is beside the trigger', () => {
+		expect(brnComboboxAnchorOf({ elements: [a, b] }, 'beside-trigger')).toBe('b');
+		expect(brnComboboxAnchorOf({ elements: [a, b] }, 'in-popup')).toBeNull();
+	});
+
+	it('has no anchor without elements', () => {
+		expect(brnComboboxAnchorOf({ elements: [] }, 'beside-trigger')).toBeNull();
 	});
 });

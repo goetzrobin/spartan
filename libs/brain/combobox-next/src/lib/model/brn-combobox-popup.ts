@@ -155,7 +155,6 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					highlight: state.highlight,
 					closeQuery: brnComboboxFilterQuery(state, context),
 					text: brnComboboxTextLeft(state, context),
-					asked: 'none',
 					opening: 'none',
 				},
 				cleared,

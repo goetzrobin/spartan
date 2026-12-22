@@ -280,9 +280,8 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 
 	public positioningAnchor(): BrnAnchor | null {
 		const store = this._injector.get(BrnComboboxStore);
-		const anchors = this._injector.get(BrnComboboxAnchorRegistry);
-		const given = this._popover.anchor() ?? anchors.anchor();
-		if (given !== null || store.inputInsidePopup()) return given;
-		return anchors.inputGroup() ?? store.input();
+		const inPopup = store.inputInsidePopup();
+		const registered = this._injector.get(BrnComboboxAnchorRegistry).anchor(inPopup ? 'in-popup' : 'beside-trigger');
+		return this._popover.anchor() ?? registered ?? (inPopup ? null : store.input());
 	}
 }

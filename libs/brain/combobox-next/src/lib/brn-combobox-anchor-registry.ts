@@ -1,4 +1,4 @@
-import { Injectable, computed } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_COMBOBOX_NO_ANCHORS,
@@ -8,6 +8,7 @@ import {
 	brnComboboxAnchorOf,
 	nextBrnComboboxAnchorElements,
 } from './model/brn-combobox-anchor-elements';
+import type { BrnComboboxInputPlacement } from './model/brn-combobox-model';
 
 @Injectable()
 export class BrnComboboxAnchorRegistry {
@@ -22,14 +23,15 @@ export class BrnComboboxAnchorRegistry {
 		run: () => undefined,
 	});
 
-	public readonly anchor = computed(() => brnComboboxAnchorOf(this._program.state(), 'anchor'));
-	public readonly inputGroup = computed(() => brnComboboxAnchorOf(this._program.state(), 'input-group'));
+	public anchor(placement: BrnComboboxInputPlacement): HTMLElement | null {
+		return brnComboboxAnchorOf(this._program.state(), placement);
+	}
 
 	public register(element: HTMLElement, role: BrnComboboxAnchorRole): () => void {
 		const anchor = { element, role };
-		this._program.send({ type: 'anchor-registered', anchor });
+		this._program.send({ type: 'element-registered', anchor });
 		return () => {
-			this._program.send({ type: 'anchor-unregistered', anchor });
+			this._program.send({ type: 'element-unregistered', anchor });
 		};
 	}
 }

@@ -107,13 +107,6 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(step(state, reopen, given('Banana')).commands).toContainEqual(clear);
 	});
 
-	it('clears retyped text that equals the left text when something else reopens the popup', () => {
-		const typed = { type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' } as const;
-		const approached = { type: 'trigger-approached', by: 'mousedown' } as const;
-		expect(step(after(closing(null, 'an'), [typed]), reopen).commands).not.toContainEqual(clear);
-		expect(step(after(closing(null, 'an'), [typed, approached]), reopen).commands).toContainEqual(clear);
-	});
-
 	it('highlights the first item of the whole list when an arrow key reopens it and the text is cleared', () => {
 		const { state, commands } = step(after(closing(null, 'an'), [arrowDown]), reopen);
 		expect(brnComboboxHighlighted(state)).toBe('a');
@@ -194,21 +187,37 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
 	});
 
-	it('asks to clear the left text on a later reopen when the parent refused what was typed', () => {
+	it('releases the left text once typing asked for the open, whoever opens the popup later', () => {
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const filledIn = { type: 'input-edited', value: 'an', typed: false, composing: false, cause: 'input' } as const;
 		const approached = { type: 'trigger-approached', by: 'mousedown' } as const;
-		for (const value of ['ana', '']) {
-			const typed = { type: 'input-edited', value, typed: true, composing: false, cause: 'input' } as const;
-			const state = after(closing(null, 'an'), [typed, approached], given('an'));
+		const pressed = { type: 'input-pressed', cause: 'click' } as const;
+		for (const later of [[], [approached], [arrowDown], [pressed], [filledIn]] as const) {
+			const state = after(closing(null, 'an'), [typed, ...later], given('an'));
+			expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
+		}
+	});
+
+	it('still clears the left text after an edit that asked for no open', () => {
+		const emptied = { type: 'input-edited', value: '', typed: true, composing: false, cause: 'input' } as const;
+		const filledIn = { type: 'input-edited', value: 'an', typed: false, composing: false, cause: 'input' } as const;
+		for (const edit of [emptied, filledIn]) {
+			const state = after(closing(null, 'an'), [edit], given('an'));
 			expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
 		}
 	});
 
-	it('clears a selected label the parent wrote over the text typed while closing', () => {
+	it('freezes and offers the text again at the next close', () => {
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const state = after(closing(null, 'an'), [typed, reopen, { type: 'popup-closed' }]);
+		expect(step(state, reopen).commands).toContainEqual(clear);
+	});
+
+	it('keeps a selected label the parent wrote over the text typed while closing', () => {
 		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
 		const wrote = { type: 'input-value-input-changed', value: 'Banana' } as const;
-		const approached = { type: 'trigger-approached', by: 'mousedown' } as const;
-		const state = after(closing('Banana', 'an'), [typed, wrote, approached], given('Banana'));
-		expect(step(state, reopen, given('Banana')).commands).toContainEqual(clear);
+		const state = after(closing('Banana', 'an'), [typed, wrote], given('Banana'));
+		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
 	});
 
 	it('keeps waiting for the parent while hovering is set to do nothing', () => {
@@ -234,17 +243,5 @@ describe('combobox reopening before the popup has hidden', () => {
 		const focused = { type: 'trigger-approached', by: 'focus' } as const;
 		const state = after(closing(null, 'Banan'), [typed, picked, left, focused, echoed], given('Banana'));
 		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
-	});
-
-	it('forgets that typing asked for the reopen once an arrow key asks for it', () => {
-		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
-		const state = after(closing(null, 'an'), [typed, arrowDown], given('an'));
-		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
-	});
-
-	it('keeps the left text when the app opens the popup itself after the parent refused what was typed', () => {
-		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
-		const state = after(closing(null, 'an'), [typed], given('an'));
-		expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
 	});
 });

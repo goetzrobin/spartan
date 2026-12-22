@@ -20,8 +20,8 @@ function writesQuery<Key, Value, Cause>(
 	return state.inputPlacement === 'in-popup' || !brnComboboxShowsLabel(state.value, text, context);
 }
 
-export function brnComboboxTyping<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
-	return state.kind === 'closing' ? { ...state, asked: 'by-typing' } : state;
+export function brnComboboxTextReleased<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
+	return state.kind === 'closing' ? { ...state, text: { kind: 'released' } } : state;
 }
 
 export function brnComboboxQueryAfter<Key, Value, Cause>(
@@ -67,9 +67,9 @@ export function brnComboboxLeftover<Key, Value, Cause>(
 	state: Closing<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
-	if (state.asked === 'by-typing') return false;
 	switch (state.text.kind) {
-		case 'untouched': {
+		case 'untouched':
+		case 'released': {
 			return false;
 		}
 		case 'left': {
@@ -95,10 +95,12 @@ export function brnComboboxReopenedQuery<Key, Value, Cause>(
 	inputValue: string,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxQueryEdit {
-	if (state.asked === 'by-typing') return 'changed';
 	switch (state.text.kind) {
 		case 'untouched': {
 			return brnComboboxOpenedQuery(state, inputValue, context);
+		}
+		case 'released': {
+			return 'changed';
 		}
 		case 'left': {
 			return writesQuery(state, inputValue, context) ? 'changed' : 'untouched';

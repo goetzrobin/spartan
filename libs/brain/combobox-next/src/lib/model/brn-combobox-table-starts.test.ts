@@ -125,8 +125,17 @@ export function rowOf(state: State): Row {
 	}
 	if (state.kind === 'closing' && state.inputPlacement === 'in-popup') {
 		if (state.opening !== 'none') return 'closing/in-popup-arrow';
-		if (state.asked === 'by-typing') return 'closing/in-popup-typed';
-		return state.text.kind === 'untouched' ? 'closing/in-popup-untouched' : 'closing/in-popup';
+		switch (state.text.kind) {
+			case 'untouched': {
+				return 'closing/in-popup-untouched';
+			}
+			case 'left': {
+				return 'closing/in-popup';
+			}
+			case 'released': {
+				return 'closing/in-popup-typed';
+			}
+		}
 	}
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';
 	if (state.kind === 'closing' && state.list === 'rendering') return 'closing/items-rendering';

@@ -24,8 +24,10 @@ import { get, settle, until } from './brn-combobox-testing.test';
 				}
 				@case ('anchor') {
 					<div brnComboboxInputGroup style="width: 200px">
-						<div brnComboboxAnchor data-testid="anchor" style="width: 300px; margin-left: 30px">
-							<input brnComboboxInput style="width: 120px" />
+						<div brnComboboxAnchor style="width: 400px">
+							<div brnComboboxAnchor data-testid="anchor" style="width: 300px; margin-left: 30px">
+								<input brnComboboxInput style="width: 120px" />
+							</div>
 						</div>
 						<button brnComboboxTrigger data-testid="trigger">Open</button>
 					</div>
@@ -150,7 +152,7 @@ describe('ComboboxPositioner.test.tsx default anchor on the rewrite', () => {
 		await anchoredTo('trigger');
 	});
 
-	it('uses an anchor part before the input group around it', async () => {
+	it('uses the inner one of two anchor parts, before the input group around them', async () => {
 		await pressed((host) => {
 			host.layout.set('anchor');
 		});
